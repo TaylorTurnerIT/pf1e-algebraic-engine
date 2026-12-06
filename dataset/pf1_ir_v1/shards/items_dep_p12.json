@@ -1,0 +1,970 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:hexing_doll",
+    "name": "Hexing Doll",
+    "slot": "slotless",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Hair stuffing with the target creature grants the witch +2 hex save DC against that creature and suppresses the doll\u2019s saving-throw penalty for the witch."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "untyped",
+        "formula": "-4",
+        "condition": "against witch hexes while holding or carrying the doll"
+      },
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "witch hexes targeting the creature whose hair stuffs the doll"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "hex_save_dc",
+        "delta_formula": "+2 DC",
+        "note": "When stuffed with a target creature\u2019s hair, increases the witch\u2019s hex save DC by 2 against that creature; the doll causes no -4 save penalty to the witch."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hexing_runes",
+    "name": "Hexing Runes",
+    "slot": "neck",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "The +1 hex DC applies to one chosen hex for 24 hours. Ward hex is usable once per day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "hex_save_dc",
+        "delta_formula": "+1 DC for one prepared hex, 24 hours",
+        "note": "When preparing spells, the witch can choose one usable hex; its saving throw DC increases by 1 for 24 hours."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Ward hex",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Speak the command word to gain the benefits of the ward hex as if cast by an 8th-level witch."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Dragonslayer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dragonslayer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hyena_shawl",
+    "name": "Hyena Shawl",
+    "slot": "head",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Sandstorm vision and nonlethal-damage protection apply only while wrapped around the neck and jaw. Cackle affects enemies that hear it."
+    ],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "while in a sandstorm; removes the -4 Perception penalty"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cackling",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Enemies within 30 feet that hear the cackle save Will DC 16 or become frightened for 1 round; on a success, they are shaken for 1d4 rounds."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:iron_collar_of_the_unbound_coven",
+    "name": "Iron Collar of the Unbound Coven",
+    "slot": "neck",
+    "price_gp": 46000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "swift",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "The collar powers require the wearer to have the coven hex. Champion of the Unbound Coven also requires every member to have coven hex and one member to be a witch of at least 9th level."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "coven_membership",
+        "delta_formula": "ignore hag member requirement",
+        "note": "A wearer with the coven hex can form a coven without a hag; every member still needs coven hex and one must be a witch of at least 9th level."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Dreadful Gaze",
+        "activation": "swift",
+        "uses": "3/day",
+        "effect": "Target one humanoid within 30 feet; Will DC 15 negates paralysis with terror as hold person. Mind-affecting fear effect."
+      },
+      {
+        "name": "Hag Form",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Assume a Medium crone form as transformation, including its mindset change and loss of spellcasting."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:periapt_of_protection_from_curses",
+    "name": "Periapt of Protection From Curses",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Only applies to a saving throw against a curse. The decision must occur before the result is revealed."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reroll save against curse",
+        "activation": "immediate",
+        "uses": "3/day",
+        "effect": "When rolling a save against a curse, decide before results are revealed to reroll; take the second roll even if worse."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:propitious_metumbe",
+    "name": "Propitious Metumbe",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "The once-daily save applies only to a qualifying effect that normally allows no saving throw."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "against witch hexes, curse-descriptor spells and abilities, and effects that force a reroll or multiple rolls taking the worst"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Negate effect with Will save",
+        "activation": "immediate",
+        "uses": "1/day",
+        "effect": "When targeted by a qualifying spell or effect that normally allows no save, attempt a Will save to negate; DC is 10 + spell level + primary casting ability modifier, or 10 + half source HD + source Charisma modifier for a non-spell effect."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Faiths & Philosophies",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Faiths & Philosophies",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman_lesser_hamsa",
+    "name": "Talisman, Lesser Hamsa",
+    "slot": "neck",
+    "price_gp": 3000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Automatically triggers on a qualifying failed save if no other talisman effect is active. Crumbles after protecting the wearer once."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Hamsa talisman reroll",
+        "activation": "triggered",
+        "uses": "one use",
+        "effect": "When the wearer fails a save against a witch hex, curse-descriptor spell or spell-like ability, or hag supernatural ability, attempt a second save. On success, the attacker saves against the same DC or suffers the effect. No effect against abilities without saves."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:withershot",
+    "name": "Withershot",
+    "slot": "slotless",
+    "price_gp": 34800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "On hit, a bullet infects a good- or neutral-aligned target with cackle fever. Each cursed bullet must be removed with DC 15 Heal or restoration before cure or recovery from ability damage."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "musket"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "musket"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Agents Of Evil",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Agents Of Evil",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:emerald_wedge_ioun_stone",
+    "name": "Emerald Wedge Ioun Stone",
+    "slot": "slotless",
+    "price_gp": 32000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "cha",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "wis",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Use Magic Device rank from Intelligence bonus side effect"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 138",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 138",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:erasing_book",
+    "name": "Erasing Book",
+    "slot": "slotless",
+    "price_gp": 400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Erase writing",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Erase writing in the book; cannot erase writing that required a material component cost. Also removes smudges, stains, and minor water damage, but cannot restore text lost to serious damage."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:goblet_of_liquefied_cognition",
+    "name": "Goblet of Liquefied Cognition",
+    "slot": "slotless",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Spell must be on the imbiber\u2019s class list. Scroll spell requires a suitable open slot."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Liquefy and drink text",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Liquefy up to 10 standard pages over 10 minutes. Spellbook spell grants an arcane spontaneous caster temporary spells-known access for 24 hours; an arcane scroll lets a prepared caster memorize an eligible spell; nonmagical text grants comprehension. Drinking destroys text and benefits fade after 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ink_of_mimicry",
+    "name": "Ink of Mimicry",
+    "slot": "slotless",
+    "price_gp": 1950,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Vial produces up to 10 pages of forged text. The person being mimicked must write legible text."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "20",
+        "condition": "Linguistics checks to create a forgery using the stored handwriting; does not stack with an original handwriting sample"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mimetic_rod",
+    "name": "Mimetic Rod",
+    "slot": "slotless",
+    "price_gp": 1350,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "cannot copy magical-writing traps or symbols (explicitly excluded by item rules)"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Copy or reproduce text",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Copies mundane or non-trap writing; explicitly CANNOT copy magical-writing traps."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mnemonic_vestment",
+    "name": "Mnemonic Vestment",
+    "slot": "body",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be worn for 24 consecutive hours. Activating robe is not an action; casting time remains normal."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast from written source",
+        "activation": "free",
+        "uses": "1/day",
+        "effect": "A spontaneous caster uses a slot to cast a carried, understood written-source spell as if known; spell must be on the caster\u2019s list, same spell type, and no higher than the slot level. Casting follows normal action and component rules; source is not consumed."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_psychic_mastery",
+    "name": "Ring of Psychic Mastery",
+    "slot": "ring",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Grants one additional psychic spell per day at each accessible spell level from 1st through 4th."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "extra psychic spell per day for each spell level from 1st through 4th the wearer can cast"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Occult Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_hidden_psyche",
+    "name": "Ring of the Hidden Psyche",
+    "slot": "ring",
+    "price_gp": 160000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Also has all Ring of Psychic Mastery benefits. Dispel object possession to banish the soul. Identify or stronger magic reveals full powers only after a successful DC 23 Will save."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "inherits Ring of Psychic Mastery: extra psychic spell per day at each accessible level 1st through 4th"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Greater possession",
+        "activation": "triggered",
+        "uses": "at will while soul is within ring",
+        "effect": "After wearer\u2019s death, soul enters ring. From inside, attempt greater possession on a voluntary wearer; Will DC 23 negates. A successful save grants immunity to further attempts for 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Occult Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_1st_level",
+    "name": "Spell Lattice, 1st-Level",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 1st-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_2nd_level",
+    "name": "Spell Lattice, 2nd-Level",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 2nd-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_4th_level",
+    "name": "Spell Lattice, 4th-Level",
+    "slot": "slotless",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 4th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_5th_level",
+    "name": "Spell Lattice, 5th-Level",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 5th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_6th_level",
+    "name": "Spell Lattice, 6th-Level",
+    "slot": "slotless",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 6th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_7th_level",
+    "name": "Spell Lattice, 7th-Level",
+    "slot": "slotless",
+    "price_gp": 49000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 7th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_8th_level",
+    "name": "Spell Lattice, 8th-Level",
+    "slot": "slotless",
+    "price_gp": 64000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 8th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_lattice_9th_level",
+    "name": "Spell Lattice, 9th-Level",
+    "slot": "slotless",
+    "price_gp": 81000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Contains a chosen 9th-level spell. The caster must meet the applicable class-list restriction."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast contained spell",
+        "activation": "standard",
+        "uses": "using spell slots",
+        "effect": "A spontaneous caster with the contained spell on her class list casts it as if known using spell slots. An arcanist with it on her class list casts it as if prepared using slots. A spellbook or formula-book caster may copy it as a scroll, expending the spell lattice."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

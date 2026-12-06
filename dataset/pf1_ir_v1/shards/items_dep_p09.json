@@ -1,0 +1,1080 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:cassock_of_the_black_monk",
+    "name": "Cassock of the Black Monk",
+    "slot": "body",
+    "price_gp": 34000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:oracle:revelation"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is an oracle; secondary benefit depends on occult mystery and spectral spells revelation"
+    ],
+    "bonuses": [
+      {
+        "target": "tac",
+        "bonus_type": "luck",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:oracle:revelation",
+        "hook": "oracle_revelation_selection_and_scaling",
+        "delta_formula": "grant revelation or +1 daily use",
+        "note": "An occult-mystery oracle gains spectral spells as a revelation, or one additional daily use if already known."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 71",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 71",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:incense_of_transcendence",
+    "name": "Incense of Transcendence",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "oracle only",
+      "replacement cannot exceed original revelation level"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Replace revelation",
+        "activation": "standard",
+        "uses": "consumed coil, 8 hours",
+        "effect": "Oracle replaces one revelation with another available at the same class level; effect persists 24 hours after the coil burns for 8 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_revelation_greater",
+    "name": "Ring of Revelation, Greater",
+    "slot": "ring",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:oracle:revelation"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "requires Oracle with matching mystery and sufficient oracle level for the revelation; Use Magic Device cannot emulate eligibility"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:oracle:revelation",
+        "hook": "oracle_revelation_selection_and_scaling",
+        "delta_formula": "grant one mystery revelation; +1 daily use if already known",
+        "note": "The Ring of Revelation, Greater grants its attuned mystery revelation to a level-eligible oracle, or one extra daily use when she already knows it."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_revelation_lesser",
+    "name": "Ring of Revelation, Lesser",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:oracle:revelation"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "oracle with matching mystery and revelation level; lesser ring level gate"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:oracle:revelation",
+        "hook": "oracle_revelation_selection_and_scaling",
+        "delta_formula": "grant one mystery revelation; +1 daily use if already known",
+        "note": "The Ring of Revelation, Lesser grants its attuned mystery revelation to a level-eligible oracle, or one extra daily use when she already knows it."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_revelation_superior",
+    "name": "Ring of Revelation, Superior",
+    "slot": "ring",
+    "price_gp": 24000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:oracle:revelation"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "oracle with matching mystery and revelation level; superior ring level gate"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:oracle:revelation",
+        "hook": "oracle_revelation_selection_and_scaling",
+        "delta_formula": "grant one mystery revelation; +1 daily use if already known",
+        "note": "The Ring of Revelation, Superior grants its attuned mystery revelation to a level-eligible oracle, or one extra daily use when she already knows it."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:soothsayer_s_raiment",
+    "name": "Soothsayer's Raiment",
+    "slot": "slotless",
+    "price_gp": 10300,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:oracle:revelation"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "oracle with matching mystery"
+    ],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "divination spell with percentage-based chance of success"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:oracle:revelation",
+        "hook": "oracle_revelation_selection_and_scaling",
+        "delta_formula": "grant one mystery revelation; +1 daily use if already known",
+        "note": "An eligible oracle gains the armor\u2019s mystery revelation as a class feature, or one additional daily use if already known."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:wayfinder_of_revelation",
+    "name": "Wayfinder of Revelation",
+    "slot": "slotless",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "area must be illuminated by wayfinder"
+    ],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "searching for secret doors or hidden compartments within illuminated area"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Invisibility purge",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "While creating light, fills a 40-foot-radius area with invisibility purge for 6 rounds."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Field Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Field Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bracelet_of_mercy",
+    "name": "Bracelet of Mercy",
+    "slot": "wrists",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:lay_on_hands"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has lay on hands"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_uses",
+        "delta_formula": "1",
+        "note": "Grants one additional daily use of lay on hands and the diseased mercy; if diseased mercy is already known, increases effective caster level by 4 when removing diseases."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:entropic_dust",
+    "name": "Entropic Dust",
+    "slot": "slotless",
+    "price_gp": 1500,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "target inhales dust"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Inhaled poison",
+        "activation": "standard",
+        "uses": "single dose",
+        "effect": "Inhaled poison, Fortitude DC 18; 1d2 Charisma damage each round for 6 rounds; while poisoned, channeling positive energy or using lay on hands requires concentration against DC 18."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Black Markets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Black Markets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lady_s_mercy",
+    "name": "Lady's Mercy",
+    "slot": "slotless",
+    "price_gp": 150,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "triggers when bearer succeeds at Constitution check to stabilize"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 139",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 139",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:merciful_baldric",
+    "name": "Merciful Baldric",
+    "slot": "chest",
+    "price_gp": 60000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:lay_on_hands"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_mercy_selection",
+        "delta_formula": "select 3 mercies for 24 hours",
+        "note": "Paladin selects three additional mercies of her level or lower for use that day; mercy removes the underlying curse, disease, or poison rather than suppressing it."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Select extra mercies",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Select three extra eligible mercies for 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:phylactery_of_the_shepherd",
+    "name": "Phylactery of the Shepherd",
+    "slot": "headband",
+    "price_gp": 7000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:lay_on_hands",
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "swift-action feature use requires wearer to have channel energy or lay on hands"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_uses",
+        "delta_formula": "apply feature to evaluated ally",
+        "note": "Allows lay on hands on an evaluated ally as a swift action; ends status effect."
+      },
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_uses",
+        "delta_formula": "apply feature to evaluated ally",
+        "note": "Allows channel energy on an evaluated ally as a swift action; ends status effect."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Status",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Determine one ally\u2019s health and well-being within 30 feet, as status."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vestments_of_war",
+    "name": "Vestments of War",
+    "slot": "body",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:lay_on_hands",
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "if wearer has both features, gains the applicable feature benefit"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_uses",
+        "delta_formula": "1",
+        "note": "Grants one additional daily use of channel energy."
+      },
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_uses",
+        "delta_formula": "2",
+        "note": "Grants two additional daily uses of lay on hands."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Melee Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Melee Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bastion_of_the_inheritor",
+    "name": "Bastion of the Inheritor",
+    "slot": "shield",
+    "price_gp": 22170,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "smite evil active; spend one mythic power"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_defense_sharing",
+        "delta_formula": "extend deflection bonus to allies",
+        "note": "Spend one mythic power during smite evil to grant the wearer\u2019s smite deflection bonus to allies in a 10-foot burst for 1 minute or until smite ends."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bracers_of_celestial_intervention",
+    "name": "Bracers of Celestial Intervention",
+    "slot": "wrists",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "paladin with smite evil"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_uses",
+        "delta_formula": "convert one or more uses to summon spell level",
+        "note": "Paladin expends smite evil uses to summon eligible agathions, angels, or archons; spell level equals uses expended."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Summon celestial aid",
+        "activation": "standard",
+        "uses": "smite evil uses expended",
+        "effect": "Cast summon monster at a spell level equal to the number of smite evil uses expended."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Summoner's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Summoner's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:heavenly_aegis_ring",
+    "name": "Heavenly Aegis Ring",
+    "slot": "ring",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 10,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer must take total defense to activate; only evil wearers diminish the ring\u2019s luster"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Magic circle against evil",
+        "activation": "move",
+        "uses": "10 rounds/day",
+        "effect": "When taking total defense, activate magic circle against evil centered on wearer; end as move action."
+      },
+      {
+        "name": "Holy smite",
+        "activation": "standard",
+        "uses": "spends all remaining rounds, minimum 5",
+        "effect": "While circle is active, release it as holy smite centered on wearer, excluding a 10-foot-radius area."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:holy_staff",
+    "name": "Holy Staff",
+    "slot": "slotless",
+    "price_gp": 29600,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Spell use",
+        "activation": "varies",
+        "uses": "charges",
+        "effect": "Staff provides align weapon (good only, 1 charge), detect evil (1), holy smite (2), and magic circle against evil (2)."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:inheritor_s_light",
+    "name": "Inheritor's Light",
+    "slot": "slotless",
+    "price_gp": 6555,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil",
+      "class_feature:paladin:lay_on_hands"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "healing effect targets wielder"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_healing",
+        "delta_formula": "1 additional point per die",
+        "note": "Cure spells and lay on hands used to heal wielder restore 1 additional hit point per die, up to normal maximum healing."
+      },
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_uses",
+        "delta_formula": "use inheritor\u2019s smite",
+        "note": "Allows wielder to use inheritor\u2019s smite once per day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Inheritor\u2019s smite",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Use inheritor\u2019s smite."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:insignia_of_valor",
+    "name": "Insignia of Valor",
+    "slot": "slotless",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil",
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "attached to shield or armor; wearer has channel energy and smite ability"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_attack_trigger",
+        "delta_formula": "dispatch opponent with smite",
+        "note": "When wearer dispatches an opponent with a smite attack, may expend one channel energy use as swift action that round."
+      },
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_uses",
+        "delta_formula": "expend 1 on smite dispatch",
+        "note": "Allows one channel energy use as a swift action in the round wearer dispatches an opponent with a smite attack."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Expend channel energy",
+        "activation": "swift",
+        "uses": "triggered",
+        "effect": "After dispatching an opponent with a smite attack, expend one channel energy use that round."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mantle_of_the_crusader_host",
+    "name": "Mantle of the Crusader Host",
+    "slot": "chest",
+    "price_gp": 95000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "smite-target improvement applies to paladin wearer"
+    ],
+    "bonuses": [
+      {
+        "target": "dr",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "against attacks from evil creatures; becomes DR 5/- against demon-subtype attacks and against paladin smite target"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_damage_reduction",
+        "delta_formula": "DR 5/- against smite target",
+        "note": "Against the target of the wearer\u2019s smite, damage reduction becomes 5/-."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:raiment_of_the_shining_crusade",
+    "name": "Raiment of the Shining Crusade",
+    "slot": "slotless",
+    "price_gp": 20750,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil"
+    ],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has smite evil"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "@cha",
+        "condition": "warded adjacent target; against attacks and effects originating from evil creatures"
+      },
+      {
+        "target": "ac",
+        "bonus_type": "deflection",
+        "formula": "@cha",
+        "condition": "warded adjacent target; against attacks and effects originating from evil creatures"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_defensive_ward",
+        "delta_formula": "Charisma bonus deflection AC and resistance saves for adjacent ally",
+        "note": "Spend one smite evil use as an immediate action to ward an adjacent creature; grant deflection AC and resistance saves equal to Charisma bonus against evil-origin attacks and effects for 1 round."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Defensive ward",
+        "activation": "immediate",
+        "uses": "one smite evil use",
+        "effect": "Ward adjacent creature for 1 round with deflection AC and resistance saves equal to wearer\u2019s Charisma bonus against evil-origin attacks and effects."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Armor Masters Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Armor Masters Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:righteous_fist_amulet",
+    "name": "Righteous Fist Amulet",
+    "slot": "neck",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil",
+      "class_feature:inquisitor:judgment"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while using divine retribution such as cleric smite, inquisitor smiting judgment, or paladin smite"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "divine_retribution_unarmed_strike",
+        "delta_formula": "unarmed strikes as if Improved Unarmed Strike",
+        "note": "While using divine retribution such as paladin smite, grants unarmed strikes as if the wearer had Improved Unarmed Strike."
+      },
+      {
+        "feature_id": "class_feature:inquisitor:judgment",
+        "hook": "divine_retribution_unarmed_strike",
+        "delta_formula": "unarmed strikes as if Improved Unarmed Strike",
+        "note": "While using inquisitor smiting judgment, grants unarmed strikes as if the wearer had Improved Unarmed Strike."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:scepter_of_heaven",
+    "name": "Scepter of Heaven",
+    "slot": "slotless",
+    "price_gp": 74000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "most powers require good-aligned wielder; evil wielder gains one non-removable negative level while holding"
+    ],
+    "bonuses": [
+      {
+        "target": "cl",
+        "bonus_type": "sacred",
+        "formula": "2",
+        "condition": "caster level checks to dispel evil-descriptor spells or effects created by evil outsiders"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bless weapon",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use bless weapon on command."
+      },
+      {
+        "name": "Spear of purity",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Shoot a spear of purity from the scepter."
+      },
+      {
+        "name": "Holy smite, holy sword, holy word",
+        "activation": "varies",
+        "uses": "each 1/day",
+        "effect": "Use each listed spell once per day."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:staff_of_power",
+    "name": "Staff of Power",
+    "slot": "slotless",
+    "price_gp": 235000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "retributive strike breaks staff; affects wielder per described risk"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Staff spells",
+        "activation": "varies",
+        "uses": "charges",
+        "effect": "Cast listed staff spells for charges."
+      },
+      {
+        "name": "Double damage",
+        "activation": "free",
+        "uses": "1 charge",
+        "effect": "Spend one charge for double damage (x3 on critical hit) for 1 round."
+      },
+      {
+        "name": "Retributive strike",
+        "activation": "standard",
+        "uses": "break staff",
+        "effect": "Break staff to release stored charges in a 30-foot spread; damage is 20, 15, or 10 per charge by distance band, DC 17 Reflex halves; wielder has 50% chance of planar travel, otherwise dies."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

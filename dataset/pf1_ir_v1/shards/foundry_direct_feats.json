@@ -1,0 +1,626 @@
+[
+  {
+    "entity_type": "feat",
+    "id": "feat:agile_maneuvers",
+    "name": "Agile Maneuvers",
+    "feat_type": "combat",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "untyped",
+        "formula": ">-",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:defensive_combat_training",
+    "name": "Defensive Combat Training",
+    "feat_type": "combat",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "@attributes.hd.total - @attributes.bab.total",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:dodge",
+    "name": "Dodge",
+    "feat_type": "combat",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "dodge",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:fleet",
+    "name": "Fleet",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "speed",
+        "bonus_type": "untyped",
+        "formula": "if(and(lt(@armor.type, 2), lt(@attributes.encumbrance.level, 1)), 5)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:great_fortitude",
+    "name": "Great Fortitude",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "fort",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:improved_initiative",
+    "name": "Improved Initiative",
+    "feat_type": "combat",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "init",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:improved_natural_armor",
+    "name": "Improved Natural Armor",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "nac",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Bestiary",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Bestiary",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:iron_will",
+    "name": "Iron Will",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "will",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:lightning_reflexes",
+    "name": "Lightning Reflexes",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "ref",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:toughness",
+    "name": "Toughness",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "mhp",
+        "bonus_type": "untyped",
+        "formula": "max(3, @attributes.hd.total)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-core structured changes",
+    "confidence": 0.98,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:ability_mastery",
+    "name": "Ability Mastery",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "str",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "Magic Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magic Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:skill_focus_acrobatics",
+    "name": "Skill Focus (Acrobatics)",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "acrobatics",
+        "bonus_type": "untyped",
+        "formula": "ifelse(gte(@skills.acr.rank,10),6,3)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "FoundryVTT pf1-content structured changes",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "FoundryVTT pf1-content structured changes",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:skill_focus_intimidate",
+    "name": "Skill Focus (Intimidate)",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "intimidate",
+        "bonus_type": "untyped",
+        "formula": "ifelse(gte(@skills.int.rank,10),6,3)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "FoundryVTT pf1-content structured changes",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "FoundryVTT pf1-content structured changes",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:skill_focus_perception",
+    "name": "Skill Focus (Perception)",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "ifelse(gte(@skills.per.rank,10),6,3)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "FoundryVTT pf1-content structured changes",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "FoundryVTT pf1-content structured changes",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:skill_focus_stealth",
+    "name": "Skill Focus (Stealth)",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "untyped",
+        "formula": "ifelse(gte(@skills.ste.rank,10),6,3)",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "FoundryVTT pf1-content structured changes",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "FoundryVTT pf1-content structured changes",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "feat",
+    "id": "feat:uncanny_alertness",
+    "name": "Uncanny Alertness",
+    "feat_type": "general",
+    "source_origin": "foundry_direct",
+    "prereqs": {
+      "bab": 0,
+      "abilities": {},
+      "feats": [],
+      "class_features": [],
+      "caster_level": 0
+    },
+    "depends_on": [],
+    "activation": "passive",
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "triggers": [],
+    "combat_effect": {
+      "foundry_direct_bonuses": true
+    },
+    "rule_citation": "FoundryVTT pf1-content structured changes",
+    "confidence": 0.98,
+    "source_book": "Ultimate Magic",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

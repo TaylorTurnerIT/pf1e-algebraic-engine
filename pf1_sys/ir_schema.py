@@ -19,6 +19,10 @@ from pf1_sys.rules_reference import OFFICIAL_BONUS_TYPES, STACKING_BONUS_TYPES
 
 VALID_ACTIVATIONS = frozenset({"passive", "free", "swift", "move", "standard", "full_round", "immediate", "triggered"})
 VALID_DEP_STATUS = frozenset({"standalone", "class_feature_dependent", "consumable_or_mount"})
+VALID_SLOTS = frozenset({
+    "belt", "body", "chest", "eyes", "feet", "hands", "head", "headband",
+    "neck", "ring", "shoulders", "wrists", "slotless", "weapon", "armor", "shield",
+})
 VALID_TARGETS = frozenset({
     "ac", "aac", "nac", "tac", "attack", "mattack", "rattack", "damage", "mdamage", "rdamage",
     "allSavingThrows", "fort", "ref", "will", "str", "dex", "con", "int", "wis", "cha",
@@ -157,6 +161,14 @@ def verify_ir_record(
             errors.append(f"{label}: invalid dependency_status '{rec['dependency_status']}'")
         if rec["activation"] not in VALID_ACTIVATIONS:
             errors.append(f"{label}: invalid activation '{rec['activation']}'")
+        if str(rec.get("slot", "")).strip().lower() not in VALID_SLOTS:
+            errors.append(f"{label}: non-canonical slot '{rec.get('slot')}'")
+        for gi, ga in enumerate(rec.get("granted_actions") or []):
+            if not isinstance(ga, dict):
+                errors.append(f"{label}.granted_actions[{gi}]: must be object, got {type(ga).__name__}")
+        for fi, fm in enumerate(rec.get("feature_modifiers") or []):
+            if not isinstance(fm, dict):
+                errors.append(f"{label}.feature_modifiers[{fi}]: must be object, got {type(fm).__name__}")
         _check_bonus_list(rec["bonuses"], label, errors)
 
         # Enforce strict consistency between dependency_status & depends_on

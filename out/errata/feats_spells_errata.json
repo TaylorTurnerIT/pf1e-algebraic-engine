@@ -1,0 +1,565 @@
+{
+  "domain": "feats_spells",
+  "rulings": [
+    {
+      "entity": "Crane Style",
+      "entity_type": "feat",
+      "official_ruling": "While fighting defensively using Crane Style, the attack roll penalty for fighting defensively is reduced by 2 (from -4 to -2), and the dodge bonus to AC for fighting defensively increases by +1 (to +3, or +4 with 3+ Acrobatics ranks). Requires Dodge, Improved Unarmed Strike, and BAB +2 or monk level 1st.",
+      "source_citation": "Ultimate Combat (2nd Printing Errata) / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Add structured fighting-defensively attack penalty reduction (+2 to attack, reducing -4 to -2) alongside the existing +1 dodge AC bonus in bonuses/combat_effect, and set activation to swift (style entry) with passive stance effect."
+    },
+    {
+      "entity": "Crane Wing",
+      "entity_type": "feat",
+      "official_ruling": "Ultimate Combat errata replaced the original unconditional 1/round auto-deflect while fighting defensively. Post-errata: while fighting defensively with at least one hand free, gain a +4 dodge bonus to AC against melee attacks; if a melee attack misses you by 4 or less, you lose this dodge bonus until the start of your next turn. Auto-deflecting one melee attack applies only when taking the total defense action instead of fighting defensively.",
+      "source_citation": "Ultimate Combat (2nd Printing Errata, p. 93) / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Prose in combat_effect.rules_text already contains post-errata wording (though truncated mid-sentence in Combat Trick), but conditions, bonuses, and triggers are empty. Add structured +4 dodge AC vs melee attacks (requires fighting defensively + at least one free hand, expires until next turn if a melee attack misses by <= 4), add total-defense single melee deflection trigger, and restore truncated rules_text."
+    },
+    {
+      "entity": "Crane Riposte",
+      "entity_type": "feat",
+      "official_ruling": "Ultimate Combat errata updated Crane Riposte to match errata'd Crane Wing: reduces the fighting defensively attack penalty by an additional 1 (to -1 total with Crane Style), and whenever you are fighting defensively and lose the Crane Wing dodge bonus because an attack misses you by 4 or less (or deflect an attack via total defense), that attacker provokes an attack of opportunity from you.",
+      "source_citation": "Ultimate Combat (2nd Printing Errata, p. 93) / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "If added to feat shards, encode the post-errata trigger (AoO when a melee attack misses by <= 4 and strips Crane Wing dodge bonus while fighting defensively, plus -1 total fighting defensively attack penalty), not pre-errata auto-deflect wording."
+    },
+    {
+      "entity": "Pummeling Style",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Class Guide July 2015 errata completely rewrote Pummeling Style. It no longer pools all attacks into one roll where a single critical threat turns the entire full attack into a critical hit. Post-errata: roll each unarmed strike normally during a full-attack action or flurry of blows against a single target, and total the damage from all hits before applying DR once. Works ONLY with unarmed strikes regardless of other abilities (explicitly blocking Feral Combat Training / natural or manufactured weapons).",
+      "source_citation": "Advanced Class Guide Errata (July 2015) / Paizo ACG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard only encodes combat_effect.style_stance='pummeling_style' with no mechanical rules and a broken semicolon split in prereqs. Add structured post-errata mechanics (pool unarmed full-attack/flurry damage against one target before applying DR once; individual critical rolls; unarmed strikes only, overriding Feral Combat Training) and fix prereqs formatting."
+    },
+    {
+      "entity": "Pummeling Charge",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Class Guide errata raised prerequisites to Improved Unarmed Strike, Pummeling Style, and BAB +12 OR brawler level 8th OR monk level 8th (originally BAB +8). Allows making a full attack or flurry of blows at the end of a charge only if all attacks qualify for Pummeling Style (unarmed strikes against a single target); standard +2 charge attack bonus applies to the attacks.",
+      "source_citation": "Advanced Class Guide Errata (July 2015) / Paizo ACG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Prereqs and rules_text match post-errata BAB +12 / brawler 8 / monk 8, but structured mechanics are absent and prereqs has a malformed semicolon entry ('Pummeling Style; base attack bonus +12'). Add structured pounce-on-charge combat_effect restricted to unarmed strikes against a single target and normalize prereqs."
+    },
+    {
+      "entity": "Slashing Grace",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Class Guide errata expanded weapon selection to light or one-handed slashing weapons, treats the chosen weapon as a one-handed piercing weapon for Swashbuckler abilities/feats, and added the restriction: 'You do not gain this benefit while fighting with two weapons or using flurry of blows, or any time another hand is otherwise occupied.' Official Paizo FAQ explicitly confirms Spell Combat, TWF, flurry of blows, and brawler's flurry do NOT work with Slashing Grace; bucklers ARE allowed because they do not occupy the hand. Does not grant Dex to attack rolls for non-finesseable one-handed weapons without a separate ability.",
+      "source_citation": "Advanced Class Guide Errata (July 2015) / Paizo ACG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard has placeholder combat_effect={'dex_to_damage_weapon': 'Slashing Grace'} with empty conditions. Replace with chosen light/one-handed slashing weapon parameter, require free off-hand (buckler allowed), explicitly block TWF, flurry of blows, brawler's flurry, and Magus Spell Combat, and note counts-as-piercing for Swashbuckler abilities."
+    },
+    {
+      "entity": "Fencing Grace",
+      "entity_type": "feat",
+      "official_ruling": "Ultimate Intrigue reprint and Paizo FAQ align Fencing Grace with Slashing Grace: grants Dex to damage with a rapier and +2 CMD vs disarm while having 1+ panache, ONLY while wielding the rapier in one hand with the other hand unoccupied (buckler allowed). Explicitly does NOT work while fighting with two weapons, using flurry of blows, brawler's flurry, or Magus Spell Combat.",
+      "source_citation": "Ultimate Intrigue (reprint errata) / Paizo ACG & UI FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard has placeholder combat_effect={'dex_to_damage_weapon': 'Fencing Grace'} with empty conditions and omits the panache disarm CMD bonus. Set weapon='rapier', add free off-hand condition (buckler allowed; excludes TWF, flurry, and Spell Combat), and add conditional +2 CMD vs disarm with panache >= 1."
+    },
+    {
+      "entity": "Dervish Dance",
+      "entity_type": "feat",
+      "official_ruling": "Grants Dex to attack and damage with a scimitar wielded in one hand (treating scimitar as a one-handed piercing weapon for all feats and class abilities that require such a weapon). Cannot be used if carrying a weapon or shield in the off hand. Unlike Slashing Grace and Fencing Grace, Dervish Dance never received the 'hand otherwise occupied' errata clause, so under RAW it DOES work with Magus Spell Combat (though not with TWF or shields in the off hand).",
+      "source_citation": "Inner Sea World Guide / Paizo Rules FAQ (Slashing Grace vs. Dervish Dance)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard has placeholder combat_effect={'dex_to_damage_weapon': 'Dervish Dance'} with empty conditions. Set weapon='scimitar', encode Dex to both attack and damage, add condition 'no weapon or shield in off hand' (distinct from Slashing/Fencing Grace so Spell Combat remains permitted while TWF/shields remain blocked)."
+    },
+    {
+      "entity": "Divine Protection",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Class Guide errata heavily nerfed Divine Protection from a permanent passive +Cha bonus to all saving throws into a 1/day immediate action: 'Once per day as an immediate action before rolling a saving throw, you can add your Charisma modifier on that saving throw.' Does not stack if Cha already applies to that save (e.g., Paladin Divine Grace). Characters with charmed life can apply it after rolling but before the result is revealed. Prereqs changed to Cha 13, Knowledge (religion) 5 ranks.",
+      "source_citation": "Advanced Class Guide Errata (July 2015) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "Not currently in shards. If added, encode post-errata 1/day immediate action (+Cha to one save before roll, non-stacking with other Cha-to-save bonuses, prereqs Cha 13 & Knowledge (religion) 5 ranks), NOT pre-errata permanent +Cha to all saves."
+    },
+    {
+      "entity": "Power Attack",
+      "entity_type": "feat",
+      "official_ruling": "Trade -1 melee attack/CMB for +2 melee damage (scaling by -1/+2 at BAB +4 and every +4 thereafter). Damage bonus increases by +50% (+3 per step) for two-handed weapons, one-handed weapons wielded in two hands, or primary natural weapons that add 1.5x Strength modifier (such as a creature's sole natural attack). Damage bonus is halved (-50%, +1 per step) for off-hand weapons and secondary natural weapons. Does not apply to touch attacks or non-HP damage.",
+      "source_citation": "Core Rulebook (6th Printing) / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "Not in feat shards (likely handled in engine core). Verify combat engine implements +50% damage for sole primary natural weapons adding 1.5x Str and -50% for secondary natural/off-hand weapons, and excludes touch attacks."
+    },
+    {
+      "entity": "Deadly Aim",
+      "entity_type": "feat",
+      "official_ruling": "Trade -1 ranged attack for +2 ranged weapon damage (scaling at BAB +4 and every +4 thereafter). Does NOT apply to touch attacks (including firearms within first range increment when targeting touch AC, unless a specific exception applies, and ray spells) or effects that do not deal hit point damage. Applies only to ranged weapons.",
+      "source_citation": "Core Rulebook (6th Printing) / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "Not in feat shards. Verify combat engine excludes ranged touch attacks (spells/rays) and non-HP damage effects from Deadly Aim."
+    },
+    {
+      "entity": "Piranha Strike",
+      "entity_type": "feat",
+      "official_ruling": "Applies ONLY when wielding a light weapon (does NOT apply to one-handed finesseable weapons like rapiers, whips, or scimitars via Dervish Dance). Trade -1 melee attack/CMB for +2 damage (scaling at BAB +4 and every +4 thereafter); halved (-50%) for off-hand weapons or secondary natural weapons; cannot be combined with Power Attack; does not apply to touch attacks.",
+      "source_citation": "Sargava, the Lost Colony / Archives of Nethys / Paizo Rules FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Prose in combat_effect.rules_text is accurate, but conditions, bonuses, and structured combat_effect fields are missing. Encode toggleable -1*(1+floor(bab/4)) attack/CMB and +2*(1+floor(bab/4)) damage restricted strictly to light weapons (halved for off-hand/secondary natural, mutually exclusive with Power Attack, no touch attacks)."
+    },
+    {
+      "entity": "Furious Focus",
+      "entity_type": "feat",
+      "official_ruling": "Removes the Power Attack penalty on the first melee attack roll made each turn ONLY when wielding a two-handed weapon or a one-handed weapon with two hands. Does not apply to natural weapons (even sole 1.5x Str natural attacks) because they are not wielded with two hands, and does not remove Power Attack penalties on iterative attacks or AoOs after the first attack.",
+      "source_citation": "Advanced Player's Guide / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "Not in feat shards. If implemented, restrict to first melee attack each turn with a two-handed weapon or one-handed weapon wielded two-handed, excluding natural attacks."
+    },
+    {
+      "entity": "Dazing Assault",
+      "entity_type": "feat",
+      "official_ruling": "Take a -5 penalty on all melee attack rolls and combat maneuver checks until your next turn to force opponents hit by melee attacks to make a Fortitude save (DC 10 + BAB) or be dazed for 1 round. Penalty is separate from Power Attack and stacks cumulatively with Power Attack if both are active; applies to CMB checks as well as melee attacks.",
+      "source_citation": "Advanced Player's Guide (p. 156) / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Rules text matches official text, but structured mechanics are absent (bonuses/conditions/triggers empty). Add toggleable -5 melee attack/CMB penalty lasting until start of next turn, stacking with Power Attack, and on-hit Fort save (DC 10 + BAB) vs dazed 1 round."
+    },
+    {
+      "entity": "Stunning Assault",
+      "entity_type": "feat",
+      "official_ruling": "Take a -5 penalty on all melee attack rolls and combat maneuver checks until your next turn to force opponents hit by melee attacks to make a Fortitude save (DC 10 + BAB) or be stunned for 1 round. Penalty stacks cumulatively with Power Attack (and Dazing Assault if both used); lasts until start of next turn.",
+      "source_citation": "Advanced Player's Guide (p. 171) / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Rules text matches official text, but structured mechanics are absent. Add toggleable -5 melee attack/CMB penalty lasting until start of next turn and on-hit Fort save (DC 10 + BAB) vs stunned 1 round."
+    },
+    {
+      "entity": "Spell Perfection",
+      "entity_type": "feat",
+      "official_ruling": "For one chosen spell: (1) Apply any one metamagic feat you possess without increasing spell level or casting time, ONLY as long as the total modified spell level (including the waived metamagic feat's level adjustment) does not exceed 9th level (so a 9th-level spell cannot add any level-increasing metamagic; a 6th-level spell cannot add Quicken +4 since 6+4=10 > 9). (2) Doubles ONLY set flat numerical bonuses granted by feats (e.g., Spell Focus, Greater Spell Focus, Spell Penetration, Weapon Focus [ray])—does NOT double variable dice increases (Intensified Spell), multipliers (Empower Spell), non-numerical riders, traits, or class features.",
+      "source_citation": "Advanced Player's Guide (p. 170) / Paizo APG Rules Clarifications",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Rules text is present, but structured mechanics are missing. Encode free_metamagic_count=1, pre_waiver_max_effective_level=9 (must possess the metamagic feat, not rod), and double_flat_feat_bonuses_only=true (explicitly excluding dice caps, multipliers, non-numerical feats, and traits)."
+    },
+    {
+      "entity": "Sacred Summons",
+      "entity_type": "feat",
+      "official_ruling": "Allows casting summon monster as a standard action instead of 1 round ONLY for creatures whose alignment subtype(s) EXACTLY match the caster's aura class feature. Templates such as Celestial or Fiendish do NOT add alignment subtypes, so celestial/fiendish animals do not qualify; a Neutral Good caster with only a Good aura matches only [good] creatures (not [lawful, good] archons or [chaotic, good] azatas). Works with any class granting the aura class feature (cleric, warpriest, inquisitor, paladin, etc.).",
+      "source_citation": "Ultimate Magic (p. 155) / Paizo Ultimate Magic FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fz",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard has depends_on=['class_feature:paladin:aura'] only (missing cleric/warpriest/inquisitor aura) and no structured casting-time reduction rule. Expand aura dependencies and add structured cast_time='standard' gated by exact alignment-subtype match (excluding template-only celestial/fiendish creatures without native alignment subtypes)."
+    },
+    {
+      "entity": "Evolved Summoned Monster",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Class Guide errata nerfed Evolved Summoned Monster to explicitly ban selecting the 'pounce' or 'reach' 1-point evolutions, and restricts evolutions that grant additional attacks or enhance existing attacks to Medium or larger summoned creatures. Only one creature per casting gains the evolution (even if multiple creatures are summoned).",
+      "source_citation": "Advanced Class Guide Errata (July 2015) / Paizo ACG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Prose in combat_effect.rules_text already reflects post-errata exclusions ('other than pounce or reach', Medium+ for attack evolutions), though truncated at the end of Special. Restore truncated Special text and add structured combat_effect constraints (1-point evolution, excluded=['pounce', 'reach'], attack_evolution_min_size='Medium', max_affected_creatures=1)."
+    },
+    {
+      "entity": "Fey Foundling",
+      "entity_type": "feat",
+      "official_ruling": "1st-level-only feat: adds +2 HP per die rolled whenever you receive magical healing (applies to spells, Lay on Hands, and Channel Energy received by yourself, NOT to flat/non-dice healing like Infernal Healing or Extraordinary Fast Healing/Regeneration); grants +2 untyped bonus on saves vs death effects; causes +1 extra damage from cold iron weapons.",
+      "source_citation": "Inner Sea World Guide / Pathfinder Companion: Adventurer's Armory",
+      "url": "https://paizo.com/pathfinder/faq",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard puts '+2 hp per die of magical healing received' inside conditions instead of structured bonuses/combat_effect, and omits the '+1 damage from cold iron weapons' vulnerability from structured fields. Add structured magical_healing_bonus_per_die=2 (requires rolled dice + magical source, excluding fast healing) and cold_iron_damage_vulnerability=1."
+    },
+    {
+      "entity": "Bodyguard",
+      "entity_type": "feat",
+      "official_ruling": "Paizo APG FAQ explicitly clarifies that Bodyguard does NOT remove the standard requirements of the Aid Another action: you must still threaten the attacking enemy (not merely be adjacent to the ally) to use an AoO to grant +2 AC to an adjacent ally via Aid Another (DC 10 attack roll). Consumes an AoO even though the foe's attack does not itself provoke one.",
+      "source_citation": "Advanced Player's Guide / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard has raw rules_text in triggers and combat_effect but omits the FAQ requirement that you must threaten the attacking enemy. Add structured trigger mechanics: consume_aoo=true, ally_adjacent=true, must_threaten_attacker=true, aid_another_ac_only=true, aid_another_ac_bonus=2."
+    },
+    {
+      "entity": "Step Up",
+      "entity_type": "feat",
+      "official_ruling": "When an adjacent foe takes a 5-foot step away from you, you may take a 5-foot step as an immediate action into an adjacent square (ending adjacent to the foe). Reduces your movement speed by 5 feet on your next turn and prevents you from taking a 5-foot step on your next turn. Triggers ONLY on an adjacent foe's 5-foot step (not normal movement, withdraw, teleportation, or forced movement). Following Step extends the follow distance to 10 feet without provoking AoOs and removes the next-turn 5-foot-step lockout.",
+      "source_citation": "Core Rulebook (6th Printing, p. 134) / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard encodes activation='passive' and combat_effect={'step_up_immediate_follow': true, 'distance_ft': 5} without immediate-action cost, trigger condition ('adjacent foe 5-foot step'), or next-turn drawback (cannot take 5-ft step next turn; move speed reduced by 5 ft). Fix activation/triggers on Step Up and add missing prereqs ('Dex 13, Step Up') on Following Step."
+    },
+    {
+      "entity": "Vital Strike",
+      "entity_type": "feat",
+      "official_ruling": "Paizo Core Rulebook FAQ strictly limits Vital Strike (and Improved/Greater Vital Strike) to the specific 'attack action' (a standard action). It CANNOT be combined with Charge, Spring Attack, Cleave, Whirlwind Attack, full-attack actions, or Attacks of Opportunity. Multiplies ONLY base weapon damage dice (2x/3x/4x); extra damage dice are NOT multiplied on a critical hit, and flat modifiers (Str, Power Attack, enhancement) or precision/energy dice (Sneak Attack, flaming) are never multiplied.",
+      "source_citation": "Core Rulebook (6th Printing) / Paizo Core Rulebook FAQ (Vital Strike & Spring Attack/Charge)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Vital Strike, Improved Vital Strike, and Greater Vital Strike all have activation='passive' and only {'vital_strike_weapon_dice_mult': 2|3|4}. Change activation to 'standard' (attack action only), add explicit exclusions (no_charge, no_spring_attack, no_cleave, no_aoo, no_full_attack), and mark extra_dice_not_multiplied_on_crit=true and base_weapon_dice_only=true."
+    },
+    {
+      "entity": "Dazing Spell",
+      "entity_type": "feat",
+      "official_ruling": "Metamagic (+3 spell level): a creature damaged by a Dazing Spell is dazed for a number of rounds equal to the ORIGINAL level of the spell (NOT 1 + spell_level). If the spell allows a saving throw, a successful save of that spell's own type negates the daze; ONLY if the spell allows no save does the target get a Will save (NOT Fortitude) to negate the daze.",
+      "source_citation": "Advanced Player's Guide (p. 157) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "CRITICAL CONFLICT: Shard has dazing_spell_duration_formula='1 + spell_level rounds' and save='fortitude negates', and omits +3 slot adjustment. Change duration to 'original_spell_level rounds', save to 'spell save negates, or Will negates if spell allows no save', and add metamagic_slot_adjustment=3."
+    },
+    {
+      "entity": "Dragon Style / Dragon Ferocity",
+      "entity_type": "feat",
+      "official_ruling": "Paizo Ultimate Combat FAQ confirms Dragon Style grants 1.5x Strength bonus on the first unarmed strike each round (and lets you charge/run through difficult terrain and allies), and Dragon Ferocity stacks an additional +0.5x Strength bonus, yielding 2x Strength bonus on the first unarmed strike and 1.5x Strength bonus on all subsequent unarmed strikes in the round.",
+      "source_citation": "Ultimate Combat / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Both shards only store style_stance tags (plus Dragon Style's +2 save bonus) and omit the unarmed Strength damage multipliers (1.5x first hit for Dragon Style; 2.0x first hit and 1.5x subsequent hits for Dragon Ferocity) and difficult-terrain charge benefit."
+    },
+    {
+      "entity": "Boar Style",
+      "entity_type": "feat",
+      "official_ruling": "Paizo Ultimate Combat FAQ clarifies that Boar Style's 2d6 extra 'tear flesh' damage (once per round when hitting a foe with two or more unarmed strikes) is instantaneous rend-like damage, NOT ongoing bleed damage (ongoing 1d6 bleed comes from Boar Shred).",
+      "source_citation": "Ultimate Combat / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard only encodes style_stance='boar_style'. Add structured once-per-round 2d6 instantaneous (non-bleed) extra damage trigger on >= 2 unarmed hits against the same target, plus optional bludgeoning/slashing unarmed damage."
+    },
+    {
+      "entity": "Shield Master",
+      "entity_type": "feat",
+      "official_ruling": "Paizo Core Rulebook FAQ clarifies that Shield Master's wording ('do not suffer any penalties on attack rolls made with a shield while wielding another weapon') negates ONLY Two-Weapon Fighting penalties on shield bash attack rolls—NOT unrelated penalties such as shaken, nonproficiency, or squeezing. Still adds the shield's enhancement bonus to shield attack and damage rolls.",
+      "source_citation": "Core Rulebook / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard only has raw CRB rules_text without the FAQ scope limitation or structured bonuses. Encode twf_penalty_negated_for_shield_bash=true (TWF penalties only) and shield_enhancement_to_atk_dmg=true."
+    },
+    {
+      "entity": "Fury's Fall",
+      "entity_type": "feat",
+      "official_ruling": "Adds Dexterity bonus to trip CMB (in addition to Strength). Under the official Paizo Core Rulebook FAQ on stacking ability modifiers, you cannot add the same ability modifier twice to the same roll—so Fury's Fall does NOT stack Dexterity twice when combined with Agile Maneuvers (which replaces Str with Dex on CMB).",
+      "source_citation": "Cheliax, Empire of Devils / Paizo Core Rulebook FAQ (Ability Modifier Stacking)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard only has raw Foundry YAML text. Add structured +Dex bonus to trip CMB with explicit non-stacking flag preventing double-Dex application with Agile Maneuvers."
+    },
+    {
+      "entity": "Clustered Shots",
+      "entity_type": "feat",
+      "official_ruling": "During a full-attack action with ranged weapons against a single opponent, total the damage from all hits before applying Damage Reduction once. Applies ONLY to Damage Reduction (does NOT pool against energy resistance or object hardness, and does not bypass DR type requirements).",
+      "source_citation": "Ultimate Combat (p. 92) / Paizo Ultimate Combat FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard encodes clustered_shots_dr_once=true and same_target_full_attack=true, which is mostly right; add explicit scope flags dr_only=true (does not apply to energy resistance or hardness)."
+    },
+    {
+      "entity": "Shatter Defenses",
+      "entity_type": "feat",
+      "official_ruling": "Any shaken, frightened, or panicked opponent hit by your chosen weapon this round becomes flat-footed to YOUR attacks until the end of your next turn. Does not make the target flat-footed against the initial triggering hit itself, nor flat-footed to allies' attacks.",
+      "source_citation": "Core Rulebook (p. 133)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_pilot_luna.json",
+      "recommended_fix": "Shard combat_effect.rules_text only contains the 1-sentence flavor text with zero mechanical rules. Add structured on-hit trigger (if target is shaken/frightened/panicked, target becomes flat-footed vs attacker's subsequent attacks until end of attacker's next turn)."
+    },
+    {
+      "entity": "Selective Spell",
+      "entity_type": "feat",
+      "official_ruling": "Advanced Player's Guide errata restricted Selective Spell strictly to area-effect spells with a duration of Instantaneous (cannot exclude allies from ongoing area spells such as Black Tentacles or Solid Fog).",
+      "source_citation": "Advanced Player's Guide Errata / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "matches",
+      "shard_file": "dataset/pf1_ir_v1/shards/feats_scale_luna.json",
+      "recommended_fix": "Shard rules_text already includes 'with an area effect and a duration of instantaneous' and metamagic_slot_adjustment=1; optionally expose instantaneous_area_only=true as a structured field."
+    },
+    {
+      "entity": "Snowball",
+      "entity_type": "spell",
+      "official_ruling": "Ultimate Wilderness (2017) reprint / PFS campaign update superseded the original People of the North version. Changed school from Conjuration (creation) to Evocation [cold, water], changed Spell Resistance from No to Yes, and removed the Fortitude save / 1-round staggered rider completely (Saving Throw: none; 1d6/CL cold max 5d6 via ranged touch attack).",
+      "source_citation": "Ultimate Wilderness (p. 235) / Paizo PFS Campaign Clarifications",
+      "url": "https://paizo.com/pathfinder/faq",
+      "shard_status": "matches",
+      "shard_file": "dataset/pf1_ir_v1/shards/foundry_direct_spells.json",
+      "recommended_fix": "Not present in spells_pilot_luna.json or spells_scale_luna.json; present in foundry_direct_spells.json where it ALREADY matches the post-errata Ultimate Wilderness printing (school='evo', sr=true, save_type='none', no stagger, (min(5, @cl))d6 cold ranged touch)."
+    },
+    {
+      "entity": "Paragon Surge",
+      "entity_type": "spell",
+      "official_ruling": "Advanced Race Guide errata & FAQ locked the feat choice per day: 'The first time each day that you cast paragon surge, you must select a feat and make all the associated choices that come with it. Once that choice is made, it is set for the day and additional castings must make the exact same decisions.' Half-elf only, 3rd-level transmutation (polymorph), duration 1 min/level, +2 enhancement Dex and Int, grants one qualifying feat.",
+      "source_citation": "Advanced Race Guide Errata / Paizo ARG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1gj",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "Foundry prose contains the post-errata daily lock text, but mechanics={'summary': ''} is completely empty. Populate structured mechanics: half_elf_only=true, subschool='polymorph', duration='1 min/level', dex_enhancement=2, int_enhancement=2, temp_feat_count=1, feat_choice_locked_per_day=true."
+    },
+    {
+      "entity": "Emergency Force Sphere",
+      "entity_type": "spell",
+      "official_ruling": "4th-level evocation [force] (Cheliax, Empire of Devils). Casting time: 1 immediate action; Duration: 1 round/level (D); Effect: 5-ft.-radius hemisphere of force centered on you; Saving Throw: none; SR: no. Functions as Wall of Force (blocks Line of Effect completely while preserving Line of Sight; destroyed by Disintegrate; bypassed by teleportation/incorporeal/burrow) with hardness 20 and 10 HP per caster level. Unlike Resilient Sphere, grants NO Reflex save by RAW; Paizo Large-creature centered-on-you FAQ measures radius from the creature's space edges.",
+      "source_citation": "Cheliax, Empire of Devils (p. 23) / Paizo Core Rulebook FAQ (Centered on You)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICTS: (1) school='evoation' typo (fix to 'evocation'); (2) mechanics.duration_rounds=1 is WRONG—official duration is '1 round/level (D)' (not 1 round); (3) mechanics.summary is empty and omits hardness=20, hp_formula='10 * @cl', radius_ft=5, blocks_line_of_effect=true, blocks_line_of_sight=false, destroyed_by_disintegrate=true."
+    },
+    {
+      "entity": "Antimagic Field",
+      "entity_type": "spell",
+      "official_ruling": "6th-level abjuration, 10-ft.-radius emanation centered on you, 10 min/level (D), Saving Throw: none, Spell Resistance: see text (SR applies if AMF is brought onto an existing summoned creature that has SR—must make CL check vs SR to make it wink out). Suppresses spells, SLAs, Su abilities, and magic items (does not dispel; duration ticks down); blocks magical line of effect but not mundane physical attacks/missiles; summoned and incorporeal creatures wink out.",
+      "source_citation": "Core Rulebook (6th Printing, p. 244) / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "Shard has sr=false (should note SR: see text for summoned creatures with SR) and omits key structured mechanics: suppresses_sla=true, suppresses_magic_items=true, blocks_magical_loe=true, allows_mundane_projectiles=true, summoned_and_incorporeal_wink_out=true, duration='10 min/level'."
+    },
+    {
+      "entity": "Dispel Magic",
+      "entity_type": "spell",
+      "official_ruling": "Pathfinder 1e Core Rulebook REMOVED D&D 3.5e's +10 caster level cap on Dispel Magic. Targeted dispel check is 1d20 + full uncapped caster level vs DC 11 + target spell's caster level, checked highest-CL first, ending at most 1 spell (no area dispel option in PF1e). Spell Resistance: no; Spell Penetration does not apply to dispel checks.",
+      "source_citation": "Core Rulebook (6th Printing, p. 272) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "CRITICAL 3.5E STALE-RULE CONFLICT: Shard sets mechanics.check_bonus_cap=10. Remove the +10 cap (set check_bonus_cap=null / uncapped CL) so dispel check uses full 1d20 + @cl vs DC 11 + target_cl."
+    },
+    {
+      "entity": "Dispel Magic, Greater",
+      "entity_type": "spell",
+      "official_ruling": "Pathfinder 1e Core Rulebook REMOVED D&D 3.5e's +20 caster level cap on Greater Dispel Magic. Dispel check is 1d20 + full uncapped caster level vs DC 11 + target spell's caster level. Targeted dispel rolls once and can end up to 1 spell per 4 caster levels (highest CL first); area dispel affects 20-ft.-radius burst (1 spell per creature/object); can also dispel remove-curse effects. SR: no.",
+      "source_citation": "Core Rulebook (6th Printing, p. 272) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "CRITICAL 3.5E STALE-RULE CONFLICT: Shard sets mechanics.check_bonus_cap=20. Remove the +20 cap (set check_bonus_cap=null / uncapped CL) so dispel check uses full 1d20 + @cl."
+    },
+    {
+      "entity": "Stoneskin",
+      "entity_type": "spell",
+      "official_ruling": "4th-level abjuration, Touch, 10 min/level or until discharged, Saving Throw: Will negates (harmless), Spell Resistance: Yes (harmless). Grants DR 10/adamantine up to 10 points per caster level (max 150 points); costs 250 gp diamond dust material component. DR applies only to physical weapon/natural attacks, not energy or spell damage.",
+      "source_citation": "Core Rulebook (6th Printing, p. 349)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "Shard has sr=false (should be sr=true, harmless) and omits material component cost (250 gp diamond dust) and harmless save tag. Existing DR 10/adamantine and pool min(150, @cl * 10) match CRB."
+    },
+    {
+      "entity": "Disintegrate",
+      "entity_type": "spell",
+      "official_ruling": "6th-level transmutation, ranged touch attack, Saving Throw: Fortitude partial (object), Spell Resistance: Yes. Failed save: 2d6/CL damage (max 40d6). Successful save: 5d6 damage (NOT 3d6!). Target reduced to <= 0 HP (even on a successful save) is reduced to fine dust (equipment unaffected). Can critically hit on natural 20 (doubling rolled damage dice). Against an object or force effect (e.g., Wall of Force, Emergency Force Sphere): disintegrates up to a 10-foot cube of nonliving matter or destroys the force effect (no 10d6 damage roll; attended/magic objects get Fort save).",
+      "source_citation": "Core Rulebook (6th Printing, p. 271) / Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "MULTIPLE CRITICAL CONFLICTS in spells_scale_luna.json: (1) sr=false MUST be sr=true; (2) mechanics.save_success='3d6 damage' is WRONG—must be '5d6 damage'; (3) mechanics.object_damage='10d6' is WRONG—must be '10-foot cube of nonliving matter or force effect'; (4) add dust_at_zero_hp=true and crit_multiplies_damage=true. (Note: foundry_direct_spells.json has sr=true and correct formula, though damage_type='force' is inaccurate—Disintegrate deals untyped transmutation damage, not force.)"
+    },
+    {
+      "entity": "Enervation",
+      "entity_type": "spell",
+      "official_ruling": "4th-level necromancy, ranged touch attack, Saving Throw: none, Spell Resistance: Yes. Bestows 1d4 temporary negative levels (last CL hours, max 15 hours; never become permanent) or 1d4 x 5 temp HP for 1 hour on undead. Paizo CRB FAQ clarifies feats like Weapon Specialization (ray) do NOT add to negative levels (HP-damage rays only); critical hit doubling of negative levels is a known RAW/intent ambiguity (Bestiary Energy Drain doubles on crit, strict RAW only doubles damage).",
+      "source_citation": "Core Rulebook (6th Printing, p. 277) / Paizo Core Rulebook FAQ (Weapon Specialization Ray)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "CONFLICT: Shard has sr=false (MUST be sr=true) and effect_kind='damage' without structured negative-level mechanics. Set sr=true, effect_kind='debuff', negative_levels='1d4', undead_temp_hp='1d4 * 5', excludes_ray_hp_damage_bonuses=true."
+    },
+    {
+      "entity": "Ray of Enfeeblement",
+      "entity_type": "spell",
+      "official_ruling": "Pathfinder 1e Core Rulebook changed Ray of Enfeeblement from 3.5e: imposes a Strength PENALTY (not ability damage) of 1d6 + 1 per 2 CL (max +5), cannot reduce Strength below 1, does not stack with itself, allows a Fortitude save for half, and allows Spell Resistance: Yes. Paizo CRB FAQ confirms Weapon Specialization (ray) does NOT increase the Strength penalty.",
+      "source_citation": "Core Rulebook (6th Printing, p. 330) / Paizo Core Rulebook FAQ (Weapon Specialization Ray)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "Not currently in shards. If added, encode 1st-level necromancy, sr=true, save_type='fort' (half), str_penalty='1d6 + min(5, floor(@cl / 2))', min_str=1, non_stacking=true, excludes_ray_hp_damage_bonuses=true."
+    },
+    {
+      "entity": "Animate Dead",
+      "entity_type": "spell",
+      "official_ruling": "3rd-level cleric / 4th-level wiz/sorc necromancy [evil], SR: no, Save: none, material component 25 gp onyx per HD. Single-casting creation cap: 2 HD per CL (doubled to 4 HD/CL in desecrate). Total control cap: 4 HD per CL indefinitely (newly created undead displace older ones if cap exceeded). Bloody/burning skeleton variants count as 2x HD for creation cap and onyx cost, but 1x HD toward control cap.",
+      "source_citation": "Core Rulebook (6th Printing, p. 241) / Bestiary (Skeleton Variants)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "Core caps (hd_per_cast='2 * @cl', desecrate_multiplier=2, control_hd='4 * @cl') match CRB, but shard omits onyx_cost_per_hd=25, bloody_burning_creation_hd_mult=2, and cleric level 3 vs arcane level 4 distinction."
+    },
+    {
+      "entity": "Simulacrum",
+      "entity_type": "spell",
+      "official_ruling": "7th-level illusion (shadow), Casting Time: 12 HOURS (NOT 1 standard action!), Saving Throw: NONE (NOT Will!), Spell Resistance: no, material component 500 gp powdered rubies per HD of simulacrum. Creates a partially real snow/ice duplicate with half the original's HD/levels (original HD cannot exceed 2x CL) and appropriate HP/feats/skills/abilities for that HD; remains under caster's absolute command and cannot gain levels or improve.",
+      "source_citation": "Core Rulebook (6th Printing, p. 344)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CRITICAL CONFLICTS: (1) cast_action='standard' is WRONG—must be '12 hours'; (2) save_type='will' is WRONG—must be 'none'; (3) add structured mechanics: duplicate_hd_fraction=0.5, max_original_hd='2 * @cl', ruby_cost_per_hd=500, absolute_command=true, cannot_advance=true."
+    },
+    {
+      "entity": "Shadow Conjuration",
+      "entity_type": "spell",
+      "official_ruling": "4th-level illusion (shadow), Saving Throw: Will disbelief (if interacted with); varies; see text, Spell Resistance: YES (even if the mimicked conjuration spell normally allows SR: no!). Mimics sorc/wiz conjuration (summoning) or (creation) <= 3rd level at 20% reality on successful disbelief; targets also get any save the mimicked spell allows (using Shadow Conjuration's 4th-level DC); objects automatically succeed on Will disbelief.",
+      "source_citation": "Core Rulebook (6th Printing, p. 340) / Paizo Core Rulebook Rules Clarifications",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICT: Shard sets sr=false (MUST be sr=true—shadow spells allow SR even when mimicking SR:no conjurations). Also add structured flags: secondary_save_uses_shadow_spell_dc=true, objects_auto_disbelieve=true, allowed_subschools=['summoning', 'creation']."
+    },
+    {
+      "entity": "Shadow Evocation",
+      "entity_type": "spell",
+      "official_ruling": "5th-level illusion (shadow), Saving Throw: Will disbelief (if interacted with), Spell Resistance: YES. Mimics sorc/wiz evocation <= 4th level at 20% reality on successful disbelief; targets also receive the mimicked spell's save using Shadow Evocation's 5th-level DC; objects automatically succeed on Will disbelief.",
+      "source_citation": "Core Rulebook (6th Printing, p. 340) / Paizo Core Rulebook Rules Clarifications",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICTS: (1) sr=false MUST be sr=true; (2) mechanics.mimicked_school='evoation' typo (fix to 'evocation'); (3) add secondary_save_uses_shadow_spell_dc=true and objects_auto_disbelieve=true."
+    },
+    {
+      "entity": "Haste",
+      "entity_type": "spell",
+      "official_ruling": "3rd-level transmutation, Saving Throw: Fortitude negates (harmless), SR: Yes (harmless). Grants +1 attack, +1 dodge AC, +1 Reflex saves, +30 ft enhancement speed (max double base speed), and 1 extra attack at full BAB during a full-attack action (does not stack with Speed weapon or similar). Paizo CRB FAQ confirms the extra attack works with unarmed strikes, natural/manufactured weapons, kinetic blade, and flame blade during full attacks, but NOT with single melee touch attacks from holding a spell charge.",
+      "source_citation": "Core Rulebook (6th Printing, p. 293) / Paizo Core Rulebook FAQ (Haste extra attack)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/foundry_direct_spells.json",
+      "recommended_fix": "Not in luna spell shards; in foundry_direct_spells.json it has sr=true, ac_bonus=1, atk_bonus=1, extra_attack=true, but omits Reflex +1 dodge bonus, +30 ft speed cap, non-stacking with Speed weapons, and FAQ note excluding held-charge touch spells from extra attack."
+    },
+    {
+      "entity": "Freedom of Movement",
+      "entity_type": "spell",
+      "official_ruling": "4th-level abjuration, Touch, 10 min/level, Saving Throw: Will negates (harmless), Spell Resistance: Yes (harmless). Allows moving and attacking normally despite magical movement impediments (paralysis, solid fog, slow, web) and underwater; all CMB checks to grapple the subject automatically fail, and subject automatically succeeds on CMB/Escape Artist checks to escape a grapple or pin.",
+      "source_citation": "Core Rulebook (6th Printing, p. 286)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "CONFLICT: Shard has sr=false (MUST be sr=true, harmless) and only raw rules_text with no structured immunities. Set sr=true (harmless), and add structured immunities (grapple_auto_fail=true, auto_escape_grapple_pin=true, ignores_magical_movement_impediments=true, ignores_underwater_attack_penalties=true)."
+    },
+    {
+      "entity": "Mind Blank",
+      "entity_type": "spell",
+      "official_ruling": "Pathfinder 1e Core Rulebook CHANGED Mind Blank from 3.5e: it does NOT grant immunity to mind-affecting effects! Instead, it grants a +8 RESISTANCE bonus on saving throws against all mind-affecting spells and effects, AND total protection from information-gathering divinations (explicitly including See Invisibility, True Seeing, scrying, detect evil, locate creature, and divinatory Wish/Miracle). Saving Throw: Will negates (harmless); SR: Yes (harmless).",
+      "source_citation": "Core Rulebook (6th Printing, p. 313) / Paizo Core Rulebook Rules Clarifications",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CRITICAL 3.5E STALE-RULE CONFLICTS: (1) spells_scale_luna.json lists 'mind-affecting spells and effects' inside mechanics.immunities—REMOVE from immunities and replace with +8 resistance save bonus vs mind-affecting; (2) top-level sr=false conflicts with mechanics.sr=true—set top-level sr=true (harmless) and save_type='will' (harmless); (3) add blocks_see_invisibility_and_true_seeing=true. (Also note foundry_direct_spells.json corrupts Mind Blank into effect_kind='debuff', effect='staggered'.)"
+    },
+    {
+      "entity": "Time Stop",
+      "entity_type": "spell",
+      "official_ruling": "9th-level transmutation, Personal, 1d4+1 rounds of apparent time, Save: none, SR: no. Other creatures are invulnerable to your attacks and spells and cannot be targeted; held/worn/carried items of other creatures cannot be moved or harmed; ongoing area spells with duration exceeding remaining apparent time affect creatures normally when Time Stop ends; environmental fire/cold/gas can still harm you; you are undetectable while active.",
+      "source_citation": "Core Rulebook (6th Printing, p. 359)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "Top-level metadata (level 9, transmutation, sr=false, save_type='none') matches CRB, but mechanics only contains truncated summary prose. Add structured fields: apparent_rounds='1d4+1', cannot_target_or_harm_creatures=true, cannot_affect_attended_items=true, delayed_area_spells_allowed=true."
+    },
+    {
+      "entity": "Breath of Life",
+      "entity_type": "spell",
+      "official_ruling": "5th-level conjuration (healing), Touch, Saving Throw: Will negates (harmless) or Will half (vs undead), Spell Resistance: Yes (harmless). Cures 5d8 + 1/CL (max +25). Can revive a creature dead within 1 round if healed HP rises above negative Constitution score, imparting 1 temporary negative level for 1 day—HOWEVER, 'Creatures slain by death effects cannot be saved by breath of life.'",
+      "source_citation": "Core Rulebook (6th Printing, p. 251) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICTS in spells_scale_luna.json: (1) sr=false MUST be sr=true (harmless); (2) save_type='none' MUST be 'will' (harmless / half vs undead); (3) summary truncates right before the critical exclusion—add explicit structured constraints: cannot_revive_death_effects=true, max_rounds_dead=1, imparts_temp_negative_level=1. (foundry_direct_spells.json has sr=true and save_type='will' but omits revival and death-effect exclusion.)"
+    },
+    {
+      "entity": "Protection from Evil",
+      "entity_type": "spell",
+      "official_ruling": "1st-level abjuration [good] (NOT 3rd level!), Touch, 1 min/level, Save: Will negates (harmless), SR: No; see text (SR applies to blocking summoned creatures' bodily contact). Three effects: (1) +2 deflection AC and +2 resistance saves vs evil creatures; (2) PF1e CRB & Official FAQ: grants an immediate new save with a +2 morale bonus to suppress ongoing mental control (and immunity to new attempts) ONLY against spells/effects created by EVIL creatures/objects (NOT regardless of alignment as in 3.5e) AND ONLY against charm/compulsion/possession effects where the caster exercises direct ongoing mental control (such as dominate person, charm person, command)—does NOT work on non-controlling mind-affecting spells like sleep, confusion, or fear; (3) hedges out non-good summoned creatures' bodily contact.",
+      "source_citation": "Core Rulebook (6th Printing, p. 327) / Paizo Core Rulebook FAQ (Protection from Evil)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CRITICAL CONFLICTS in spells_scale_luna.json: (1) level=3 is WRONG—must be level=1; (2) mechanics.mental_control_barrier=true overstates the effect and omits both PF1e limitations—encode reroll_morale_bonus=2 (suppresses on success, not automatic suppression), evil_sources_only=true, direct_mental_control_only=true (excludes confusion/sleep/fear), and bonus types (deflection AC +2, resistance saves +2 vs evil only); (3) note SR applies to the summoned-creature barrier."
+    },
+    {
+      "entity": "Magic Circle against Evil",
+      "entity_type": "spell",
+      "official_ruling": "3rd-level abjuration [good], 10-ft.-radius emanation, 10 min/level, Save: Will negates (harmless), SR: No; see text (must beat SR to keep summoned creatures at bay). Inherits ALL Protection from Evil PF1e errata/FAQ restrictions (evil sources only, direct mental control only, single reroll attempt with +2 morale bonus upon entering—leaving and re-entering does not grant another save).",
+      "source_citation": "Core Rulebook (6th Printing, p. 308) / Paizo Core Rulebook FAQ (Protection from Evil)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "Update spells_scale_luna.json to mirror Protection from Evil's PF1e FAQ restrictions (evil_sources_only=true, direct_mental_control_only=true, one_suppression_attempt_per_casting=true, sr_for_summon_barrier=true). Also note foundry_direct_spells.json severely miscompiles Magic Circle against Evil as effect_kind='debuff', effect='staggered'."
+    },
+    {
+      "entity": "Black Tentacles",
+      "entity_type": "spell",
+      "official_ruling": "4th-level conjuration (creation), 20-ft.-radius spread, 1 round/level (D), Save: none, SR: no. Tentacles roll ONE grapple CMB check per round (CL + 4 Str + 1 size = CL + 5) applied to all creatures in area on cast, at start of caster's turn, and on entry; deals 1d6+4 bludgeoning on successful grapple and makes area difficult terrain. CRITICAL: gains an additional +5 bonus on grapple checks to maintain against already-grappled foes (CL + 10), but cannot move or pin foes. Cannot be modified by Selective Spell (APG errata: instantaneous only).",
+      "source_citation": "Core Rulebook (6th Printing, p. 250) / Archives of Nethys / Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "Shard has correct radius_ft=20, cmb_formula='@cl + 5', dmg_formula='1d6 + 4', difficult_terrain=true, sr=false, but omits maintain_grapple_bonus=5 (effective @cl + 10 vs already grappled), single_roll_per_round=true, cannot_pin_or_move=true, and triggers_on_entry=true."
+    },
+    {
+      "entity": "Spiritual Weapon",
+      "entity_type": "spell",
+      "official_ruling": "2nd-level evocation [force], 1 round/level (D), Save: none, Spell Resistance: YES (checked the first time it strikes a creature; if resisted, spell is dispelled!). Deals 1d8 + 1/3 CL (max +5) force damage with favored weapon's crit range/multiplier. Uses caster's BAB + WISDOM modifier (Paizo APG FAQ explicitly confirms Oracles still use Wisdom, not Charisma, by RAW), gains iterative attacks from high BAB on subsequent rounds, requires a move action to redirect, and does not benefit from caster's weapon feats or flanking.",
+      "source_citation": "Core Rulebook (6th Printing, p. 348) / Paizo APG FAQ (Oracle & Wisdom-based Cleric Spells)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICTS: (1) school='evoation' typo (fix to 'evocation'); (2) sr=false is WRONG—must be sr=true (dispelled if SR resists first strike); (3) effect_kind='buff' is misleading (autonomous force attack effect); (4) add structured attack_bonus='@bab + @wis_mod' (RAW Wisdom even for Oracles), dmg_formula='1d8 + min(5, floor(@cl / 3))', damage_type='force', redirect_action='move', no_weapon_feats_or_flanking=true."
+    },
+    {
+      "entity": "Wail of the Banshee",
+      "entity_type": "spell",
+      "official_ruling": "9th-level necromancy [death, sonic], 1 living creature/level within 40-ft.-radius spread (closest first), Saving Throw: FORTITUDE NEGATES (NOT half damage!), Spell Resistance: YES. Deals 10 points of damage per caster level on a failed Fortitude save (NOT instant save-or-die death on failed save, and 0 damage on successful save).",
+      "source_citation": "Core Rulebook (6th Printing, p. 366) / Archives of Nethys",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CRITICAL CONFLICTS in spells_scale_luna.json: (1) sr=false MUST be sr=true; (2) mechanics.save_success='half damage' is WRONG—must be 'negates' (0 damage); (3) mechanics.death_on_failed_save=true is a stale 3.5e rule—PF1e deals 10*@cl HP damage with [death] descriptor rather than automatic instant death. (Also note foundry_direct_spells.json miscompiles Wail of the Banshee as effect='staggered'.)"
+    },
+    {
+      "entity": "Flame Blade",
+      "entity_type": "spell",
+      "official_ruling": "2nd-level evocation [fire], 1 min/level (D), Save: none, Spell Resistance: YES. Wielded as a scimitar making melee touch attacks dealing 1d8 + 1/2 CL (max +10) fire damage (no Str bonus to damage). Paizo CRB FAQ confirms sequential iterative attacks made with Flame Blade each qualify separately for precision damage (e.g., sneak attack) and Haste extra attacks.",
+      "source_citation": "Core Rulebook (6th Printing, p. 283) / Paizo Core Rulebook FAQ (Weapon-like Spells & Precision Damage)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_scale_luna.json",
+      "recommended_fix": "CONFLICTS: (1) school='evoation' typo (fix to 'evocation'); (2) sr=false MUST be sr=true; (3) add structured melee_touch=true, dmg_formula='1d8 + min(10, floor(@cl / 2))', damage_type='fire', add_str_to_damage=false, sequential_precision_damage_allowed=true."
+    },
+    {
+      "entity": "Death Ward",
+      "entity_type": "spell",
+      "official_ruling": "4th-level necromancy, Touch, 1 min/level, Saving Throw: Will negates (harmless), Spell Resistance: YES (harmless). Grants +4 morale bonus on saves vs death spells/effects (and grants a save if none normally allowed), immunity to energy drain and negative energy effects (including channeled negative energy), and suppresses existing negative-level penalties. Paizo CRB FAQ clarifies energy drain/negative levels are distinct from death effects, though Death Ward explicitly covers both.",
+      "source_citation": "Core Rulebook (6th Printing, p. 265) / Paizo Core Rulebook FAQ (Energy Drain vs. Death Effects)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/spells_pilot_luna.json",
+      "recommended_fix": "CONFLICT: Shard has sr=false (MUST be sr=true, harmless) and no structured defense fields. Set sr=true (harmless) and encode death_effect_save_morale_bonus=4, immune_energy_drain_and_negative_energy=true, suppresses_negative_level_penalties=true."
+    }
+  ]
+}

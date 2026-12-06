@@ -1,0 +1,940 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:gun_with_no_name",
+    "name": "Gun With No Name",
+    "slot": "slotless",
+    "price_gp": 98300,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "While carrying: immune to scrying and divination that attempts to ascertain the wielder\u2019s location, thoughts, or alignment; firearm immune to locate object and similar effects."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Magically reload empty barrels",
+        "activation": "swift",
+        "uses": "by expending 1 mythic power use or 1 grit point",
+        "effect": "Reload each empty barrel with black powder and a bullet or a flare alchemical cartridge, chosen per barrel."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gunman_s_duster",
+    "name": "Gunman's Duster",
+    "slot": "body",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "If wearer is a gunslinger or has Amateur Gunslinger, begins each day with 1 additional grit point; this does not increase maximum grit. Gunslinger dodge deed AC dodge bonuses increase by 1. A non-gunslinger may use gunslinger dodge once per day."
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "armor",
+        "formula": "4",
+        "condition": ""
+      },
+      {
+        "target": "tac",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "against firearm attacks"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "gunslinger_dodge_ac",
+        "delta_formula": "1",
+        "note": "Increases the dodge bonuses to AC from the gunslinger dodge deed by 1."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:holdout_ring",
+    "name": "Holdout Ring",
+    "slot": "ring",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Bullet must be inserted as a full-round action and merges into the ring. Grit feature is required to imbue."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Fire merged bullet",
+        "activation": "standard",
+        "uses": "one bullet; ring cannot accept another for 24 hours after firing",
+        "effect": "Fire as a +1 pistol that cannot misfire."
+      },
+      {
+        "name": "Imbue merged bullet with established ammunition special ability",
+        "activation": "unspecified",
+        "uses": "up to 4 grit points; +1 ability costs 1 grit, +2 ability costs 2 grit",
+        "effect": "Apply one or more of the ring\u2019s creation-established ammunition special abilities to the bullet."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hood_s_flair",
+    "name": "Hood's Flair",
+    "slot": "slotless",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Attach to weapon as full-round action, provoking attacks of opportunity. One token benefit at a time. Black Feather: extend 5-foot step by 5 feet, provoking normally. Brass Leaf: allies do not provide cover against ranged attacks until turn end. Silver Chime: reroll concealment miss chance. Teal Bead: ranged attack does not provoke."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Use attached token ability",
+        "activation": "swift",
+        "uses": "1/day; bearer with grit or panache pool may spend 1 point per additional use",
+        "effect": "Use the selected Black Feather, Brass Leaf, Silver Chime, or Teal Bead effect while token is attached to a wielded ranged or thrown melee weapon."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:peacekeeping_pistol",
+    "name": "Peacekeeping Pistol",
+    "slot": "slotless",
+    "price_gp": 11700,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Target is dazed for 1 round on failed DC 12 Will save after critical hit dealing nonlethal damage."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Increase daze save DC",
+        "activation": "swift",
+        "uses": "spend 1 grit point",
+        "effect": "Increase the DC 12 Will save triggered by a critical hit dealing nonlethal damage by 4."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:plume_of_panache",
+    "name": "Plume of Panache",
+    "slot": "head",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be affixed to a nonmagical hat worth at least 10 gp. Wilts after use until magic is replenished."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Gain panache for a deed",
+        "activation": "unspecified",
+        "uses": "1/day",
+        "effect": "When wearer performs a deed, provide 1 panache point usable for that deed."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rapier_of_battlefield_movement",
+    "name": "Rapier of Battlefield Movement",
+    "slot": "slotless",
+    "price_gp": 30320,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "After hit with melee attack using this rapier."
+    ],
+    "bonuses": [
+      {
+        "target": "acrobatics",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "checks to move through an enemy\u2019s threatened area or space"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Move without provoking attacks of opportunity",
+        "activation": "swift",
+        "uses": "spend 1 panache point; after hitting with melee attack using this weapon",
+        "effect": "Move 10 feet without provoking attacks of opportunity."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_grit_mastery",
+    "name": "Ring of Grit Mastery",
+    "slot": "ring",
+    "price_gp": 6840,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Once per day, can spend 1 stored grit point without an action to gain +2 insight bonus to initiative. Stored grit disappears at start of each day."
+    ],
+    "bonuses": [
+      {
+        "target": "init",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Store regained grit",
+        "activation": "free",
+        "uses": "twice per day; maximum 2 stored grit points",
+        "effect": "Store a grit point when wearer regains grit instead of regaining it."
+      },
+      {
+        "name": "Activate bullet shield",
+        "activation": "standard",
+        "uses": "once per day; spend 2 stored grit points",
+        "effect": "Activate bullet shield as the spell."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_resilience",
+    "name": "Ring of Resilience",
+    "slot": "ring",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "When wearer regains grit or panache through her actions, she may attempt a new save against the original DC to end one ongoing condition. Condition must allow a save, be removable by dispel magic or heal, and have previously defeated wearer. Once per condition; no benefit absent grit or panache use."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shieldmarshal_s_pistol",
+    "name": "Shieldmarshal's Pistol",
+    "slot": "slotless",
+    "price_gp": 20050,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wielder or carrier meeting prerequisites gains the benefit of the pistol\u2019s one creation-selected grit feat. Wielder cannot use that feat to meet prerequisites."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Weapon Master's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Weapon Master's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:swashbuckler_s_rapier",
+    "name": "Swashbuckler's Rapier",
+    "slot": "slotless",
+    "price_gp": 7320,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Grant bane weapon ability",
+        "activation": "swift",
+        "uses": "spend 1 panache point; 1 round",
+        "effect": "Give rapier the bane special ability against a selected humanoid subtype."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Class Guide 2nd Printing Errata (v1.0), Swashbuckler",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Swashbuckler",
+        "ruling": "Opportune Parry and Riposte (1st-level deed) is declared after an attack is announced but before the roll, expends 1 panache point AND 1 use of Attack of Opportunity, takes a -2 pe"
+      },
+      {
+        "source_citation": "Advanced Class Guide, Swashbuckler",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Swashbuckler",
+        "ruling": "Swashbuckler Finesse applies to BOTH light and one-handed piercing melee weapons and allows using Charisma in place of Intelligence for combat feat prerequisites. Swashbuckler Weap"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:swordmaster_s_flair",
+    "name": "Swordmaster's Flair",
+    "slot": "slotless",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Token must be held in off hand. Only one token benefit at a time. Non-swashbucklers can use only the daily use unless another source grants panache."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Use token ability",
+        "activation": "swift or immediate",
+        "uses": "spend 1 panache point, or once per day without spending panache",
+        "effect": "Blue Scarf: +5-foot melee reach with light or one-handed piercing weapons for 1 minute. Green Glove: ignore difficult terrain until end of next turn. Red Sash: immediate trip maneuver against a charging creature ending within reach, +2 check, no attack of opportunity; success prevents its charge-end attack. White Lace Kerchief: pinpoint adjacent unseen enemy and gain Blind Fight benefits for 1 round."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bane_baldric",
+    "name": "Bane Baldric",
+    "slot": "chest",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Inquisitor: treated as 5 levels higher for bane and greater bane. Non-inquisitor gains bane as a 5th-level inquisitor, only with a light or one-handed melee weapon attuned by hanging it from baldric for 24 hours; attuning another ends prior attunement."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:exorcist_s_aspergillum",
+    "name": "Exorcist's Aspergillum",
+    "slot": "slotless",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:inquisitor:judgment"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Inquisitor must carry the aspergillum."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:inquisitor:judgment",
+        "hook": "judgment_spell_metamagic",
+        "delta_formula": "spell_level <= 3",
+        "note": "Once per day, by spending one use of judgment, lets the inquisitor\u2019s spells of 3rd level or lower affect incorporeal creatures fully as if using Ectoplasmic Spell until combat ends."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Use detect undead",
+        "activation": "unspecified",
+        "uses": "\u2014",
+        "effect": "Inquisitor may treat detect undead as a spell associated with detect alignment."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:horn_of_judgment",
+    "name": "Horn of Judgment",
+    "slot": "slotless",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Sound clarion note",
+        "activation": "unspecified",
+        "uses": "once per day",
+        "effect": "Affect up to 9 incorporeal creatures within 30 feet with ghostbane dirge for 9 rounds; Will DC 17 negates."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:inquisitor_s_bastion_vambraces",
+    "name": "Inquisitor's Bastion Vambraces",
+    "slot": "wrists",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:inquisitor:judgment"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "While under protection judgment, gain sacred bonus to CMD and defensive casting checks equal to the sacred bonus that judgment grants to AC."
+    ],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "sacred",
+        "formula": "@protection_judgment_ac_bonus",
+        "condition": "while inquisitor is under protection judgment"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:inquisitor:judgment",
+        "hook": "protection_judgment_defense",
+        "delta_formula": "equal to judgment AC bonus",
+        "note": "While protection judgment is active, adds its sacred AC bonus as a sacred bonus to CMD and defensive casting checks."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Inquisitor",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Inquisitor",
+        "ruling": "Inquisitor Judgment scales at levels 3/6/9/12/15/18 for Destruction (`1 + floor(@level / 3)`) and levels 5/10/15/20 for Justice, Protection, and Purity (`1 + floor(@level / 5)`), a"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:soultether_ring",
+    "name": "Soultether Ring",
+    "slot": "ring",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be worn when wearer dies. Soul remains adrift and restoration spell time limit is suspended until ring is removed from corpse. No effect if placed on a corpse after death."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stole_of_justice",
+    "name": "Stole of Justice",
+    "slot": "shoulders",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "After casting detect chaos, detect evil, detect good, or detect law, at beginning of next turn gain information as if concentrated for 3 full rounds. Inquisitor using judgment also gains Perception and CMD bonuses as if wielding a jurist weapon."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Sense Motive checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create zone of truth",
+        "activation": "unspecified",
+        "uses": "up to 5 minutes per day, rounds need not be consecutive",
+        "effect": "Create a zone of truth."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:overflowing_rod",
+    "name": "Overflowing Rod",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:kineticist:elemental_overflow"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Benefit applies while holding the rod."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:kineticist:elemental_overflow",
+        "hook": "elemental_overflow_level",
+        "delta_formula": "3",
+        "note": "While holding the rod, kineticist counts as 3 levels higher to determine elemental overflow effects; without elemental overflow, rod grants its benefit as a 3rd-level kineticist."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Occult Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rift_rending_bracers",
+    "name": "Rift-Rending Bracers",
+    "slot": "wrists",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:kineticist:kinetic_blast"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be worn 24 hours before activation. Burn cost reduced by 1 when traveling to or from plane corresponding to elemental focus."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:kineticist:kinetic_blast",
+        "hook": "kineticist_planar_rift",
+        "delta_formula": "3 burn; +1 burn for up to 8 companions; -1 burn on elemental-focus plane",
+        "note": "Allows kineticist to open a plane shift rift by accepting burn, with companion capacity and elemental-focus cost reduction stated in the item effect."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Open planar rift",
+        "activation": "full_round",
+        "uses": "accept 3 burn; +1 burn to transport up to 8 willing creatures",
+        "effect": "Transport wearer, and optionally up to 8 willing creatures, to/from Material, Ethereal, or an Elemental Plane as plane shift."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Planes Of Power",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planes Of Power",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vril_staff",
+    "name": "Vril Staff",
+    "slot": "slotless",
+    "price_gp": 200000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:kineticist:kinetic_blast"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Spellcaster may recharge normally. Kineticist uses staff without Use Magic Device."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:kineticist:kinetic_blast",
+        "hook": "vril_blast",
+        "delta_formula": "1 charge; 3 charges to ignore spell resistance",
+        "note": "Allows kineticist to replace kinetic blast with untyped vril blast; 3 charges also make it ignore spell resistance."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Cast staff spell",
+        "activation": "varies",
+        "uses": "charges: mage hand 1, cure light wounds 1, cure moderate wounds 2, telekinesis 2, repulsion 3",
+        "effect": "Use the listed spell-like staff effect."
+      },
+      {
+        "name": "Channel spell as vril ray",
+        "activation": "standard",
+        "uses": "1 charge and sacrifice prepared spell or unused slot of 1st level or higher",
+        "effect": "Ranged touch ray, range 30 feet; choose damage or healing, amount 1d6 per sacrificed spell level plus 1 per caster level."
+      },
+      {
+        "name": "Use vril blast",
+        "activation": "as part of kinetic blast",
+        "uses": "1 charge; alternatively 3 charges for increased intensity and spell resistance ignored",
+        "effect": "Make a basic energy blast dealing untyped damage; works only with any-blast form and substance infusions. Kineticist may restore 1 charge by accepting 3 burn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Occult Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dawnfire",
+    "name": "Dawnfire",
+    "slot": "slotless",
+    "price_gp": 5315,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Other hand must be free. Ability uses spell combat as a magus."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Spell combat cone of flame",
+        "activation": "full attack as spell combat",
+        "uses": "once per day",
+        "effect": "Make full attack with scimitar in one hand at -2 on all attacks and project 15-foot cone from free other hand, dealing 3d4 fire damage; undead take 3 additional damage. Does not provoke attacks of opportunity; otherwise as burning hands."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_hidden_strength",
+    "name": "Amulet of Hidden Strength",
+    "slot": "neck",
+    "price_gp": 9000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Once per day choose either surge effect."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Make one attack",
+        "activation": "swift",
+        "uses": "once per day, choose one amulet surge use",
+        "effect": "Make one melee or ranged attack at highest attack bonus."
+      },
+      {
+        "name": "Regain ki",
+        "activation": "full_round",
+        "uses": "once per day, alternative surge use; requires ki pool",
+        "effect": "Regain 2 ki points."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

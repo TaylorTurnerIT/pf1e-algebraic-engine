@@ -1,0 +1,203 @@
+{
+  "axioms_exported": 26,
+  "legal_builds_proven": "8/8",
+  "adversarial_traps_caught": "17/17",
+  "legal_details": [
+    {
+      "name": "Lv12 Fighter (Gloves of Dueling + Sash)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 12,
+      "wbl_used": 60000
+    },
+    {
+      "name": "Lv12 Paladin (Bracers of Merciful Knight)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 12,
+      "wbl_used": 48600
+    },
+    {
+      "name": "Lv12 Cleric (Phylactery of Positive Channeling)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 9,
+      "wbl_used": 44000
+    },
+    {
+      "name": "Lv12 Magus (Dervish Dance + Spell Combat Legal!)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 9,
+      "wbl_used": 61000
+    },
+    {
+      "name": "Lv12 Rogue (Sniper Goggles)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 9,
+      "wbl_used": 45000
+    },
+    {
+      "name": "Lv12 Monk (Crane Style + Crane Wing Legal Free Hand)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 9,
+      "wbl_used": 33000
+    },
+    {
+      "name": "Lv12 Druid (Druid's Vestment + Natural Spell)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 9,
+      "wbl_used": 28750
+    },
+    {
+      "name": "Lv12 Arcanist (Consume Spells Move Action Legal)",
+      "status": "PROVEN_LEGAL",
+      "violations": [],
+      "bab": 6,
+      "wbl_used": 25000
+    }
+  ],
+  "adversarial_details": [
+    {
+      "name": "Illegal PB 26 (>20)",
+      "expected_axiom": "A_CHASSIS_01",
+      "caught": true,
+      "hit_axioms": [
+        "A_CHASSIS_01"
+      ]
+    },
+    {
+      "name": "Headband Slot Collision (Phylactery + Headband of Wisdom)",
+      "expected_axiom": "A_GEAR_01",
+      "caught": true,
+      "hit_axioms": [
+        "A_GEAR_01"
+      ]
+    },
+    {
+      "name": "Slashing Grace + Spell Combat (ACG Errata)",
+      "expected_axiom": "A_ERRATA_GRACE",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_GRACE"
+      ]
+    },
+    {
+      "name": "Fencing Grace + TWF (UI Errata)",
+      "expected_axiom": "A_ERRATA_GRACE",
+      "caught": true,
+      "hit_axioms": [
+        "A_FEAT_02",
+        "A_ERRATA_GRACE"
+      ]
+    },
+    {
+      "name": "Crane Wing with Two-Handed Weapon (UC Errata)",
+      "expected_axiom": "A_ERRATA_CRANE",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_CRANE"
+      ]
+    },
+    {
+      "name": "Vital Strike on Charge (Paizo FAQ)",
+      "expected_axiom": "A_ERRATA_VITAL",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_VITAL"
+      ]
+    },
+    {
+      "name": "Flurry + Two-Weapon Fighting (Paizo FAQ)",
+      "expected_axiom": "A_ERRATA_FLURRY",
+      "caught": true,
+      "hit_axioms": [
+        "A_FEAT_02",
+        "A_ERRATA_FLURRY"
+      ]
+    },
+    {
+      "name": "Pummeling Charge at Monk 6 (ACG Errata)",
+      "expected_axiom": "A_ERRATA_PUMMELING",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_PUMMELING"
+      ]
+    },
+    {
+      "name": "Spell Perfection >9th Pre-Waiver (APG FAQ)",
+      "expected_axiom": "A_ERRATA_SPELL_PERF",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_SPELL_PERF"
+      ]
+    },
+    {
+      "name": "Monk AC Bonus + Ring of Force Shield (FAQ)",
+      "expected_axiom": "A_ERRATA_MONK_AC",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_MONK_AC"
+      ]
+    },
+    {
+      "name": "Jingasa + Ring of Protection Stacking Claim (UE Errata)",
+      "expected_axiom": "A_ERRATA_JINGASA",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_JINGASA"
+      ]
+    },
+    {
+      "name": "Same-Ability Untyped Stacking Claim (FAQ)",
+      "expected_axiom": "A_STACK_02",
+      "caught": true,
+      "hit_axioms": [
+        "A_STACK_02"
+      ]
+    },
+    {
+      "name": "Barkskin + Amulet of Natural Armor Stacking",
+      "expected_axiom": "A_STACK_03",
+      "caught": true,
+      "hit_axioms": [
+        "A_STACK_03"
+      ]
+    },
+    {
+      "name": "Enlarge Person + Polymorph Active Simultaneously (FAQ)",
+      "expected_axiom": "A_STACK_04",
+      "caught": true,
+      "hit_axioms": [
+        "A_STACK_04"
+      ]
+    },
+    {
+      "name": "Wizard Wearing Gloves of Dueling (Unmet Class Dep)",
+      "expected_axiom": "A_GEAR_03",
+      "caught": true,
+      "hit_axioms": [
+        "A_GEAR_03"
+      ]
+    },
+    {
+      "name": "Quick Runner's Shirt Mid-Turn Standard Action (UE Errata)",
+      "expected_axiom": "A_ERRATA_QRS",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_QRS"
+      ]
+    },
+    {
+      "name": "Arcanist Consume Spells as Swift Action (ACG Errata)",
+      "expected_axiom": "A_ERRATA_ARCANIST_CONSUME",
+      "caught": true,
+      "hit_axioms": [
+        "A_ERRATA_ARCANIST_CONSUME"
+      ]
+    }
+  ]
+}

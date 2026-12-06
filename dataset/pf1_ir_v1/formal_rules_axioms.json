@@ -1,0 +1,328 @@
+{
+  "title": "PF1e Formal Quantified Rules Axioms v1.1",
+  "total_axioms": 26,
+  "stacking_bonus_types": [
+    "circumstance",
+    "dodge",
+    "penalty",
+    "racial",
+    "untyped"
+  ],
+  "official_bonus_types": [
+    "alchemical",
+    "armor",
+    "bab",
+    "base",
+    "circumstance",
+    "competence",
+    "deflection",
+    "dodge",
+    "enh",
+    "enhancement",
+    "inherent",
+    "insight",
+    "luck",
+    "morale",
+    "natural",
+    "penalty",
+    "profane",
+    "racial",
+    "resist",
+    "resistance",
+    "sacred",
+    "shield",
+    "size",
+    "trait",
+    "untyped"
+  ],
+  "point_buy_table": {
+    "7": -4,
+    "8": -2,
+    "9": -1,
+    "10": 0,
+    "11": 1,
+    "12": 2,
+    "13": 3,
+    "14": 5,
+    "15": 7,
+    "16": 10,
+    "17": 13,
+    "18": 17
+  },
+  "wbl_table_gp": {
+    "1": 150,
+    "2": 1000,
+    "3": 3000,
+    "4": 6000,
+    "5": 10500,
+    "6": 16000,
+    "7": 23500,
+    "8": 33000,
+    "9": 46000,
+    "10": 62000,
+    "11": 82000,
+    "12": 108000,
+    "13": 140000,
+    "14": 185000,
+    "15": 240000,
+    "16": 315000,
+    "17": 410000,
+    "18": 530000,
+    "19": 685000,
+    "20": 880000
+  },
+  "slot_capacity": {
+    "armor": 1,
+    "belt": 1,
+    "body": 1,
+    "chest": 1,
+    "eyes": 1,
+    "feet": 1,
+    "hands": 1,
+    "head": 1,
+    "headband": 1,
+    "neck": 1,
+    "ring": 2,
+    "shield": 1,
+    "shoulders": 1,
+    "wrists": 1,
+    "weapon": 2,
+    "slotless": 999
+  },
+  "axioms": [
+    {
+      "id": "A_CHASSIS_01",
+      "family": "chassis",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 1, p. 15",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Pre-racial base ability scores must lie in [7, 18] and sum(PB_COST[s]) <= point_buy_budget."
+    },
+    {
+      "id": "A_CHASSIS_02",
+      "family": "chassis",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 3, p. 30",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Total character level L = sum(class_levels) in [1, 20]; BAB = sum(bab_rate_fn(rate, lv)), saves = sum(save_rate_fn(rate, lv))."
+    },
+    {
+      "id": "A_CHASSIS_03",
+      "family": "chassis",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 3, Table 3-1, p. 30",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Level ability increments <= floor(L / 4)."
+    },
+    {
+      "id": "A_CHASSIS_04",
+      "family": "chassis",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 4, p. 86",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Skill ranks in any single skill <= total character level L."
+    },
+    {
+      "id": "A_STACK_01",
+      "family": "stacking",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 9, p. 208",
+      "errata_or_faq": "CRB 6th Printing + pf1-core/module/config.mjs",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Only dodge, circumstance, racial, untyped, and penalty bonus types stack; all other named types take max(+) + min(-)."
+    },
+    {
+      "id": "A_STACK_02",
+      "family": "stacking",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 9, p. 208",
+      "errata_or_faq": "Paizo CRB FAQ #v5748eaic9sgk (Same-Ability Untyped Stacking)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+      "original_book_verified": false,
+      "rule": "Two untyped bonuses derived from the same ability modifier count as the same source and DO NOT stack (take max)."
+    },
+    {
+      "id": "A_STACK_03",
+      "family": "stacking",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 9, p. 208 & Ch. 10 Barkskin",
+      "errata_or_faq": "Paizo CRB FAQ (Natural Armor vs Enhancement to Natural Armor)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Natural armor (natural) stacks with enhancement to natural armor (Amulet/Barkskin), while Barkskin and Amulet of Natural Armor do NOT stack."
+    },
+    {
+      "id": "A_STACK_04",
+      "family": "stacking",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 9 Polymorph Subschool, p. 211",
+      "errata_or_faq": "Paizo CRB FAQ #v5748eaic9t5u (Actual vs Effective Size Stacking)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9t5u",
+      "original_book_verified": false,
+      "rule": "At most ONE actual size increase stacks with at most ONE effective size increase; non-polymorph size spells (Enlarge Person) are suppressed while polymorphed."
+    },
+    {
+      "id": "A_STACK_05",
+      "family": "stacking",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 9 Polymorph Subschool, p. 212",
+      "errata_or_faq": "Paizo CRB FAQ (Polymorph Gear Melding & Wild Armor)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Polymorph natural armor replaces racial natural armor; armor/shield bonuses meld and cease in animal/dragon/elemental forms unless Wild armor."
+    },
+    {
+      "id": "A_FEAT_01",
+      "family": "feats",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 5, p. 112",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Total feats <= floor((L + 1) / 2) + bonus_feats(classes, race)."
+    },
+    {
+      "id": "A_FEAT_02",
+      "family": "feats",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 5, p. 112",
+      "errata_or_faq": "CRB Prerequisite Timing + ACG Swashbuckler Finesse",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Exists level assignment t(f) in valid_feat_levels such that BAB(t), base abilities(t), CL(t), class_features(t), and prereq feats t(p) <= t(f) hold."
+    },
+    {
+      "id": "A_ERRATA_GRACE",
+      "family": "feats",
+      "source_book": "Advanced Class Guide (2nd Printing), p. 156; Ultimate Intrigue",
+      "errata_or_faq": "ACG 1.0 Errata & Paizo FAQ (Slashing Grace / Fencing Grace)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "original_book_verified": false,
+      "rule": "Slashing Grace and Fencing Grace CANNOT be active with Spell Combat, Two-Weapon Fighting, Flurry of Blows, or an occupied off-hand (buckler allowed)."
+    },
+    {
+      "id": "A_ERRATA_CRANE",
+      "family": "feats",
+      "source_book": "Ultimate Combat (2nd Printing), p. 94",
+      "errata_or_faq": "Ultimate Combat Errata (Crane Wing +4 Dodge & Free Hand)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "original_book_verified": false,
+      "rule": "Crane Wing requires fighting defensively AND one completely free hand (incompatible with two-handed weapons or held shields)."
+    },
+    {
+      "id": "A_ERRATA_VITAL",
+      "family": "feats",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 5, p. 136",
+      "errata_or_faq": "Paizo CRB FAQ #v5748eaic9pyy (Vital Strike Attack Action Only)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9pyy",
+      "original_book_verified": false,
+      "rule": "Vital Strike requires the standard attack action and CANNOT combine with Charge, Spring Attack, Cleave, or AoOs."
+    },
+    {
+      "id": "A_ERRATA_FLURRY",
+      "family": "feats",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 3 Monk, p. 57",
+      "errata_or_faq": "Paizo CRB FAQ (Flurry of Blows & Two-Weapon Fighting)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Monk Flurry of Blows CANNOT combine with Two-Weapon Fighting feats (does stack with Haste and Ki extra attack)."
+    },
+    {
+      "id": "A_ERRATA_PUMMELING",
+      "family": "feats",
+      "source_book": "Advanced Class Guide (2nd Printing), p. 154",
+      "errata_or_faq": "ACG 1.0 Errata (Pummeling Charge Monk 8 / Brawler 8 / BAB +12)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "original_book_verified": false,
+      "rule": "Pummeling Charge requires Monk 8, Brawler 8, or BAB +12 (pre-errata lower entry is illegal)."
+    },
+    {
+      "id": "A_ERRATA_SPELL_PERF",
+      "family": "feats",
+      "source_book": "Advanced Player's Guide (2nd Printing), p. 170",
+      "errata_or_faq": "Paizo APG FAQ (Spell Perfection 9th-Level Pre-Waiver Cap)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "original_book_verified": false,
+      "rule": "Spell Perfection effective spell level with metamagic BEFORE applying the free metamagic waiver must be <= 9."
+    },
+    {
+      "id": "A_GEAR_01",
+      "family": "gear",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 15, p. 459",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Equipped items per magic item slot cannot exceed SLOT_CAPACITY[slot] (1 per slot, 2 rings, unlimited slotless)."
+    },
+    {
+      "id": "A_GEAR_02",
+      "family": "gear",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 12, Table 12-4, p. 399",
+      "errata_or_faq": "UE 2nd Printing Pricing Corrections (e.g., +6 Perfection = 144,000 gp)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gg",
+      "original_book_verified": false,
+      "rule": "Total equipped gear cost <= WBL_GP[L] (using post-errata prices: e.g. Belt of Physical Perfection +6 = 144,000 gp)."
+    },
+    {
+      "id": "A_GEAR_03",
+      "family": "gear",
+      "source_book": "Ultimate Equipment / Core Rulebook Ch. 15",
+      "errata_or_faq": "Paizo FAQ (Class-Feature Dependent Magic Items)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gg",
+      "original_book_verified": false,
+      "rule": "Every equipped class_feature_dependent item's depends_on feature IDs must be unlocked by the character's class stack at level L."
+    },
+    {
+      "id": "A_ERRATA_MONK_AC",
+      "family": "gear",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 3 Monk, p. 57",
+      "errata_or_faq": "Paizo CRB FAQ (Ring of Force Shield Negates Monk AC Bonus)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Monk AC Bonus requires wearing no armor and carrying no shield (including an active Ring of Force Shield)."
+    },
+    {
+      "id": "A_ERRATA_JINGASA",
+      "family": "gear",
+      "source_book": "Ultimate Equipment (2nd Printing), p. 240",
+      "errata_or_faq": "UE 2nd Printing Errata (Jingasa +1 Deflection & Once-Ever Negation)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gg",
+      "original_book_verified": false,
+      "rule": "Jingasa of the Fortunate Soldier grants +1 deflection AC (does NOT stack with Ring of Protection) and once-ever crit negation."
+    },
+    {
+      "id": "A_ERRATA_QRS",
+      "family": "gear",
+      "source_book": "Ultimate Equipment (2nd Printing), p. 225",
+      "errata_or_faq": "UE 2nd Printing Errata (Quick Runner's Shirt 24h Wear & Turn End)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gg",
+      "original_book_verified": false,
+      "rule": "Quick Runner's Shirt requires 24-hour continuous wear before activation and immediately ends the wearer's turn after the move action."
+    },
+    {
+      "id": "A_COMBAT_01",
+      "family": "combat",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Ch. 8, p. 181",
+      "errata_or_faq": "None (base rule)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Turn actions must fit within (1 standard + 1 move + 1 swift) OR (1 full_round + 1 swift); immediate consumes next swift."
+    },
+    {
+      "id": "A_ERRATA_ARCANIST_CONSUME",
+      "family": "combat",
+      "source_book": "Advanced Class Guide (2nd Printing), p. 9",
+      "errata_or_faq": "ACG 1.0 Errata (Consume Spells Move Action & Cha-Mod Daily Cap)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+      "original_book_verified": false,
+      "rule": "Arcanist Consume Spells requires the Arcanist feature, is a move action (not swift), and is capped at max(1, cha_mod) uses per day."
+    },
+    {
+      "id": "A_COMBAT_02",
+      "family": "combat",
+      "source_book": "Pathfinder RPG Core Rulebook (6th Printing), Appendix 1 DR, p. 562",
+      "errata_or_faq": "Paizo CRB FAQ (DR Enhancement Tiers & Ranged/GMW Exceptions)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "original_book_verified": false,
+      "rule": "Melee weapon enhancement bypasses DR: +1 magic, +3 cold iron/silver, +4 adamantine, +5 alignment; compound 'and' DR requires ALL components."
+    }
+  ]
+}

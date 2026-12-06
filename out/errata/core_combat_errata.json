@@ -1,0 +1,182 @@
+{
+  "domain": "core_combat",
+  "rulings": [
+    {
+      "topic": "Untyped Bonuses from Same Ability Score Stacking & Official Stacking Bonus Types",
+      "official_ruling": "An ability modifier (such as a Charisma or Strength modifier) counts as the same source for stacking purposes. Two untyped bonuses derived from the same ability score do not stack on the same roll or statistic (for example, adding Charisma twice as an untyped bonus to saves or AC). However, an untyped ability bonus does stack with a differently typed bonus equal to that ability modifier (for example, an untyped Charisma bonus to AC stacks with a deflection bonus equal to Charisma from Smite Evil). Additionally, CRB p. 208 specifies that dodge bonuses, circumstance bonuses from different circumstances, racial bonuses, untyped bonuses from different sources, and untyped penalties stack.",
+      "source_citation": "Paizo Pathfinder RPG Core Rulebook FAQ ('Do ability modifiers from the same ability stack?'); Core Rulebook 6th Printing p. 208 ('Bonus Types')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "pf1_sys/rules_reference.py",
+        "pf1_sys/rules_compiler.py",
+        "pf1_sys/ir_schema.py",
+        "dataset/pf1_ir_v1/schema.json",
+        "dataset/pf1_ir_v1/rules_digest.json"
+      ],
+      "recommended_fix": "Add 'racial' to STACKING_BONUS_TYPES in pf1_sys/rules_reference.py (line 34) to match CRB p. 208 and pf1_sys/rules_compiler.py (line 72), then regenerate schema.json and rules_digest.json. Extend BonusEntry and BonusLedger.total() in pf1_sys/rules_compiler.py (lines 104-168) with source and optional ability_source tracking so untyped bonuses from the same source or same ability modifier take max() instead of sum(), and same-source circumstance bonuses and penalties deduplicate."
+    },
+    {
+      "topic": "Natural Armor vs. Enhancement Bonus to Natural Armor (Amulet of Natural Armor + Barkskin)",
+      "official_ruling": "Base natural armor (racial, monster, template, or polymorph) and an enhancement bonus to natural armor (Amulet of Natural Armor, Barkskin) are distinct bonus types and stack. Creatures without innate natural armor have an effective natural armor bonus of +0, so enhancement bonuses to natural armor still apply. However, multiple enhancement bonuses to natural armor (such as Amulet of Natural Armor and Barkskin) do not stack; only the higher bonus applies. Barkskin grants +2 at CL 1-5, +3 at CL 6-8, +4 at CL 9-11, and +5 at CL 12+ (+2 + floor(max(0, CL - 3) / 3)). Polymorph natural armor replaces racial natural armor rather than stacking with it, while still stacking with an enhancement bonus to natural armor.",
+      "source_citation": "Core Rulebook 6th Printing p. 246 ('Barkskin'), p. 499 ('Amulet of Natural Armor'); Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "pf1_sys/rules_compiler.py",
+        "engine/sim.py",
+        "engine/types.py",
+        "engine/pf1_ingest.py"
+      ],
+      "recommended_fix": "Fix the Barkskin formula in pf1_sys/rules_compiler.py (line 998) from min(5, 2 + cl // 3) to min(5, 2 + max(0, (cl - 3) // 3)) so CL 3-5 grants +2 instead of +3, and compute Barkskin by CL in engine/pf1_ingest.py (line 417) instead of hardcoding +3. Add typed AC component fields (base_nac, nac_enh, armor_ac, shield_ac, deflection_ac, dodge_ac) to CreatureV2 and BuffSpec so UnitV2.buff_ac_bonus() in engine/sim.py (lines 351-352, 464) resolves live combat buffs via BonusLedger rather than raw integer sums, preventing Barkskin from stacking with Amulet of Natural Armor and causing polymorph natural armor (engine/sim.py line 221) to replace base racial natural armor."
+    },
+    {
+      "topic": "Actual vs. Effective Size Increase Stacking (Polymorph, Enlarge Person, Lead Blades, Impact)",
+      "official_ruling": "Multiple actual size increases (such as Enlarge Person and Righteous Might) do not stack; only the largest applies. Multiple effective/virtual size increases (such as Lead Blades, Impact weapon property, Strong Jaw, and Improved Natural Attack) do not stack; only the largest applies. A creature may combine at most one actual size increase with at most one effective size increase. Additionally, under the Polymorph subschool rules (CRB p. 211-212), spells that change your size (such as Enlarge Person) have no effect while you are under a polymorph effect, and only one polymorph effect can apply at a time.",
+      "source_citation": "Paizo Core Rulebook FAQ ('Size increases: How do effective size increases stack with actual size increases?', #v5748eaic9t5u); Core Rulebook 6th Printing p. 211-212 ('Polymorph')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9t5u",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "pf1_sys/rules_compiler.py",
+        "engine/sim.py",
+        "engine/types.py"
+      ],
+      "recommended_fix": "Separate polymorph effects from non-polymorph actual size changes (Enlarge Person) and effective size increases (Lead Blades, Impact) in engine/types.py and pf1_sys/rules_compiler.py (lines 855-916). Track actual_size_step and effective_size_step independently on UnitV2 in engine/sim.py (lines 186-275), cap stacking to max(actual) + max(effective), and block non-polymorph size-changing spells while a polymorph effect is active."
+    },
+    {
+      "topic": "Polymorph & Wild Shape Gear Melding, Continuous Wondrous Items, and Wild Armor Penalties",
+      "official_ruling": "When a polymorph spell or Wild Shape transforms a creature into an animal, dragon, elemental, magical beast, plant, or vermin, all worn and carried gear melds into the new form. Items providing constant passive bonuses requiring no activation (stat belts/headbands, Cloak of Resistance, Ring of Protection, Amulet of Natural Armor) continue functioning. Items requiring activation cannot be used while melded. Armor and shield bonuses (including Bracers of Armor) cease to function while melded unless preserved by a special rule such as the +3 Wild property. Per Paizo FAQ, melded armor providing no benefit imposes no ACP, speed, or ASF penalties, whereas melded armor granting any benefit (including Wild armor) retains its ACP, speed reduction, and ASF; prior medium or heavy load encumbrance carries over.",
+      "source_citation": "Core Rulebook 6th Printing p. 212 ('Polymorph'), p. 463 ('Wild'); Paizo Core Rulebook FAQ ('Polymorph: Wild armor and melded gear penalties')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/sim.py",
+        "engine/types.py",
+        "pf1_sys/rules_compiler.py"
+      ],
+      "recommended_fix": "Store armor_ac, shield_ac, has_wild_armor, armor_acp, and item-origin activation flags on CreatureV2. In engine/sim.py apply_polymorph_to_unit (lines 186-275), strip non-Wild armor and shield AC bonuses when entering a gear-melding form (animal, dragon, elemental, magical beast, plant, vermin), suppress activated item BuffSpecs/abilities while melded, keep continuous wondrous item bonuses active, and preserve ACP/speed penalties when Wild armor remains active."
+    },
+    {
+      "topic": "Vital Strike Action Economy Interactions (Charge, Spring Attack, Cleave, AoOs, and Damage Dice)",
+      "official_ruling": "Vital Strike, Improved Vital Strike, and Greater Vital Strike can only be used as part of the specific standard 'attack action'. They cannot be combined with Charge (full-round action), Spring Attack (full-round action), Cleave or Great Cleave (distinct standard action), or Attacks of Opportunity (not an attack action), unless an explicit later exception overrides this (such as Gorum's Divine Fighting Technique or Weapon Trick: Cleaving Smash). Vital Strike multiplies only base weapon damage dice (after actual/effective size scaling); Strength, enhancement, Sneak Attack, elemental dice, and other bonus damage are not multiplied, and extra Vital Strike dice are not multiplied on a critical hit.",
+      "source_citation": "Paizo Core Rulebook FAQ ('Vital Strike: Can this be used with Spring Attack, or on a charge?', #v5748eaic9pyy); Core Rulebook 6th Printing p. 136",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9pyy",
+      "codebase_status": "gap",
+      "affected_files": [
+        "dataset/pf1_ir_v1/feats.jsonl",
+        "pf1_sys/ir_runtime_bridge.py",
+        "pf1_sys/feats_prestige.py",
+        "engine/types.py",
+        "engine/sim.py"
+      ],
+      "recommended_fix": "Change Vital Strike, Improved Vital Strike, and Greater Vital Strike in dataset/pf1_ir_v1/feats.jsonl from activation 'passive' to 'standard' with explicit allowed_actions=['attack_action'] and forbidden_with=['charge', 'spring_attack', 'cleave', 'aoo']. Split AttackSpec damage in engine/types.py into weapon_dice_avg and flat_dmg_bonus, then wire Vital Strike in pf1_sys/ir_runtime_bridge.py and engine/sim.py so it multiplies only weapon_dice_avg on standard single attacks (never on charge, full attack, AoO, or critical hit multipliers)."
+    },
+    {
+      "topic": "Mirror Image Resolution (Near-Miss Pop, Splash, AoE, Auto-Hit Spells, Cleave, and Blind/Invisible Bypass)",
+      "official_ruling": "Mirror Image creates 1d4 + floor(CL/3) figments (maximum 8). Attacks and spells requiring attack rolls that hit the target's AC select randomly among 1 real target and N figments (1/(N+1) real hit; hitting a figment destroys it and discharges touch spells harmlessly). Missing AC by 5 or less destroys one figment. Area-of-effect spells (Fireball) and no-attack-roll spells (Magic Missile) affect the real caster normally and do not destroy figments. Splash weapons use a ranged touch attack roll (so direct hits interact with Mirror Image), whereas splash area damage does not destroy figments. Per official FAQ, Cleave and Great Cleave cannot cleave to or from a mirror image. Attackers who are blind (or close their eyes) or attacking an invisible caster ignore Mirror Image completely (applying normal 50% total concealment miss chance instead) and do not pop figments on near misses.",
+      "source_citation": "Core Rulebook 6th Printing p. 314 ('Mirror Image'); Paizo Core Rulebook FAQ ('Mirror Image and Cleave/Magic Missile/Blindness')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/sim.py",
+        "engine/pf1_ingest.py",
+        "pf1_sys/rules_compiler.py"
+      ],
+      "recommended_fix": "In engine/sim.py (lines 483-502), skip Mirror Image hit splitting and near-miss destruction whenever target.hidden (invisible) or the attacker is blinded/cannot see the target. Add requires_attack_roll: bool = True to AttackSpec and set it to False for Magic Missile in engine/pf1_ingest.py (line 815) and pf1_sys/rules_compiler.py (line 968) so Magic Missile auto-hits and bypasses Mirror Image (while still blocked by Shield). Roll 1d4 + CL // 3 (capped at 8) on cast instead of hardcoding 4 (engine/pf1_ingest.py line 428) or 2 + CL // 3 (pf1_sys/rules_compiler.py line 1013). Guard any future Cleave implementation against cleaving to or from figments."
+    },
+    {
+      "topic": "Incorporeal Touch AC vs. Force Armor (Mage Armor, Bracers of Armor, Shield), Deflection Bonuses, and Incorporeal Damage Rules",
+      "official_ruling": "Incorporeal touch attacks ignore physical armor, shield, natural armor, and cover bonuses, but do NOT ignore deflection bonuses or armor/shield bonuses granted by force effects (Mage Armor, Bracers of Armor, Shield). Standard corporeal touch attacks still ignore force armor/shield bonuses. Incorporeal creatures have no natural armor (gaining a deflection bonus equal to Charisma bonus, minimum +1), are immune to nonmagical attacks, take half (50%) damage from corporeal magic weapons, spells, SLAs, and supernatural abilities, and take full (100%) damage from force effects, ghost touch weapons, channel energy, and other incorporeal sources.",
+      "source_citation": "Core Rulebook 6th Printing p. 179 ('Touch Attacks'), p. 306 ('Mage Armor'), p. 342 ('Shield'), p. 566 ('Incorporeal'); Bestiary Universal Monster Rules ('Incorporeal')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/sim.py",
+        "engine/types.py",
+        "engine/pf1_ingest.py",
+        "pf1_sys/rules_compiler.py",
+        "pf1_sys/builder_optimizer.py"
+      ],
+      "recommended_fix": "Track force_ac_bonus (from Mage Armor, Bracers of Armor, Shield, Ring of Force Shield) on CreatureV2 and ActiveBuff. In engine/sim.py _resolve_single_attack (lines 461-464), add force_ac_bonus and ignore cover when attacker.spec.is_incorporeal and atk_spec.is_touch. In _apply_damage_and_emit (lines 283-380), enforce target.spec.is_incorporeal: deal 0 damage from nonmagical physical attacks, halve damage from corporeal magic weapons and non-force spells, and deal full damage from force effects, ghost_touch weapons, positive/negative channel energy, and incorporeal attackers."
+    },
+    {
+      "topic": "DR Bypass Enhancement Hierarchy (+1/+3/+4/+5), Greater Magic Weapon & Ranged Bow Ammunition FAQ",
+      "official_ruling": "A weapon's actual permanent enhancement bonus (not special-ability pricing equivalents) bypasses specific DR types: +1 bypasses DR/magic; +3 bypasses DR/cold iron and DR/silver; +4 bypasses DR/adamantine (DR only, not object hardness); +5 bypasses alignment-based DR (good, evil, lawful, chaotic); +6 total effective bonus bypasses DR/epic. Temporary spell enhancement from Greater Magic Weapon only bypasses DR/magic. Per official Paizo FAQ, a magic projectile weapon (+1 or higher) grants DR/magic and its alignment properties (such as holy) to fired ammunition, but its +3/+4/+5 numerical enhancement bonus does NOT grant cold iron, silver, adamantine, or alignment DR bypass to mundane ammunition. Compound DR (e.g., DR 10/good and silver) requires satisfying all listed bypasses, whereas 'or' DR requires any one. Multiple DR sources do not stack (best applicable applies).",
+      "source_citation": "Core Rulebook 6th Printing p. 561-562 ('Damage Reduction'), p. 309 ('Magic Weapon, Greater'); Paizo Core Rulebook FAQ ('Magic Ranged Weapons and Ammunition overcoming DR')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/pf1_ingest.py",
+        "engine/sim.py",
+        "pf1_sys/builder_optimizer.py",
+        "pf1_sys/feats_prestige.py",
+        "pf1_sys/ir_runtime_bridge.py"
+      ],
+      "recommended_fix": "Add a shared enhancement_dr_materials(enh, is_ranged_ammo=False, is_temp_spell=False) helper used by engine/pf1_ingest.py (_extract_materials, lines 95-110), pf1_sys/builder_optimizer.py (line 246), and pf1_sys/feats_prestige.py (lines 894, 923) to add magic (+1), cold_iron/silver (+3 melee/intrinsic ammo), adamantine (+4), and alignment (+5) while respecting the bow-to-ammo and Greater Magic Weapon FAQ exclusions. Distinguish DR 'and' vs. 'or' bypass conjunctions in engine/pf1_ingest.py (lines 476-498) and engine/sim.py (line 323). Replace the +3 AC proxy for Stoneskin in pf1_sys/ir_runtime_bridge.py (line 239) with an actual DR 10/adamantine damage pool."
+    },
+    {
+      "topic": "Spell Resistance Checks (No Nat-1/Nat-20 Auto Result, SR: Yes/No Flags) & Energy Resistance vs. Immunity Overlap",
+      "official_ruling": "Overcoming Spell Resistance requires a caster level check (1d20 + CL + modifiers >= SR); natural 1 and natural 20 do not automatically fail or succeed on caster level checks. Instantaneous Conjuration (Creation) spells generally allow SR: No, whereas spells marked SR: Yes (including Harm, Heal vs. undead, Enervation, Vampiric Touch, Ray of Exhaustion, Wall of Fire) require an SR check. Extraordinary and supernatural abilities ignore SR. Energy immunity negates all damage of that type; energy resistance subtracts a flat amount per attack, does not stack across sources (highest applies), and overlaps with Protection from Energy (Protection absorbs damage first until exhausted, then Resist Energy applies).",
+      "source_citation": "Core Rulebook 6th Printing p. 563 ('Energy Resistance'), p. 565-567 ('Spell Resistance'), p. 327 ('Protection from Energy'), p. 334 ('Resist Energy'); Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "dataset/pf1_ir_v1/spells.jsonl",
+        "engine/sim.py",
+        "pf1_sys/ir_runtime_bridge.py"
+      ],
+      "recommended_fix": "Engine SR check mechanics (engine/sim.py lines 406-410, no nat-1/nat-20 auto-result) and per-attack energy resistance/immunity (lines 303-320) match RAW, but fix the 16 spells in dataset/pf1_ir_v1/spells.jsonl erroneously marked sr=false despite CRB/pf1-core SR: Yes (Air Walk, Death Ward, Enervation, Fly, Freedom of Movement, Harm, Heal, Heroism Greater, Protection from Energy, Ray of Exhaustion, Resist Energy, Stoneskin, True Seeing, Vampiric Touch, Wall of Fire, Wall of Ice). Add explicit Protection from Energy pool-before-Resist-Energy overlap handling in engine/sim.py and pf1_sys/ir_runtime_bridge.py."
+    },
+    {
+      "topic": "Flat-Footed vs. Denied Dexterity, Uncanny Dodge, and Combat Reflexes",
+      "official_ruling": "Combatants who have not yet taken their first regular turn in combat are flat-footed: they lose positive Dexterity and dodge bonuses to AC and CMD (while retaining negative Dexterity penalties), are vulnerable to Sneak Attack, and cannot make Attacks of Opportunity. Being denied Dexterity (e.g., against an invisible/stealthed attacker, feint, climbing, pinned) is distinct from being flat-footed: all flat-footed creatures are denied Dexterity, but denied-Dexterity creatures are not automatically flat-footed. Uncanny Dodge prevents being caught flat-footed (retaining Dex/dodge AC and start-of-combat AoOs) but does not prevent non-flat-footed Dex denial (feint, pinned). Combat Reflexes allows making AoOs while flat-footed, though Dexterity to AC is still lost.",
+      "source_citation": "Core Rulebook 6th Printing p. 178 ('Flat-Footed'), p. 119 ('Combat Reflexes'), p. 567 ('Conditions'); Paizo Core Rulebook FAQ ('Flat-footed vs. Denied Dexterity')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "gap",
+      "affected_files": [
+        "engine/types.py",
+        "engine/sim.py",
+        "engine/pf1_ingest.py"
+      ],
+      "recommended_fix": "Add flat_footed_ac (or dex_ac_bonus and dodge_ac_bonus), has_uncanny_dodge, and has_combat_reflexes fields to CreatureV2 (parsing flat-footed AC in engine/pf1_ingest.py), and add has_acted: bool = False to UnitV2. In engine/sim.py, treat unacted Round-1 units without Uncanny Dodge as flat-footed (applying flat_footed_ac, enabling Sneak Attack, and blocking AoOs unless has_combat_reflexes), and deny Dex/dodge AC plus enable Sneak Attack against targets attacked by hidden/invisible attackers without marking them flat-footed."
+    },
+    {
+      "topic": "Flanking, Cover, Soft Cover, and Firing into Melee (Precise Shot vs. Improved Precise Shot)",
+      "official_ruling": "Flanking grants a +2 melee attack bonus and enables Sneak Attack when a line between two threatening allies' centers crosses opposite borders or corners of the target's space (it does not deny Dexterity; 0-ft reach creatures cannot flank; Improved Uncanny Dodge prevents flanking). Firing or throwing a ranged attack into melee imposes a -4 attack penalty, negated by Precise Shot. Cover from solid obstacles grants +4 AC, +2 Reflex saves, and blocks AoOs. Soft Cover from intervening creatures grants +4 AC against ranged attacks AND non-adjacent reach melee attacks, grants no Reflex bonus, and still prevents AoOs (CRB p. 196). Precise Shot does NOT negate soft cover; Improved Precise Shot (or Phalanx Formation for reach allies) is required.",
+      "source_citation": "Core Rulebook 6th Printing p. 195-197 ('Cover', 'Soft Cover', 'Cover and Attacks of Opportunity', 'Flanking', 'Shooting or Throwing into a Melee'); Paizo Core Rulebook FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/sim.py",
+        "engine/spatial.py",
+        "pf1_sys/feats_prestige.py",
+        "engine/tactical_ai.py"
+      ],
+      "recommended_fix": "Add is_engaged_in_melee() in engine/spatial.py and apply the -4 ranged attack penalty in engine/sim.py (line 470) and engine/tactical_ai.py unless the attacker has Precise Shot; remove the erroneous unconditional +2 ranged attack bonus for Precise Shot in pf1_sys/feats_prestige.py (lines 205, 426). Split hard cover (+4 AC, +2 Reflex, blocks AoO) from soft cover (+4 AC vs. ranged and reach melee >1 sq, no Reflex bonus, blocks AoO unless Phalanx Formation/Improved Precise Shot) using CRB corner-to-corner ray checks in engine/spatial.py (lines 214-256, 431-454). Replace the dot-product <= -0.35 flanking approximation (engine/spatial.py line 324) with exact opposite-border/corner intersection and check Improved Uncanny Dodge."
+    },
+    {
+      "topic": "Attack of Opportunity Triggers (Movement Once-Per-Opponent, Standing from Prone Timing, Spellcasting Concentration)",
+      "official_ruling": "Moving out of multiple squares threatened by the same opponent during one move action provokes at most one AoO from that opponent (even with Combat Reflexes). A 5-foot step does not provoke. Standing up from prone provokes AoOs that resolve BEFORE the target stands, so the target is still prone (-4 melee AC) during the AoO and cannot be tripped again by that AoO. Casting a non-free/swift/immediate spell or making a ranged attack in a threatened square provokes AoOs from ALL threatening enemies (unless cast defensively with a DC 15 + 2*spell_level Concentration check); taking AoO damage forces a Concentration check (DC 10 + damage + spell_level) or the spell fizzles.",
+      "source_citation": "Core Rulebook 6th Printing p. 180-183 ('Attacks of Opportunity', 'Table: Actions in Combat'), p. 206 ('Concentration'); Paizo Core Rulebook FAQ ('Standing from prone AoO timing')",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "engine/sim.py",
+        "engine/spatial.py"
+      ],
+      "recommended_fix": "Keep the existing standing-from-prone pre-resolution ordering (engine/sim.py lines 890-894) and 5-ft step immunity (engine/spatial.py lines 751-757), but fix four conflicts: (1) track unique threatener UIDs along the entire movement path in dijkstra_move_map (engine/spatial.py lines 769-777) and _trigger_aoos (engine/sim.py line 878) so each enemy gets at most 1 AoO per move rather than summing per square or checking only prev_pos; (2) remove max_aoos=1 on stand_up, ranged, and spellcasting actions (engine/sim.py lines 892, 948, 979) so all threatening enemies can react; (3) trigger AoOs plus Concentration checks (DC 10 + dmg + spell_level, and optional defensive casting DC 15 + 2*spell_level) on all spell actions (aoe, control, heal, buff, summon, polymorph, terrain) in engine/sim.py lines 976-1135; (4) prevent Trip maneuvers on AoOs from re-tripping a target whose prone flag is already True."
+    },
+    {
+      "topic": "Core Rulebook 6th Printing Errata: Duelist Canny Defense Dodge Bonus to CMD & Stealth Total Concealment",
+      "official_ruling": "The Core Rulebook 6th Printing updated Duelist Canny Defense (p. 382) so it explicitly grants a dodge bonus to AC, which under CRB CMD rules also adds to Combat Maneuver Defense (CMD). The 6th Printing also updated Stealth (p. 106) so creatures failing Perception against Stealth treat the hidden creature as having total concealment (50% miss chance).",
+      "source_citation": "Core Rulebook 6th Printing Errata / 5th Printing Update p. 106 ('Stealth'), p. 382 ('Duelist - Canny Defense')",
+      "url": "https://paizo.com/products/btpy88yj/faq?Pathfinder-Roleplaying-Game-Core-Rulebook",
+      "codebase_status": "conflict",
+      "affected_files": [
+        "pf1_sys/feats_prestige.py",
+        "engine/sim.py"
+      ],
+      "recommended_fix": "Stealth total concealment (50% miss chance) matches in engine/sim.py (lines 454-455), and Duelist Canny Defense is correctly typed as a dodge bonus in pf1_sys/feats_prestige.py (line 866). Fix line 1003 of pf1_sys/feats_prestige.py so CMD includes dodge and deflection bonuses from def_led (e.g., cmd = 10 + bab + str_m + dex_m + dodge + deflection) rather than omitting Canny Defense and Ring of Protection from CMD."
+    }
+  ]
+}

@@ -194,6 +194,9 @@ def apply_polymorph_to_unit(
     stats: Dict[str, Any],
 ) -> bool:
     """Transforms `caster` mid-combat into `pspec` form with dynamic footprint, reach, fly, natural attacks & breath."""
+    # Official Paizo FAQ #v5748eaic9t5u: non-polymorph size spells (Enlarge Person) are suppressed while polymorphed!
+    if pspec.is_size_only and caster.polymorphed_turns > 0 and caster.polymorph_form != "Enlarged Form":
+        return False
     if caster.original_spec is None:
         caster.original_spec = caster.spec
     base = caster.original_spec
@@ -319,13 +322,34 @@ def _apply_damage_and_emit(
             blocked = min(dealt, res_v)
             dealt -= blocked
     elif dmg_type in PHYSICAL_TYPES:
-        if target.spec.dr_amount > 0:
-            bypassed = bool(target.spec.dr_bypass and (materials & target.spec.dr_bypass))
+        # Official Paizo CRB Incorporeal defense: 0 damage from nonmagical, 50% from corporeal magic, 100% from force/ghost_touch!
+        if target.spec.is_incorporeal:
+            if "ghost_touch" in materials or "force" in materials:
+                pass
+            elif "magic" in materials:
+                half_blocked = dealt - max(1, dealt // 2)
+                blocked += half_blocked
+                dealt -= half_blocked
+            else:
+                blocked = dealt
+                dealt = 0
+        if dealt > 0 and target.spec.dr_amount > 0:
+            if target.spec.dr_bypass_all and target.spec.dr_bypass:
+                bypassed = target.spec.dr_bypass.issubset(materials)
+            else:
+                bypassed = bool(target.spec.dr_bypass and (materials & target.spec.dr_bypass))
             if not bypassed:
-                blocked = min(dealt, target.spec.dr_amount)
-                dealt -= blocked
+                dr_blk = min(dealt, target.spec.dr_amount)
+                blocked += dr_blk
+                dealt -= dr_blk
             else:
                 stats["dr_bypasses"] += 1
+    elif target.spec.is_incorporeal and dmg_type != "force" and "ghost_touch" not in materials:
+        # Corporeal non-force energy/spell effects deal 50% damage to incorporeal targets
+        if dealt > 0:
+            half_blocked = dealt - max(1, dealt // 2)
+            blocked += half_blocked
+            dealt -= half_blocked
 
     # Precision / Sneak Attack damage
     prec_dealt = 0
@@ -480,8 +504,8 @@ def _resolve_single_attack(
         boards,
     )
     if not hit:
-        # PF1e Mirror Image rule: near-miss within 5 of AC pops an illusory figment!
-        if (not is_nat1) and target.mirror_images_count() > 0 and total >= eff_ac - 5:
+        # PF1e Mirror Image FAQ: near-miss within 5 of AC pops a figment ONLY when attacker can see target (not invisible/hidden)!
+        if (not is_nat1) and (not target.hidden) and target.mirror_images_count() > 0 and total >= eff_ac - 5:
             target.pop_mirror_image()
             stats["images_popped"] = stats.get("images_popped", 0) + 1
             _broadcast_event(
@@ -490,8 +514,8 @@ def _resolve_single_attack(
             )
         return 0
 
-    # Exact PF1e Mirror Image hit distribution: 1/(N+1) real target vs N/(N+1) figment popped!
-    n_imgs = target.mirror_images_count()
+    # Exact PF1e Mirror Image hit distribution: 1/(N+1) real target vs N/(N+1) figment popped (ignored if target is invisible/hidden!)
+    n_imgs = 0 if target.hidden else target.mirror_images_count()
     if n_imgs > 0 and float(rng.random()) >= (1.0 / (n_imgs + 1.0)):
         target.pop_mirror_image()
         stats["images_popped"] = stats.get("images_popped", 0) + 1

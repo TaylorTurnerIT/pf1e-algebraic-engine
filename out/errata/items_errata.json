@@ -1,0 +1,347 @@
+{
+  "domain": "items",
+  "rulings": [
+    {
+      "item": "Jingasa of the Fortunate Soldier",
+      "official_ruling": "Ultimate Equipment 2nd Printing errata (Update 1.0, p. 245) changed the AC bonus from +1 luck to +1 deflection (no longer stacking with Ring of Protection) and changed critical hit/sneak attack negation from 1/day to once ever: 'This ability functions only once, though the jingasa continues to grant its deflection bonus even after the other ability is expended.' Negation still requires an immediate action and works like fortification without a roll.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment First Printing to Second Printing Errata (Update 1.0, May 19, 2016), p. 245",
+      "url": "https://paizo.com/products/btpy8tmc",
+      "shard_status": "conflict",
+      "shard_file": "items_dep_hi_7.json",
+      "recommended_fix": "In items_dep_hi_7.json (item:jingasa_of_the_fortunate_soldier), add bonuses: [{target: 'ac', bonus_type: 'deflection', formula: '1', condition: ''}] and granted_actions: [{name: 'Negate critical hit or sneak attack', activation: 'immediate', uses: 'once ever (expended permanently; deflection bonus persists)'}]. Do not use pre-errata luck AC or 1/day uses."
+    },
+    {
+      "item": "Quick Runner's Shirt",
+      "official_ruling": "Ultimate Equipment 2nd Printing errata (Update 1.0, p. 222) changed the swift-action extra move action (1/day) so that the wearer must 'immediately end his turn, losing any unspent actions,' and added a prerequisite: 'A character must wear this shirt continuously for 24 hours before he can activate this ability.'",
+      "source_citation": "Pathfinder RPG Ultimate Equipment First Printing to Second Printing Errata (Update 1.0, May 19, 2016), p. 222",
+      "url": "https://paizo.com/products/btpy8tmc",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:quick_runner_s_shirt), keep the post-errata 'extra move action, then end turn' action, set is_conditional: true, and add the 24-hour continuous wear prerequisite to conditions."
+    },
+    {
+      "item": "Boots of the Earth",
+      "official_ruling": "In Pathfinder Campaign Setting: Inner Sea Gods (p. 261), planting feet as a move action grants fast healing 1 and a +4 bonus to CMD against bull rush, reposition, and trip attempts until the wearer moves, is moved, is knocked prone, or becomes unconscious, with no printed daily limit in standard PF1e RAW. However, Pathfinder Society Campaign Clarifications (for Inner Sea Gods p. 261) restricts activation to once per day in PFS organized play.",
+      "source_citation": "Pathfinder Campaign Setting: Inner Sea Gods, p. 261; Pathfinder Society Roleplaying Guild Campaign Clarifications",
+      "url": "https://paizo.com/pathfindersociety/clarifications",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:boots_of_the_earth), retain uses_per_day: -1 for standard PF1e RAW, add the termination conditions ('ends if wearer moves, is moved, knocked prone, or rendered unconscious'), and note the PFS Campaign Clarifications 1/day restriction in notes or metadata."
+    },
+    {
+      "item": "Gloves of Dueling",
+      "official_ruling": "Grants +4 untyped bonus to CMD against disarm, sunder of wielded weapons, and effects that cause loss of grip, prevents dropping held weapons when panicked or stunned, and increases the wearer's weapon training bonus by +2 if the wearer has the weapon training class feature and uses an appropriate weapon. Official Paizo CRB FAQ clarifies that fighter archetype abilities replacing weapon training do not work with Gloves of Dueling unless they explicitly reference the weapon training class feature or bonus (e.g., Dragoon's Spear Training works; Archer's Expert Archer does not).",
+      "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment; Paizo Core Rulebook Official FAQ (Fighter Archetypes and Weapon Training)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:gloves_of_dueling), add the passive immunity to dropping held weapons while panicked or stunned, and document the Paizo FAQ weapon-training archetype qualification rule in the feature_modifiers note."
+    },
+    {
+      "item": "Sash of the War Champion",
+      "official_ruling": "No standalone Paizo FAQ or errata alters the printed text (APG / Ultimate Equipment, 4,000 gp, chest slot): the wearer treats their fighter level as 4 higher than normal for the armor training and bravery class features. Per general Paizo effective-level item rulings, it enhances existing fighter features and does not grant armor training or bravery to characters with 0 fighter levels.",
+      "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (chest slot, 4,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sash%20of%20the%20War%20Champion",
+      "shard_status": "gap",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:sash_of_the_war_champion), add class_feature:fighter:bravery to depends_on and add a dedicated bravery effective-level (+4) entry in feature_modifiers alongside armor_training, noting that existing fighter levels are required."
+    },
+    {
+      "item": "Sniper Goggles",
+      "official_ruling": "No official Paizo FAQ or errata changes the printed Ultimate Equipment / APG text (20,000 gp, eyes slot). Allows ranged sneak attacks from any distance (removing the normal 30-foot limit) and grants a +2 circumstance bonus on each sneak attack damage die when making ranged sneak attacks within 30 feet.",
+      "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (eyes slot, 20,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sniper%20Goggles",
+      "shard_status": "gap",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:sniper_goggles), split the single feature_modifier into a ranged-sneak-attack-at-any-range unlock and a conditional +2 circumstance damage bonus per sneak attack die on ranged sneak attacks within 30 feet."
+    },
+    {
+      "item": "Sniper Goggles, Greater",
+      "official_ruling": "No official Paizo FAQ or errata changes the printed Ultimate Equipment text (50,000 gp, eyes slot). Functions as Sniper Goggles, allowing ranged sneak attacks at any distance, and extends the +2 circumstance bonus on each sneak attack damage die to ranged sneak attacks at any range.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (eyes slot, 50,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sniper%20Goggles%20(Greater)",
+      "shard_status": "gap",
+      "shard_file": "items_dep_hi_7.json",
+      "recommended_fix": "In items_dep_hi_7.json (item:sniper_goggles_greater), add an explicit numeric +2 circumstance damage bonus per sneak attack die modifier (not only delta_formula: 'any range') and specify that both effects apply to ranged sneak attacks only."
+    },
+    {
+      "item": "Bracers of the Merciful Knight",
+      "official_ruling": "No official Paizo FAQ or errata alters the printed Ultimate Equipment text (15,600 gp, wrists slot). Treats a paladin wearer as 4 levels higher for determining lay on hands uses per day and healing (not for qualifying for or scaling Mercies), and allows infusing one use of lay on hands 1/day to also grant the benefit of lesser restoration.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (wrists slot, 15,600 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Bracers%20of%20the%20Merciful%20Knight",
+      "shard_status": "gap",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:bracers_of_the_merciful_knight), add a separate feature_modifier for +2 lay on hands uses per day (from +4 effective paladin levels), add the 1/day lesser restoration infusion to granted_actions, and note that Mercies are not advanced."
+    },
+    {
+      "item": "Phylactery of Positive Channeling",
+      "official_ruling": "No official Paizo FAQ or errata alters the printed Core Rulebook / Ultimate Equipment text (11,000 gp, headband slot). Remains in the headband slot (competing with mental stat headbands) and increases positive channel energy damage to undead and healing to living creatures by +2d6 without adding extra daily uses.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (headband slot, 11,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Phylactery%20of%20Positive%20Channeling",
+      "shard_status": "matches",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "No fix required; price (11,000 gp), headband slot, and +2 channel_energy_dice modifier match official rules."
+    },
+    {
+      "item": "Cloak of Displacement, Minor",
+      "official_ruling": "No official Paizo FAQ or errata alters the printed Core Rulebook / Ultimate Equipment text (24,000 gp, shoulders slot). Continuously distorts light around the wearer as blur, granting a 20% miss chance (concealment).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (shoulders slot, 24,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Cloak%20of%20Displacement%20(Minor)",
+      "shard_status": "matches",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "No required fix; passive 20% concealment miss chance matches official rules."
+    },
+    {
+      "item": "Cloak of Displacement, Major",
+      "official_ruling": "No official Paizo FAQ or errata alters the printed Core Rulebook / Ultimate Equipment text (50,000 gp, shoulders slot). On command (standard action), functions as the displacement spell (50% miss chance / total concealment) for up to 15 rounds per day (total round budget, not 15 separate full-duration casts).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (shoulders slot, 50,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Cloak%20of%20Displacement%20(Major)",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:cloak_of_displacement_major), add the conditional 50% miss chance (concealment: 50) to bonuses while active and clarify that the limit is 15 total rounds/day rather than 15 separate multi-round uses."
+    },
+    {
+      "item": "Ring of Force Shield",
+      "official_ruling": "Core Rulebook / Ultimate Equipment (8,500 gp, ring slot): generates a weightless shield-sized wall of force wielded as a heavy shield (+2 shield bonus to AC) with no armor check penalty (ACP 0) and no arcane spell failure (0% ASF). Activated and deactivated at will as a free action. Combined with Paizo's CRB FAQ on two-handed weapons (removing/regrasp hand is a free action, subject to GM round limits), a wearer can deactivate to attack two-handed and reactivate afterward, but while active it occupies the hand as a heavy shield (preventing two-handed AoOs).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (8,500 gp); Paizo CRB Official FAQ (Two-Handed Weapons Free Action)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:ring_of_force_shield), change activation from 'passive' to 'free' (at will to activate/deactivate), replace the placeholder granted_actions entry with the free-action toggle, and document weightless / 0 ACP / 0% ASF / heavy-shield hand occupancy while active."
+    },
+    {
+      "item": "Ring of Evasion",
+      "official_ruling": "No official Paizo FAQ or errata alters the Core Rulebook / Ultimate Equipment text (25,000 gp, ring slot). Continually grants the wearer evasion (no damage instead of half damage on a successful Reflex save). Unlike class-granted evasion, the ring's printed text contains no light/medium armor restriction, and it does not stack with existing evasion to grant Improved Evasion.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (ring slot, 25,000 gp)",
+      "url": "https://www.aonprd.com/MagicRingsDisplay.aspx?FinalName=Ring%20of%20Evasion",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:ring_of_evasion), populate a structured defensive effect or granted feature for Evasion (Reflex save for half becomes no damage; no armor restriction; does not upgrade existing evasion to Improved Evasion) instead of leaving bonuses, feature_modifiers, and granted_actions empty."
+    },
+    {
+      "item": "Dusty Rose Prism Ioun Stone",
+      "official_ruling": "Standard stone (5,000 gp, slotless) grants +1 insight bonus to AC; Cracked (500 gp) grants +1 competence bonus on initiative; Flawed (4,000 gp) grants +1 insight bonus to AC and -2 penalty to Strength. Wayfinder resonant power: originally printed in Seekers of Secrets (Method 1) as '+2 insight bonus on CMB and CMD', and later revised in subsequent sourcebooks/printings (Adventurer's Guide / AoNPRD) to '+1 insight bonus on combat maneuver checks'. Under PFS rules, cracked and flawed stones do not grant resonant powers.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Pathfinder Chronicles: Seekers of Secrets; Pathfinder RPG Adventurer's Guide",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Ioun%20Stone%20Dusty%20Rose%20Prism",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json (item:dusty_rose_prism_ioun_stone), keep the base +1 insight AC (and cracked/flawed entries) and add conditional Wayfinder resonance metadata noting both Seekers of Secrets (+2 insight CMB/CMD) and Adventurer's Guide (+1 insight CMB) plus the PFS whole-stone-only resonance rule."
+    },
+    {
+      "item": "Pale Green Prism Ioun Stone (Standard, Cracked, Flawed)",
+      "official_ruling": "Standard (30,000 gp, slotless) grants +1 competence bonus on attack rolls, saving throws, skill checks, and ability checks. Flawed (28,000 gp, slotless) grants +1 morale bonus on those same rolls instead of competence. Cracked (4,000 gp, slotless; Seekers of Secrets p. 47) grants +1 competence bonus on either attack rolls OR saving throws (fixed at creation). Wayfinder resonant power: 2/day as a free action, remove fatigued or reduce exhausted to fatigued (PFS restricts resonance to whole stones).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Pathfinder Chronicles: Seekers of Secrets, p. 47",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Ioun%20Stone%20Pale%20Green%20Prism",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json, add 'abilityChecks' to bonuses for both Pale Green Prism Ioun Stone and Pale Green Prism Ioun Stone, Flawed; normalize slot from 'pf-wondrous' to 'slotless' across all four Pale Green Prism entries; and add Wayfinder resonance metadata."
+    },
+    {
+      "item": "Amulet of Mighty Fists",
+      "official_ruling": "Official Paizo CRB FAQ, Core Rulebook 6th Printing errata, and Ultimate Equipment reduced market price from bonus^2 x 5,000 gp (5,000 / 20,000 / 45,000 / 80,000 / 125,000 gp) to bonus^2 x 4,000 gp: +1 = 4,000 gp, +2 = 16,000 gp, +3 = 36,000 gp, +4 = 64,000 gp, +5 = 100,000 gp. An amulet of mighty fists does not require a +1 enhancement bonus before adding melee weapon special abilities (total equivalent bonus capped at +5), and per Paizo FAQ its enhancement bonus (+3 or higher) allows unarmed strikes/natural attacks to bypass DR like magic weapons.",
+      "source_citation": "Pathfinder RPG Core Rulebook 6th Printing Errata; Ultimate Equipment; Paizo CRB Official FAQ (Amulet of Mighty Fists)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "When compiling Amulet of Mighty Fists into item shards, use the post-errata 4,000 gp x bonus^2 prices (4k/16k/36k/64k/100k gp), allow special abilities without a +1 base enhancement (capped at +5 total equivalent), and include DR-bypass scaling."
+    },
+    {
+      "item": "Headband of Vast Intelligence (+2/+4/+6)",
+      "official_ruling": "Official Paizo CRB FAQ rules that wearing a Headband of Vast Intelligence does NOT grant extra free retroactive skill ranks on top of the item's associated skills. Each +2 enhancement has one specific skill fixed at creation (1/2/3 skills for +2/+4/+6), granting effective ranks equal to total Hit Dice that overlap (do not stack with) existing ranks and represent the retroactive skill ranks from the Intelligence increase.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Paizo CRB Official FAQ (Headband of Vast Intelligence Retroactive Skill Ranks)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json (item:headband_of_vast_intelligence_2/_4/_6, plus Int-granting Headband of Mental Prowess and Headband of Mental Superiority entries), add structured metadata or notes modeling the 1/2/3 fixed skills chosen at creation (ranks = HD, non-stacking, replacing retroactive Int skill ranks)."
+    },
+    {
+      "item": "Pearl of Power",
+      "official_ruling": "Standard action, 1/day recall of one prepared and cast spell of the pearl's level (1,000 gp x spell level^2). Official Paizo FAQs clarify: (1) listed CL 17th is not a crafting prerequisite (creator only needs ability to cast spells of the pearl's level); (2) metamagic-altered spells count as the spell slot level required to cast them for Pearl of Power recall; (3) Arcanists cannot use Pearls of Power because they do not expend individual prepared spell slots on cast.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Paizo CRB Official FAQ (Magic Item CL Prerequisite; Metamagic Effective Spell Level)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "When adding Pearls of Power (1st-9th level and Two Spells) to item shards, model them as slotless prepared-caster-only items (excluding Arcanists), standard action 1/day, recalling by expended spell slot level including metamagic adjustments."
+    },
+    {
+      "item": "Runestone of Power",
+      "official_ruling": "Advanced Class Guide (p. 234) errata corrected the 1st-printing misprinted price ('6,150 gp') to 'varies' (2,000 gp x spell level^2: 2k, 8k, 18k, 32k, 50k, 72k, 98k, 128k, 162k gp). Usable 1/day as part of casting by spontaneous spellcasters (including Arcanists, but excluding prepared casters like Clerics who only spontaneously convert specific spells) to cast a spell of that level without expending a daily slot.",
+      "source_citation": "Pathfinder RPG Advanced Class Guide, p. 234 & ACG Errata",
+      "url": "https://paizo.com/products/btpy92zi",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "When adding Runestones of Power (1st-9th level) to item shards, use the corrected 2,000 gp x spell level^2 pricing table (not the 1st-printing 6,150 gp misprint) and restrict eligibility to true spontaneous casters (including Arcanists)."
+    },
+    {
+      "item": "Boro Bead (1st-6th Level)",
+      "official_ruling": "Ultimate Equipment (slotless, 1,000 gp x extract level^2: 1k/4k/9k/16k/25k/36k gp): 1/day standard action on command lets an alchemist (or investigator) recharge one consumed extract mixed earlier that day, explicitly including infusions but excluding potions, elixirs, bombs, mutagens, and mundane alchemical items.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (slotless, 1,000-36,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Boro%20Bead%201st",
+      "shard_status": "conflict",
+      "shard_file": "items_dependent_luna.json, items_dep_hi_1.json",
+      "recommended_fix": "In items_dependent_luna.json, fix Boro Bead 3rd Level from dependency_status: 'standalone' (depends_on: [], feature_modifiers: []) to class_feature_dependent on class_feature:alchemist:extracts matching 1st/2nd/4th/5th/6th levels, normalize slot from 'pf-wondrous' to 'slotless' on 1st and 3rd level entries, and add infusion-inclusion / mutagen-exclusion conditions to 1st and 3rd."
+    },
+    {
+      "item": "Preserving Flask (1st-6th Level)",
+      "official_ruling": "Ultimate Equipment (slotless, 1,000 gp x extract level^2: 1k/4k/9k/16k/25k/36k gp): preserves one alchemist extract (or infusion) indefinitely; it counts against the alchemist's extracts-per-day limit only on the day it is prepared and stored, not on subsequent days. Explicitly excludes mutagens.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (slotless, 1,000-36,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Preserving%20Flask%201st",
+      "shard_status": "conflict",
+      "shard_file": "items_dependent_luna.json, items_dep_hi_1.json",
+      "recommended_fix": "In items_dependent_luna.json, fix Preserving Flask 3rd-level from dependency_status: 'standalone' (depends_on: [], feature_modifiers: [], granted_actions: []) to class_feature_dependent on class_feature:alchemist:extracts matching 2nd/4th/5th/6th in items_dep_hi_1.json, normalize slot from 'pf-wondrous' to 'slotless' on 1st and 3rd level entries, and note the mutagen exclusion."
+    },
+    {
+      "item": "Metamagic Rods (Lesser — 10 entries in shard)",
+      "official_ruling": "Core Rulebook / Ultimate Equipment / Paizo FAQ: standard metamagic rods are slotless handheld rods usable 3 times per day (lesser = up to 3rd-level spells). Prepared casters apply them without increasing casting time, but spontaneous casters must spend a full-round action to cast a standard-action spell with a metamagic rod (completed on the same turn, NOT a 1-round casting time; except Quicken rods which use a swift action), and spells with longer base casting times take an extra full-round action. Per Paizo FAQ, metamagic rods cannot modify spell-like abilities.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Paizo CRB Official FAQ (Spontaneous Metamagic Casting Time; Metamagic Rods & SLAs)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "items_standalone_scale_1.json",
+      "recommended_fix": "In items_standalone_scale_1.json, fix uses_per_day from 0 to 3 on all 10 Lesser Metamagic Rods (Burning, Concussive, Empower, Persistent, Sickening, Snuffing, Stygian, Thanatopic, Threnodic, Thundering), fix item:thundering_metamagic_rod_lesser slot from 'ring' to 'slotless', and add conditions/notes for spontaneous full-round casting time and non-usability with spell-like abilities."
+    },
+    {
+      "item": "Four-Leaf Clover",
+      "official_ruling": "No official Paizo FAQ or errata alters Occult Adventures (3,750 gp, slotless). Up to 3 times per day as a free action (usable even when it is not the wearer's turn), grants a +2 luck bonus on a single ability check, saving throw, or skill check.",
+      "source_citation": "Pathfinder RPG Occult Adventures (slotless, 3,750 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Four-Leaf%20Clover",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:four_leaf_clover), add conditional +2 luck bonus entries for 'allSavingThrows' and 'abilityChecks' alongside 'skills', and note that the free action can be triggered off-turn."
+    },
+    {
+      "item": "Muleback Cords",
+      "official_ruling": "No official Paizo FAQ or errata alters the printed Adventurer's Armory / Ultimate Equipment text (1,000 gp, shoulders slot). Treats wearer's Strength score as 8 higher strictly for carrying capacity (not combat, breaking items, or other Strength checks); applies before carrying-capacity multipliers such as Ant Haul.",
+      "source_citation": "Pathfinder Campaign Setting: Adventurer's Armory, p. 28; Pathfinder RPG Ultimate Equipment (shoulders slot, 1,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Muleback%20Cords",
+      "shard_status": "matches",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "No fix required; price (1,000 gp), shoulders slot, and conditional +8 carrying-capacity-only Strength bonus match official rules."
+    },
+    {
+      "item": "Deliquescent Gloves",
+      "official_ruling": "No official Paizo FAQ or errata alters Ultimate Equipment (8,000 gp, hands slot). Melee touch attacks with the gloved hand deal 1d6 acid damage; weapons, unarmed strikes, or natural attacks made with that hand gain the corrosive weapon special ability (+1d6 acid damage); protects the hand from ooze acid and prevents unarmed/natural attacks from causing oozes to split.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (hands slot, 8,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Deliquescent%20Gloves",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_scale_1.json",
+      "recommended_fix": "In items_standalone_scale_1.json (item:deliquescent_gloves), set uses_per_day: -1, replace the generic placeholder condition, and add structured damage bonuses/notes for +1d6 acid on melee touch attacks, corrosive (+1d6 acid) on handheld weapons/unarmed/natural attacks, and ooze acid/split protection."
+    },
+    {
+      "item": "Boots of Speed",
+      "official_ruling": "No official Paizo FAQ or errata alters Core Rulebook / Ultimate Equipment (12,000 gp, feet slot). Free action to click heels and act as though affected by a haste spell for up to 10 rounds per day; rounds need not be consecutive.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (feet slot, 12,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Boots%20of%20Speed",
+      "shard_status": "gap",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:boots_of_speed), explicitly note 'rounds need not be consecutive' on the granted_actions entry and link/reference the haste buff effect."
+    },
+    {
+      "item": "Belt of Physical Perfection +6 & Headband of Mental Superiority +6",
+      "official_ruling": "Official Core Rulebook / Ultimate Equipment market price for +6 triple-stat belts and headbands is 144,000 gp (36,000 + 54,000 + 54,000 gp). A known printing typo in Ultimate Equipment listed the crafting cost as 77,000 gp instead of 72,000 gp, which caused downstream tools to mistakenly double 77,000 gp into an erroneous 154,000 gp market price.",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (Belt of Physical Perfection +6 & Headband of Mental Superiority +6)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Belt%20of%20Physical%20Perfection%20%2B6",
+      "shard_status": "conflict",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json, correct price_gp from 154000 to 144000 on both item:belt_of_physical_perfection_6 and item:headband_of_mental_superiority_6."
+    },
+    {
+      "item": "Headband of Mental Prowess +6 (Int & Wis)",
+      "official_ruling": "Core Rulebook / Ultimate Equipment (90,000 gp, headband slot): grants a +6 enhancement bonus to both Intelligence and Wisdom (plus 3 fixed associated skills as a +6 Headband of Vast Intelligence).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (Headband of Mental Prowess +6)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Headband%20of%20Mental%20Prowess%20%2B6",
+      "shard_status": "conflict",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json (item:headband_of_mental_prowess_6_int_wis), fix both bonus formulas from '4' to '6' for targets 'int' and 'wis' (and note the 3 fixed associated Int skill ranks)."
+    },
+    {
+      "item": "Clear Spindle Ioun Stone",
+      "official_ruling": "Core Rulebook / Ultimate Equipment (4,000 gp, slotless): base orbiting power continuously sustains a creature without food or water. Wayfinder resonant power: originally Seekers of Secrets Method 1 granted continuous protection from possession and mental control (as protection from evil); later printings/updates changed the resonant power to 1/day immediate action protection from chaos/evil/good/law (CL 12th) that drains the stone into an inert dull gray ioun stone. Resonance requires slotting the stone into a Wayfinder.",
+      "source_citation": "Pathfinder RPG Core Rulebook; Pathfinder Chronicles: Seekers of Secrets; Archives of Nethys / Pathfinder Society updates",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Ioun%20Stone%20Clear%20Spindle",
+      "shard_status": "conflict",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:clear_spindle_ioun_stone), change slot from 'pf-wondrous' to 'slotless', restore passive base effect ('sustains wearer without food or water'), and gate the immediate-action protection-from-alignment burn-out effect behind Wayfinder resonance (noting legacy Seekers of Secrets mental-control protection vs updated burn-out rule)."
+    },
+    {
+      "item": "Bracers of the Avenging Knight",
+      "official_ruling": "Ultimate Equipment (11,500 gp, wrists slot): if the wearer has a smite class feature, treats smite DAMAGE ONLY as if 4 class levels higher (does NOT grant extra smite uses per day, unlike Silver Smite Bracelet). If the wearer has no smite class feature, grants 1/day smite as a 5th-level paladin.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (wrists slot, 11,500 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Bracers%20of%20the%20Avenging%20Knight",
+      "shard_status": "conflict",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:bracers_of_the_avenging_knight), change feature_modifiers hook from 'smite_evil_uses' to a smite-damage-only hook (e.g., 'smite_evil_damage_level') so it does not grant extra smite uses/day, and move the 1/day fallback smite into granted_actions."
+    },
+    {
+      "item": "Silver Smite Bracelet",
+      "official_ruling": "Official Paizo APG/CRB FAQ rules that treating paladin level as 4 higher for smite evil affects BOTH level-based aspects of smite evil: bonus damage rolls AND uses per day.",
+      "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (16,000 gp); Paizo Official FAQ (Silver Smite Bracelet)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "items_dependent_luna.json",
+      "recommended_fix": "In items_dependent_luna.json (item:silver_smite_bracelet), add a smite_evil_damage modifier alongside smite_evil_uses so both level-based smite evil parameters (+4 effective paladin level) are modeled."
+    },
+    {
+      "item": "Bracers of Archery, Lesser",
+      "official_ruling": "Core Rulebook / Ultimate Equipment (5,000 gp, wrists slot): grants proficiency with any bow (not crossbows); grants a +1 competence bonus on attack rolls (no damage bonus) ONLY if the wearer already has proficiency with that type of bow (does not stack with Bard Inspire Courage competence bonus).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (wrists slot, 5,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Bracers%20of%20Archery%20(Lesser)",
+      "shard_status": "conflict",
+      "shard_file": "items_standalone_luna.json",
+      "recommended_fix": "In items_standalone_luna.json (item:bracers_of_archery_lesser), update condition from 'with bows' to 'with bow type wearer is already proficient with' (matching Bracers of Archery, Greater) and note the fallback proficiency grant."
+    },
+    {
+      "item": "Scarlet and Blue Sphere Ioun Stone",
+      "official_ruling": "Core Rulebook / Ultimate Equipment (8,000 gp, slotless): grants +2 enhancement bonus to Intelligence and has one fixed skill associated with it, functioning identically to a +2 Headband of Vast Intelligence (ranks = HD, non-stacking, replacing retroactive Int skill ranks per Paizo FAQ).",
+      "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment; Paizo CRB Official FAQ (Headband of Vast Intelligence)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json (item:scarlet_and_blue_sphere_ioun_stone), change slot from 'pf-wondrous' to 'slotless' and add metadata/notes for the 1 fixed associated skill (replacing retroactive skill ranks)."
+    },
+    {
+      "item": "Amber Spindle, Crimson Sphere, and Onyx Rhomboid Ioun Stones",
+      "official_ruling": "Seekers of Secrets: these stones have explicit stacking exceptions to standard bonus-type rules. Amber Spindle stacks with itself up to +5 resistance on saves (flawed caps at +3 total). Crimson Sphere (Int) and Onyx Rhomboid (Con) stack with themselves up to +6 enhancement (flawed stacks up to +4 and does not stack with normal; cracked has no effect alone and grants +2 per pair, stacking up to +6).",
+      "source_citation": "Pathfinder Chronicles: Seekers of Secrets",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Ioun%20Stone%20Amber%20Spindle",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json, normalize slot from 'pf-wondrous' to 'slotless' on these Ioun Stones and encode their self-stacking caps (Amber +5/+3, Crimson/Onyx +6/+4) and cracked pair-required (+2 per pair) condition."
+    },
+    {
+      "item": "Belt of Mighty Hurling (Lesser & Greater)",
+      "official_ruling": "Ultimate Equipment (14,000 gp Lesser / 42,000 gp Greater, belt slot): in addition to +2/+4 enhancement to Strength, lets the wearer add Strength modifier instead of Dexterity modifier on attack rolls with thrown weapons and increases thrown weapon range increments by +10 feet; Greater also grants thrown weapons the returning special ability.",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (belt slot, 14,000 gp / 42,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Belt%20of%20Mighty%20Hurling%20(Lesser)",
+      "shard_status": "gap",
+      "shard_file": "foundry_direct_items.json",
+      "recommended_fix": "In foundry_direct_items.json (item:belt_of_mighty_hurling_lesser and item:belt_of_mighty_hurling_greater), add structured rules/notes for Str-replaces-Dex on thrown weapon attacks, +10 ft range increment, and returning (Greater)."
+    },
+    {
+      "item": "Cord of Stubborn Resolve",
+      "official_ruling": "Ultimate Equipment (15,000 gp, belt slot): grants +2 enhancement bonus to Constitution AND converts any effect that would cause fatigue into 1d6 nonlethal damage instead (or reduces exhaustion to fatigue plus 1d6 nonlethal damage).",
+      "source_citation": "Pathfinder RPG Ultimate Equipment (belt slot, 15,000 gp)",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Cord%20of%20Stubborn%20Resolve",
+      "shard_status": "conflict",
+      "shard_file": "foundry_direct_items.json, items_dependent_luna.json",
+      "recommended_fix": "Deduplicate item:cord_of_stubborn_resolve (currently present in both foundry_direct_items.json and items_dependent_luna.json) and add the fatigue/exhaustion-to-1d6-nonlethal-damage replacement effect."
+    },
+    {
+      "item": "Metamagic Gems (Empowering Topaz & Silent Spinel)",
+      "official_ruling": "Pathfinder RPG Ultimate Equipment / Inner Sea Magic: all Metamagic Gems are single-use slotless consumables; spontaneous casters still follow spontaneous metamagic casting-time rules when applying non-Quicken metamagic. Official item name is 'Silent Spinel' (not 'Spineld').",
+      "source_citation": "Pathfinder RPG Ultimate Equipment / Inner Sea Magic",
+      "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Metamagic%20Gem%20(Empowering%20Topaz)",
+      "shard_status": "conflict",
+      "shard_file": "items_dep_hi_7.json",
+      "recommended_fix": "In items_dep_hi_7.json, fix item:metamagic_gem_empowering_topaz slot from 'ring' to 'slotless', correct item:metamagic_gem_silent_spineld name/id spelling from 'Silent Spineld' to 'Silent Spinel', and note spontaneous casting-time rules."
+    },
+    {
+      "item": "Bracers of Falcon's Aim",
+      "official_ruling": "Ultimate Equipment 2nd Printing errata (Update 1.0, p. 272) nerfed the item from continuous aspect of the falcon to: 'Once per day, on command, the wearer gains the benefits of aspect of the falcon for 1 minute. The wearer must wear these bracers continuously for 24 hours before activating this ability.'",
+      "source_citation": "Pathfinder RPG Ultimate Equipment First Printing to Second Printing Errata (Update 1.0, May 19, 2016), p. 272",
+      "url": "https://paizo.com/products/btpy8tmc",
+      "shard_status": "not_in_shards",
+      "shard_file": null,
+      "recommended_fix": "When adding Bracers of Falcon's Aim to item shards, model it as 1/day command-word activation for 1 minute with a 24-hour continuous wear prerequisite, not a continuous passive effect."
+    }
+  ]
+}

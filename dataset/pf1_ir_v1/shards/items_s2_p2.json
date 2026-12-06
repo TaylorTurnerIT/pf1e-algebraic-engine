@@ -1,0 +1,1146 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:perilous_gloves",
+    "name": "Perilous Gloves",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "unarmed attack threatens a critical hit"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "unarmed attack threatens a critical hit"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "1d8",
+        "condition": "once per day when unarmed attack threatens critical hit"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "critical confirmation bonus and additional damage",
+        "action_type": "triggered",
+        "uses_per_day": 1,
+        "effect": "On threatened unarmed critical, +2 to confirmation; attack deals +1d8 damage whether confirmed or not."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- These black gloves glow slightly during combat. Once per day, if the wearer's unarmed attack threatens a critical hit, the critical confirmation roll gains a +2 bonus. Regardless of whether the critical is confirmed, the attack does an additional 1d8 points of damage.",
+    "source_book": "Dragonslayer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dragonslayer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:pliant_gloves",
+    "name": "Pliant Gloves",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 10,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "reach",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "while arms extended"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "while arms extended"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "penalty",
+        "formula": "-4",
+        "condition": "while arms extended and using a two-handed weapon"
+      },
+      {
+        "target": "acrobatics",
+        "bonus_type": "enhancement",
+        "formula": "5",
+        "condition": ""
+      },
+      {
+        "target": "skills",
+        "bonus_type": "enhancement",
+        "formula": "5",
+        "condition": "Escape Artist checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "lengthen arms",
+        "action_type": "swift",
+        "uses_per_day": 10,
+        "effect": "Extend arms for up to 10 rounds/day; gain 5 ft reach and attack penalties. Rounds need not be consecutive."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Wearing these form-fitting fingerless black gloves makes the wearer's arms and body more flexible. As a swift action, the wearer can lengthen his arms for up to 10 rounds per day, gaining an additional 5 feet of reach. These rounds need not be consecutive. Attacking with these extended arms is unwieldy, and the wearer takes a -2 penalty on attack rolls, increasing to -4 if he is using two-handed weapons. Even when his limbs aren't extended, the wearer gains a +5 enhancement bonus on Escape Artist checks and Acrobatics checks to avoid falling damage. The wearer is still able to use hand-based natural attacks such as claws while wearing the gloves.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_climbing__improved",
+    "name": "Ring of Climbing, Improved",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "Climb checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This ring functions as a ring of climbing, except it grants a +10 competence bonus on its wearer's Climb checks.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_curing",
+    "name": "Ring of Curing",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer casts a conjuration spell of the healing subschool"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "increase maximum level-dependent healing",
+        "action_type": "triggered",
+        "uses_per_day": -1,
+        "effect": "When wearer casts a conjuration healing spell, increase its maximum level-dependent healing by 2; do not increase caster level or actual level-dependent healing."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This simple copper ring is a boon to those who spend their lives healing others. Whenever the wearer of a ring of curing casts a conjuration spell of the healing subschool, all maximums to the level-dependent healing provided by that spell increase by 2. For example, cure light wounds would provide a maximum healing of 1d8 + 7 (at 7th caster level), while heal would cure a maximum of 170 points of damage. This ring does not increase the wearer's actual caster level, nor the amount of level-dependent healing provided by any such spell.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_far_strike",
+    "name": "Ring of Far Strike",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "make melee attack at range",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Make one melee weapon or unarmed strike attack against an opponent within 30 feet; wearer must otherwise be capable of the attack."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This unassuming black ring changes color to a silver pearlescent sheen when held near a fire. Once per day as a standard action, the wearer can make a melee weapon attack or unarmed strike attack against any opponent within 30 feet. The wearer must be otherwise capable of performing the attack to use this ability.",
+    "source_book": "Ranged Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ranged Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_foe_focus",
+    "name": "Ring of Foe Focus",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "against attacks made by designated opponent"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against designated opponent's attacks"
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against designated opponent's attacks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "designate dangerous foe",
+        "action_type": "free",
+        "uses_per_day": -1,
+        "effect": "Designate one visible opponent; gain +2 AC and saving throws against that opponent until designating another."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This ring of jagged steel gives the impression that it was salvaged from a suit of armor and then crudely bent into a circle. The wearer of the ring can, at will, designate any one opponent she can see as a particularly dangerous foe. She gains a +2 bonus to her AC and saving throws against attacks made by that opponent until she designates a new enemy.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_jumping__improved",
+    "name": "Ring of Jumping, Improved",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "acrobatics",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "high or long jump checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This ring functions as a ring of jumping, except it grants the wearer a +10 competence bonus all her Acrobatics checks made to make high or long jumps.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_resistance__2",
+    "name": "Ring of Resistance +2",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Protective symbols adorn this magic ring. It functions as a cloak of resistance with an equivalent bonus. Requirements Forge Ring, resistance, creator's caster level must be at least three times the ring's bonus price: 6000 slot: ring sources: - id: PZO90123 subType: wondrous type: equipment",
+    "source_book": "AP 123",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 123",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_sacred_mistletoe",
+    "name": "Ring of Sacred Mistletoe",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has woodland stride ability"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Handle Animal, Knowledge (nature), and wild empathy checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "shillelagh",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Cast shillelagh once per day."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This tiny ring of living mistletoe coils about the wearer's finger of its own accord. The wearer gains a +2 competence bonus on Handle Animal, Knowledge (nature), and wild empathy checks, and a wearer with the woodland stride ability can move effortlessly, without harm or impediment, even through magically created or manipulated plants. This does not allow the wearer to move through solid objects or creatures. Furthermore, the wearer can use shillelagh once per day.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_seven_virtues",
+    "name": "Ring of Seven Virtues",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while in jungles",
+      "while in Saventh-Yhi, benefits apply only in one spear district"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Survival checks made in jungles"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "endure elements",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Constant endure elements effect."
+      },
+      {
+        "name": "city spear benefit",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "In Saventh-Yhi, gain active benefits of one spear while in its district; benefit changes on entering another district and only one applies at a time."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This bronze band is covered in geometric shapes and studded with tiny pearls. The wearer of the ring gains a constant endure elements effect and a +5 competence bonus on Survival checks made in jungles. In Saventh-Yhi, the wearer also enjoys the active benefits of one of that city's seven spears for as long as she is in that spear's district. The wearer loses the benefits of a particular spear if she leaves that spear's district, but gains new active benefits if she enters a new spear's district. The ring's wearer can only gain the benefits of a single spear at any one time. Requirements Forge Ring, Self-Sufficient, endure elements price: 10000 slot: ring sources: - id: PZO9039 subType: wondrous type: equipment",
+    "source_book": "AP 39",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 39",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_spell_knowledge_type_ii",
+    "name": "Ring of Spell Knowledge Type II",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is a spontaneous arcane spellcaster"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "learn and cast stored spell",
+        "action_type": "special",
+        "uses_per_day": -1,
+        "effect": "For spontaneous arcane spellcasters only: teach one eligible spell to ring with DC 20 Spellcraft after encountering written, active, or cast version; thereafter cast it as known and on class list. Non-class-list arcane spells count one level higher."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This ring comes in four types: ring of spell knowledge I, ring of spell knowledge II, ring of spell knowledge III, and ring of spell knowledge IV. All of them are useful only to spontaneous arcane spellcasters. Through study, the wearer can gain the knowledge of a single spell in addition to those allotted by her class and level. A ring of spell knowledge I can hold 1st-level spells only, a ring of spell knowledge II 1st- or 2nd-level spells, a ring of spell knowledge III spells of 3rd level or lower, and a ring of spell knowledge IV up to 4th-level spells. A ring of spell knowledge is only a storage space; the wearer must still encounter a written, active, or cast version of the spell and succeed at a DC 20 Spellcraft check to teach the spell to the ring. Thereafter, the arcane spellcaster may cast the spell as though she knew the spell and it appeared on her class' spell list. Arcane spells that do not appear on the wearer's class list are treated as one level higher for all purposes (storage and casting).",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_sundering_metals",
+    "name": "Ring of Sundering Metals",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "imbue metal melee weapon",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Expend 1 charge to imbue one wielded metal melee weapon as cold iron or silver for 1 minute, bypassing corresponding DR."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This iron ring's head is shaped like a gilded anvil. In addition to the usual powers of a ring of ferocious action, the wearer can expend 1 charge from a ring of sundering metals to magically imbue a single wielded metal melee weapon with cold iron or silver. For 1 minute, the imbued weapon can bypass either DR/cold iron or DR/silver.",
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_drake__flame",
+    "name": "Ring of the Drake (flame)",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "resistance value depends on wearer level",
+      "bite attack available once per day",
+      "transformation available at 20th level"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "wearer level below 11"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "wearer level 11\u201313"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "wearer level 14\u201316"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "30",
+        "condition": "wearer level 17 or higher"
+      },
+      {
+        "target": "speed",
+        "bonus_type": "enhancement",
+        "formula": "5",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "bite attack",
+        "action_type": "swift",
+        "uses_per_day": 1,
+        "effect": "Once per day, make a primary bite attack; if absent, gain bite attack dealing 1d6 Medium or 1d4 Small damage."
+      },
+      {
+        "name": "drake transformation",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "At 20th level, transform into matching drake as form of the dragon II, with the element-specific breath weapon described in source prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Carved from a red stone in the shape of a dragon with glowing wings, this ring grants its wearer fire resistance 5. The ring has a sulfuric smell that lingers when it protects its wearer. 11th Level: The ring grants fire resistance 10. 14th Level: The ring grants fire resistance 20. 17th Level: The ring grants fire resistance 30. The wearer increases her land speed by 5 feet. Once per day, the ring's wearer can make a primary bite attack as a swift action. If she does not already possess a bite attack, her teeth elongate into draconic fangs as part of the swift action, granting a bite attack that deals 1d6 points of damage for a Medium wearer (1d4 for a Small wearer). 20th Level: The ring's wearer can transform into a flame drake once per day. This functions as transforming into a red dragon via form of the dragon II, except that the wearer's fire breath weapon damages a 20-foot-radius spread within 180 feet of her.",
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_drake__forest",
+    "name": "Ring of the Drake (forest)",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "resistance value depends on wearer level",
+      "bite attack available once per day",
+      "transformation available at 20th level"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "wearer level below 11"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "wearer level 11\u201313"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "wearer level 14\u201316"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "30",
+        "condition": "wearer level 17 or higher"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "bite attack",
+        "action_type": "swift",
+        "uses_per_day": 1,
+        "effect": "Once per day, make a primary bite attack; if absent, gain bite attack dealing 1d6 Medium or 1d4 Small damage."
+      },
+      {
+        "name": "breathe underwater",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Gain ability to breathe underwater."
+      },
+      {
+        "name": "drake transformation",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "At 20th level, transform into matching drake as form of the dragon II, with the element-specific breath weapon described in source prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Carved from a gray-green stone in the shape of a drake's head, this rings grants its wearer acid resistance 5. The stone ring has an acidic smell that lingers when it protects its wearer. 11th Level: The ring grants acid resistance 10. 14th Level: The ring grants acid resistance 20. 17th Level: The ring grants acid resistance 30. The wearer gains the ability to breathe underwater. Once per day, the ring's wearer can make a primary bite attack as a swift action. If she does not possess a bite attack, her teeth elongate into draconic fangs as part of the swift action, granting a bite attack that deals 1d6 damage for a Medium wearer (1d4 for a Small wearer). 20th Level: The ring's wearer can transform into a forest drake once per day. This functions as transforming into a green dragon via form of the dragon II, except that the wearer's acid breath weapon damages a 10-foot-radius spread within 60 feet of her and remains in place as an obscuring mist for 1d4 rounds.",
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_drake__frost",
+    "name": "Ring of the Drake (frost)",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "resistance value depends on wearer level",
+      "bite attack available once per day",
+      "transformation available at 20th level"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "wearer level below 11"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "wearer level 11\u201313"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "wearer level 14\u201316"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "30",
+        "condition": "wearer level 17 or higher"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "bite attack",
+        "action_type": "swift",
+        "uses_per_day": 1,
+        "effect": "Once per day, make a primary bite attack; if absent, gain bite attack dealing 1d6 Medium or 1d4 Small damage."
+      },
+      {
+        "name": "drake transformation",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "At 20th level, transform into matching drake as form of the dragon II, with the element-specific breath weapon described in source prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Carved from a white stone in the shape of a coiled dragon, this ring grants its wearer cold resistance 5. The ring has a crisp smell that lingers when it protects its wearer. 11th Level: The ring grants cold resistance 10. 14th Level: The ring grants cold resistance 20. 17th Level: The ring grants cold resistance 30. The wearer can see perfectly in snowy conditions, and does not take any penalties on Perception checks while in snow. Once per day, the ring's wearer can make a primary bite attack as a swift action. If she does not possess a bite attack, her teeth elongate into draconic fangs as part of the swift action, granting a bite attack that deals 1d6 points of damage for a Medium wearer (1d4 for a Small wearer). 20th Level: The ring's wearer can transform into a frost drake once per day. This functions as transforming into a white dragon via form of the dragon II, except that the wearer's cold breath weapon affects a 10-foot-radius spread within 60 feet of her. All surfaces within the spread are coated with slippery ice that turns the area into difficult terrain for 2d4 rounds.",
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_drake__sea",
+    "name": "Ring of the Drake (sea)",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "resistance value depends on wearer level",
+      "bite attack available once per day",
+      "transformation available at 20th level"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "wearer level below 11"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "wearer level 11\u201313"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "wearer level 14\u201316"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "30",
+        "condition": "wearer level 17 or higher"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "bite attack",
+        "action_type": "swift",
+        "uses_per_day": 1,
+        "effect": "Once per day, make a primary bite attack; if absent, gain bite attack dealing 1d6 Medium or 1d4 Small damage."
+      },
+      {
+        "name": "breathe underwater",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Gain ability to breathe underwater."
+      },
+      {
+        "name": "drake transformation",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "At 20th level, transform into matching drake as form of the dragon II, with the element-specific breath weapon described in source prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- Carved from a blue-green stone in the shape of a swimming dragon, this ring grants its wearer electricity resistance 5. The ring exudes a smell of the sea that lingers when it protects its wearer. 11th Level: The ring grants electricity resistance 10. 14th Level: The ring grants electricity resistance 20. 17th Level: The ring grants electricity resistance 30. The wearer gains the ability to breathe underwater. Once per day, the ring's wearer can make a primary bite attack as a swift action. If she does not already possess a bite attack, her teeth elongate into draconic fangs as part of the swift action, granting a bite attack that deals 1d6 points of damage for a Medium wearer (1d4 for a Small wearer). 20th Level: The ring's wearer can transform into a sea drake once per day. This functions as transforming into a blue dragon via form of the dragon II, except that the wearer's electricity breath weapon targets one creature within 100 feet of her, then arcs to up to seven secondary targets within 20 feet of the primary target. The secondary bolts each strike one target and deal as much damage as the primary bolt.",
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stone_cloak__minor",
+    "name": "Stone Cloak, Minor",
+    "slot": "shoulders",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "move",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while frozen in place with cloak hardened"
+    ],
+    "bonuses": [
+      {
+        "target": "dr",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "while frozen in place with cloak hardened"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "5",
+        "condition": "Stealth while protected in hardened cloak"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "harden cloak",
+        "action_type": "move",
+        "uses_per_day": -1,
+        "effect": "Freeze in place; cannot take actions other than free actions, loses Dexterity bonus to AC, gains DR 5/adamantine and +5 circumstance Stealth. Dismiss as free action."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This mottled gray cloak looks like granite or some other light gray stone. The wearer can pull a minor stone cloak tight around herself and freeze in place as a move action, which causes the cloak to harden like the stone it resembles. When she does this, the wearer can take no actions other than free actions and is denied her Dexterity bonus to AC but gains DR 5/adamantine. She also gains a +5 circumstance bonus to Stealth checks while protected in this manner. This effect can be dismissed as a free action.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:storm_goggles",
+    "name": "Storm Goggles",
+    "slot": "eyes",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "concealment",
+        "bonus_type": "untyped",
+        "formula": "0",
+        "condition": "once per round against concealment from natural or magical fog, mist, clouds, or vapor; roll miss chance twice and take better result"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "improve concealment miss chance",
+        "action_type": "free",
+        "uses_per_day": -1,
+        "effect": "Once per round when attacking a target with concealment from fog, mist, clouds, or vapor, roll miss chance twice and use better result."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- These goggles, made from a pair of smoky crystal lenses set in an adjustable leather strap, help the wearer see through storms of rain, snow, or even dust. A pair of storm goggles fully negates any Perception penalties imposed by a natural storm or atmospheric condition. Also, once per round when the wearer makes an attack against a target that has concealment from him because of natural or magical fog, mist, clouds, or vapor, the wearer can choose to roll the miss chance percentile twice and take the better of the two results. Requirements Craft Wondrous Item, Skill Focus (Perception), acute senses price: 6000 slot: eyes sources: - id: PZO9456 subType: wondrous type: equipment",
+    "source_book": "Heroes Of The Wild",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Heroes Of The Wild",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:swordmaster_s_shirt",
+    "name": "Swordmaster's Shirt",
+    "slot": "chest",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 5,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "lunging melee attack",
+        "action_type": "standard",
+        "uses_per_day": 5,
+        "effect": "Extend reach 5 ft for one melee attack. If wearer has Lunge feat, instead use Lunge five times/day without its normal -2 penalty."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This stylish silk shirt has a loose and flowing fit except for the sleeves, which cling snugly to the wearer's arms from elbow to wrist. The sleeves guide the wearer's attacks to take advantage of brief gaps in a foe's defenses. Five times per day, the wearer can make a lunging melee maneuver and extend his reach by 5 feet for a single melee attack. If the wearer has the Lunge feat, he can instead use that feat five times per day without taking the normal -2 penalty.",
+    "source_book": "Melee Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Melee Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman__greater_pentacle",
+    "name": "Talisman, Greater Pentacle",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "use lesser talisman benefit",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Provide benefits of the corresponding lesser talisman once per day; specific benefit is not stated in supplied prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- A greater talisman functions as a lesser talisman of the same type, but has much greater longevity. It can provide its benefits once per day.",
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman__greater_scarab",
+    "name": "Talisman, Greater Scarab",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "use lesser talisman benefit",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Provide benefits of the corresponding lesser talisman once per day; specific benefit is not stated in supplied prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- A greater talisman functions as a lesser talisman of the same type, but has much greater longevity. It can provide its benefits once per day.",
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman__greater_triskelion",
+    "name": "Talisman, Greater Triskelion",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "use lesser talisman benefit",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Provide benefits of the corresponding lesser talisman once per day; specific benefit is not stated in supplied prose."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- A greater talisman functions as a lesser talisman of the same type, but has much greater longevity. It can provide its benefits once per day.",
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:treeform_cloak",
+    "name": "Treeform Cloak",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "healing applies each hour while in tree form and direct sunlight"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "tree shape",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day, assume tree shape as the spell, limited to a living tree."
+      },
+      {
+        "name": "heal in sunlight while transformed",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Heal 1d6 hit points each hour spent in tree form in direct sunlight."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- This long green cloak's back features an embroidered image of an ancient oak. Once per day on command, the wearer can assume the shape of a tree, as the tree shape spell, but can only take the form of a living tree. Furthermore, each hour the wear spends in tree form while in direct sunlight, he heals 1d6 hit points.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:tremor_boots",
+    "name": "Tremor Boots",
+    "slot": "feet",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while standing on solid ground"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "tremorsense",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Gain tremorsense 5 feet while standing on solid ground."
+      }
+    ],
+    "confidence": 0.84,
+    "rule_citation": "Source prose: description: value: >- These brown leather boots have a reinforced toe of steel with grooves along the soles, crafted to help the wearer pick up vibrations from the surrounding environment. These boots grant the wearer tremorsense 5 feet as long as he is standing on solid ground.",
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

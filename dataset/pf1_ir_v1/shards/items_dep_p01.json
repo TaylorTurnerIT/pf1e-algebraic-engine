@@ -1,0 +1,1117 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:horn_of_battle_clarity",
+    "name": "Horn of Battle Clarity",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Targets are within 60 feet and have not yet acted in combat."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_power_selection",
+        "delta_formula": "superstition for remainder of battle",
+        "note": "After sounding the horn, the barbarian may spend 2 rage rounds to gain the superstition rage power for the rest of that battle."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Sound horn",
+        "activation": "standard",
+        "uses": "at-will",
+        "effect": "Creatures within 60 feet that have not acted are no longer flat-footed; a barbarian may spend 2 rage rounds for superstition."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:howling_bracers",
+    "name": "Howling Bracers",
+    "slot": "wrists",
+    "price_gp": 7000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "DC increases for every two creatures affected by wearer\u2019s raging song, maximum +5."
+    ],
+    "bonuses": [
+      {
+        "target": "will",
+        "bonus_type": "morale",
+        "formula": "-2",
+        "condition": "Against crushing despair"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Clash bracers",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Creates crushing despair, Will DC 16; increase the DC by 1 per two creatures under the wearer\u2019s raging song, maximum +5."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ikarikurusai_the_raging_cyclone",
+    "name": "Ikarikurusai, the Raging Cyclone",
+    "slot": "slotless",
+    "price_gp": 90308,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Weapon held in at least one hand. Chain lightning only triggers on the first confirmed critical hit each round."
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "10",
+        "condition": "Electricity, while held in at least one hand"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Chain lightning critical",
+        "activation": "triggered",
+        "uses": "once per round",
+        "effect": "On the first confirmed critical hit each round, deal 5d6 electricity damage to the primary target and arc to up to five secondary targets within 30 feet; Reflex DC 19/17 halves."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 54",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 54",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:kybwa_ka_war_mask",
+    "name": "Kybwa'ka War Mask",
+    "slot": "head",
+    "price_gp": 3700,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Target must be within 15 feet. Mind-affecting fear effect."
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "armor",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Warp mask",
+        "activation": "free",
+        "uses": "1/day",
+        "effect": "One creature within 15 feet must succeed at DC 14 Will save or become frightened."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 27",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 27",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lupine_rageskin",
+    "name": "Lupine Rageskin",
+    "slot": "slotless",
+    "price_gp": 12160,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Effect occurs when wearer rages and ends when rage ends."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_activation",
+        "delta_formula": "change shape to Medium wolf (beast shape I); armor enhancement becomes +1 natural armor",
+        "note": "When the wearer rages, the armor automatically changes him into a Medium wolf. It melds with the form and its enhancement bonus applies to natural armor until rage ends."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:molvann",
+    "name": "Molvann",
+    "slot": "slotless",
+    "price_gp": 63312,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires barbarian wielder; disarm and sunder immunity apply to the raging wielder and weapon."
+    ],
+    "bonuses": [
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "@str / 2",
+        "condition": "Additional damage over normal two-handed Strength contribution, while barbarian is raging"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_temporary_hit_points",
+        "delta_formula": "+1 hit point per barbarian level while raging",
+        "note": "A barbarian wielding Molvann gains 1 additional hit point per barbarian level while raging."
+      },
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_activation",
+        "delta_formula": "Strength modifier x2 to damage when wielded two-handed",
+        "note": "A barbarian wielding Molvann two-handed adds twice her Strength modifier to damage instead of one and a half times her Strength modifier."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:poet_s_cloak",
+    "name": "Poet's Cloak",
+    "slot": "shoulders",
+    "price_gp": 9750,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage",
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires bardic performance or raging song for the corresponding benefit."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "performance_activation_action_by_level",
+        "delta_formula": "raging song as a 4th-level skald, paid with bardic performance rounds",
+        "note": "A wearer with bardic performance can use raging song as a 4th-level skald by spending bardic performance rounds."
+      },
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_power_selection",
+        "delta_formula": "grant one cloak-specific rage power during raging song",
+        "note": "During raging song, the wearer can grant one specified rage power usable by a 4th-level skald, with no prerequisites other than level."
+      },
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_activation",
+        "delta_formula": "inspire courage and inspire competence as a 4th-level bard",
+        "note": "A wearer with raging song can use inspire courage and inspire competence as a 4th-level bard by spending raging song rounds."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robes_of_xin_bakrakhan",
+    "name": "Robes of Xin-Bakrakhan",
+    "slot": "body",
+    "price_gp": 198000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Immune to calm emotions. Under rage or similar effect, can use skills and abilities requiring patience or concentration."
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "shield",
+        "formula": "5",
+        "condition": ""
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "resistance",
+        "formula": "24",
+        "condition": ""
+      },
+      {
+        "target": "cl",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "When casting any spell"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Haversack pockets",
+        "activation": "passive",
+        "uses": "2 pockets",
+        "effect": "Two pockets function as handy haversacks."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 138",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 138",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rod_of_revolution",
+    "name": "Rod of Revolution",
+    "slot": "slotless",
+    "price_gp": 82000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 500,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Creatures with Wisdom 12 or higher can attempt DC 16 Will save."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Incite rebellion",
+        "activation": "standard",
+        "uses": "500 total minutes",
+        "effect": "Creatures within 120 feet, up to 300 total Hit Dice, gain rage spell benefits and follow only basic commands; DC 16 Will negates for creatures with Wisdom 12 or higher. Minutes need not be continuous."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spear_of_the_honored_ancestors",
+    "name": "Spear of the Honored Ancestors",
+    "slot": "slotless",
+    "price_gp": 15302,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "swift",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wielder must be raging."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_activation",
+        "delta_formula": "guidance, ghost touch on touched shield, or returning on spear for rage duration",
+        "note": "When the wielder enters rage, she may activate the spear as a swift action and choose one of its three listed benefits for the rage duration."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Drum spear",
+        "activation": "swift",
+        "uses": "during rage",
+        "effect": "Choose guidance for the wielder, ghost touch for a touched shield, or returning for the spear; lasts for the rage."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Weapon Master's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Weapon Master's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stalker_s_mask",
+    "name": "Stalker's Mask",
+    "slot": "head",
+    "price_gp": 3500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Attack and weapon damage bonuses apply against the creature whose appearance the wearer adopts."
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": ""
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "Disguise checks to appear as the observed creature"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Attack rolls against creature whose appearance wearer adopts"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Weapon damage rolls against creature whose appearance wearer adopts"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Adopt observed appearance",
+        "activation": "full_round",
+        "uses": "1/day",
+        "effect": "Adopt the appearance for 1 hour of an observed creature within 60 feet with wearer\u2019s basic size and shape."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stampede_drum",
+    "name": "Stampede Drum",
+    "slot": "slotless",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Kellid with ranks in Perform (percussion); activation and each maintained round require DC 15 Perform (percussion)."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Play drum: quelling",
+        "activation": "standard",
+        "uses": "maintained",
+        "effect": "Animals and humanoids within 30 feet who hear it are affected by calm emotions, DC 13; sustain with successful DC 15 Perform (percussion) each round."
+      },
+      {
+        "name": "Play drum: rousing",
+        "activation": "standard",
+        "uses": "maintained",
+        "effect": "Animals and humanoids within 30 feet who hear it are affected by rage, DC 13; sustain with successful DC 15 Perform (percussion) each round."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:torc_of_bloody_rage",
+    "name": "Torc of Bloody Rage",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "The 3-round extension requires the rage class feature."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_pool_rounds",
+        "delta_formula": "+3 rage rounds",
+        "note": "If the wearer has the rage class feature, the free-action activation grants 3 additional rounds of rage instead of entering spell rage."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Enter rage",
+        "activation": "free",
+        "uses": "1/day",
+        "effect": "Gain rage for 6 rounds as the rage spell; become fatigued for 12 rounds afterward."
+      },
+      {
+        "name": "Extend class-feature rage",
+        "activation": "free",
+        "uses": "1/day",
+        "effect": "If wearer has rage class feature, gain 3 additional rage rounds instead."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:torc_of_enmity",
+    "name": "Torc of Enmity",
+    "slot": "neck",
+    "price_gp": 9500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage",
+      "class_feature:inquisitor:bane"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Critical hit against torc-attuned creature type; maximum one benefit per round. Benefits must be used within 1 hour."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "morale",
+        "formula": "min(4, @level)",
+        "condition": "Against attuned creature type; cumulative +1 per qualifying critical hit for 5 rounds"
+      },
+      {
+        "target": "mhp",
+        "bonus_type": "untyped",
+        "formula": "min(20, 1d8)",
+        "condition": "Temporary hit points on qualifying critical hit for 5 rounds"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_power_selection",
+        "delta_formula": "regain one exhausted rage power use",
+        "note": "When wearer has rage class feature, a confirmed critical hit can instead restore one exhausted rage power use available once per rage or once per day."
+      },
+      {
+        "feature_id": "class_feature:inquisitor:bane",
+        "hook": "inquisitor_bane_rounds_and_damage",
+        "delta_formula": "+1 round of bane",
+        "note": "An inquisitor or wearer with bane class feature may choose to gain one additional round of bane instead of the other critical-hit benefit."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 94",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 94",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:torc_of_lionheart_fury",
+    "name": "Torc of Lionheart Fury",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage",
+      "class_feature:barbarian:rage_powers"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Fearless rage bonus power requires barbarian level 12. Additional effects require already having fearless rage."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "morale",
+        "formula": "2",
+        "condition": "Against fear"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage_powers",
+        "hook": "rage_power_selection",
+        "delta_formula": "fearless rage bonus power at barbarian level 12; if already possessed, immunity to panicked while raging and regain 1 rage round per panic-causing attack, once per round",
+        "note": "A barbarian of at least 12th level gains fearless rage as a bonus rage power. If already known, the wearer becomes immune to panicked while raging and regains 1 rage round when hit by a panic-causing attack, at most once per round."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:torc_of_the_primal_song",
+    "name": "Torc of the Primal Song",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage",
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires wearer to perform or benefit from raging song for Diehard. Extended duration does not stack with other prolongation effects."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "performance_audible_visual_immunity",
+        "delta_formula": "Diehard for raging song duration; helpful performances persist 1 round after ending",
+        "note": "While performing or benefiting from raging song, the wearer gains Diehard for the song duration. Helpful raging songs and bardic performances continue affecting the wearer for 1 round after they end."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ukwar",
+    "name": "Ukwar",
+    "slot": "slotless",
+    "price_gp": 23335,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Proficiency or attack bonuses require Ukwar to remain intelligent; negative levels affect nonchaotic evil wielders only outside Scarwall."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Against spirit anchors or the chained spirit while intelligent; otherwise, if wielder is battleaxe-proficient, +1 on attack rolls with Ukwar"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "With Ukwar when wielder is already battleaxe-proficient"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast rage",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Ukwar casts rage on wielder when he first attacks a spirit anchor or the chained spirit that day; may be persuaded at another time with DC 20 Diplomacy or Intimidate."
+      },
+      {
+        "name": "Lift Scarwall curse",
+        "activation": "passive",
+        "uses": "quest dependent",
+        "effect": "While wielder pursues lifting the curse within Scarwall, weapon functions as +1 conductive undead-bane battleaxe."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ursine_rageskin",
+    "name": "Ursine Rageskin",
+    "slot": "slotless",
+    "price_gp": 20165,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Effect occurs when wearer rages and ends when rage ends."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_activation",
+        "delta_formula": "change shape to Large brown bear (beast shape II); armor enhancement becomes +1 natural armor",
+        "note": "When wearer rages, she automatically changes into a Large brown bear. Armor melds and its enhancement bonus applies to natural armor until rage ends."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:victor_s_belt",
+    "name": "Victor's Belt",
+    "slot": "belt",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Automatic activation is once per day, requires not already raging, and triggers on at least half current hit points in damage in one round."
+    ],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "morale",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "cmd",
+        "bonus_type": "morale",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Enter rage",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Enter rage as rage spell for 5 rounds."
+      },
+      {
+        "name": "Automatic rage",
+        "activation": "immediate",
+        "uses": "1/day",
+        "effect": "When wearer takes damage equal to at least half current hit points in one round, 50% chance to activate rage if not already used that day or already raging."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 92",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 92",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:war_drums_of_savagery",
+    "name": "War Drums of Savagery",
+    "slot": "slotless",
+    "price_gp": 35000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Allies must hear drums and remain within 60 feet. Once stopped, effect cannot begin again for 1 day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Play war drums",
+        "activation": "standard",
+        "uses": "until stopped; then unavailable 1 day",
+        "effect": "All allies within 60 feet who hear the drums gain rage spell effects while playing; allies entering range join, and allies returning regain the effect."
+      },
+      {
+        "name": "Bardic performance variant",
+        "activation": "standard",
+        "uses": "while performance continues",
+        "effect": "If playing as part of bardic performance, affected allies do not take rage spell\u2019s AC penalty while that performance continues."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:warbringer",
+    "name": "Warbringer",
+    "slot": "ring",
+    "price_gp": 61375,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Critical hit required. Barbarian gains one additional rage round for that day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "rage_pool_rounds",
+        "delta_formula": "+1 rage round for that day on confirmed critical hit",
+        "note": "If the wielder is a barbarian, a confirmed critical hit grants 1 additional round of rage for that day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Murderous command",
+        "activation": "triggered",
+        "uses": "on confirmed critical hit",
+        "effect": "Struck creature must succeed at DC 14 Will save or move toward and attack its nearest ally on its next turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:azata_s_whimsy",
+    "name": "Azata's Whimsy",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "free",
+    "uses_per_day": 7,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Effects alter random actions only while wearer is confused."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "insight",
+        "formula": "1",
+        "condition": "Against enemies when confusion causes attack-nearest-creature result"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "-4",
+        "condition": "Against allies when confusion causes attack-nearest-creature result"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "7th-level inspire courage during babble result rounds",
+        "note": "When confusion produces a babble result, the wearer\u2019s babbling functions as a 7th-level bard\u2019s inspire courage for that round."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Voluntarily become confused",
+        "activation": "free",
+        "uses": "up to 7 rounds/day",
+        "effect": "Enter confusion spell state for up to 7 rounds per day; rounds need not be consecutive."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Demon Hunter's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Demon Hunter's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:band_of_triumph",
+    "name": "Band of Triumph",
+    "slot": "ring",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wearer must spend one bardic performance round to use own bard level for inspire courage. Charisma enhancement is treated as temporary for first 24 hours worn."
+    ],
+    "bonuses": [
+      {
+        "target": "cha",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": "Temporary ability bonus for first 24 hours worn"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "7th-level bard for 3 rounds, or wearer\u2019s bard level if spending 1 performance round",
+        "note": "When activated, creatures not designated as enemies in the 60-foot cone receive inspire courage as a 7th-level bard for 3 rounds; wearer may spend 1 bardic performance round to use own bard level."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Roaring shout",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Designate enemies in a 60-foot cone; selected targets take shout, Fortitude DC 20, while other creatures gain inspire courage for 3 rounds."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 131",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 131",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

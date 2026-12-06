@@ -1,0 +1,1015 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:glory_medallion",
+    "name": "Glory Medallion",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_dice",
+        "delta_formula": "one channel die: 1 -> 6",
+        "note": "treats one channel die showing 1 as 6 when healing living creatures or damaging undead, only for Iomedae worshiper"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Dispel darkness",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Spend one channel energy use per spell level to dispel a darkness spell below 9th level within a 30-foot-radius burst; the spell is not dispelled if the bearer lacks enough uses."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 92",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 92",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:nail_of_the_princess",
+    "name": "Nail of the Princess",
+    "slot": "slotless",
+    "price_gp": 5318,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "swift",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_dice",
+        "delta_formula": "min(channel_dice, 5) gems; 1d6 damage or healing per gem",
+        "note": "a single negative-energy channel charges one onyx gem per 1d6 channeled, up to five gems; charged gems release 1d6 negative-energy damage or healing apiece"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Release charged gem",
+        "activation": "swift",
+        "uses": "charged gem",
+        "effect": "When dealing damage with the scythe, expend one charged gem to deal 1d6 negative-energy damage."
+      },
+      {
+        "name": "Heal with charged gems",
+        "activation": "standard",
+        "uses": "charged gems",
+        "effect": "Touch a willing creature healed by negative energy and release any number of stored charges, healing 1d6 damage per charge."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:recondite_holy_symbol",
+    "name": "Recondite Holy Symbol",
+    "slot": "slotless",
+    "price_gp": 500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "3",
+        "condition": "Knowledge (religion) checks related to the wielder\u2019s deity or religion for 1 minute after channeling energy using the appropriate symbol"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Black Markets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Black Markets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_godless__1",
+    "name": "Ring of the Godless +1",
+    "slot": "ring",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": "against divine spells and qualifying divine spell-like/supernatural abilities"
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "against divine spells and qualifying divine spell-like abilities, if the wearer has spell resistance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect divine magic",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use detect magic; it detects divine magic only."
+      },
+      {
+        "name": "Arcane sight for divine magic",
+        "activation": "swift",
+        "uses": "1/day",
+        "effect": "Detect divine magic or divine spellcasting ability until end of turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "People Of The Sands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Sands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_godless__2",
+    "name": "Ring of the Godless +2",
+    "slot": "ring",
+    "price_gp": 17000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "against divine spells and qualifying divine spell-like/supernatural abilities"
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against divine spells and qualifying divine spell-like abilities, if the wearer has spell resistance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect divine magic",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use detect magic; it detects divine magic only."
+      },
+      {
+        "name": "Arcane sight for divine magic",
+        "activation": "swift",
+        "uses": "2/day",
+        "effect": "Detect divine magic or divine spellcasting ability until end of turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "People Of The Sands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Sands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_godless__3",
+    "name": "Ring of the Godless +3",
+    "slot": "ring",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "3",
+        "condition": "against divine spells and qualifying divine spell-like/supernatural abilities"
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "3",
+        "condition": "against divine spells and qualifying divine spell-like abilities, if the wearer has spell resistance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect divine magic",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use detect magic; it detects divine magic only."
+      },
+      {
+        "name": "Arcane sight for divine magic",
+        "activation": "swift",
+        "uses": "3/day",
+        "effect": "Detect divine magic or divine spellcasting ability until end of turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "People Of The Sands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Sands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_godless__4",
+    "name": "Ring of the Godless +4",
+    "slot": "ring",
+    "price_gp": 38000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "4",
+        "condition": "against divine spells and qualifying divine spell-like/supernatural abilities"
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "against divine spells and qualifying divine spell-like abilities, if the wearer has spell resistance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect divine magic",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use detect magic; it detects divine magic only."
+      },
+      {
+        "name": "Arcane sight for divine magic",
+        "activation": "swift",
+        "uses": "4/day",
+        "effect": "Detect divine magic or divine spellcasting ability until end of turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "People Of The Sands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Sands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_godless__5",
+    "name": "Ring of the Godless +5",
+    "slot": "ring",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "5",
+        "condition": "against divine spells and qualifying divine spell-like/supernatural abilities"
+      },
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "against divine spells and qualifying divine spell-like abilities, if the wearer has spell resistance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect divine magic",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Use detect magic; it detects divine magic only."
+      },
+      {
+        "name": "Arcane sight for divine magic",
+        "activation": "swift",
+        "uses": "5/day",
+        "effect": "Detect divine magic or divine spellcasting ability until end of turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "People Of The Sands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Sands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sallowflesh",
+    "name": "Sallowflesh",
+    "slot": "slotless",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "nac",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "natural armor bonus"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Black Markets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Black Markets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:symbol_of_luck",
+    "name": "Symbol of Luck",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": "halfling bearer with luck or adaptable luck racial trait channels energy to heal; applies to creatures healed and lasts a number of rounds equal to channel dice healed"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Race Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Race Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:unicorn_s_blackened_horn",
+    "name": "Unicorn's Blackened Horn",
+    "slot": "slotless",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_uses",
+        "delta_formula": "2 opposite-type channels/day",
+        "note": "allows a wielder who channels energy through a class feature to channel the opposite energy type twice per day"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Channel opposite energy",
+        "activation": "standard",
+        "uses": "2/day",
+        "effect": "Channel the opposite type of energy normally channeled, if the wielder has a class feature that channels energy."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Healer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Healer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:void_scythe",
+    "name": "Void Scythe",
+    "slot": "slotless",
+    "price_gp": 95318,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_dice",
+        "delta_formula": "charged_rounds = channel_dice; +1 negative level/hit",
+        "note": "channel negative energy into the scythe for one charged round per channel die; each hit while charged bestows one negative level"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:animated_portrait",
+    "name": "Animated Portrait",
+    "slot": "slotless",
+    "price_gp": 500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:beast_bond_brand",
+    "name": "Beast-Bond Brand",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:animal_companion"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:animal_companion",
+        "hook": "share_spells",
+        "delta_formula": "range = 30 ft; charge_cost = spell_level; charges = 10",
+        "note": "allows personal- or touch-range spells to be cast on the marked companion from 30 feet with line of effect; each spell costs charges equal to spell level, with 10 charges total"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bell_of_returning_spirits",
+    "name": "Bell of Returning Spirits",
+    "slot": "slotless",
+    "price_gp": 3000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Summon familiar",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "On command, summon familiar within 100 feet to an adjacent space."
+      },
+      {
+        "name": "Raise familiar",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "If familiar is dead and within 100 feet, raise it as raise dead; the bell becomes inert clay afterward."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:best_friend_pendant",
+    "name": "Best Friend Pendant",
+    "slot": "neck",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Absorb animal",
+        "activation": "full_round",
+        "uses": "1/day",
+        "effect": "Absorb one willing Tiny or Small animal; it remains in stasis and grants no abilities while stored."
+      },
+      {
+        "name": "Release animal",
+        "activation": "standard",
+        "uses": "while stored",
+        "effect": "Speak command word and open cage to return stored animal within 10 feet."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cautionary_creance",
+    "name": "Cautionary Creance",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "4",
+        "condition": "Handle Animal checks to train birds of prey and other flying predators"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "-1",
+        "condition": "attack rolls made with the arm bearing the creance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast feather fall on leashed creature",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "When binding a flying animal companion or familiar to its master, cast feather fall on that creature."
+      },
+      {
+        "name": "Share touch spell at range",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "If wielder has share touch spells, deliver a spell of 3rd level or lower to the leashed creature without touching it."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cavern_compass",
+    "name": "Cavern Compass",
+    "slot": "slotless",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Navigate underground",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "At an underground tunnel or cavern intersection, point toward the most efficient route to a named, known destination for the next mile and indicate listed hazards on that route."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Heroes Of The Darklands",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Heroes Of The Darklands",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_human_guise",
+    "name": "Cloak of Human Guise",
+    "slot": "shoulders",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:crest_of_the_fallen",
+    "name": "Crest of the Fallen",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:animal_companion"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:animal_companion",
+        "hook": "druid_animal_companion_effective_level",
+        "delta_formula": "effective_druid_level = character_level for 4th/7th-level advancement",
+        "note": "summoned heraldic animal receives the 4th- or 7th-level companion advancement when wearer level qualifies, treating character level as druid level; it receives no other companion abilities or bonuses"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Defend unconscious wearer",
+        "activation": "triggered",
+        "uses": "1/day",
+        "effect": "When wearer falls unconscious except during voluntary sleep, summon heraldic animal for 5 rounds; it has 1/4 wearer maximum hit points, companion statistics as specified, and cannot move over 50 feet from crest."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:crystal_tiara",
+    "name": "Crystal Tiara",
+    "slot": "head",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "30",
+        "condition": "cold resistance at wearer level 20"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Summon ice elemental",
+        "activation": "standard",
+        "uses": "1/day at level 5; scaling options at levels 12, 14, 18, and 20",
+        "effect": "Summon ice elementals with the types and quantities allowed by wearer level, using summon monster II, IV, V, VI, or VIII as specified."
+      },
+      {
+        "name": "Launch icicle",
+        "activation": "standard",
+        "uses": "at will at level 7",
+        "effect": "Ranged attack against foe within 30 feet; hit deals 1d6 piercing and 1d6 cold damage."
+      },
+      {
+        "name": "Ice stairs air walk",
+        "activation": "move",
+        "uses": "10 minutes/level per day at level 10; unlimited at level 20",
+        "effect": "Create crystalline stairs while moving; functions as air walk. At level 20 stairs can last 1 minute and can be dismissed as swift action."
+      },
+      {
+        "name": "Call ice storm",
+        "activation": "standard",
+        "uses": "1/day at level 12",
+        "effect": "Call forth an ice storm."
+      },
+      {
+        "name": "Teleport to familiar place",
+        "activation": "standard",
+        "uses": "1/day at level 14",
+        "effect": "Travel to a safe, very familiar location as ice crystal teleport."
+      },
+      {
+        "name": "Raise ice tower or palace",
+        "activation": "standard",
+        "uses": "at level 16; palace option at level 18",
+        "effect": "Create an ice instant fortress variant; at level 18 may create the described palace if space permits."
+      },
+      {
+        "name": "Snowflake form",
+        "activation": "5 rounds",
+        "uses": "at will at level 18",
+        "effect": "Transform into a snowflake flurry as wind walk, with vulnerability to fire; reverting early is standard and prevents reuse for 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:diviner_s_blight",
+    "name": "Diviner's Blight",
+    "slot": "slotless",
+    "price_gp": 31160,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "aac",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": "armor bonus of the +4 leather armor"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Imitate creature against divination",
+        "activation": "standard",
+        "uses": "1/week",
+        "effect": "After 1 minute concentration, imitate a familiar creature within one size category; redirect divination and location detection as described, until changed or ended with 1 minute concentration."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:doppelganger_s_sword",
+    "name": "Doppelganger's Sword",
+    "slot": "slotless",
+    "price_gp": 18310,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Impersonate injured enemy",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Appear as a specific humanoid enemy injured by the blade within the previous 7 minutes, if within one size category, for up to 7 minutes; dismiss as free action."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Dirty Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dirty Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

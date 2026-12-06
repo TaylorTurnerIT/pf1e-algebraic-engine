@@ -1,0 +1,1068 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:stone_of_alliance",
+    "name": "Stone of Alliance",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:animal_companion"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "activated by creature and swallowed by its animal companion, bonded mount, or familiar",
+      "master within 30 feet for condition transfer"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:animal_companion",
+        "hook": "companion_link_protection",
+        "delta_formula": "1 attack",
+        "note": "Master can take the full effect of one successful attack that would harm the companion, as an immediate action with line of sight."
+      },
+      {
+        "feature_id": "class_feature:druid:animal_companion",
+        "hook": "companion_condition_transfer",
+        "delta_formula": "1/day",
+        "note": "Within 30 feet, master transfers listed conditions from the companion to himself once per day; exhausted, frightened, and nauseated become their lesser versions on both."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Protect companion",
+        "activation": "immediate",
+        "uses": "at will",
+        "effect": "With line of sight, take the full effect of one successful attack against the companion."
+      },
+      {
+        "name": "Transfer condition",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Within 30 feet, transfer a listed condition from companion to master, including partial transfer of exhausted, frightened, or nauseated."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:suzerain_scepter",
+    "name": "Suzerain Scepter",
+    "slot": "slotless",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "continuous bless affects listed allied creatures; excludes called creatures and creatures under dominate or other compulsion",
+      "Leadership feat doubles normal followers; extra followers leave after scepter is absent over one week"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Knowledge (nobility) and Diplomacy checks"
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "morale",
+        "formula": "1",
+        "condition": "cohort, follower, animal companion, familiar, special mount, or creature charmed or summoned by wielder; only when another morale bonus effect applies"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Good hope",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Affect up to seven living creatures as good hope at item caster level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:unctuous_waders",
+    "name": "Unctuous Waders",
+    "slot": "feet",
+    "price_gp": 67200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Slipstream",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Exude water from heels to propel wearer as slipstream."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 122",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 122",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:waxen_image",
+    "name": "Waxen Image",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "must be sculpted as the target and bound using target hair, teeth, blood, bone, or flesh",
+      "image melts after use"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Use waxen image",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Blind, damage, or target the bound creature with a touch spell through the image; bound creature is unaffected beyond 100 feet."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Occult Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:whistle_of_calling",
+    "name": "Whistle of Calling",
+    "slot": "slotless",
+    "price_gp": 6300,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": true,
+    "is_conditional": false,
+    "conditions": [
+      "must be attuned to a specific mount or animal companion"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Call attuned mount or companion",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Teleport attuned mount or animal companion from within 1 mile to a safe space within 30 feet; teleportation barriers impede this effect."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:beaststrike_club",
+    "name": "Beaststrike Club",
+    "slot": "slotless",
+    "price_gp": 7300,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "damage increase requires wild shape use; constant if wielder can wild shape at will"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:wild_shape",
+        "hook": "weapon_damage",
+        "delta_formula": "one size step",
+        "note": "While expending one daily wild shape use, club damage increases by one step for the duration of that wild shape while the druid remains in contact; at-will wild shape makes the increase constant."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Change club form",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Transform club into a natural weapon form, choosing bite, claw, gore, slam, sting, or talon damage type."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:druid_s_vestment",
+    "name": "Druid's Vestment",
+    "slot": "body",
+    "price_gp": 3750,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:wild_shape"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "grants +1 daily use of Wild Shape only while worn by a creature possessing the Wild Shape class feature"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:wild_shape",
+        "hook": "uses_per_day",
+        "delta_formula": "+1/day",
+        "note": "A wearer with wild shape can use wild shape one additional time each day."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mask_of_giants_lesser",
+    "name": "Mask of Giants, Lesser",
+    "slot": "head",
+    "price_gp": 30000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:wild_shape"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "effects apply in giant form"
+    ],
+    "bonuses": [
+      {
+        "target": "str",
+        "bonus_type": "size",
+        "formula": "4",
+        "condition": "in giant form"
+      },
+      {
+        "target": "dex",
+        "bonus_type": "size",
+        "formula": "-2",
+        "condition": "in giant form"
+      },
+      {
+        "target": "ac",
+        "bonus_type": "natural",
+        "formula": "1",
+        "condition": "in giant form"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:wild_shape",
+        "hook": "alternate_form_options",
+        "delta_formula": "giant subtype forms",
+        "note": "Wild shape can assume ogre, troll, fire giant, frost giant, or stone giant form; wearer gains the form\u2019s darkvision 60 feet, low-light vision, or scent when present."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:polymorphic_pouch",
+    "name": "Polymorphic Pouch",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [
+      "pouch remains accessible while transformed by polymorph or wild shape into animal, dragon, elemental, magical beast, plant, or vermin"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:scarab_breastplate",
+    "name": "Scarab Breastplate",
+    "slot": "armor",
+    "price_gp": 32350,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:wild_shape"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "half damage from vermin swarms",
+      "swarm must stay adjacent and returns if reduced to 0 hp, wearer moves away, or wearer commands return",
+      "swarm transformation controlled as a move action; armor bonus lost while dispersed as swarm"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "against extraordinary abilities of vermin swarms"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:wild_shape",
+        "hook": "vermin_shape_options",
+        "delta_formula": "vermin shape I at druid 6; vermin shape II at druid 8",
+        "note": "Druid wearing the breastplate can use wild shape to duplicate vermin shape I at level 6 and vermin shape II at level 8."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Scarab swarm form",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Transform breastplate into an adjacent scarab swarm that attacks creatures in its space; wearer gains no armor defensive benefits while swarm is active."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shifter_s_sorrow",
+    "name": "Shifter's Sorrow",
+    "slot": "slotless",
+    "price_gp": 12780,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "on hit against a shapechanger or creature in alternate form"
+    ],
+    "bonuses": [
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "2d6",
+        "condition": "against creatures with the shapechanger subtype"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Force natural form",
+        "activation": "triggered",
+        "uses": "on hit",
+        "effect": "Shapechanger or alternate-form creature hit must succeed at DC 15 Will save or return to natural form."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:swarmwalker_s_ring",
+    "name": "Swarmwalker's Ring",
+    "slot": "ring",
+    "price_gp": 26000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:wild_shape"
+    ],
+    "activation": "passive",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "three total daily uses shared between both abilities",
+      "wearer immune to effects and attacks of swarms created by ring"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:wild_shape",
+        "hook": "daily_uses",
+        "delta_formula": "+1 ring use for 3 wild shape uses",
+        "note": "An urban druid can gain one additional daily ring use by expending three daily wild shape uses."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Summon rat swarms",
+        "activation": "standard",
+        "uses": "shared 3/day",
+        "effect": "Call 1d3 rat swarms within 40 feet; they act immediately, are uncontrolled, and vanish after 7 rounds."
+      },
+      {
+        "name": "Dimension door",
+        "activation": "standard",
+        "uses": "shared 3/day",
+        "effect": "Use dimension door; start and end squares must include a swarm summoned by this ring."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_courage",
+    "name": "Amulet of Courage",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "bravery class feature required for Will save bonus"
+    ],
+    "bonuses": [
+      {
+        "target": "will",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "against fear, if wearer has bravery"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Remove fear",
+        "activation": "triggered",
+        "uses": "1/day",
+        "effect": "When wearer is affected by magical or supernatural fear, cast remove fear on wearer."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Divine Anthology",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Divine Anthology",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:band_of_the_stalwart_warrior",
+    "name": "Band of the Stalwart Warrior",
+    "slot": "headband",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "fear effects leave wearer shaken even if they would cause frightened or panicked"
+    ],
+    "bonuses": [
+      {
+        "target": "will",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "against fear"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:fighter:bravery",
+        "hook": "effective_level",
+        "delta_formula": "+4 levels",
+        "note": "Wearer with bravery is treated as four levels higher when determining bravery effect."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lastwall_banner_harchist",
+    "name": "Lastwall Banner, Harchist",
+    "slot": "slotless",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "banner has no effect when not properly mounted or on ground",
+      "banner loses effectiveness if toppled or touched by enemy until allies reclaim and replant it",
+      "visible to majority of army reduces enemy rout Morale check DC by 5"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "morale",
+        "formula": "6",
+        "condition": "allies of owner can see properly displayed banner; against fear"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lastwall_banner_hordeline",
+    "name": "Lastwall Banner, Hordeline",
+    "slot": "slotless",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "banner has no effect when not properly mounted or on ground",
+      "banner loses effectiveness if toppled or touched by enemy until allies reclaim and replant it"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "morale",
+        "formula": "4",
+        "condition": "allies of owner can see properly displayed banner; against fear"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lastwall_banner_sunwall",
+    "name": "Lastwall Banner, Sunwall",
+    "slot": "slotless",
+    "price_gp": 125000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "banner has no effect when not properly mounted or on ground",
+      "banner loses effectiveness if toppled or touched by enemy until allies reclaim and replant it",
+      "Sunwall effect requires banner held or planted by creature with bravery or Flagbearer; visible allies gain blessing of fervor; defaced or toppled banner gives enemy force its benefits for 10 rounds"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blouse_of_the_boastful_bastard",
+    "name": "Blouse of the Boastful Bastard",
+    "slot": "chest",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:gunslinger:grit_panache"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "requires panache class feature"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "panache_points",
+        "delta_formula": "+1",
+        "note": "When a wearer with panache takes damage from a successful critical hit, regain 1 panache point."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cape_of_daring_deeds",
+    "name": "Cape of Daring Deeds",
+    "slot": "shoulders",
+    "price_gp": 9000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:gunslinger:grit_panache"
+    ],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "charmed life increases resistance bonus to +4 for 1 round"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "increases to +4 for 1 round each time wearer uses charmed life"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "derring_do_die",
+        "delta_formula": "natural 5 or 6 triggers extra die",
+        "note": "When using derring-do, add an additional die when rolling a natural 5 or 6."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Change cape color",
+        "activation": "full_round",
+        "uses": "at will",
+        "effect": "Concentrate to change cape color to match attire or mood."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cape_of_feinting",
+    "name": "Cape of Feinting",
+    "slot": "shoulders",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:gunslinger:grit_panache"
+    ],
+    "activation": "passive",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "if swashbuckler uses superior feint deed or cape ability, failed DC 13 Will save also dazes target"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "superior_feint_daze",
+        "delta_formula": "dazed until start of wearer next turn",
+        "note": "Swashbuckler using superior feint or cape ability also dazes the foe until the start of the swashbuckler next turn on failed DC 13 Will save."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Dramatic feint",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Cause foe to lose Dexterity bonus to AC until wearer\u2019s next turn; if wearer is a swashbuckler, failed DC 13 Will save also dazes foe until start of wearer\u2019s next turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_disarming",
+    "name": "Cloak of Disarming",
+    "slot": "shoulders",
+    "price_gp": 35000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:gunslinger:grit_panache"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "spend 1 panache point before attempt for +5 competence bonus",
+      "failed attempt does not risk losing cloak"
+    ],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "disarm attempt after spending 1 panache point"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "panache_spend",
+        "delta_formula": "+5 competence to disarm CMB",
+        "note": "Spending 1 panache point before the disarm attempt grants +5 competence bonus on the combat maneuver check."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Cloak disarm",
+        "activation": "swift",
+        "uses": "at will",
+        "effect": "Cloak attempts disarm combat maneuver against creature within 5 feet using wearer\u2019s CMB; does not provoke attacks of opportunity."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_sneaky_scoundrel",
+    "name": "Cloak of the Sneaky Scoundrel",
+    "slot": "shoulders",
+    "price_gp": 6400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:gunslinger:grit_panache"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "hidden light blade requires DC 20 Perception check to find"
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:grit_panache",
+        "hook": "panache_spend",
+        "delta_formula": "vanish spell effect for 1 panache",
+        "note": "Swashbuckler wearer can spend 1 panache point to vanish as the spell."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Vanish",
+        "activation": "standard",
+        "uses": "spend 1 panache point",
+        "effect": "Swashbuckler wearer can vanish as the spell."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cockatrice_grit",
+    "name": "Cockatrice Grit",
+    "slot": "slotless",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "dose is consumed when thrown",
+      "does not activate until thrown"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Throw cockatrice grit",
+        "activation": "standard",
+        "uses": "single dose",
+        "effect": "Ranged touch attack within 15 feet; hit deals 1d4 Dexterity damage and slows for 1 round. Each later round target may attempt DC 17 Fortitude save as free action; failure deals another 1d4 Dexterity damage and slows another round, up to 11 rounds. If damage meets Dexterity score, target is permanently petrified."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:deadshot_vest",
+    "name": "Deadshot Vest",
+    "slot": "chest",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "death knell trigger requires firearm kill and range increment penalty applies to save DC"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:gunslinger:deeds",
+        "hook": "grit_cost",
+        "delta_formula": "-1 grit (minimum 1)",
+        "note": "Gunslinger with deadeye deed reduces that deed\u2019s grit point cost by 1, to minimum 1 grit."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Death knell",
+        "activation": "swift",
+        "uses": "1/day",
+        "effect": "When firearm reduces a creature to 0 or fewer hit points, target must succeed at DC 13 Will save or be affected by death knell; firearm range increment penalty also reduces save DC."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

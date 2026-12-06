@@ -30,8 +30,9 @@ OFFICIAL_BONUS_TYPES = frozenset({
     "shield", "size", "trait", "untyped", "penalty", "base",
 })
 
-# Stacking rule per PF1e Core Rulebook: only these stack with same-type bonuses
-STACKING_BONUS_TYPES = frozenset({"dodge", "circumstance", "untyped", "penalty"})
+# Stacking rule per PF1e Core Rulebook (CRB p. 208) & pf1-core/module/config.mjs:
+# dodge, circumstance, racial, untyped, and penalty stack (same-source / same-ability untyped do NOT stack per Paizo FAQ)
+STACKING_BONUS_TYPES = frozenset({"dodge", "circumstance", "racial", "untyped", "penalty"})
 
 BOOK_DBS = [
     ("Core Rulebook", PSRD_DIR / "book-cr.db"),

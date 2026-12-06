@@ -1,0 +1,772 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:monk",
+    "name": "Monk",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "high"
+    },
+    "resource_pools": [
+      {
+        "id": "ki_points",
+        "formula": "max(1, floor(@level / 2) + @abilities.wis.mod)",
+        "refresh": "daily",
+        "summary": "Ki points equal half monk level plus Wisdom modifier; minimum 1. At 4th level the pool gains magic, then special weapon properties at levels 7, 10, and 16.",
+        "min_level": 4
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:monk:flurry_of_blows",
+        "name": "Flurry of Blows",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "While unarmored, make a full attack with monk-level flurry progression. Flurry does not stack with Two-Weapon Fighting feats or natural attacks, but combines with Haste and Ki Pool extra attacks. All attacks may use one weapon or unarmed strikes; only monk levels count as monk BAB for multiclass flurry.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:unarmed_strike",
+        "name": "Unarmed Strike",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Unarmed damage scales by level: 1d6 at levels 1\u20133, 1d8 at 4\u20137, 1d10 at 8\u201311, 2d6 at 12\u201315, 2d8 at 16\u201319, and 2d10 at 20; damage assumes Medium monk.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:stunning_fist",
+        "name": "Stunning Fist",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "One attempt per monk level per day, and no more than once per round; Fortitude save DC 10 + half character level + Wisdom modifier, with condition and duration scaling at levels 4, 8, 12, and 16.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:ac_bonus",
+        "name": "AC Bonus",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "While unarmored, carrying no medium or heavy load, and using no shield, add Wisdom modifier to AC and CMD, plus +1 at 4th and every four levels thereafter.",
+        "bonuses": [
+          {
+            "target": "ac",
+            "bonus_type": "untyped",
+            "formula": "1 + floor((@level - 4) / 4)",
+            "condition": "unarmored and unencumbered; level 4 or higher"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:monk:fast_movement",
+        "name": "Fast Movement",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Land speed increases by 10 feet at 3rd level and another 10 feet every three monk levels thereafter, while unarmored, unencumbered, and not carrying a medium or heavy load.",
+        "bonuses": [
+          {
+            "target": "speed",
+            "bonus_type": "untyped",
+            "formula": "10 * floor(@level / 3)",
+            "condition": "qualifying armor and load"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:monk:evasion",
+        "name": "Evasion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "On a successful Reflex save against an attack that normally deals half damage, take no damage; only while wearing light armor or no armor and not helpless.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:ki_pool",
+        "name": "Ki Pool",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, gain ki points equal to half monk level + Wisdom modifier (minimum 1). While at least 1 ki remains, unarmed strikes count as magic at 4th, cold iron and silver at 7th, lawful at 10th, and adamantine at 16th. Spend 1 ki as a swift action for one extra flurry attack, +20 feet speed for 1 round, or +4 dodge AC for 1 round.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:maneuver_training",
+        "name": "Maneuver Training",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, use monk level in place of base attack bonus for all CMB calculations.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:still_mind",
+        "name": "Still Mind",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain an untyped +2 bonus on saves against enchantment spells and effects.",
+        "bonuses": [
+          {
+            "target": "will",
+            "bonus_type": "untyped",
+            "formula": "2",
+            "condition": "against enchantment spells and effects"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:monk:slow_fall",
+        "name": "Slow Fall",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Reduce falling damage when within arm\u2019s reach of a wall; reduction is 20 feet at 4th and increases by 10 feet every two monk levels thereafter.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:purity_of_body",
+        "name": "Purity of Body",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level, gain immunity to all diseases, including supernatural and magical diseases.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:wholeness_of_body",
+        "name": "Wholeness of Body",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "At 7th level, spend 2 ki as a standard action to heal hit points equal to monk level; no daily healing cap.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:improved_evasion",
+        "name": "Improved Evasion",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "At 9th level, on a failed Reflex save against a qualifying attack take half damage, and on success take none.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:diamond_body",
+        "name": "Diamond Body",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level, gain immunity to poison.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:abundant_step",
+        "name": "Abundant Step",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "At 12th level, spend 2 ki points to use dimension door as a spell-like ability with caster level equal to monk level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:diamond_soul",
+        "name": "Diamond Soul",
+        "min_level": 13,
+        "activation": "passive",
+        "summary": "At 13th level, gain spell resistance equal to monk level + 10; suppress as a standard action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:quivering_palm",
+        "name": "Quivering Palm",
+        "min_level": 15,
+        "activation": "passive",
+        "summary": "At 15th level, one use per week; Fortitude save DC 10 + half monk level + Wisdom modifier or die, with delayed activation chosen by monk.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:timeless_body",
+        "name": "Timeless Body",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, no longer take ability score penalties for aging and cannot be magically aged; bonuses still accrue and death from old age remains.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:empty_body",
+        "name": "Empty Body",
+        "min_level": 19,
+        "activation": "move",
+        "summary": "At 19th level, spend 3 ki as a move action to become ethereal for 1 minute.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:perfect_self",
+        "name": "Perfect Self",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, become an outsider and gain damage reduction 10/chaotic; retain humanoid appearance and native plane.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:monk:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain bonus combat or ki feats at 1st, 2nd, 6th, and every four monk levels thereafter; normal feat prerequisites are waived.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "ki_pool_spending",
+      "flurry_iterative_attacks",
+      "flurry_extra_attacks",
+      "unarmed_damage_progression",
+      "stunning_fist_dc_and_conditions",
+      "wisdom_to_ac_cmd",
+      "fast_movement_armor_load_gate",
+      "evasion_reflex_damage_resolution",
+      "monk_bonus_feat_schedule"
+    ],
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing (Monk); Paizo CRB FAQ (Flurry of Blows)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Per official Paizo FAQs, Flurry of Blows does not stack with Two-Weapon Fighting feats, but it does combine with extra attacks from Haste or Ki Pool. A monk does not need to altern"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing (Monk Ki Pool); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Per CRB errata and official Paizo FAQ, as long as the monk has at least 1 point in his ki pool (gained at 4th level), unarmed strikes count as magic at 4th, cold iron and silver at"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing (Monk); Paizo CRB FAQ (Monk AC Bonus & Stunning Fist)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Monk AC Bonus adds Wisdom modifier (untyped) to AC and CMD from 1st level plus +1 at 4th and every 4 levels thereafter; per Paizo FAQ, wearing armor, using any shield (including an"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing, Monk",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Monk",
+        "ruling": "Maneuver Training replaces BAB with monk level for all CMB calculations (not just disarm, sunder, and trip). Still Mind grants an untyped +2 bonus (not resistance). Wholeness of Bo"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 4,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:gunslinger",
+    "name": "Gunslinger",
+    "source_book": "Ultimate Combat",
+    "source_origin": "codex_luna",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "resource_pools": [
+      {
+        "id": "grit",
+        "formula": "max(1, @abilities.wis.mod)",
+        "refresh": "daily",
+        "summary": "Grit points equal Wisdom modifier, minimum 1; replenished daily and recovered by confirming firearm critical hits or killing blows."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:gunslinger:grit_panache",
+        "name": "Grit",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Grit pool is max(1, Wisdom modifier). Deeds spend grit, usually as a free action; regain 1 grit on firearm critical confirmation or killing blow with firearm, subject to rules. Early firearms target touch AC within the first range increment and advanced firearms within the first five; firearm attacks remain normal weapon attacks for Deadly Aim. Grit and Panache share one pool when both classes are present.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:deeds",
+        "name": "Gunslinger Deeds",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain deeds at levels 1, 3, 7, 11, 15, and 19; selected deeds define action, grit cost, firearm and level prerequisites.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:gunsmith",
+        "name": "Gunsmith",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Begins with a battered firearm and gunsmithing kit; can repair a broken firearm and craft ammunition, and may replace the initial weapon by selling it.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:nimble",
+        "name": "Nimble",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain +1 dodge bonus to AC at 2nd level and every four levels thereafter, while wearing light or no armor.",
+        "bonuses": [
+          {
+            "target": "ac",
+            "bonus_type": "dodge",
+            "formula": "1 + floor((@level - 2) / 4)",
+            "condition": "wearing light or no armor; level 2 or higher"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:gunslinger:gun_training",
+        "name": "Gun Training",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th choose one firearm type and add Dexterity modifier to its damage. On a misfire, the firearm misfire value increases by +2 instead of +4. Choose another type every four levels.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:deadeye",
+        "name": "Deadeye",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spend grit to resolve a firearm attack against touch AC beyond first range increment, with range increments purchased by grit.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:quick_clear",
+        "name": "Quick Clear",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "At 1st level, clear a firearm broken condition as a standard action for 0 grit (requires at least 1 grit); alternatively spend 1 grit for a move action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:true_grit",
+        "name": "True Grit",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th, reduce the grit cost of two deeds by 1, to a minimum of 0.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:gunslinger:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Gain a bonus feat at 4th, 8th, 12th, 16th, and 20th level.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "grit_deed_cost_and_recovery",
+      "firearm_misfire_and_broken_state",
+      "firearm_range_touch_attack",
+      "gun_training_weapon_selection",
+      "nimble_armor_gate"
+    ],
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Ultimate Combat Errata / Archives of Nethys, Gunslinger",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Gunslinger",
+        "ruling": "Gunslinger is from Ultimate Combat (not Core Rulebook). Gun Training adds Dexterity modifier to firearm damage and reduces misfire penalty increase on a misfire to +2 instead of +4"
+      },
+      {
+        "source_citation": "Ultimate Combat (Firearms); Advanced Class Guide (Grit & Panache); Paizo UC FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+        "ruling": "Early firearms resolve attacks against touch AC within the first range increment (advanced firearms within the first five range increments), yet still count as normal weapon attack"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:cavalier",
+    "name": "Cavalier",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "resource_pools": [
+      {
+        "id": "challenge_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily",
+        "summary": "Challenge uses per day equal 1 + floor((cavalier level \u2212 1) / 3)."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:cavalier:challenge",
+        "name": "Challenge",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Once per day plus one additional time every three cavalier levels, challenge one opponent as a swift action; gain level-based damage against target and take \u20132 AC against attacks from other creatures.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:mount",
+        "name": "Mount",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a bonded mount appropriate to size and campaign; mount advances with cavalier levels and shares teamwork and class feature interactions.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:order",
+        "name": "Order",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose an order at 1st level; order grants edicts, skills, challenge bonus, and abilities at 2nd, 8th, and 15th levels.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:tactician",
+        "name": "Tactician",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "As a standard action, grant a teamwork feat to allies for 3 + floor(cavalier level / 2) rounds per use; uses and ally limits follow progression.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:banner",
+        "name": "Banner",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level, allies within  banner radius gain morale bonuses on saves against fear and charge attacks; bonus increases at 10th, 15th, and 20th levels.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:cavalier_charge",
+        "name": "Cavalier\u2019s Charge",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd, gain +4 on attacks during a mounted charge and take no \u20132 AC charge penalty.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:expert_trainer",
+        "name": "Expert Trainer",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, mount gains bonus tricks and improved training benefits.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:mighty_charge",
+        "name": "Mighty Charge",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th, double mounted-charge threat range (does not stack) and make a free bull rush, disarm, sunder, or trip maneuver without provoking.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cavalier:supreme_charge",
+        "name": "Supreme Charge",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th, deal double mounted-charge damage, or triple with a lance; a confirmed critical also stuns or staggers as specified.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "challenge_target_and_daily_uses",
+      "order_edicts_and_progression",
+      "mount_bond_and_level_scaling",
+      "tactician_teamwork_feat_aura",
+      "banner_fear_and_charge_aura"
+    ],
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Cavalier",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Cavalier",
+        "ruling": "Cavalier is from Advanced Player's Guide (not Core Rulebook). Tactician grants the bonus teamwork feat for `3 + floor(@level / 2)` rounds per use (not '3 rounds per day'). Cavalier"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:bloodrager",
+    "name": "Bloodrager",
+    "source_book": "Advanced Class Guide",
+    "source_origin": "codex_luna",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "resource_pools": [
+      {
+        "id": "bloodrage_rounds",
+        "formula": "4 + @abilities.con.mod + (@level - 1) * 2",
+        "refresh": "daily",
+        "summary": "Bloodrage rounds per day; Constitution modifier is counted at 1st level and temporary Constitution increases do not add rounds."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:bloodrager:bloodrage",
+        "name": "Bloodrage",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Enter and end bloodrage as a free action. Gain +4 morale to Strength and Constitution, +2 morale to Will, and \u20132 AC. Constitution increases grant hit points as normal; those hit points are lost when bloodrage ends. Greater and Mighty Bloodrage improve bonuses to +6/+3 at 11th and +8/+4 at 20th.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "2",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "untyped",
+            "formula": "-2",
+            "condition": "while bloodraging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:bloodline",
+        "name": "Bloodline",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose one bloodline at 1st level; gain powers at levels 1, 4, 8, 12, 16, and 20, bonus feats at 6 and every three levels thereafter, and bonus spells at 7, 10, 13, and 16.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:fast_movement",
+        "name": "Fast Movement",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Land speed increases by 10 feet while wearing no, light, or medium armor and carrying no heavy load.",
+        "bonuses": [
+          {
+            "target": "speed",
+            "bonus_type": "untyped",
+            "formula": "10",
+            "condition": "qualifying armor and load"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:blood_casting",
+        "name": "Blood Casting",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th, cast and concentrate on bloodrager spells while bloodraging, including defensive casting; cannot cast other class spells during bloodrage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:blood_sanctuary",
+        "name": "Blood Sanctuary",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain +2 on saves against spells cast by self or allies.",
+        "bonuses": [
+          {
+            "target": "allSavingThrows",
+            "bonus_type": "untyped",
+            "formula": "2",
+            "condition": "against spells cast by self or allies"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Cannot be caught flat-footed or lose Dexterity bonus to AC against invisible attackers.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Cannot be flanked except by a rogue at least four levels higher; uncanny dodge class levels stack for this threshold.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:damage_reduction",
+        "name": "Damage Reduction",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Gain DR 1/\u2014 at 7th, increasing by 1 every three levels to DR 5/\u2014 at 19th.",
+        "bonuses": [
+          {
+            "target": "dr",
+            "bonus_type": "untyped",
+            "formula": "floor((@level - 1) / 3) - 1",
+            "condition": "weapon and natural attack damage; level 7 or higher"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:greater_bloodrage",
+        "name": "Greater Bloodrage",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "Bloodrage bonuses become +6 Strength and Constitution and +3 Will; may apply a known personal or touch bloodrager spell of 2nd level or lower on entering rage, consuming a slot.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "6",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "6",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "3",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "untyped",
+            "formula": "-2",
+            "condition": "while bloodraging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:indomitable_will",
+        "name": "Indomitable Will",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "Gain +4 on Will saves against enchantment while bloodraging.",
+        "bonuses": [
+          {
+            "target": "will",
+            "bonus_type": "untyped",
+            "formula": "4",
+            "condition": "against enchantment while bloodraging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:tireless_bloodrage",
+        "name": "Tireless Bloodrage",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "No longer become fatigued when bloodrage ends.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:mighty_bloodrage",
+        "name": "Mighty Bloodrage",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "Bloodrage bonuses become +8 Strength and Constitution and +4 Will; Greater Bloodrage self-spell is no longer limited to 2nd level.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "8",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "8",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "while bloodraging"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "untyped",
+            "formula": "-2",
+            "condition": "while bloodraging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:bloodrager:spellcasting",
+        "name": "Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous Charisma-based arcane spellcasting, levels 1\u20134, caster level equal to bloodrager level; ignore arcane spell failure in light and medium armor.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bloodrager:eschew_materials",
+        "name": "Eschew Materials",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Gain Eschew Materials as a bonus feat at 4th level.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "bloodrage_rounds_and_fatigue_state",
+      "bloodrage_morale_and_ac_modifiers",
+      "bloodline_power_feat_spell_progression",
+      "blood_casting_spell_list_restriction",
+      "bloodrage_spell_slot_consumption",
+      "fast_movement_armor_load_gate"
+    ],
+    "casting": {
+      "tradition": "arcane",
+      "ability": "cha",
+      "preparation": "spontaneous",
+      "spell_levels": "1-4",
+      "caster_level": "bloodrager level",
+      "slot_progression": "Bloodrager table; Charisma bonus slots; spells known follow Bloodrager table",
+      "save_dc": "10 + spell_level + Charisma modifier"
+    },
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Class Guide, Bloodrager",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Bloodrager",
+        "ruling": "Bloodrager is from Advanced Class Guide (not Core Rulebook). Bloodrage is a supernatural form of rage using Constitution-based HP (not Unchained temp HP) that starts and ends as a "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

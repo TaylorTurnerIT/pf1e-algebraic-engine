@@ -49,13 +49,13 @@
         "name": "Channel Energy",
         "min_level": 1,
         "activation": "standard",
-        "summary": "At 1st level, channel positive or negative energy 1d6, usable 3 + Charisma modifier times/day; damage/healing dice rise by 1d6 every 2 levels after 1st (10d6 at 19th). 30-foot burst; Will DC 10 + half cleric level + Charisma modifier; select positive or negative at creation; channel feats modify use and effect.",
+        "summary": "At 1st level, channel positive or negative energy 1d6, usable 3 + Charisma modifier times/day; damage/healing dice rise by 1d6 every 2 levels after 1st (10d6 at 19th). 30-foot burst; Will DC 10 + half cleric level + Charisma modifier; select positive or negative at creation; channel feats modify use and effect. The cleric may choose whether to include herself.",
         "bonuses": [
           {
             "target": "dc",
             "bonus_type": "base",
-            "formula": "10 + floor(@cl / 2)",
-            "condition": "channel energy save DC before Charisma modifier"
+            "formula": "10 + floor(@cl / 2) + @abilities.cha.mod",
+            "condition": "channel energy save DC (10 + floor(@level / 2) + @abilities.cha.mod)"
           }
         ]
       },
@@ -125,7 +125,21 @@
       "spontaneous_cure_or_inflict",
       "orisons",
       "cleric_spell_slots"
-    ]
+    ],
+    "skill_ranks_per_level": 2,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Cleric (Channel Energy)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Cleric",
+        "ruling": "Cleric Channel Energy save DC is `10 + floor(@level / 2) + @abilities.cha.mod`, and per CRB rules a cleric can choose whether or not to include herself in the 30-foot burst. HD, BA"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
@@ -148,7 +162,7 @@
       "preparation": "prepared from spellbook",
       "spell_levels": "0-9",
       "caster_level": "class level",
-      "slot_progression": "CRB Wizard table; Intelligence bonus slots",
+      "slot_progression": "Base slots plus one bonus slot per spell level for the specialist school; Universalists use the universalist option.",
       "save_dc": "10 + spell_level + Intelligence modifier"
     },
     "resource_pools": [
@@ -169,7 +183,7 @@
         "name": "Arcane Bond",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Choose a bonded object or familiar. A bonded object can cast one prepared spell per day without preparation, using wizard level and Intelligence; familiar grants its normal familiar benefits. Replacing or losing bond follows class rules.",
+        "summary": "Familiar or bonded object (cast any non-opposition spell from spellbook 1/day without preparing it; requires concentration check DC 20 + spell level if casting without bonded object in hand).",
         "bonuses": []
       },
       {
@@ -177,7 +191,7 @@
         "name": "Arcane School",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Choose one arcane school, gaining its powers and two opposition schools; opposition-school spells require two preparation slots and cannot be cast spontaneously from those slots.",
+        "summary": "Choose one arcane school, gaining its powers and two opposition schools; opposition-school spells require two preparation slots and cannot be cast spontaneously from those slots. Gain one additional school spell slot per spell level; a Universalist instead uses the universalist school option.",
         "bonuses": []
       },
       {
@@ -253,15 +267,29 @@
       "cantrips",
       "scribe_scroll",
       "bonus_feats"
-    ]
+    ],
+    "skill_ranks_per_level": 2,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Wizard",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Wizard",
+        "ruling": "A wizard's bonded object casts any one spell from his spellbook (capable of casting, not from an opposition school) once per day without having prepared it; casting without holding"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
     "id": "class:magus",
     "name": "Magus",
-    "source_book": "Core Rulebook",
+    "source_book": "Ultimate Magic",
     "hd": 8,
-    "bab_rate": "high",
+    "bab_rate": "med",
     "saves": {
       "fort": "high",
       "ref": "low",
@@ -282,7 +310,7 @@
     "resource_pools": [
       {
         "id": "arcane_pool_points",
-        "formula": "max(1, floor(@cl / 2) + @abilities.int.mod)",
+        "formula": "max(1, floor(@cl / 2)) + @abilities.int.mod",
         "refresh": "daily"
       },
       {
@@ -297,15 +325,22 @@
         "name": "Arcane Pool",
         "min_level": 1,
         "activation": "swift",
-        "summary": "Pool points/day = half magus level (minimum 1) + Intelligence modifier. Spend points as swift action to enhance held weapon for 1 minute; enhancement bonus begins +1 and rises at levels 5, 9, 13, 17. Enhancement may be exchanged for listed weapon properties.",
-        "bonuses": []
+        "summary": "Pool points/day = half magus level (minimum 1) + Intelligence modifier. Spend points as swift action to enhance held weapon for 1 minute; enhancement bonus begins +1 and rises at levels 5, 9, 13, 17. Enhancement may be exchanged for listed weapon properties. (Ultimate Magic).",
+        "bonuses": [
+          {
+            "target": "cl",
+            "bonus_type": "untyped",
+            "formula": "max(1, floor(@cl / 2)) + @abilities.int.mod",
+            "condition": "arcane pool points"
+          }
+        ]
       },
       {
         "id": "class_feature:magus:spell_combat",
         "name": "Spell Combat",
         "min_level": 1,
         "activation": "full_round",
-        "summary": "While wielding a light or one-handed melee weapon in the other hand, cast a magus spell and make full attacks at -2; spell must have casting time 1 standard action. Concentration check is required if threatened.",
+        "summary": "While wielding a light or one-handed melee weapon in the other hand, cast a magus spell and make full attacks at -2; spell must have casting time 1 standard action. Concentration check is required if threatened. (Ultimate Magic). FAQ: requires a free hand, does not stack with two-weapon fighting, and its attack penalty applies to concentration checks.",
         "bonuses": []
       },
       {
@@ -313,7 +348,7 @@
         "name": "Spellstrike",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Deliver a touch spell through a wielded melee weapon as part of a melee attack; use weapon critical range, and a hit applies weapon damage plus spell effect. Missed touch spells can be held as normal.",
+        "summary": "Deliver a touch spell through a wielded melee weapon as part of a melee attack; use weapon critical range, and a hit applies weapon damage plus spell effect. Missed touch spells can be held as normal. (Ultimate Magic). FAQ: spell critical multiplier is capped at x2; replace the free touch attack with a free melee attack, applying Spell Combat \u20132 when applicable. Held charge persists. Requires free hand; does not stack with two-weapon fighting. Spell Combat attack penalty also applies to concentration checks.",
         "bonuses": []
       },
       {
@@ -369,7 +404,7 @@
         "name": "Knowledge Pool",
         "min_level": 7,
         "activation": "passive",
-        "summary": "At 7th level, spend arcane pool points to prepare a spell from another magus spellbook as if known; copied spell remains available for preparation thereafter.",
+        "summary": "At 7th level, spend arcane pool points to prepare spells from another magus\u2019s spellbook; those spells remain available for preparation.",
         "bonuses": []
       },
       {
@@ -377,7 +412,7 @@
         "name": "Improved Spell Combat",
         "min_level": 8,
         "activation": "passive",
-        "summary": "At 8th level, spell combat concentration checks gain +2; this bonus increases by +1 per four magus levels beyond 8.",
+        "summary": "At 8th level, when using Spell Combat, gain +2 concentration checks to cast defensively, increasing by +1 for every four levels beyond 8th.",
         "bonuses": []
       },
       {
@@ -385,7 +420,7 @@
         "name": "Fighter Training",
         "min_level": 10,
         "activation": "passive",
-        "summary": "At 10th level, magus level counts as fighter level - 4 for qualifying feats; levels stack with fighter levels.",
+        "summary": "At 10th level, count half magus level as fighter level for feat prerequisites.",
         "bonuses": []
       },
       {
@@ -393,7 +428,7 @@
         "name": "Improved Spell Recall",
         "min_level": 11,
         "activation": "passive",
-        "summary": "At 11th level, spell recall costs one fewer arcane pool point per spell level, minimum 1.",
+        "summary": "At 11th level, Spell Recall costs half the spell's level in arcane pool points (minimum 1), and can spend pool points equal to spell level to prepare any unprepared spell from the spellbook as a swift action.",
         "bonuses": []
       },
       {
@@ -401,7 +436,7 @@
         "name": "Greater Spell Combat",
         "min_level": 14,
         "activation": "passive",
-        "summary": "At 14th level, when spell combat spell resolves, gain +2 circumstance bonus on melee attacks until end of turn.",
+        "summary": "At 14th level, use Spell Combat to cast one spell and make all attacks at a \u20132 penalty.",
         "bonuses": []
       },
       {
@@ -409,7 +444,7 @@
         "name": "Counterstrike",
         "min_level": 16,
         "activation": "immediate",
-        "summary": "At 16th level, when a creature within reach successfully casts defensively, make one melee attack against it as immediate action.",
+        "summary": "At 16th level, make an attack of opportunity against an opponent who critically hits you.",
         "bonuses": []
       },
       {
@@ -425,7 +460,7 @@
         "name": "True Magus",
         "min_level": 20,
         "activation": "passive",
-        "summary": "At 20th level, once per day cast a magus spell as a swift action; spell must have casting time no longer than 1 standard action.",
+        "summary": "At 20th level, when using Spell Combat the magus never needs to make concentration checks to cast defensively, and may spend 1 arcane pool point or increase the Spell Combat penalty to add +2 to caster level checks vs SR or +2 to spell save DC.",
         "bonuses": []
       },
       {
@@ -433,7 +468,7 @@
         "name": "Bonus Feats",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Gain bonus combat feats at magus levels 5, 11, and 17; magus level counts as fighter level for prerequisites.",
+        "summary": "Gain a bonus combat feat at 5th level and every six levels thereafter.",
         "bonuses": []
       },
       {
@@ -464,13 +499,37 @@
       "heavy_armor",
       "magus_spell_slots",
       "bonus_feats"
-    ]
+    ],
+    "skill_ranks_per_level": 2,
+    "applicable_errata": [
+      {
+        "source_citation": "Ultimate Magic, Magus",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+        "ruling": "Magus is from Ultimate Magic (not Core Rulebook). Arcane Pool points equal `max(1, floor(@level / 2)) + @abilities.int.mod` (the minimum of 1 applies to half magus level BEFORE add"
+      },
+      {
+        "source_citation": "Ultimate Magic (Magus); Paizo Ultimate Magic FAQ",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+        "ruling": "Per Ultimate Magic rules and official Paizo FAQs: (1) Spellstrike uses the weapon's critical threat range, but the delivered spell strictly deals x2 damage on a confirmed critical "
+      },
+      {
+        "source_citation": "Ultimate Magic, Magus",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+        "ruling": "Knowledge Pool (7th) lets the magus spend up to Int mod pool points during daily preparation to prepare spells from the magus spell list as if in his spellbook for 1 day (no second"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 3,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
     "id": "class:alchemist",
     "name": "Alchemist",
-    "source_book": "Core Rulebook",
+    "source_book": "Advanced Player's Guide",
     "hd": 8,
     "bab_rate": "med",
     "saves": {
@@ -513,7 +572,7 @@
         "name": "Bomb",
         "min_level": 1,
         "activation": "standard",
-        "summary": "Daily bombs = alchemist level + Intelligence modifier. Standard action to create and throw a 20-foot splash weapon; direct hit deals 1d6 fire + Intelligence modifier, plus 1d6 per odd level after 1 (10d6 at 19). Splash is minimum bomb damage; Reflex half, DC 10 + half level + Intelligence modifier. Bombs are unstable and personal.",
+        "summary": "Daily bombs = alchemist level + Intelligence modifier. Standard action to create and throw a 20-foot splash weapon; direct hit deals 1d6 fire + Intelligence modifier, plus 1d6 per odd level after 1 (10d6 at 19). Splash is minimum bomb damage; Reflex half, DC 10 + half level + Intelligence modifier. Bombs are unstable and personal. Bombs are ranged touch attacks. Fast Bombs can combine with Rapid Shot, two-weapon fighting, and haste subject to their normal extra-attack rules. Fast Bombs discovery (8th level) enables throwing multiple bombs as a full-attack action (compatible with Rapid Shot/TWF/Haste per Paizo FAQ).",
         "bonuses": [
           {
             "target": "damage",
@@ -528,7 +587,7 @@
         "name": "Mutagen",
         "min_level": 1,
         "activation": "standard",
-        "summary": "Brew one dose in 1 hour; only one dose can be maintained. Drinking is standard action and grants +4 alchemical bonus to one physical ability, +2 natural armor, paired -2 mental ability penalty, for 10 minutes per level. Effects do not stack.",
+        "summary": "Brew one dose in 1 hour; only one dose can be maintained. Drinking is standard action and grants +4 alchemical bonus to one physical ability, +2 natural armor, paired -2 mental ability penalty, for 10 minutes per level. Effects do not stack. Natural armor bonuses from mutagen do not stack with other natural armor bonuses.",
         "bonuses": []
       },
       {
@@ -536,7 +595,7 @@
         "name": "Alchemy and Extracts",
         "min_level": 1,
         "activation": "standard",
-        "summary": "Intelligence-based prepared formula extracts, levels 1\u20136; daily slots follow CRB Alchemist table plus Intelligence bonus slots. Mixing takes 1 minute; drink as standard action, caster level equals alchemist level, save DC 10 + formula level + Intelligence modifier. Extract affects only drinker and becomes inert outside alchemist possession.",
+        "summary": "Intelligence-based prepared formula extracts, levels 1\u20136; daily slots follow CRB Alchemist table plus Intelligence bonus slots. Mixing takes 1 minute; drink as standard action, caster level equals alchemist level, save DC 10 + formula level + Intelligence modifier. Extract affects only drinker and becomes inert outside alchemist possession. Alchemists are not spellcasters for prerequisites. Drinking an extract is a standard action; choose applicable effects when drinking.",
         "bonuses": []
       },
       {
@@ -576,7 +635,7 @@
         "name": "Mutagen and Bomb Interactions",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Mutagen and bomb are independent class features. Discoveries can alter either feature; mutagen grants physical enhancement and natural armor, while bombs use Intelligence for attack-related DC and damage.",
+        "summary": "Mutagen and bomb are independent class features. Discoveries can alter either feature; mutagen grants alchemical bonus and natural armor, while bombs use Intelligence for attack-related DC and damage. Natural armor bonuses do not stack with other natural armor bonuses. Fast Bombs discovery (8th level) enables throwing multiple bombs as a full-attack action (compatible with Rapid Shot/TWF/Haste per Paizo FAQ).",
         "bonuses": []
       },
       {
@@ -607,7 +666,7 @@
         "id": "class_feature:alchemist:swift_poisoning",
         "name": "Swift Poisoning",
         "min_level": 6,
-        "activation": "move",
+        "activation": "swift",
         "summary": "At level 6, apply poison as a swift action.",
         "bonuses": []
       },
@@ -663,6 +722,25 @@
       "discovery_count",
       "poison_resistance",
       "swift_alchemy"
-    ]
+    ],
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide (Alchemist); Paizo APG FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Alchemist is from Advanced Player's Guide (not Core Rulebook). Mutagen grants an alchemical bonus to one physical ability score (not an enhancement bonus) and a +2 natural armor bo"
+      },
+      {
+        "source_citation": "Advanced Player's Guide FAQ (Alchemist: Fast Bombs, Extracts, Crafting)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Per official APG FAQs: (1) Creating and throwing a bomb (ranged touch attack) is a standard action, so Rapid Shot, Two-Weapon Fighting, Haste, and iterative attacks cannot be used "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   }
 ]

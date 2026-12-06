@@ -241,9 +241,18 @@ def build_hero_v3(
     will = will_b + mods["wis"] + dg + int(round(led.total("will") + led.total("allSavingThrows")))
     cmd = 10 + bab + mods["str"] + rage_str + mods["dex"] + int(round(led.total("ac")))
 
-    # Weapons & Attacks
+    # Weapons & Attacks (Official PF1e CRB DR enhancement tiers: +1 magic, +3 cold iron/silver, +4 adamantine, +5 alignment)
     w_name, w_die, w_type, w_mats, str_mult = prof["weapon"]
-    w_mats_eff = w_mats | (frozenset({"magic"}) if weapon_enh >= 1 else frozenset())
+    enh_mats = set(w_mats)
+    if weapon_enh >= 1:
+        enh_mats.add("magic")
+    if weapon_enh >= 3:
+        enh_mats.update({"cold_iron", "silver"})
+    if weapon_enh >= 4:
+        enh_mats.add("adamantine")
+    if weapon_enh >= 5:
+        enh_mats.update({"good", "evil", "lawful", "chaotic"})
+    w_mats_eff = frozenset(enh_mats)
     atk_stat = (mods["dex"] if (prof.get("twf") or prof.get("spellstrike") or class_name == "Rogue") else mods["str"]) + rage_str
     dmg_stat = int(round((mods["str"] + rage_str) * str_mult)) if not (class_name == "Rogue") else max(1, mods["dex"])
     # Weapon Training / Bane / Power Attack scaling

@@ -107,12 +107,15 @@ class BonusEntry:
     btype: str
     value: float
     source: str
+    ability_source: str = ""  # Paizo FAQ #v5748eaic9sgk: same ability untyped bonuses do NOT stack
 
 
 class BonusLedger:
     """
-    Algebraic Join-Semilattice over PF1e bonus types:
-      - `untyped`, `dodge`, `circumstance`, `penalty`, `racial` -> sum
+    Algebraic Join-Semilattice over PF1e bonus types (CRB p. 208 + Paizo FAQ + pf1-core):
+      - `untyped`, `dodge`, `circumstance`, `penalty`, `racial` -> sum, EXCEPT:
+          * same named `source` on the same `(target, btype)` takes max(+) / min(-)
+          * same `ability_source` for `untyped` bonuses on the same `target` takes max(+) (Paizo FAQ)
       - Every named type (`enh`, `deflection`, `nac`, `resist`, `morale`, ...) -> max(+) + min(-)
     Tracks shadowed/wasted bonuses so the Gear/Buff Optimizer never wastes GP or spell slots.
     """
@@ -120,11 +123,18 @@ class BonusLedger:
     def __init__(self) -> None:
         self.entries: List[BonusEntry] = []
 
-    def add(self, target: str, btype: str, value: float, source: str) -> None:
+    def add(
+        self,
+        target: str,
+        btype: str,
+        value: float,
+        source: str,
+        ability_source: str = "",
+    ) -> None:
         if abs(value) < 1e-9:
             return
         nt = _TYPE_NORMALIZE.get(str(btype or "untyped").strip().lower(), str(btype).strip().lower())
-        self.entries.append(BonusEntry(target.strip(), nt, float(value), source))
+        self.entries.append(BonusEntry(target.strip(), nt, float(value), source, ability_source.strip().lower()))
 
     def total(self, target: str) -> float:
         by_type: Dict[str, List[BonusEntry]] = {}
@@ -134,7 +144,31 @@ class BonusLedger:
         tot = 0.0
         for bt, lst in by_type.items():
             if bt in STACKING_BONUS_TYPES:
-                tot += sum(e.value for e in lst)
+                if bt == "penalty":
+                    # Same-source penalties do not stack; different sources do.
+                    by_src: Dict[str, List[float]] = {}
+                    for e in lst:
+                        by_src.setdefault(e.source, []).append(e.value)
+                    for vals in by_src.values():
+                        tot += min(vals) if any(v < 0 for v in vals) else max(vals)
+                else:
+                    # Deduplicate same named source AND (for untyped) same ability_source per Paizo FAQ!
+                    by_key: Dict[str, List[float]] = {}
+                    for idx_e, e in enumerate(lst):
+                        if bt in ("untyped", "") and e.ability_source:
+                            k = f"ab:{e.ability_source}"
+                        elif e.source:
+                            k = f"src:{e.source}"
+                        else:
+                            k = f"anon:{idx_e}"
+                        by_key.setdefault(k, []).append(e.value)
+                    for vals in by_key.values():
+                        pos = [v for v in vals if v > 0]
+                        neg = [v for v in vals if v < 0]
+                        if pos:
+                            tot += max(pos)
+                        if neg:
+                            tot += min(neg)
             else:
                 pos = [e.value for e in lst if e.value > 0]
                 neg = [e.value for e in lst if e.value < 0]
@@ -908,11 +942,11 @@ def compile_spell_to_spec(
                 str_bonus=4, dex_bonus=0, con_bonus=2, nac_bonus=5, fly_sq=0, reach_sq=2,
                 natural_attacks=nat, duration=max(4, cl), uses=uses,
             ))
-        # Enlarge Person (Lv 1: Medium -> Large, +2 Str, -2 Dex, Reach 2!)
+        # Enlarge Person (Lv 1 actual size change — suppressed while polymorphed per Paizo FAQ #v5748eaic9t5u!)
         return ("polymorph", PolymorphSpec(
             name=name, form_name="Enlarged Form", spell_level=lvl, target_size="Large",
             str_bonus=2, dex_bonus=-2, con_bonus=0, nac_bonus=0, fly_sq=0, reach_sq=2,
-            natural_attacks=(), duration=max(4, cl), uses=uses,
+            natural_attacks=(), duration=max(4, cl), uses=uses, is_size_only=True,
         ))
 
     # 2. Terrain control spells (Web, Grease, Fog Cloud, Obscuring Mist, Wall of ..., Black Tentacles, Entangle, Sleet Storm)
@@ -995,7 +1029,7 @@ def compile_spell_to_spec(
         "shield of faith": ("self", 2 + cl // 6, 2 + cl // 6, 0, False, 0.0),
         "shield": ("self", 4, 0, 0, False, 0.0),
         "mage armor": ("self", 4, 0, 0, False, 0.0),
-        "barkskin": ("self", min(5, 2 + cl // 3), 0, 0, False, 0.0),
+        "barkskin": ("self", min(5, 2 + max(0, (cl - 3) // 3)), 0, 0, False, 0.0),
         "blur": ("self", 0, 0, 0, False, 0.20),
         "displacement": ("self", 0, 0, 0, False, 0.50),
         "mirror image": ("self", 0, 0, 0, False, 0.35),
@@ -1003,9 +1037,13 @@ def compile_spell_to_spec(
         "invisibility": ("self", 0, 0, 0, False, 0.45),
         "heroism": ("self", 0, 0, 2, False, 0.0),
         "divine favor": ("self", 0, 0, min(3, max(1, cl // 3)), False, 0.0),
-        "divine power": ("self", 0, 0, min(6, max(2, cl // 3)), True, 0.0),
+        "divine power": ("self", 0, 0, min(6, max(1, cl // 3)), True, 0.0),
         "ironskin": ("self", 4, 0, 0, False, 0.0),
         "protection from evil": ("self", 2, 2, 0, False, 0.0),
+        "magic circle against evil": ("allies", 2, 2, 0, False, 0.0),
+        "mind blank": ("self", 0, 0, 0, False, 0.0),
+        "death ward": ("self", 0, 0, 0, False, 0.0),
+        "freedom of movement": ("self", 0, 0, 0, False, 0.0),
         "bull's strength": ("self", 0, 0, 2, False, 0.0),
     }
     for bk, (sc, acb, tacb, atkb, ext, conc) in buff_hints.items():
@@ -1019,6 +1057,10 @@ def compile_spell_to_spec(
                     mirror_images=m_imgs, duration=max(4, cl), uses=uses, spell_level=lvl,
                 ),
             )
+
+    # Guard against defensive/damage spells falling into control debuff fallback
+    if any(k in nl for k in ("mind blank", "wail of the banshee", "magic circle", "protection from", "freedom of movement", "death ward", "stoneskin")):
+        return None
 
     # 6. Offensive Save-or-Suck Control Spells (any spell with negates save + offensive school!)
     sv_d = sp.get("save_desc", "").lower()

@@ -1,0 +1,1116 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:asura_meditation_mat",
+    "name": "Asura Meditation Mat",
+    "slot": "slotless",
+    "price_gp": 32000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "After one hour of meditation by a lawful evil wearer with ki pool, empty vessel effect lasts 4 hours; must save against all mind-affecting effects"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "profane",
+        "formula": "4",
+        "condition": "against mind-affecting effects during the 4-hour effect after meditation"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "ki points spent: 0 to 4",
+        "note": "spend up to 4 ki points on an empty strike; each point grants +2 profane attack and weapon damage, ignores 2 hardness or DR, and adds 1 to Stunning Fist-like DC"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Book of the Damned",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Book of the Damned",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blade_of_the_sword_saint",
+    "name": "Blade of the Sword-Saint",
+    "slot": "slotless",
+    "price_gp": 75350,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Monk treats this weapon as a monk weapon for flurry of blows; unarmed-combat feats can be used with it."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "3",
+        "condition": "with the katana"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:efreeti_horns",
+    "name": "Efreeti Horns",
+    "slot": "headband",
+    "price_gp": 24000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "wis",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": "while worn"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 ki point per use",
+        "note": "Spend 1 ki point as a full-round action to gain enlarge person or reduce person on self for 1 minute, regardless of creature type"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Change size",
+        "activation": "full_round",
+        "uses": "at will by spending ki",
+        "effect": "Self-only enlarge person or reduce person effect lasts 1 minute; works regardless of creature type."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_unfolding_wind",
+    "name": "Gloves of Unfolding Wind",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 ki point per use",
+        "note": "Spend 1 ki point to create a gust of wind"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Create gust of wind",
+        "activation": "standard",
+        "uses": "at will by spending 1 ki",
+        "effect": "Creates gust of wind."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hand_wraps_of_blinding_ki",
+    "name": "Hand Wraps of Blinding Ki",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires an additional attack made by spending ki; alternate feat applies only to a monk archetype that replaces Stunning Fist with a feat usable monk level times per day"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 additional ki point per use",
+        "note": "When spending ki for an additional attack, spend 1 extra ki point to use Stunning Fist with that attack, even if already used this round; qualifying replacement archetype feat can instead be used a second time"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Faiths & Philosophies",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Faiths & Philosophies",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_ki_focus",
+    "name": "Headband of Ki Focus",
+    "slot": "headband",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Immune to ninja ki block trick and similar effects that prevent ki point use"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": "additional attack made by spending ki with a ki focus weapon; otherwise +1"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "+1 insight, or +2 with ki focus weapon",
+        "note": "An additional attack made by spending ki gains +1 insight on its attack roll, or +2 when made with a ki focus weapon"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hurricane_quarterstaff",
+    "name": "Hurricane Quarterstaff",
+    "slot": "slotless",
+    "price_gp": 7840,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "with quarterstaff"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "with quarterstaff"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "DC 12 + @wis modifier",
+        "note": "Monk or ninja wielder can spend 1 ki point to activate gust of wind; save DC is 12 + Wisdom modifier"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Gust of wind",
+        "activation": "standard",
+        "uses": "1/day or 1 ki point for monk or ninja",
+        "effect": "Spin the staff to create gust of wind; DC 13 Fortitude negates, or DC 12 + wielder Wisdom modifier when activated with ki."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:husk_dart",
+    "name": "Husk Dart",
+    "slot": "slotless",
+    "price_gp": 19301,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Confirmed critical hit against living creature; Fortitude DC 16 negates hunger effect; ki recovery requires failed save"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "regain 1 ki point",
+        "note": "On a confirmed critical hit against a living creature that fails DC 16 Fortitude, wielder with ki pool regains 1 ki point"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Melee Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Melee Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ki_crystal",
+    "name": "Ki Crystal",
+    "slot": "slotless",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "stored ki point usable only by a creature possessing a ki pool"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_points",
+        "delta_formula": "1",
+        "note": "Stores and supplies 1 expendable ki point to a wearer with a ki pool."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Expend stored ki",
+        "activation": "free",
+        "uses": "once; crystal shatters",
+        "effect": "Creature with ki pool expends the stored point as its own."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Faction Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Faction Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ki_mat",
+    "name": "Ki Mat",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "regain 1 ki point; Wisdom check DC 10 + current ki points",
+        "note": "After each uninterrupted hour sitting without other actions, succeed at Wisdom check DC 10 + current monk ki points to regain 1 ki point"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Meditate to regain ki",
+        "activation": "1 hour",
+        "uses": "repeatable hourly",
+        "effect": "While sitting on the mat and taking no other action, make a Wisdom check against DC 10 + current monk ki points; success restores 1 ki point."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:monastic_warden",
+    "name": "Monastic Warden",
+    "slot": "slotless",
+    "price_gp": 23530,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Shield AC ignored only for the attack after spending 1 ki point as swift action; force blade sacred-ground upgrade"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "ignore shield bonus to AC for one attack",
+        "note": "Spend 1 ki point as a swift action when attacking to ignore target shield bonus to AC for that attack"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Force blade",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Make ranged touch attack; hit deals 4d8 force, or 8d6 force and dazes 1 round on sacred grounds. DC 14 Will halves damage and negates daze."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:monk_s_robe",
+    "name": "Monk's Robe",
+    "slot": "body",
+    "price_gp": 13000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ac_bonus",
+      "class_feature:monk:unarmed_strike"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "treats monk level as +5 for AC bonus and unarmed strike damage (or grants AC/unarmed of a 5th-level monk if non-monk); +1 daily Stunning Fist if wearer has Stunning Fist"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ac_bonus",
+        "hook": "monk_ac_effective_level",
+        "delta_formula": "5",
+        "note": "Increases effective monk level by +5 for Monk AC Bonus (or grants 5th-level monk AC bonus to non-monks)."
+      },
+      {
+        "feature_id": "class_feature:monk:unarmed_strike",
+        "hook": "unarmed_strike_effective_level",
+        "delta_formula": "5",
+        "note": "Increases effective monk level by +5 for unarmed strike damage dice."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Additional Stunning Fist",
+        "activation": "passive",
+        "uses": "+1/day",
+        "effect": "A wearer with Stunning Fist gains one additional stunning attack per day."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mountainshaper_s_girdle",
+    "name": "Mountainshaper's Girdle",
+    "slot": "belt",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "str",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": "while worn"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 ki point; 18 cubic feet stone or 1.8 cubic feet metal",
+        "note": "Spend 1 ki point to use stone shape, or shape one-tenth the normal material volume in metal; crafted weapons require Craft (weapons) check and cannot be masterwork"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Stone shape",
+        "activation": "standard",
+        "uses": "at will by spending 1 ki",
+        "effect": "Shape stone; may instead shape one-tenth as much metal. Weapon creation requires Craft (weapons) check and cannot produce masterwork quality."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:necklace_of_ki_serenity",
+    "name": "Necklace of Ki Serenity",
+    "slot": "neck",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "effective ki level +4",
+        "note": "Treat wearer as 4 levels higher to determine ki pool size and level-based ki ability effects"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:necklace_of_spectral_strikes",
+    "name": "Necklace of Spectral Strikes",
+    "slot": "neck",
+    "price_gp": 35500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Functions only for Intelligence 3 or higher; +1 attack and damage and ghost touch apply only to unarmed strikes, not natural weapons"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "unarmed strikes only"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "unarmed strikes only"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 ki point per strike",
+        "note": "Spend 1 ki point as swift action to make one unarmed strike an incorporeal touch attack"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Incorporeal",
+        "activation": "immediate",
+        "uses": "expend 1 mythic power; 1 round",
+        "effect": "Become incorporeal for 1 round; while incorporeal Dexterity replaces Strength for attacks and combat maneuver checks."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:prayer_wheel_of_ethical_strength",
+    "name": "Prayer Wheel of Ethical Strength",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Only a creature with lawfully aligned ki strikes can use it; one wheel per creature and one creature per wheel"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "alignment descriptor substitution",
+        "note": "After attuning while meditating or resting to regain ki, ki strikes count as good or evil instead of lawful to overcome DR until next ki-rest meditation"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:quarterstaff_of_contemplation",
+    "name": "Quarterstaff of Contemplation",
+    "slot": "slotless",
+    "price_gp": 34800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires worship of Irori and wholeness of body class feature for the healing action"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Wholeness of body meditation",
+        "activation": "full_round",
+        "uses": "when follower of Irori has wholeness of body",
+        "effect": "Use wholeness of body through the staff for 1 ki point instead of 2."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_adept_maneuvers",
+    "name": "Ring of Adept Maneuvers",
+    "slot": "ring",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Store up to 2 ki points as a swift action; +2 combat maneuver checks applies with at least 1 stored point"
+    ],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "bull rush, disarm, or trip while at least 1 ki point stored"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "flurry_iterative_attacks",
+        "delta_formula": "penalty changes from -2 to -1",
+        "note": "With 2 ki points stored, flurry of blows attack penalty is -1 instead of -2"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_ki_mastery",
+    "name": "Ring of Ki Mastery",
+    "slot": "ring",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Store up to 2 ki points as a swift action; reduced ki cost requires 2 stored points"
+    ],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against grapple, reposition, or trip while at least 1 ki point stored"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "ki cost -1, minimum 1; +2 CMD",
+        "note": "With at least 2 stored ki points, reduce ki cost of a ninja trick or ki ability by 1, minimum 1; with at least 1 stored point, gain +2 CMD against grapple, reposition, and trip"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sandstorm_sandals",
+    "name": "Sandstorm Sandals",
+    "slot": "feet",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:flurry_of_blows"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "No trace while traveling in desert; storm requires flurry of blows, unarmed attacks, and sand or dirt"
+    ],
+    "bonuses": [
+      {
+        "target": "concealment",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "while storm active after unarmed flurry on sand or dirt"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:flurry_of_blows",
+        "hook": "flurry_extra_attacks",
+        "delta_formula": "1 nonlethal damage; 20% miss chance for 1 round",
+        "note": "When making unarmed flurry on sand or dirt, create a 1-round storm; nearby creatures take 1 nonlethal damage and wearer gains concealment"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shozoku_of_the_night_wind",
+    "name": "Shozoku of the Night Wind",
+    "slot": "body",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Invisibility requires less than normal light; free vanishing trick uses require ninja vanishing trick"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "armor",
+        "formula": "2",
+        "condition": "while worn"
+      },
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while worn"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Invisibility",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Use invisibility on self once per day while in illumination less than normal light."
+      },
+      {
+        "name": "Vanishing trick",
+        "activation": "free",
+        "uses": "2/day",
+        "effect": "Ninja with vanishing trick can use it twice daily without ki expenditure regardless of surrounding light."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 50",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 50",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:singing_bell_of_striking",
+    "name": "Singing Bell of Striking",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires ki strikes that normally count as magic; one bell per creature and one creature per bell"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "cold iron or silver substitution for magic",
+        "note": "After attuning while meditating or resting to regain ki, ki strikes count as cold iron or silver instead of magic to overcome DR until next ki-rest meditation"
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:the_master_s_name",
+    "name": "The Master's Name",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Open vial while chanting to form mandala; cannot replenish above total ki pool"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "floor(total ki pool / 2) temporary ki",
+        "note": "Once daily, after 1 hour uninterrupted mandala meditation, regain temporary ki equal to half total pool, capped at total ki pool; vanishes after 8-hour rest or meditation"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Recover ki",
+        "activation": "1 hour",
+        "uses": "1/day",
+        "effect": "Uninterrupted mandala meditation restores temporary ki equal to half total ki pool, capped at pool maximum; temporary points end after 8-hour rest or meditation."
+      },
+      {
+        "name": "Summon pavbagha",
+        "activation": "standard",
+        "uses": "1/week",
+        "effect": "Speak command word; vial sand forms a pavbagha that fights to protect the owner."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Lost Treasures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Lost Treasures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:traveling_master_s_turban",
+    "name": "Traveling Master's Turban",
+    "slot": "head",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:monk:ki_pool"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Endure elements applies while turban is tied"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:monk:ki_pool",
+        "hook": "ki_pool_spending",
+        "delta_formula": "1 ki point per use",
+        "note": "Spend 1 ki point as a swift action to cast animate rope"
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Tie or untie turban",
+        "activation": "move",
+        "uses": "at will",
+        "effect": "Command the 30-foot cloth to tie or untie itself."
+      },
+      {
+        "name": "Rope trick",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "When untied, use cloth to perform rope trick."
+      },
+      {
+        "name": "Animate rope",
+        "activation": "swift",
+        "uses": "at will by spending 1 ki",
+        "effect": "Cast animate rope."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

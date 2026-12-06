@@ -1,0 +1,1022 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:staff_of_the_hierophant",
+    "name": "Staff of the Hierophant",
+    "slot": "slotless",
+    "price_gp": 220000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Spend charge for double damage",
+        "activation": "free",
+        "uses": "1 charge",
+        "effect": "For 1 round, staff deals double damage, or triple damage on a critical hit."
+      },
+      {
+        "name": "Restore life",
+        "activation": "standard",
+        "uses": "single use; destroys staff",
+        "effect": "Restore one dead creature as true resurrection; wielder gains +2 luck on ability checks, attack rolls, saves, and skill checks for 1 day."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:strand_of_many_prayer_beads",
+    "name": "Strand of Many Prayer Beads",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bead of blessing",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Cast bless."
+      },
+      {
+        "name": "Bead of healing",
+        "activation": "standard",
+        "uses": "1/day at 9th; choice at 10th",
+        "effect": "Cast cure serious wounds at 9th level; from 10th, instead cast remove blindness/deafness or remove disease."
+      },
+      {
+        "name": "Bead of smiting",
+        "activation": "standard",
+        "uses": "1/day at 14th",
+        "effect": "Cast the bead\u2019s crafted alignment spell."
+      },
+      {
+        "name": "Bead of karma",
+        "activation": "standard",
+        "uses": "1/day at 16th",
+        "effect": "Cast spells at +4 caster level for 10 minutes."
+      },
+      {
+        "name": "Bead of wind walking",
+        "activation": "standard",
+        "uses": "1/day at 19th",
+        "effect": "Cast wind walk."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:strand_of_prayer_beads_greater",
+    "name": "Strand of Prayer Beads, greater",
+    "slot": "slotless",
+    "price_gp": 95800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Special bead",
+        "activation": "standard",
+        "uses": "each bead 1/day; summons bead single use",
+        "effect": "Depending on included beads, cast bless, healing spell, alignment smite, wind walk, or gain +4 caster level for 10 minutes; summons bead calls aligned outsider for 1 day."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:strand_of_prayer_beads_standard",
+    "name": "Strand of Prayer Beads, standard",
+    "slot": "slotless",
+    "price_gp": 45800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Special bead",
+        "activation": "standard",
+        "uses": "each bead 1/day",
+        "effect": "Depending on included beads, cast healing spell, karma (+4 caster level for 10 minutes), or alignment smite."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sword_of_vengeance",
+    "name": "Sword of Vengeance",
+    "slot": "slotless",
+    "price_gp": 32350,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Holy burst",
+        "activation": "free",
+        "uses": "1/day",
+        "effect": "On striking an evil creature, create a 20-foot-radius holy smite centered on it; damage and blindness as described in item prose."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Chronicle Of The Righteous",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Chronicle Of The Righteous",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:valor_s_minion",
+    "name": "Valor's Minion",
+    "slot": "slotless",
+    "price_gp": 41335,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:paladin:smite_evil",
+      "class_feature:cavalier:challenge"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:paladin:smite_evil",
+        "hook": "smite_evil_uses",
+        "delta_formula": "2",
+        "note": "Sacrifice one additional use to treat smite evil as three class levels higher."
+      },
+      {
+        "feature_id": "class_feature:cavalier:challenge",
+        "hook": "challenge_target_and_daily_uses",
+        "delta_formula": "2",
+        "note": "Sacrifice one additional use to treat challenge as three class levels higher."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bloodstained_gloves",
+    "name": "Bloodstained Gloves",
+    "slot": "hands",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Target must be of the keyed type; wearer must soak gloves in recently killed creature blood; bloodless creatures cannot activate."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "insight",
+        "formula": "1",
+        "condition": "against creatures of the same type as blood used, or subtype for humanoids/outsiders"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "insight",
+        "formula": "1",
+        "condition": "against creatures of the same type as blood used; slayer instead uses studied target bonus"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_friendly_terrain",
+    "name": "Boots of Friendly Terrain",
+    "slot": "feet",
+    "price_gp": 2400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_terrain"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_terrain",
+        "hook": "ranger_favored_terrain_bonus",
+        "delta_formula": "specified terrain favored terrain +2",
+        "note": "Treat the boots\u2019 specified environment as a favored terrain; if already favored, increase that terrain bonus by 2."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:enmity_fetish",
+    "name": "Enmity Fetish",
+    "slot": "slotless",
+    "price_gp": 40000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_enemy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_enemy",
+        "hook": "ranger_favored_enemy_bonus",
+        "delta_formula": "conditional feature effect",
+        "note": "Replace one favored enemy with the fetish type; use the replaced favored enemy bonus, or half bonus for the swift 10-minute use."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Replace favored enemy",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Hold fetish for 10 minutes, then replace one favored enemy for 24 hours."
+      },
+      {
+        "name": "Brief replacement",
+        "activation": "swift",
+        "uses": "1/day",
+        "effect": "Replace one favored enemy for 10 minutes and gain half the favored enemy bonus."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:guerrilla_bandanna",
+    "name": "Guerrilla Bandanna",
+    "slot": "headband",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_enemy"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Stealth bonus applies while traveling in forested terrain; can be shared with up to 10 allies within 100 feet."
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while traveling in forested terrain"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_enemy",
+        "hook": "ranger_favored_enemy_bonus",
+        "delta_formula": "1",
+        "note": "Increase favored enemy attack bonus by 1 for each favored enemy; also increases hunter\u2019s bond (companions) allies\u2019 attack bonus."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:horn_of_antagonism",
+    "name": "Horn of Antagonism",
+    "slot": "slotless",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_enemy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_enemy",
+        "hook": "ranger_favored_enemy_bonus",
+        "delta_formula": "conditional feature effect",
+        "note": "Save penalty equals wearer\u2019s favored enemy bonus against the affected creature type."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Daze favored enemy",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Daze one favored-enemy creature type within 90 feet for 1d4 rounds; DC 13 Will negates, with save penalty equal to favored enemy bonus."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:horn_of_the_huntmaster",
+    "name": "Horn of the Huntmaster",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:hunters_bond"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:hunters_bond",
+        "hook": "ranger_hunters_bond_shared_bonus",
+        "delta_formula": "conditional feature effect",
+        "note": "Hunter\u2019s bond (companions) is required; grant allies the ranger\u2019s full favored enemy bonus against one target."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Sound horn",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Allies within 30 feet who see and hear the user gain the user\u2019s full favored enemy bonus against one target for 1 minute."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hunter_s_band",
+    "name": "Hunter's Band",
+    "slot": "headband",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_enemy"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Survival checks"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_enemy",
+        "hook": "ranger_favored_enemy_bonus",
+        "delta_formula": "1",
+        "note": "Increase ranger\u2019s favored enemy attack bonus by 1 for all favored enemies; shares increase through hunter\u2019s bond (companions)."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hunter_s_cloak",
+    "name": "Hunter's Cloak",
+    "slot": "shoulders",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Beast shape",
+        "activation": "standard",
+        "uses": "10 minutes/day in 1-minute increments",
+        "effect": "Transform into an animal native to a favored terrain as beast shape I while traveling in that terrain."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:oil_of_attraction",
+    "name": "Oil of Attraction",
+    "slot": "slotless",
+    "price_gp": 1700,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Oil applies only against its keyed creature type; bonuses require smelling the oil. Multiple oils do not stack."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "10",
+        "condition": "checks to track the coated creature"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Bluff, Knowledge, Perception, Sense Motive, and Survival checks against the creature, for creatures that can smell it"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "against the creature, for creatures that can smell it"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "against the creature, for creatures that can smell it"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Throw oil",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Make a touch attack; on a direct hit, coat the target for 1 hour."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sash_of_flowing_water",
+    "name": "Sash of Flowing Water",
+    "slot": "belt",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Deflect melee attack",
+        "activation": "immediate",
+        "uses": "at will",
+        "effect": "With one hand free, roll unarmed strike against attacker\u2019s attack roll; a higher result negates attack. User takes \u20134 on attack rolls until end of next turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stalking_armor",
+    "name": "Stalking Armor",
+    "slot": "armor",
+    "price_gp": 8575,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Bonuses apply only in the terrain type specified by this armor."
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while in the armor\u2019s specified terrain"
+      },
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while in the armor\u2019s specified terrain"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vest_of_the_vengeful_tracker",
+    "name": "Vest of the Vengeful Tracker",
+    "slot": "chest",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "First attack and damage rolls against a successfully tracked target within 24 hours; bonuses increase to +2 if target is flat-footed. +4 critical confirmation bonus requires target to be favored enemy."
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "morale",
+        "formula": "1",
+        "condition": "first weapon attack against a creature successfully tracked within previous 24 hours; +2 if target is flat-footed"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "morale",
+        "formula": "1",
+        "condition": "first weapon damage roll against a creature successfully tracked within previous 24 hours; +2 if target is flat-footed"
+      },
+      {
+        "target": "crit_threat",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "critical hit confirmation against a target that is also favored enemy"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:windreader_s_bow",
+    "name": "Windreader's Bow",
+    "slot": "slotless",
+    "price_gp": 54400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:favored_enemy",
+      "class_feature:slayer:studied_target"
+    ],
+    "activation": "standard",
+    "uses_per_day": 2,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:favored_enemy",
+        "hook": "ranger_favored_enemy_bonus",
+        "delta_formula": "2 bleed damage",
+        "note": "Arrow deals 2 bleed damage when it damages a favored enemy."
+      },
+      {
+        "feature_id": "class_feature:slayer:studied_target",
+        "hook": "studied_target_attack_damage_skills",
+        "delta_formula": "2 bleed damage",
+        "note": "Arrow deals 2 bleed damage when it damages a studied target."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Sense bleeding target",
+        "activation": "standard",
+        "uses": "2/day",
+        "effect": "While bleed continues, smell the wind to sense the target\u2019s approximate direction and distance."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Weapon Master's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Weapon Master's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:advocate_s_armor",
+    "name": "Advocate's Armor",
+    "slot": "armor",
+    "price_gp": 33160,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Binding deal",
+        "activation": "immediate",
+        "uses": "1/day when struck by critical hit or sneak attack",
+        "effect": "Impose a comprehensible restriction on attacker for 24 hours as lesser geas; DC 19 Will negates."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Melee Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Melee Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_uncanny_defense",
+    "name": "Amulet of Uncanny Defense",
+    "slot": "neck",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:uncanny_dodge",
+      "class_feature:rogue:improved_uncanny_dodge"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:uncanny_dodge",
+        "hook": "uncanny_dodge",
+        "delta_formula": "conditional feature effect",
+        "note": "Requires uncanny dodge and upgrades it to improved uncanny dodge."
+      },
+      {
+        "feature_id": "class_feature:rogue:improved_uncanny_dodge",
+        "hook": "improved_uncanny_dodge",
+        "delta_formula": "conditional feature effect",
+        "note": "If already improved uncanny dodge, count class level as 4 higher against flanking sneak attacks."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_aberrant",
+    "name": "Amulet of the Blooded, Aberrant",
+    "slot": "neck",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "25% chance to negate critical hits and sneak attacks; matching bloodline wearer instead gains +2 effective bloodline power levels, nonstacking."
+    ],
+    "bonuses": [
+      {
+        "target": "reach",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "when making a melee touch attack"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "conditional feature effect",
+        "note": "If wearer already has the Aberrant bloodline, increase its bloodline power effective level by 2; otherwise grant listed amulet abilities."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:anatomy_doll",
+    "name": "Anatomy Doll",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "conditional feature effect",
+        "note": "Target takes 1 negative energy damage plus 1 per die of bearer\u2019s sneak attack damage."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Create sympathetic link",
+        "activation": "standard",
+        "uses": "at will after blood is applied",
+        "effect": "Anoint doll with living creature blood; overcome spell resistance to establish a link."
+      },
+      {
+        "name": "Twist or stab doll",
+        "activation": "standard",
+        "uses": "while linked",
+        "effect": "Target becomes sickened for 1 round and takes 1 negative energy damage plus 1 per sneak attack die; DC 14 Will after each effect ends link."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

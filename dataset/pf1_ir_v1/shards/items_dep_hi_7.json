@@ -1,0 +1,1840 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:armageddon_plate",
+    "name": "Armageddon Plate",
+    "slot": "slotless",
+    "price_gp": 2650,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:armor_of_the_shadow_lord",
+    "name": "Armor of the Shadow Lord",
+    "slot": "armor",
+    "price_gp": 117160,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "1d6",
+        "note": "Adds 1d6 sneak attack damage, provided the wearer already has sneak attack."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:assassin_s_sight",
+    "name": "Assassin's Sight",
+    "slot": "slotless",
+    "price_gp": 5250,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_range",
+        "delta_formula": "30-60 feet",
+        "note": "Allows crossbow sneak attacks in the selected 0-30-foot or 30-60-foot band."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ranged Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ranged Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bastion_crown",
+    "name": "Bastion Crown",
+    "slot": "head",
+    "price_gp": 4500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "insight",
+        "formula": "4",
+        "condition": "against death effects and assassin death attacks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Neutralize poison",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Cast neutralize poison on self at item caster level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Heroes Of The High Court",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Heroes Of The High Court",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bracelet_of_second_chances",
+    "name": "Bracelet of Second Chances",
+    "slot": "wrists",
+    "price_gp": 15750,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_daggers",
+    "name": "Cloak of Daggers",
+    "slot": "shoulders",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "1d6 minimum",
+        "note": "Its cone deals damage equal to the wearer\u2019s sneak attack dice, with a 1d6 minimum."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Cone of daggers",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "During a move action, cartwheel to create a 15-foot cone dealing sneak attack damage, Reflex half."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Heroes Of The Streets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Heroes Of The Streets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_ninjitsu",
+    "name": "Headband of Ninjitsu",
+    "slot": "headband",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Bluff checks to feint; reposition combat maneuver checks"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": "sneak attacks"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_eligibility",
+        "delta_formula": "concealment",
+        "note": "Allows sneak attacks through concealment, including total concealment, while miss chances remain."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Swift feint or reposition",
+        "activation": "swift",
+        "uses": "1/day",
+        "effect": "Attempt a feint or reposition maneuver as a swift action."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:jingasa_of_the_fortunate_soldier",
+    "name": "Jingasa of the Fortunate Soldier",
+    "slot": "head",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 0,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "UE 2nd Printing errata: +1 deflection bonus to AC (not luck); critical/sneak negation usable ONCE EVER before magical power is expended"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "deflection",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "immediate_defense",
+        "name": "Negate Critical Hit or Sneak Attack (Once Ever)",
+        "action_type": "immediate",
+        "uses_per_day": 0,
+        "formula": "",
+        "effect": "Once ever as an immediate action, negate one critical hit or sneak attack against the wearer; permanently expends this negation power."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Ultimate Equipment First Printing to Second Printing Errata (Update 1.0, May 19, 2016), p. 245",
+        "url": "https://paizo.com/products/btpy8tmc",
+        "ruling": "Ultimate Equipment 2nd Printing errata (Update 1.0, p. 245) changed the AC bonus from +1 luck to +1 deflection (no longer stacking with Ring of Protection) and changed critical hit"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mind_s_eye_blade",
+    "name": "Mind's Eye Blade",
+    "slot": "slotless",
+    "price_gp": 36302,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_eligibility",
+        "delta_formula": "3/day",
+        "note": "Enables a DC 16 Will-negated mind-reading attempt when the wielder sneak attacks."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_swarming_stabs",
+    "name": "Ring of Swarming Stabs",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "swift",
+    "uses_per_day": 2,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "1d6 2/day",
+        "note": "Adds 1d6 sneak-attack damage twice daily against a flanked foe."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Swarming stab",
+        "activation": "swift",
+        "uses": "2/day",
+        "effect": "While flanking, add 1d6 sneak attack damage on one successful melee attack."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:scabbard_of_true_death",
+    "name": "Scabbard of True Death",
+    "slot": "slotless",
+    "price_gp": 32000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "rogue_talent_selection",
+        "delta_formula": "bleeding attack",
+        "note": "Grants bleeding attack as if sneak attack were 1d6, or adds 1 bleed damage if already known."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Magical Marketplace",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magical Marketplace",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:scaled_sash",
+    "name": "Scaled Sash",
+    "slot": "chest",
+    "price_gp": 73000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Dragonslayer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dragonslayer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sniper_goggles_greater",
+    "name": "Sniper Goggles, Greater",
+    "slot": "eyes",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_range",
+        "delta_formula": "any range",
+        "note": "Extends the sniper goggles\u2019 +2 circumstance damage bonus to sneak attacks at any range."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Ultimate Equipment (eyes slot, 50,000 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sniper%20Goggles%20(Greater)",
+        "ruling": "No official Paizo FAQ or errata changes the printed Ultimate Equipment text (50,000 gp, eyes slot). Functions as Sniper Goggles, allowing ranged sneak attacks at any distance, and "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stag_s_helm",
+    "name": "Stag's Helm",
+    "slot": "head",
+    "price_gp": 3500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "2"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_eligibility",
+        "delta_formula": "1/day; 3/day Erastil",
+        "note": "Makes the next ranged attack within 30 feet treat its target as flat-footed."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Insightful shot",
+        "activation": "free",
+        "uses": "1/day; 3/day for Erastil worshiper",
+        "effect": "The next ranged attack against a target within 30 feet treats it as flat-footed."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 31",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 31",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:steadfast_gut_stone",
+    "name": "Steadfast Gut-stone",
+    "slot": "slotless",
+    "price_gp": 800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sword_of_subtlety",
+    "name": "Sword of Subtlety",
+    "slot": "slotless",
+    "price_gp": 22310,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "when making a sneak attack with this sword"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "when making a sneak attack with this sword"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "+4 attack and damage",
+        "note": "Adds +4 to attack and damage rolls when this sword makes a sneak attack."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vest_of_shed_servitude",
+    "name": "Vest of Shed Servitude",
+    "slot": "chest",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Faiths & Philosophies",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Faiths & Philosophies",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:viper_tattoo",
+    "name": "Viper Tattoo",
+    "slot": "slotless",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:rogue:sneak_attack"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_dice",
+        "delta_formula": "+1 per die",
+        "note": "Adds 1 damage per precision-damage die to the summoned viper\u2019s attack."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Animate viper tattoo",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Animate the tattoo as a viper for up to 5 rounds; it obeys spoken commands."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Dirty Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dirty Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ampoule_of_false_blood",
+    "name": "Ampoule of False Blood",
+    "slot": "neck",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "replace bloodline powers",
+        "note": "Replaces accessible bloodline powers with the attuned bloodline\u2019s powers at the wearer\u2019s sorcerer level."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Change bloodline powers",
+        "activation": "full_round",
+        "uses": "at will while worn",
+        "effect": "Swap to the ampoule bloodline powers; its prose also provides a full-round action to revert."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_abyssal",
+    "name": "Amulet of the Blooded, Abyssal",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "electricity"
+      },
+      {
+        "target": "fort",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against poison"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Abyssal amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_accursed",
+    "name": "Amulet of the Blooded, Accursed",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Accursed amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_celestial",
+    "name": "Amulet of the Blooded, Celestial",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "acid"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "cold"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Celestial amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_destined",
+    "name": "Amulet of the Blooded, Destined",
+    "slot": "neck",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "surprise round or unaware of an attack"
+      },
+      {
+        "target": "ac",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "surprise round or unaware of an attack"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Destined amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_draconic",
+    "name": "Amulet of the Blooded, Draconic",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "armor",
+        "formula": "1"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Draconic amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_elemental",
+    "name": "Amulet of the Blooded, Elemental",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "energy type selected for the amulet"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Elemental amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_fey",
+    "name": "Amulet of the Blooded, Fey",
+    "slot": "neck",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Fey amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_infernal",
+    "name": "Amulet of the Blooded, Infernal",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "fire"
+      },
+      {
+        "target": "fort",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against poison"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Infernal amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_the_blooded_undead",
+    "name": "Amulet of the Blooded, Undead",
+    "slot": "neck",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "cold"
+      },
+      {
+        "target": "dr",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "against nonlethal damage"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_choice_and_power_hooks",
+        "delta_formula": "2 effective bloodline levels if same bloodline",
+        "note": "The Undead amulet grants its listed bloodline effects, or increases matching existing bloodline powers by 2 effective levels."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_the_fanged_crown",
+    "name": "Helm of the Fanged Crown",
+    "slot": "head",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:last_leaves_of_the_autumn_dryad",
+    "name": "Last Leaves of the Autumn Dryad",
+    "slot": "slotless",
+    "price_gp": 52000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_empowering_topaz",
+    "name": "Metamagic Gem, Empowering Topaz",
+    "slot": "slotless",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Empower Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply Empower Spell metamagic to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_enlarging_amethyst",
+    "name": "Metamagic Gem, Enlarging Amethyst",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Enlarging Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_extending_garnet",
+    "name": "Metamagic Gem, Extending Garnet",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Extending Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_maximizing_sapphire",
+    "name": "Metamagic Gem, Maximizing Sapphire",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Maximizing Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_quickening_diamond",
+    "name": "Metamagic Gem, Quickening Diamond",
+    "slot": "slotless",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Quickening Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_silent_spinel",
+    "name": "Metamagic Gem, Silent Spinel",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Silent Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_still_amber",
+    "name": "Metamagic Gem, Still Amber",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Still Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:metamagic_gem_widening_emerald",
+    "name": "Metamagic Gem, Widening Emerald",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Widening Spell",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Apply the gem\u2019s named metamagic feat to one spell without increasing its spell slot."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Rival Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rival Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_1st_level",
+    "name": "Page of Spell Knowledge 1st-level",
+    "slot": "slotless",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 1 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_2nd_level",
+    "name": "Page of Spell Knowledge 2nd-level",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 2 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_3rd_level",
+    "name": "Page of Spell Knowledge 3rd-level",
+    "slot": "slotless",
+    "price_gp": 9000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 3 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_4th_level",
+    "name": "Page of Spell Knowledge 4th-level",
+    "slot": "slotless",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 4 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_5th_level",
+    "name": "Page of Spell Knowledge 5th-level",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 5 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_6th_level",
+    "name": "Page of Spell Knowledge 6th-level",
+    "slot": "slotless",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 6 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_7th_level",
+    "name": "Page of Spell Knowledge 7th-level",
+    "slot": "slotless",
+    "price_gp": 49000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 7 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_8th_level",
+    "name": "Page of Spell Knowledge 8th-level",
+    "slot": "slotless",
+    "price_gp": 64000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 8 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:page_of_spell_knowledge_9th_level",
+    "name": "Page of Spell Knowledge 9th-level",
+    "slot": "slotless",
+    "price_gp": 81000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:spells"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:spells",
+        "hook": "sorcerer_spell_slots_and_known",
+        "delta_formula": "1 spell known",
+        "note": "Adds the page\u2019s single level 9 spell to spells known for a spontaneous caster with that spell on its class list."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

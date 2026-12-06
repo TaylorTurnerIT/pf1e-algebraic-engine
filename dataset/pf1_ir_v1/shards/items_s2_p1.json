@@ -1,0 +1,1007 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_quick_reflexes_2",
+    "name": "Cloak of Quick Reflexes +2",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reroll requires a failed Reflex save and one use of mythic power; after a failed reroll, unavailable for 24 hours."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "ref",
+        "bonus_type": "resistance",
+        "formula": "3",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reroll failed Reflex save",
+        "action_type": "immediate",
+        "uses_per_day": "spend 1 use of mythic power",
+        "effect": "Reroll a failed Reflex saving throw. If the reroll also fails, this ability cannot be used again for 24 hours."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_duskwalker",
+    "name": "Cloak of the Duskwalker",
+    "slot": "shoulders",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create darkness",
+        "action_type": "standard",
+        "uses_per_day": "1/day",
+        "effect": "On command, surround the wearer with darkness as the darkness spell; while active, also grant darkvision 60 feet."
+      },
+      {
+        "name": "Low-light vision",
+        "action_type": "passive",
+        "uses_per_day": "while worn",
+        "effect": "The cloak grants low-light vision."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_scuttling_rat",
+    "name": "Cloak of the Scuttling Rat",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Transform into dire rat",
+        "action_type": "standard",
+        "uses_per_day": "5 minutes/day",
+        "effect": "Speak the command word to transform into a dire rat as beast shape I. Duration is spent in 1-minute increments."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cocoon_cloak",
+    "name": "Cocoon Cloak",
+    "slot": "shoulders",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.65,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:coin_of_the_untrodden_road",
+    "name": "Coin of the Untrodden Road",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Only human, half-elf, or half-orc users qualify. Bonus and penalty last 1 hour; negating the penalty negates the bonus."
+    ],
+    "bonuses": [
+      {
+        "target": "str",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "dex",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "con",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "int",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "wis",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "cha",
+        "bonus_type": "inherent",
+        "formula": "2",
+        "condition": "coin user is human, half-elf, or half-orc; random other ability score"
+      },
+      {
+        "target": "str",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      },
+      {
+        "target": "dex",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      },
+      {
+        "target": "con",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      },
+      {
+        "target": "int",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      },
+      {
+        "target": "wis",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      },
+      {
+        "target": "cha",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "coin user is human, half-elf, or half-orc; ability score is the one modified by the user\u2019s +2 racial bonus"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Flip coin",
+        "action_type": "standard",
+        "uses_per_day": "3/day",
+        "effect": "Flip and catch the coin to take a -2 penalty to the ability score modified by the user\u2019s +2 racial bonus and gain a +2 inherent bonus to a random other ability score for 1 hour. Negating the penalty also negates the bonus."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:commander_s_helm_lesser",
+    "name": "Commander's Helm, Lesser",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wearer and recipients must meet feat prerequisites. Lesser helm feat prerequisite cap: base attack bonus +5 or skill ranks 5."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Grant attuned teamwork feat",
+        "action_type": "standard",
+        "uses_per_day": "3/day",
+        "effect": "With a command word, grant the helm\u2019s attuned teamwork feat to qualifying allies within 30 feet for 1 minute. If wearer is a dwarf, wearer may choose a teamwork feat she possesses; only one feat can be granted at a time."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:communique_rings",
+    "name": "Communique Rings",
+    "slot": "ring",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Whisper communication",
+        "action_type": "passive",
+        "uses_per_day": "while both rings are worn and within 1 mile",
+        "effect": "Communicate by whispering to the paired wearer. Magical silence or distance blocks communication; walls and other obstructions do not."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:crown_of_swords",
+    "name": "Crown of Swords",
+    "slot": "head",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 10,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Spiritual weapon cannot be redirected and disappears if target dies or moves out of range."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create spiritual weapon",
+        "action_type": "immediate",
+        "uses_per_day": "10/day",
+        "effect": "When struck in combat, spend one use to create a longsword-shaped spiritual weapon that attacks the attacker. On each subsequent turn, spend one additional use to continue its attack against that target."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:eyes_of_keen_sight",
+    "name": "Eyes of Keen Sight",
+    "slot": "eyes",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:frost_fist_amulet",
+    "name": "Frost Fist Amulet",
+    "slot": "neck",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "While transformed, hands cannot hold or manipulate objects except as described in the source prose."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Encasing hands in freezing iron",
+        "action_type": "standard",
+        "uses_per_day": "at will",
+        "effect": "On command, encase hands in freezing iron. Hand unarmed strikes and natural attacks gain the frost weapon special ability and count as cold iron to bypass damage reduction; wearer is protected from frigid cold. End transformation as a swift action."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_shaping",
+    "name": "Gloves of Shaping",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reshape materials",
+        "action_type": "passive",
+        "uses_per_day": "at will",
+        "effect": "Shape materials with hardness 8 or lower as soft clay using hands or handheld tools. Materials above hardness 8 count as half hardness when damaged or reshaped. Fine detail or moving parts require time and an appropriate Craft check."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_unexpected_violence",
+    "name": "Gloves of Unexpected Violence",
+    "slot": "hands",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Catch Off-Guard feat",
+        "action_type": "passive",
+        "uses_per_day": "while worn",
+        "effect": "The wearer gains Catch Off-Guard even without meeting its prerequisites. Expert versions also grant Improvised Weapon Mastery."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hunter_s_nose_ring",
+    "name": "Hunter's Nose Ring",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "checks involving smell"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "Survival checks to track using scent"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Scent",
+        "action_type": "passive",
+        "uses_per_day": "while worn",
+        "effect": "The wearer gains the scent ability."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ioun_memory_node_type_i",
+    "name": "Ioun Memory Node Type I",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Awaken clockwork construct",
+        "action_type": "passive",
+        "uses_per_day": "while embedded",
+        "effect": "When embedded in a clockwork construct with no more than 4 Hit Dice, grant humanlike sentience as awaken construct; Type I sets Intelligence 7, Charisma +2, one skill, and one language."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "AP 123",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 123",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:jungle_boots",
+    "name": "Jungle Boots",
+    "slot": "feet",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Woodland stride",
+        "action_type": "passive",
+        "uses_per_day": "while worn",
+        "effect": "Move through normal undergrowth without hindrance, as woodland stride."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Sargava",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Sargava",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:magnetist_s_gloves",
+    "name": "Magnetist's Gloves",
+    "slot": "hands",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Target item must be mostly made of metal. Wearer must have at least one hand free."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Disarm with magnetic pull",
+        "action_type": "standard",
+        "uses_per_day": "3/day",
+        "effect": "Attempt a disarm combat maneuver against a target within 30 feet whose item is mostly metal. On success, the item falls in the target\u2019s square, moving one square closer for every 5 by which the check exceeds the DC. If it would land in the wearer\u2019s square, attempt a DC 10 Dexterity check to catch it. Requires at least one free hand; failure does not disarm the wearer."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mantle_of_the_darkest_night",
+    "name": "Mantle of the Darkest Night",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 10,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "The wearer must take total defense to create or maintain the centered darkness."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create deeper darkness while defending",
+        "action_type": "triggered",
+        "uses_per_day": "10 rounds/day",
+        "effect": "When wearer takes total defense, mantle creates deeper darkness centered on wearer until the beginning of the next turn. Spend another daily use by immediately taking total defense again to maintain it."
+      },
+      {
+        "name": "Throw mantle",
+        "action_type": "standard",
+        "uses_per_day": "remaining daily uses",
+        "effect": "If daily uses remain, throw the mantle to a space within 30 feet. It creates deeper darkness there for a number of rounds equal to remaining uses, then returns to that square."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mantle_of_the_faithful_vessel",
+    "name": "Mantle of the Faithful Vessel",
+    "slot": "chest",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Applies when wearer channels energy."
+    ],
+    "bonuses": [
+      {
+        "target": "damage",
+        "bonus_type": "untyped",
+        "formula": "@tier",
+        "condition": "when wearer channels energy"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Channel energy rider",
+        "action_type": "triggered",
+        "uses_per_day": "when channeling energy",
+        "effect": "Add mythic tier to damage dealt or healed. Creatures healed gain bless benefits for 1 minute. Creatures harmed are subjected to bane for 1 minute; Will DC 11 negates."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mask_of_a_thousand_tomes",
+    "name": "Mask of a Thousand Tomes",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wearer is blinded while wearing the mask. Bonus starts after 10 minutes of wear."
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "Knowledge skill checks; only after mask has been worn for 10 minutes"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mask_of_the_mantis",
+    "name": "Mask of the Mantis",
+    "slot": "head",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Gain darkvision",
+        "action_type": "standard",
+        "uses_per_day": "spend 1 charge",
+        "effect": "Gain darkvision 60 feet for 30 minutes."
+      },
+      {
+        "name": "See invisibility",
+        "action_type": "standard",
+        "uses_per_day": "spend 1 charge",
+        "effect": "Gain effects of see invisibility for 30 minutes."
+      },
+      {
+        "name": "Deathwatch",
+        "action_type": "standard",
+        "uses_per_day": "spend 1 charge",
+        "effect": "Gain effects of deathwatch for 30 minutes."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:medusa_mask",
+    "name": "Medusa Mask",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Saving throw bonus applies only against visual effects."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "against visual effects, including gaze attacks and sight-based illusions"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Petrify target",
+        "action_type": "standard",
+        "uses_per_day": "1/day",
+        "effect": "Target one creature within 30 feet. Fortitude DC 15 negates; failure petrifies target for 1 minute as flesh to stone."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:necklace_of_beast_s_might_eyes",
+    "name": "Necklace of Beast's Might, Eyes",
+    "slot": "neck",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.65,
+    "source_book": "Monster Hunter's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Hunter's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:opalescent_white_pyramid_ioun_stone",
+    "name": "Opalescent White Pyramid Ioun Stone",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Weapon proficiency",
+        "action_type": "passive",
+        "uses_per_day": "while carried",
+        "effect": "Gain proficiency with the weapon type keyed to the stone."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:pauldrons_of_unflinching_fortitude_2",
+    "name": "Pauldrons of Unflinching Fortitude +2",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reroll requires a failed Fortitude save and one use of mythic power; after a failed reroll, unavailable for 24 hours."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "fort",
+        "bonus_type": "resistance",
+        "formula": "3",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reroll failed Fortitude save",
+        "action_type": "immediate",
+        "uses_per_day": "spend 1 use of mythic power",
+        "effect": "Reroll a failed Fortitude saving throw. If the reroll also fails, this ability cannot be used again for 24 hours."
+      }
+    ],
+    "confidence": 0.9,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

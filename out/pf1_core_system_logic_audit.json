@@ -1,0 +1,279 @@
+{
+  "pf1_core_commit": "de54641",
+  "subsystems_audited": 15,
+  "counts": {
+    "three_way_match": 5,
+    "our_bug_A_eq_B": 1,
+    "foundry_divergence_A_eq_C": 1,
+    "both_diverge_from_prd": 8
+  },
+  "subsystems": [
+    {
+      "id": "bonus_types_stacking",
+      "name": "Bonus types and stacking",
+      "verdict": "our_bug_A_eq_B",
+      "paizo_prd_errata": "CRB p.208: dodge, circumstance, racial, and untyped bonuses from different sources stack; most typed bonuses do not. Errata JSON also records racial stacking.",
+      "pf1_core_logic": {
+        "file": "module/config.mjs; module/models/components/change.mjs",
+        "behavior": "stackingBonusTypes includes untyped, untypedPerm, dodge, racial, and circumstance; remaining typed bonuses keep the higher positive value."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_reference.py; pf1_sys/rules_compiler.py",
+        "behavior": "rules_reference omits racial from stacking types, while BonusLedger includes it. This makes the official reference and executable ledger inconsistent."
+      },
+      "formal_axiom": "For equal target and type, add stackable contributions; for nonstacking typed bonuses, retain the greatest positive contribution and most negative penalty.",
+      "action_required": "Add racial to rules_reference.py stacking types and make the reference and BonusLedger definitions agree."
+    },
+    {
+      "id": "same_source_untyped",
+      "name": "Same source and same ability modifier stacking",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Paizo FAQ says untyped bonuses from the same source, including repeated use of one ability modifier, do not stack. Different typed bonuses still can stack.",
+      "pf1_core_logic": {
+        "file": "module/utils/apply-changes.mjs; module/models/components/change.mjs",
+        "behavior": "Applies changes by type and target; no same-source untyped, same-ability, or circumstance-source deduplication appears in the inspected logic."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_compiler.py",
+        "behavior": "BonusLedger sums untyped and circumstance entries without source deduplication. Its source field is metadata only."
+      },
+      "formal_axiom": "For an untyped target, repeated bonuses from one source or one ability modifier contribute once; independent untyped sources add.",
+      "action_required": "Add source and ability provenance to BonusEntry and apply the Paizo FAQ deduplication rule."
+    },
+    {
+      "id": "bab",
+      "name": "BAB progressions and fractional BAB",
+      "verdict": "three_way_match",
+      "paizo_prd_errata": "Full BAB is level; three-quarter BAB uses floor(3L/4); half BAB uses floor(L/2). Fractional progression accumulates class fractions before rounding as prescribed.",
+      "pf1_core_logic": {
+        "file": "module/config.mjs; module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Defines floor half and three-quarter progressions and separate fractional formulas; actor sums class contributions."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_compiler.py",
+        "behavior": "No general character BAB compiler was found in the audited engine files. Class rule ingestion exposes class data, not a conflicting BAB calculation."
+      },
+      "formal_axiom": "BAB(L)=L, floor(3L/4), or floor(L/2) for high, medium, or low progression; fractional mode sums class fractions.",
+      "action_required": "No mismatch verified. Add a character-level compiler only if this engine must calculate class-derived BAB."
+    },
+    {
+      "id": "saving_throws",
+      "name": "Good and poor saving throw progressions",
+      "verdict": "three_way_match",
+      "paizo_prd_errata": "Good save is 2+floor(L/2); poor save is floor(L/3), with fractional options treated separately.",
+      "pf1_core_logic": {
+        "file": "module/config.mjs; module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Uses the stated base formulas and explicit prestige and fractional variants."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_compiler.py; engine/pf1_ingest.py",
+        "behavior": "The audited compiler does not calculate class-level saves; parsed creatures retain supplied statblock saves. No conflicting formula found."
+      },
+      "formal_axiom": "Good(L)=2+floor(L/2); poor(L)=floor(L/3), before ability and other modifiers.",
+      "action_required": "No mismatch verified; avoid treating supplied statblock saves as computed progression."
+    },
+    {
+      "id": "size_modifiers",
+      "name": "Size modifiers to AC, attacks, CMB, and CMD",
+      "verdict": "three_way_match",
+      "paizo_prd_errata": "Size modifiers to AC/attacks descend from Fine +8 through Medium 0 to Colossal -8. CMB applies the attack-size modifier; CMD uses its inverse.",
+      "pf1_core_logic": {
+        "file": "module/config.mjs; module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "sizeMods and sizeSpecialMods encode opposite tables and feed attack/AC and CMB/CMD preparation."
+      },
+      "our_engine_logic": {
+        "file": "engine/pf1_ingest.py; engine/sim.py",
+        "behavior": "Statblock ingestion derives CMD using size adjustment, but the combat engine mostly consumes supplied AC/CMD rather than recalculating size-based defenses."
+      },
+      "formal_axiom": "sizeAttackAC(Medium)=0; CMB=sizeAttackAC; CMD=-sizeAttackAC.",
+      "action_required": "No opposite formula verified. Treat parsed AC/CMD as authoritative inputs where the simulator does not recompute them."
+    },
+    {
+      "id": "ac_breakdown",
+      "name": "AC variants and natural armor types",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Normal AC includes applicable armor, shield, natural armor, Dex, dodge, deflection, size, and other modifiers. Touch omits armor, shield, and natural armor; flat-footed omits positive Dex and dodge. Incorporeal creatures use deflection and force effects. Natural armor stacks with enhancement to natural armor, but polymorph replaces base natural armor.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Maintains normal, touch, and flat-footed AC and derives ability contributions; complete incorporeal and natural-armor interactions require other model paths not established by the requested files."
+      },
+      "our_engine_logic": {
+        "file": "engine/types.py; engine/pf1_ingest.py; engine/sim.py",
+        "behavior": "Creature records store aggregate AC and touch AC; the audited simulator has no full AC component algebra or separate incorporeal-touch/force armor calculation."
+      },
+      "formal_axiom": "AC variant totals include only modifiers applicable to that variant; base natural armor and enhancement-to-natural-armor are distinct types.",
+      "action_required": "Represent AC components and variant eligibility explicitly before claiming full rules parity."
+    },
+    {
+      "id": "cmb_cmd",
+      "name": "CMB and CMD formula",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "CMB= BAB+Str+size+applicable modifiers. CMD=10+BAB+Str+Dex+size+deflection+dodge and other applicable modifiers; flat-footed CMD removes positive Dex and dodge.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Builds CMD from attack, Strength, Dexterity, and size contributors, then derives flat-footed CMD; audited code indicates system-driven modifiers but complete typed bonus inclusion was not proven."
+      },
+      "our_engine_logic": {
+        "file": "engine/pf1_ingest.py; pf1_sys/rules_compiler.py",
+        "behavior": "Ingest computes CMD as 10+BAB+Str+Dex-size; template application adjusts CMD with Str/Dex deltas. It omits explicit dodge, deflection, sacred/profane, insight, and morale terms."
+      },
+      "formal_axiom": "CMD=10+BAB+Str+Dex−sizeAttackModifier+all applicable typed modifiers; CMB uses BAB+Str+sizeAttackModifier.",
+      "action_required": "Add typed CMD modifiers and flat-footed CMD behavior, or preserve source CMD as a supplied stat."
+    },
+    {
+      "id": "ability_modifiers",
+      "name": "Ability modifiers and temporary versus permanent bonuses",
+      "verdict": "three_way_match",
+      "paizo_prd_errata": "Ability modifier is floor((score−10)/2). Ability-enhancing items are temporary bonuses for their initial 24 hours, then become permanent bonuses under item rules.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs; module/models/components/change.mjs",
+        "behavior": "Applies ability score changes through typed changes; item compendium text encodes the first-24-hour temporary condition."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_compiler.py",
+        "behavior": "Ability modifiers are parsed or derived in targeted ingestion paths; no universal score-to-modifier calculation was found in the audited files."
+      },
+      "formal_axiom": "mod(score)=floor((score−10)/2); temporary and permanent effects must retain distinct provenance and timing.",
+      "action_required": "No conflicting formula verified; verify temporary-item timing if this engine models equipment activation."
+    },
+    {
+      "id": "polymorph",
+      "name": "Polymorph natural armor and gear melding",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Polymorph effects replace natural armor as specified by the form and meld worn gear that the form cannot use; melded gear generally ceases to function.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Actor model handles polymorph status and derived actor data, but complete natural-armor replacement and gear melding were not verified in the requested source slice."
+      },
+      "our_engine_logic": {
+        "file": "engine/sim.py",
+        "behavior": "apply_polymorph_to_unit changes size, attacks, and select statistics; it does not model equipment slots, gear melding, or a natural-armor replacement field."
+      },
+      "formal_axiom": "Polymorph form natural armor replaces the prior base natural armor; melded equipment effects are suppressed when the rules require melding.",
+      "action_required": "Add explicit form defenses and equipment melding only if the simulator models those effects."
+    },
+    {
+      "id": "dr",
+      "name": "Damage reduction bypass and compound conditions",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Magic weapon bypass tiers depend on DR wording: DR/magic requires +1; DR/adamantine or material/alignment clauses use their own conditions. Compound 'and' requires all clauses; 'or' requires any clause.",
+      "pf1_core_logic": {
+        "file": "module/documents/actor.mjs; module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "Parses resistance entries into structured records; the requested files do not establish all enhancement tiers and Boolean clause handling."
+      },
+      "our_engine_logic": {
+        "file": "engine/pf1_ingest.py; engine/sim.py",
+        "behavior": "DR parser reduces bypass requirements to a set of materials; damage check uses any intersection. It cannot represent compound AND clauses or enhancement-tier thresholds."
+      },
+      "formal_axiom": "Each DR bypass expression is a Boolean formula over required weapon properties, including enhancement tier where specified.",
+      "action_required": "Replace flat bypass sets with parsed Boolean requirements and enhancement thresholds."
+    },
+    {
+      "id": "energy_resistance",
+      "name": "Energy resistance, immunity, and Protection from Energy overlap",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Immunity prevents applicable energy damage. Resistance subtracts its value; multiple same-type resistances do not add. Protection from Energy absorbs damage through a pool and interacts with resistance in the prescribed order.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs; module/documents/actor.mjs",
+        "behavior": "Stores and parses energy resistance entries; spell pool overlap is outside the requested model files."
+      },
+      "our_engine_logic": {
+        "file": "engine/sim.py",
+        "behavior": "Uses one resistance value per energy type and immunity, but has no Protection from Energy pool. Existing errata JSON explicitly records the missing overlap handling."
+      },
+      "formal_axiom": "Apply immunity first; otherwise apply the highest applicable resistance and then consume any Protection from Energy pool in rules order.",
+      "action_required": "Model protection pools and verify the exact order against the cited FAQ and spell text."
+    },
+    {
+      "id": "spell_resistance_dc",
+      "name": "Spell resistance checks and spell DC",
+      "verdict": "three_way_match",
+      "paizo_prd_errata": "Spell resistance uses d20+caster level against SR, without automatic natural 1 or 20 results. Spell DC is 10+spell level+relevant ability modifier, plus applicable feats or effects.",
+      "pf1_core_logic": {
+        "file": "module/models/actor/abstract/base-character-model.mjs; module/documents/actor.mjs",
+        "behavior": "Provides spell resistance and DC change targets; check resolution is not located in the specifically requested source subset."
+      },
+      "our_engine_logic": {
+        "file": "engine/sim.py; pf1_sys/rules_compiler.py",
+        "behavior": "SR resolution uses d20+CL versus SR without natural-roll auto-results; compiled spell records carry spell level and DC inputs. Errata file confirms this behavior."
+      },
+      "formal_axiom": "Pass SR iff d20+CL≥SR; base DC=10+spell level+casting ability modifier.",
+      "action_required": "No mismatch verified for engine SR behavior; audit each spell's SR flag separately."
+    },
+    {
+      "id": "critical_damage",
+      "name": "Criticals and bonus damage dice",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "Threat range, confirmation, and multiplier follow weapon rules. Precision and most extra damage dice are not multiplied; fixed numeric bonuses may be multiplied as rules specify.",
+      "pf1_core_logic": {
+        "file": "module/models/components/change.mjs; module/documents/actor.mjs",
+        "behavior": "Requested files support attack changes and critical targets, but no complete critical damage resolution was located in them."
+      },
+      "our_engine_logic": {
+        "file": "engine/sim.py; engine/pf1_ingest.py",
+        "behavior": "Any natural 20 triggers confirmation against AC and multiplies average base damage. Sneak damage is added after the multiplied damage, but threat ranges are not represented in resolution and other bonus dice are not modeled distinctly."
+      },
+      "formal_axiom": "Threat on weapon range; confirm against target AC; multiply only eligible damage components and add non-multiplied bonus dice once.",
+      "action_required": "Represent threat range and damage components separately before applying critical multipliers."
+    },
+    {
+      "id": "action_economy_aoo",
+      "name": "Action economy and AoO triggers",
+      "verdict": "both_diverge_from_prd",
+      "paizo_prd_errata": "A move past one foe provokes at most one AoO from that foe; standing provokes while prone; spellcasting in a threatened square provokes and damage may require concentration DC 10+damage+spell level.",
+      "pf1_core_logic": {
+        "file": "module/documents/actor.mjs; module/models/actor/abstract/base-character-model.mjs",
+        "behavior": "These actor files expose actions and rolls but do not implement the complete tactical AoO sequence; behavior is unverified from the specified subset."
+      },
+      "our_engine_logic": {
+        "file": "engine/sim.py",
+        "behavior": "Has path-level AoOs and concentration checks, but checks AoOs at movement transitions and limits some ranged/spell/stand reactions; existing errata JSON records movement deduplication and multi-reactor gaps."
+      },
+      "formal_axiom": "For each move, each threatening opponent can make at most one movement AoO; eligible actions provoke from each threatening opponent; interruption DC=10+damage+spell level.",
+      "action_required": "Deduplicate threatener IDs across movement and permit each eligible reactor; test all provoking action types."
+    },
+    {
+      "id": "upstream_pack_records",
+      "name": "Requested Foundry compendium records",
+      "verdict": "foundry_divergence_A_eq_C",
+      "paizo_prd_errata": "The cited item/spell rules support +6 headband and belt effects, Jingasa +1 deflection with one negation, Quick Runner's Shirt extra move action, and Snowball 1d6/level cold damage capped at 5d6 as a ranged touch attack.",
+      "pf1_core_logic": {
+        "file": "packs/items/magic-items/wondrous-items/headband/headband-of-mental-prowess-6-int-wis.pIqlopSr1Ya1CGeN.yaml; packs/items/magic-items/wondrous-items/belt/belt-of-physical-perfection-6.ZeDy7NvpSS77XYpa.yaml; packs/items/magic-items/wondrous-items/head/jingasa-of-the-fortunate-soldier.uq4FKIOYqIkw7TFP.yaml; packs/spells/evocation/snowball.rm5kl4j5srzgr333.yaml; pf1-content/src/pf-wondrous/Quick_Runner_s_Shirt_YusAHHb7dsN6VdH1.yaml",
+        "behavior": "Belt, Jingasa, Quick Runner's Shirt, and Snowball mechanics match their descriptions. The +6 Int/Wis headband is named +6 but its executable changes are +4 and is inconsistent with its own description."
+      },
+      "our_engine_logic": {
+        "file": "pf1_sys/rules_compiler.py; engine/pf1_ingest.py",
+        "behavior": "The generic compiler ingests catalog records; it does not correct the headband's +4 formulas when labeled +6."
+      },
+      "formal_axiom": "The executable changes on a +6 item must grant +6; published action and spell mechanics must match source descriptions.",
+      "action_required": "Correct the headband compendium formulas in a separately authorized data change; verify all mental-score variants."
+    }
+  ],
+  "upstream_foundry_pack_bugs_verified": [
+    {
+      "item": "Headband of Mental Prowess +6 (Int & Wis)",
+      "status": "verified bug",
+      "evidence": "Title and text specify +6, but both executable changes in the cited YAML are formula +4."
+    },
+    {
+      "item": "Belt of Physical Perfection +6",
+      "status": "no mechanical bug verified",
+      "evidence": "The cited +6 record applies formula +6 to Strength, Dexterity, and Constitution."
+    },
+    {
+      "item": "Jingasa of the Fortunate Soldier",
+      "status": "no mechanical bug verified",
+      "evidence": "The cited record grants +1 deflection AC and one immediate-action negation of a critical hit or sneak attack."
+    },
+    {
+      "item": "Quick Runner's Shirt",
+      "status": "no mechanical bug verified",
+      "evidence": "The cited content record grants one additional move action per day as a swift action; description has a truncated word 'abilit', which is editorial."
+    },
+    {
+      "item": "Snowball",
+      "status": "no mechanical bug verified",
+      "evidence": "The cited spell record is a ranged touch attack dealing 1d6 cold damage per caster level, maximum 5d6."
+    }
+  ]
+}

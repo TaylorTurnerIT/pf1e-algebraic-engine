@@ -1,0 +1,894 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:extend_metamagic_rod",
+    "name": "Extend Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Extend Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Extend Spell to a spell cast by the wielder."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:extractor_s_gloves",
+    "name": "Extractor's Gloves",
+    "slot": "hands",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "successful unarmed disarm combat maneuver against opponent magic weapon",
+      "unarmed strikes; +10 total enhancement and special ability equivalent cap"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Extractor's Gloves",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "After a successful unarmed disarm combat maneuver against an opponent magic weapon, suspend its transferable special abilities for 1d4 rounds and apply them to the wearer\u2019s unarmed strikes; weapon enhancement is unaffected. Abilities incompatible with unarmed strikes remain suspended but are not gained. Discard random abilities as needed to keep enhancement and special ability equivalents at +10 or less."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:eyes_of_mind_reading",
+    "name": "Eyes of Mind Reading",
+    "slot": "eyes",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "three consecutive standard actions calibrating on target; Will DC 13 negates",
+      "android may expend nanite surge for immediate detection"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Eyes of Mind Reading",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "After three consecutive standard actions calibrating on one creature, read its surface thoughts as detect thoughts after 3 rounds of study; Will DC 13 negates. Android wearer may expend nanite surge to detect surface thoughts immediately."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:flaring_metamagic_rod",
+    "name": "Flaring Metamagic Rod",
+    "slot": "ring",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Flaring Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Flaring Spell to a spell with electricity, fire, or light descriptor; creatures damaged are dazzled for rounds equal to actual spell level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:focused_metamagic_rod",
+    "name": "Focused Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Focused Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Focused Spell to a spell cast by the wielder."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_arcane_striking",
+    "name": "Gloves of Arcane Striking",
+    "slot": "hands",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is spellcaster with Arcane Strike feat"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Gloves of Arcane Striking",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Requires spellcaster with Arcane Strike feat. When wearer aids another on an ally attack, add Arcane Strike damage bonus to that attack damage. On a hit with Arcane Strike, adjacent enemies take damage equal to that bonus, of weapon damage type. When wearer aids another on ally AC, add that bonus to ally AC against opponent."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gluttonous_feasting_ring",
+    "name": "Gluttonous Feasting Ring",
+    "slot": "ring",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "extravagant meal, typically worth at least 10 gp"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Gluttonous Feasting Ring",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Food and drink consumed by wearer are cleansed as purify food and drink. Once per day after an extravagant meal, typically worth at least 10 gp, wearer gains false life."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gold_nodule_ioun_stone",
+    "name": "Gold Nodule Ioun Stone",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "fixed resonance applies only when placed in a wayfinder"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "1",
+        "condition": "against language-dependent effects; fixed resonance when placed in a wayfinder"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Gold Nodule Ioun Stone",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Grants comprehension, speech, reading, and writing of one language chosen by creator. Fixed resonance in a wayfinder grants +1 on saves against language-dependent effects; only 75% of normal ioun stones grant resonance."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:grappler_s_mask",
+    "name": "Grappler's Mask",
+    "slot": "head",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Grappler's Mask",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Bull rush and grapple attempts do not provoke attacks of opportunity."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_the_wolf",
+    "name": "Headband of the Wolf",
+    "slot": "headband",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "hunter with wolf aspect receives effective hunter level increase instead of scent ability"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Headband of the Wolf",
+        "action_type": "free",
+        "uses_per_day": -1,
+        "effect": "On command, gain scent with 10-foot range (20 feet upwind, 5 feet downwind). A hunter with wolf aspect instead gains +8 effective hunter levels for that aspect."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:immovable_rod",
+    "name": "Immovable Rod",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "move",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Immovable Rod",
+        "action_type": "move",
+        "uses_per_day": -1,
+        "effect": "Press button to fix rod in place against gravity. Supports up to 8,000 pounds. A creature pushing it must succeed at DC 30 Strength check to move it up to 10 feet in one round."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:intensified_metamagic_rod",
+    "name": "Intensified Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Intensified Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Intensified Spell to a spell cast by the wielder."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lingering_metamagic_rod",
+    "name": "Lingering Metamagic Rod",
+    "slot": "ring",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Lingering Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Lingering Spell to a spell cast by the wielder; it lingers for 1 round."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mask_of_destruction_and_creation",
+    "name": "Mask of Destruction and Creation",
+    "slot": "head",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Nethys patron required for magic missile and disguise self benefits"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Mask of Destruction and Creation",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "White side: use detect magic once per day. Black side: use read magic once per day. If Nethys is patron, black side also casts magic missile at caster level 3 once per day and white side casts disguise self once per day."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Faiths Of Balance",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Faiths Of Balance",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:piercing_metamagic_rod",
+    "name": "Piercing Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Piercing Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Piercing Spell to a spell cast by the wielder to overcome target spell resistance."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:quickmetal_bracers_adamantine",
+    "name": "Quickmetal Bracers, Adamantine",
+    "slot": "wrists",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has both bracers on; coating applies only while holding affected melee weapon"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Quickmetal Bracers, Adamantine",
+        "action_type": "free",
+        "uses_per_day": 1,
+        "effect": "On command word while wearing both bracers, coat one two-handed or up to two one-handed/light melee weapons for 10 rounds. Weapons overcome DR as adamantine and take -2 attack penalty; improvised weapons do not take penalty. Coating ends if wielder releases weapon. Cannot affect thrown or ranged weapons."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Armory 2",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Armory 2",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:reach_metamagic_rod",
+    "name": "Reach Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reach Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Reach Spell to a spell cast by the wielder, increasing range category by one step."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:recondite_rod_lesser",
+    "name": "Recondite Rod, Lesser",
+    "slot": "slotless",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "psychic spell of 3rd level or lower that can be undercast; wielder can cast lower-level spell; not highest-level spell in group"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Recondite Rod, Lesser",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "As part of casting a psychic spell of 3rd level or lower that can be undercast, produce the next higher-level effect while using the lower spell slot and save DC. Wielder must be able to cast lower spell. Cannot cast the highest-level spell in a group."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Psychic Anthology",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Psychic Anthology",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rime_metamagic_rod",
+    "name": "Rime Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Rime Metamagic Rod",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Apply Rime Spell to a cold-descriptor spell; creatures damaged by cold are entangled for rounds equal to actual spell level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_maniacal_devices",
+    "name": "Ring of Maniacal Devices",
+    "slot": "ring",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Craft (traps) and Disable Device checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Ring of Maniacal Devices",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Grants +5 competence bonus on Craft (traps) and Disable Device checks; wearer may make these checks untrained."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_rat_fangs",
+    "name": "Ring of Rat Fangs",
+    "slot": "ring",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Ring of Rat Fangs",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Grants primary bite natural attack dealing 1d4 piercing damage for Medium wearer or 1d3 for Small wearer. After about one week, appearance becomes more ratlike while retaining original race."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_tactical_precision",
+    "name": "Ring of Tactical Precision",
+    "slot": "ring",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "teamwork feat benefit applies only when cooperating with creature that imbued ring"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Profession (soldier) checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Ring of Tactical Precision",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Grants +5 competence bonus on Profession (soldier). Increase by +1 any numeric bonus wearer gives or receives from teamwork feat or aid another. After wearing for 1 hour, imbue with a known teamwork feat for 24 hours; wearer can use feat only while cooperating with imbuing creature. New feat replaces prior feat."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_sophisticate",
+    "name": "Ring of the Sophisticate",
+    "slot": "ring",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "tavern direction requires qualifying settlement within 20 miles"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "Sense Motive and Knowledge (local) checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Ring of the Sophisticate",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day on command, cast locate creature or locate object, wearer choice. At will on command, know direction to nearest tavern or similar watering hole within 20 miles, in settlement of village size or greater."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robe_of_components",
+    "name": "Robe of Components",
+    "slot": "body",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Robe of Components",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Functions as spell component pouch, providing required components and focuses. Provides costed materials up to 50 gp total per day; materials are for spellcasting only and disappear when they leave wearer or the spell is cast."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

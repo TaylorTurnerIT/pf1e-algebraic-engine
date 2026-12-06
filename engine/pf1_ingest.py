@@ -92,17 +92,30 @@ def _infer_dmg_type(name: str, dmg_blob: str) -> str:
     return "slashing"
 
 
-def _extract_materials(text: str, default_materials: FrozenSet[str] = frozenset()) -> FrozenSet[str]:
+def _extract_materials(text: str, default_materials: FrozenSet[str] = frozenset(), is_ranged: bool = False) -> FrozenSet[str]:
     tl = text.lower()
     mats = set(default_materials)
-    if re.search(r"(^|[\s,(])\+[1-5]\b", tl) or "magic" in tl:
+    enh_m = re.search(r"(?:^|[\s,(])\+([1-6])\b", tl)
+    enh_val = int(enh_m.group(1)) if enh_m else 0
+    if enh_val >= 1 or "magic" in tl:
         mats.add("magic")
+    # Official PF1e CRB DR enhancement hierarchy (+3 cold iron/silver, +4 adamantine, +5 alignment);
+    # per Paizo FAQ, ranged launchers with mundane ammo only grant DR/magic (not material/alignment tiers).
+    if not is_ranged:
+        if enh_val >= 3:
+            mats.update({"cold_iron", "silver"})
+        if enh_val >= 4:
+            mats.add("adamantine")
+        if enh_val >= 5:
+            mats.update({"good", "evil", "lawful", "chaotic"})
     if "cold iron" in tl:
         mats.add("cold_iron")
     if "silver" in tl or "alchemical silver" in tl:
         mats.add("silver")
     if "adamantine" in tl:
         mats.add("adamantine")
+    if "ghost touch" in tl:
+        mats.add("ghost_touch")
     if "good" in tl or "holy" in tl:
         mats.add("good")
     if "evil" in tl or "unholy" in tl:

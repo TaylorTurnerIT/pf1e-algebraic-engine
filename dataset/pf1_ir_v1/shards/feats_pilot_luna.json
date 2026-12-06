@@ -9,14 +9,38 @@
       "Base attack bonus +6"
     ],
     "depends_on": [],
-    "activation": "passive",
+    "activation": "standard",
     "conditions": [],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "vital_strike_weapon_dice_mult": 2
+      "vital_strike_weapon_dice_mult": 2,
+      "attack_action_only": true,
+      "exclusions": [
+        "charge",
+        "spring_attack",
+        "cleave",
+        "attacks_of_opportunity",
+        "full_attack"
+      ],
+      "extra_dice_not_multiplied_on_crit": true,
+      "base_weapon_dice_only": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook (6th Printing) / Paizo Core Rulebook FAQ (Vital Strike & Spring Attack/Charge)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Paizo Core Rulebook FAQ strictly limits Vital Strike (and Improved/Greater Vital Strike) to the specific 'attack action' (a standard action). It CANNOT be combined with Charge, Spr"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -29,14 +53,32 @@
       "base attack bonus +11"
     ],
     "depends_on": [],
-    "activation": "passive",
+    "activation": "standard",
     "conditions": [],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "vital_strike_weapon_dice_mult": 3
+      "vital_strike_weapon_dice_mult": 3,
+      "attack_action_only": true,
+      "exclusions": [
+        "charge",
+        "spring_attack",
+        "cleave",
+        "attacks_of_opportunity",
+        "full_attack"
+      ],
+      "extra_dice_not_multiplied_on_crit": true,
+      "base_weapon_dice_only": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -50,14 +92,32 @@
       "base attack bonus +16"
     ],
     "depends_on": [],
-    "activation": "passive",
+    "activation": "standard",
     "conditions": [],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "vital_strike_weapon_dice_mult": 4
+      "vital_strike_weapon_dice_mult": 4,
+      "attack_action_only": true,
+      "exclusions": [
+        "charge",
+        "spring_attack",
+        "cleave",
+        "attacks_of_opportunity",
+        "full_attack"
+      ],
+      "extra_dice_not_multiplied_on_crit": true,
+      "base_weapon_dice_only": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -79,7 +139,15 @@
     "combat_effect": {
       "rules_text": "You can deftly move up to a foe, strike, and withdraw before he can react."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -104,7 +172,15 @@
     "combat_effect": {
       "rules_text": "You can strike out at every foe within reach."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -128,7 +204,15 @@
       "outflank_flank_atk_bonus": 2,
       "flanking_partner_required": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -145,7 +229,15 @@
     "combat_effect": {
       "rules_text": "You know how to make an enemy pay for lax defenses."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -162,7 +254,15 @@
     "combat_effect": {
       "rules_text": "You are skilled at striking where it counts, as long as an ally distracts your foe."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -181,7 +281,15 @@
     "combat_effect": {
       "rules_text": "Your ally's eyes are your own, and yours are his."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -197,9 +305,25 @@
     "triggers": [],
     "combat_effect": {
       "dazing_spell_duration_formula": "1 + spell_level rounds",
-      "save": "fortitude negates"
+      "save": "spell save negates, or Will negates if spell allows no save",
+      "metamagic_slot_adjustment": 3,
+      "duration": "original_spell_level rounds"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide (p. 157) / Archives of Nethys",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Metamagic (+3 spell level): a creature damaged by a Dazing Spell is dazed for a number of rounds equal to the ORIGINAL level of the spell (NOT 1 + spell_level). If the spell allows"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -216,7 +340,15 @@
     "combat_effect": {
       "rules_text": "Creatures damaged by your spells with the cold descriptor become entangled."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Magic",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -233,7 +365,15 @@
     "combat_effect": {
       "rules_text": "You can modify a spell to become more tenacious when its targets resist its effect."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -250,7 +390,15 @@
     "combat_effect": {
       "rules_text": "Your studies have helped you develop methods to overcome spell resistance."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Magic",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -267,7 +415,15 @@
     "combat_effect": {
       "rules_text": "Your spells can go beyond several normal limitations."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -284,7 +440,15 @@
     "combat_effect": {
       "rules_text": "Your spells with the force descriptor knock the affected creatures prone."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Magic",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -304,7 +468,15 @@
     "combat_effect": {
       "rules_text": "description: value: >- Your terrible attacks strike fear into your enemies. Prerequisites : Power Attack, Intimidate 6 ranks. Benefits : When you damage an opponent with a Power Attack, you may make an immediate Intimidate check as a free action to attempt to demoralize your opponent. tags: - Combat type: feat"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Cheliax Empire Of Devils",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Cheliax Empire Of Devils",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -324,7 +496,15 @@
     "combat_effect": {
       "rules_text": "Your skill with your favored weapon can frighten enemies."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -346,7 +526,21 @@
     "combat_effect": {
       "rules_text": "Your skill with your chosen weapon leaves opponents unable to defend themselves if you strike them when their defenses are already compromised."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook (p. 133)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Any shaken, frightened, or panicked opponent hit by your chosen weapon this round becomes flat-footed to YOUR attacks until the end of your next turn. Does not make the target flat"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -366,7 +560,21 @@
       "step_up_immediate_follow": true,
       "distance_ft": 5
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook (6th Printing, p. 134) / Paizo Core Rulebook FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "When an adjacent foe takes a 5-foot step away from you, you may take a 5-foot step as an immediate action into an adjacent square (ending adjacent to the foe). Reduces your movemen"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -384,7 +592,15 @@
       "step_up_immediate_follow": true,
       "distance_ft": 10
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -405,7 +621,15 @@
     "combat_effect": {
       "rules_text": "You can strike two adjacent foes with a single swing."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -427,7 +651,15 @@
     "combat_effect": {
       "rules_text": "You can strike many adjacent foes with a single blow."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -449,7 +681,15 @@
       "cleaving_finish_extra_attack": 1,
       "trigger": "melee attack reduces target to 0 or fewer hp"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -471,7 +711,21 @@
       "clustered_shots_dr_once": true,
       "same_target_full_attack": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [
+      {
+        "source_citation": "Ultimate Combat (p. 92) / Paizo Ultimate Combat FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+        "ruling": "During a full-attack action with ranged weapons against a single opponent, total the damage from all hits before applying Damage Reduction once. Applies ONLY to Damage Reduction (d"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -494,7 +748,15 @@
     "combat_effect": {
       "rules_text": "With a ranged weapon, you can take advantage of any opening in your opponent's defenses."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -518,7 +780,15 @@
     "combat_effect": {
       "rules_text": "You can take advantage of your opponent's vulnerabilities from a greater distance, and without exposing yourself."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -537,7 +807,15 @@
     "combat_effect": {
       "rules_text": "description: value: >- You are adept at firing ranged weapons in close quarters. Prerequisites : Weapon Specialization with selected ranged weapon. Benefits : Choose one type of ranged weapon. You do not provoke attacks of opportunity when firing the selected weapon while threatened. Normal : Using a ranged weapon while you are threatened provokes attacks of opportunity. Special : Starting at 6th level, a ranger with the archery combat style may select Point Blank Master as a combat style feat, but he must have Weapon Focus instead of Weapon Specialization in the selected weapon. Combat Trick : When firing any type of ranged weapon, throwing a weapon, or making a ranged touch attack, you can spend 2 stamina points to avoid provoking an attack of opportunity. tags: - Combat type: feat"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder 1e Open Compendium (book pending physical verification)",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -556,7 +834,15 @@
     "combat_effect": {
       "rules_text": "Teleportation does not faze you."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -576,7 +862,15 @@
     "combat_effect": {
       "rules_text": "You have been trained to use magical movement as part of your combat tactics."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -598,7 +892,15 @@
     "combat_effect": {
       "rules_text": "While raging, you are full of vigor and health."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Player's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -619,7 +921,15 @@
     "combat_effect": {
       "rules_text": "You can use your rage ability more than normal."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -640,7 +950,15 @@
     "combat_effect": {
       "rules_text": "You can channel divine energy more often."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -661,7 +979,15 @@
     "combat_effect": {
       "rules_text": "You can use your lay on hands ability more often."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -683,7 +1009,15 @@
     "combat_effect": {
       "rules_text": "You can choose whom to affect when you channel energy."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -705,7 +1039,15 @@
     "combat_effect": {
       "rules_text": "Your divine energies flash with dazzling speed."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Magic",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Magic",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -724,7 +1066,15 @@
     "combat_effect": {
       "rules_text": "You can increase your defense at the expense of your accuracy."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -744,7 +1094,15 @@
     "combat_effect": {
       "rules_text": "You are skilled at knocking weapons from a foe's grasp."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -765,7 +1123,15 @@
     "combat_effect": {
       "rules_text": "You are skilled at damaging your foes' weapons and armor."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -787,7 +1153,15 @@
     "combat_effect": {
       "rules_text": "You can make free attacks on foes that you knock down."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -806,7 +1180,21 @@
     "combat_effect": {
       "rules_text": "description: value: >- You can use strength and agility to send foes crashing to the ground. Prerequisites : Improved Trip. Benefits : When making a trip attack, add your Dexterity bonus to your CMB. tags: - Combat type: feat"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Cheliax Empire Of Devils",
+    "applicable_errata": [
+      {
+        "source_citation": "Cheliax, Empire of Devils / Paizo Core Rulebook FAQ (Ability Modifier Stacking)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Adds Dexterity bonus to trip CMB (in addition to Strength). Under the official Paizo Core Rulebook FAQ on stacking ability modifiers, you cannot add the same ability modifier twice"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Cheliax Empire Of Devils",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -822,13 +1210,36 @@
     ],
     "depends_on": [],
     "activation": "passive",
-    "conditions": [],
+    "conditions": [
+      "scimitar wielded in one hand",
+      "no weapon or shield in off hand"
+    ],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "dex_to_damage_weapon": "Dervish Dance"
+      "dex_to_damage_weapon": "Dervish Dance",
+      "weapon": "scimitar",
+      "dex_to_attack": true,
+      "dex_to_damage": true,
+      "counts_as_piercing": true,
+      "spell_combat_allowed": true,
+      "two_weapon_fighting_forbidden": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Inner Sea World Guide",
+    "applicable_errata": [
+      {
+        "source_citation": "Inner Sea World Guide / Paizo Rules FAQ (Slashing Grace vs. Dervish Dance)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+        "ruling": "Grants Dex to attack and damage with a scimitar wielded in one hand (treating scimitar as a one-handed piercing weapon for all feats and class abilities that require such a weapon)"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Inner Sea World Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -843,13 +1254,36 @@
     ],
     "depends_on": [],
     "activation": "passive",
-    "conditions": [],
+    "conditions": [
+      "weapon held in one hand",
+      "other hand unoccupied; buckler allowed",
+      "does not function with two-weapon fighting, flurry of blows, brawler's flurry, or Magus Spell Combat"
+    ],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "dex_to_damage_weapon": "Slashing Grace"
+      "dex_to_damage_weapon": "Slashing Grace",
+      "weapon": "chosen light or one-handed slashing weapon",
+      "dex_to_damage": true,
+      "counts_as_piercing_for_swashbuckler_abilities": true,
+      "off_hand_occupied_forbidden": true,
+      "buckler_allowed": true
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Class Guide Errata (July 2015) / Paizo ACG FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+        "ruling": "Advanced Class Guide errata expanded weapon selection to light or one-handed slashing weapons, treats the chosen weapon as a one-handed piercing weapon for Swashbuckler abilities/f"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -864,13 +1298,40 @@
     ],
     "depends_on": [],
     "activation": "passive",
-    "conditions": [],
+    "conditions": [
+      "weapon held in one hand",
+      "other hand unoccupied; buckler allowed",
+      "does not function with two-weapon fighting, flurry of blows, brawler's flurry, or Magus Spell Combat"
+    ],
     "bonuses": [],
     "triggers": [],
     "combat_effect": {
-      "dex_to_damage_weapon": "Fencing Grace"
+      "dex_to_damage_weapon": "Fencing Grace",
+      "weapon": "rapier",
+      "dex_to_damage": true,
+      "counts_as_piercing_for_swashbuckler_abilities": true,
+      "off_hand_occupied_forbidden": true,
+      "buckler_allowed": true,
+      "cmd_vs_disarm_bonus": {
+        "bonus": 2,
+        "condition": "panache >= 1"
+      }
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [
+      {
+        "source_citation": "Ultimate Intrigue (reprint errata) / Paizo ACG & UI FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1gw",
+        "ruling": "Ultimate Intrigue reprint and Paizo FAQ align Fencing Grace with Slashing Grace: grants Dex to damage with a rapier and +2 CMD vs disarm while having 1+ panache, ONLY while wieldin"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -890,7 +1351,15 @@
     "combat_effect": {
       "rules_text": "You have learned how to cast spells while wearing armor."
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "feat",
@@ -912,6 +1381,14 @@
     "combat_effect": {
       "rules_text": "description: value: >- Your bond with your animal companion or familiar is unusually close. Prerequisites : Animal companion class feature or familiar class feature. Benefits : The abilities of your animal companion or familiar are calculated as though your class were 4 levels higher, to a maximum effective druid level equal to your character level. If you have more than one animal companion or familiar, choose one to receive this benefit. If you dismiss or lose an animal companion or familiar that has received this benefit, you can apply this feat to the replacement creature. Special : You can select this feat more than once. The effects do not stack. Each time you take the feat, it applies to a different animal companion or familiar. tags: - General type: feat"
     },
-    "confidence": 0.95
+    "confidence": 0.95,
+    "source_book": "Animal Archive",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Animal Archive",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   }
 ]

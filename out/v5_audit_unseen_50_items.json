@@ -1,0 +1,159 @@
+{
+  "total_audited": 50,
+  "exact": 12,
+  "minor_omission": 13,
+  "defect": 25,
+  "out_of_sample_fidelity_pct": 50.0,
+  "defects": [
+    {
+      "audit_id": "item:monk_s_robe",
+      "shard": "items_dep_p08.json",
+      "issue": "The robe’s effects are conditional on monk levels or Stunning Fist, but dependency_status is standalone and no class or feat dependency is represented. The level-based AC and unarmed-damage adjustment is also only in conditions.",
+      "recommended_fix": "Represent monk levels and Stunning Fist dependencies and encode their conditional effects; retain manual level-table scaling where the schema cannot express it."
+    },
+    {
+      "audit_id": "item:cloak_of_arachnida",
+      "shard": "items_standalone_luna.json",
+      "issue": "The compiled record omits the continuous spider-climb effect, web immunity/half-speed movement, and the spell-like web action is not described beyond its name.",
+      "recommended_fix": "Add the spider-climb and web movement effects, and encode the once-daily web use."
+    },
+    {
+      "audit_id": "item:hero_s_hauberk",
+      "shard": "items_dep_hi_1.json",
+      "issue": "The record incorrectly ties the item to barbarian rage and omits adamantine damage reduction stacking. It models penalty reduction as an attack bonus, although it applies to attacks, checks, and saves.",
+      "recommended_fix": "Remove the false rage dependency; represent the conditional raging/raging-song and bardic-performance effects, all affected roll types, and stacking DR."
+    },
+    {
+      "audit_id": "item:mimetic_rod",
+      "shard": "items_dep_p12.json",
+      "issue": "The record reverses the source’s restriction: the rod cannot copy magical-writing traps, while the compiled action claims it can copy, reproduce, or extinguish them. The caster-level-check DC is also wrong.",
+      "recommended_fix": "Encode the prohibition and distinguish the 14th-level trap function accurately, including its caster-level check DC and storage/reproduction effects."
+    },
+    {
+      "audit_id": "item:silver_spindle_ioun_stone",
+      "shard": "items_standalone_scale_1.json",
+      "issue": "granted_actions is an array of positional arrays rather than action objects, so its spell-like ability and resonance data are structurally malformed. The Charisma-based save DC is omitted.",
+      "recommended_fix": "Use action objects and encode the creator-selected spell, Charisma 11 prerequisite, Charisma-based save DC, and the separate resonance methods accurately."
+    },
+    {
+      "audit_id": "item:ring_of_summoning_affinity_asura",
+      "shard": "items_standalone_scale_1.json",
+      "issue": "The record omits the four additions to the summon monster lists and the condition that list additions require the ability to cast summon monster. It gives only a generic daily action.",
+      "recommended_fix": "Represent the class-list additions and the once-daily summon monster III effect, with the correct casting prerequisite."
+    },
+    {
+      "audit_id": "item:everflowing_aspergillum",
+      "shard": "items_dep_p12.json",
+      "issue": "The slot is recorded as the non-slot value “pf-magic-items.” The action omits the ranged touch attack range, and the record omits the weapon’s good-aligned damage-reduction property.",
+      "recommended_fix": "Set the correct weapon slot/category and encode the 10-foot ranged touch attack and good-aligned weapon property."
+    },
+    {
+      "audit_id": "item:bogstrider_boots",
+      "shard": "items_standalone_scale_1.json",
+      "issue": "The source says the wearer moves without penalty in shallow or deep bog and has unchanged Acrobatics DCs in shallow bog, but the compiled record instead adds a +60 speed bonus. Uses/day is also set to 0 despite three daily uses.",
+      "recommended_fix": "Replace the unsupported speed bonus with the bog movement and Acrobatics effects, and encode the three daily charge uses for the one-round speed increase."
+    },
+    {
+      "audit_id": "item:ki_crystal",
+      "shard": "items_dep_p12.json",
+      "issue": "The item is marked consumable, but its stored ki can be used only by a creature with a ki pool. dependency_status and depends_on omit that class-feature prerequisite.",
+      "recommended_fix": "Represent the ki-pool prerequisite and the single stored ki use; mark it as a one-use consumable if that is the project convention."
+    },
+    {
+      "audit_id": "item:propitious_metumbe",
+      "shard": "items_dep_p12.json",
+      "issue": "The +2 luck bonus is conditional on specified effects, but allSavingThrows overstates it as a general save bonus unless the condition is enforced downstream.",
+      "recommended_fix": "Use a target and condition representation that limits the bonus to the listed effect categories."
+    },
+    {
+      "audit_id": "item:amulet_of_the_blooded_infernal",
+      "shard": "items_dep_hi_7.json",
+      "issue": "The record omits the three-times-per-day melee touch attack that shakes a target. It also omits vulnerability to bloodline-targeting effects and models the bloodline interaction as a generic +2 effective level without preserving the alternative gain-versus-existing-bloodline rule.",
+      "recommended_fix": "Add the touch action and vulnerability condition; encode the two mutually exclusive bloodline cases and non-stacking rule."
+    },
+    {
+      "audit_id": "item:headband_of_aerial_agility_2",
+      "shard": "items_dep_hi_1.json",
+      "issue": "The item allows its +2 enhancement bonus to apply to Intelligence, Wisdom, or Charisma, but the record fixes the target to Intelligence. The listed skill-rank effect is conditional on an Intelligence choice and is omitted.",
+      "recommended_fix": "Represent the creator-selected mental ability score and conditional skill ranks for Intelligence."
+    },
+    {
+      "audit_id": "item:headband_of_aerial_agility_6",
+      "shard": "items_dep_hi_1.json",
+      "issue": "The +6 version should retain the +4 version’s on-command fly effect three times per day, then improve that use to at will. The action omits the selected mental ability score and its linked skill ranks when Intelligence is chosen.",
+      "recommended_fix": "Represent the at-will fly effect and all inherited version benefits, including the chosen mental score and conditional skill ranks."
+    },
+    {
+      "audit_id": "item:sandstorm_sandals",
+      "shard": "items_dep_p08.json",
+      "issue": "The feature modifier uses an unrelated flurry_extra_attacks hook and describes a 1-round duration as a delta. The record also overstates the affected area as nearby creatures instead of creatures ending movement within 5 feet.",
+      "recommended_fix": "Use an appropriate conditional flurry interaction and encode the exact trigger, 5-foot area, 1 nonlethal damage, and 20% concealment."
+    },
+    {
+      "audit_id": "item:robe_of_gates",
+      "shard": "items_dep_p11.json",
+      "issue": "granted_actions contains positional arrays rather than action objects, so the three daily summon-maximizing uses and once-daily eidolon action are malformed.",
+      "recommended_fix": "Represent each granted effect as a structured action with its separate use limit and condition."
+    },
+    {
+      "audit_id": "item:cautionary_creance",
+      "shard": "items_dep_p04.json",
+      "issue": "The -1 penalty applies to both attack rolls and skill checks made with the attached arm, but the compiled bonus covers attack rolls only. Sharing touch spells also requires the class ability and the leashed creature.",
+      "recommended_fix": "Encode the full arm penalty and conditional share-touch-spell action."
+    },
+    {
+      "audit_id": "item:scabbard_of_true_death",
+      "shard": "items_dep_hi_7.json",
+      "issue": "The record invents a sneak-attack dependency for bleeding attack, which the source grants regardless of assassin levels or sneak-attack feature. It omits the +4 death-attack DC effect and its draw-weapon/successful-attack condition.",
+      "recommended_fix": "Remove the false dependency; add the conditional +4 DC and represent bleeding attack as the granted talent, with the additional +1 bleed damage if already possessed."
+    },
+    {
+      "audit_id": "item:protean_cloak_4",
+      "shard": "items_standalone_scale_1.json",
+      "issue": "The cloak’s bonus applies to one selected save type, but the compiled bonus target is only Will. The prose allows changing the save type once per day and reverting to Will after 24 unattended hours.",
+      "recommended_fix": "Represent the selected save target, daily reassignment, and unattended reversion rule."
+    },
+    {
+      "audit_id": "item:hunter_s_cloak",
+      "shard": "items_dep_p10.json",
+      "issue": "The effect requires the favored terrain class feature, but dependency_status is standalone and depends_on is empty.",
+      "recommended_fix": "Represent the favored-terrain dependency and conditional availability of the beast-shape effect."
+    },
+    {
+      "audit_id": "item:broken_rune_bracers",
+      "shard": "items_standalone_scale_1.json",
+      "issue": "The once-daily automatic protection applies only to a Shoanti wearer, but the record has no condition and marks the item unconditional.",
+      "recommended_fix": "Add the Shoanti wearer condition and retain the automatic trigger on possession."
+    },
+    {
+      "audit_id": "item:fool_s_malady",
+      "shard": "items_dep_p05.json",
+      "issue": "The central continuous effect, causing a forged-in deformity over 1 minute, is absent. The record includes only the exception for a wearer who already has that deformity.",
+      "recommended_fix": "Encode the deformity effect, recognition by familiar observers, and the exception that removes visual traces without removing pain or penalties."
+    },
+    {
+      "audit_id": "item:withershot",
+      "shard": "items_dep_p12.json",
+      "issue": "The prose identifies a +2 shock musket, but the compiled bonuses encode only +2 enhancement to attack and damage and omit the shock energy damage. The disease effect is otherwise captured.",
+      "recommended_fix": "Encode the shock weapon property and its damage effect alongside the +2 enhancement bonuses."
+    },
+    {
+      "audit_id": "item:volatile_vaporizer_3rd_level",
+      "shard": "items_dep_hi_1.json",
+      "issue": "The action claims the item works on infusions without stating that mutagens, extracts, and oils do not work. It also omits the breathing and breath-holding exclusions and the no-consumption result for mismatched potion levels.",
+      "recommended_fix": "Encode the full valid-target limits, exclusions, breath conditions, and mismatch behavior."
+    },
+    {
+      "audit_id": "item:mantle_of_the_faithful_vessel",
+      "shard": "items_s2_p1.json",
+      "issue": "The mythic-tier modifier is represented only as damage, but it applies to damage dealt or healing provided. The record also omits the robe’s faith-matching appearance effect.",
+      "recommended_fix": "Represent both damage and healing scaling, plus the appearance effect on donning."
+    },
+    {
+      "audit_id": "item:bloodlight",
+      "shard": "items_dep_hi_1.json",
+      "issue": "The source identifies a +1 greatsword, but the compiled record has no +1 enhancement bonuses. It also omits the candlelight effect while wielded.",
+      "recommended_fix": "Add the +1 weapon enhancement and continuous candlelight, preserving the conditional torch-level glow."
+    }
+  ]
+}

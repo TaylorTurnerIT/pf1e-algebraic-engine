@@ -1,0 +1,455 @@
+{
+  "domain": "classes",
+  "rulings": [
+    {
+      "class": "Fighter",
+      "feature": "Armor Training",
+      "official_ruling": "Armor Training starts at 3rd level and improves at 7th, 11th, and 15th levels (max -4 armor check penalty, +4 max Dexterity bonus). It allows normal movement speed in medium armor at 3rd level and heavy armor at 7th level; it does not grant a scaling bonus to base speed.",
+      "source_citation": "Core Rulebook 6th Printing, Fighter (Armor Training)",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Remove the invalid speed bonus formula `5 * floor((@level - 3) / 4)` from `class_feature:fighter:armor_training`, cap ACP reduction and max Dex increase at 4 (levels 3, 7, 11, 15), and state normal speed in medium armor at 3rd and heavy armor at 7th."
+    },
+    {
+      "class": "Fighter",
+      "feature": "Armor Mastery",
+      "official_ruling": "At 19th level, a fighter gains Armor Mastery, which grants DR 5/— whenever wearing armor or using a shield. Normal speed in heavy armor is granted at 7th level by Armor Training 2.",
+      "source_citation": "Core Rulebook 6th Printing, Fighter (Armor Mastery)",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Replace `class_feature:fighter:heavy_armor_training` (min_level 19) with `class_feature:fighter:armor_mastery` granting DR 5/— while wearing armor or using a shield."
+    },
+    {
+      "class": "Fighter",
+      "feature": "Weapon Training",
+      "official_ruling": "At 5th level and every four levels thereafter (9th, 13th, 17th), the fighter selects a new weapon group starting at +1 attack and damage while previously selected weapon groups increase by +1 (yielding staggered bonuses of +4/+3/+2/+1 across groups at 17th level, not identical max bonuses for all groups).",
+      "source_citation": "Core Rulebook 6th Printing, Fighter (Weapon Training)",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Clarify in `class_feature:fighter:weapon_training` that `1 + floor((@level - 5) / 4)` applies only to the first selected weapon group, with later groups starting at +1 and scaling +1 every four levels after selection."
+    },
+    {
+      "class": "Fighter",
+      "feature": "Weapon Mastery",
+      "official_ruling": "At 20th level, attacks with the chosen weapon automatically confirm critical threats, increase the weapon's critical multiplier by 1, and prevent the fighter from being disarmed while wielding that weapon. It does not bypass damage reduction.",
+      "source_citation": "Core Rulebook 6th Printing, Fighter (Weapon Mastery)",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Update `class_feature:fighter:weapon_mastery` and `interaction_hooks` to replace DR bypass with +1 critical multiplier and immunity to disarm."
+    },
+    {
+      "class": "Barbarian",
+      "feature": "Rage, Greater Rage, and Mighty Rage",
+      "official_ruling": "Core Barbarian Rage grants flat morale bonuses of +4 Str/+4 Con/+2 Will and a -2 AC penalty at levels 1-10, upgrading to +6/+6/+3 at 11th (Greater Rage) and +8/+8/+4 at 20th (Mighty Rage). Core Rage increases actual Constitution (HP gained are lost when rage ends, risking death); Unchained Barbarian Rage instead grants +2 melee attack/damage, +2 Will, -2 AC, and 2 temporary HP per HD (lost first).",
+      "source_citation": "Core Rulebook 6th Printing (Barbarian); Pathfinder Unchained (Unchained Barbarian); Paizo CRB FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Fix `class_feature:barbarian:rage` bonuses from `4 + floor((@level - 1) / 4)` to flat `4` (1-10) replaced by Greater Rage `6` (11-19) and Mighty Rage `8` (20), add the `-2` AC penalty, fix summary wording from '2 per barbarian level' to '2 per barbarian level after 1st', and distinguish Core Con-based HP from Unchained Rage temporary HP."
+    },
+    {
+      "class": "Barbarian",
+      "feature": "Rage Cycling, Free Action Timing, and Fatigue",
+      "official_ruling": "Entering and ending rage are free actions taken on the barbarian's turn. Ending rage causes fatigue for 2 rounds per round spent raging, and a barbarian cannot enter a new rage while fatigued or exhausted (requiring Tireless Rage at 17th level or external fatigue immunity/removal to rage-cycle).",
+      "source_citation": "Core Rulebook 6th Printing (Barbarian Rage); Paizo CRB FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Set `class_feature:barbarian:rage` activation to `free`, document the 2x-rounds fatigue penalty and inability to rage while fatigued, and note Tireless Rage / fatigue immunity for rage cycling."
+    },
+    {
+      "class": "Barbarian",
+      "feature": "Trap Sense, Damage Reduction, Indomitable Will, and Improved Uncanny Dodge",
+      "official_ruling": "Trap Sense grants an untyped bonus on Reflex saves and a dodge bonus to AC against traps. Barbarian DR is DR X/— (not bypassed by any weapon). Indomitable Will grants an untyped +4 bonus against enchantment while raging that explicitly stacks with Rage's morale bonus on Will saves. Barbarian also gains Improved Uncanny Dodge at 5th level.",
+      "source_citation": "Core Rulebook 6th Printing, Barbarian",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Barbarian",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Change `class_feature:barbarian:trap_sense` Reflex `bonus_type` from `dodge` to `untyped`, fix `damage_reduction` condition to `DR X/— (no bypass type)`, change `indomitable_will` `bonus_type` from `morale` to `untyped`, and add `class_feature:barbarian:improved_uncanny_dodge` (min_level 5)."
+    },
+    {
+      "class": "Paladin",
+      "feature": "Smite Evil",
+      "official_ruling": "Smite Evil attacks automatically bypass all Damage Reduction (including epic, alignment, material, and DR/—) from 1st level. It deals +2 damage per paladin level on the first successful attack against evil outsiders, evil dragons, or undead. If used on a non-evil target, the use is wasted with no effect. Its deflection AC bonus does not stack with Ring of Protection or other deflection bonuses. Per official FAQ, Smite Evil does not bypass the incorporeal special quality's magic-weapon requirement or half-damage reduction.",
+      "source_citation": "Core Rulebook 6th Printing (Paladin); Paizo CRB FAQ (Smite Evil & Incorporeal)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Add all-DR bypass, doubled first-hit damage vs evil outsiders/dragons/undead, non-evil waste rule, deflection non-stacking note, and incorporeal FAQ constraint to `class_feature:paladin:smite_evil`."
+    },
+    {
+      "class": "Paladin",
+      "feature": "Divine Grace",
+      "official_ruling": "Per the official Paizo same-ability-modifier stacking FAQ, Divine Grace's untyped bonus equal to Charisma modifier on all saving throws is treated as the same source as a Charisma bonus and does not stack with other untyped bonuses equal to the character's Charisma modifier on the same roll.",
+      "source_citation": "Paizo Core Rulebook FAQ (Ability Modifiers Stacking)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Annotate `class_feature:paladin:divine_grace` with the Paizo FAQ constraint prohibiting stacking with other untyped Charisma-based save bonuses."
+    },
+    {
+      "class": "Paladin",
+      "feature": "Lay on Hands, Channel Positive Energy, and Holy Champion",
+      "official_ruling": "Lay on Hands uses positive energy (Paizo FAQ), requires one free hand, and is a swift action when used on self or a standard action on others. Channel Positive Energy functions as a cleric of the paladin's level, dealing/healing `floor((@level + 1) / 2)` d6 (2d6 at 4th, 3d6 at 5th), not `floor(@level / 2)` d6. Holy Champion (20th) grants DR 10/evil, maximizes lay on hands and channel healing, and adds banishment to smite evil against evil outsiders (Smite Evil already bypasses all DR at 1st level).",
+      "source_citation": "Core Rulebook 6th Printing (Paladin); Paizo CRB FAQ (Lay on Hands)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Update `lay_on_hands` activation (`swift` on self / `standard` on others) and positive-energy FAQ note; fix `channel_positive_energy` dice progression to cleric scaling (`floor((@level + 1) / 2)` d6); fix `holy_champion` summary to DR 10/evil, maximized healing, and outsider banishment."
+    },
+    {
+      "class": "Rogue",
+      "feature": "Trapfinding, Trap Sense, and Master Strike",
+      "official_ruling": "Trapfinding adds half rogue level (minimum +1) = `max(1, floor(@level / 2))`, not `floor((@level + 1) / 2)`. Trap Sense grants an untyped Reflex bonus and a dodge AC bonus. Master Strike (20th) can affect each target at most once per 24 hours, rather than being limited to once per day total.",
+      "source_citation": "Core Rulebook 6th Printing, Rogue",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Rogue",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial.json",
+      "recommended_fix": "Fix `class_feature:rogue:trapfinding` formula to `max(1, floor(@level / 2))`, change `trap_sense` Reflex `bonus_type` to `untyped`, and fix `master_strike` frequency to once per target per 24 hours."
+    },
+    {
+      "class": "Monk",
+      "feature": "Flurry of Blows",
+      "official_ruling": "Per official Paizo FAQs, Flurry of Blows does not stack with Two-Weapon Fighting feats, but it does combine with extra attacks from Haste or Ki Pool. A monk does not need to alternate two weapons and may make all flurry attacks with a single weapon or unarmed strikes. When multiclassing, only monk levels use monk level as BAB for flurry attacks.",
+      "source_citation": "Core Rulebook 6th Printing (Monk); Paizo CRB FAQ (Flurry of Blows)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Replace 'Cannot combine with other effects that grant extra attacks' in `class_feature:monk:flurry_of_blows` with 'Does not combine with Two-Weapon Fighting feats or natural attacks; does combine with Haste and Ki Pool extra attack; may use a single weapon or unarmed strikes for all attacks.'"
+    },
+    {
+      "class": "Monk",
+      "feature": "Ki Pool",
+      "official_ruling": "Per CRB errata and official Paizo FAQ, as long as the monk has at least 1 point in his ki pool (gained at 4th level), unarmed strikes count as magic at 4th, cold iron and silver at 7th, lawful at 10th, and adamantine (bypassing DR and hardness) at 16th. Spending 1 ki as a swift action grants +1 flurry attack, +20 ft speed for 1 round, or +4 dodge bonus to AC for 1 round.",
+      "source_citation": "Core Rulebook 6th Printing (Monk Ki Pool); Paizo CRB FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Add the 1+ remaining ki point requirement and the swift-action `+4 dodge bonus to AC for 1 round` option to `class_feature:monk:ki_pool`, and note that the `ki_points` pool unlocks at 4th level."
+    },
+    {
+      "class": "Monk",
+      "feature": "AC Bonus and Stunning Fist",
+      "official_ruling": "Monk AC Bonus adds Wisdom modifier (untyped) to AC and CMD from 1st level plus +1 at 4th and every 4 levels thereafter; per Paizo FAQ, wearing armor, using any shield (including an active Ring of Force Shield), or carrying a medium or heavy load disables AC Bonus and Fast Movement. Stunning Fist must be declared before making an attack roll, works on flurry attacks and AoOs (Paizo FAQ), and adds paralyzed at 20th level.",
+      "source_citation": "Core Rulebook 6th Printing (Monk); Paizo CRB FAQ (Monk AC Bonus & Stunning Fist)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Add `@abilities.wis.mod` to `ac` and `cmd` in `class_feature:monk:ac_bonus` and note the no-shield/no-armor/light-load FAQ restriction; add before-roll declaration, flurry/AoO eligibility, and 20th-level paralyzed condition to `stunning_fist`."
+    },
+    {
+      "class": "Monk",
+      "feature": "Maneuver Training, Still Mind, Wholeness of Body, Empty Body, and Bonus Feats",
+      "official_ruling": "Maneuver Training replaces BAB with monk level for all CMB calculations (not just disarm, sunder, and trip). Still Mind grants an untyped +2 bonus (not resistance). Wholeness of Body heals HP equal to monk level (not twice monk level) per 2 ki points with no once-per-day cap. Empty Body is a move action (not standard). Monk Bonus Feats do not require meeting normal feat prerequisites.",
+      "source_citation": "Core Rulebook 6th Printing, Monk",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Monk",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Fix all five Monk features: apply `maneuver_training` to all CMB; set `still_mind` `bonus_type` to `untyped`; fix `wholeness_of_body` healing to monk level per 2 ki without daily cap; change `empty_body` to move action; change `bonus_feats` to ignore prerequisites."
+    },
+    {
+      "class": "Gunslinger",
+      "feature": "Source Book, Gun Training, Quick Clear, True Grit, and Bonus Feats",
+      "official_ruling": "Gunslinger is from Ultimate Combat (not Core Rulebook). Gun Training adds Dexterity modifier to firearm damage and reduces misfire penalty increase on a misfire to +2 instead of +4 (it does not reduce base misfire value by 1). Quick Clear costs 0 grit (requires >=1 grit) as a standard action, or 1 grit as a move action from 1st level. True Grit reduces the grit cost of two deeds by 1 to a minimum of 0 (not 1). Gunslingers also gain Bonus Feats at levels 4, 8, 12, 16, and 20.",
+      "source_citation": "Ultimate Combat Errata / Archives of Nethys, Gunslinger",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Gunslinger",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Change `source_book` to `Ultimate Combat`; fix `gun_training` misfire text (+2 instead of +4 on misfire); fix `quick_clear` (0 grit standard / 1 grit move at level 1); fix `true_grit` (2 deeds, minimum 0); add `bonus_feats` (4, 8, 12, 16, 20)."
+    },
+    {
+      "class": "Gunslinger",
+      "feature": "Firearm Touch AC and Grit/Panache Shared Pool",
+      "official_ruling": "Early firearms resolve attacks against touch AC within the first range increment (advanced firearms within the first five range increments), yet still count as normal weapon attacks for feats like Deadly Aim (Ultimate Combat rules & FAQ). Per Advanced Class Guide rules, Grit and Panache combine into a single shared heroic pool when a character possesses both.",
+      "source_citation": "Ultimate Combat (Firearms); Advanced Class Guide (Grit & Panache); Paizo UC FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1g1",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Document firearm touch AC range increments (1st for early, first 5 for advanced) with Deadly Aim compatibility, and add the ACG shared Grit/Panache pool rule to `class_feature:gunslinger:grit_panache`."
+    },
+    {
+      "class": "Cavalier",
+      "feature": "Source Book, Cavalier's Charge, Mighty Charge, Supreme Charge, and Tactician",
+      "official_ruling": "Cavalier is from Advanced Player's Guide (not Core Rulebook). Tactician grants the bonus teamwork feat for `3 + floor(@level / 2)` rounds per use (not '3 rounds per day'). Cavalier's Charge (3rd) grants +4 attack on a mounted charge and removes the -2 AC penalty (it does not double damage). Mighty Charge is gained at 11th level (doubles threat range on mounted charge, non-stacking, plus a free AoO-free bull rush/disarm/sunder/trip). Supreme Charge is the 20th-level feature (double damage on mounted charge, triple with a lance, plus stun/stagger on confirmed crit).",
+      "source_citation": "Advanced Player's Guide, Cavalier",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Cavalier",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Change `source_book` to `Advanced Player's Guide`; fix `tactician` duration to `3 + floor(@level / 2)` rounds; fix `cavalier_charge` to +4 attack and no AC penalty; move `mighty_charge` to min_level 11 with threat-range doubling + free maneuver; add `class_feature:cavalier:supreme_charge` at min_level 20."
+    },
+    {
+      "class": "Bloodrager",
+      "feature": "Source Book, Bloodrage, Blood Casting, and Spellcasting",
+      "official_ruling": "Bloodrager is from Advanced Class Guide (not Core Rulebook). Bloodrage is a supernatural form of rage using Constitution-based HP (not Unchained temp HP) that starts and ends as a free action and grants +4/+6/+8 morale to Str and Con, +2/+3/+4 morale to Will, and -2 AC. Bloodragers gain spontaneous Charisma-based arcane spellcasting (levels 1-4, CL = bloodrager level) and Eschew Materials at 4th level, and ignore arcane spell failure in light and medium armor.",
+      "source_citation": "Advanced Class Guide, Bloodrager",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Bloodrager",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_martial_extra.json",
+      "recommended_fix": "Change `source_book` to `Advanced Class Guide`, add top-level `casting` metadata and `spellcasting`/`eschew_materials` features (4th level, light/medium armor ASF immunity), populate `bonuses` on `bloodrage`, `greater_bloodrage`, and `mighty_bloodrage`, and set `bloodrage` activation to `free`."
+    },
+    {
+      "class": "Bard",
+      "feature": "Versatile Performance, Inspire Courage, Lore Master, and Bard Spellcasting",
+      "official_ruling": "Versatile Performance maps Perform (percussion) to Handle Animal and Intimidate (not Ride), and includes 9 total Perform categories (adding Act, Comedy, Dance, Oratory). Inspire Courage affects allies able to perceive the performance (audible or visual, not strictly audible). Lore Master (5th) lets the bard passively take 10 on trained Knowledge checks and take 20 as a standard action 1/day (+1/day at 11th, 17th)—not reroll. Every bard spell has a verbal component and cannot be cast using Silent Spell.",
+      "source_citation": "Core Rulebook 6th Printing, Bard",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Bard",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Fix `versatile_performance` (Percussion -> Handle Animal & Intimidate; list all 9 Perform types); fix `inspire_courage` to allow audible or visual performance; fix `lore_master` to take 10 / take 20 instead of reroll; note Silent Spell restriction on `spells`."
+    },
+    {
+      "class": "Sorcerer",
+      "feature": "Bloodline Arcana and Spontaneous Metamagic",
+      "official_ruling": "Core Sorcerer HD, BAB, saves, spells known/slots, and bloodline progression match CRB. However, spontaneous casting increases casting time when applying metamagic feats (standard action becomes full-round unless Quickened), and per Paizo FAQ bloodline arcana modifies spells cast rather than spell-like abilities.",
+      "source_citation": "Core Rulebook 6th Printing (Sorcerer); Paizo CRB FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Add spontaneous metamagic casting-time rule to `class_feature:sorcerer:spells` and note the spells-only (non-SLA) constraint on `class_feature:sorcerer:bloodline_arcana`."
+    },
+    {
+      "class": "Witch",
+      "feature": "Spell Slot Table Citation and Patron Spells",
+      "official_ruling": "Witch is an Advanced Player's Guide class, so its spell slot progression references the APG Witch table (not CRB). Patron is chosen at 1st level, and patron bonus spells are added to the familiar at even levels (2nd through 18th).",
+      "source_citation": "Advanced Player's Guide, Witch",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Witch",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Replace `CRB Witch table` with `APG Witch table` in `casting.slot_progression` and `resource_pools`, and specify that patron spells unlock at even levels 2-18."
+    },
+    {
+      "class": "Witch",
+      "feature": "Hexes (Cackle, Evil Eye, Slumber)",
+      "official_ruling": "Per official APG FAQs: (1) Cackle can only be used once per round (a witch cannot trade her standard action for a second move action to double-cackle); (2) Evil Eye can affect the same target multiple times simultaneously only when targeting different statistics (AC, ability checks, attack rolls, saving throws, skill checks), while repeating the same statistic merely resets its duration; (3) Hexes are Supernatural (Su) unless stated otherwise, so Spell Resistance does not apply and Slumber imposes a 24-hour per-target lockout regardless of save outcome.",
+      "source_citation": "Advanced Player's Guide FAQ (Witch Hexes: Cackle, Evil Eye, Slumber)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Add the Su (no SR) rule and official Cackle (1/round), Evil Eye (distinct-stat stacking), and Slumber (24-hour lockout) FAQ constraints to `class_feature:witch:hex`."
+    },
+    {
+      "class": "Summoner",
+      "feature": "Life Bond and Maker's Call",
+      "official_ruling": "At 14th level, Life Bond transfers excess damage that would reduce the summoner below 0 HP from the summoner to the eidolon (1 point at a time until the eidolon reaches negative Con)—the exact reverse of Life Link. Maker's Call (6th) and Transposition (8th) are also core class features.",
+      "source_citation": "Advanced Player's Guide, Summoner",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Fix `class_feature:summoner:life_bond` so damage transfers from the summoner to the eidolon to keep the summoner alive, and add `makers_call` (6th) and `transposition` (8th) to `features`."
+    },
+    {
+      "class": "Summoner",
+      "feature": "Unchained Summoner Spell List and Eidolon Subtypes",
+      "official_ruling": "Pathfinder Unchained introduced the Unchained Summoner (mandatory in PFS), which rebalances the APG Summoner spell list (moving early-access spells such as Haste from 2nd to 3rd level) and replaces free-form APG eidolon base forms with outsider subtypes.",
+      "source_citation": "Pathfinder Unchained, Unchained Summoner",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner%20(Unchained)",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_arcane_spont.json",
+      "recommended_fix": "Note the APG vs. Unchained Summoner spell list and eidolon-subtype divergence (or track Unchained Summoner as a distinct variant entry)."
+    },
+    {
+      "class": "Druid",
+      "feature": "Wild Shape, Nature Sense, and Resist Nature's Lure",
+      "official_ruling": "Each use of Wild Shape lasts 1 hour per druid level (not 1 hour/level total per day); form/size options expand at levels 4, 6, 8, 10, and 12 (not 14, 16, 18); 20th level grants unlimited uses per day (at will), not 'duration becomes at-will'; Wild Shape does not add `@level` to DC. Nature Sense applies to all Knowledge (nature) and Survival checks (not only in natural environments). Resist Nature's Lure grants +4 on saves against both spell-like and supernatural abilities of fey AND against spells/effects targeting or utilizing plants.",
+      "source_citation": "Core Rulebook 6th Printing, Druid",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Druid",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_divine_nature.json",
+      "recommended_fix": "Fix `wild_shape` duration (1 hr/level per use), form unlock levels (4/6/8/10/12), 20th-level at-will uses, and remove the erroneous `dc: @level` bonus; fix `nature_sense` to remove 'in natural environments'; expand `resist_natures_lure` to include fey Su abilities and plant spells/effects."
+    },
+    {
+      "class": "Druid",
+      "feature": "Wild Shape and Natural Spell",
+      "official_ruling": "Under Core Rulebook polymorph rules, most Wild Shape forms cannot speak or perform somatic gestures, preventing spellcasting unless the druid takes the Natural Spell feat (which substitutes animal noises/gestures and permits using melded material components and focuses while wild shaped, without granting speech or non-form item use).",
+      "source_citation": "Core Rulebook 6th Printing (Polymorph & Natural Spell); Paizo CRB FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_divine_nature.json",
+      "recommended_fix": "Add polymorph spellcasting restrictions and the Natural Spell interaction to `class_feature:druid:wild_shape`."
+    },
+    {
+      "class": "Ranger",
+      "feature": "Favored Enemy, Track, Wild Empathy, Combat Style, and Hunter's Bond",
+      "official_ruling": "Favored Enemy grants +2 on weapon attack AND damage rolls (plus listed skills), upgrading one enemy by +2 at levels 5, 10, 15, and 20 (`2 + 2 * floor(@level / 5)` for the highest enemy, not `floor((@level - 1) / 5)`). Track adds `max(1, floor(@level / 2))` (min 1 at level 1). Wild Empathy does not grant a Survival tracking bonus. Combat Style does not let the ranger pick a second style at 6th (it expands the chosen style's feat list at 6th and 10th) and functions only in light, medium, or no armor. Hunter's Bond (companions) uses a move action to grant HALF the ranger's favored enemy bonus against a single target for Wisdom modifier (minimum 1) rounds, with no daily round pool.",
+      "source_citation": "Core Rulebook 6th Printing, Ranger",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Ranger",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_divine_nature.json",
+      "recommended_fix": "Add attack bonus and fix `favored_enemy` scaling to `2 + 2 * floor(@level / 5)` (primary enemy); fix `track` formula to `max(1, floor(@level / 2))`; delete copy-pasted Survival bonus from `wild_empathy`; fix `combat_style` (no second style at 6th; light/medium/no armor gate); fix `hunters_bond` (move action, half bonus, Wis mod min 1 rounds) and remove bogus `hunters_bond_shared_rounds` daily pool."
+    },
+    {
+      "class": "Oracle",
+      "feature": "Proficiencies, Revelation Progression, and Oracle's Curse",
+      "official_ruling": "Oracles are proficient with simple weapons, light armor, MEDIUM armor, and shields (except tower shields). Revelations are gained at 1st, 3rd, 7th, 11th, 15th, and 19th levels (not every two levels). Oracles also automatically gain Orisons and bonus Cure or Inflict spells known, and Oracle's Curse scales with oracle level + 1/2 non-oracle levels.",
+      "source_citation": "Advanced Player's Guide (Oracle); Paizo APG FAQ",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Oracle",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_divine_nature.json",
+      "recommended_fix": "Add medium armor to `proficiencies`; fix `class_feature:oracle:revelation` progression to 1st, 3rd, 7th, 11th, 15th, and 19th levels; note non-oracle 1/2-level curse scaling and bonus cure/inflict spells known."
+    },
+    {
+      "class": "Inquisitor",
+      "feature": "Judgment Scaling, Bane, Exploit Weakness, and Slayer",
+      "official_ruling": "Inquisitor Judgment scales at levels 3/6/9/12/15/18 for Destruction (`1 + floor(@level / 3)`) and levels 5/10/15/20 for Justice, Protection, and Purity (`1 + floor(@level / 5)`), as sacred (good/positive) or profane (evil/negative) bonuses. Bane adds +2 enhancement bonus to attack/damage plus +2d6 damage (+4d6 with Greater Bane at 12th). Exploit Weakness (14th) ignores DR and stops regeneration on a critical hit or deals energy damage against vulnerabilities (Inquisitors do not have studied targets). Slayer (17th) treats inquisitor level as +5 higher for one active judgment (it does not grant +2d6 sneak attack).",
+      "source_citation": "Advanced Player's Guide, Inquisitor",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Inquisitor",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_divine_nature.json",
+      "recommended_fix": "Fix `judgment` formulas to `1 + floor(@level / 5)` and `1 + floor(@level / 3)` (sacred/profane); fix `bane` damage bonus to `+2 enhancement` + `2d6` (`4d6` at 12th); fix `exploit_weakness` (crit DR/regeneration bypass or energy vulnerability); fix `slayer` (+5 effective level to one judgment); add `@abilities.wis.mod` init bonus on `cunning_initiative`."
+    },
+    {
+      "class": "Cleric",
+      "feature": "Channel Energy",
+      "official_ruling": "Cleric Channel Energy save DC is `10 + floor(@level / 2) + @abilities.cha.mod`, and per CRB rules a cleric can choose whether or not to include herself in the 30-foot burst. HD, BAB, saves, spontaneous cure/inflict conversion, and channel dice (`1 + floor((@level - 1) / 2)`) match official rules.",
+      "source_citation": "Core Rulebook 6th Printing, Cleric (Channel Energy)",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Cleric",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Update `class_feature:cleric:channel_energy` DC formula to `10 + floor(@cl / 2) + @abilities.cha.mod` and note that the cleric may choose whether to include or exclude herself."
+    },
+    {
+      "class": "Wizard",
+      "feature": "Arcane Bond and Arcane School",
+      "official_ruling": "A wizard's bonded object casts any one spell from his spellbook (capable of casting, not from an opposition school) once per day without having prepared it; casting without holding/wearing the bonded object requires a Concentration check (DC 20 + spell level). Selecting an arcane school grants +1 school bonus spell slot per spell level (or Universalist school powers with no opposition schools).",
+      "source_citation": "Core Rulebook 6th Printing, Wizard",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Wizard",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Fix contradictory phrasing in `class_feature:wizard:arcane_bond` ('one prepared spell without preparation' -> 'any non-opposition spell in his spellbook without preparing it') and add the +1 school bonus spell slot per spell level and Universalist option to `arcane_school` and `casting.slot_progression`."
+    },
+    {
+      "class": "Magus",
+      "feature": "Source Book and Arcane Pool Formula",
+      "official_ruling": "Magus is from Ultimate Magic (not Core Rulebook). Arcane Pool points equal `max(1, floor(@level / 2)) + @abilities.int.mod` (the minimum of 1 applies to half magus level BEFORE adding Intelligence modifier, yielding `1 + Int` at 1st level).",
+      "source_citation": "Ultimate Magic, Magus",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Change `source_book` and table citations from `Core Rulebook` / `CRB Magus table` to `Ultimate Magic`, and fix `arcane_pool_points` formula from `max(1, floor(@cl / 2) + @abilities.int.mod)` to `max(1, floor(@cl / 2)) + @abilities.int.mod`."
+    },
+    {
+      "class": "Magus",
+      "feature": "Spell Combat and Spellstrike FAQs",
+      "official_ruling": "Per Ultimate Magic rules and official Paizo FAQs: (1) Spellstrike uses the weapon's critical threat range, but the delivered spell strictly deals x2 damage on a confirmed critical hit regardless of a weapon's x3 or x4 multiplier; (2) Spellstrike grants one free melee weapon attack (at highest BAB, taking -2 during Spell Combat) targeting normal AC instead of a free touch attack, and a missed touch spell remains held on the weapon/hand for later rounds; (3) Spell Combat requires a light or one-handed melee weapon (or hand-associated unarmed/claw/slam per FAQ) in one hand and the other hand completely free, cannot combine with Two-Weapon Fighting feats (though it works with Haste), and allows taking an attack penalty up to Int mod for an equal concentration bonus.",
+      "source_citation": "Ultimate Magic (Magus); Paizo Ultimate Magic FAQ",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Add the x2 spell crit multiplier cap, free melee attack replacing free touch attack (with -2 in Spell Combat), held-charge persistence, strict free-hand and no-TWF-stacking FAQ constraints, and attack-penalty-to-concentration rule to `spell_combat` and `spellstrike`."
+    },
+    {
+      "class": "Magus",
+      "feature": "Knowledge Pool, Improved/Greater Spell Combat, Fighter Training, Improved Spell Recall, Counterstrike, True Magus, and Bonus Feats",
+      "official_ruling": "Knowledge Pool (7th) lets the magus spend up to Int mod pool points during daily preparation to prepare spells from the magus spell list as if in his spellbook for 1 day (no second spellbook required, not permanent unless copied). Improved Spell Combat (8th) grants a flat +2 circumstance bonus on Spell Combat concentration checks (does not scale per 4 levels). Fighter Training (10th) counts half magus level as fighter level (not level - 4). Improved Spell Recall (11th) halves recall cost (min 1) and lets the magus prepare an unprepared spellbook spell as a swift action for full spell-level points. Greater Spell Combat (14th) doubles the concentration bonus gained from taking an attack penalty (does not grant +2 attack). Counterstrike (16th) grants an attack of opportunity (not an immediate action). True Magus (20th) eliminates defensive concentration checks in Spell Combat and grants +2 DC, +2 SR penetration, or +2 attack on the Spell Combat target (not a 1/day swift spell). Bonus Feats (5, 11, 17) include combat, item creation, and metamagic feats and do not grant full fighter level.",
+      "source_citation": "Ultimate Magic, Magus",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Magus",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Correct summaries and activation types across `knowledge_pool`, `improved_spell_combat`, `fighter_training`, `improved_spell_recall`, `greater_spell_combat`, `counterstrike` (`aoo`), `true_magus`, and `bonus_feats` in `classes_caster_hybrid.json`."
+    },
+    {
+      "class": "Alchemist",
+      "feature": "Source Book, Mutagen Bonus Type, and Swift Poisoning",
+      "official_ruling": "Alchemist is from Advanced Player's Guide (not Core Rulebook). Mutagen grants an alchemical bonus to one physical ability score (not an enhancement bonus) and a +2 natural armor bonus (which stacks with enhancement bonuses to natural armor such as Amulet of Natural Armor or Barkskin, but not with other flat natural armor bonuses). Swift Poisoning (6th) applies poison as a swift action (not a move action).",
+      "source_citation": "Advanced Player's Guide (Alchemist); Paizo APG FAQ",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Change `source_book` and table citations to `Advanced Player's Guide`; fix `mutagen_bombs` wording from 'physical enhancement' to 'alchemical bonus' and add natural-armor stacking rules; change `swift_poisoning` activation from `move` to `swift`."
+    },
+    {
+      "class": "Alchemist",
+      "feature": "Bombs with Fast Bombs / Rapid Shot / TWF and Extracts Are Not Spells FAQs",
+      "official_ruling": "Per official APG FAQs: (1) Creating and throwing a bomb (ranged touch attack) is a standard action, so Rapid Shot, Two-Weapon Fighting, Haste, and iterative attacks cannot be used with bombs unless the alchemist has the Fast Bombs discovery (8th level), which functions as a ranged full-attack and allows all those extra-attack feats/effects; (2) Alchemist extracts are NOT spells and alchemists are NOT spellcasters, so they do not qualify for spellcasting prerequisites, Spell Focus, metamagic, or magic item creation feats like Craft Wondrous Item (absent Spell Knowledge or Master Craftsman); (3) Drinking an extract or mutagen is a standard action including retrieving materials (traits like Accelerated Drinker do not reduce it), and multiple-choice extract choices are made when drinking, not when creating.",
+      "source_citation": "Advanced Player's Guide FAQ (Alchemist: Fast Bombs, Extracts, Crafting)",
+      "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_caster_hybrid.json",
+      "recommended_fix": "Add ranged touch attack and Fast Bombs + Rapid Shot/TWF/Haste FAQ rules to `class_feature:alchemist:bombs`, and add the non-spellcaster prerequisite, standard-action drinking, and choice-on-drinking FAQs to `class_feature:alchemist:extracts`."
+    },
+    {
+      "class": "Swashbuckler",
+      "feature": "Opportune Parry and Riposte (ACG Errata) and Charmed Life",
+      "official_ruling": "Opportune Parry and Riposte (1st-level deed) is declared after an attack is announced but before the roll, expends 1 panache point AND 1 use of Attack of Opportunity, takes a -2 penalty per size category the attacker is larger, and enables a riposte as an immediate action (requiring >=1 panache). Per ACG 1.0 Errata, this deed's panache cost cannot be reduced by any ability or effect (such as Signature Deed or Swashbuckler Weapon Mastery). Charmed Life (2nd) must be declared BEFORE rolling the saving throw. Grit and Panache combine into a single shared pool.",
+      "source_citation": "Advanced Class Guide 2nd Printing Errata (v1.0), Swashbuckler",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Swashbuckler",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Add `class_feature:swashbuckler:opportune_parry_and_riposte` with AoO cost, -2/size penalty, before-roll declaration, immediate-action riposte, and ACG errata non-reducible cost rule; add before-roll constraint and `charmed_life_uses` pool (`3 + floor((@level - 2) / 4)`); add Grit/Panache shared pool note."
+    },
+    {
+      "class": "Swashbuckler",
+      "feature": "Swashbuckler Finesse, Swashbuckler Weapon Training, and Nimble",
+      "official_ruling": "Swashbuckler Finesse applies to BOTH light and one-handed piercing melee weapons and allows using Charisma in place of Intelligence for combat feat prerequisites. Swashbuckler Weapon Training (5th) applies to light and one-handed piercing melee weapons and also grants the benefits of Improved Critical with them. Nimble (3rd) grants a dodge bonus to AC (`1 + floor((@level - 3) / 4)`) while wearing light or no armor and not helpless/immobilized.",
+      "source_citation": "Advanced Class Guide, Swashbuckler",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Swashbuckler",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Update `swashbuckler_finesse` and `swashbuckler_weapon_training` to include light piercing weapons, Cha-for-Int feat prerequisites, and Improved Critical at 5th; populate `bonuses` and light/no-armor gate on `nimble`."
+    },
+    {
+      "class": "Slayer",
+      "feature": "Source Book, Skill Ranks, Proficiencies, Sneak Attack Formula, Studied Target, and Track",
+      "official_ruling": "Slayer is from Advanced Class Guide (not APG), gets 6 + Int skill ranks per level (not 4), and is proficient with light AND medium armor and shields (except tower shields). Sneak Attack starts at 3rd level and increases by +1d6 every 3 levels (`floor(@level / 3)`, NOT `floor((@level + 1) / 3)` which grants 1d6 at level 2). Studied Target scales to +4 at 15th and +5 at 20th (up to 5 targets) and can apply as an immediate action on sneak attack. Track is a class feature, not a bonus feat.",
+      "source_citation": "Advanced Class Guide, Slayer",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Slayer",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Change `source_book` to `Advanced Class Guide`, `skill_ranks_per_level` to `6`, `proficiencies` to include medium armor and exclude tower shields, `sneak_attack_dice` formula to `floor(@level / 3)`, extend `studied_target` to 15th/20th + immediate-action sneak trigger, and remove 'as a bonus feat' from `track`."
+    },
+    {
+      "class": "Brawler",
+      "feature": "Brawler's Flurry, Unarmed Strike, AC Bonus, Knockout, Proficiencies, and Martial Training",
+      "official_ruling": "Brawler's Flurry is gained at 2nd level (not 1st) and still incurs the standard -2 Two-Weapon Fighting penalty (while adding full Str to all flurry attacks and granting ITWF at 8th / GTWF at 15th). Unarmed Strike (Medium) scales to 2d10 at 20th level (not 2d6). AC Bonus is a dodge bonus to AC and CMD while wearing light or no armor (not unarmored only) and scales at levels 4, 9, 13, and 18 (not every 4 levels). Knockout is declared before the attack roll (not a swift action) and scales at 4th (1/day), 10th (2/day), and 16th (3/day) (every 6 levels, not every 4). Proficiencies also include handaxe, short sword, and close weapon group; Martial Training counts as both fighter and monk levels.",
+      "source_citation": "Advanced Class Guide, Brawler",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Brawler",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Fix `brawlers_flurry` (`min_level: 2`, -2 penalty); fix `unarmed_strike` scaling to 2d10; fix `ac_bonus` (dodge bonus, light/no armor, levels 4/9/13/18); fix `knockout` (free action before attack roll, 1/day at 4th, 2/day at 10th, 3/day at 16th); add close weapons/handaxe/short sword proficiencies and monk-level counting in `martial_training`."
+    },
+    {
+      "class": "Brawler",
+      "feature": "Martial Flexibility Action Progression",
+      "official_ruling": "Martial Flexibility (3 + floor(@level / 2) uses/day, 1 minute duration, must meet prerequisites) progresses in action economy and simultaneous feats: 1st level = 1 feat as a move action; 6th = 2 feats as a move action or 1 as a swift action; 10th = 3 feats as a move action, 2 as a swift action, or 1 as a free action; 12th = 1 feat as an immediate action; 20th = any number of feats as a swift action.",
+      "source_citation": "Advanced Class Guide (Brawler); ACG Errata",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Brawler",
+      "shard_status": "gap",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Document the explicit level 1/6/10/12/20 action and simultaneous-feat thresholds in `class_feature:brawler:martial_flexibility`."
+    },
+    {
+      "class": "Kineticist",
+      "feature": "Skill Ranks, Kinetic Blast, Burn, Gather Power, and Elemental Overflow",
+      "official_ruling": "Kineticists get 4 + Int skill ranks per level (not 2). Physical blasts target normal AC (no SR) while energy blasts target touch AC (allow SR). Burn deals nonlethal damage equal to character level per point that cannot be healed or reduced by any means until a full night's rest (8 hours sleep). Gather Power (move action = -1 burn, full-round = -2 burn, full-round + move = -3 burn; requires free hand(s)) does not provoke AoO, though taking damage forces a concentration check. Elemental Overflow unlocks at 3rd level (not 6th) for attack/damage scaling (physical stat size bonuses start at 6th) and requires at least 1 accepted point of burn.",
+      "source_citation": "Occult Adventures, Kineticist",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Kineticist",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Change `skill_ranks_per_level` to `4`; distinguish physical (normal AC) vs. energy (touch AC) in `kinetic_blast`; set `burn` refresh to full night's rest and state nonlethal cannot be healed/reduced; fix `gather_power` burn reductions and remove AoO provocation; change `elemental_overflow` `min_level` to `3` and note >=1 accepted burn trigger."
+    },
+    {
+      "class": "Warpriest",
+      "feature": "Fervor, Channel Energy, Blessings, Sacred Armor, and Bonus Feats",
+      "official_ruling": "Fervor is gained at 2nd level (not 1st); casting a prepared warpriest spell on oneself via Fervor as a swift action ignores somatic components, does not provoke attacks of opportunity, and requires no free hand. Channel Energy (4th) does NOT have a separate `3 + Cha` pool—it expends 2 uses of Fervor as a standard action and uses Fervor's dice progression (1d6 at 2nd, +1d6 every 3 levels). Blessings have `3 + floor(@level / 2)` uses/day (not Wisdom-based). Sacred Armor (7th) enhances worn armor only (not shields) for warpriest level minutes/day. Warpriest Bonus Feats (3rd and every 3 levels) count warpriest level as both BAB and fighter level for combat feat prerequisites.",
+      "source_citation": "Advanced Class Guide, Warpriest",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Warpriest",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Set `fervor` `min_level` to `2` and add swift self-cast no-AoO / ignore-somatic / no-free-hand rules; remove `channel_energy_uses` pool and fix `channel_energy` to spend 2 Fervor uses with Fervor dice; add `blessings_uses` pool (`3 + floor(@level / 2)`); remove shield from `sacred_armor`; add `bonus_feats` (warpriest level = BAB & fighter level)."
+    },
+    {
+      "class": "Arcanist",
+      "feature": "Consume Spells (ACG Errata), Potent Magic, Quick Study, and Hybrid Casting",
+      "official_ruling": "Consume Spells is a move action (not a swift action), and per ACG 1.0 Errata is limited to Charisma modifier times per day (minimum 1). Key exploits modify core casting loops: Potent Magic doubles Arcane Reservoir spell enhancement from +1 to +2 CL or +2 DC (still 1 point); Quick Study spends 1 reservoir point and a full-round action (provoking AoO, requiring spellbook access) to swap one prepared spell for another of the same level. Arcanist casting prepares a daily spell list from a spellbook but casts spontaneously from daily slots (applying spontaneous metamagic casting time rules).",
+      "source_citation": "Advanced Class Guide 2nd Printing Errata (v1.0), Arcanist",
+      "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Arcanist",
+      "shard_status": "conflict",
+      "shard_file": "dataset/pf1_ir_v1/shards/classes_hybrid_occult.json",
+      "recommended_fix": "Change `class_feature:arcanist:consume_spells` activation from `swift` to `move` and add the ACG errata `max(1, @abilities.cha.mod)` daily cap; document `Potent Magic` and `Quick Study` exploit constraints and clarify hybrid prepared-list / spontaneous-slot casting in `casting`."
+    }
+  ]
+}

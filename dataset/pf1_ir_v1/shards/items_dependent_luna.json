@@ -3,7 +3,7 @@
     "entity_type": "item",
     "id": "item:boro_bead_1st_level",
     "name": "Boro Bead 1st Level",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 1000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -14,8 +14,10 @@
     "uses_per_day": 1,
     "is_consumable": false,
     "is_mount_only": false,
-    "is_conditional": false,
-    "conditions": [],
+    "is_conditional": true,
+    "conditions": [
+      "fixed to 1st-level alchemist extract only; usable 1/day by an alchemist to recharge an expended 1st-level extract slot"
+    ],
     "bonuses": [],
     "feature_modifiers": [
       {
@@ -32,13 +34,21 @@
         "uses_per_day": 1
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:preserving_flask_1st_level",
     "name": "Preserving Flask 1st-level",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 1000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -61,13 +71,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:admixture_vial",
     "name": "Admixture Vial",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 5000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -96,7 +114,15 @@
         "uses_per_day": 1
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -126,7 +152,21 @@
     ],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Ultimate Equipment (belt slot, 15,000 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Cord%20of%20Stubborn%20Resolve",
+        "ruling": "Ultimate Equipment (15,000 gp, belt slot): grants +2 enhancement bonus to Constitution AND converts any effect that would cause fatigue into 1d6 nonlethal damage instead (or reduce"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -160,7 +200,15 @@
         "activation": "swift"
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -177,19 +225,41 @@
     "uses_per_day": -1,
     "is_consumable": false,
     "is_mount_only": false,
-    "is_conditional": false,
-    "conditions": [],
+    "is_conditional": true,
+    "conditions": [
+      "ranged sneak attacks allowed at any range; +2 circumstance damage per sneak attack die within 30 ft"
+    ],
     "bonuses": [],
     "feature_modifiers": [
       {
         "feature_id": "class_feature:rogue:sneak_attack",
         "hook": "sneak_attack_range",
+        "delta_formula": "unlimited",
+        "note": "Allows ranged sneak attacks from any distance (removing 30-ft cap)."
+      },
+      {
+        "feature_id": "class_feature:rogue:sneak_attack",
+        "hook": "sneak_attack_damage_per_die",
         "delta_formula": "2",
-        "note": "Extends ranged sneak attack to any range and adds 2 damage per die within 30 feet."
+        "note": "+2 circumstance bonus per sneak attack die on ranged sneak attacks within 30 ft."
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (eyes slot, 20,000 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sniper%20Goggles",
+        "ruling": "No official Paizo FAQ or errata changes the printed Ultimate Equipment / APG text (20,000 gp, eyes slot). Allows ranged sneak attacks from any distance (removing the normal 30-foot"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -218,7 +288,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "APG",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (16,000 gp); Paizo Official FAQ (Silver Smite Bracelet)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Official Paizo APG/CRB FAQ rules that treating paladin level as 4 higher for smite evil affects BOTH level-based aspects of smite evil: bonus damage rolls AND uses per day."
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "APG",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -244,10 +328,39 @@
         "hook": "lay_on_hands_healing_dice",
         "delta_formula": "2",
         "note": "Four effective paladin levels add two healing dice and uses."
+      },
+      {
+        "feature_id": "class_feature:paladin:lay_on_hands",
+        "hook": "lay_on_hands_uses",
+        "delta_formula": "2",
+        "note": "Effective +4 paladin level grants +2 daily uses of Lay on Hands (Mercies do not scale)."
       }
     ],
-    "granted_actions": [],
-    "confidence": 0.93
+    "granted_actions": [
+      {
+        "kind": "spell_like",
+        "name": "Lesser Restoration (via Lay on Hands)",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": "Once per day when using Lay on Hands, also infuse target with lesser restoration."
+      }
+    ],
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Ultimate Equipment (wrists slot, 15,600 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Bracers%20of%20the%20Merciful%20Knight",
+        "ruling": "No official Paizo FAQ or errata alters the printed Ultimate Equipment text (15,600 gp, wrists slot). Treats a paladin wearer as 4 levels higher for determining lay on hands uses pe"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -276,7 +389,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Core Rulebook / Ultimate Equipment (headband slot, 11,000 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Phylactery%20of%20Positive%20Channeling",
+        "ruling": "No official Paizo FAQ or errata alters the printed Core Rulebook / Ultimate Equipment text (11,000 gp, headband slot). Remains in the headband slot (competing with mental stat head"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -287,7 +414,8 @@
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
     "depends_on": [
-      "class_feature:fighter:armor_training"
+      "class_feature:fighter:armor_training",
+      "class_feature:fighter:bravery"
     ],
     "activation": "passive",
     "uses_per_day": -1,
@@ -302,10 +430,30 @@
         "hook": "armor_training_mobility",
         "delta_formula": "4",
         "note": "Treats fighter level as four higher for armor training and bravery."
+      },
+      {
+        "feature_id": "class_feature:fighter:bravery",
+        "hook": "bravery_effective_level",
+        "delta_formula": "4",
+        "note": "Treats fighter level as 4 higher for Bravery save bonus against fear."
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment (chest slot, 4,000 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Sash%20of%20the%20War%20Champion",
+        "ruling": "No standalone Paizo FAQ or errata alters the printed text (APG / Ultimate Equipment, 4,000 gp, chest slot): the wearer treats their fighter level as 4 higher than normal for the ar"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -341,13 +489,27 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Advanced Player's Guide / Ultimate Equipment; Paizo Core Rulebook Official FAQ (Fighter Archetypes and Weapon Training)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Grants +4 untyped bonus to CMD against disarm, sunder of wielded weapons, and effects that cause loss of grip, prevents dropping held weapons when panicked or stunned, and increase"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:altar_of_zursvaater",
     "name": "Altar of Zursvaater",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 10000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -377,13 +539,21 @@
     ],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "AP 95",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 95",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:anointed_holy_symbol",
     "name": "Anointed Holy Symbol",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 10000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -409,13 +579,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:book_thief_s_satchel",
     "name": "Book Thief's Satchel",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 10000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -432,13 +610,21 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:construct_channel_brick",
     "name": "Construct Channel Brick",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 10000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -464,13 +650,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:ornament_of_healing_light",
     "name": "Ornament of Healing Light",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 10000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -493,13 +687,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:lacerating_rapier",
     "name": "Lacerating Rapier",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 10302,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -522,13 +724,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Magical Marketplace",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magical Marketplace",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:signifer_s_fist",
     "name": "Signifer's Fist",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 10305,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -556,13 +766,21 @@
         "activation": "move"
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:strand_of_prayer_beads_lesser",
     "name": "Strand of Prayer Beads, lesser",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 9600,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -576,13 +794,21 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "PFRPG Core",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "PFRPG Core",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:giant_s_nail_scale_mail",
     "name": "Giant's Nail Scale Mail",
-    "slot": "pf-magic-items",
+    "slot": "armor",
     "price_gp": 9200,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -596,17 +822,27 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "AP 93",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 93",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:boro_bead_3rd_level",
     "name": "Boro Bead 3rd Level",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 9000,
     "source_origin": "codex_luna",
-    "dependency_status": "standalone",
-    "depends_on": [],
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
     "activation": "standard",
     "uses_per_day": 1,
     "is_consumable": false,
@@ -614,7 +850,14 @@
     "is_conditional": false,
     "conditions": [],
     "bonuses": [],
-    "feature_modifiers": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "extract_slots",
+        "delta_formula": "1",
+        "note": "Recalls or preserves one 3rd-level alchemist extract per day (Boro Bead 3rd Level)."
+      }
+    ],
     "granted_actions": [
       {
         "name": "Recall one consumed extract of specified level",
@@ -622,7 +865,15 @@
         "uses_per_day": 1
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -651,17 +902,27 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:preserving_flask_3rd_level",
     "name": "Preserving Flask 3rd-level",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 9000,
     "source_origin": "codex_luna",
-    "dependency_status": "standalone",
-    "depends_on": [],
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
     "activation": "passive",
     "uses_per_day": -1,
     "is_consumable": false,
@@ -669,15 +930,30 @@
     "is_conditional": false,
     "conditions": [],
     "bonuses": [],
-    "feature_modifiers": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "extract_slots",
+        "delta_formula": "1",
+        "note": "Recalls or preserves one 3rd-level alchemist extract per day (Preserving Flask 3rd-level)."
+      }
+    ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:redemptor_s_blessing",
     "name": "Redemptor's Blessing",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 9000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -703,7 +979,15 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -734,13 +1018,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Undead Slayer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Undead Slayer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:spell_lattice_3rd_level",
     "name": "Spell Lattice, 3rd-Level",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 9000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -757,7 +1049,15 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -792,7 +1092,15 @@
         "activation": "standard"
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Black Markets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Black Markets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -830,19 +1138,33 @@
     "feature_modifiers": [
       {
         "feature_id": "class_feature:paladin:smite_evil",
-        "hook": "smite_evil_uses",
+        "hook": "smite_evil_damage_level",
         "delta_formula": "4",
-        "note": "Treats smite damage as if four levels higher for a qualifying smite class."
+        "note": "UE RAW: advances effective paladin level by +4 for Smite Evil DAMAGE ONLY (does not grant extra uses/day)."
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Pathfinder RPG Ultimate Equipment (wrists slot, 11,500 gp)",
+        "url": "https://www.aonprd.com/MagicWondrousDisplay.aspx?FinalName=Bracers%20of%20the%20Avenging%20Knight",
+        "ruling": "Ultimate Equipment (11,500 gp, wrists slot): if the wearer has a smite class feature, treats smite DAMAGE ONLY as if 4 class levels higher (does NOT grant extra smite uses per day,"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:shadow_cleaver",
     "name": "Shadow Cleaver",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 8310,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -856,13 +1178,21 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:daggermark_blade",
     "name": "Daggermark Blade",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 8302,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -888,13 +1218,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Advanced Class Origins",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Origins",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:blasphemous_chalice",
     "name": "Blasphemous Chalice",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 12000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -911,7 +1249,15 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "AP 139",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 139",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -945,7 +1291,15 @@
         "activation": "standard"
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -976,13 +1330,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:hezzilreen_s_spellbook",
     "name": "Hezzilreen's Spellbook",
-    "slot": "pf-wondrous",
+    "slot": "slotless",
     "price_gp": 8000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -999,7 +1361,15 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Kobolds Of Golarion",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Kobolds Of Golarion",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -1048,7 +1418,15 @@
         "uses_per_day": 1
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -1079,13 +1457,21 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:monstrification_staff",
     "name": "Monstrification Staff",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 12000,
     "source_origin": "codex_luna",
     "dependency_status": "class_feature_dependent",
@@ -1110,7 +1496,15 @@
       }
     ],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -1145,13 +1539,21 @@
         "uses_per_day": 3
       }
     ],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
     "id": "item:staff_of_ways",
     "name": "Staff of Ways",
-    "slot": "pf-magic-items",
+    "slot": "slotless",
     "price_gp": 8000,
     "source_origin": "codex_luna",
     "dependency_status": "standalone",
@@ -1167,7 +1569,15 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "item",
@@ -1189,6 +1599,14 @@
     "bonuses": [],
     "feature_modifiers": [],
     "granted_actions": [],
-    "confidence": 0.93
+    "confidence": 0.93,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   }
 ]

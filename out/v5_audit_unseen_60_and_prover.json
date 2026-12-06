@@ -1,0 +1,111 @@
+{
+  "feats_spells_60": {
+    "total": 60,
+    "exact": 30,
+    "minor_omission": 11,
+    "defect": 19,
+    "fidelity_pct": 50.0,
+    "defects": [
+      {
+        "record": "Improved Overrun",
+        "finding": "trigger encoded as an attack-of-opportunity event although the feat prevents that AoO and has additional CMB/CMD effects."
+      },
+      {
+        "record": "Improved Sunder",
+        "finding": "compiled combat effect retains only the summary and omits the operative benefit."
+      },
+      {
+        "record": "Dazzling Display",
+        "finding": "compiled combat effect retains only the summary and omits its full-round, 30-foot demoralize effect."
+      },
+      {
+        "record": "Piercing Spell",
+        "finding": "compiled combat effect omits the SR reduction of 5 and the +1 spell-slot adjustment."
+      },
+      {
+        "record": "Paired Opportunists",
+        "finding": "compiled combat effect omits the +4 circumstance bonus and ally-triggered AoO rule."
+      },
+      {
+        "record": "Improved Snap Shot",
+        "finding": "compiled combat effect omits the additional 10-foot threatened range."
+      },
+      {
+        "record": "Dragon Style",
+        "finding": "compiled effect omits difficult-terrain/ally charge benefits and the 1.5x Strength damage benefit."
+      },
+      {
+        "record": "Rime Spell",
+        "finding": "compiled effect omits entangle duration and +1 spell-slot adjustment."
+      },
+      {
+        "record": "Power Throw",
+        "finding": "empty combat_effect.rules_text and no supplied PSRD excerpt leave the feat effect uncaptured."
+      },
+      {
+        "record": "Break Enchantment",
+        "finding": "listed as level 2 and standard-action/ no-save, while official spell entries are level 4 or 5, take 1 minute, and allow Will partial."
+      },
+      {
+        "record": "Major Image",
+        "finding": "spell resistance is incorrectly recorded as false; the spell has SR yes."
+      },
+      {
+        "record": "Stinking Cloud",
+        "finding": "spell resistance is incorrectly recorded as true; the spell has SR no."
+      },
+      {
+        "record": "Cloudkill",
+        "finding": "spell resistance is incorrectly recorded as true; the spell has SR no."
+      },
+      {
+        "record": "Dimension Door",
+        "finding": "SR yes and Will save are incorrect; the spell has SR no and no save."
+      },
+      {
+        "record": "Protection from Evil",
+        "finding": "SR false is incorrect; the spell has SR yes (harmless)."
+      },
+      {
+        "record": "Contingency",
+        "finding": "cast_action is recorded as standard; official casting time is 10 minutes."
+      },
+      {
+        "record": "Resurrection",
+        "finding": "cast_action is recorded as standard; official casting time is 10 minutes."
+      },
+      {
+        "record": "Telekinetic Sphere",
+        "finding": "spell resistance is incorrectly recorded as false; the spell has SR yes."
+      },
+      {
+        "record": "Invisibility Purge",
+        "finding": "school is incorrectly recorded as conjuration; official school is abjuration."
+      }
+    ]
+  },
+  "prover_stress_test": {
+    "legal_26_classes_passed": 26,
+    "legal_26_failures": [],
+    "new_adversarial_10_caught": 10,
+    "adversarial_misses": [],
+    "prover_gaps_found": [
+      {
+        "finding": "Swashbuckler Charisma substitution is overbroad.",
+        "evidence": "A Swashbuckler with INT 10, CHA 14, and Combat Expertise returns PROVEN_LEGAL, although Combat Expertise requires INT 13."
+      },
+      {
+        "finding": "Feat ability prerequisites use final equipment-adjusted abilities, not abilities when the feat is acquired.",
+        "evidence": "A Fighter 1/Wizard 7 with base INT 12, Headband of Vast Intelligence +2, and Combat Expertise returns PROVEN_LEGAL with the feat scheduled at level 1."
+      },
+      {
+        "finding": "Consume Spells is not gated on the Arcanist class feature.",
+        "evidence": "A Fighter 8 with a move-action named Consume Spells and daily_use_number 1 returns PROVEN_LEGAL."
+      },
+      {
+        "finding": "Caller-controlled wbl_override_gp can raise or remove the standard WBL limit.",
+        "evidence": "The prover uses build.wbl_override_gp instead of the level table when this field is supplied; the 10 requested traps did not exercise this override."
+      }
+    ]
+  }
+}

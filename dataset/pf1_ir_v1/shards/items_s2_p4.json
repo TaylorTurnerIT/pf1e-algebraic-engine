@@ -1,0 +1,962 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_vengeful_blood_magic",
+    "name": "Ring of Vengeful Blood Magic",
+    "slot": "ring",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is bloodraging",
+      "foe provokes an attack of opportunity from wearer"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "immediate",
+        "uses_per_day": 3,
+        "effect": "Cast a spell of 3rd level or lower as an attack of opportunity against a foe that provokes while the wearer is bloodraging; spell must target/include that foe; counts as one attack of opportunity and casting does not provoke."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rod_of_thunderous_force",
+    "name": "Rod of Thunderous Force",
+    "slot": "slotless",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "On command, slam rod against ground to create a 20-foot-radius burst centered on wielder; each other creature in burst must make DC 19 Fortitude save or fall prone and be deafened for 1d4 rounds; force and sonic effect."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman_of_soul_eating",
+    "name": "Talisman of Soul-Eating",
+    "slot": "neck",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "full_round",
+        "uses_per_day": 1,
+        "effect": "Draw life essence from a dying or recently dead creature to cast create soul gem."
+      },
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Ingest soul gem, freeing its soul for normal resurrection and granting fast healing 2 for rounds equal to its living Hit Dice."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Book of the Damned",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Book of the Damned",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:fivefold_rings_of_fire",
+    "name": "Fivefold Rings of Fire",
+    "slot": "ring",
+    "price_gp": 10800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 5,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer level determines additional properties"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "40",
+        "condition": "wearer is 12th level or higher; fire damage absorption pool per day"
+      },
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "100",
+        "condition": "wearer is 16th level or higher; replaces 40-point pool"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": 5,
+        "effect": "Release one scorching ray from a ring."
+      },
+      {
+        "action_type": "full_round",
+        "uses_per_day": 2,
+        "effect": "Release two scorching rays from two different rings."
+      },
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "At 14th level or higher, use a ring charge to create flaming sphere instead of scorching ray."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_comprehend_languages_and_read_magic",
+    "name": "Helm of Comprehend Languages and Read Magic",
+    "slot": "head",
+    "price_gp": 5200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "checks to understand incomplete, archaic, or exotic written messages"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Understand spoken words of any creature; read text in any language and magical writing."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:pauldrons_of_the_watchful_lion",
+    "name": "Pauldrons of the Watchful Lion",
+    "slot": "shoulders",
+    "price_gp": 10800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 2,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "creature succeeds at Acrobatics to move through threatened area or space without provoking"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "immediate",
+        "uses_per_day": 2,
+        "effect": "When a creature succeeds at Acrobatics to move through wearer\u2019s threatened area or space without provoking, animate a lion to make a touch attack using wearer\u2019s BAB + Dexterity modifier; hit deals 2d6 piercing damage, \u00d72 critical."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_animal_friendship",
+    "name": "Ring of Animal Friendship",
+    "slot": "ring",
+    "price_gp": 10800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "On command, affect one animal as charm animal."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_transposition",
+    "name": "Ring of Transposition",
+    "slot": "ring",
+    "price_gp": 10800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day, exchange places with willing creature wearing bonded ring within 800 feet as dimension door; rings exchange hands and bond breaks."
+      },
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Touch ring to another ring to bind it; may replace existing bond at will. Existing bond can be broken by successful dispel check against ring caster level."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_the_iron_skull",
+    "name": "Ring of the Iron Skull",
+    "slot": "ring",
+    "price_gp": 10800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "must be worn for 24 hours before functioning"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "determine most valuable item in a treasure hoard"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "ascertain details of a dead creature\u2019s demise"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Touch ring to corpse or piece to learn name, gender, race, profession or role, manner of death, and locations of other corpse pieces within 1,200 feet; gives no information from living or undead creature."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "AP 57",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 57",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vest_of_escape",
+    "name": "Vest of Escape",
+    "slot": "chest",
+    "price_gp": 5200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "Disable Device checks"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "6",
+        "condition": "Escape Artist checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_ponderous_recollection",
+    "name": "Headband of Ponderous Recollection",
+    "slot": "headband",
+    "price_gp": 5100,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "swift",
+        "uses_per_day": 3,
+        "effect": "Reveal a visible creature\u2019s abilities and weaknesses as Knowledge checks with natural rolls of 5, 10 at start of next turn, and 15 at start of the following turn; add wearer\u2019s normal bonuses."
+      },
+      {
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Grants skill ranks as headband of vast intelligence, always including a Knowledge skill."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:apocalyptic_metamagic_rod",
+    "name": "Apocalyptic Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Apocalyptic Spell to a spell cast by wielder, up to three spells per day. The wielder of this metamagic rod can cast up to three spells per day that blast terrain as though using the Apocalyptic Spell feat."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:authoritative_metamagic_rod",
+    "name": "Authoritative Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Authoritative Spell to a spell cast by wielder, up to three spells per day. The wielder of this metamagic rod can cast up to three spells per day that constrain the targets as though using the Authoritative Spell feat."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blissful_metamagic_rod",
+    "name": "Blissful Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Blissful Spell to a spell cast by wielder, up to three spells per day. The wielder of this metamagic rod can cast up to three spells per day that enliven or pacify targets as though using the Blissful Spell feat."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bouncing_metamagic_rod",
+    "name": "Bouncing Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Bouncing Spell to a spell cast by wielder, up to three spells per day. The wielder can cast up to three spells per day that bounce as though using the Bouncing Spell feat (Advanced Player's Guide)."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:crypt_metamagic_rod",
+    "name": "Crypt Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Crypt Spell to a spell cast by wielder, up to three spells per day. The wielder of this metamagic rod can cast up to three spells per day that condemn the targets as though using the Crypt Spell feat."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Planar Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Planar Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:disruptive_metamagic_rod",
+    "name": "Disruptive Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Disruptive Spell to a spell cast by wielder, up to three spells per day. The wielder can cast up to three spells per day that are disruptive as though using the Disruptive Spell feat (Advanced Player's Guide)."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ectoplasmic_metamagic_rod",
+    "name": "Ectoplasmic Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Ectoplasmic Spell to a spell cast by wielder, up to three spells per day. The wielder can cast up to three spells per day that have full effect against incorporeal creatures, as though she were using the Ectoplasmic Spell feat (Advanced Player's Guide 158)."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:elemental_metamagic_rod",
+    "name": "Elemental Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Elemental Spell to a spell cast by wielder, up to three spells per day. The wielder can cast up to three spells per day that deal damage of the rod's energy type instead of the spell's normal damage type, as though using the Elemental Spell feat (Advanced Player's Guide). For example, an elemental metamagic rod (cold) always makes spells deal cold damage."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:enlarge_metamagic_rod",
+    "name": "Enlarge Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "free",
+        "uses_per_day": 3,
+        "effect": "Apply Enlarge Spell to a spell cast by wielder, up to three spells per day. The wielder can cast up to three spells per day that are enlarged as though using the Enlarge Spell feat."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blinkback_belt",
+    "name": "Blinkback Belt",
+    "slot": "belt",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "weapon is attached to belt",
+      "thrown before end of turn after drawing"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "triggered",
+        "uses_per_day": -1,
+        "effect": "When wearer draws an attached weapon and throws it before end of next turn, teleport it back to its strap or sheath immediately after attack resolves."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_flash_and_shadow",
+    "name": "Cloak of Flash and Shadow",
+    "slot": "shoulders",
+    "price_gp": 11000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "cha",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "while worn with embroidered side out"
+      },
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "while worn inside-out"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Reverse cloak; requires at least one free hand."
+      },
+      {
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "When worn inside-out, cast blur."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Cheliax Empire Of Devils",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Cheliax Empire Of Devils",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:deathbalm_talisman",
+    "name": "Deathbalm Talisman",
+    "slot": "neck",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "successful save against disease or poison causes dormancy for 24 hours",
+      "24 hours of functioning wear required for ability damage healing"
+    ],
+    "bonuses": [
+      {
+        "target": "fort",
+        "bonus_type": "resistance",
+        "formula": "5",
+        "condition": "against disease or poison"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "When placed around neck of creature suffering poison or disease, allow immediate new save without talisman bonus."
+      },
+      {
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "After 24 hours of functioning wear, heal 1d4 ability damage to one ability score with damage."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "AP 62",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 62",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:essence_of_wandering_dreams",
+    "name": "Essence of Wandering Dreams",
+    "slot": "ring",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "drink loses potency if not consumed within one hour after mixing",
+      "bonus requires at least 2 hours of sleep"
+    ],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": "for Intelligence-based skill checks after sleeping at least 2 hours"
+      },
+      {
+        "target": "wis",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": "for Wisdom-based skill checks after sleeping at least 2 hours"
+      },
+      {
+        "target": "cha",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": "for Charisma-based skill checks after sleeping at least 2 hours"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Drink within one hour of mixing; imbibers sleep at least 2d6 \u00d7 5 minutes unless DC 17 Will save negates. Those sleeping at least 2 hours receive the stated bonuses for 24 hours."
+      },
+      {
+        "action_type": "triggered",
+        "uses_per_day": -1,
+        "effect": "An imbiber may expend two uses of mythic power while falling asleep and envision a destination to wake after two hours on a chosen plane as plane shift; different imbibers may choose different planes, and travelers to the same plane arrive together."
+      }
+    ],
+    "confidence": 0.98,
+    "source_book": "Mythic Origins",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Origins",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

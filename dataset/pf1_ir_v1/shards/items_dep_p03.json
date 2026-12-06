@@ -1,0 +1,1148 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint_yellow",
+    "name": "Shoanti War Paint, Yellow",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "One dose; only one war-paint color benefits wearer at a time; effect lasts 24 hours"
+    ],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while yellow war paint is active"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:singing_sword",
+    "name": "Singing Sword",
+    "slot": "slotless",
+    "price_gp": 165315,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "8/day",
+        "note": "The sword uses its own bardic performance up to eight times per day, limited to five listed performances, at effective bard level 8."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Bardic performance",
+        "activation": "free",
+        "uses": "8/day",
+        "effect": "Use countersong, distraction, fascinate, inspire courage, or inspire competence as an 8th-level bard."
+      },
+      {
+        "name": "Heroic finale",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Cast heroic finale."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:soothing_lyre",
+    "name": "Soothing Lyre",
+    "slot": "slotless",
+    "price_gp": 45000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Lullaby requires concentration"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "2",
+        "condition": "Perform (string instruments) checks"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "1/day",
+        "note": "A bearer with bardic performance can use soothing performance once daily, even below its normal level; it still requires 4 rounds and uses bard level as caster level. A bard already able to use soothing performance gains +1 effective caster level when performing with the lyre."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Lullaby",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Target creatures in a 30-foot-radius burst with lullaby, DC 13, while concentrating plus up to 13 rounds."
+      },
+      {
+        "name": "Mass cure light wounds",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Affect up to nine creatures with mass cure light wounds; a bard with bardic performance instead may use soothing performance."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Healer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Healer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:staff_of_accompaniment",
+    "name": "Staff of Accompaniment",
+    "slot": "slotless",
+    "price_gp": 14800,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Perform checks while held and used with bardic performance"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "2",
+        "note": "When held and used with bardic performance, grants +2 competence bonus on Perform checks."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Chord of shards",
+        "activation": "standard",
+        "uses": "1 charge",
+        "effect": "Cast chord of shards."
+      },
+      {
+        "name": "Saving finale",
+        "activation": "standard",
+        "uses": "1 charge",
+        "effect": "Cast saving finale."
+      },
+      {
+        "name": "Allegro",
+        "activation": "standard",
+        "uses": "2 charges",
+        "effect": "Cast allegro."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:three_reasons_to_live",
+    "name": "Three Reasons To Live",
+    "slot": "slotless",
+    "price_gp": 9000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Targets are allies within 30 feet who can hear the horn"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "untyped",
+        "formula": "10",
+        "condition": "Sonic resistance for affected allies"
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "Saves against sonic damage, language-dependent, or audible spells/effects"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "6",
+        "note": "When bard starts a performance using the horn, calculate all performance effects as if six bard levels higher; this grants no new performances."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Protective horn blast",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Affect allies within 30 feet who can hear the horn for 10 minutes."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Plunder & Peril",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Plunder & Peril",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:trollbone",
+    "name": "Trollbone",
+    "slot": "slotless",
+    "price_gp": 2400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires throwing the bone up to 20 feet"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "until_performance_ends",
+        "note": "If user is maintaining bardic performance when activated, summoned troll duration lasts until that performance ends."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Grow troll",
+        "activation": "standard",
+        "uses": "single use",
+        "effect": "Toss bone up to 20 feet and command it to grow into a controlled troll for 2d4 rounds, or until the maintained bardic performance ends; when slain or duration ends it reverts to bone and crumbles."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:tuned_bowstring",
+    "name": "Tuned Bowstring",
+    "slot": "ring",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be strung on a bow; free performance maintenance requires firing at least one arrow each round"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "enhancement",
+        "formula": "@bow_enhancement",
+        "condition": "Performance (string) checks; bonus equals bow enhancement bonus, if any"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "0 rounds per maintained round",
+        "note": "While firing at least one arrow each round, maintain an active bardic performance without spending performance rounds; starting or switching performance still costs one round."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ranged Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ranged Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:viol_of_potent_summoning",
+    "name": "Viol of Potent Summoning",
+    "slot": "slotless",
+    "price_gp": 24400,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "When bearer casts a conjuration (summoning) spell"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "spell_level rounds",
+        "note": "Expend bardic performance rounds equal to the summoning spell level; summoned creatures gain the Augment Summoning feat effects."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 114",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 114",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:warchanter_s_torch",
+    "name": "Warchanter's Torch",
+    "slot": "neck",
+    "price_gp": 30000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must witness a goblin-song performance while holding torch; light it before next dusk; no performance effect if torch caster level is insufficient; tar reforms after 1 week, or 24 hours if last lighter was goblin"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "torch caster level as bard level",
+        "note": "When lit before next dusk after witnessing goblin-song bardic performance, torch reproduces that performance for 13 rounds or until no longer held, using torch caster level as bard level and wielder Charisma modifier when needed."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:windsong_lute",
+    "name": "Windsong Lute",
+    "slot": "slotless",
+    "price_gp": 4250,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Applies to bard using lute for a limited-range performance"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance",
+        "delta_formula": "10 feet (20 feet if bard is sylph)",
+        "note": "When bard plays a limited-range bardic performance with the lute, increase its range by 10 feet, or 20 feet if bard is a sylph."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Blood Of The Elements",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Blood Of The Elements",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_lingering_blood_magic",
+    "name": "Ring of Lingering Blood Magic",
+    "slot": "ring",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bloodrager:bloodrage"
+    ],
+    "activation": "free",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wearer is bloodraging; spell is beneficial and has duration of at least 1 round per level; once per round"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bloodrager:bloodrage",
+        "hook": "bloodrage",
+        "delta_formula": "+2 rounds",
+        "note": "While bloodraging, expend one round of bloodrage as a free action once per round to extend a beneficial spell affecting wearer, with duration at least 1 round/level, by 2 rounds."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:commander_s_banner",
+    "name": "Commander's Banner",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cavalier:tactician"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": true,
+    "is_conditional": true,
+    "conditions": [
+      "Banner must be mounted properly and carried; wielder must have tactician"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cavalier:tactician",
+        "hook": "tactician",
+        "delta_formula": "+1/day",
+        "note": "A character with tactician carrying the properly mounted banner can use tactician one additional time per day; its granted teamwork feat reaches 60 feet instead of 30 feet, and granted feat duration increases by 2 rounds."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Knights Of The Inner Sea",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Knights Of The Inner Sea",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:draddeth_edge",
+    "name": "Draddeth Edge",
+    "slot": "slotless",
+    "price_gp": 58312,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Sentient weapon may leave owners it judges disloyal or unsuitable"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "12",
+        "condition": "Profession (soldier) checks"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "7",
+        "condition": "Sense Motive checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Magic aura",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Cast magic aura on itself; Will DC 13 disbelieves."
+      },
+      {
+        "name": "Teleport",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Teleport itself."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Lost Treasures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Lost Treasures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:imperial_army_greathelm",
+    "name": "Imperial Army Greathelm",
+    "slot": "head",
+    "price_gp": 29000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cavalier:tactician"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Leadership feat grants wearer +3 Leadership score; follower/cohort bonuses require line of sight; tactician range conditionally 60 feet"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Followers and cohorts within wearer line of sight"
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "Followers and cohorts within wearer line of sight, against fear effects"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cavalier:tactician",
+        "hook": "tactician",
+        "delta_formula": "60 feet",
+        "note": "If wearer has tactician, increase its range to 60 feet."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:resplendent_uniform_coat",
+    "name": "Resplendent Uniform Coat",
+    "slot": "chest",
+    "price_gp": 7000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cavalier:tactician"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Cavalier must have tactician"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cavalier:tactician",
+        "hook": "tactician",
+        "delta_formula": "+1/day",
+        "note": "A cavalier with tactician can use it one additional time per day; affected allies range increases from 30 feet to 60 feet."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vambraces_of_the_tactician",
+    "name": "Vambraces of the Tactician",
+    "slot": "wrists",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cavalier:challenge",
+      "class_feature:cavalier:tactician"
+    ],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wearer is cavalier; tactician effect requires tactician feature"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cavalier:challenge",
+        "hook": "challenge",
+        "delta_formula": "+2 levels",
+        "note": "Cavalier wearer counts as two class levels higher to determine challenge effects."
+      },
+      {
+        "feature_id": "class_feature:cavalier:challenge",
+        "hook": "tactician",
+        "delta_formula": "60 feet for next grant",
+        "note": "Once daily as swift action, cavalier with tactician can extend next teamwork-feat grant to all allies within 60 feet before end of next turn; allies must see and hear cavalier."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amethyst_pyramid_ioun_stone",
+    "name": "Amethyst Pyramid Ioun Stone",
+    "slot": "slotless",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Undead-detection ward ends for 1 hour after wearer channels positive energy, turns or commands undead, touches undead, or attacks any creature; Method 1 resonance"
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "circumstance",
+        "formula": "2",
+        "condition": "Stealth checks against undead while resonance Method 1 is active"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_ward_break",
+        "delta_formula": "ward ends for 1 hour",
+        "note": "The undead-detection effect is negated for 1 hour if wearer attempts to channel positive energy."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blessed_keepsake",
+    "name": "Blessed Keepsake",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Requires outsider piece with one alignment subtype held in locket for 24 hours; choose subtype if multiple; inactive when piece removed"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy",
+        "delta_formula": "Alignment Channel feat effect",
+        "note": "If wearer has channel energy, may affect outsiders of the attuned alignment subtype as if possessing Alignment Channel feat."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Detect aligned creatures",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Detect creatures of attuned alignment as corresponding detect alignment spell."
+      },
+      {
+        "name": "Protection from alignment",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Gain protection from creatures of attuned alignment as corresponding protection spell."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:brilliant_flash_symbol",
+    "name": "Brilliant Flash Symbol",
+    "slot": "slotless",
+    "price_gp": 1600,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Functions only in ambient light and has no powers in total darkness; channel-energy damage or divine-focus spell prompts DC 10 Fortitude saves"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_dazzle",
+        "delta_formula": "DC 10; 1 round",
+        "note": "When bearer channels energy, each creature damaged must succeed at DC 10 Fortitude save or become dazzled for 1 round; sapphire can be permanently expended to upgrade the outcome to blinded on failure or dazzled on success."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Flash channel",
+        "activation": "triggered",
+        "uses": "at will",
+        "effect": "When channeling energy, creatures damaged must save Fortitude DC 10 or be dazzled for 1 round. A divine-focus spell can affect up to three creatures similarly. Permanently expend sapphire to blind failed saves and dazzle successful saves; sapphire crumbles."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:channeler_s_aspergillum",
+    "name": "Channeler's Aspergillum",
+    "slot": "slotless",
+    "price_gp": 36305,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "move",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Must be filled with one flask of holy or unholy water using a move action; one flask maximum; each fill/use consumes contents"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy",
+        "delta_formula": "+2 levels",
+        "note": "When using channel energy, effective cleric level increases by 2; stored holy water for positive energy or unholy water for negative energy is expended each time."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Channeler aspergillum",
+        "activation": "standard",
+        "uses": "up to 3 fillings/day",
+        "effect": "Use filled aspergillum for mass cure light wounds or mass inflict light wounds in 30-foot cone, up to nine creatures; expend stored water."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Magical Marketplace",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magical Marketplace",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:daylight_diadem",
+    "name": "Daylight Diadem",
+    "slot": "head",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Four flowers maximum; flowers consumed on activation; new flower blooms after exposure to rising sun, up to four"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy",
+        "delta_formula": "60 feet",
+        "note": "As part of standard action to channel positive energy, remove and consume one flower to extend channel range to 60 feet."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Sunlight burst",
+        "activation": "standard",
+        "uses": "uses remaining flowers",
+        "effect": "Command word consumes all remaining flowers, sheds sunlight in 60-foot radius for 2 rounds per flower consumed; counters or dispels darkness spells of 4th level or lower. Within light, weapons count as good-aligned for DR and deal +1d6 damage to evil creatures, or +2d6 to creatures specifically harmed by sunlight."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Seers Of The Drowned City",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Seers Of The Drowned City",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dead_man_s_shroud",
+    "name": "Dead Man's Shroud",
+    "slot": "shoulders",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Undead ward ends if wearer touches undead, channels energy against undead, or attacks any creature"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy_ward_break",
+        "delta_formula": "ward ends",
+        "note": "The shroud warding ends if wearer channels energy against undead."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Undead ward",
+        "activation": "passive",
+        "uses": "continuous until ward ends",
+        "effect": "Nonintelligent undead cannot detect wearer; intelligent undead can perceive wearer on DC 11 Will save."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Seekers of Secrets",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Seekers of Secrets",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:death_warden_s_bandolier",
+    "name": "Death Warden's Bandolier",
+    "slot": "chest",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Bandolier has three total uses/day shared by bell effects; mythic creature can spend one mythic power instead of daily use; mythic power can extend applicable 5-round auras to 1 minute"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy",
+        "delta_formula": "+2 per channel die",
+        "note": "When channeling positive energy to harm undead, ringing the channeling bell adds 2 damage per channel-energy die; undead take this extra damage even if they succeed on Will saves."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Undead ward bell",
+        "activation": "standard",
+        "uses": "within 3/day uses",
+        "effect": "Create 30-foot burst aura for 5 rounds; undead must succeed at DC 16 Will save to enter and take -2 on attack, maneuver, skill, and ability checks while within."
+      },
+      {
+        "name": "Dirge bell",
+        "activation": "standard",
+        "uses": "within 3/day uses",
+        "effect": "Create 30-foot-radius burst for 5 rounds; incorporeal undead become semi-physical, taking half damage from nonmagical attacks and full damage from magical attacks."
+      },
+      {
+        "name": "Death ward",
+        "activation": "standard",
+        "uses": "within 3/day uses",
+        "effect": "Ring all bells to protect wearer and allies within 30 feet as death ward, caster level 11; expend mythic power to extend duration to 24 hours."
+      },
+      {
+        "name": "Channeling bell",
+        "activation": "triggered",
+        "uses": "within 3/day uses",
+        "effect": "As part of channeling positive energy to harm undead, substitute bell for holy symbol; undead take +2 damage per channel die."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook (6th Printing, p. 265) / Paizo Core Rulebook FAQ (Energy Drain vs. Death Effects)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "4th-level necromancy, Touch, 1 min/level, Saving Throw: Will negates (harmless), Spell Resistance: YES (harmless). Grants +4 morale bonus on saves vs death spells/effects (and gran"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ghostvision_gloves",
+    "name": "Ghostvision Gloves",
+    "slot": "hands",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:cleric:channel_energy"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Gloves active for 10 rounds; wearer sees undead within 60 feet including ethereal and incorporeal undead behind up to 5 feet of material; constructs and living opponents treat wearer as blind while active"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:cleric:channel_energy",
+        "hook": "channel_energy",
+        "delta_formula": "d12 instead of d6",
+        "note": "While gloves active and wearer has channel positive energy, spend one channel use to make ranged touch attack against one undead within channel range; on hit roll channel damage using d12s instead of d6s, affecting only target."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Ghostvision",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "For 10 rounds, see undead within 60 feet including ethereal and incorporeal undead behind up to 5 feet of material; constructs and living opponents treat wearer as blind."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

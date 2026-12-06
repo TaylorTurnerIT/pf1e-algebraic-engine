@@ -1,0 +1,1047 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_ancestral_blood_magic",
+    "name": "Ring of Ancestral Blood Magic",
+    "slot": "ring",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bloodrager:bloodrage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bloodrager:bloodrage",
+        "hook": "bloodrager_bonus_spell_casting",
+        "delta_formula": "one spell cast per charge",
+        "note": "Allows a bloodrager to cast a bloodline bonus spell without a spell slot up to 3/day while bloodraging, spending rage rounds equal to spell level."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Cast bloodline bonus spell",
+        "activation": "free",
+        "uses": "3/day",
+        "effect": "While bloodraging, cast a bloodrager bloodline bonus spell without expending a spell slot; expend rage rounds equal to spell level and meet other spellcasting requirements."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robe_of_arcane_heritage",
+    "name": "Robe of Arcane Heritage",
+    "slot": "body",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_effective_level",
+        "delta_formula": "+4 effective sorcerer levels",
+        "note": "Treats the wearer as 4 sorcerer levels higher to determine bloodline powers and their effects."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:silver_spindle_ioun_stone",
+    "name": "Silver Spindle Ioun Stone",
+    "slot": "slotless",
+    "price_gp": 24000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Use keyed 1st-level spell-like ability",
+        "name": "standard",
+        "action_type": "3/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      },
+      {
+        "kind": "Ioun stone resonance",
+        "name": "passive",
+        "action_type": "\u2014",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:silver_spindle_ioun_stone_cracked",
+    "name": "Silver Spindle Ioun Stone, Cracked",
+    "slot": "slotless",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Use keyed 0-level spell-like ability",
+        "name": "standard",
+        "action_type": "3/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      },
+      {
+        "kind": "Ioun stone resonance",
+        "name": "passive",
+        "action_type": "\u2014",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:silver_spindle_ioun_stone_flawed",
+    "name": "Silver Spindle Ioun Stone, Flawed",
+    "slot": "slotless",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Use keyed 1st-level spell-like ability",
+        "name": "standard",
+        "action_type": "3/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      },
+      {
+        "kind": "Ioun stone resonance",
+        "name": "passive",
+        "action_type": "\u2014",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Pathfinder Society Primer",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Society Primer",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:sorcerer_s_robe",
+    "name": "Sorcerer's Robe",
+    "slot": "body",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:sorcerer:bloodline"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:sorcerer:bloodline",
+        "hook": "bloodline_power_application",
+        "delta_formula": "1st-level bloodline power; 3/day",
+        "note": "Before casting, expend one use of the wearer\u2019s 1st-level bloodline power to affect one target of the spell; usable up to 3/day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Apply 1st-level bloodline power",
+        "activation": "swift",
+        "uses": "3/day",
+        "effect": "Before casting a spell, expend one use of the wearer\u2019s 1st-level bloodline power and select one target of the spell; a successful save against the spell halves power damage or negates a nondamaging power."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing (Sorcerer); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Core Sorcerer HD, BAB, saves, spells known/slots, and bloodline progression match CRB. However, spontaneous casting increases casting time when applying metamagic feats (standard a"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:true_warrior_s_blade",
+    "name": "True Warrior's Blade",
+    "slot": "slotless",
+    "price_gp": 50350,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "3",
+        "condition": ""
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "3",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Races",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Races",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:wing_of_the_shorn_harpy",
+    "name": "Wing of the Shorn Harpy",
+    "slot": "slotless",
+    "price_gp": 48000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Occult Realms",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Realms",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:altar_of_lamashtu",
+    "name": "Altar of Lamashtu",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Pray at altar",
+        "name": "standard",
+        "action_type": "\u2014",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dark_lens_altar",
+    "name": "Dark Lens Altar",
+    "slot": "slotless",
+    "price_gp": 40000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Focus a summoning spell",
+        "name": "triggered",
+        "action_type": "per qualifying casting",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:eidolon_anchoring_harness",
+    "name": "Eidolon Anchoring Harness",
+    "slot": "body",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:summoner:eidolon"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:summoner:eidolon",
+        "hook": "eidolon_home_plane_return",
+        "delta_formula": "1 summon monster SLA use per round",
+        "note": "When the eidolon would return home, it can expend one use of its summoner\u2019s summon monster SLA as a free action to remain on the Material Plane for 1 round; repeat while the cause persists."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Remain on Material Plane",
+        "activation": "free",
+        "uses": "one summon monster SLA use per round",
+        "effect": "An eidolon can expend one use of its summoner\u2019s summon monster SLA when it would return home, remaining on the Material Plane for 1 round; repeat if the triggering condition persists."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hydrodaemon_runestone",
+    "name": "Hydrodaemon Runestone",
+    "slot": "slotless",
+    "price_gp": 3300,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Break runestone",
+        "name": "standard",
+        "action_type": "single use",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Book of the Damned",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Book of the Damned",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:life_link_badge",
+    "name": "Life Link Badge",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:summoner:eidolon"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:summoner:eidolon",
+        "hook": "eidolon_life_link",
+        "delta_formula": "1d6 healing per charge",
+        "note": "When using life link, the summoner may spend badge charges instead of own hit points to heal the eidolon 1d6 per charge."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Charge badge",
+        "activation": "standard",
+        "uses": "as desired; maximum 5 charges",
+        "effect": "Expend a summoner spell slot to add charges equal to its spell level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_ectoplasmic_invigoration",
+    "name": "Ring of Ectoplasmic Invigoration",
+    "slot": "ring",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:summoner:eidolon"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:summoner:eidolon",
+        "hook": "eidolon_makers_call",
+        "delta_formula": "2 temporary hp per eidolon HD",
+        "note": "When using maker\u2019s call, absorb and dismiss the eidolon to gain 2 temporary hit points per eidolon Hit Die and lesser restoration; transposition permits teleporting to its square."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Absorb eidolon with maker\u2019s call",
+        "activation": "triggered",
+        "uses": "when using maker\u2019s call",
+        "effect": "Absorb and dismiss eidolon within maker\u2019s call range, gaining 2 temporary hit points per eidolon HD and lesser restoration; transposition can move wearer to eidolon\u2019s square."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robe_of_gates",
+    "name": "Robe of Gates",
+    "slot": "body",
+    "price_gp": 64000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Maximize number summoned",
+        "name": "triggered",
+        "action_type": "3/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      },
+      {
+        "kind": "Call eidolon",
+        "name": "standard",
+        "action_type": "1/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:staff_of_eidolons",
+    "name": "Staff of Eidolons",
+    "slot": "slotless",
+    "price_gp": 14400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Cast staff spells",
+        "name": "standard",
+        "action_type": "charges",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:summoner_s_robe",
+    "name": "Summoner's Robe",
+    "slot": "body",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Absorb summoned creature",
+        "name": "triggered",
+        "action_type": "1/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Summoner's Handbook",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner",
+        "ruling": "At 14th level, Life Bond transfers excess damage that would reduce the summoner below 0 HP from the summoner to the eidolon (1 point at a time until the eidolon reaches negative Co"
+      },
+      {
+        "source_citation": "Pathfinder Unchained, Unchained Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner%20(Unchained)",
+        "ruling": "Pathfinder Unchained introduced the Unchained Summoner (mandatory in PFS), which rebalances the APG Summoner spell list (moving early-access spells such as Haste from 2nd to 3rd le"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Monster Summoner's Handbook",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:summoner_s_sorrow",
+    "name": "Summoner's Sorrow",
+    "slot": "slotless",
+    "price_gp": 42816,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Dispel struck summoned or illusory creature",
+        "name": "free",
+        "action_type": "once per round",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      },
+      {
+        "kind": "Dismiss struck extraplanar creature",
+        "name": "free",
+        "action_type": "1/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner",
+        "ruling": "At 14th level, Life Bond transfers excess damage that would reduce the summoner below 0 HP from the summoner to the eidolon (1 point at a time until the eidolon reaches negative Co"
+      },
+      {
+        "source_citation": "Pathfinder Unchained, Unchained Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner%20(Unchained)",
+        "ruling": "Pathfinder Unchained introduced the Unchained Summoner (mandatory in PFS), which rebalances the APG Summoner spell list (moving early-access spells such as Haste from 2nd to 3rd le"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:visage_of_the_bound",
+    "name": "Visage of the Bound",
+    "slot": "head",
+    "price_gp": 22900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "House summoned outsider",
+        "name": "triggered",
+        "action_type": "1/day",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Monster Summoner's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Summoner's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bottled_misfortune",
+    "name": "Bottled Misfortune",
+    "slot": "slotless",
+    "price_gp": 500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "hex_transfer",
+        "delta_formula": "one single-target hex; 24-hour syrup",
+        "note": "A witch can transfer a known single-target non-greater, non-grand hex into syrup; a weapon strike delivers the hex on a failed DC 15 save."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Imbue syrup with hex",
+        "activation": "full_round",
+        "uses": "one hex; syrup lasts 24 hours",
+        "effect": "Transfer a known single-target hex into syrup; weapon-coated syrup delivers it on failed DC 15 save, with poison-use risk and any once-per-24-hour hex limit applying."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cackling_hag_s_blouse",
+    "name": "Cackling Hag's Blouse",
+    "slot": "chest",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "intimidate",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "hex_grant_and_cackle_action",
+        "delta_formula": "gain cackle; 2/day swift",
+        "note": "A witch gains the cackle hex; if she already has it, she can cackle as a swift action twice per day instead of as a move action."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Use cackle as swift action",
+        "activation": "swift",
+        "uses": "2/day",
+        "effect": "If the witch already has cackle, use that ability as a swift action instead of a move action."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:corset_of_dire_witchcraft",
+    "name": "Corset of Dire Witchcraft",
+    "slot": "body",
+    "price_gp": 22000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:witch:hex"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "armor",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:witch:hex",
+        "hook": "hex_caster_level",
+        "delta_formula": "+2 caster level to one hex for 24 hours",
+        "note": "After daily spell preparation with her familiar, a witch can enhance one known hex by +2 caster level for 24 hours; ends if removed or another hex is enhanced."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Enhance one hex",
+        "activation": "passive",
+        "uses": "1/day",
+        "effect": "During daily familiar communion for spell preparation, a witch enhances one known hex by +2 caster level for 24 hours; ends if corset is removed or a different hex is enhanced."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:emberchill",
+    "name": "Emberchill",
+    "slot": "slotless",
+    "price_gp": 12806,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": ""
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "kind": "Store cold spell",
+        "name": "standard",
+        "action_type": "one stored spell",
+        "uses_per_day": 1,
+        "formula": "",
+        "effect": ""
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 68",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 68",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hex_nail",
+    "name": "Hex Nail",
+    "slot": "slotless",
+    "price_gp": 20,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "against hexes, spells, spell-like abilities, or supernatural abilities of fey, hags, or witches"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "People Of The North",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The North",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

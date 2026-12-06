@@ -1,0 +1,283 @@
+{
+  "total_audited": 30,
+  "exact": 8,
+  "minor_omission": 7,
+  "defect": 15,
+  "semantic_fidelity_pct": 50.0,
+  "exact_pct": 26.7,
+  "baseline_defects_resolved": 3,
+  "remaining_defects": [
+    {
+      "audit_id": "class:fighter",
+      "issue": "Weapon Training uses one level-based formula for every weapon group. The source advances each group from the level when that group was selected, so later groups receive incorrect bonuses."
+    },
+    {
+      "audit_id": "class:cleric",
+      "issue": "The channel save DC bonus formula already includes Charisma, but its condition says it is before the Charisma modifier. The structured record therefore gives conflicting DC semantics."
+    },
+    {
+      "audit_id": "class:magus",
+      "issue": "The Arcane Pool feature formula applies a minimum of 1 to half level before adding Intelligence, while the pool itself has a minimum of 1 total. These differ for low-level magi with a negative Intelligence modifier."
+    },
+    {
+      "audit_id": "class:druid",
+      "issue": "Wild shape uses are not gated to level 4 in the formula. At lower levels, the formula returns invalid negative or fractional use counts, although the feature starts at level 4."
+    },
+    {
+      "audit_id": "class:monk",
+      "issue": "The ki resource formula omits the minimum of 1 and is present without a level-4 availability gate. The feature summary states the minimum, but the executable pool formula does not."
+    },
+    {
+      "audit_id": "item:robe_of_eyes",
+      "issue": "The IR records the competence bonus and flat-footed Dexterity benefit, but omits the robe’s all-around vision benefit that prevents flanking."
+    },
+    {
+      "audit_id": "item:ring_of_forcefangs",
+      "issue": "The IR omits the ring’s force-effect negation, charge storage and maximum, overflow behavior, and charge-based magic missile limits."
+    },
+    {
+      "audit_id": "item:longarm_bracers",
+      "issue": "The +5-foot reach effect and activation limit are captured, but the mandatory –4 penalty to weapon attack rolls is absent."
+    },
+    {
+      "audit_id": "item:ring_of_summoning_affinity_div",
+      "issue": "The IR omits the ring’s expanded summon monster lists and its once-daily summon ability. Its generic action does not encode the listed summon options."
+    },
+    {
+      "audit_id": "item:boro_bead_1st_level",
+      "issue": "The alchemist dependency and daily extract recall are present, but the IR does not encode the bead’s fixed spell level or source restrictions on eligible stored extracts and excluded items."
+    },
+    {
+      "audit_id": "item:page_of_spell_knowledge_2nd_level",
+      "issue": "The dependency points only to sorcerer spells, while the feature note describes any spontaneous caster whose class list includes the chosen spell. The dependency is narrower than the stated source rule."
+    },
+    {
+      "audit_id": "item:scarab_breastplate",
+      "issue": "The item is represented as slotless despite being a breastplate. The transformation also omits the source’s move-action control and army ant swarm statistics."
+    },
+    {
+      "audit_id": "feat:improved_grapple",
+      "issue": "The +2 CMD against grapple attempts appears twice in the bonus list, which can apply the bonus twice. The core combat effect otherwise includes the CMB bonus and no-provocation rule."
+    },
+    {
+      "audit_id": "feat:startoss_comet",
+      "issue": "The effect says the feat can add Vital Strike damage to the initial attack, but a separate field says it does not combine with Vital Strike. These fields contradict the source rule."
+    },
+    {
+      "audit_id": "spell:dispel_magic",
+      "issue": "The spell’s level, school, action, save, and spell resistance are correct, but the mechanics omit the targeted dispel and counterspell checks and item suppression procedure."
+    }
+  ],
+  "findings": [
+    {
+      "audit_id": "class:fighter",
+      "category": "holistic_class",
+      "grade": "defect",
+      "issue": "Weapon Training uses one level-based formula for every weapon group. The source advances each group from the level when that group was selected, so later groups receive incorrect bonuses.",
+      "recommended_fix": "Track each group’s selection level and scale its attack and damage bonuses from that level."
+    },
+    {
+      "audit_id": "class:cleric",
+      "category": "holistic_class",
+      "grade": "defect",
+      "issue": "The channel save DC bonus formula already includes Charisma, but its condition says it is before the Charisma modifier. The structured record therefore gives conflicting DC semantics.",
+      "recommended_fix": "Make the DC formula and condition consistent, with one complete formula: 10 + floor(cleric level / 2) + Charisma modifier."
+    },
+    {
+      "audit_id": "class:magus",
+      "category": "holistic_class",
+      "grade": "defect",
+      "issue": "The Arcane Pool feature formula applies a minimum of 1 to half level before adding Intelligence, while the pool itself has a minimum of 1 total. These differ for low-level magi with a negative Intelligence modifier.",
+      "recommended_fix": "Use max(1, floor(magus level / 2) + Intelligence modifier) in the feature bonus formula."
+    },
+    {
+      "audit_id": "class:druid",
+      "category": "holistic_class",
+      "grade": "defect",
+      "issue": "Wild shape uses are not gated to level 4 in the formula. At lower levels, the formula returns invalid negative or fractional use counts, although the feature starts at level 4.",
+      "recommended_fix": "Add a level-4 gate and use whole-number progression from that level."
+    },
+    {
+      "audit_id": "class:bard",
+      "category": "holistic_class",
+      "grade": "minor_omission",
+      "issue": "The core chassis and key progressions are accurate. The feature set omits several class abilities and detailed performance restrictions, so it does not capture the complete rules.",
+      "recommended_fix": "Add the missing performance abilities and their triggers and restrictions."
+    },
+    {
+      "audit_id": "class:monk",
+      "category": "holistic_class",
+      "grade": "defect",
+      "issue": "The ki resource formula omits the minimum of 1 and is present without a level-4 availability gate. The feature summary states the minimum, but the executable pool formula does not.",
+      "recommended_fix": "Gate the pool at level 4 and apply a minimum of 1 to the complete pool total."
+    },
+    {
+      "audit_id": "item:boots_of_speed",
+      "category": "standalone_item",
+      "grade": "exact",
+      "issue": "The free-action activation and up to 10 rounds of haste per day match the source prose.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:robe_of_eyes",
+      "category": "standalone_item",
+      "grade": "defect",
+      "issue": "The IR records the competence bonus and flat-footed Dexterity benefit, but omits the robe’s all-around vision benefit that prevents flanking.",
+      "recommended_fix": "Add the cannot-be-flanked effect and retain the other vision benefits from the full item description."
+    },
+    {
+      "audit_id": "item:ring_of_forcefangs",
+      "category": "standalone_item",
+      "grade": "defect",
+      "issue": "The IR omits the ring’s force-effect negation, charge storage and maximum, overflow behavior, and charge-based magic missile limits.",
+      "recommended_fix": "Represent the absorption conditions, nine-charge cap, overflow rule, and missile use limits."
+    },
+    {
+      "audit_id": "item:longarm_bracers",
+      "category": "standalone_item",
+      "grade": "defect",
+      "issue": "The +5-foot reach effect and activation limit are captured, but the mandatory –4 penalty to weapon attack rolls is absent.",
+      "recommended_fix": "Add the –4 weapon attack penalty while the reach effect is active, with the source’s exceptions."
+    },
+    {
+      "audit_id": "item:ring_of_summoning_affinity_div",
+      "category": "standalone_item",
+      "grade": "defect",
+      "issue": "The IR omits the ring’s expanded summon monster lists and its once-daily summon ability. Its generic action does not encode the listed summon options.",
+      "recommended_fix": "Record the eligible summon lists by spell level and the once-daily summon monster III effect."
+    },
+    {
+      "audit_id": "item:jungle_boots",
+      "category": "standalone_item",
+      "grade": "exact",
+      "issue": "The granted woodland stride effect matches the source item’s core benefit.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:unfettered_shirt",
+      "category": "standalone_item",
+      "grade": "exact",
+      "issue": "The standard-action command activation and 10-minute freedom of movement effect match the source.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:vest_of_escape",
+      "category": "standalone_item",
+      "grade": "exact",
+      "issue": "The +4 competence bonus on Disable Device and +6 competence bonus on Escape Artist checks match the item benefit.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:boro_bead_1st_level",
+      "category": "dependent_item",
+      "grade": "defect",
+      "issue": "The alchemist dependency and daily extract recall are present, but the IR does not encode the bead’s fixed spell level or source restrictions on eligible stored extracts and excluded items.",
+      "recommended_fix": "Specify the first-level eligibility and the source’s restrictions and exclusions."
+    },
+    {
+      "audit_id": "item:preserving_flask_2nd_level",
+      "category": "dependent_item",
+      "grade": "minor_omission",
+      "issue": "The 2nd-level extract or infusion, indefinite preservation, original duration and caster level, and preparation-day cost are represented. The alchemist eligibility is only implicit in the dependency.",
+      "recommended_fix": "State the eligible alchemist and extract/infusion requirements explicitly."
+    },
+    {
+      "audit_id": "item:page_of_spell_knowledge_2nd_level",
+      "category": "dependent_item",
+      "grade": "defect",
+      "issue": "The dependency points only to sorcerer spells, while the feature note describes any spontaneous caster whose class list includes the chosen spell. The dependency is narrower than the stated source rule.",
+      "recommended_fix": "Represent spontaneous casting and class-list eligibility without restricting the item to sorcerers."
+    },
+    {
+      "audit_id": "item:screaming_blade",
+      "category": "dependent_item",
+      "grade": "minor_omission",
+      "issue": "The listed Intimidate, concentration, and conditional performance bonuses capture the core effects. The full source text is not present in this record, so secondary activation limits cannot be fully checked.",
+      "recommended_fix": "Preserve the exact source entry with its remaining activation and silence conditions."
+    },
+    {
+      "audit_id": "item:scarab_breastplate",
+      "category": "dependent_item",
+      "grade": "defect",
+      "issue": "The item is represented as slotless despite being a breastplate. The transformation also omits the source’s move-action control and army ant swarm statistics.",
+      "recommended_fix": "Use the armor body slot and encode the swarm statistics, move-action commands, and return conditions."
+    },
+    {
+      "audit_id": "item:soothsayer_s_raiment",
+      "category": "dependent_item",
+      "grade": "minor_omission",
+      "issue": "The matching-mystery oracle condition, divination benefit, and revelation interaction are represented. The source text is absent, which limits checking of the exact revelation restriction.",
+      "recommended_fix": "Add the exact source restriction for the mystery revelation and its additional-use rule."
+    },
+    {
+      "audit_id": "feat:vital_strike",
+      "category": "feat",
+      "grade": "exact",
+      "issue": "The +6 base attack prerequisite and doubled base weapon damage dice for one attack action match the feat.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "feat:selective_channeling",
+      "category": "feat",
+      "grade": "minor_omission",
+      "issue": "The channeling dependency and choice of affected creatures are represented. The IR omits the maximum number of creatures excluded, which is limited by Charisma modifier.",
+      "recommended_fix": "Add the Charisma-modifier cap on excluded creatures."
+    },
+    {
+      "audit_id": "feat:improved_grapple",
+      "category": "feat",
+      "grade": "defect",
+      "issue": "The +2 CMD against grapple attempts appears twice in the bonus list, which can apply the bonus twice. The core combat effect otherwise includes the CMB bonus and no-provocation rule.",
+      "recommended_fix": "Remove the duplicate CMD bonus and keep one +2 bonus against grapple attempts."
+    },
+    {
+      "audit_id": "feat:startoss_comet",
+      "category": "feat",
+      "grade": "defect",
+      "issue": "The effect says the feat can add Vital Strike damage to the initial attack, but a separate field says it does not combine with Vital Strike. These fields contradict the source rule.",
+      "recommended_fix": "Remove the exclusion and represent the Vital Strike interaction only on the initial attack."
+    },
+    {
+      "audit_id": "feat:extra_rogue_talent",
+      "category": "feat",
+      "grade": "exact",
+      "issue": "The rogue talent prerequisite, dependency, and one additional rogue talent match the feat.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "spell:dispel_magic",
+      "category": "spell",
+      "grade": "defect",
+      "issue": "The spell’s level, school, action, save, and spell resistance are correct, but the mechanics omit the targeted dispel and counterspell checks and item suppression procedure.",
+      "recommended_fix": "Encode the dispel procedures, check limits, and item suppression duration."
+    },
+    {
+      "audit_id": "spell:wall_of_ice",
+      "category": "spell",
+      "grade": "minor_omission",
+      "issue": "The level, school, action, spell resistance, and adjacent-creature Reflex save are correct. The rules text is truncated before the wall and hemisphere mechanics finish.",
+      "recommended_fix": "Store the complete wall and hemisphere effects, dimensions, damage, and duration."
+    },
+    {
+      "audit_id": "spell:prismatic_spray",
+      "category": "spell",
+      "grade": "minor_omission",
+      "issue": "The school, variable saves, blindness threshold, and ray damage/effects are represented. The poison ray’s frequency, initial and secondary effects, and cure condition are omitted.",
+      "recommended_fix": "Add the complete poison effect and cure requirements from the source."
+    },
+    {
+      "audit_id": "spell:call_lightning_storm",
+      "category": "spell",
+      "grade": "exact",
+      "issue": "The Reflex save for half, damage by weather condition, and maximum of 15 bolts match the source.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "spell:divine_power",
+      "category": "spell",
+      "grade": "exact",
+      "issue": "The +1 luck bonus per three caster levels capped at +6, temporary hit points, extra full-attack strike, and nonstacking condition match the source.",
+      "recommended_fix": "None."
+    }
+  ]
+}

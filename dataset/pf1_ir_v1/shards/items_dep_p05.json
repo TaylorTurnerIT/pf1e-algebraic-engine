@@ -1,0 +1,910 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:dungeon_ring_jailer_s",
+    "name": "Dungeon Ring, Jailer's",
+    "slot": "ring",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dungeon_ring_prisoner_s",
+    "name": "Dungeon Ring, Prisoner's",
+    "slot": "ring",
+    "price_gp": 250,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:familiar_metamagic_rod",
+    "name": "Familiar Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 54000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Familiar Spell metamagic",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Cast up to three spells per day that affect the familiar as though using the Familiar Spell feat."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Animal Archive",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Animal Archive",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:familiar_metamagic_rod_greater",
+    "name": "Familiar Metamagic Rod, Greater",
+    "slot": "slotless",
+    "price_gp": 121000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Familiar Spell metamagic",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Cast up to three spells per day that affect the familiar as though using the Familiar Spell feat."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Animal Archive",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Animal Archive",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:familiar_metamagic_rod_lesser",
+    "name": "Familiar Metamagic Rod, Lesser",
+    "slot": "slotless",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Familiar Spell metamagic",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Cast up to three spells per day that affect the familiar as though using the Familiar Spell feat."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Animal Archive",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Animal Archive",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:familiar_s_soulstone",
+    "name": "Familiar's Soulstone",
+    "slot": "slotless",
+    "price_gp": 10500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "bonded creature dies on same plane as gem",
+      "restore within 24 hours"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bind familiar or companion soul",
+        "activation": "standard",
+        "uses": "ritual",
+        "effect": "Bind a familiar, animal companion, or bonded mount; if it dies on the same plane, restore it within 24 hours by raise dead, destroying the gem."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:fangwood_clasp",
+    "name": "Fangwood Clasp",
+    "slot": "neck",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:ranger:woodland_stride"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has woodland stride",
+      "forest terrain"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:ranger:woodland_stride",
+        "hook": "camouflage",
+        "delta_formula": "camouflage in forest terrain",
+        "note": "Grants ranger camouflage in forest terrain if wearer has woodland stride; a companion with that same woodland-stride benefit also gains camouflage."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Advanced Class Origins",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Origins",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:fey_map",
+    "name": "Fey Map",
+    "slot": "slotless",
+    "price_gp": 16200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "named location appears on map",
+      "up to three other touched creatures"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Teleport to mapped location",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Transport user and up to three touched creatures to just outside a named First World location, as teleport."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "The First World Realm Of The Fey",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "The First World Realm Of The Fey",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:figurine_of_wondrous_power_ruby_butterfly",
+    "name": "Figurine of Wondrous Power (ruby Butterfly)",
+    "slot": "slotless",
+    "price_gp": 9000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "creature is sleeping and guarded by butterfly"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "5",
+        "condition": "against spells or effects that affect sleeping creatures\u2019 dreams while guarded by the ruby butterfly"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Animate ruby butterfly",
+        "activation": "standard",
+        "uses": "3/week, up to 8 hours/use",
+        "effect": "Transform the figurine into a bat-statistics butterfly; it can deliver touch spells as a familiar and guard its owner during sleep."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Seers Of The Drowned City",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Seers Of The Drowned City",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:fool_s_malady",
+    "name": "Fool's Malady",
+    "slot": "ring",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "if wearer already has depicted deformity, ring removes its visual traces instead"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:glass_of_veils",
+    "name": "Glass of Veils",
+    "slot": "slotless",
+    "price_gp": 53000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "target must have stored reflection; only one veil effect can be active; maximum 12 stored reflections"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "Disguise checks made with the stored reflection veil; +10 baseline veil bonus becomes +20"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bestow stored appearance",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Apply a stored creature reflection as veil for 24 hours; disguise bonus rises from +10 to +20, while familiar observers gain +25 to Perception to see through it."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Ultimate Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:glove_of_familiar_s_touch",
+    "name": "Glove of Familiar's Touch",
+    "slot": "hands",
+    "price_gp": 23000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "familiar touching attuned gem",
+      "wearer casts a touch spell"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Familiar Folio",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Familiar Folio",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:migrus_locker",
+    "name": "Migrus Locker",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Release migrus",
+        "activation": "standard",
+        "uses": "no stated limit",
+        "effect": "Open the locker to release a migrus that treats the releaser as master, obeys simple verbal commands, and reconstitutes in the locker at next dawn if slain."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mirror_of_mental_prowess",
+    "name": "Mirror of Mental Prowess",
+    "slot": "slotless",
+    "price_gp": 175000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Mirror functions",
+        "activation": "standard",
+        "uses": "1 question/week; other uses no stated limit",
+        "effect": "Read reflected thoughts within 25 feet, view places as clairvoyance, open a portal to a viewed place that closes on return or after 24 hours, or answer one short question weekly."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Rappan Athuk",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Rappan Athuk",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mundanity_grease",
+    "name": "Mundanity Grease",
+    "slot": "slotless",
+    "price_gp": 500,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "target is animal companion, familiar, or bonded creature"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Throw mundanity grease",
+        "activation": "standard",
+        "uses": "single use per bottle",
+        "effect": "Throw as splash weapon with 10-foot range increment; struck bonded creature and master lose listed bond abilities for 1d4 minutes or until magically washed."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Familiar Folio",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Familiar Folio",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:nightglass",
+    "name": "Nightglass",
+    "slot": "slotless",
+    "price_gp": 126000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "DC 15 Will save required for summoning",
+      "true name required to contact extraplanar creature with evil subtype"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Summon shadow",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "On successful DC 15 Will save, summon one shadow for 1 hour; Strength damage taken adds 1 hour per point, while failed saves deal 1d4 Strength damage."
+      },
+      {
+        "name": "Contact evil outsider",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Communicate both ways with a named creature with the evil subtype on another plane."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Lost Treasures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Lost Treasures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:periapt_of_temporary_familiar",
+    "name": "Periapt of Temporary Familiar",
+    "slot": "neck",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has no familiar",
+      "familiar is not reduced to 0 hp"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Call temporary familiar",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Call the depicted animal as a familiar with abilities of a 5th-level wizard for 5 minutes or until reduced to 0 hp; only a wearer without a familiar can activate it."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Monster Summoner's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Summoner's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:resplendent_diplomat_s_palette",
+    "name": "Resplendent Diplomat's Palette",
+    "slot": "slotless",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 50,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "culture familiar to user",
+      "5 minutes to apply disguise"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "2",
+        "condition": "Bluff or Diplomacy checks with members of a familiar culture after applying the palette for 5 minutes"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "2",
+        "condition": "Disguise checks when using the palette as a disguise kit"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply cultural disguise",
+        "activation": "standard",
+        "uses": "50 charges; 1 charge/use",
+        "effect": "After 5 minutes, adopt familiar-culture style for +2 circumstance on Bluff or Diplomacy with that culture, or conceal identity as same-type, same-build creature; lasts 5 hours or until soap and water."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Down The Blighted Path",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Down The Blighted Path",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shard_of_winter",
+    "name": "Shard of Winter",
+    "slot": "slotless",
+    "price_gp": 26302,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "witch has familiar storing a castable cold-descriptor spell"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "attacks with this +1 frost dagger"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cast familiar-stored cold spell",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "A witch casts one stored, castable cold-descriptor spell from her familiar, even if unprepared; it uses normal casting time and level effects and cannot receive metamagic."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "People Of The North",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The North",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:silver_soul_cord",
+    "name": "Silver Soul Cord",
+    "slot": "belt",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:druid:animal_companion"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has an animal companion",
+      "cord is attached",
+      "within 1 mile"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:druid:animal_companion",
+        "hook": "bond_link",
+        "delta_formula": "empathic link and hit-point transfer",
+        "note": "While attached to one animal companion, grants empathic link as a familiar; wearer may sacrifice hit points to heal it one-for-one, up to wearer Hit Dice per turn, without reducing wearer below 1 hp."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Attach silver cord",
+        "activation": "standard",
+        "uses": "no stated limit",
+        "effect": "Touch one animal companion to attach a cord up to 1 mile; remove as a standard action. If companion dies or link is broken while attached, both gain a negative level and reattachment is barred for 24 hours."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Healer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Healer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:snakebiter_arrow",
+    "name": "Snakebiter Arrow",
+    "slot": "slotless",
+    "price_gp": 306,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "DC 10 Handle Animal or wild empathy check succeeds to shape projectile",
+      "target hit by projectile"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "when shaped as the +1 seeking arrow or bolt"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Shape and fire snake projectile",
+        "activation": "standard",
+        "uses": "single projectile",
+        "effect": "DC 10 Handle Animal or wild empathy check shapes it as a +1 seeking arrow or bolt for 1 minute; failure makes it attack bearer for 1 round; a hit exposes target to Fortitude DC 20 venom."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spell_sharing_collar",
+    "name": "Spell-Sharing Collar",
+    "slot": "neck",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer has share spells ability",
+      "collars are attuned"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Share spells between attuned collars",
+        "activation": "passive",
+        "uses": "no stated limit",
+        "effect": "A wearer with share spells can use that ability with a creature wearing an attuned collar; attune collars by touching them together for 10 minutes, up to three other collars."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Familiar Folio",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Familiar Folio",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spidersilk_medallion",
+    "name": "Spidersilk Medallion",
+    "slot": "neck",
+    "price_gp": 3240,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "occultist level 3 or higher",
+      "conjuration implement school learned",
+      "medallion used as implement"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Mindweave Web",
+        "activation": "standard",
+        "uses": "spend 1 mental focus per use",
+        "effect": "An occultist level 3+ with conjuration implement school creates web for 1 minute/occultist level; DC 15 Reflex avoids grapple. At level 7, spend 1 extra focus for nonflammable web lasting 1 round/level."
+      }
+    ],
+    "confidence": 0.92,
+    "source_book": "Occult Realms",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Occult Realms",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stone_familiar",
+    "name": "Stone Familiar",
+    "slot": "slotless",
+    "price_gp": 6000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.92,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

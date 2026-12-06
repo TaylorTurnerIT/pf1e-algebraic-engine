@@ -150,6 +150,7 @@ class PolymorphSpec:
     breath_weapon: Optional[AoESpec] = None
     duration: int = 6
     uses: int = 1
+    is_size_only: bool = False          # Paizo FAQ #v5748eaic9t5u: non-polymorph size spell suppressed while polymorphed
 
 
 @dataclass(frozen=True)
@@ -214,6 +215,7 @@ class CreatureV2:
     # Exact defenses & resistances
     dr_amount: int = 0
     dr_bypass: FrozenSet[str] = frozenset()       # empty = DR/—, e.g. {"cold_iron", "evil"}
+    dr_bypass_all: bool = False                   # True for compound 'and' DR (e.g. cold iron AND good)
     energy_resist: Tuple[Tuple[str, int], ...] = ()
     energy_immune: FrozenSet[str] = frozenset()
     sr: int = 0

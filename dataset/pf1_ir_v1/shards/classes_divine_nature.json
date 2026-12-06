@@ -1,0 +1,698 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:druid",
+    "name": "Druid",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "spellcasting": {
+      "kind": "prepared_divine",
+      "ability": "wis",
+      "max_level": 9
+    },
+    "proficiencies": "Club, dagger, dart, quarterstaff, scimitar, sickle, shortspear, sling, and spear; light and medium armor and shields made from nonmetal materials.",
+    "resource_pools": [
+      {
+        "id": "wild_shape_uses",
+        "formula": "max(0, floor((@level - 2) / 2))",
+        "refresh": "daily",
+        "summary": "Uses per day beginning at 4th level; +1 use every two druid levels thereafter.",
+        "min_level": 4
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:druid:nature_bond",
+        "name": "Nature Bond",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "At 1st level choose an animal companion or a domain; domain abilities use druid level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:animal_companion",
+        "name": "Animal Companion",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "If selected through nature bond, companion abilities use druid level; effective druid level is reduced by 3 for a nondruid companion class.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:nature_sense",
+        "name": "Nature Sense",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "+2 bonus on Knowledge (nature) and Survival checks.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:wild_empathy",
+        "name": "Wild Empathy",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Improve an animal attitude as a Diplomacy check with level and Charisma modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:woodland_stride",
+        "name": "Woodland Stride",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level move through natural undergrowth at normal speed without damage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:trackless_step",
+        "name": "Trackless Step",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level leave no trail in natural surroundings unless desired.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:resist_natures_lure",
+        "name": "Resist Natures Lure",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level gain +4 saving throws against fey spell-like abilities. Applies to fey spell-like abilities, and plant spells and effects.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:wild_shape",
+        "name": "Wild Shape",
+        "min_level": 4,
+        "activation": "standard",
+        "summary": "At 4th level gain one use per day, plus one use every two levels. Each use lasts 1 hour per druid level. Unlocks forms at levels 4 (small/medium animal), 6 (large animal), 8 (tiny animal), 10 (plant), 12 (elemental), and expanded elemental forms at 14, 16, and 18. At 20th level uses are at will. This is a polymorph effect and follows polymorph spellcasting restrictions; Natural Spell permits casting while transformed.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:venom_immunity",
+        "name": "Venom Immunity",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "At 9th level become immune to all poisons.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:a_thousand_faces",
+        "name": "A Thousand Faces",
+        "min_level": 13,
+        "activation": "passive",
+        "summary": "At 13th level change appearance at will as alter self.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:timeless_body",
+        "name": "Timeless Body",
+        "min_level": 15,
+        "activation": "passive",
+        "summary": "At 15th level no longer take ability score penalties for aging and cannot be magically aged.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:spontaneous_casting",
+        "name": "Spontaneous Casting",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "At any level, convert a prepared non-domain spell into a summon natures ally spell of equal or lower level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:druid:spellcasting",
+        "name": "Druid Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepared divine spells, Wisdom-based, up to 9th level; caster level equals druid level. Spell slots and access progress each class level.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "druid_animal_companion_effective_level",
+      "druid_wild_shape_duration_and_forms",
+      "druid_nature_bond_domain_or_companion",
+      "druid_spontaneous_summon_conversion"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Druid",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Druid",
+        "ruling": "Each use of Wild Shape lasts 1 hour per druid level (not 1 hour/level total per day); form/size options expand at levels 4, 6, 8, 10, and 12 (not 14, 16, 18); 20th level grants unl"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing (Polymorph & Natural Spell); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Under Core Rulebook polymorph rules, most Wild Shape forms cannot speak or perform somatic gestures, preventing spellcasting unless the druid takes the Natural Spell feat (which su"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:ranger",
+    "name": "Ranger",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 6,
+    "spellcasting": {
+      "kind": "prepared_divine",
+      "ability": "wis",
+      "max_level": 4
+    },
+    "proficiencies": "simple and martial weapons; light armor, medium armor, and shields except tower shields",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:ranger:favored_enemy",
+        "name": "Favored Enemy",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain +2 on specified skill checks and weapon attack and damage rolls against favored enemies. Bonus for one selected enemy increases by +2 at 5th, 10th, 15th, and 20th level; choose additional enemy types at those levels.",
+        "bonuses": [
+          {
+            "target": "attack",
+            "bonus_type": "untyped",
+            "formula": "2 + 2 * floor(@level / 5)",
+            "condition": "attacks against primary selected favored enemy; bonus improves one selection at 5th, 10th, 15th, 20th"
+          },
+          {
+            "target": "damage",
+            "bonus_type": "untyped",
+            "formula": "2 + 2 * floor(@level / 5)",
+            "condition": "weapon damage against primary selected favored enemy"
+          },
+          {
+            "target": "perception",
+            "bonus_type": "untyped",
+            "formula": "2 + 2 * floor(@level / 5)",
+            "condition": "checks against selected favored enemies"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:ranger:track",
+        "name": "Track",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add half ranger level (minimum 1) to Survival checks to follow or identify tracks.",
+        "bonuses": [
+          {
+            "target": "skills",
+            "bonus_type": "untyped",
+            "formula": "max(1, floor(@level / 2))",
+            "condition": "Survival checks to track"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:ranger:wild_empathy",
+        "name": "Wild Empathy",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Improve animal attitudes as Diplomacy, adding ranger level and Charisma modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:combat_style",
+        "name": "Combat Style",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Choose archery or two-weapon combat at 2nd level. Gain style feats at 2nd, 6th, 10th, 14th, and 18th without prerequisites while wearing light or medium armor or no armor. No second style is gained at 6th.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:favored_terrain",
+        "name": "Favored Terrain",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Choose terrain at 3rd; gain +2 initiative, Knowledge (geography), Perception, Stealth, and Survival checks there. Add terrain at 8, 13, 18 and improve one bonus by +2 at 8, 13, 18.",
+        "bonuses": [
+          {
+            "target": "init",
+            "bonus_type": "untyped",
+            "formula": "2 + 2 * floor((@level - 3) / 5)",
+            "condition": "while in selected favored terrain"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:ranger:endurance",
+        "name": "Endurance",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain Endurance as a bonus feat at 3rd level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:hunters_bond",
+        "name": "Hunter\u2019s Bond",
+        "min_level": 4,
+        "activation": "move",
+        "summary": "At 4th level choose an animal companion or use a move action to grant nearby allies half your favored enemy bonus for a number of rounds equal to your Wisdom modifier (minimum 1).",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:spells",
+        "name": "Ranger Spellcasting",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Prepared divine spells, Wisdom-based, up to 4th level; caster level is ranger level minus 3. Spell access begins at 4th and advances by class table.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:woodland_stride",
+        "name": "Woodland Stride",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "At 7th level move through natural undergrowth at normal speed without damage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:swift_tracker",
+        "name": "Swift Tracker",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level track at normal speed without penalty or double speed at \u201310.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:evasion",
+        "name": "Evasion",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "At 9th level take no damage on successful Reflex saves against attacks with half damage on success.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:camouflage",
+        "name": "Camouflage",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "At 12th level use Stealth in natural terrain without cover or concealment.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:ranger:hide_in_plain_sight",
+        "name": "Hide in Plain Sight",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level use Stealth in natural terrain while observed.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "ranger_favored_enemy_bonus",
+      "ranger_favored_terrain_bonus",
+      "ranger_combat_style_feat_selection",
+      "ranger_hunters_bond_shared_bonus"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Ranger",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Ranger",
+        "ruling": "Favored Enemy grants +2 on weapon attack AND damage rolls (plus listed skills), upgrading one enemy by +2 at levels 5, 10, 15, and 20 (`2 + 2 * floor(@level / 5)` for the highest e"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:oracle",
+    "name": "Oracle",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "spellcasting": {
+      "kind": "spontaneous_divine",
+      "ability": "cha",
+      "max_level": 9
+    },
+    "proficiencies": "simple weapons; light and medium armor and shields except tower shields",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:oracle:oracles_curse",
+        "name": "Oracle\u2019s Curse",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose a curse at 1st level. It imposes a persistent drawback and grants benefits that scale with oracle level; curse effects apply even if their conditions are resisted. Curse scales at half oracle level for non-oracles; oracle gains bonus cure or inflict spells known according to alignment.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:oracle:mystery",
+        "name": "Mystery",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose a mystery at 1st level; it grants class skills, bonus spells at levels 2, 4, 6, 8, 10, 12, 14, 16, 18, and 20, and revelations.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:oracle:revelation",
+        "name": "Revelation",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain revelations at 1st, 3rd, 7th, 11th, 15th, and 19th levels, selected from the chosen mystery and subject to prerequisites.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:oracle:spells",
+        "name": "Oracle Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous divine spells, Charisma-based, up to 9th level; spells known and daily slots progress by oracle class table. Caster level equals oracle level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:oracle:bonus_spells",
+        "name": "Mystery Bonus Spells",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain one mystery bonus spell at each even oracle level from 2 through 20.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:oracle:final_revelation",
+        "name": "Final Revelation",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level gain the final revelation of the chosen mystery.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "oracle_mystery_selection",
+      "oracle_revelation_selection_and_scaling",
+      "oracle_oracles_curse_scaling"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide (Oracle); Paizo APG FAQ",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Oracle",
+        "ruling": "Oracles are proficient with simple weapons, light armor, MEDIUM armor, and shields (except tower shields). Revelations are gained at 1st, 3rd, 7th, 11th, 15th, and 19th levels (not"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:inquisitor",
+    "name": "Inquisitor",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 6,
+    "spellcasting": {
+      "kind": "spontaneous_divine",
+      "ability": "wis",
+      "max_level": 6
+    },
+    "proficiencies": "simple weapons, hand crossbow, longbow, repeating crossbow, shortbow, and deity favored weapon; light and medium armor and shields except tower shields",
+    "resource_pools": [
+      {
+        "id": "judgment_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily",
+        "summary": "Daily judgments: 1 at level 1 and +1 every three levels thereafter."
+      },
+      {
+        "id": "bane_rounds",
+        "formula": "@level",
+        "refresh": "daily",
+        "summary": "Rounds of bane per day equal inquisitor level."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:inquisitor:judgment",
+        "name": "Judgment",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Swift action sacred/profane combat judgment: daily uses 1 + floor((@level - 1) / 3); attack/AC/saves scale as 1 + floor(@level / 5), while damage/healing/DR scale as 1 + floor(@level / 3) (fast healing 1 + floor(@level / 3), DR/magic 1 + floor(@level / 5)).",
+        "bonuses": [
+          {
+            "target": "attack",
+            "bonus_type": "sacred",
+            "formula": "1 + floor(@level / 5)",
+            "condition": "justice judgment"
+          },
+          {
+            "target": "damage",
+            "bonus_type": "sacred",
+            "formula": "1 + floor(@level / 3)",
+            "condition": "destruction judgment"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "sacred",
+            "formula": "1 + floor(@level / 5)",
+            "condition": "protection judgment"
+          },
+          {
+            "target": "allSavingThrows",
+            "bonus_type": "sacred",
+            "formula": "1 + floor(@level / 5)",
+            "condition": "purity judgment"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:inquisitor:domain",
+        "name": "Domain",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose one deity domain; use inquisitor level for domain powers and gain no domain bonus spells or slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:monster_lore",
+        "name": "Monster Lore",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add Wisdom modifier to Knowledge checks to identify creature abilities and weaknesses.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:orisons",
+        "name": "Orisons",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Known 0-level spells are reusable and not expended.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:stern_gaze",
+        "name": "Stern Gaze",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain morale bonus equal to half inquisitor level, minimum +1, on Intimidate and Sense Motive checks.",
+        "bonuses": [
+          {
+            "target": "intimidate",
+            "bonus_type": "morale",
+            "formula": "max(1, floor(@level / 2))",
+            "condition": "all Intimidate checks"
+          },
+          {
+            "target": "skills",
+            "bonus_type": "morale",
+            "formula": "max(1, floor(@level / 2))",
+            "condition": "Sense Motive checks"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:inquisitor:cunning_initiative",
+        "name": "Cunning Initiative",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level add Wisdom modifier to initiative.",
+        "bonuses": [
+          {
+            "target": "init",
+            "bonus_type": "untyped",
+            "formula": "@abilities.wis.mod",
+            "condition": ""
+          }
+        ]
+      },
+      {
+        "id": "class_feature:inquisitor:detect_alignment",
+        "name": "Detect Alignment",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level use detect chaos, evil, good, or law at will, one at a time.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:solo_tactics",
+        "name": "Solo Tactics",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level allies count as possessing inquisitor teamwork feats only to determine inquisitor benefits; allies gain no feat benefits unless they possess them.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:teamwork_feat",
+        "name": "Teamwork Feat",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain bonus teamwork feats at levels 3, 6, 9, 12, 15, and 18; can replace most recent feat as standard action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:bane",
+        "name": "Bane",
+        "min_level": 5,
+        "activation": "swift",
+        "summary": "At 5th level spend a swift action to enhance weapons for rounds per day equal to inquisitor level; +2 attack and +2d6 damage versus selected creature type. Greater bane at 12th raises damage to +4d6.",
+        "bonuses": [
+          {
+            "target": "attack",
+            "bonus_type": "enhancement",
+            "formula": "2",
+            "condition": "bane weapon enhancement"
+          },
+          {
+            "target": "damage",
+            "bonus_type": "untyped",
+            "formula": "2",
+            "condition": "bane +2d6 damage; +4d6 at 12th level"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:inquisitor:discern_lies",
+        "name": "Discern Lies",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level use discern lies for a number of rounds per day equal to inquisitor level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:second_judgment",
+        "name": "Second Judgment",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level apply two judgments simultaneously.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:stalwart",
+        "name": "Stalwart",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level use evasion-like benefit for Fortitude and Will saves against attacks with partial effect on success.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:greater_bane",
+        "name": "Greater Bane",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "At 12th level bane damage increases to +4d6.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:exploit_weakness",
+        "name": "Exploit Weakness",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, critical hits bypass damage reduction and regeneration; alternatively create vulnerability to the appropriate energy type.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:third_judgment",
+        "name": "Third Judgment",
+        "min_level": 16,
+        "activation": "passive",
+        "summary": "At 16th level apply three judgments simultaneously.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:slayer",
+        "name": "Slayer",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, choose one judgment; treat inquisitor level as 5 higher when determining its effects.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:true_judgment",
+        "name": "True Judgment",
+        "min_level": 20,
+        "activation": "swift",
+        "summary": "At 20th level once per day declare true judgment; target must make a Fortitude save or die.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:inquisitor:spellcasting",
+        "name": "Inquisitor Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous divine spells, Wisdom-based, up to 6th level; spells known and daily slots progress by inquisitor class tables. Caster level equals inquisitor level.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "inquisitor_judgment_uses_and_bonuses",
+      "inquisitor_bane_rounds_and_damage",
+      "inquisitor_stern_gaze_bonus",
+      "inquisitor_solo_tactics_teamwork_feat"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Inquisitor",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Inquisitor",
+        "ruling": "Inquisitor Judgment scales at levels 3/6/9/12/15/18 for Destruction (`1 + floor(@level / 3)`) and levels 5/10/15/20 for Justice, Protection, and Purity (`1 + floor(@level / 5)`), a"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

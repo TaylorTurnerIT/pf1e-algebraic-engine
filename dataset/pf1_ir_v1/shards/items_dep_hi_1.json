@@ -1,0 +1,1980 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:alchemist_s_atlatl",
+    "name": "Alchemist's Atlatl",
+    "slot": "slotless",
+    "price_gp": 1500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "move",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Alchemist's Atlatl",
+        "action_type": "move",
+        "uses_per_day": -1,
+        "effect": "Launch a nonmagical alchemical splash weapon with double range; magic items and alchemist bombs are unaffected."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ranged Tactics Toolbox",
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide (Alchemist); Paizo APG FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Alchemist is from Advanced Player's Guide (not Core Rulebook). Mutagen grants an alchemical bonus to one physical ability score (not an enhancement bonus) and a +2 natural armor bo"
+      },
+      {
+        "source_citation": "Advanced Player's Guide FAQ (Alchemist: Fast Bombs, Extracts, Crafting)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Per official APG FAQs: (1) Creating and throwing a bomb (ranged touch attack) is a standard action, so Rapid Shot, Two-Weapon Fighting, Haste, and iterative attacks cannot be used "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Ranged Tactics Toolbox",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blackfingers_apron",
+    "name": "Blackfingers Apron",
+    "slot": "slotless",
+    "price_gp": 5240,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Blackfingers Apron",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Use negate aroma on wearer for 1 hour, suspending the bitter armor ability; or draw one tanglefoot bag that crumbles after 1 minute."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boro_bead_2nd_level",
+    "name": "Boro Bead 2nd Level",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reconstitutes one consumed 2nd-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Reconstitutes one consumed 2nd-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Boro Bead 2nd Level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Recharge one consumed 2nd-level extract mixed today; the extract is usable again."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boro_bead_4th_level",
+    "name": "Boro Bead 4th Level",
+    "slot": "slotless",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reconstitutes one consumed 4th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Reconstitutes one consumed 4th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Boro Bead 4th Level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Recharge one consumed 4th-level extract mixed today; the extract is usable again."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boro_bead_5th_level",
+    "name": "Boro Bead 5th Level",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reconstitutes one consumed 5th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Reconstitutes one consumed 5th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Boro Bead 5th Level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Recharge one consumed 5th-level extract mixed today; the extract is usable again."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boro_bead_6th_level",
+    "name": "Boro Bead 6th Level",
+    "slot": "slotless",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Reconstitutes one consumed 6th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Reconstitutes one consumed 6th-level extract mixed earlier that day, including an infusion but excluding potions, elixirs, bombs, mutagens, and mundane alchemy."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Boro Bead 6th Level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Recharge one consumed 6th-level extract mixed today; the extract is usable again."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:formula_alembic",
+    "name": "Formula Alembic",
+    "slot": "slotless",
+    "price_gp": 200,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Gives an alchemist temporary knowledge of an eligible potion or extract formula for 24 hours, as if recorded in the formula book."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Gives an alchemist temporary knowledge of an eligible potion or extract formula for 24 hours, as if recorded in the formula book."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Formula Alembic",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "After heating a potion or eligible alchemist extract for 1 hour, consume the resulting drops to know its formula for 24 hours; the source item remains intact."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_aerial_agility_2",
+    "name": "Headband of Aerial Agility +2",
+    "slot": "headband",
+    "price_gp": 4500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Headband of Aerial Agility +2",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Treat caster level as 1 higher for spells or extracts that grant flight."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_aerial_agility_4",
+    "name": "Headband of Aerial Agility +4",
+    "slot": "headband",
+    "price_gp": 42000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Headband of Aerial Agility +4",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Treat caster level as 1 higher for flight spells or extracts; fly on command three times per day."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_aerial_agility_6",
+    "name": "Headband of Aerial Agility +6",
+    "slot": "headband",
+    "price_gp": 81000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "6",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Headband of Aerial Agility +6",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Treat caster level as 1 higher for flight spells or extracts; use fly on command at will."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:homunculus_clay",
+    "name": "Homunculus Clay",
+    "slot": "slotless",
+    "price_gp": 4100,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:mutagen"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Transfers the donor mutagen's effects to the homunculus; each +2 Constitution it would grant instead gives +1 hp/HD, +1 Fortitude, and +1 poison DC."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:mutagen",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Transfers the donor mutagen's effects to the homunculus; each +2 Constitution it would grant instead gives +1 hp/HD, +1 Fortitude, and +1 poison DC."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Homunculus Clay",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Pour a mutagen onto the clay to create a homunculus that gains the mutagen's benefits and specified Constitution substitutions."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Magical Marketplace",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magical Marketplace",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hybridization_funnel",
+    "name": "Hybridization Funnel",
+    "slot": "slotless",
+    "price_gp": 200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Hybridization Funnel",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Mix two liquid alchemical splash weapons into one vial after 10 minutes and a DC 25 Craft (alchemy) check; holy or unholy water raises DC to 30; the mixture expires after 24 hours."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:orb_of_arcane_research",
+    "name": "Orb of Arcane Research",
+    "slot": "slotless",
+    "price_gp": 7000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 5,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Spellcraft checks to research spells"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Spellcraft checks to research spells"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Orb of Arcane Research",
+        "action_type": "standard",
+        "uses_per_day": 5,
+        "effect": "Gain +5 insight on a Craft (alchemy), Knowledge (arcana), Knowledge (nature), or Spellcraft check to research a spell or extract formula; 5 uses total."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Quests and Campaigns",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Quests and Campaigns",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:poisoner_s_gloves",
+    "name": "Poisoner's Gloves",
+    "slot": "hands",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Poisoner's Gloves",
+        "action_type": "full_round",
+        "uses_per_day": 1,
+        "effect": "Fill either glove with one suitable dose; once per glove per day, deliver it by melee touch, unarmed strike, or hand natural attack."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:preserving_flask_2nd_level",
+    "name": "Preserving Flask 2nd-level",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Preserves one 2nd-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Preserves one 2nd-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Preserving Flask 2nd-level",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Store one 2nd-level extract or infusion indefinitely without daily extract expenditure after its preparation day."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:preserving_flask_4th_level",
+    "name": "Preserving Flask 4th-level",
+    "slot": "slotless",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Preserves one 4th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Preserves one 4th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Preserving Flask 4th-level",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Store one 4th-level extract or infusion indefinitely without daily extract expenditure after its preparation day."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:preserving_flask_5th_level",
+    "name": "Preserving Flask 5th-level",
+    "slot": "slotless",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Preserves one 5th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Preserves one 5th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Preserving Flask 5th-level",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Store one 5th-level extract or infusion indefinitely without daily extract expenditure after its preparation day."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:preserving_flask_6th_level",
+    "name": "Preserving Flask 6th-level",
+    "slot": "slotless",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:extracts"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Preserves one 6th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:extracts",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Preserves one 6th-level extract or infusion indefinitely while retaining its original duration and caster level; it still consumes preparation capacity only on preparation day."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Preserving Flask 6th-level",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Store one 6th-level extract or infusion indefinitely without daily extract expenditure after its preparation day."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:saccadic_focusing_prism",
+    "name": "Saccadic Focusing Prism",
+    "slot": "slotless",
+    "price_gp": 2400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Saccadic Focusing Prism",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Read nonmagical text in one-tenth the normal time and gain benefits from magical text in half the normal time; does not speed spell or extract learning."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Magic Tactics Toolbox",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magic Tactics Toolbox",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shifter_s_headband_2",
+    "name": "Shifter's Headband +2",
+    "slot": "headband",
+    "price_gp": 4500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Shifter's Headband +2",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "For a magic-based form changer, caster level is 1 higher for polymorph spells or extracts."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shifter_s_headband_4",
+    "name": "Shifter's Headband +4",
+    "slot": "headband",
+    "price_gp": 17500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Shifter's Headband +4",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day while polymorphed, assume another form allowed by the current spell or extract."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shifter_s_headband_6",
+    "name": "Shifter's Headband +6",
+    "slot": "headband",
+    "price_gp": 39000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "int",
+        "bonus_type": "enhancement",
+        "formula": "6",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Shifter's Headband +6",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day while polymorphed, assume another form allowed by the current spell or extract; retain the +4 benefit."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:tome_of_dissolution",
+    "name": "Tome of Dissolution",
+    "slot": "slotless",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Tome of Dissolution",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "In darkness, record writing under nondetection and use the tome as formula book or spellbook; eligible necromancy, shadow-subschool, darkness, or shadow spells use half pages."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Blood Of Shadows",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Blood Of Shadows",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vest_of_stable_mutation",
+    "name": "Vest of Stable Mutation",
+    "slot": "chest",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:alchemist:mutagen"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "While any mutagen is active, removes that mutagen's penalties to the wearer's mental ability scores."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:alchemist:mutagen",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "While any mutagen is active, removes that mutagen's penalties to the wearer's mental ability scores."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Vest of Stable Mutation",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "While under any mutagen, ignore its mental ability score penalties."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:volatile_vaporizer_1st_level",
+    "name": "Volatile Vaporizer 1st-level",
+    "slot": "slotless",
+    "price_gp": 2200,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Volatile Vaporizer 1st-level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Destroy this pill and a 1st-level potion to create a 10-foot-radius cloud that gives its full effect to breathing creatures present; infusions also work."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:volatile_vaporizer_2nd_level",
+    "name": "Volatile Vaporizer 2nd-level",
+    "slot": "slotless",
+    "price_gp": 3000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Volatile Vaporizer 2nd-level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Destroy this pill and a 2nd-level potion to create a 10-foot-radius cloud that gives its full effect to breathing creatures present; infusions also work."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:volatile_vaporizer_3rd_level",
+    "name": "Volatile Vaporizer 3rd-level",
+    "slot": "slotless",
+    "price_gp": 3800,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Volatile Vaporizer 3rd-level",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Destroy this pill and a 3rd-level potion to create a 10-foot-radius cloud that gives its full effect to breathing creatures present; infusions also work."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:angelfall_bow",
+    "name": "Angelfall Bow",
+    "slot": "slotless",
+    "price_gp": 26900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Angelfall Bow",
+        "action_type": "swift",
+        "uses_per_day": 3,
+        "effect": "Three times per day imbue the next arrow this round to trip on hit using attack roll as CMB; once per day attempt an immediate dispel check against a light spell or spell-like effect."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:armor_of_the_tireless_warrior",
+    "name": "Armor of the Tireless Warrior",
+    "slot": "armor",
+    "price_gp": 25900,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Adds 2 rounds per day to a barbarian wearer's rage duration."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "2",
+        "note": "Adds 2 rounds per day to a barbarian wearer's rage duration."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Armor of the Tireless Warrior",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Rage duration increases by 2 rounds/day; once daily fatigue enemies as waves of fatigue, or suppress own fatigue/exhaustion penalties for 10 minutes before taking 1d6 nonlethal damage and restoring those conditions."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 53",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 53",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bell_of_obedience",
+    "name": "Bell of Obedience",
+    "slot": "slotless",
+    "price_gp": 157500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "humanoids with the human subtype resisting the bell's compulsion"
+    ],
+    "bonuses": [
+      {
+        "target": "will",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "humanoids with the human subtype resisting the bell's compulsion"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bell of Obedience",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Sound the bell to compel other creatures within 1,000 feet for 1 hour (Will DC 20); effect depends on yoke material."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Lost Treasures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Lost Treasures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:blood_of_baphomet",
+    "name": "Blood of Baphomet",
+    "slot": "slotless",
+    "price_gp": 2250,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Blood of Baphomet",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Consume with a gobbet of flesh: animals are stunned 1 round and risk permanent man-eating template; nonanimals enter rage and risk confusion while raging (Will DC 17)."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 74",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 74",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bloodlight",
+    "name": "Bloodlight",
+    "slot": "slotless",
+    "price_gp": 3970,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bloodlight",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day the wielder uses rage on self; weapon sheds candlelight and glows red during rage and briefly after damaging a living creature."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:book_of_perfect_jokes",
+    "name": "Book of Perfect Jokes",
+    "slot": "slotless",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Diplomacy checks to influence a creature's attitude"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "Diplomacy checks to influence a creature's attitude"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Book of Perfect Jokes",
+        "action_type": "standard",
+        "uses_per_day": 3,
+        "effect": "Cast hideous laughter up to 3/day (Will DC 13); expend mythic power to enrage one target and make other enemies within 30 feet laugh (Will DC 14)."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_swift_fury",
+    "name": "Boots of Swift Fury",
+    "slot": "feet",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "While raging, grants +4 deflection AC against attacks of opportunity caused by movement through/out of threatened areas or spellcasting."
+    ],
+    "bonuses": [
+      {
+        "target": "speed",
+        "bonus_type": "enhancement",
+        "formula": "10",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "4",
+        "note": "While raging, grants +4 deflection AC against attacks of opportunity caused by movement through/out of threatened areas or spellcasting."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Boots of Swift Fury",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "Increase base land speed by 10 feet; while raging gain +4 deflection AC against the specified attacks of opportunity."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:canopic_stone",
+    "name": "Canopic Stone",
+    "slot": "slotless",
+    "price_gp": 28800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Canopic Stone",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day summon a vilkacis that will not attack or possess the bearer, but attacks the nearest other creature; summoning is evil."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 45",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 45",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:choker_of_the_rough_beast",
+    "name": "Choker of the Rough Beast",
+    "slot": "neck",
+    "price_gp": 100000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "+2 profane saves applies only to evil wearers; touch of corruption dice change requires that class ability; Perception penalty applies only to good creatures within 120 feet."
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "profane",
+        "formula": "2",
+        "condition": "evil wearer"
+      },
+      {
+        "target": "perception",
+        "bonus_type": "untyped",
+        "formula": "-2",
+        "condition": "good-aligned creatures within 120 feet"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Choker of the Rough Beast",
+        "action_type": "full_round",
+        "uses_per_day": -1,
+        "effect": "An evil wearer gains +2 profane on saves; touch of corruption damage uses d8s; good creatures within 30 feet risk shaken (Will DC 18); breaking it casts imprisonment on wearer."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:earth_breaker_of_righted_injustice",
+    "name": "Earth Breaker of Righted Injustice",
+    "slot": "slotless",
+    "price_gp": 61340,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "At rage start, adds either devil bane or orc bane weapon property for that rage; selection cannot change until next rage."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "At rage start, adds either devil bane or orc bane weapon property for that rage; selection cannot change until next rage."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Earth Breaker of Righted Injustice",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "While raging, choose devil bane or orc bane for the weapon until the next rage begins."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ebony_bolero",
+    "name": "Ebony Bolero",
+    "slot": "shoulders",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "move",
+    "uses_per_day": 5,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "One shadow assault can force a creature with rage to begin raging for at least 1 round, or 3 rounds for 2 charges."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "One shadow assault can force a creature with rage to begin raging for at least 1 round, or 3 rounds for 2 charges."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Ebony Bolero",
+        "action_type": "move",
+        "uses_per_day": 5,
+        "effect": "Spend 1 of 5 daily-renewing charges to target within 60 feet with a shadow assault; force a rage-capable target to rage at least 1 round, or 3 rounds for 2 charges."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Agents Of Evil",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Agents Of Evil",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:extraction_scarificator",
+    "name": "Extraction Scarificator",
+    "slot": "slotless",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Extraction Scarificator",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "On willing or helpless exposed target deal 1d4 damage plus 1d4 bleed; once daily extract a humor after 6 bleed damage, preserving it 24 hours as a caster-level-3 potion."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 61",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 61",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:flame_of_bakrakhan",
+    "name": "Flame of Bakrakhan",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Converts 1 rage or raging-song round into a 2d6 fire ray, or 3 rage, bloodrage, or song rounds into a 5d6 60-foot line."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "2d6",
+        "note": "Converts 1 rage or raging-song round into a 2d6 fire ray, or 3 rage, bloodrage, or song rounds into a 5d6 60-foot line."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Flame of Bakrakhan",
+        "action_type": "standard",
+        "uses_per_day": -1,
+        "effect": "Spend 1 rage/song round for a 30-foot ranged-touch 2d6 fire beam, or 3 rage/bloodrage/song rounds for a 60-foot 5d6 line (Reflex DC 14 negates)."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Advanced Class Origins",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Origins",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:flask_of_endless_sake",
+    "name": "Flask of Endless Sake",
+    "slot": "slotless",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Flask of Endless Sake",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Once daily drink the flask's randomly selected potion effect from a six-entry list; it cannot be poured out or saved."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 52",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 52",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:globe_of_blizzards",
+    "name": "Globe of Blizzards",
+    "slot": "slotless",
+    "price_gp": 4550,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "move",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Globe of Blizzards",
+        "action_type": "move",
+        "uses_per_day": 1,
+        "effect": "Shake to activate for 1d6 minutes; shatter to create a 2-mile-radius blizzard after 10 minutes, lasting 1 hour, destroying the globe."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "AP 69",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 69",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:goblin_skull_bomb",
+    "name": "Goblin Skull Bomb",
+    "slot": "slotless",
+    "price_gp": 1200,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Goblin Skull Bomb",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Throw or break the skull to deal 5d6 fire damage and possibly catch target on fire (Reflex DC 13); under stated conditions a slain target becomes a replacement bomb."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hamatula_hide",
+    "name": "Hamatula Hide",
+    "slot": "slotless",
+    "price_gp": 44215,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "During rage grants fire resistance 10 and barbed retaliation; fiend-totem rage powers grant +1 profane AC or increase barbs from 1d8+6 to 2d8+6."
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "profane",
+        "formula": "1",
+        "condition": "while raging with lesser fiend totem rage power"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "10",
+        "note": "During rage grants fire resistance 10 and barbed retaliation; fiend-totem rage powers grant +1 profane AC or increase barbs from 1d8+6 to 2d8+6."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Hamatula Hide",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "While raging gain fire resistance 10 and retaliate for 1d8+6 piercing; lesser fiend totem adds +1 profane AC; fiend totem increases retaliation to 2d8+6."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_fearsome_mien",
+    "name": "Helm of Fearsome Mien",
+    "slot": "head",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:barbarian:rage_powers"
+    ],
+    "activation": "free",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Lets wearer use the intimidating glare rage power whenever she rages, if she has the barbarian rage feature."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage_powers",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "Lets wearer use the intimidating glare rage power whenever she rages, if she has the barbarian rage feature."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Helm of Fearsome Mien",
+        "action_type": "free",
+        "uses_per_day": -1,
+        "effect": "Use intimidating glare rage power whenever raging; no effect without rage class feature."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:herbs_of_the_primal_beast",
+    "name": "Herbs of the Primal Beast",
+    "slot": "slotless",
+    "price_gp": 1400,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [
+      "class_feature:barbarian:rage"
+    ],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "On entering rage, a rage-capable humanoid may spend mythic power to gain beast shape II while retaining rage benefits; remaining herb duration ends with rage."
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:barbarian:rage",
+        "hook": "item_specific_interaction",
+        "delta_formula": "0",
+        "note": "On entering rage, a rage-capable humanoid may spend mythic power to gain beast shape II while retaining rage benefits; remaining herb duration ends with rage."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Herbs of the Primal Beast",
+        "action_type": "standard",
+        "uses_per_day": 1,
+        "effect": "Consume for low-light vision and scent for 1 hour; with rage and mythic power, assume animal form as beast shape II while raging."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hero_s_hauberk",
+    "name": "Hero's Hauberk",
+    "slot": "armor",
+    "price_gp": 16600,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "adamantine chain shirt granting DR 2/\u2014 (stacks with other DR/\u2014 up to cap per item prose) and hero-point recovery mechanics; does not require Barbarian Rage"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": "during bardic performance"
+      },
+      {
+        "target": "attack",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "reduction of total attack-roll penalties during bardic performance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Hero's Hauberk",
+        "action_type": "passive",
+        "uses_per_day": -1,
+        "effect": "While raging or in raging song gain light fortification; during bardic performance gain +1 luck on ability/skill checks and reduce total roll penalties by 1."
+      }
+    ],
+    "confidence": 0.86,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

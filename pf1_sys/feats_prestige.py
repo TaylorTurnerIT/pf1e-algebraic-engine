@@ -855,7 +855,7 @@ def compile_multiclass_hero(
     if gear_led.total("aac") > 0:
         def_led.add("aac", "armor", gear_led.total("aac"), "Bracers")
     if shield_ac > 0:
-        def_led.add("ac", "shield", shield_ac, "Shield")
+        def_led.add("sac", "shield", shield_ac, "Shield")
     if gear_led.total("ac") > 0:
         def_led.add("ac", "deflection", gear_led.total("ac"), "Ring of Protection")
     if gear_led.total("nac") > 0:
@@ -872,7 +872,7 @@ def compile_multiclass_hero(
         con_m += 2
 
     eff_dex = min(dex_m, prof.get("armor_max_dex", 9))
-    ac = 10 + eff_dex + int(round(def_led.total("aac") + def_led.total("ac") + def_led.total("nac")))
+    ac = 10 + eff_dex + int(round(def_led.total("aac") + def_led.total("sac") + def_led.total("ac") + def_led.total("nac")))
     touch_ac = 10 + dex_m + int(round(def_led.total("ac")))
 
     sv_res = int(round(gear_led.total("allSavingThrows")))
@@ -882,7 +882,7 @@ def compile_multiclass_hero(
     hp = max(10, hp_base + con_m * total_lvl)
     dr_amt = (1 + pr_lvls // 2) if primary_prestige == "Stalwart Defender" else 0
 
-    # 5. Attacks (Melee & Ranged)
+    # 5. Attacks (Melee & Ranged — official PF1e CRB DR enhancement bypass tiers)
     w_name, w_die, w_type, w_mats, str_mult = prof["weapon"]
     two_handed = (str_mult >= 1.5)
     use_dex_atk = (role == "flanker") or (primary_prestige in ("Duelist", "Shadowdancer", "Assassin"))
@@ -891,7 +891,16 @@ def compile_multiclass_hero(
     prec_bonus = pr_lvls if primary_prestige == "Duelist" else 0
     smite_atk = max(0, cha_m) if primary_prestige == "Hellknight" else 0
     smite_dmg = pr_lvls if primary_prestige == "Hellknight" else 0
-    mats = w_mats | (frozenset({"magic"}) if w_enh > 0 else frozenset())
+    _mset = set(w_mats)
+    if w_enh >= 1:
+        _mset.add("magic")
+    if w_enh >= 3:
+        _mset.update({"cold_iron", "silver"})
+    if w_enh >= 4:
+        _mset.add("adamantine")
+    if w_enh >= 5:
+        _mset.update({"good", "evil", "lawful", "chaotic"})
+    mats = frozenset(_mset)
 
     melee_full: List[AttackSpec] = []
     cur_b = bab
@@ -1000,7 +1009,7 @@ def compile_multiclass_hero(
     base_hero = CreatureV2(
         name=disp_name, cr=float(total_lvl), ctype="humanoid", size="Medium", footprint=1,
         hp=hp, ac=ac, touch_ac=touch_ac, fort=fort, ref=ref, will=will,
-        cmd=10 + bab + str_m + dex_m, init_mod=dex_m,
+        cmd=10 + bab + str_m + dex_m + int(round(def_led.total("ac"))), init_mod=dex_m,
         land_sq=6, fly_sq=0, reach_sq=1,
         melee_full=tuple(melee_full), melee_single=melee_full[0],
         ranged_full=tuple(ranged_full), ranged_single=ranged_full[0] if ranged_full else None,

@@ -1,0 +1,249 @@
+{
+  "total_audited": 30,
+  "exact": 4,
+  "minor_omission": 12,
+  "defect": 14,
+  "semantic_fidelity_pct": 53.3,
+  "findings": [
+    {
+      "audit_id": "class:fighter",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "defect",
+      "issue": "Armor Training speed is modeled as a numeric 5-foot bonus with an incorrect level formula. The rule instead permits normal speed in medium armor, then heavy armor at level 7; armor-check penalty and maximum Dexterity bonuses also lack mechanics. The modeled Heavy Armor Training at level 19 is not a CRB feature.",
+      "recommended_fix": "Remove the unsupported speed formula and level-19 feature. Model the level 3/7/11/15 armor-check and Dexterity changes and normal-speed armor permissions at levels 3 and 7."
+    },
+    {
+      "audit_id": "class:cleric",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "minor_omission",
+      "issue": "Core progression, saves, channel dice, and uses are represented. The channel DC bonus is split into a base formula and a separate Charisma modifier in prose, which leaves the structured bonus incomplete.",
+      "recommended_fix": "Represent channel DC as 10 + floor(cleric level / 2) + Charisma modifier in one formula."
+    },
+    {
+      "audit_id": "class:magus",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "minor_omission",
+      "issue": "Core class progressions and feature levels match the source. Several level-dependent bonuses and actions remain only in summaries, including the Improved Spell Combat concentration progression.",
+      "recommended_fix": "Add structured scaling and action fields for the listed features where the IR supports them."
+    },
+    {
+      "audit_id": "class:druid",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "minor_omission",
+      "issue": "Core class chassis and wild shape progression are broadly correct. Wild shape is represented as a DC bonus equal to level, although the level formula governs duration, and the uses formula is not gated before level 4.",
+      "recommended_fix": "Represent wild shape duration and uses as scaling mechanics, gated from level 4, and remove the DC bonus."
+    },
+    {
+      "audit_id": "class:bard",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "minor_omission",
+      "issue": "The class chassis and key progressions match. Some feature effects and their exact restrictions are compressed into summaries rather than structured mechanics.",
+      "recommended_fix": "Retain the current progression and add structured conditions and scaling for performance features when supported."
+    },
+    {
+      "audit_id": "class:monk",
+      "category": "holistic_class",
+      "shard": "classes",
+      "grade": "defect",
+      "issue": "Ki points have a stated minimum of 0, but the Pathfinder monk ki pool has a minimum of 1. Still Mind is typed as resistance although the source grants an untyped +2 bonus against enchantment.",
+      "recommended_fix": "Set the ki pool minimum to 1 and change the Still Mind bonus type to untyped."
+    },
+    {
+      "audit_id": "item:boots_of_speed",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "exact",
+      "issue": "The 10 nonconsecutive daily haste rounds and free-action activation match the source.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:robe_of_blending",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "minor_omission",
+      "issue": "The once-daily alter self effect and duration are represented. The ability to end the effect early and speak and understand the chosen form’s basic racial languages are omitted.",
+      "recommended_fix": "Add the early-ending option and language benefit to the granted action."
+    },
+    {
+      "audit_id": "item:ring_of_heroes",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "defect",
+      "issue": "The effect requires the ring to be worn for 24 hours, and using its hero-point power permanently destroys its powers. Neither required condition appears in the IR; the daily use value of 0 also obscures the one-time power.",
+      "recommended_fix": "Add the 24-hour wear condition and a one-time action that permanently expends the ring’s powers."
+    },
+    {
+      "audit_id": "item:plagueborn_mantle",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "defect",
+      "issue": "The +1 resistance bonus is correctly typed, but the conditional virulent miasma and diseased-wearer touch attack are not represented. The DC 15 Fortitude save and disease-transfer condition are missing.",
+      "recommended_fix": "Add the two disease-dependent powers, their exact activation and daily limit, and the DC 15 Fortitude save."
+    },
+    {
+      "audit_id": "item:gloves_of_pulverizing_disruption",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "defect",
+      "issue": "The IR omits the three daily touch attacks, eligible targets, 3d4 damage, and the 24-hour stored dust effect that grants +2 on the next dirty trick attempt.",
+      "recommended_fix": "Represent the three-use attack, target and damage restrictions, and conditional dust bonus with its 24-hour expiration."
+    },
+    {
+      "audit_id": "item:magnetist_s_gloves",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "exact",
+      "issue": "The three daily standard-action disarm attempts, metal-item and free-hand requirements, movement of the item, catch check, and failure behavior match the source.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "item:vishkanya_periapt",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "defect",
+      "issue": "The IR records the vishkanya condition but omits the explicit +1 increase to venom saving throw DC. The other conditional racial trait uses and weapon-envenoming action are represented.",
+      "recommended_fix": "Add a conditional +1 venom save DC bonus for a vishkanya wearer."
+    },
+    {
+      "audit_id": "item:headband_of_ponderous_recollection",
+      "category": "standalone_item",
+      "shard": "items",
+      "grade": "minor_omission",
+      "issue": "The enhancement bonus and staged Knowledge checks are represented. The granted Knowledge skill ranks are mentioned only generally, without the rank count and the headband-of-vast-intelligence rules they inherit.",
+      "recommended_fix": "Specify the skill-rank benefit and Knowledge-skill restriction using the referenced headband rules."
+    },
+    {
+      "audit_id": "item:boro_bead_1st_level",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_pilot_luna",
+      "grade": "minor_omission",
+      "issue": "The alchemist dependency and daily extract recall are represented. The bead’s fixed spell level and exclusion of potions, elixirs, bombs, mutagens, and nonmagical alchemical items are absent.",
+      "recommended_fix": "Record the bead’s level and eligible extract or infusion types, including explicit exclusions."
+    },
+    {
+      "audit_id": "item:preserving_flask_4th_level",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_hi_1",
+      "grade": "minor_omission",
+      "issue": "The preserved extract duration, caster level, and preparation-day expenditure are represented. The IR does not make the alchemist/extract eligibility condition explicit, and it does not encode the specific flask level as a usage constraint beyond its name.",
+      "recommended_fix": "Add explicit alchemist extract eligibility and a 4th-level storage constraint."
+    },
+    {
+      "audit_id": "item:page_of_spell_knowledge_2nd_level",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_hi_7",
+      "grade": "defect",
+      "issue": "The dependency is restricted to sorcerer spells, but the source applies to any spontaneous spellcaster whose class list includes the chosen spell. Eligibility conditions are missing, and the page is incorrectly modeled as adding only a sorcerer spell known.",
+      "recommended_fix": "Represent spontaneous spellcasting and class-list eligibility generically, with one chosen 2nd-level spell treated as known for the eligible bearer."
+    },
+    {
+      "audit_id": "item:rod_of_beguiling",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_p02",
+      "grade": "minor_omission",
+      "issue": "The core bonuses and bard performance interaction match. The IR does not list the exact affected performances separately, and the conditional flag applies broadly despite several bonuses affecting every wielder.",
+      "recommended_fix": "Scope the bard condition to the performance effects and explicitly name fascinate, suggestion, and mass suggestion."
+    },
+    {
+      "audit_id": "item:druid_s_vestment",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_p06",
+      "grade": "defect",
+      "issue": "The extra wild shape use is modeled, but the source grants it only while worn by a character with wild shape. The IR has no condition and marks the item unconditional.",
+      "recommended_fix": "Set is_conditional to true and add the wild shape eligibility condition."
+    },
+    {
+      "audit_id": "item:ring_of_revelation_greater",
+      "category": "class_feature_dependent_item",
+      "shard": "items_dep_p09",
+      "grade": "defect",
+      "issue": "Conditions list oracle mystery and level requirements, but is_conditional is false. The source also explicitly excludes non-oracles and Use Magic Device, which the IR does not capture.",
+      "recommended_fix": "Set is_conditional to true and encode oracle, matching mystery, revelation-level, and no-UMD requirements."
+    },
+    {
+      "audit_id": "feat:vital_strike",
+      "category": "feat",
+      "shard": "feats_pilot_luna.json",
+      "grade": "exact",
+      "issue": "The +6 base attack prerequisite and doubled weapon damage dice for a single attack match Vital Strike.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "feat:selective_channeling",
+      "category": "feat",
+      "shard": "feats_pilot_luna.json",
+      "grade": "minor_omission",
+      "issue": "The channel-energy dependency and general choice of affected creatures are represented. The feat’s limit, excluding up to the Charisma modifier in creatures, is absent.",
+      "recommended_fix": "Add the number of creatures that can be excluded, limited to the Charisma modifier."
+    },
+    {
+      "audit_id": "feat:improved_grapple",
+      "category": "feat",
+      "shard": "feats_scale_luna.json",
+      "grade": "defect",
+      "issue": "The +2 grapple CMB is present, but the +2 CMD against grapple attempts and the rule that grappling does not provoke attacks of opportunity are omitted from mechanics. The embedded trigger text contains unrelated stamina material.",
+      "recommended_fix": "Add the CMD bonus and no-provocation effect, and remove unrelated stamina text from the feat trigger."
+    },
+    {
+      "audit_id": "feat:startoss_comet",
+      "category": "feat",
+      "shard": "feats_scale_luna.json",
+      "grade": "defect",
+      "issue": "The benefit text specifies a standard action, but the compiled activation is passive and no trigger/action structure represents the attack. The embedded text does not establish the IR’s activation field.",
+      "recommended_fix": "Set activation to standard and model the first attack, conditional second attack, one-per-round limit, and Vital Strike interaction."
+    },
+    {
+      "audit_id": "feat:extra_rogue_talent",
+      "category": "feat",
+      "shard": "feats_scale_luna.json",
+      "grade": "exact",
+      "issue": "The rogue talent prerequisite, dependency, and one additional rogue talent match the feat benefit.",
+      "recommended_fix": "None."
+    },
+    {
+      "audit_id": "spell:dispel_magic",
+      "category": "spell",
+      "shard": "spells_pilot_luna.json",
+      "grade": "minor_omission",
+      "issue": "Spell level, school, action, save, and spell resistance are correct. The mechanics omit targeted dispel, counterspell, and item suppression rules, including the caster-level check cap.",
+      "recommended_fix": "Add the targeted dispel, counterspell, and item suppression procedures and their check limits."
+    },
+    {
+      "audit_id": "spell:wall_of_ice",
+      "category": "spell",
+      "shard": "spells_pilot_luna.json",
+      "grade": "minor_omission",
+      "issue": "Level, school, action, spell resistance, and the special adjacent-creature Reflex save are correct. The compiled effect text is truncated and omits the wall and hemisphere rules, damage, and duration details.",
+      "recommended_fix": "Preserve the complete wall and hemisphere mechanics, including dimensions, damage, and duration."
+    },
+    {
+      "audit_id": "spell:prismatic_spray",
+      "category": "spell",
+      "shard": "spells_scale_luna.json",
+      "grade": "defect",
+      "issue": "The school is misspelled as evoation, the save type is incorrectly represented as Reflex for the whole spell, and the compiled mechanics omit all seven ray effects and their different saves. The source prose also omits the detailed ray table present in Foundry prose.",
+      "recommended_fix": "Correct the school to evocation and encode the blindness rule, each ray’s damage or effect, and its applicable Reflex, Fortitude, or Will save."
+    },
+    {
+      "audit_id": "spell:call_lightning_storm",
+      "category": "spell",
+      "shard": "spells_scale_luna.json",
+      "grade": "defect",
+      "issue": "The compiled spell has no save, but each bolt permits a Reflex save for half damage. The 5d6/5d10 damage and 15-bolt maximum appear in source prose but are absent from compiled mechanics.",
+      "recommended_fix": "Set Reflex half and encode the damage by weather condition and the 15-bolt maximum."
+    },
+    {
+      "audit_id": "spell:divine_power",
+      "category": "spell",
+      "shard": "spells_scale_luna.json",
+      "grade": "defect",
+      "issue": "The compiled mechanics omit the luck bonus formula and maximum, temporary hit points per caster level, and additional full-attack attack. These are the spell’s central effects.",
+      "recommended_fix": "Encode the +1 luck bonus per three caster levels to +6, temporary hit points equal to caster level, and nonstacking extra attack during a full attack."
+    }
+  ]
+}

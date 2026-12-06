@@ -1,0 +1,578 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:bard",
+    "name": "Bard",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 6,
+    "proficiencies": "Simple weapons; longsword, rapier, sap, short sword, shortbow, whip; light armor and shields except tower shields. Bard spells ignore arcane spell failure in light armor and with shields.",
+    "casting": {
+      "tradition": "arcane",
+      "ability": "cha",
+      "preparation": "spontaneous",
+      "spell_levels": "0-6",
+      "caster_level": "class level",
+      "slot_progression": "CRB Bard table; Charisma bonus slots; spells known follow Bard Spells Known table",
+      "save_dc": "10 + spell_level + Charisma modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "bardic_performance_rounds",
+        "formula": "4 + @abilities.cha.mod + (@level - 1) * 2",
+        "refresh": "daily"
+      },
+      {
+        "id": "spell_slots",
+        "formula": "CRB Bard table + Charisma bonus slots",
+        "refresh": "daily"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:bard:bardic_performance",
+        "name": "Bardic Performance",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Uses Perform and audible or visual components; starts as a standard action, move action at 7th level, and swift action at 13th. Maintain one effect per round as a free action. Daily rounds equal 4 + Charisma modifier + 2 per bard level after 1st. Ends if the bard cannot maintain it.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:bardic_knowledge",
+        "name": "Bardic Knowledge",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add half bard level (minimum +1) on all Knowledge checks and may attempt Knowledge checks untrained.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:versatile_performance",
+        "name": "Versatile Performance",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level and every 4 levels thereafter, choose a Perform skill. Act substitutes for Bluff and Sense Motive; comedy for Bluff and Diplomacy; dance for Acrobatics and Fly; oratory for Diplomacy and Sense Motive; percussion for Handle Animal and Intimidate; string for Bluff and Diplomacy; wind for Diplomacy and Handle Animal; keyboard for Diplomacy and Intimidate; sing for Bluff and Sense Motive.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:inspire_courage",
+        "name": "Inspire Courage",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Allies able to perceive the audible or visual performance gain +1 morale on saves against charm and fear and +1 competence on attack and weapon damage rolls, rising to +2 at 5th, +3 at 11th, and +4 at 17th.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:countersong",
+        "name": "Countersong",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use a Perform check each round to oppose sonic or language-dependent magical effects affecting creatures within 30 feet; targets use the bard check in place of a save when higher.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:fascinate",
+        "name": "Fascinate",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use a visible or audible performance to fascinate eligible creatures that can perceive it; Will save DC is performance-based, and obvious threats or hostile actions end the effect.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:inspire_competence",
+        "name": "Inspire Competence",
+        "min_level": 3,
+        "activation": "standard",
+        "summary": "Grant an ally able to see and hear the bard a competence bonus on skill checks; bonus is +2 at 3rd level, rising by +1 every 4 bard levels.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:spells",
+        "name": "Bard Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous Charisma-based arcane casting from the bard list, 0th\u20136th level. Spells known and daily slots follow bard tables; add Charisma bonus slots. Every bard spell has a verbal component. Cantrips are known and cast without expending slots. Bard spells always have verbal components and cannot benefit from Silent Spell. Bard spells always have verbal components and cannot benefit from Silent Spell.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:well_versed",
+        "name": "Well-Versed",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain +4 bonus on saving throws against bardic performance, sonic, and language-dependent effects.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:bard:lore_master",
+        "name": "Lore Master",
+        "min_level": 5,
+        "activation": "free",
+        "summary": "At 5th, take 10 on trained Knowledge checks even when distracted or threatened. Once per day, take 20 on a Knowledge check as a standard action; gain one additional daily use at 11th and 17th.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "bardic_performance_round_pool",
+      "performance_activation_action_by_level",
+      "performance_audible_visual_immunity",
+      "inspire_courage_morale_and_competence_bonuses",
+      "bardic_knowledge_untrained_knowledge",
+      "versatile_performance_skill_substitution",
+      "bard_spells_known_and_daily_slots",
+      "bard_spell_dc_charisma"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Bard",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Bard",
+        "ruling": "Versatile Performance maps Perform (percussion) to Handle Animal and Intimidate (not Ride), and includes 9 total Perform categories (adding Act, Comedy, Dance, Oratory). Inspire Co"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:sorcerer",
+    "name": "Sorcerer",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "All simple weapons; no armor or shields; armor can cause arcane spell failure for spells with somatic components.",
+    "casting": {
+      "tradition": "arcane",
+      "ability": "cha",
+      "preparation": "spontaneous",
+      "spell_levels": "0-9",
+      "caster_level": "class level",
+      "slot_progression": "CRB Sorcerer table plus Charisma bonus slots; spells known follow Sorcerer Spells Known table and bloodline additions",
+      "save_dc": "10 + spell_level + Charisma modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "spell_slots",
+        "formula": "CRB Sorcerer table + Charisma bonus slots",
+        "refresh": "daily"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:sorcerer:bloodline",
+        "name": "Bloodline",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose one bloodline at 1st level; choice cannot be changed. Bloodline grants an additional class skill, bloodline arcana, powers, bonus spells at 3rd level and every 2 levels thereafter, and bonus feats at 7th level and every 6 levels thereafter.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:bloodline_arcana",
+        "name": "Bloodline Arcana",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain the arcana associated with the selected bloodline; its specific trigger and effect are bloodline-dependent and modify spell resolution. Bloodline arcana modify spells cast, not spell-like abilities. Bloodline arcana modify spells cast, not spell-like abilities.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:eschew_materials",
+        "name": "Eschew Materials",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Eschew Materials as a bonus feat at 1st level; it waives noncostly material components subject to that feat.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Know the number of 0-level spells shown on the Spells Known table. Cast known cantrips without expending daily spell slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:spells",
+        "name": "Sorcerer Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous Charisma-based arcane casting from the sorcerer/wizard list, 0th\u20139th level. Known spells follow the fixed class table, with bloodline spells added; daily slots follow the class table plus Charisma bonus slots. May replace one known spell at 4th level and every even level thereafter, subject to spell-level limits. Applying metamagic normally changes a standard-action spell to a full-round action, unless Quickened. Applying metamagic normally changes a standard-action spell to a full-round action, unless Quickened.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:bloodline_powers",
+        "name": "Bloodline Powers",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain bloodline-specific powers at levels defined by the chosen bloodline; powers and their action, uses, save DC, and scaling are bloodline-dependent.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:bloodline_spells",
+        "name": "Bloodline Spells",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Learn an additional spell from the chosen bloodline at 3rd level and every two levels thereafter; these spells are additional to normal spells known and cannot be exchanged.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:sorcerer:bloodline_bonus_feats",
+        "name": "Bloodline Bonus Feats",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Gain one feat from the chosen bloodline list at 7th level and every six levels thereafter; all prerequisites must be met.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "bloodline_choice_and_power_hooks",
+      "bloodline_arcana_spell_modifiers",
+      "bloodline_spells_known_additions",
+      "bloodline_bonus_feat_schedule",
+      "eschew_materials_component_handling",
+      "sorcerer_spell_slots_and_known",
+      "cantrips_unlimited_casting",
+      "sorcerer_spell_dc_charisma"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing (Sorcerer); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Core Sorcerer HD, BAB, saves, spells known/slots, and bloodline progression match CRB. However, spontaneous casting increases casting time when applying metamagic feats (standard a"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:witch",
+    "name": "Witch",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "All simple weapons; no armor or shields; armor can cause arcane spell failure for spells with somatic components.",
+    "casting": {
+      "tradition": "arcane",
+      "ability": "int",
+      "preparation": "prepared through familiar",
+      "spell_levels": "0-9",
+      "caster_level": "class level",
+      "slot_progression": "APG Witch table plus Intelligence bonus slots; spells stored and prepared through familiar",
+      "save_dc": "10 + spell_level + Intelligence modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "spell_slots",
+        "formula": "APG Witch table + Intelligence bonus slots",
+        "refresh": "daily"
+      },
+      {
+        "id": "hex_uses",
+        "formula": "unlimited, subject to each hex frequency and target restrictions",
+        "refresh": "per hex"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:witch:hex",
+        "name": "Hex",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Gain one hex at 1st level, another at 2nd, then one every 2 witch levels. Unless a hex says otherwise, use is a standard action that does not provoke. Save DC = 10 + floor(witch level / 2) + Intelligence modifier; a hex cannot be selected more than once. Hexes are supernatural and do not allow spell resistance. Cackle is limited to once per round. Evil Eye stacks simultaneously only across distinct statistics; repeating a statistic resets duration. Slumber locks the target out for 24 hours whether or not its save succeeds. Hexes are supernatural and do not allow spell resistance. Cackle is limited to once per round. Evil Eye stacks simultaneously only across distinct statistics; repeating a statistic resets duration. Slumber locks the target out for 24 hours whether or not its save succeeds.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:witchs_familiar",
+        "name": "Witch's Familiar",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "A familiar is the witch\u2019s conduit for patron magic and stores all spells the witch knows. Prepare spells after 8 hours of rest and 1 hour communing with the familiar; familiar loss restricts access and replacement follows class rules.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:patron_spells",
+        "name": "Patron Spells",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose a patron at 1st level. Add patron spells to the familiar at each even level from 2nd through 18th.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:major_hex",
+        "name": "Major Hex",
+        "min_level": 10,
+        "activation": "standard",
+        "summary": "At 10th level, gain one major hex choice. Major hexes use their listed actions, targets, effects, and saves; save DC uses 10 + half witch level + Intelligence modifier unless a specific hex states otherwise.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:grand_hex",
+        "name": "Grand Hex",
+        "min_level": 18,
+        "activation": "standard",
+        "summary": "At 18th level, gain one grand hex choice. Grand hex effects and saves follow their individual descriptions and use the witch hex save DC unless specified.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare the number of 0-level spells listed on the Witch table. Cast prepared cantrips without expending them; metamagic cantrips using higher slots are expended normally.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:spells",
+        "name": "Witch Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Intelligence-based prepared arcane casting from the witch list, 0th\u20139th level. Witch may know any number of spells. Prepare spells through the familiar after rest and communion; daily slots follow the class table plus Intelligence bonus slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:hex_progression",
+        "name": "Hex Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain hex choices at levels 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, and 20; major hex access begins at 10th and grand hex access at 18th.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:witch:familiar_spell_storage",
+        "name": "Familiar Spell Storage",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "The familiar stores witch spells and enables preparation; spell access, familiar survival, replacement, and patron additions interact with the witch spellbook rules.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "hex_save_dc_intelligence_and_half_level",
+      "hex_action_and_target_frequency",
+      "major_hex_level_gate_10",
+      "grand_hex_level_gate_18",
+      "familiar_spell_storage_and_preparation",
+      "patron_spell_list_additions",
+      "witch_spell_slots_and_cantrips"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Witch",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Witch",
+        "ruling": "Witch is an Advanced Player's Guide class, so its spell slot progression references the APG Witch table (not CRB). Patron is chosen at 1st level, and patron bonus spells are added "
+      },
+      {
+        "source_citation": "Advanced Player's Guide FAQ (Witch Hexes: Cackle, Evil Eye, Slumber)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fn",
+        "ruling": "Per official APG FAQs: (1) Cackle can only be used once per round (a witch cannot trade her standard action for a second move action to double-cackle); (2) Evil Eye can affect the "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "class",
+    "id": "class:summoner",
+    "name": "Summoner",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "All simple weapons; light armor. Summoner spells ignore arcane spell failure in light armor; medium or heavy armor and shields can cause failure.",
+    "casting": {
+      "tradition": "arcane",
+      "ability": "cha",
+      "preparation": "spontaneous",
+      "spell_levels": "0-6",
+      "caster_level": "class level",
+      "slot_progression": "APG Summoner table; Charisma bonus slots; spells known follow Summoner Spells Known table",
+      "save_dc": "10 + spell_level + Charisma modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "spell_slots",
+        "formula": "APG Summoner table + Charisma bonus slots",
+        "refresh": "daily"
+      },
+      {
+        "id": "summon_monster_uses",
+        "formula": "3 + @abilities.cha.mod",
+        "refresh": "daily"
+      },
+      {
+        "id": "bond_senses_rounds",
+        "formula": "@level",
+        "refresh": "daily"
+      },
+      {
+        "id": "makers_call_uses",
+        "formula": "1 + floor((@level - 6) / 4)",
+        "refresh": "daily, available from level 6"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:summoner:eidolon",
+        "name": "Eidolon",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a bonded outsider whose Hit Dice, saves, skills, feats, abilities, and evolution-point pool scale with summoner level. Summoning takes 1 minute; it remains until dismissed or banished, returns with half hit points if slain, and cannot be summoned again until the following day after death.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:summon_monster",
+        "name": "Summon Monster",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use summon monster I as a spell-like ability 3 + Charisma modifier times per day, only while the eidolon is unsummoned. Creatures remain 1 minute per level. Spell level rises by one at 3rd level and every 2 levels thereafter, reaching IX at 17th; at 19th may use gate or IX. Only one such effect may be active.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:life_link",
+        "name": "Life Link",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "When eidolon damage would send it home, summoner may sacrifice any number of hit points to prevent equal damage. Distance reduces eidolon current and maximum hit points to half beyond 100 feet, to one quarter beyond 1,000 feet, and returns it home beyond 10,000 feet.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:shield_ally",
+        "name": "Shield Ally",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, while within eidolon reach, summoner gains +2 shield bonus to AC and +2 circumstance bonus on saves. This does not apply while the eidolon is grappled, helpless, paralyzed, stunned, or unconscious.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:aspect",
+        "name": "Aspect",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "At 10th level, divert up to 2 evolution points from the eidolon pool to gain eligible evolutions personally. Cannot select ability increase. Reassign when eidolon evolutions can be changed.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Know cantrips as shown on the Summoner Spells Known table. Cast known cantrips any number of times per day.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:spells",
+        "name": "Summoner Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneous Charisma-based arcane casting from the summoner list, 0th\u20136th level. Spells known follow the class table and may be exchanged at 5th level and every three levels thereafter; daily slots follow the class table plus Charisma bonus slots. Unchained Summoner is a distinct variant with a revised spell list and eidolon outsider subtypes; this record describes the APG class. Unchained Summoner is a distinct variant with a revised spell list and eidolon outsider subtypes; this record describes the APG class.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:bond_senses",
+        "name": "Bond Senses",
+        "min_level": 2,
+        "activation": "standard",
+        "summary": "At 2nd level, share the eidolon\u2019s senses as a standard action for a total of summoner level rounds per day while both are on the same plane; end as a free action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:greater_shield_ally",
+        "name": "Greater Shield Ally",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "At 12th level, allies within eidolon reach gain +2 shield bonus to AC and +2 circumstance bonus on saves; these become +4 for the summoner. Does not apply if eidolon is incapacitated as defined by the ability.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:life_bond",
+        "name": "Life Bond",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, transfer damage from the summoner to the eidolon, one point at a time, when damage would reduce the summoner below 0 hit points; stop when the eidolon reaches negative Constitution.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:makers_call",
+        "name": "Maker's Call",
+        "min_level": 6,
+        "activation": "standard",
+        "summary": "At 6th level, call the eidolon to the summoner's side, subject to the ability's range and daily-use rules.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:summoner:transposition",
+        "name": "Transposition",
+        "min_level": 8,
+        "activation": "standard",
+        "summary": "At 8th level, switch places with the eidolon as the summoner ability specifies.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "eidolon_evolution_pool_and_shared_level_scaling",
+      "eidolon_distance_hit_point_thresholds",
+      "life_link_damage_transfer",
+      "summon_monster_shared_eidolon_exclusivity",
+      "summon_monster_uses_charisma",
+      "summon_spell_level_by_summoner_level",
+      "shield_ally_reach_and_incapacitation",
+      "aspect_diverts_evolution_points",
+      "bond_senses_same_plane_and_daily_rounds",
+      "summoner_spell_slots_known_and_dc"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Advanced Player's Guide, Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner",
+        "ruling": "At 14th level, Life Bond transfers excess damage that would reduce the summoner below 0 HP from the summoner to the eidolon (1 point at a time until the eidolon reaches negative Co"
+      },
+      {
+        "source_citation": "Pathfinder Unchained, Unchained Summoner",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Summoner%20(Unchained)",
+        "ruling": "Pathfinder Unchained introduced the Unchained Summoner (mandatory in PFS), which rebalances the APG Summoner spell list (moving early-access spells such as Haste from 2nd to 3rd le"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "errata_count": 2,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

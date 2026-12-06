@@ -1,0 +1,1176 @@
+{
+  "version": "5.5.0",
+  "dataset_manifest": {
+    "classes_holistic": 26,
+    "canonical_class_features": 279,
+    "interaction_hooks": 173,
+    "items_standalone_verified": 1131,
+    "items_dependent_unblocked": 218,
+    "items_deferred_queue": 0,
+    "feats_verified": 181,
+    "spells_verified": 1763,
+    "buffs_verified": 189,
+    "total_active_ir_records": 3508,
+    "rejected_records": 0,
+    "warnings": 24
+  },
+  "source_origins": {
+    "codex_luna": 1039,
+    "foundry_direct": 1983,
+    "foundry_direct_actions": 486
+  },
+  "pilot_vs_scale_growth": {
+    "classes": {
+      "v5_0_pilot": 8,
+      "v5_5_scale": 26
+    },
+    "canonical_features": {
+      "v5_0_pilot": 97,
+      "v5_5_scale": 279
+    },
+    "deferred_items_remaining": {
+      "v5_0_pilot": 379,
+      "v5_5_scale": 0
+    },
+    "total_active_ir_records": {
+      "v5_0_pilot": 332,
+      "v5_5_scale": 3508
+    }
+  },
+  "pareto_frontier": {
+    "v4_baseline_scored_items": 124,
+    "v5_scored_items": 1122,
+    "v5_pareto_optimal": 60,
+    "v5_strictly_dominated": 1062,
+    "new_luna_pareto_champions_count": 41,
+    "top_luna_pareto_champions": [
+      {
+        "name": "Crystal Tiara",
+        "slot": "head",
+        "price_gp": 1000,
+        "power_pts": 34.5,
+        "pts_per_1k_gp": 34.5,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Beast-Bond Brand",
+        "slot": "slotless",
+        "price_gp": 1000,
+        "power_pts": 18.0,
+        "pts_per_1k_gp": 18.0,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:druid:animal_companion"
+        ]
+      },
+      {
+        "name": "Strand of Many Prayer Beads",
+        "slot": "slotless",
+        "price_gp": 900,
+        "power_pts": 15.0,
+        "pts_per_1k_gp": 16.667,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Brilliant Flash Symbol",
+        "slot": "slotless",
+        "price_gp": 1600,
+        "power_pts": 21.0,
+        "pts_per_1k_gp": 13.125,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:cleric:channel_energy"
+        ]
+      },
+      {
+        "name": "Sash of the War Champion",
+        "slot": "chest",
+        "price_gp": 4000,
+        "power_pts": 36.0,
+        "pts_per_1k_gp": 9.0,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:fighter:armor_training",
+          "class_feature:fighter:bravery"
+        ]
+      },
+      {
+        "name": "Quick Runner's Shirt",
+        "slot": "chest",
+        "price_gp": 1000,
+        "power_pts": 7.5,
+        "pts_per_1k_gp": 7.5,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Muleback Cords",
+        "slot": "shoulders",
+        "price_gp": 1000,
+        "power_pts": 6.16,
+        "pts_per_1k_gp": 6.16,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Ring of Lingering Blood Magic",
+        "slot": "ring",
+        "price_gp": 2000,
+        "power_pts": 11.0,
+        "pts_per_1k_gp": 5.5,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:bloodrager:bloodrage"
+        ]
+      },
+      {
+        "name": "Boots of Friendly Terrain",
+        "slot": "feet",
+        "price_gp": 2400,
+        "power_pts": 11.0,
+        "pts_per_1k_gp": 4.583,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:ranger:favored_terrain"
+        ]
+      },
+      {
+        "name": "Nail of the Princess",
+        "slot": "slotless",
+        "price_gp": 5318,
+        "power_pts": 24.0,
+        "pts_per_1k_gp": 4.513,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:cleric:channel_energy"
+        ]
+      },
+      {
+        "name": "Cloak of the Elven Spirit",
+        "slot": "shoulders",
+        "price_gp": 5400,
+        "power_pts": 23.0,
+        "pts_per_1k_gp": 4.259,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Sorcerer's Robe",
+        "slot": "body",
+        "price_gp": 5000,
+        "power_pts": 19.5,
+        "pts_per_1k_gp": 3.9,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:sorcerer:bloodline"
+        ]
+      }
+    ],
+    "top_overall_gp_efficient": [
+      {
+        "name": "Crystal Tiara",
+        "slot": "head",
+        "price_gp": 1000,
+        "power_pts": 34.5,
+        "pts_per_1k_gp": 34.5,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Beast-Bond Brand",
+        "slot": "slotless",
+        "price_gp": 1000,
+        "power_pts": 18.0,
+        "pts_per_1k_gp": 18.0,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:druid:animal_companion"
+        ]
+      },
+      {
+        "name": "Strand of Many Prayer Beads",
+        "slot": "slotless",
+        "price_gp": 900,
+        "power_pts": 15.0,
+        "pts_per_1k_gp": 16.667,
+        "source_origin": "codex_luna",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Brilliant Flash Symbol",
+        "slot": "slotless",
+        "price_gp": 1600,
+        "power_pts": 21.0,
+        "pts_per_1k_gp": 13.125,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:cleric:channel_energy"
+        ]
+      },
+      {
+        "name": "Unerring Grenade",
+        "slot": "ring",
+        "price_gp": 266,
+        "power_pts": 3.0,
+        "pts_per_1k_gp": 11.278,
+        "source_origin": "foundry_direct_actions",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Screaming Bolt",
+        "slot": "slotless",
+        "price_gp": 267,
+        "power_pts": 3.0,
+        "pts_per_1k_gp": 11.236,
+        "source_origin": "foundry_direct_actions",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Anatomy Doll",
+        "slot": "slotless",
+        "price_gp": 1000,
+        "power_pts": 11.0,
+        "pts_per_1k_gp": 11.0,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:rogue:sneak_attack"
+        ]
+      },
+      {
+        "name": "Legacy Arrow",
+        "slot": "slotless",
+        "price_gp": 305,
+        "power_pts": 3.0,
+        "pts_per_1k_gp": 9.836,
+        "source_origin": "foundry_direct_actions",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Silver Dagger, Masterwork",
+        "slot": "slotless",
+        "price_gp": 322,
+        "power_pts": 3.0,
+        "pts_per_1k_gp": 9.317,
+        "source_origin": "foundry_direct_actions",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Sash of the War Champion",
+        "slot": "chest",
+        "price_gp": 4000,
+        "power_pts": 36.0,
+        "pts_per_1k_gp": 9.0,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:fighter:armor_training",
+          "class_feature:fighter:bravery"
+        ]
+      },
+      {
+        "name": "Beneficial Bandolier",
+        "slot": "belt",
+        "price_gp": 1000,
+        "power_pts": 8.5,
+        "pts_per_1k_gp": 8.5,
+        "source_origin": "foundry_direct_actions",
+        "dependency_status": "standalone",
+        "depends_on": []
+      },
+      {
+        "name": "Boro Bead 1st Level",
+        "slot": "slotless",
+        "price_gp": 1000,
+        "power_pts": 8.5,
+        "pts_per_1k_gp": 8.5,
+        "source_origin": "codex_luna",
+        "dependency_status": "class_feature_dependent",
+        "depends_on": [
+          "class_feature:alchemist:extracts"
+        ]
+      }
+    ],
+    "pareto_by_slot": {
+      "armor": [
+        {
+          "name": "Hero's Hauberk",
+          "slot": "armor",
+          "price_gp": 16600,
+          "power_pts": 4.58,
+          "pts_per_1k_gp": 0.276,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Armor of the Tireless Warrior",
+          "slot": "armor",
+          "price_gp": 25900,
+          "power_pts": 14.0,
+          "pts_per_1k_gp": 0.541,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:barbarian:rage"
+          ]
+        },
+        {
+          "name": "Scarab Breastplate",
+          "slot": "armor",
+          "price_gp": 32350,
+          "power_pts": 24.64,
+          "pts_per_1k_gp": 0.762,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:druid:wild_shape"
+          ]
+        }
+      ],
+      "belt": [
+        {
+          "name": "Beneficial Bandolier",
+          "slot": "belt",
+          "price_gp": 1000,
+          "power_pts": 8.5,
+          "pts_per_1k_gp": 8.5,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Belt of Physical Might +2 (Dex & Con)",
+          "slot": "belt",
+          "price_gp": 10000,
+          "power_pts": 8.8,
+          "pts_per_1k_gp": 0.88,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Belt of Physical Perfection +2",
+          "slot": "belt",
+          "price_gp": 16000,
+          "power_pts": 13.2,
+          "pts_per_1k_gp": 0.825,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Belt of Physical Might +4 (Dex & Con)",
+          "slot": "belt",
+          "price_gp": 40000,
+          "power_pts": 17.6,
+          "pts_per_1k_gp": 0.44,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Belt of Physical Perfection +4",
+          "slot": "belt",
+          "price_gp": 64000,
+          "power_pts": 26.4,
+          "pts_per_1k_gp": 0.412,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Belt of Physical Perfection +6",
+          "slot": "belt",
+          "price_gp": 144000,
+          "power_pts": 39.6,
+          "pts_per_1k_gp": 0.275,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "body": [
+        {
+          "name": "Glorious Tabard, Lesser",
+          "slot": "body",
+          "price_gp": 400,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 7.5,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Corset of the Vishkanya",
+          "slot": "body",
+          "price_gp": 3000,
+          "power_pts": 6.0,
+          "pts_per_1k_gp": 2.0,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Sorcerer's Robe",
+          "slot": "body",
+          "price_gp": 5000,
+          "power_pts": 19.5,
+          "pts_per_1k_gp": 3.9,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:sorcerer:bloodline"
+          ]
+        },
+        {
+          "name": "Monk's Robe",
+          "slot": "body",
+          "price_gp": 13000,
+          "power_pts": 39.0,
+          "pts_per_1k_gp": 3.0,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:monk:ac_bonus",
+            "class_feature:monk:unarmed_strike"
+          ]
+        },
+        {
+          "name": "Robe of the Archmagi (Black)",
+          "slot": "body",
+          "price_gp": 75000,
+          "power_pts": 45.6,
+          "pts_per_1k_gp": 0.608,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "chest": [
+        {
+          "name": "Quick Runner's Shirt",
+          "slot": "chest",
+          "price_gp": 1000,
+          "power_pts": 7.5,
+          "pts_per_1k_gp": 7.5,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Sash of the War Champion",
+          "slot": "chest",
+          "price_gp": 4000,
+          "power_pts": 36.0,
+          "pts_per_1k_gp": 9.0,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:fighter:armor_training",
+            "class_feature:fighter:bravery"
+          ]
+        }
+      ],
+      "eyes": [
+        {
+          "name": "Storm Goggles",
+          "slot": "eyes",
+          "price_gp": 6000,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 0.5,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Goggles of Brilliant Light",
+          "slot": "eyes",
+          "price_gp": 8800,
+          "power_pts": 6.64,
+          "pts_per_1k_gp": 0.755,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Sniper Goggles",
+          "slot": "eyes",
+          "price_gp": 20000,
+          "power_pts": 16.0,
+          "pts_per_1k_gp": 0.8,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:rogue:sneak_attack"
+          ]
+        }
+      ],
+      "feet": [
+        {
+          "name": "Boots of Friendly Terrain",
+          "slot": "feet",
+          "price_gp": 2400,
+          "power_pts": 11.0,
+          "pts_per_1k_gp": 4.583,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:ranger:favored_terrain"
+          ]
+        },
+        {
+          "name": "Brutish Boots",
+          "slot": "feet",
+          "price_gp": 5814,
+          "power_pts": 14.45,
+          "pts_per_1k_gp": 2.485,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Boots of Swift Fury",
+          "slot": "feet",
+          "price_gp": 7500,
+          "power_pts": 21.0,
+          "pts_per_1k_gp": 2.8,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:barbarian:rage"
+          ]
+        }
+      ],
+      "hands": [
+        {
+          "name": "Claws of the Ice Bear",
+          "slot": "hands",
+          "price_gp": 1500,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 2.0,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Ghostvision Gloves",
+          "slot": "hands",
+          "price_gp": 4000,
+          "power_pts": 8.0,
+          "pts_per_1k_gp": 2.0,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:cleric:channel_energy"
+          ]
+        },
+        {
+          "name": "Gloves of Cloud Shaping",
+          "slot": "hands",
+          "price_gp": 5400,
+          "power_pts": 12.0,
+          "pts_per_1k_gp": 2.222,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "head": [
+        {
+          "name": "Crystal Tiara",
+          "slot": "head",
+          "price_gp": 1000,
+          "power_pts": 34.5,
+          "pts_per_1k_gp": 34.5,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "headband": [
+        {
+          "name": "Headband of Alluring Charisma +2",
+          "slot": "headband",
+          "price_gp": 4000,
+          "power_pts": 4.4,
+          "pts_per_1k_gp": 1.1,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Headband of Aerial Agility +2",
+          "slot": "headband",
+          "price_gp": 4500,
+          "power_pts": 4.54,
+          "pts_per_1k_gp": 1.009,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Headband of Ponderous Recollection",
+          "slot": "headband",
+          "price_gp": 5100,
+          "power_pts": 10.4,
+          "pts_per_1k_gp": 2.039,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Phylactery of the Shepherd",
+          "slot": "headband",
+          "price_gp": 7000,
+          "power_pts": 13.0,
+          "pts_per_1k_gp": 1.857,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:paladin:lay_on_hands",
+            "class_feature:cleric:channel_energy"
+          ]
+        },
+        {
+          "name": "Headband of Havoc",
+          "slot": "headband",
+          "price_gp": 8000,
+          "power_pts": 18.0,
+          "pts_per_1k_gp": 2.25,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:barbarian:rage_powers"
+          ]
+        },
+        {
+          "name": "Band of the Stalwart Warrior",
+          "slot": "headband",
+          "price_gp": 14000,
+          "power_pts": 19.26,
+          "pts_per_1k_gp": 1.376,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Headband of Mental Superiority +4",
+          "slot": "headband",
+          "price_gp": 64000,
+          "power_pts": 26.4,
+          "pts_per_1k_gp": 0.412,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Headband of Mental Superiority +6",
+          "slot": "headband",
+          "price_gp": 144000,
+          "power_pts": 39.6,
+          "pts_per_1k_gp": 0.275,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "neck": [
+        {
+          "name": "Talisman of Beneficial Winds, Greater",
+          "slot": "neck",
+          "price_gp": 500,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 6.0,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Righteous Fist Amulet",
+          "slot": "neck",
+          "price_gp": 4000,
+          "power_pts": 10.0,
+          "pts_per_1k_gp": 2.5,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:paladin:smite_evil",
+            "class_feature:inquisitor:judgment"
+          ]
+        },
+        {
+          "name": "Torc of Bloody Rage",
+          "slot": "neck",
+          "price_gp": 8000,
+          "power_pts": 30.5,
+          "pts_per_1k_gp": 3.812,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:barbarian:rage"
+          ]
+        }
+      ],
+      "ring": [
+        {
+          "name": "Unerring Grenade",
+          "slot": "ring",
+          "price_gp": 266,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 11.278,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Ring of Lingering Blood Magic",
+          "slot": "ring",
+          "price_gp": 2000,
+          "power_pts": 11.0,
+          "pts_per_1k_gp": 5.5,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:bloodrager:bloodrage"
+          ]
+        },
+        {
+          "name": "Ring of Swarming Stabs",
+          "slot": "ring",
+          "price_gp": 6000,
+          "power_pts": 19.5,
+          "pts_per_1k_gp": 3.25,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:rogue:sneak_attack"
+          ]
+        },
+        {
+          "name": "Ring of Arcane Mastery",
+          "slot": "ring",
+          "price_gp": 20000,
+          "power_pts": 21.0,
+          "pts_per_1k_gp": 1.05,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:magus:arcane_pool"
+          ]
+        },
+        {
+          "name": "Band of Triumph",
+          "slot": "ring",
+          "price_gp": 50000,
+          "power_pts": 22.58,
+          "pts_per_1k_gp": 0.452,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:bard:bardic_performance"
+          ]
+        }
+      ],
+      "shield": [
+        {
+          "name": "Bastion of the Inheritor",
+          "slot": "shield",
+          "price_gp": 22170,
+          "power_pts": 5.0,
+          "pts_per_1k_gp": 0.226,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:paladin:smite_evil"
+          ]
+        }
+      ],
+      "shoulders": [
+        {
+          "name": "Muleback Cords",
+          "slot": "shoulders",
+          "price_gp": 1000,
+          "power_pts": 6.16,
+          "pts_per_1k_gp": 6.16,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Cloak of Resistance +2",
+          "slot": "shoulders",
+          "price_gp": 4000,
+          "power_pts": 10.4,
+          "pts_per_1k_gp": 2.6,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Cloak of the Elven Spirit",
+          "slot": "shoulders",
+          "price_gp": 5400,
+          "power_pts": 23.0,
+          "pts_per_1k_gp": 4.259,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Cape of Daring Deeds",
+          "slot": "shoulders",
+          "price_gp": 9000,
+          "power_pts": 24.64,
+          "pts_per_1k_gp": 2.738,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:gunslinger:grit_panache"
+          ]
+        },
+        {
+          "name": "Cloak of Resistance +5",
+          "slot": "shoulders",
+          "price_gp": 25000,
+          "power_pts": 26.0,
+          "pts_per_1k_gp": 1.04,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Cape of Free Will +5",
+          "slot": "shoulders",
+          "price_gp": 37500,
+          "power_pts": 28.8,
+          "pts_per_1k_gp": 0.768,
+          "source_origin": "foundry_direct",
+          "dependency_status": "standalone",
+          "depends_on": []
+        }
+      ],
+      "slotless": [
+        {
+          "name": "Screaming Bolt",
+          "slot": "slotless",
+          "price_gp": 267,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 11.236,
+          "source_origin": "foundry_direct_actions",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Strand of Many Prayer Beads",
+          "slot": "slotless",
+          "price_gp": 900,
+          "power_pts": 15.0,
+          "pts_per_1k_gp": 16.667,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Beast-Bond Brand",
+          "slot": "slotless",
+          "price_gp": 1000,
+          "power_pts": 18.0,
+          "pts_per_1k_gp": 18.0,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:druid:animal_companion"
+          ]
+        },
+        {
+          "name": "Brilliant Flash Symbol",
+          "slot": "slotless",
+          "price_gp": 1600,
+          "power_pts": 21.0,
+          "pts_per_1k_gp": 13.125,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:cleric:channel_energy"
+          ]
+        },
+        {
+          "name": "Nail of the Princess",
+          "slot": "slotless",
+          "price_gp": 5318,
+          "power_pts": 24.0,
+          "pts_per_1k_gp": 4.513,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:cleric:channel_energy"
+          ]
+        },
+        {
+          "name": "Three Reasons To Live",
+          "slot": "slotless",
+          "price_gp": 9000,
+          "power_pts": 24.64,
+          "pts_per_1k_gp": 2.738,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:bard:bardic_performance"
+          ]
+        },
+        {
+          "name": "Raiment of the Shining Crusade",
+          "slot": "slotless",
+          "price_gp": 20750,
+          "power_pts": 36.7,
+          "pts_per_1k_gp": 1.769,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:paladin:smite_evil"
+          ]
+        }
+      ],
+      "wrists": [
+        {
+          "name": "Inquisitor's Bastion Vambraces",
+          "slot": "wrists",
+          "price_gp": 4000,
+          "power_pts": 5.0,
+          "pts_per_1k_gp": 1.25,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:inquisitor:judgment"
+          ]
+        },
+        {
+          "name": "Force Bracers",
+          "slot": "wrists",
+          "price_gp": 5950,
+          "power_pts": 9.0,
+          "pts_per_1k_gp": 1.513,
+          "source_origin": "codex_luna",
+          "dependency_status": "standalone",
+          "depends_on": []
+        },
+        {
+          "name": "Vambraces of the Tactician",
+          "slot": "wrists",
+          "price_gp": 8000,
+          "power_pts": 29.0,
+          "pts_per_1k_gp": 3.625,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:cavalier:challenge",
+            "class_feature:cavalier:tactician"
+          ]
+        },
+        {
+          "name": "Bracers of the Avenging Knight",
+          "slot": "wrists",
+          "price_gp": 11500,
+          "power_pts": 38.12,
+          "pts_per_1k_gp": 3.315,
+          "source_origin": "codex_luna",
+          "dependency_status": "class_feature_dependent",
+          "depends_on": [
+            "class_feature:paladin:smite_evil"
+          ]
+        }
+      ]
+    }
+  },
+  "combat_proof_cr15_apex": {
+    "equip_log": [
+      {
+        "hero": "Fighter",
+        "applied": true,
+        "item": "Gloves of Dueling",
+        "d_ac": 0,
+        "d_atk": 2,
+        "d_dmg": 2.0,
+        "extra_heal": 0.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Fighter",
+        "applied": true,
+        "item": "Sash of the War Champion",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Fighter",
+        "applied": true,
+        "item": "Boots of Speed",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      },
+      {
+        "hero": "Fighter",
+        "applied": true,
+        "item": "Cloak of Displacement, Minor",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      },
+      {
+        "hero": "Paladin",
+        "applied": true,
+        "item": "Bracers of the Merciful Knight",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 14.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Paladin",
+        "applied": true,
+        "item": "Boots of Speed",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      },
+      {
+        "hero": "Paladin",
+        "applied": true,
+        "item": "Jingasa of the Fortunate Soldier",
+        "d_ac": 1,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Cleric",
+        "applied": true,
+        "item": "Phylactery of Positive Channeling",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 7.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Cleric",
+        "applied": true,
+        "item": "Cloak of Displacement, Minor",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      },
+      {
+        "hero": "Magus",
+        "applied": true,
+        "item": "Ring of Arcane Mastery",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 0
+      },
+      {
+        "hero": "Magus",
+        "applied": true,
+        "item": "Boots of Speed",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      },
+      {
+        "hero": "Magus",
+        "applied": true,
+        "item": "Cloak of Displacement, Minor",
+        "d_ac": 0,
+        "d_atk": 0,
+        "d_dmg": 0.0,
+        "extra_heal": 0.0,
+        "buffs_added": 1
+      }
+    ],
+    "arms": {
+      "v4_baseline_party": {
+        "win_pct": 16.7,
+        "wins": 2,
+        "n_fights": 12,
+        "avg_pc_kos": 3.17,
+        "party_hp_rem_pct": 4.4,
+        "avg_rounds": 10.67
+      },
+      "v5_5_scale_ir_party": {
+        "win_pct": 50.0,
+        "wins": 6,
+        "n_fights": 12,
+        "avg_pc_kos": 2.67,
+        "party_hp_rem_pct": 19.4,
+        "avg_rounds": 11.17
+      }
+    },
+    "win_lift_pp": 33.3,
+    "hp_lift_pp": 15.0
+  },
+  "formal_prover_proof": {
+    "legal_26_classes_passed": 26,
+    "legal_26_total": 26,
+    "legal_failures": [],
+    "adversarial_traps_caught": 20,
+    "adversarial_traps_total": 20,
+    "trap_misses": [],
+    "feat_dag_total_feats": 2938
+  },
+  "four_way_triangulation": {
+    "all_clean": true,
+    "classes_verified": "26/26",
+    "spell_sr_errors": 0,
+    "spell_school_errors": 0,
+    "upstream_foundry_overrides_verified": 6
+  },
+  "errata_rulings_audited": {
+    "core_combat_errata": 13,
+    "classes_errata": 45,
+    "items_errata": 38,
+    "feats_spells_errata": 56
+  },
+  "errata_rulings_total": 152,
+  "rules_inventory_subsystems": 14
+}

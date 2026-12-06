@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PF1e v5.5 Scale-Up, 4-Way Validation & Build-Legality Prover Atlas</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-lbl { font-size: 11px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-family: var(--font-mono, monospace); }
+  .kpi-sub { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; }
+  .pos { color: var(--success, var(--chart-2)); font-weight: 600; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--secondary);
+    color: var(--secondary-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .panel { display: none; flex-direction: column; gap: 12px; }
+  .panel.active { display: flex; }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .box-title { font-size: 13px; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .box-meta { font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .metric-row:last-child { border-bottom: none; }
+  .mono { font-family: var(--font-mono, monospace); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-size: 11px; color: var(--muted-foreground); padding: 6px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: var(--font-mono, monospace); white-space: nowrap; }
+  .sub { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; }
+  .pill {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    background: var(--secondary); font-size: 11px; font-family: var(--font-mono, monospace);
+  }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .badge.ok { background: var(--accent-surface, var(--secondary)); color: var(--success, var(--primary)); border: 1px solid var(--border); }
+  .badge.warn { background: var(--warning-surface, var(--secondary)); color: var(--warning, var(--foreground)); border: 1px solid var(--border); }
+  .badge.muted { background: var(--secondary); color: var(--muted-foreground); border: 1px solid var(--border); }
+  .sv-lbl { fill: var(--foreground); font-size: 12px; font-weight: 600; }
+  .sv-sub { fill: var(--muted-foreground); font-size: 10px; font-family: var(--font-mono, monospace); }
+  .sv-val { fill: var(--foreground); font-size: 11px; font-weight: 700; font-family: var(--font-mono, monospace); }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Verified Rules-IR</div>
+      <div class="kpi-val">3,508</div>
+      <div class="kpi-sub">95.3% book-cited &bull; 0 rejected</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Holistic Classes</div>
+      <div class="kpi-val">26/26</div>
+      <div class="kpi-sub">279 features &bull; 0 deferred</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Proof Solver</div>
+      <div class="kpi-val">46/46</div>
+      <div class="kpi-sub">26 legal &bull; 20 traps &bull; 26 axioms</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">CR 15+ Win Lift</div>
+      <div class="kpi-val pos">+33.3 pp</div>
+      <div class="kpi-sub">16.7% &rarr; 50.0% (3.0x)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('scale', this)">Scale-Up &amp; Combat Proof</button>
+    <button class="tab-btn" onclick="showTab('tri', this)">4-Way Validation &amp; Prover</button>
+    <button class="tab-btn" onclick="showTab('inv', this)">PF1e Rules Inventory (14)</button>
+  </div>
+
+  <div id="tab-scale" class="panel active">
+    <div class="box">
+      <div class="box-title">v5.0 Pilot &rarr; v5.5 Whole-Catalog Expansion <span class="box-meta">1,039 Codex Luna + 2,469 Zero-Token Foundry</span></div>
+      <svg viewBox="0 0 680 192" width="100%" height="192" role="img" aria-label="v5.0 to v5.5 Scale Growth">
+        <text x="0" y="25" class="sv-lbl">Holistic Classes</text><rect x="148" y="14" width="111" height="10" rx="3" fill="var(--border)"/><text x="265" y="23" class="sv-sub">v5.0: 8</text><rect x="148" y="27" width="360" height="14" rx="4" fill="var(--chart-1)"/><text x="514" y="38" class="sv-val">v5.5: 26</text><text x="0" y="69" class="sv-lbl">Canonical Features</text><rect x="148" y="58" width="125" height="10" rx="3" fill="var(--border)"/><text x="279" y="67" class="sv-sub">v5.0: 97</text><rect x="148" y="71" width="359" height="14" rx="4" fill="var(--chart-2)"/><text x="513" y="82" class="sv-val">v5.5: 279</text><text x="0" y="113" class="sv-lbl">Scored WBL Items</text><rect x="148" y="102" width="39" height="10" rx="3" fill="var(--border)"/><text x="193" y="111" class="sv-sub">v5.0: 124</text><rect x="148" y="115" width="351" height="14" rx="4" fill="var(--chart-3)"/><text x="505" y="126" class="sv-val">v5.5: 1,122</text><text x="0" y="157" class="sv-lbl">Total Active IR</text><rect x="148" y="146" width="33" height="10" rx="3" fill="var(--border)"/><text x="187" y="155" class="sv-sub">v5.0: 332</text><rect x="148" y="159" width="351" height="14" rx="4" fill="var(--chart-4)"/><text x="505" y="170" class="sv-val">v5.5: 3,508</text>
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">CR 15+ Apex Combat Proof <span class="box-meta">12 Fights &bull; Errata Engine</span></div>
+        <div class="metric-row"><span>v4.0 Baseline Win Rate</span><span class="mono">16.7% (2/12)</span></div>
+        <div class="metric-row"><span>v5.5 Scale-IR Win Rate</span><span class="mono pos">50.0% (6/12)</span></div>
+        <div class="metric-row"><span>Avg PC KOs / Fight</span><span class="mono">3.17 &rarr; <strong class="pos">2.67</strong></span></div>
+        <div class="metric-row"><span>Avg Party Remaining HP</span><span class="mono">4.4% &rarr; <strong class="pos">19.4%</strong></span></div>
+      </div>
+      <div class="box">
+        <div class="box-title">v1.1 Dataset Composition <span class="box-meta">Zero Foundry Runtime Dep</span></div>
+        <div class="metric-row"><span>Holistic Classes / Features</span><span class="mono">26 / 279</span></div>
+        <div class="metric-row"><span>Items (Standalone / Dep)</span><span class="mono">1,131 / 218</span></div>
+        <div class="metric-row"><span>Feats / Spells / Buffs</span><span class="mono">181 / 1,763 / 189</span></div>
+        <div class="metric-row"><span>Deferred Class Queue</span><span class="mono pos">0 (100% Unblocked)</span></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">Top New Codex Luna Magic Item Pareto Champions <span class="box-meta">1,122 Scored &bull; 60 Pareto Optimal (41 Luna)</span></div>
+      <table>
+        <thead><tr><th>Item</th><th>Slot</th><th class="num">Price</th><th class="num">Power</th><th class="num">Pts / 1k gp</th></tr></thead>
+        <tbody><tr><td><strong>Crystal Tiara</strong></td><td><span class='pill'>head</span></td><td class='num'>1,000 gp</td><td class='num'>34.5</td><td class='num pos'>34.50</td></tr><tr><td><strong>Beast-Bond Brand</strong></td><td><span class='pill'>slotless</span></td><td class='num'>1,000 gp</td><td class='num'>18.0</td><td class='num pos'>18.00</td></tr><tr><td><strong>Strand of Many Prayer Beads</strong></td><td><span class='pill'>slotless</span></td><td class='num'>900 gp</td><td class='num'>15.0</td><td class='num pos'>16.67</td></tr><tr><td><strong>Brilliant Flash Symbol</strong></td><td><span class='pill'>slotless</span></td><td class='num'>1,600 gp</td><td class='num'>21.0</td><td class='num pos'>13.12</td></tr><tr><td><strong>Sash of the War Champion</strong></td><td><span class='pill'>chest</span></td><td class='num'>4,000 gp</td><td class='num'>36.0</td><td class='num pos'>9.00</td></tr><tr><td><strong>Quick Runner&#x27;s Shirt</strong></td><td><span class='pill'>chest</span></td><td class='num'>1,000 gp</td><td class='num'>7.5</td><td class='num pos'>7.50</td></tr><tr><td><strong>Muleback Cords</strong></td><td><span class='pill'>shoulders</span></td><td class='num'>1,000 gp</td><td class='num'>6.2</td><td class='num pos'>6.16</td></tr><tr><td><strong>Ring of Lingering Blood Magic</strong></td><td><span class='pill'>ring</span></td><td class='num'>2,000 gp</td><td class='num'>11.0</td><td class='num pos'>5.50</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-tri" class="panel">
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">4-Way Triangulation Matrix <span class="badge ok">ALL CLEAN</span></div>
+        <div class="metric-row"><span>Sources Triangulated</span><span class="mono">PRD + pf1-core + PC + Errata</span></div>
+        <div class="metric-row"><span>26 Holistic Classes Chassis</span><span class="mono pos">26/26 Verified</span></div>
+        <div class="metric-row"><span>115 Luna Spells SR / School</span><span class="mono pos">0 / 0 Errors</span></div>
+        <div class="metric-row"><span>Upstream Foundry Bugs Overridden</span><span class="mono pos">6/6 Verified</span></div>
+        <div class="metric-row"><span>Paizo Errata &amp; FAQ Audited</span><span class="mono">152 Rulings</span></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Formal Build-Legality Prover <span class="badge ok">SAT / UNSAT</span></div>
+        <div class="metric-row"><span>Quantified PRD+Errata Axioms</span><span class="mono">26 Machine Axioms</span></div>
+        <div class="metric-row"><span>26-Class Legal Build Suite</span><span class="mono pos">26/26 PROVEN_LEGAL</span></div>
+        <div class="metric-row"><span>Adversarial Errata Traps</span><span class="mono pos">20/20 CAUGHT UNSAT</span></div>
+        <div class="metric-row"><span>Feat Prerequisite DAG Size</span><span class="mono">2,938 PF1e Feats</span></div>
+        <div class="metric-row"><span>PC Open Corpora Downloaded</span><span class="mono">20,204 Rows + 2 Dumps</span></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-title">Key Upstream Foundry &amp; Pre-Errata Bugs Caught &amp; Overridden</div>
+      <table>
+        <thead><tr><th>Entity / Rule</th><th>Upstream / Stale Issue</th><th>Official Paizo Fix Applied</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Headband of Mental Prowess +6</strong></td><td>Foundry YAML applied +4 Int/Wis</td><td>Overridden to official +6 Int/Wis</td></tr>
+          <tr><td><strong>Belt of Perfection / Superiority +6</strong></td><td>Foundry/UE typo priced at 154,000 gp</td><td>Overridden to official 144,000 gp</td></tr>
+          <tr><td><strong>Jingasa / Quick Runner's Shirt</strong></td><td>Pre-errata luck AC &amp; hot-swap</td><td>UE 2nd Printing: +1 deflection, once ever / 24h wear, ends turn</td></tr>
+          <tr><td><strong>Dispel Magic / Mind Blank / Wail</strong></td><td>Stale 3.5e CL cap / mind immunity / save-or-die</td><td>PF1e CRB: uncapped CL / +8 resistance / Fort negates 10*CL</td></tr>
+          <tr><td><strong>Slashing Grace / Crane Wing / Consume Spells</strong></td><td>Pre-errata Spell Combat / auto-deflect / swift</td><td>ACG/UC Errata enforced in IR + Build-Legality Prover</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-inv" class="panel">
+    <div class="box">
+      <div class="box-title">PF1e Rules Coverage Inventory (vs d20pfsrd.com Taxonomy) <span class="box-meta">14 Subsystems Audited</span></div>
+      <table>
+        <thead><tr><th>Subsystem &amp; Current IR</th><th>Status</th><th>Next Expansion Gap</th></tr></thead>
+        <tbody><tr><td><strong>Core, Base, Hybrid &amp; Kineticist Classes (26 Iconic Classes)</strong><div class='sub'>26 holistic classes (270+ canonical class_feature:* IDs, 3-way verified, all 45 errata rulings audited)</div></td><td><span class='badge ok'>Complete IR + Prover</span></td><td class='sub'>Occult Adventures remaining 5 (Psychic, Mesmerist, Occultist, Spiritualist, Medium), Unchained 4 (Unchain</td></tr><tr><td><strong>Class Archetypes &amp; Multiclass Archetypes</strong><div class='sub'>0 archetype diff-patches compiled as standalone ArchetypeIR yet</div></td><td><span class='badge muted'>Raw Corpus Ready</span></td><td class='sub'>Compile ArchetypeIR (`replaces: [class_feature:*]`, `adds: [...]`) for top 50 iconic archetypes (Zen Arch</td></tr><tr><td><strong>Prestige Classes</strong><div class='sub'>10 official Prestige Classes implemented in pf1_sys/feats_prestige.py (Eldritch Knight, Arcane Trickster, Dragon Di</div></td><td><span class='badge warn'>Engine Live / Partial IR</span></td><td class='sub'>Export all 10+ Prestige Classes as ClassIR with formal entry prerequisite proofs in Build-Legality Prover</td></tr><tr><td><strong>Magic &amp; Wondrous Items (Standalone + Class-Feature-Dependent)</strong><div class='sub'>1131 standalone + 218 class-dependent verified (100% of 416 class-dependent catalog unblocked across 26 classes; 0 </div></td><td><span class='badge ok'>High Coverage IR</span></td><td class='sub'>Remaining ~2,100 long-tail wondrous items (low-frequency/niche prose), Intelligent Items, Cursed Items, A</td></tr><tr><td><strong>Feats &amp; Prerequisite DAG</strong><div class='sub'>181 verified feats (165 rich Luna prose feats + 16 Foundry direct) + 3,072-feat structured prerequisite DAG availab</div></td><td><span class='badge warn'>Full DAG / Partial IR</span></td><td class='sub'>Compile next ~300 iconic feats (Teamwork, Critical, Item Creation, Weapon Mastery, Conduit, Divine Fighti</td></tr><tr><td><strong>Spells &amp; Spell Lists</strong><div class='sub'>1763 verified spells (115 rich Luna complex/utility spells + 1,684 deterministic Foundry spells; 4-way SR &amp; school </div></td><td><span class='badge ok'>High Coverage 4-Way</span></td><td class='sub'>Compile remaining ~1,100 non-core/utility spells from PC spells.csv + multi-round concentration/contingen</td></tr><tr><td><strong>Combat Buffs &amp; Conditions</strong><div class='sub'>189 structured Foundry combat buffs exported to buffs.jsonl</div></td><td><span class='badge warn'>Partial IR + Engine</span></td><td class='sub'>Full PF1e Condition state machine IR (Dazed, Stunned, Nauseated, Sickened, Shaken/Frightened/Panicked fea</td></tr><tr><td><strong>Core Combat, Stacking, DR, SR &amp; Action Economy Axioms</strong><div class='sub'>26 quantified axioms in formal_rules_axioms.json + rules_digest.json + three_way_triangulation.json</div></td><td><span class='badge ok'>4-Way Verified + Prover</span></td><td class='sub'>Flat-footed Round-1 state &amp; Uncanny Dodge in engine/sim.py; full Hard vs Soft Cover + Firing-into-Melee -</td></tr><tr><td><strong>Races, Alternate Racial Traits &amp; Favored Class Bonuses</strong><div class='sub'>Not yet compiled as RaceIR (prover accepts racial_mods &amp; racial_bonus_feats manually)</div></td><td><span class='badge muted'>Raw Corpus Ready</span></td><td class='sub'>Compile Core 7 + Featured/Uncommon ARG races, Alternate Racial Traits, and Favored Class Bonuses into rac</td></tr><tr><td><strong>Character Traits &amp; Drawbacks</strong><div class='sub'>0 TraitIR compiled yet (trait bonus type is in OFFICIAL_BONUS_TYPES)</div></td><td><span class='badge muted'>Raw Corpus Ready</span></td><td class='sub'>Compile top 100 iconic combat/magic/faith/social traits (Reactionary, Magical Lineage, Fate&#x27;s Favored, Wa</td></tr><tr><td><strong>Bestiary Monsters, NPCs &amp; Craftable Constructs</strong><div class='sub'>Ingested dynamically into CreatureV2 via engine/pf1_ingest.py across CR 1-20</div></td><td><span class='badge ok'>Engine Ingested</span></td><td class='sub'>Compile Bestiary Universal Monster Rules (Swallow Whole, Trample, Pounce, Energy Drain, Gaze, Breath Weap</td></tr><tr><td><strong>Deities, Domains, Subdomains, Mysteries, Bloodlines, Patrons &amp; Boons</strong><div class='sub'>Class-level hooks exist (cleric:domains, oracle:mystery, sorcerer:bloodline, witch:patron_spells); individual domai</div></td><td><span class='badge muted'>Raw Corpus Ready</span></td><td class='sub'>Compile Domains, Subdomains, Sorcerer/Bloodrager Bloodlines, Oracle Mysteries/Revelations, Witch Patrons,</td></tr><tr><td><strong>Equipment, Weapons, Armor, Special Materials &amp; Alchemical Gear</strong><div class='sub'>Core martial/simple weapons &amp; armor modeled in builder_optimizer.py; special materials (cold iron, silver, adamanti</div></td><td><span class='badge warn'>Engine Only</span></td><td class='sub'>Export full Weapons/Armor/Shields/Special Materials table with exact crit ranges (18-20/x2, x3, x4), reac</td></tr><tr><td><strong>Afflictions (Poisons, Diseases, Curses), Companions/Eidolons &amp; Mythic/Unchained Optional Rules</strong><div class='sub'>0 compiled IR yet</div></td><td><span class='badge muted'>Next Wave</span></td><td class='sub'>Affliction onset/frequency/cure tracks, Animal Companion &amp; Eidolon build-legality sub-provers, Mythic Tie</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

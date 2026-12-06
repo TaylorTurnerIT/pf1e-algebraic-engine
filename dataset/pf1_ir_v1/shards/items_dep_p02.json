@@ -1,0 +1,1293 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:banner_of_the_scarlet_rose",
+    "name": "Banner of the Scarlet Rose",
+    "slot": "slotless",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "held in one hand by a woman",
+      "allies within 30 feet"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "shield",
+        "formula": "2",
+        "condition": "while held by a woman"
+      },
+      {
+        "target": "cmd",
+        "bonus_type": "luck",
+        "formula": "4",
+        "condition": "while held by a woman"
+      },
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "allies within 30 feet against mind-affecting effects"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "+1 competence",
+        "note": "When bearer uses a class ability that grants a competence bonus, increase the competence bonus granted to allies by 1; does not apply to spells or stack with similar item effects."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Adventurer's Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Adventurer's Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bonedancer_bodhran",
+    "name": "Bonedancer Bodhran",
+    "slot": "slotless",
+    "price_gp": 6700,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 9,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "performer has at least 1 rank in Perform (percussion)",
+      "within 30 feet of drummer"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "profane",
+        "formula": "2",
+        "condition": "undead while drum is played"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "profane",
+        "formula": "2",
+        "condition": "undead while drum is played"
+      },
+      {
+        "target": "will",
+        "bonus_type": "profane",
+        "formula": "2",
+        "condition": "undead while drum is played"
+      },
+      {
+        "target": "ac",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "undead forced to dance"
+      },
+      {
+        "target": "ref",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "undead forced to dance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Play drum",
+        "activation": "standard",
+        "uses": "9 rounds/day",
+        "effect": "Each round of playing grants nearby undead bonuses or forces them to dance, depending on selected effect."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bosun_s_call",
+    "name": "Bosun's Call",
+    "slot": "slotless",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Perform (wind) check required; charge is spent even on failure"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "charges spent = effect charge cost",
+        "note": "A user with bardic performance may spend an equal number of performance rounds instead of charges when producing an effect."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Wake nearby allies",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Perform check DC 15 wakes allies within 30 feet."
+      },
+      {
+        "name": "Wake shipboard allies",
+        "activation": "standard",
+        "uses": "1 charge",
+        "effect": "Perform check DC 20 wakes allies aboard the same ship."
+      },
+      {
+        "name": "Convey secret message",
+        "activation": "standard",
+        "uses": "1 charge",
+        "effect": "Perform check DC 20 conveys a secret message to allies within 60 feet, as Bluff."
+      },
+      {
+        "name": "Countersong",
+        "activation": "standard",
+        "uses": "1 charge",
+        "effect": "Perform (wind) check gains +2; produces countersong effect."
+      },
+      {
+        "name": "Grant climb and swim speeds",
+        "activation": "standard",
+        "uses": "2 charges",
+        "effect": "Up to six allies within 30 feet of one another gain climb and swim speeds 20 feet for 4 rounds."
+      },
+      {
+        "name": "Improve Swim checks",
+        "activation": "standard",
+        "uses": "2 charges",
+        "effect": "Allies within 60 feet gain +5 morale on Swim checks for 10 minutes."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Daughters Of Fury",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Daughters Of Fury",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dervish_sikke",
+    "name": "Dervish Sikke",
+    "slot": "head",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is a bard"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "one Knowledge or Perform skill chosen when item is created"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_knowledge_untrained_knowledge",
+        "delta_formula": "+5 effective bard levels",
+        "note": "A bard wearer is treated as five levels higher for bardic knowledge."
+      },
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "+1",
+        "note": "Increase bonuses from inspire courage and inspire competence by 1."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Temples",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Temples",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dirgesinger_s_choir",
+    "name": "Dirgesinger's Choir",
+    "slot": "slotless",
+    "price_gp": 34000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "undead within 30 feet",
+      "target succeeds DC 20 Will save: image dissipates for 1 day"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "4",
+        "condition": "Performance checks made with the instrument"
+      },
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "bard performer using dirge of doom, frightening tune, or deadly performance on instrument"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "spend 1 round per round",
+        "note": "Bard can spend one round of bardic performance as a free action each round to prevent a round from counting against the undead-control effect duration."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Command bound soul to seize undead",
+        "activation": "standard",
+        "uses": "at will",
+        "effect": "Undead within 30 feet attempts DC 20 Will; on failure, soul rides it 1d4+1 rounds as control undead cast by musician."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Champions Of Corruption",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Champions Of Corruption",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:doomharp",
+    "name": "Doomharp",
+    "slot": "slotless",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "owner has bardic performance"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "dirge of doom access",
+        "note": "Owner can perform dirge of doom without meeting its normal level requirement."
+      },
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "60-foot radius",
+        "note": "If owner can already use dirge of doom, playing harp as part of performance increases its radius to 60 feet."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:entwined_syrinx",
+    "name": "Entwined Syrinx",
+    "slot": "slotless",
+    "price_gp": 15300,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "performer succeeds DC 15 Will save or compelled to play for 1 hour or until interrupted"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Perform (wind instrument) checks"
+      },
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "bardic performance performed using the instrument"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "DC = 12 + Charisma modifier + (1/2 bard level if bard)",
+        "note": "Compelled dirge duplicates fascinate and affects creatures within 90 feet that see and hear the performer, including the performer."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "AP 27",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 27",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ghungroos_of_entrancement",
+    "name": "Ghungroos of Entrancement",
+    "slot": "feet",
+    "price_gp": 3750,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while wearing ghungroos",
+      "while using the named bardic performance"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Perform (dance), while using distraction"
+      },
+      {
+        "target": "dc",
+        "bonus_type": "competence",
+        "formula": "1",
+        "condition": "fascinate performance save DC"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "Perform (dance), while using countersong"
+      },
+      {
+        "target": "stealth",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "while wearing ghungroos"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "performance_activation_action_by_level",
+        "delta_formula": "countersong may use Perform (dance)",
+        "note": "Wearer may use Perform (dance) for countersong."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:harp_of_contagion",
+    "name": "Harp of Contagion",
+    "slot": "slotless",
+    "price_gp": 13000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "once per day for poison spell",
+      "allies within 30 feet for disease and poison saves"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "allies within 30 feet against disease and poison"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "spend rounds instead of re-targeting countersong",
+        "note": "A bearer with countersong can expend bardic performance rounds to refocus countersong against disease and poison instead of sonic or language-dependent effects."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Cast poison",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Play harp to target one opponent with poison (DC 16)."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:horn_of_valhalla",
+    "name": "Horn of Valhalla",
+    "slot": "slotless",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "type-specific prerequisite applies; users without it are attacked by summoned barbarians"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "prerequisite for bronze or iron horn",
+        "note": "Bardic performance satisfies one alternative prerequisite to safely use a bronze or iron horn; martial weapon proficiency is the other option."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Summon barbarians",
+        "activation": "standard",
+        "uses": "once every 7 days",
+        "effect": "Speak command word and blow horn to summon type-dependent barbarians for up to 1 hour."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:hypnotic_tattoo",
+    "name": "Hypnotic Tattoo",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "tattoo visible",
+      "target within 90 feet, bearer and target see one another",
+      "mind-affecting effect"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "circumstance",
+        "formula": "2",
+        "condition": "visible tattoo, Perform (dance)"
+      },
+      {
+        "target": "perception",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "chosen visible creature while bearer performs"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "Sense Motive checks by chosen visible creature while bearer performs"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Change hypnotic tattoo target",
+        "activation": "free",
+        "uses": "at will",
+        "effect": "Choose a new target for the performance penalty on bearer turn."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Magical Marketplace",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Magical Marketplace",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:lyre_of_storms",
+    "name": "Lyre of Storms",
+    "slot": "slotless",
+    "price_gp": 65000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Perform (string instruments) DC 15",
+      "mythic spell version requires DC 25 and one mythic power",
+      "bardic performance effects require appropriate mythic tier"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "requires appropriate mythic tier",
+        "note": "While using instrument as part of bardic performance, bearer with appropriate mythic tier gains the specified tier-gated spell effect and normal performance benefits."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Gust of wind",
+        "activation": "standard",
+        "uses": "3/day",
+        "effect": "Succeed at DC 15 Perform (string instruments) check."
+      },
+      {
+        "name": "Call lightning",
+        "activation": "standard",
+        "uses": "1/day",
+        "effect": "Succeed at DC 15 Perform (string instruments) check."
+      },
+      {
+        "name": "Mythic spell version",
+        "activation": "standard",
+        "uses": "1 mythic power",
+        "effect": "Succeed at DC 25 Perform (string instruments) check; failed check expends neither use nor mythic power."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Mythic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Mythic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mountebank_s_megaphone",
+    "name": "Mountebank's Megaphone",
+    "slot": "slotless",
+    "price_gp": 4500,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "holder has bardic performance",
+      "moving ends projected performance"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "projected origin within 30-foot cone",
+        "note": "Bard may treat any space in a 30-foot cone as origin for a performance normally centered on performer; projection costs double rounds and ends if user moves."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mouthpiece_of_the_dominion",
+    "name": "Mouthpiece of the Dominion",
+    "slot": "head",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Small or Medium willing or helpless creature",
+      "installation/removal deals 2 Constitution damage"
+    ],
+    "bonuses": [
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "wearer\u2019s audible bardic performances and sonic or language-dependent spells and spell-like abilities"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "+1 DC",
+        "note": "Increase DC of wearer\u2019s audible bardic performances by 1."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Install or remove mouthpiece",
+        "activation": "full_round",
+        "uses": "at will",
+        "effect": "Provokes attacks of opportunity; deals 2 Constitution damage to wearer."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "AP 88",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "AP 88",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:perfect_tuning_fork",
+    "name": "Perfect Tuning Fork",
+    "slot": "slotless",
+    "price_gp": 600,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "magic is lost after one use",
+      "wielder must hold tuning fork"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "performance_activation_action_by_level",
+        "delta_formula": "standard to move; move to swift",
+        "note": "When beginning bardic performance, reduce its start action by one step: standard to move or move to swift."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rod_of_beguiling",
+    "name": "Rod of Beguiling",
+    "slot": "slotless",
+    "price_gp": 18000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "bard wearer: performance effects as five levels higher"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Bluff checks"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Sleight of Hand checks"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "opposed Charisma checks to command charmed creatures"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "Perform checks using distraction"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "+5 effective levels",
+        "note": "Fascinate, suggestion, and mass suggestion performances take effect as if bard were five levels higher."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:screaming_blade",
+    "name": "Screaming Blade",
+    "slot": "slotless",
+    "price_gp": 25315,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "fear-performance benefit requires evil wielder with bardic performance",
+      "silence suppresses magical abilities except enhancement bonus"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Intimidate checks"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": "concentration-related skill checks for creatures within 60 feet other than wielder"
+      },
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "evil bard wielder\u2019s fear-effect bardic performances"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "bardic_performance_round_pool",
+        "delta_formula": "masterwork instrument; fear-effect DC +1",
+        "note": "Evil wielder with bardic performance can use screams as a masterwork sing or wind instrument, and fear-effect performance DCs increase by 1."
+      }
+    ],
+    "granted_actions": [],
+    "confidence": 0.94,
+    "source_book": "Horror Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Horror Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__black",
+    "name": "Shoanti War Paint, Black",
+    "slot": "slotless",
+    "price_gp": 1800,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      },
+      {
+        "name": "Blur effect",
+        "activation": "passive",
+        "uses": "while paint lasts",
+        "effect": "Gain the effects of blur."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__blue",
+    "name": "Shoanti War Paint, Blue",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect"
+    ],
+    "bonuses": [
+      {
+        "target": "speed",
+        "bonus_type": "enhancement",
+        "formula": "30",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__green",
+    "name": "Shoanti War Paint, Green",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:bard:bardic_performance"
+    ],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect",
+      "bonus applies when using bardic performance to inspire courage"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "morale",
+        "formula": "1",
+        "condition": "additional morale bonus granted by inspire courage"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "morale",
+        "formula": "1",
+        "condition": "additional morale bonus granted by inspire courage"
+      }
+    ],
+    "feature_modifiers": [
+      {
+        "feature_id": "class_feature:bard:bardic_performance",
+        "hook": "inspire_courage_morale_and_competence_bonuses",
+        "delta_formula": "+1 morale",
+        "note": "While using inspire courage, increase the morale bonus granted by 1."
+      }
+    ],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__orange",
+    "name": "Shoanti War Paint, Orange",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect"
+    ],
+    "bonuses": [
+      {
+        "target": "dr",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__red",
+    "name": "Shoanti War Paint, Red",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "10",
+        "condition": "fire"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__silver",
+    "name": "Shoanti War Paint, Silver",
+    "slot": "slotless",
+    "price_gp": 900,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration 24 hours",
+      "only one color active; another color replaces this effect"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "deflection",
+        "formula": "3",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; effect lasts 24 hours."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shoanti_war_paint__white",
+    "name": "Shoanti War Paint, White",
+    "slot": "slotless",
+    "price_gp": 1800,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": 1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "apply to visible body part",
+      "duration up to 24 hours",
+      "only one color active; another color replaces this effect",
+      "absorbs first negative level from energy drain and then fades"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "4",
+        "condition": "against energy drain and negative energy"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Apply Shoanti war paint",
+        "activation": "full_round",
+        "uses": "single dose",
+        "effect": "Application provokes an attack of opportunity; lasts up to 24 hours and fades after absorbing a negative level."
+      }
+    ],
+    "confidence": 0.94,
+    "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Curse Of The Crimson Throne Chapter Appendix",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]

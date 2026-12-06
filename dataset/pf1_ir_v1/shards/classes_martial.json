@@ -41,34 +41,27 @@
         "name": "Armor Training",
         "min_level": 3,
         "activation": "passive",
-        "summary": "At 3rd level and every four levels thereafter, reduce armor check penalty by 1 and increase maximum Dexterity bonus by 1; at 7th level, gain armor movement speed benefits.",
-        "bonuses": [
-          {
-            "target": "speed",
-            "bonus_type": "untyped",
-            "formula": "5 * floor((@level - 3) / 4)",
-            "condition": "while wearing armor; movement speed increase"
-          }
-        ]
+        "summary": "At 3rd, 7th, 11th, and 15th level reduce armor check penalty and increase maximum Dexterity bonus by 1, to maximum 4. Move at normal speed in medium armor at 3rd and heavy armor at 7th.",
+        "bonuses": []
       },
       {
         "id": "class_feature:fighter:weapon_training",
         "name": "Weapon Training",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Select a weapon group at 5th level and every four levels thereafter; gain +1 attack and damage with each selected group, +1 per four fighter levels.",
+        "summary": "Select a new weapon group at 5th and every four levels. Each selected group starts at +1 attack and damage, then gains +1 every four fighter levels after its selection.",
         "bonuses": [
           {
             "target": "attack",
             "bonus_type": "untyped",
             "formula": "1 + floor((@level - 5) / 4)",
-            "condition": "with weapon groups selected for weapon training"
+            "condition": "with first selected weapon group (subsequent groups start at +1 and scale every 4 levels thereafter)"
           },
           {
             "target": "damage",
             "bonus_type": "untyped",
             "formula": "1 + floor((@level - 5) / 4)",
-            "condition": "with weapon groups selected for weapon training"
+            "condition": "with first selected weapon group (subsequent groups start at +1 and scale every 4 levels thereafter)"
           }
         ]
       },
@@ -77,16 +70,23 @@
         "name": "Weapon Mastery",
         "min_level": 20,
         "activation": "passive",
-        "summary": "At 20th level, select one weapon; critical threats with it are automatically confirmed and its damage cannot be reduced by damage reduction.",
+        "summary": "At 20th level select one weapon: automatically confirm critical threats, increase its critical multiplier by 1, and cannot be disarmed while wielding it.",
         "bonuses": []
       },
       {
-        "id": "class_feature:fighter:heavy_armor_training",
-        "name": "Heavy Armor Training",
+        "id": "class_feature:fighter:armor_mastery",
+        "name": "Armor Mastery",
         "min_level": 19,
         "activation": "passive",
-        "summary": "At 19th level, armor training benefits apply while wearing heavy armor.",
-        "bonuses": []
+        "summary": "At 19th level gain DR 5/\u2014 while wearing armor or using a shield.",
+        "bonuses": [
+          {
+            "target": "dr",
+            "bonus_type": "untyped",
+            "formula": "5",
+            "condition": "while wearing armor or using a shield"
+          }
+        ]
       }
     ],
     "interaction_hooks": [
@@ -95,8 +95,38 @@
       "fighter_bonus_feat_progression",
       "armor_training_mobility",
       "weapon_mastery_critical_confirmation",
-      "weapon_mastery_damage_reduction_bypass"
-    ]
+      "weapon_mastery_critical_multiplier",
+      "weapon_mastery_disarm_immunity"
+    ],
+    "skill_ranks_per_level": 2,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Fighter (Armor Training)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+        "ruling": "Armor Training starts at 3rd level and improves at 7th, 11th, and 15th levels (max -4 armor check penalty, +4 max Dexterity bonus). It allows normal movement speed in medium armor "
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing, Fighter (Armor Mastery)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+        "ruling": "At 19th level, a fighter gains Armor Mastery, which grants DR 5/\u2014 whenever wearing armor or using a shield. Normal speed in heavy armor is granted at 7th level by Armor Training 2."
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing, Fighter (Weapon Training)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+        "ruling": "At 5th level and every four levels thereafter (9th, 13th, 17th), the fighter selects a new weapon group starting at +1 attack and damage while previously selected weapon groups inc"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing, Fighter (Weapon Mastery)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Fighter",
+        "ruling": "At 20th level, attacks with the chosen weapon automatically confirm critical threats, increase the weapon's critical multiplier by 1, and prevent the fighter from being disarmed wh"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 4,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
@@ -138,25 +168,31 @@
         "id": "class_feature:barbarian:rage",
         "name": "Rage",
         "min_level": 1,
-        "activation": "passive",
-        "summary": "Rage uses per day equal to 4 + Constitution modifier + 2 per barbarian level; rage grants scaling morale bonuses, temporary hit points, and restrictions.",
+        "activation": "free",
+        "summary": "Free action on your turn to enter or end rage. Core rage grants +4 Strength, +4 Constitution, +2 Will, and \u20132 AC, improving to +6/+6/+3 at 11th and +8/+8/+4 at 20th. Core Constitution increases grant temporary hit points that are lost when rage ends. Rage rounds equal 4 + Constitution modifier + 2 per barbarian level after 1st. Ending rage causes fatigue for twice the rounds spent raging; cannot rage while fatigued or exhausted. Tireless Rage or fatigue immunity/removal permits cycling.",
         "bonuses": [
           {
             "target": "str",
             "bonus_type": "morale",
-            "formula": "4 + floor((@level - 1) / 4)",
+            "formula": "8 if @level >= 20 else (6 if @level >= 11 else 4)",
             "condition": "while raging"
           },
           {
             "target": "con",
             "bonus_type": "morale",
-            "formula": "4 + floor((@level - 1) / 4)",
-            "condition": "while raging"
+            "formula": "8 if @level >= 20 else (6 if @level >= 11 else 4)",
+            "condition": "while raging; Core rage increases Constitution and hit points; Unchained rage instead grants temporary hit points"
           },
           {
             "target": "will",
             "bonus_type": "morale",
-            "formula": "2",
+            "formula": "4 if @level >= 20 else (3 if @level >= 11 else 2)",
+            "condition": "while raging"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "untyped",
+            "formula": "-2",
             "condition": "while raging"
           }
         ]
@@ -186,7 +222,7 @@
         "bonuses": [
           {
             "target": "ref",
-            "bonus_type": "dodge",
+            "bonus_type": "untyped",
             "formula": "floor((@level + 0) / 3)",
             "condition": "against traps"
           },
@@ -209,7 +245,7 @@
             "target": "dr",
             "bonus_type": "untyped",
             "formula": "floor((@level - 1) / 3) - 1",
-            "condition": "damage reduction bypassed by qualifying weapon"
+            "condition": "DR X/\u2014; no weapon bypass type"
           }
         ]
       },
@@ -218,7 +254,7 @@
         "name": "Greater Rage",
         "min_level": 11,
         "activation": "passive",
-        "summary": "At 11th level, rage morale bonuses to Strength and Constitution become +6 and Will saves become +3; temporary hit points increase accordingly.",
+        "summary": "At 11th level, rage morale bonuses to Strength and Constitution become +6 and Will saves become +3; Constitution-derived hit points (Core Barbarian; Unchained uses temporary HP) increase accordingly.",
         "bonuses": [
           {
             "target": "str",
@@ -245,11 +281,11 @@
         "name": "Indomitable Will",
         "min_level": 14,
         "activation": "passive",
-        "summary": "At 14th level, gain +4 bonus on Will saves against enchantment while raging.",
+        "summary": "At 14th level, gain +4 bonus on Will saves against enchantment while raging. This untyped bonus stacks with Rage\u2019s morale bonus.",
         "bonuses": [
           {
             "target": "will",
-            "bonus_type": "morale",
+            "bonus_type": "untyped",
             "formula": "4",
             "condition": "against enchantment while raging"
           }
@@ -268,7 +304,7 @@
         "name": "Mighty Rage",
         "min_level": 20,
         "activation": "passive",
-        "summary": "At 20th level, rage morale bonuses to Strength and Constitution become +8 and Will saves become +4; temporary hit points increase accordingly.",
+        "summary": "At 20th level, rage morale bonuses to Strength and Constitution become +8 and Will saves become +4; Constitution-derived hit points (Core Barbarian; Unchained uses temporary HP) increase accordingly.",
         "bonuses": [
           {
             "target": "str",
@@ -289,6 +325,14 @@
             "condition": "while raging at level 20"
           }
         ]
+      },
+      {
+        "id": "class_feature:barbarian:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level cannot be flanked except by a rogue at least four levels higher.",
+        "bonuses": []
       }
     ],
     "interaction_hooks": [
@@ -299,7 +343,31 @@
       "rage_temporary_hit_points",
       "damage_reduction",
       "fast_movement"
-    ]
+    ],
+    "skill_ranks_per_level": 4,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing (Barbarian); Pathfinder Unchained (Unchained Barbarian); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Core Barbarian Rage grants flat morale bonuses of +4 Str/+4 Con/+2 Will and a -2 AC penalty at levels 1-10, upgrading to +6/+6/+3 at 11th (Greater Rage) and +8/+8/+4 at 20th (Might"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing (Barbarian Rage); Paizo CRB FAQ",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Entering and ending rage are free actions taken on the barbarian's turn. Ending rage causes fatigue for 2 rounds per round spent raging, and a barbarian cannot enter a new rage whi"
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing, Barbarian",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Barbarian",
+        "ruling": "Trap Sense grants an untyped bonus on Reflex saves and a dodge bonus to AC against traps. Barbarian DR is DR X/\u2014 (not bypassed by any weapon). Indomitable Will grants an untyped +4"
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 3,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
@@ -349,7 +417,7 @@
         "name": "Smite Evil",
         "min_level": 1,
         "activation": "swift",
-        "summary": "Once per day at 1st level and one additional use every three levels, add Charisma bonus to attack and paladin level to damage against evil target; gain deflection AC versus target.",
+        "summary": "Swift action: against evil target gain Charisma bonus on attacks, deflection AC (does not stack with other deflection bonuses), and paladin level damage. Automatically bypass all DR. First successful hit against evil outsiders, evil dragons, or undead deals double damage. A non-evil target wastes the use. Does not bypass incorporeal magic-weapon requirement or half damage.",
         "bonuses": [
           {
             "target": "attack",
@@ -361,13 +429,19 @@
             "target": "damage",
             "bonus_type": "untyped",
             "formula": "@level",
-            "condition": "against designated evil target"
+            "condition": "against designated evil target; double first successful hit vs evil outsiders, evil dragons, or undead"
           },
           {
             "target": "ac",
             "bonus_type": "deflection",
             "formula": "@abilities.cha.mod",
             "condition": "against designated evil target"
+          },
+          {
+            "target": "dr",
+            "bonus_type": "untyped",
+            "formula": "0",
+            "condition": "smite attack bypasses all damage reduction"
           }
         ]
       },
@@ -376,7 +450,7 @@
         "name": "Divine Grace",
         "min_level": 2,
         "activation": "passive",
-        "summary": "At 2nd level, add Charisma modifier as a bonus on all saving throws.",
+        "summary": "At 2nd level, add Charisma modifier as a bonus on all saving throws. Per Paizo FAQ, this does not stack with other untyped bonuses equal to Charisma modifier on the same save.",
         "bonuses": [
           {
             "target": "allSavingThrows",
@@ -390,8 +464,8 @@
         "id": "class_feature:paladin:lay_on_hands",
         "name": "Lay on Hands",
         "min_level": 2,
-        "activation": "passive",
-        "summary": "At 2nd level, heal 1d6 per two paladin levels per use; uses per day equal 1/2 paladin level plus Charisma modifier. Can harm undead.",
+        "activation": "swift",
+        "summary": "Swift action to use on self, standard action on another creature. Heals or harms undead for 1d6 per two paladin levels, minimum 1d6. Positive-energy channeling is a separate standard action; choose positive or negative energy as applicable.",
         "bonuses": []
       },
       {
@@ -430,8 +504,21 @@
         "name": "Channel Positive Energy",
         "min_level": 4,
         "activation": "passive",
-        "summary": "At 4th level, expend two lay on hands uses to channel positive energy; damage/healing is 1d6 per two paladin levels, with Charisma-based save DC.",
-        "bonuses": []
+        "summary": "Standard action to channel positive energy, healing living creatures or harming undead; save DC 10 + half paladin level + Charisma modifier. Uses lay-on-hands pool.",
+        "bonuses": [
+          {
+            "target": "damage",
+            "bonus_type": "base",
+            "formula": "floor((@level + 1) / 2)",
+            "condition": "channel dice, d6"
+          },
+          {
+            "target": "dc",
+            "bonus_type": "base",
+            "formula": "10 + floor((@level + 1) / 2) + @abilities.cha.mod",
+            "condition": "channel save DC"
+          }
+        ]
       },
       {
         "id": "class_feature:paladin:divine_bond",
@@ -486,7 +573,7 @@
         "name": "Holy Champion",
         "min_level": 20,
         "activation": "passive",
-        "summary": "At 20th level, smite evil bypasses DR and resistance; successful smite can banish evil outsider.",
+        "summary": "At 20th level gain DR 10/evil, maximize healing from lay on hands, and may banish evil outsiders struck by smite evil.",
         "bonuses": []
       }
     ],
@@ -499,7 +586,31 @@
       "channel_positive_energy",
       "divine_bond_weapon_enhancement",
       "divine_bond_mount"
-    ]
+    ],
+    "skill_ranks_per_level": 2,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing (Paladin); Paizo CRB FAQ (Smite Evil & Incorporeal)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Smite Evil attacks automatically bypass all Damage Reduction (including epic, alignment, material, and DR/\u2014) from 1st level. It deals +2 damage per paladin level on the first succe"
+      },
+      {
+        "source_citation": "Paizo Core Rulebook FAQ (Ability Modifiers Stacking)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Per the official Paizo same-ability-modifier stacking FAQ, Divine Grace's untyped bonus equal to Charisma modifier on all saving throws is treated as the same source as a Charisma "
+      },
+      {
+        "source_citation": "Core Rulebook 6th Printing (Paladin); Paizo CRB FAQ (Lay on Hands)",
+        "url": "https://paizo.com/paizo/faq/v5748nruor1fm",
+        "ruling": "Lay on Hands uses positive energy (Paizo FAQ), requires one free hand, and is a swift action when used on self or a standard action on others. Channel Positive Energy functions as "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 3,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   },
   {
     "entity_type": "class",
@@ -540,7 +651,7 @@
           {
             "target": "skills",
             "bonus_type": "untyped",
-            "formula": "floor((@level + 1) / 2)",
+            "formula": "max(1, floor(@level / 2))",
             "condition": "Perception to locate traps and Disable Device"
           }
         ]
@@ -570,7 +681,7 @@
         "bonuses": [
           {
             "target": "ref",
-            "bonus_type": "dodge",
+            "bonus_type": "untyped",
             "formula": "floor(@level / 3)",
             "condition": "against traps"
           },
@@ -611,7 +722,7 @@
         "name": "Master Strike",
         "min_level": 20,
         "activation": "passive",
-        "summary": "At 20th level, sneak attack can inflict sleep, paralysis, or death once per day; target receives a Fortitude save.",
+        "summary": "At 20th level, sneak attack can inflict sleep, paralysis, or death once per day; target receives a Fortitude save. A creature can be affected by this ability only once every 24 hours.",
         "bonuses": []
       }
     ],
@@ -625,6 +736,20 @@
       "uncanny_dodge",
       "improved_uncanny_dodge",
       "advanced_talent_selection"
-    ]
+    ],
+    "skill_ranks_per_level": 8,
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Rogue",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Rogue",
+        "ruling": "Trapfinding adds half rogue level (minimum +1) = `max(1, floor(@level / 2))`, not `floor((@level + 1) / 2)`. Trap Sense grants an untyped Reflex bonus and a dodge AC bonus. Master "
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "errata_count": 1,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
   }
 ]

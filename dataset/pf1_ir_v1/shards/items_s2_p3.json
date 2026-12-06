@@ -1,0 +1,1136 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:unfettered_shirt",
+    "name": "Unfettered Shirt",
+    "slot": "chest",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Freedom of movement",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "On command, gain the benefits of freedom of movement for 10 minutes."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vishkanya_periapt",
+    "name": "Vishkanya Periapt",
+    "slot": "neck",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "requires vishkanya wearer for +1 venom save DC and racial toxic traits"
+    ],
+    "bonuses": [
+      {
+        "target": "dc",
+        "bonus_type": "untyped",
+        "formula": "1",
+        "condition": "vishkanya wearer's racial venom saving throw DC"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Envenom wielded weapon",
+        "action_type": "swift",
+        "activation": "swift",
+        "uses_per_day": 1,
+        "effect": "Once per day, envenom a wielded weapon with saliva or blood as though vishkanya; blood use requires injury or voluntary 1 point piercing or slashing damage."
+      },
+      {
+        "name": "Enhanced toxic racial trait",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "If wearer is vishkanya, gain two additional daily uses of toxic racial trait and +1 DC against venom."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Villain Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Villain Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:conquering_brand__lesser_geas",
+    "name": "Conquering Brand, Lesser Geas",
+    "slot": "slotless",
+    "price_gp": 10020,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create lesser geas brand",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "Heat tip for 1 round, then brand one creature; recipient is affected as lesser geas. Only one magical brand can be created per day."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Path Of The Hellknight",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Path Of The Hellknight",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:force_bracers",
+    "name": "Force Bracers",
+    "slot": "wrists",
+    "price_gp": 5950,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "shield duration limited to 10 minutes per day per bracer",
+      "bashing bash requires wearer level 10 and heavy shield",
+      "forceful hand requires level 12 and tower shield"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Create shield of force",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "Create a weightless force shield for up to 10 total minutes per day in 1-minute increments. One bracer creates buckler, light, or heavy shield; both create tower shield. Shield grants the corresponding shield bonus to AC, has half normal armor check penalty, and applies against incorporeal touch attacks."
+      },
+      {
+        "name": "Bashing shield bash",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "At wearer level 10+, while a heavy force shield exists, expend 1 minute to make one shield bash as if with bashing; attack gains enhancement bonus equal to one-quarter HD, maximum +5."
+      },
+      {
+        "name": "Forceful hand",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "At wearer level 12+, while tower force shield exists, release it as forceful hand with hit points equal to half wearer hit points. While it exists, wearer gains no tower shield benefits; each round consumes 1 minute from each bracer."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:brutish_boots",
+    "name": "Brutish Boots",
+    "slot": "feet",
+    "price_gp": 5814,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "trip maneuver requires confirmed critical hit and wearer level 10",
+      "attack and damage enhancement requires wearer level 12",
+      "prone-triggered attack of opportunity requires wearer level 14"
+    ],
+    "bonuses": [
+      {
+        "target": "attack",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "wearer level 12+; attacks made with boots"
+      },
+      {
+        "target": "damage",
+        "bonus_type": "enhancement",
+        "formula": "1",
+        "condition": "wearer level 12+; attacks made with boots"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cold iron boot attack",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "Attack as with a masterwork cold iron gauntlet or masterwork cold iron spiked gauntlet, depending on boot portion used."
+      },
+      {
+        "name": "Foot protection",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "Feet have hardness 8 against effects directly affecting feet and damage-dealing effects to an attacker when wearer attacks with boots."
+      },
+      {
+        "name": "Trip after critical hit",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": -1,
+        "effect": "At level 10+, after confirming a critical hit with boots, attempt trip combat maneuver without provoking."
+      },
+      {
+        "name": "Attack prone creature",
+        "action_type": "immediate",
+        "activation": "immediate",
+        "uses_per_day": -1,
+        "effect": "At level 14+, when a creature in reach is knocked prone, it provokes an attack of opportunity made with boots."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gorthek_masks",
+    "name": "Gorthek Masks",
+    "slot": "head",
+    "price_gp": 5800,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "magic works only when permanently affixed to one orc and one gorthek",
+      "orc mask has 60% chance to function on a non-orc humanoid; functionality is unknowable until attached",
+      "gorthek mask functions only on gortheks"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "orc handler with bonded gorthek; Handle Animal"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "untyped",
+        "formula": "-10",
+        "condition": "creature other than handler making Handle Animal checks against bonded gorthek"
+      },
+      {
+        "target": "dr",
+        "bonus_type": "untyped",
+        "formula": "5",
+        "condition": "gorthek mask wearer; ignores first 5 hardness when gore sunder or smash"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Bonded gorthek communication",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "Orc handler with bonded gorthek gains benefits of speak with animals."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Monster Codex",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Monster Codex",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:iron_guard_pauldrons",
+    "name": "Iron Guard Pauldrons",
+    "slot": "shoulders",
+    "price_gp": 5750,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "+5 Intimidate applies for 5 rounds after succeeding at save against enemy fire effect; otherwise +2"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "4",
+        "condition": "saving throws against fire effects"
+      },
+      {
+        "target": "intimidate",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "for 5 rounds after succeeding at save against enemy fire effect"
+      },
+      {
+        "target": "intimidate",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Cold endure elements",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "Gain benefits of endure elements against cold temperatures only."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Inner Sea Combat",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Combat",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cyclops_helm",
+    "name": "Cyclops Helm",
+    "slot": "head",
+    "price_gp": 5600,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Choose next die result",
+        "action_type": "immediate",
+        "activation": "immediate",
+        "uses_per_day": 1,
+        "effect": "Once per day, choose the result instead of rolling the next attack roll, saving throw, skill check, or ability check."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "The Emerald Spire",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "The Emerald Spire",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:headband_of_unshakeable_resolve",
+    "name": "Headband of Unshakeable Resolve",
+    "slot": "headband",
+    "price_gp": 5600,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Wisdom enhancement is treated as temporary ability bonus during first 24 hours worn",
+      "fear reduction applies when wearer suffers a fear effect"
+    ],
+    "bonuses": [
+      {
+        "target": "wis",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Reduce fear severity",
+        "action_type": "immediate",
+        "activation": "immediate",
+        "uses_per_day": 3,
+        "effect": "When suffering a fear effect, reduce severity by one step: panicked to frightened, frightened to shaken, or shaken negated."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bastion_boots",
+    "name": "Bastion Boots",
+    "slot": "feet",
+    "price_gp": 10500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "against combat maneuvers to move wearer"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Immovable rod",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "Use boots as an immovable rod, even while worn. If boots move, wearer moves with them."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "The Harrow Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "The Harrow Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_the_mastodon",
+    "name": "Boots of the Mastodon",
+    "slot": "feet",
+    "price_gp": 10500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "-2 Stealth applies while wearing boots",
+      "overrun bonuses apply to overrun attempts"
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "penalty",
+        "formula": "-2",
+        "condition": ""
+      },
+      {
+        "target": "cmb",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "overrun attempts"
+      },
+      {
+        "target": "ac",
+        "bonus_type": "dodge",
+        "formula": "2",
+        "condition": "while attempting an overrun combat maneuver"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Trample",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "Once per day make a trample attack against creatures of Large size or smaller regardless of wearer size; deals 2d8+18 damage, Reflex DC 29 half."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:eclipsed_metamagic_rod",
+    "name": "Eclipsed Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Eclipsed Spell",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": 3,
+        "effect": "Cast a spell that alters how it raises or lowers illumination as though using Eclipsed Spell feat."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Blood Of Shadows",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Blood Of Shadows",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:merciful_metamagic_rod",
+    "name": "Merciful Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Merciful Spell",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": 3,
+        "effect": "Cast a spell that deals nonlethal damage as though using Merciful Spell feat."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:murky_metamagic_rod",
+    "name": "Murky Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Murky Spell",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": 3,
+        "effect": "Transform mist and fog spells into murky sediment underwater as though using Murky Spell feat."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Aquatic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Aquatic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rod_of_metal_and_mineral_detection",
+    "name": "Rod of Metal and Mineral Detection",
+    "slot": "slotless",
+    "price_gp": 10500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Detect metal or mineral",
+        "action_type": "full_round",
+        "activation": "full_round",
+        "uses_per_day": -1,
+        "effect": "Concentrate to point toward the largest mass of metal within 30 feet, or a specified metal or mineral within 30 feet and learn its approximate quantity; largest cache is indicated first."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Ultimate Equipment",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Ultimate Equipment",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:steam_metamagic_rod",
+    "name": "Steam Metamagic Rod",
+    "slot": "slotless",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Steam Spell",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": 3,
+        "effect": "Cast fire spells underwater as though using Steam Spell feat."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Aquatic Adventures",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Aquatic Adventures",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_the_vengeful_behir",
+    "name": "Boots of the Vengeful Behir",
+    "slot": "feet",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Command bull rush",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 3,
+        "effect": "Speak command word; on following round attempt bull rush as if one size category larger, or two categories larger against a dragon. Does not provoke attacks of opportunity."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Dragonslayer's Handbook",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Dragonslayer's Handbook",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_elven_spirit",
+    "name": "Cloak of the Elven Spirit",
+    "slot": "shoulders",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "+5 Stealth requires hood drawn up",
+      "Stealth without cover/concealment requires 1 minute concentration to blend colors and ends after attack or movement over half base speed",
+      "reactivation after breaking blend requires 1 minute",
+      "camouflage applies in forested areas at wearer level 14+",
+      "invisibility available at level 18+",
+      "invisibility persistence requires level 20+ and wearing boots of the elven spirit"
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "hood drawn up"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Blend with surroundings",
+        "action_type": "full_round",
+        "activation": "full_round",
+        "uses_per_day": -1,
+        "effect": "After concentrating for at least 1 minute to match surroundings, attempt Stealth without cover or concealment until making an attack or moving more than half base speed on turn."
+      },
+      {
+        "name": "Camouflage",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "At level 14+, gain ranger camouflage ability in forested areas."
+      },
+      {
+        "name": "Invisibility",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "At level 18+, envelop self in cloak to become invisible as invisibility."
+      },
+      {
+        "name": "Preserve invisibility through attacks",
+        "action_type": "free",
+        "activation": "free",
+        "uses_per_day": 10,
+        "effect": "At level 20+, while also wearing boots of the elven spirit, spend up to 10 nonconsecutive rounds per day to prevent attacks ending cloak invisibility for 1 round."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:glorious_flame_ring",
+    "name": "Glorious Flame Ring",
+    "slot": "ring",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "wearer is safe from burst",
+      "additional activation requires ability to channel positive energy and expends one channel use",
+      "excluding allies requires Selective Channeling feat"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Burst of flame",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "Speak command word to create 5-foot-radius burst centered on wearer, dealing 1d6 damage to adjacent creatures; Reflex DC 14 half. Wearer is unaffected."
+      },
+      {
+        "name": "Channel-powered burst",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "If able to channel positive energy, expend one channel use to activate burst even after daily command activation; if wearer has Selective Channeling, exclude allies up to Charisma modifier."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_bony_power",
+    "name": "Gloves of Bony Power",
+    "slot": "hands",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Spectral hand",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "Use left glove once per day to create spectral hand."
+      },
+      {
+        "name": "Inflict or cure moderate wounds",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "Use right glove once per day to deliver inflict moderate wounds; living wearer can instead cast cure moderate wounds on self."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Inner Sea Gods",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Gods",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_cloud_shaping",
+    "name": "Gloves of Cloud Shaping",
+    "slot": "hands",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "fog cloud uses require wearer level 10+",
+      "gaseous form disruption requires wearer level 12+, melee touch hit, and failed DC 17 Will save",
+      "cloudkill use requires wearer level 14+"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Shape or disperse cloud",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 3,
+        "effect": "When creating cloud or mist with spell, spell-like, supernatural, or item effect, make area shapeable; alternatively disperse existing cloud by touch as dispel magic, or automatically disperse nonmagical cloud in 20-foot-radius spread."
+      },
+      {
+        "name": "Fog cloud",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 2,
+        "effect": "At level 10+, use fog cloud twice per day."
+      },
+      {
+        "name": "Disrupt gaseous creature",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "At level 12+, melee touch hit against gaseous creature and failed DC 17 Will save lets wearer hold it in place as hold monster or deal 5d6 damage and nauseate for 5 rounds. In either case target remains gaseous and cannot resume solid form until effect expires."
+      },
+      {
+        "name": "Cloudkill",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "At level 14+, use cloudkill once per day."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Pathfinder Unchained",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Unchained",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:harvesting_lens",
+    "name": "Harvesting Lens",
+    "slot": "chest",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "requires lens attached to telescope aimed at night-sky star or empty dark space for 8 hours",
+      "only one magical lens may be attached to telescope",
+      "vial effects require a full 8 hours of collection"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Collect starlight or dark matter",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "With vial fitted and lens attached to telescope, collect starlight by aiming at distant star or dark matter by aiming at empty dark space for 8 hours. Filled vial functions for 8 hours after removal."
+      },
+      {
+        "name": "Throw vial of starlight",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "Throw filled vial as splash weapon, range increment 10 feet. Direct hit causes blinding ray effect, Fortitude DC 13 negates; miss has no effect. Vial sheds light for 8 hours as light before breaking."
+      },
+      {
+        "name": "Throw vial of dark matter",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": -1,
+        "effect": "Throw filled vial as splash weapon, range increment 10 feet. On impact with solid body or surface, release 10-foot-radius magical darkness for 3 minutes as darkness; while held during its 8-hour duration, vial surrounds creature with protective penumbra."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "People Of The Stars",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "People Of The Stars",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:masterful_gray_gloves",
+    "name": "Masterful Gray Gloves",
+    "slot": "hands",
+    "price_gp": 5400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "+10 bonus applies to Sleight of Hand checks to take something from a creature unnoticed",
+      "invisibility effect only when creature notices qualifying Sleight of Hand check"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "checks to take something from a creature unnoticed"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Conceal stolen object",
+        "action_type": "immediate",
+        "activation": "immediate",
+        "uses_per_day": 3,
+        "effect": "When a creature notices wearer\u2019s Sleight of Hand check to take something from it, make the object invisible to disavow the theft."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Inner Sea Intrigue",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Inner Sea Intrigue",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_summoning_affinity__daemon",
+    "name": "Ring of Summoning Affinity (daemon)",
+    "slot": "ring",
+    "price_gp": 10600,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "summon monster list additions require wearer can cast summon monster spells"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "Expanded summon monster lists",
+        "action_type": "passive",
+        "activation": "passive",
+        "uses_per_day": -1,
+        "effect": "If wearer can cast summon monster spells, add listed daemons to summon monster III, V, VI, VII, VIII, and IX lists."
+      },
+      {
+        "name": "Summon cacodaemon",
+        "action_type": "standard",
+        "activation": "standard",
+        "uses_per_day": 1,
+        "effect": "On command, summon a cacodaemon as summon monster III."
+      }
+    ],
+    "confidence": 0.91,
+    "source_book": "Advanced Class Guide",
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Class Guide",
+      "errata_count": 0,
+      "open_prd_errata_verified": true,
+      "original_book_verified": false
+    }
+  }
+]
