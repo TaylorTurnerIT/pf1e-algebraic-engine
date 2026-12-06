@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted-foreground);
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 3px;
+    color: var(--foreground);
+  }
+  .kpi-sub {
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--muted-foreground);
+  }
+  .card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 9px;
+    align-items: center;
+    font-size: 10px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .tbl-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+    padding: 4px 4px;
+    white-space: nowrap;
+  }
+  th.num, td.num {
+    text-align: right;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  td {
+    border-bottom: 1px solid var(--border);
+    padding: 4px 4px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.base-row td {
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+    background: rgba(128, 128, 128, 0.08);
+  }
+  td.lbl {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .col-ap { width: 118px; }
+  .col-n { width: 42px; }
+  .col-will { width: 44px; }
+  .col-trig { width: 52px; }
+  td.heat { border-radius: 2px; }
+  td.peak {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.72);
+  }
+  td.zero-cell {
+    font-weight: 600;
+    color: var(--success);
+  }
+  .col-ap-sm { width: 96px; }
+  .col-spell { width: 95px; }
+  .flip-tbl th.col-spell {
+    text-align: center;
+    font-size: 10.5px;
+  }
+  .spell-cell {
+    padding: 3px 2px;
+    text-align: center;
+  }
+  .flipped-cell {
+    background: rgba(245, 158, 11, 0.07);
+  }
+  .chip-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    line-height: 1.2;
+    padding: 1px 2.5px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .chip-prep {
+    background: rgba(59, 130, 246, 0.16);
+    color: var(--info);
+  }
+  .chip-known {
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--success);
+  }
+  .chip-scroll {
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--muted-foreground);
+  }
+  .chip-skip {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--destructive);
+  }
+  .chip-flip {
+    border-color: var(--warning);
+    font-weight: 700;
+  }
+  .ev-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    line-height: 1.1;
+    padding: 1px 2px;
+    border-radius: 2px;
+    background: rgba(245, 158, 11, 0.22);
+    color: var(--warning);
+    font-weight: 700;
+  }
+  .ev-tag.ev-4m {
+    background: rgba(168, 85, 247, 0.22);
+    color: var(--accent);
+  }
+  .chart-note {
+    margin: 6px 0 0;
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">Formal Proofs</div><div class="kpi-val">108 + 38</div><div class="kpi-sub">108 Lean 4 theorems (0 sorryAx) · 38 Z3 axioms (15/15 legal, 68/68 traps)</div></div><div class="kpi-card"><div class="kpi-label">Campaign Corpus</div><div class="kpi-val">3,457</div><div class="kpi-sub">1,750 Bestiaries 1–6 + 1,707 across 12 Paizo APs</div></div><div class="kpi-card"><div class="kpi-label">Acquisition Flips</div><div class="kpi-val">39</div><div class="kpi-sub">15 Wizard · 11 Sorcerer · 10 EV sign crossings</div></div><div class="kpi-card"><div class="kpi-label">Tier 3 Catalogs</div><div class="kpi-val">80 / 1,642</div><div class="kpi-sub">80 Eidolon DAG · 1,642 racial (641 alt) · 67 drawbacks · 341 FCBs</div></div></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">1. Adventure Path Trigger Prevalence Heatmap (12 Paizo APs vs. Bestiaries 1–6)</h2><p class="card-sub">Empirical statblock share (%) · Peak cell per trigger outlined in red · 0.0% drop highlighted in green</p></div><div class="tbl-wrap"><table class="heat-tbl"><thead><tr><th class="col-ap">Campaign Corpus</th><th class="num col-n">N</th><th class="num col-will">Will</th><th class="num col-trig">Evil</th><th class="num col-trig">Drain</th><th class="num col-trig">Invis</th><th class="num col-trig">Grab</th><th class="num col-trig">Incorp</th><th class="num col-trig">Swarm</th><th class="num col-trig">SR</th></tr></thead><tbody><tr class="base-row"><td class="lbl">Bestiaries 1–6</td><td class="num">1,750</td><td class="num">+8.0</td><td class="num heat" style="">38.5%</td><td class="num heat" style="">11.7%</td><td class="num heat" style="">20.7%</td><td class="num heat" style="">37.6%</td><td class="num heat" style="">4.1%</td><td class="num heat" style="">1.8%</td><td class="num heat" style="">29.7%</td></tr><tr class=""><td class="lbl">Tyrant&#x27;s Grasp</td><td class="num">140</td><td class="num">+10.2</td><td class="num heat" style="background: rgba(239, 68, 68, 0.265);">62.1%</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">26.4%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.253);">31.4%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.062);">27.1%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.333);">8.6%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.126);">2.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.062);">21.4%</td></tr><tr class=""><td class="lbl">Carrion Crown</td><td class="num">126</td><td class="num">+6.7</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">72.2%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.296);">23.8%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.049);">18.2%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.056);">30.2%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.171);">5.6%</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">4.0%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.101);">7.1%</td></tr><tr class=""><td class="lbl">Mummy&#x27;s Mask</td><td class="num">138</td><td class="num">+8.1</td><td class="num heat" style="background: rgba(239, 68, 68, 0.197);">52.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.051);">10.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.047);">18.8%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.066);">25.4%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.106);">4.3%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.299);">3.6%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.081);">14.5%</td></tr><tr class=""><td class="lbl">Hell&#x27;s Rebels</td><td class="num">140</td><td class="num">+8.0</td><td class="num heat" style="background: rgba(239, 68, 68, 0.255);">60.7%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.170);">16.4%</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">37.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.090);">14.3%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.050);">3.6%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.089);">0.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.070);">18.6%</td></tr><tr class=""><td class="lbl">Hell&#x27;s Veng.</td><td class="num">149</td><td class="num">+8.0</td><td class="num heat" style="background: rgba(59, 130, 246, 0.049);">34.2%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.065);">8.1%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.092);">20.8%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.084);">16.8%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.067);">2.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.091);">0.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.078);">15.4%</td></tr><tr class=""><td class="lbl">Strange Aeons</td><td class="num">138</td><td class="num">+10.5</td><td class="num heat" style="background: rgba(239, 68, 68, 0.331);">71.0%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.211);">18.8%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.315);">35.5%</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">42.8%</td><td class="num heat peak" style="background: rgba(239, 68, 68, 0.340);">8.7%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.215);">2.9%</td><td class="num heat peak" style="background: rgba(59, 130, 246, 0.042);">29.0%</td></tr><tr class=""><td class="lbl">Skull &amp; Shack.</td><td class="num">186</td><td class="num">+5.6</td><td class="num heat" style="background: rgba(239, 68, 68, 0.160);">47.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.087);">4.8%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.160);">25.3%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.074);">21.5%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.056);">3.2%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.050);">1.6%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.104);">5.9%</td></tr><tr class=""><td class="lbl">Giantslayer</td><td class="num">131</td><td class="num">+7.9</td><td class="num heat" style="background: rgba(239, 68, 68, 0.320);">69.5%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.073);">6.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.049);">18.3%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.076);">20.6%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.159);">5.3%</td><td class="num heat zero-cell" style="background: rgba(16, 185, 129, 0.14);">0.0%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.087);">12.2%</td></tr><tr class=""><td class="lbl">Iron Gods</td><td class="num">129</td><td class="num">+7.0</td><td class="num heat" style="background: rgba(239, 68, 68, 0.161);">48.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.051);">10.1%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.176);">26.4%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.061);">27.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.059);">3.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.052);">1.6%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.091);">10.8%</td></tr><tr class=""><td class="lbl">Reign of Winter</td><td class="num">140</td><td class="num">+7.4</td><td class="num heat" style="background: rgba(239, 68, 68, 0.197);">52.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.057);">9.3%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.054);">17.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.082);">17.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.092);">1.4%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.126);">2.1%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.060);">22.1%</td></tr><tr class=""><td class="lbl">Kingmaker</td><td class="num">129</td><td class="num">+7.2</td><td class="num heat" style="background: rgba(239, 68, 68, 0.230);">57.4%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.056);">9.3%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.094);">20.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.044);">35.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.089);">1.6%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.148);">2.3%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.080);">14.7%</td></tr><tr class=""><td class="lbl">Ironfang Inv.</td><td class="num">161</td><td class="num">+8.0</td><td class="num heat" style="background: rgba(239, 68, 68, 0.270);">62.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.082);">5.6%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.106);">21.7%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.066);">25.5%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.096);">1.2%</td><td class="num heat" style="background: rgba(239, 68, 68, 0.094);">1.9%</td><td class="num heat" style="background: rgba(59, 130, 246, 0.078);">15.5%</td></tr></tbody></table></div></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">2. Conditional Spell Optimal Mode Flips Across Adventure Paths</h2><p class="card-sub">Wizard (W) &amp; Sorcerer (S) optimal acquisition modes across 6 situational spells · Outlined chips flip vs. Bestiaries 1–6</p></div><div class="legend"><span class="leg-item"><span class="chip chip-prep">W:Prp</span>Prepared slot</span><span class="leg-item"><span class="chip chip-known">S:Knw</span>Spell known</span><span class="leg-item"><span class="chip chip-scroll">Scr</span>Carry scroll</span><span class="leg-item"><span class="chip chip-skip">Skp</span>Negative EV</span><span class="leg-item"><span class="chip chip-prep chip-flip">Box</span>Flips vs. Bestiary</span><span class="leg-item"><span class="ev-tag">±EV</span>Sign crossing</span><span class="leg-item"><span class="ev-tag ev-4m">4M</span>Arcanist→Scroll</span></div><div class="tbl-wrap"><table class="flip-tbl"><thead><tr><th class="col-ap-sm">Campaign</th><th class="col-spell">Prot. Evil</th><th class="col-spell">Freedom</th><th class="col-spell">See Invis</th><th class="col-spell">Death Ward</th><th class="col-spell">Ghostbane</th><th class="col-spell">Swarm AoE</th></tr></thead><tbody><tr class="base-row"><td class="lbl">Bestiaries 1–6</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-known">S:Knw</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Tyrant&#x27;s Grasp</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Carrion Crown</td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag ev-4m" title="Overall 4-mode flip to Scroll and net EV sign crossing">4M±</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td></tr><tr class=""><td class="lbl">Mummy&#x27;s Mask</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td></tr><tr class=""><td class="lbl">Hell&#x27;s Rebels</td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Hell&#x27;s Veng.</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Strange Aeons</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-known">S:Knw</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Skull &amp; Shack.</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Giantslayer</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-skip chip-flip">W:Skp</span><span class="chip chip-skip chip-flip">S:Skp</span></div></td></tr><tr class=""><td class="lbl">Iron Gods</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep chip-flip">W:Prp</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Reign of Winter</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Kingmaker</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-known">S:Knw</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr><tr class=""><td class="lbl">Ironfang Inv.</td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-prep">W:Prp</span><span class="chip chip-scroll chip-flip">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell flipped-cell"><div class="chip-row"><span class="chip chip-scroll chip-flip">W:Scr</span><span class="chip chip-scroll">S:Scr</span><span class="ev-tag" title="Net EV sign crossing">±EV</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td><td class="spell-cell"><div class="chip-row"><span class="chip chip-scroll">W:Scr</span><span class="chip chip-scroll">S:Scr</span></div></td></tr></tbody></table></div></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">3. Shadow Magic Disbelief Reality Multiplier E[M] by Campaign Will-Save Profile</h2><p class="card-sub">Expected multiplier E[M] and break-even toolbox versatility factor (1 / E[M]) across Will strata</p></div><div class="legend"><span class="leg-item"><span class="sw" style="background:var(--chart-1)"></span>Shadow Conj. (20%)</span><span class="leg-item"><span class="sw" style="background:var(--chart-2)"></span>+Solid Shadows (40%)</span><span class="leg-item"><span class="sw" style="background:var(--chart-3)"></span>Greater SC (60%)</span><span class="leg-item"><span class="sw" style="background:var(--chart-4)"></span>Shades (80%)</span></div><svg viewBox="0 0 676 230" width="100%" height="230" style="display:block;"><line x1="154.0" y1="6" x2="154.0" y2="198" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="154.0" y="212" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0%</text><line x1="256.5" y1="6" x2="256.5" y2="198" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="256.5" y="212" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">25%</text><line x1="359.0" y1="6" x2="359.0" y2="198" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="359.0" y="212" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">50%</text><line x1="461.5" y1="6" x2="461.5" y2="198" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="461.5" y="212" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">75%</text><line x1="564.0" y1="6" x2="564.0" y2="198" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="564.0" y="212" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">100%</text><text x="359.0" y="225" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">Expected Reality Multiplier E[M] &amp; Break-Even Toolbox Versatility (×)</text><text x="144" y="27.0" text-anchor="end" font-size="11" font-weight="600" fill="var(--foreground)">Skull &amp; Shackles</text><text x="144" y="40.0" text-anchor="end" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">Mean Will +5.6 (Low)</text><rect x="154" y="8.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="8.0" width="329.8" height="9.5" rx="2" fill="var(--chart-1)"/><text x="489.8" y="16.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">80.5% (1.24×)</text><rect x="154" y="19.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="19.5" width="349.9" height="9.5" rx="2" fill="var(--chart-2)"/><text x="509.9" y="27.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">85.3% (1.17×)</text><rect x="154" y="31.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="31.0" width="385.5" height="9.5" rx="2" fill="var(--chart-3)"/><text x="545.5" y="39.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">94.0% (1.06×)</text><rect x="154" y="42.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="42.5" width="401.0" height="9.5" rx="2" fill="var(--chart-4)"/><text x="561.0" y="50.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">97.8% (1.02×)</text><text x="144" y="74.0" text-anchor="end" font-size="11" font-weight="600" fill="var(--foreground)">Carrion Crown</text><text x="144" y="87.0" text-anchor="end" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">Mean Will +6.7</text><rect x="154" y="55.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="55.0" width="307.2" height="9.5" rx="2" fill="var(--chart-1)"/><text x="467.2" y="63.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">74.9% (1.33×)</text><rect x="154" y="66.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="66.5" width="332.9" height="9.5" rx="2" fill="var(--chart-2)"/><text x="492.9" y="74.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">81.2% (1.23×)</text><rect x="154" y="78.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="78.0" width="376.4" height="9.5" rx="2" fill="var(--chart-3)"/><text x="536.4" y="86.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">91.8% (1.09×)</text><rect x="154" y="89.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="89.5" width="397.7" height="9.5" rx="2" fill="var(--chart-4)"/><text x="557.7" y="97.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">97.0% (1.03×)</text><text x="144" y="121.0" text-anchor="end" font-size="11" font-weight="600" fill="var(--foreground)">Bestiaries 1–6</text><text x="144" y="134.0" text-anchor="end" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">Mean Will +8.0</text><rect x="154" y="102.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="102.0" width="296.9" height="9.5" rx="2" fill="var(--chart-1)"/><text x="456.9" y="110.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">72.4% (1.38×)</text><rect x="154" y="113.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="113.5" width="325.2" height="9.5" rx="2" fill="var(--chart-2)"/><text x="485.2" y="121.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">79.3% (1.26×)</text><rect x="154" y="125.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="125.0" width="369.4" height="9.5" rx="2" fill="var(--chart-3)"/><text x="529.4" y="133.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">90.1% (1.11×)</text><rect x="154" y="136.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="136.5" width="393.6" height="9.5" rx="2" fill="var(--chart-4)"/><text x="553.6" y="144.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">96.0% (1.04×)</text><text x="144" y="168.0" text-anchor="end" font-size="11" font-weight="600" fill="var(--foreground)">Strange Aeons</text><text x="144" y="181.0" text-anchor="end" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">Mean Will +10.5 (Peak)</text><rect x="154" y="149.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="149.0" width="260.0" height="9.5" rx="2" fill="var(--chart-1)"/><text x="420.0" y="157.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">63.4% (1.58×)</text><rect x="154" y="160.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="160.5" width="297.5" height="9.5" rx="2" fill="var(--chart-2)"/><text x="457.5" y="168.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">72.6% (1.38×)</text><rect x="154" y="172.0" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="172.0" width="354.9" height="9.5" rx="2" fill="var(--chart-3)"/><text x="514.9" y="180.0" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">86.6% (1.16×)</text><rect x="154" y="183.5" width="410" height="9.5" rx="2" fill="var(--muted)" opacity="0.28"/><rect x="154" y="183.5" width="387.9" height="9.5" rx="2" fill="var(--chart-4)"/><text x="547.9" y="191.5" font-size="9.5" font-family="var(--font-mono)" fill="var(--foreground)">94.6% (1.06×)</text></svg><p class="chart-note">Shadow specialist (stat +6, Spell Focus +2; DC = 18 + level). Tyrant's Grasp (Mean Will +10.2) mirrors Strange Aeons at 63.3% E[M] (1.58× break-even vs. 1.24× in Skull &amp; Shackles).</p></div>
+</div>
+</body>
+</html>

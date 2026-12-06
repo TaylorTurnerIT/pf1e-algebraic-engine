@@ -1,11 +1,11 @@
-# PF1e Rules-IR v2.3 Dataset
+# PF1e Rules-IR v2.4 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 96 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, and 2/3/4-player Shapley power algebra plus decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat sub-provers, minimal `unsat_core()` citations across 35 tracked axioms, and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 108 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, and decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3 sub-provers, minimal `unsat_core()` citations across 38 tracked axioms, and level 1-20 progression synthesis.
 
-## Files (12,157 Total Active IR Records)
+## Files (13,879 Total Active IR Records)
 
 - `classes.jsonl` — 54 official classes (base, hybrid, occult, unchained, alternate, and 10 prestige classes; 480 canonical `class_feature:*` definitions).
 - `archetypes.jsonl` — 40 iconic archetypes with canonical replacement/alteration diffs and optional swap semantics.
@@ -21,5 +21,8 @@ Backed by a two-layer formal verification core:
 - `spells_catalog.jsonl` — 2905 spells across 25 class spell lists (including `summoner_unchained`), 25 descriptors, saves, and SR.
 - `items_standalone.jsonl` (1131) & `items_dependent.jsonl` (218) — 100% of class-dependent items unblocked (`0` deferred).
 - `feats.jsonl` (181), `spells.jsonl` (1763), `buffs.jsonl` (189) — rich prose & Foundry direct combat records.
+- `eidolon_evolutions.jsonl` (80) — Tier 3 Eidolon Evolution DAG nodes with APG/Unchained overrides, base-form gates, and prerequisite evolutions.
+- `alternate_racial_traits.jsonl` (1642) — Tier 3 racial and alternate racial traits with explicit replaced base-trait mappings.
+- `drawbacks_and_fcb.json` — 67 character drawbacks, 341 racial favored class bonuses, and Unchained fractional base bonus rules.
 - `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, and Lean 4 theorems.
 - `manifest.json` — Build provenance, counts, errata audit totals, and verifier log.

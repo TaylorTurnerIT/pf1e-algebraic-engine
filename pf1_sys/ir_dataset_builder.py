@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """
-PF1e Rules-IR v1.1 Deterministic Verifier & Reusable Dataset Assembler
+PF1e Rules-IR v2.4.0 Deterministic Verifier & Reusable Dataset Assembler
 (`pf1_sys/ir_dataset_builder.py`).
 
 Assembles ALL zero-token Foundry direct ports + verified Codex Luna shards +
-quantified formal rules axioms + Paizo errata / three-way triangulation provenance
+quantified formal rules axioms + Paizo errata / three-way triangulation provenance +
+Tier 3 Eidolon Evolution DAG, Alternate Racial Traits, Drawbacks & Racial FCBs
 into the standalone reusable dataset at `dataset/pf1_ir_v1/`:
   - `schema.json`
   - `formal_rules_axioms.json`
-  - `classes.jsonl`                  (26 holistic PF1e classes, 270+ canonical features)
+  - `z3_lean_axioms.json`
+  - `classes.jsonl`                  (54 holistic PF1e classes, 480 canonical features)
   - `items_standalone.jsonl`         (Foundry direct + Luna high-fidelity + Foundry direct actions)
   - `items_dependent.jsonl`          (Strictly topologically verified against `classes.jsonl`)
   - `items_deferred_queue.jsonl`     (Remaining class-dependent items awaiting parent class IR)
   - `feats.jsonl`                    (Codex Luna prose feats + Foundry direct feats)
   - `spells.jsonl`                   (Codex Luna complex/utility spells + Foundry compiled spells)
   - `buffs.jsonl`                    (Zero-token Foundry structured combat buffs)
+  - `eidolon_evolutions.jsonl`       (Tier 3 Eidolon Evolution DAG records)
+  - `alternate_racial_traits.jsonl`  (Tier 3 Racial & Alternate Racial Traits)
+  - `drawbacks_and_fcb.json`         (Tier 3 Drawbacks, Racial FCBs & Unchained Fractional Rules)
   - `rules_digest.json`
   - `manifest.json`
   - `README.md`
@@ -288,7 +293,23 @@ def assemble_dataset() -> Dict[str, Any]:
     )
     v2_afflictions = list(sub_raw.get("afflictions", []))
 
-    # Write clean reusable JSONL files (v1.1 core + v2.0 full-parity tables)
+    # Tier 3 catalogs: Eidolon Evolutions DAG, Alternate Racial Traits, Drawbacks & Racial FCBs
+    evo_src = SHARD_DIR / "eidolon_evolutions_dag.json"
+    evo_raw = json.loads(evo_src.read_text(encoding="utf-8")) if evo_src.exists() else {}
+    tier3_evolutions: List[Dict[str, Any]] = list(evo_raw.get("evolutions", []))
+    evo_origin = evo_raw.get("source_origin", "local_foundry_pf1_content_and_psrd_apg")
+
+    art_src = SHARD_DIR / "alternate_racial_traits.json"
+    art_raw = json.loads(art_src.read_text(encoding="utf-8")) if art_src.exists() else {}
+    tier3_racial_traits: List[Dict[str, Any]] = list(art_raw.get("traits", []))
+    art_origin = art_raw.get("source_origin", "local_foundry_pf1_content_pf_racial_traits")
+
+    df_src = SHARD_DIR / "drawbacks_and_fcb.json"
+    df_raw = json.loads(df_src.read_text(encoding="utf-8")) if df_src.exists() else {}
+    tier3_drawbacks: List[Dict[str, Any]] = list(df_raw.get("drawbacks", []))
+    tier3_racial_fcb: List[Dict[str, Any]] = list(df_raw.get("racial_favored_class_bonuses", []))
+
+    # Write clean reusable JSONL files (v1.1 core + v2.0 full-parity tables + v2.4 Tier 3 catalogs)
     _write_jsonl(DATASET_DIR / "classes.jsonl", verified_classes)
     _write_jsonl(DATASET_DIR / "archetypes.jsonl", v2_archetypes)
     _write_jsonl(DATASET_DIR / "conditions.jsonl", v2_conditions)
@@ -307,6 +328,10 @@ def assemble_dataset() -> Dict[str, Any]:
     _write_jsonl(DATASET_DIR / "feats.jsonl", verified_feats)
     _write_jsonl(DATASET_DIR / "spells.jsonl", verified_spells)
     _write_jsonl(DATASET_DIR / "buffs.jsonl", verified_buffs)
+    _write_jsonl(DATASET_DIR / "eidolon_evolutions.jsonl", tier3_evolutions)
+    _write_jsonl(DATASET_DIR / "alternate_racial_traits.jsonl", tier3_racial_traits)
+    if df_src.exists():
+        shutil.copyfile(df_src, DATASET_DIR / "drawbacks_and_fcb.json")
 
     # Export verbatim PSRD Multi-Body & Summon I-IX tables if present
     mb_src = SHARD_DIR / "psrd_multibody_summon_tables.json"
@@ -326,12 +351,12 @@ def assemble_dataset() -> Dict[str, Any]:
         json.dumps(UNIVERSAL_MONSTER_RULES_IR, indent=2) + "\n", encoding="utf-8"
     )
 
-    # Export v2.3 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
+    # Export v2.4.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
     (DATASET_DIR / "z3_lean_axioms.json").write_text(
         json.dumps(
             {
-                "version": "2.3.0",
-                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.5.0, 96 machine-checked theorems, 0 sorryAx)",
+                "version": "2.4.0",
+                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.6.0, 108 machine-checked theorems, 0 sorryAx)",
                 "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
                 "axioms": Z3_AXIOM_REGISTRY,
             },
@@ -341,15 +366,22 @@ def assemble_dataset() -> Dict[str, Any]:
         encoding="utf-8",
     )
 
-    all_active = (
+    core_active = (
         verified_classes + v2_archetypes + v2_conditions + v2_races + v2_traits
         + v2_weapons + v2_armors + v2_enchants + v2_subclasses + v2_afflictions
         + v2_feats_dag + v2_spells_cat
         + items_standalone + items_dependent + verified_feats + verified_spells + verified_buffs
     )
+    all_active = core_active + tier3_evolutions + tier3_racial_traits
     by_origin: Dict[str, int] = {}
-    for r in all_active:
+    for r in core_active:
         org = r.get("source_origin", "pathfindercommunity" if "prerequisite_feats" in r or "class_levels" in r else "codex_luna")
+        by_origin[org] = by_origin.get(org, 0) + 1
+    for r in tier3_evolutions:
+        org = r.get("source_origin") or evo_origin
+        by_origin[org] = by_origin.get(org, 0) + 1
+    for r in tier3_racial_traits:
+        org = r.get("source_origin") or art_origin
         by_origin[org] = by_origin.get(org, 0) + 1
 
     # Errata provenance summary
@@ -360,19 +392,27 @@ def assemble_dataset() -> Dict[str, Any]:
             ed = json.loads(ef.read_text(encoding="utf-8"))
             errata_summary[ef.stem] = len(ed.get("rulings", []))
 
+    tier3_catalog_counts = {
+        "eidolon_evolutions": len(tier3_evolutions),
+        "alternate_racial_traits": len(tier3_racial_traits),
+        "drawbacks": len(tier3_drawbacks),
+        "racial_favored_class_bonuses": len(tier3_racial_fcb),
+    }
+
     manifest = {
         "dataset": "pf1e-rules-ir",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "formal_verification": {
             "lean4_version": "4.31.0",
-            "lean4_theorems": 96,
+            "lean4_theorems": 108,
             "lean4_sorry_axioms": 0,
             "z3_version": "5.5.0",
             "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
         },
         "universal_monster_rules_ir_count": len(UNIVERSAL_MONSTER_RULES_IR),
         "multibody_summon_tables": mb_tables_counts,
+        "tier3_catalog_counts": tier3_catalog_counts,
         "counts": {
             "classes_holistic_all": len(verified_classes),
             "canonical_class_features": len(known_features),
@@ -394,6 +434,10 @@ def assemble_dataset() -> Dict[str, Any]:
             "feats_prose_verified": len(verified_feats),
             "spells_prose_verified": len(verified_spells),
             "buffs_verified": len(verified_buffs),
+            "tier3_eidolon_evolutions": len(tier3_evolutions),
+            "tier3_racial_traits": len(tier3_racial_traits),
+            "tier3_drawbacks": len(tier3_drawbacks),
+            "tier3_racial_fcb": len(tier3_racial_fcb),
             "total_active_ir_records": len(all_active),
             "rejected_records": len(report["rejected"]),
             "warnings": report["warnings_count"],
@@ -405,12 +449,12 @@ def assemble_dataset() -> Dict[str, Any]:
     }
     (DATASET_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    readme = f"""# PF1e Rules-IR v2.3 Dataset
+    readme = f"""# PF1e Rules-IR v2.4 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 96 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, and 2/3/4-player Shapley power algebra plus decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms, and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 108 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, and decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3 sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms, and level 1-20 progression synthesis.
 
 ## Files ({len(all_active):,} Total Active IR Records)
 
@@ -428,6 +472,9 @@ Backed by a two-layer formal verification core:
 - `spells_catalog.jsonl` — {len(v2_spells_cat)} spells across 25 class spell lists (including `summoner_unchained`), 25 descriptors, saves, and SR.
 - `items_standalone.jsonl` ({len(items_standalone)}) & `items_dependent.jsonl` ({len(items_dependent)}) — 100% of class-dependent items unblocked (`{len(deferred_from_shards)}` deferred).
 - `feats.jsonl` ({len(verified_feats)}), `spells.jsonl` ({len(verified_spells)}), `buffs.jsonl` ({len(verified_buffs)}) — rich prose & Foundry direct combat records.
+- `eidolon_evolutions.jsonl` ({len(tier3_evolutions)}) — Tier 3 Eidolon Evolution DAG nodes with APG/Unchained overrides, base-form gates, and prerequisite evolutions.
+- `alternate_racial_traits.jsonl` ({len(tier3_racial_traits)}) — Tier 3 racial and alternate racial traits with explicit replaced base-trait mappings.
+- `drawbacks_and_fcb.json` — {len(tier3_drawbacks)} character drawbacks, {len(tier3_racial_fcb)} racial favored class bonuses, and Unchained fractional base bonus rules.
 - `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, and Lean 4 theorems.
 - `manifest.json` — Build provenance, counts, errata audit totals, and verifier log.
 """
@@ -437,7 +484,7 @@ Backed by a two-layer formal verification core:
 
 if __name__ == "__main__":
     m = assemble_dataset()
-    print("DATASET MANIFEST v2.0.0:", json.dumps(m["counts"], indent=2))
+    print("DATASET MANIFEST v2.4.0:", json.dumps(m["counts"], indent=2))
     print("Source origins:", m["source_origins"])
     if m["rejected_details"]:
         print("Rejected sample:", m["rejected_details"][:5])

@@ -95,7 +95,7 @@ theorem witness_spoofed_wizard_smite_illegal :
   decide
 
 def main : IO Unit := do
-  IO.println s!"PF1e Lean 4 Formal Kernel v0.5.0 (96 Machine-Checked Theorems, 0 sorryAx)"
+  IO.println s!"PF1e Lean 4 Formal Kernel v0.6.0 (108 Machine-Checked Theorems, 0 sorryAx)"
   IO.println s!"Cited core axioms: {allCitations.length}"
   IO.println s!"Witness Qinggong+ZenArcher (disjoint swap) legal: {buildCertificateLegal sampleLegalQinggongZenArcher}"
   IO.println s!"Witness Vivisectionist+Bombchucker legal: {buildCertificateLegal sampleIllegalVivisectionistBombchucker}"

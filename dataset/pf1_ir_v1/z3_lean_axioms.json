@@ -1,6 +1,6 @@
 {
-  "version": "2.3.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.5.0, 96 machine-checked theorems, 0 sorryAx)",
+  "version": "2.4.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.6.0, 108 machine-checked theorems, 0 sorryAx)",
   "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
   "axioms": {
     "A_LEVEL_01": {
@@ -247,6 +247,27 @@
       "errata_url": null,
       "lean_theorem": "PF1e.spoofed_granted_feature_rejected",
       "rule": "In a chronological level 1-20 class sequence, BAB, class bonus feat unlocks, spell access, and prestige class entry prerequisites must hold at the exact character level acquired."
+    },
+    "A_EVOLUTION_01": {
+      "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+      "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Eidolon evolutions must obey EP pool caps (APG/Unchained), minimum Summoner level, prerequisite evolution DAG, base-form gates, Synthesist fused stat rules, and Sacred Summons exact alignment-subtype match."
+    },
+    "A_MODIFIER_01": {
+      "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+      "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Drawbacks (max 1, raising trait cap from 2 to 3), alternate racial traits (pairwise disjoint replaced base traits), and Unchained fractional base bonuses must satisfy PF1e modifier rules."
+    },
+    "A_EXPLOIT_01": {
+      "source_book": "ARG Errata / Rise of the Runelords / CRB / Legacy of the First World",
+      "page_ref": "CRB p. 343; RotRL p. 424; ARG FAQ",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Exploit-loop guards: Paragon Surge locked to <= 1 distinct feat/day, Blood Money bars permanent crafting, Simulacrum recursion depth == 0 and HD <= 2*CL, and Army Across Time + Coven CL bonus <= 4."
     }
   }
 }

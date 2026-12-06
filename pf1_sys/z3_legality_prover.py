@@ -242,6 +242,24 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "errata_url": None, "lean_theorem": "PF1e.spoofed_granted_feature_rejected",
         "rule": "In a chronological level 1-20 class sequence, BAB, class bonus feat unlocks, spell access, and prestige class entry prerequisites must hold at the exact character level acquired.",
     },
+    "A_EVOLUTION_01": {
+        "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+        "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Eidolon evolutions must obey EP pool caps (APG/Unchained), minimum Summoner level, prerequisite evolution DAG, base-form gates, Synthesist fused stat rules, and Sacred Summons exact alignment-subtype match.",
+    },
+    "A_MODIFIER_01": {
+        "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+        "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Drawbacks (max 1, raising trait cap from 2 to 3), alternate racial traits (pairwise disjoint replaced base traits), and Unchained fractional base bonuses must satisfy PF1e modifier rules.",
+    },
+    "A_EXPLOIT_01": {
+        "source_book": "ARG Errata / Rise of the Runelords / CRB / Legacy of the First World",
+        "page_ref": "CRB p. 343; RotRL p. 424; ARG FAQ",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Exploit-loop guards: Paragon Surge locked to <= 1 distinct feat/day, Blood Money bars permanent crafting, Simulacrum recursion depth == 0 and HD <= 2*CL, and Army Across Time + Coven CL bonus <= 4.",
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -347,6 +365,12 @@ EIDOLON_APG_EVOLUTION_POOL = {
 EIDOLON_UNCHAINED_EVOLUTION_POOL = {
     1: 3, 2: 4, 3: 5, 4: 5, 5: 6, 6: 7, 7: 8, 8: 9, 9: 9, 10: 10,
     11: 10, 12: 11, 13: 12, 14: 13, 15: 13, 16: 14, 17: 15, 18: 15, 19: 15, 20: 15,
+}
+BASE_FORM_FREE_EVOLUTIONS: Dict[str, Set[str]] = {
+    "quadruped": {"bite", "limbs"},
+    "biped": {"claws", "limbs"},
+    "serpentine": {"bite", "climb", "tail", "tail_slap"},
+    "aquatic": {"bite", "gills", "improved_natural_armor", "swim"},
 }
 QUADRUPED_FORBIDDEN_SLOTS: Set[str] = {"ring", "hands", "wrists", "feet"}
 
@@ -466,6 +490,26 @@ class PF1Catalog:
         self.races: Dict[str, Dict[str, Any]] = {}
         self.conditions: Dict[str, Dict[str, Any]] = {}
         self.items: Dict[str, Dict[str, Any]] = {}
+        self.eidolon_evolutions: Dict[str, Dict[str, Any]] = {}
+        self.eidolon_evolution_pools: Dict[str, Dict[int, int]] = {
+            "apg": dict(EIDOLON_APG_EVOLUTION_POOL),
+            "unchained": dict(EIDOLON_UNCHAINED_EVOLUTION_POOL),
+        }
+        self.exploit_loop_policies: Dict[str, Dict[str, Any]] = {}
+        self.alternate_racial_traits: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        self.alternate_racial_traits_by_id: Dict[str, Dict[str, Any]] = {}
+        self.drawbacks: Dict[str, Dict[str, Any]] = {}
+        self.drawback_rule: Dict[str, Any] = {
+            "standard_max_traits_without_drawback": 2,
+            "max_traits_with_one_drawback": 3,
+            "max_drawbacks_standard": 1,
+        }
+        self.fractional_rule: Dict[str, Any] = {
+            "bab_quarters_per_level": {"full": 4, "med": 3, "low": 2},
+            "save_sixths_per_level": {"good": 3, "poor": 2},
+            "good_save_initial_bonus_once": 2,
+        }
+        self.racial_fcbs: List[Dict[str, Any]] = []
         self._load_all()
 
     def _load_all(self) -> None:
@@ -550,6 +594,56 @@ class PF1Catalog:
                 if it.get("name"):
                     self.items.setdefault(it["name"].lower(), it)
 
+        # Tier 3 shards: eidolon_evolutions_dag.json, alternate_racial_traits.json, drawbacks_and_fcb.json
+        evo_path = SHARDS / "eidolon_evolutions_dag.json"
+        if evo_path.exists():
+            ed = json.loads(evo_path.read_text(encoding="utf-8"))
+            pools = ed.get("evolution_pools") or {}
+            for rs in ("apg", "unchained"):
+                if isinstance(pools.get(rs), dict):
+                    self.eidolon_evolution_pools[rs] = {int(k): int(v) for k, v in pools[rs].items()}
+            for ev in ed.get("evolutions", []):
+                if ev.get("slug"):
+                    self.eidolon_evolutions[ev["slug"].lower()] = ev
+                if ev.get("id"):
+                    self.eidolon_evolutions[ev["id"]] = ev
+                if ev.get("name"):
+                    self.eidolon_evolutions[ev["name"].lower()] = ev
+            if isinstance(ed.get("exploit_loop_policies"), dict):
+                self.exploit_loop_policies = dict(ed["exploit_loop_policies"])
+
+        art_path = SHARDS / "alternate_racial_traits.json"
+        if art_path.exists():
+            art = json.loads(art_path.read_text(encoding="utf-8"))
+            for rec in art.get("traits", []):
+                rslug = _slug(rec.get("race_slug") or rec.get("race") or "")
+                tslug = _slug(rec.get("slug") or rec.get("name") or "")
+                if rslug and tslug:
+                    self.alternate_racial_traits[(rslug, tslug)] = rec
+                if rslug and rec.get("slug"):
+                    self.alternate_racial_traits[(rslug, rec["slug"].lower())] = rec
+                if rslug and rec.get("name"):
+                    self.alternate_racial_traits[(rslug, rec["name"].strip().lower())] = rec
+                if rec.get("id"):
+                    self.alternate_racial_traits_by_id[rec["id"]] = rec
+
+        df_path = SHARDS / "drawbacks_and_fcb.json"
+        if df_path.exists():
+            df = json.loads(df_path.read_text(encoding="utf-8"))
+            if isinstance(df.get("drawback_rule"), dict):
+                self.drawback_rule = df["drawback_rule"]
+            if isinstance(df.get("fractional_base_bonuses_rule"), dict):
+                self.fractional_rule = df["fractional_base_bonuses_rule"]
+            for db in df.get("drawbacks", []):
+                if db.get("slug"):
+                    self.drawbacks[db["slug"].lower()] = db
+                if db.get("id"):
+                    self.drawbacks[db["id"]] = db
+                if db.get("name"):
+                    self.drawbacks[db["name"].lower()] = db
+                    self.drawbacks[_slug(db["name"])] = db
+            self.racial_fcbs = list(df.get("racial_favored_class_bonuses", []))
+
     def resolve_class(self, key: str) -> Optional[Dict[str, Any]]:
         if key in self.classes:
             return self.classes[key]
@@ -586,6 +680,33 @@ class PF1Catalog:
     def resolve_item(self, key: str) -> Optional[Dict[str, Any]]:
         return self.items.get(key) or self.items.get(key.lower())
 
+    def resolve_evolution(self, key: str) -> Optional[Dict[str, Any]]:
+        k = key.strip().lower()
+        return (
+            self.eidolon_evolutions.get(key)
+            or self.eidolon_evolutions.get(k)
+            or self.eidolon_evolutions.get(_slug(key))
+        )
+
+    def resolve_alternate_racial_trait(self, race: str, key: str) -> Optional[Dict[str, Any]]:
+        if key in self.alternate_racial_traits_by_id:
+            rec = self.alternate_racial_traits_by_id[key]
+            if _slug(rec.get("race_slug") or rec.get("race") or "") == _slug(race):
+                return rec
+        rslug = _slug(race)
+        return (
+            self.alternate_racial_traits.get((rslug, key.strip().lower()))
+            or self.alternate_racial_traits.get((rslug, _slug(key)))
+        )
+
+    def resolve_drawback(self, key: str) -> Optional[Dict[str, Any]]:
+        k = key.strip().lower()
+        return (
+            self.drawbacks.get(key)
+            or self.drawbacks.get(k)
+            or self.drawbacks.get(_slug(key))
+        )
+
     def summary(self) -> Dict[str, int]:
         return {
             "classes": len(self.classes),
@@ -599,6 +720,9 @@ class PF1Catalog:
             "races": len({r["id"] for r in self.races.values()}),
             "conditions": len({c["id"] for c in self.conditions.values()}),
             "items": len({i["id"] for i in self.items.values()}),
+            "eidolon_evolutions": len({e["id"] for e in self.eidolon_evolutions.values()}),
+            "alternate_racial_traits": len(self.alternate_racial_traits_by_id),
+            "drawbacks": len({d["id"] for d in self.drawbacks.values()}),
         }
 
 
@@ -627,6 +751,12 @@ class EidolonClaim:
     is_active: bool = True
     active_sla_summons: int = 0
     items: List[EquipmentClaim] = field(default_factory=list)
+    evolutions: List[str] = field(default_factory=list)
+    ruleset: str = "apg"  # "apg" | "unchained"
+    is_synthesist_fused: bool = False
+    eidolon_physical_stats: Optional[Tuple[int, int, int]] = None
+    claimed_fused_physical_stats: Optional[Tuple[int, int, int]] = None
+    claimed_fused_mental_stats: Optional[Tuple[int, int, int]] = None
 
 
 @dataclass
@@ -653,6 +783,26 @@ class SummonClaim:
     target_has_pfe: bool = False
     is_eidolon: bool = False
     beats_sr: bool = False
+    caster_aura_subtypes: List[str] = field(default_factory=list)
+    creature_alignment_subtypes: List[str] = field(default_factory=list)
+    claims_sacred_summons_standard_action: bool = False
+
+
+@dataclass
+class SacredSummonsClaim:
+    caster_aura_subtypes: List[str] = field(default_factory=list)
+    creature_alignment_subtypes: List[str] = field(default_factory=list)
+    claims_standard_action: bool = True
+
+
+@dataclass
+class ExploitClaim:
+    paragon_surge_distinct_feats_per_day: int = 0
+    blood_money_permanent_crafting: bool = False
+    simulacrum_recursion_depth: int = 0
+    simulacrum_claimed_hd: int = 0
+    simulacrum_caster_level: int = 0
+    army_across_time_coven_cl_bonus: int = 0
 
 
 @dataclass
@@ -708,6 +858,12 @@ class BuildSpec:
     # Tier 1.4: Explicit chronological level 1..N class sequence & spell acquisition timing
     class_progression: Optional[List[str]] = None
     spell_acquisition_levels: Dict[str, int] = field(default_factory=dict)
+    # Tier 3: Drawbacks, alternate racial traits, fractional base bonuses, Sacred Summons, exploit guards
+    drawbacks: List[str] = field(default_factory=list)
+    alternate_racial_traits: List[str] = field(default_factory=list)
+    use_fractional_bonuses: bool = False
+    sacred_summons_claim: Optional[SacredSummonsClaim] = None
+    exploit_claim: Optional[ExploitClaim] = None
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -717,6 +873,65 @@ def _bab_int(rate: str, lvl: int) -> int:
     if r in ("low", "half", "0.5"):
         return lvl // 2
     return (lvl * 3) // 4
+
+
+def _norm_bab_rate(rate: Optional[str]) -> str:
+    r = (rate or "med").lower()
+    if r in ("full", "high", "1", "1.0"):
+        return "full"
+    if r in ("low", "half", "0.5"):
+        return "low"
+    return "med"
+
+
+def _compute_bab(
+    class_lvl_map: Dict[str, int],
+    resolved_classes: Dict[str, Dict[str, Any]],
+    use_fractional: bool,
+    frac_rule: Optional[Dict[str, Any]] = None,
+) -> int:
+    if not use_fractional:
+        return sum(_bab_int(resolved_classes[c].get("bab_rate", "med"), l) for c, l in class_lvl_map.items() if l > 0)
+    q_map = (frac_rule or {}).get("bab_quarters_per_level", {"full": 4, "med": 3, "low": 2})
+    quarters = sum(
+        int(q_map[_norm_bab_rate(resolved_classes[c].get("bab_rate", "med"))]) * l
+        for c, l in class_lvl_map.items() if l > 0
+    )
+    return quarters // 4
+
+
+def _compute_saves(
+    class_lvl_map: Dict[str, int],
+    resolved_classes: Dict[str, Dict[str, Any]],
+    use_fractional: bool,
+    frac_rule: Optional[Dict[str, Any]] = None,
+) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    s_map = (frac_rule or {}).get("save_sixths_per_level", {"good": 3, "poor": 2})
+    good_once = int((frac_rule or {}).get("good_save_initial_bonus_once", 2))
+    for sv in ("fort", "ref", "will"):
+        if not use_fractional:
+            total = 0
+            for c, l in class_lvl_map.items():
+                if l <= 0:
+                    continue
+                rate = ((resolved_classes[c].get("saves") or {}).get(sv, "low")).lower()
+                total += (2 + l // 2) if rate in ("high", "good") else (l // 3)
+            out[sv] = total
+        else:
+            any_good = False
+            sixths = 0
+            for c, l in class_lvl_map.items():
+                if l <= 0:
+                    continue
+                rate = ((resolved_classes[c].get("saves") or {}).get(sv, "low")).lower()
+                if rate in ("high", "good"):
+                    any_good = True
+                    sixths += int(s_map["good"]) * l
+                else:
+                    sixths += int(s_map["poor"]) * l
+            out[sv] = (good_once if any_good else 0) + (sixths // 6)
+    return out
 
 
 def _max_spell_level_for(cid: str, eff_lvl: int) -> int:
@@ -1162,7 +1377,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     prestige_entry_vars: Dict[str, z3.ArithRef] = {}
     lean_prestige_checks: List[Dict[str, Any]] = []
     non_prestige_levels = {cid: lvl for cid, lvl in norm_levels.items() if not resolved_classes[cid].get("is_prestige")}
-    pre_bab_total = sum(_bab_int(resolved_classes[cid].get("bab_rate", "med"), lvl) for cid, lvl in non_prestige_levels.items())
+    pre_bab_total = _compute_bab(non_prestige_levels, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
     pre_level_total = sum(non_prestige_levels.values())
 
     true_arcane_max = 0
@@ -1220,7 +1435,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_CHRONO_01",
                 f"Prestige {crec['name']} first taken at chronological level {first_entry_lvl}.",
             )
-            eff_pre_bab = sum(_bab_int(resolved_classes[c].get("bab_rate", "med"), l) for c, l in chrono_pre_counts.items() if l > 0)
+            eff_pre_bab = _compute_bab(chrono_pre_counts, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
             eff_pre_hd = first_entry_lvl - 1
             eff_arc_max = max(
                 (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("arcane")),
@@ -1394,7 +1609,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     if norm_progression is not None:
         for k in range(1, 21):
             pmap = prefix_cls.get(min(k, len(norm_progression)), {})
-            bab_at[k] = sum(_bab_int(resolved_classes[c].get("bab_rate", "med"), l) for c, l in pmap.items() if l > 0)
+            bab_at[k] = _compute_bab(pmap, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
     else:
         class_rates_sorted = sorted(
             [(cid, lvl, resolved_classes[cid].get("bab_rate", "med")) for cid, lvl in norm_levels.items()],
@@ -1402,14 +1617,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         )
         for k in range(1, 21):
             rem = k
-            b = 0
-            for _, clvl, rate in class_rates_sorted:
+            prefix_map: Dict[str, int] = {}
+            for cid_k, clvl, _ in class_rates_sorted:
                 take = min(rem, clvl)
-                b += _bab_int(rate, take)
+                if take > 0:
+                    prefix_map[cid_k] = take
                 rem -= take
                 if rem <= 0:
                     break
-            bab_at[k] = b
+            bab_at[k] = _compute_bab(prefix_map, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
 
     race_rec = catalog.races.get(spec.race.lower()) or catalog.races.get(f"race:{_slug(spec.race)}") or {}
     race_bonus_feats = int(race_rec.get("bonus_feats", 1 if spec.race.lower() == "human" else 0))
@@ -1581,10 +1797,37 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 )
 
     # ------------------------------------------------------------------
-    # 9. Character Traits Category Exclusivity (A_TRAIT_01)
+    # 9. Character Traits, Drawbacks, Alternate Racial Traits & Fractional Base Bonuses
+    #    (A_TRAIT_01, A_MODIFIER_01)
     # ------------------------------------------------------------------
+    max_drawbacks = int(catalog.drawback_rule.get("max_drawbacks_standard", 1))
+    if spec.drawbacks:
+        track(
+            z3.IntVal(len(spec.drawbacks)) <= max_drawbacks,
+            "A_MODIFIER_01",
+            f"At most {max_drawbacks} drawback allowed (selected {len(spec.drawbacks)}; Ultimate Campaign p. 65).",
+        )
+    seen_drawbacks: Set[str] = set()
+    valid_drawback_count = 0
+    for raw_db in spec.drawbacks:
+        drec = catalog.resolve_drawback(raw_db)
+        if not drec:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown drawback '{raw_db}' not in drawbacks_and_fcb.json.")
+            continue
+        did = drec["id"]
+        if did in seen_drawbacks:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate drawback '{drec['name']}'.")
+            continue
+        seen_drawbacks.add(did)
+        valid_drawback_count += 1
+
+    std_max_traits = int(catalog.drawback_rule.get("standard_max_traits_without_drawback", 2))
+    db_max_traits = int(catalog.drawback_rule.get("max_traits_with_one_drawback", 3))
+    max_traits = db_max_traits if valid_drawback_count >= 1 else std_max_traits
+
     seen_trait_ids: Set[str] = set()
     traits_by_cat: Dict[str, List[Tuple[str, z3.BoolRef]]] = {}
+    trait_vars: List[z3.BoolRef] = []
     lean_traits: List[Tuple[str, str]] = []
     for raw_t in spec.traits:
         trec = catalog.resolve_trait(raw_t)
@@ -1599,8 +1842,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         seen_trait_ids.add(tid)
         tv = z3.Bool(f"trait_{_slug(tid)}")
         s.add(tv)
+        trait_vars.append(tv)
         traits_by_cat.setdefault(cat, []).append((trec["name"], tv))
         lean_traits.append((tid, cat))
+
+    if len(trait_vars) > max_traits:
+        track(
+            z3.PbLe([(tv, 1) for tv in trait_vars], max_traits),
+            "A_MODIFIER_01",
+            f"Character selected {len(trait_vars)} traits, exceeding cap {max_traits} (valid_drawbacks={valid_drawback_count}; UC p. 65).",
+        )
 
     for cat, tlist in traits_by_cat.items():
         if len(tlist) > 1:
@@ -1609,6 +1860,51 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_TRAIT_01",
                 f"At most 1 trait allowed in category '{cat}'; selected {[n for n, _ in tlist]}.",
             )
+
+    # Alternate Racial Traits (pairwise disjoint replaced base racial traits)
+    resolved_arts: List[Tuple[Dict[str, Any], z3.BoolRef]] = []
+    seen_art_ids: Set[str] = set()
+    for raw_art in spec.alternate_racial_traits:
+        arec = catalog.resolve_alternate_racial_trait(spec.race, raw_art)
+        if not arec:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown alternate racial trait '{raw_art}' for race '{spec.race}'.")
+            continue
+        aid = arec["id"]
+        if aid in seen_art_ids:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate alternate racial trait '{arec['name']}'.")
+            continue
+        seen_art_ids.add(aid)
+        av = z3.Bool(f"art_{_slug(aid)}")
+        s.add(av)
+        resolved_arts.append((arec, av))
+
+    for i in range(len(resolved_arts)):
+        rec_i, av_i = resolved_arts[i]
+        rep_i = {t.strip().lower() for t in (rec_i.get("replaces_traits") or []) if t.strip()}
+        for j in range(i + 1, len(resolved_arts)):
+            rec_j, av_j = resolved_arts[j]
+            rep_j = {t.strip().lower() for t in (rec_j.get("replaces_traits") or []) if t.strip()}
+            overlap = sorted(rep_i & rep_j)
+            if overlap:
+                track(
+                    z3.Not(z3.And(av_i, av_j)),
+                    "A_MODIFIER_01",
+                    f"Alternate racial traits '{rec_i['name']}' and '{rec_j['name']}' both replace racial trait(s) {overlap}.",
+                )
+
+    # Total BAB & Base Saves (standard vs Pathfinder Unchained Fractional Base Bonuses)
+    computed_bab = _compute_bab(norm_levels, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
+    computed_saves = _compute_saves(norm_levels, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
+    bab_final_var = z3.Int("total_bab")
+    save_vars = {sv: z3.Int(f"base_save_{sv}") for sv in ("fort", "ref", "will")}
+    if spec.use_fractional_bonuses:
+        track(bab_final_var == computed_bab, "A_MODIFIER_01", f"Fractional BAB == +{computed_bab} (PU p. 40).")
+        for sv_name, sv_var in save_vars.items():
+            track(sv_var == computed_saves[sv_name], "A_MODIFIER_01", f"Fractional {sv_name} save == +{computed_saves[sv_name]} (PU p. 40).")
+    else:
+        s.add(bab_final_var == computed_bab)
+        for sv_name, sv_var in save_vars.items():
+            s.add(sv_var == computed_saves[sv_name])
 
     # ------------------------------------------------------------------
     # 10. Body Slots, WBL, Class-Feature Item Gates & Enchantment Rules
@@ -1889,6 +2185,83 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if cnt > cap:
                 track(z3.BoolVal(False), "A_MULTIBODY_01", f"Summoner + Eidolon shared slot '{sl}' count {cnt} exceeds cap {cap} (Paizo Shared-Slots FAQ).")
 
+        # Tier 3 A_EVOLUTION_01: Eidolon Evolution DAG, Unchained overrides, & Synthesist Fused Stats
+        eff_ruleset = "unchained" if (is_unchained_sum or (eid.ruleset or "").lower() == "unchained") else "apg"
+        eff_sum_lvl = max(1, sum_lvl // 2) if is_master_sum else sum_lvl
+        if eid.evolutions and sum_lvl >= 1:
+            resolved_evos: List[Tuple[Dict[str, Any], int, int, List[str], List[str]]] = []
+            selected_evo_counts: Dict[str, int] = {}
+            for raw_evo in eid.evolutions:
+                erec = catalog.resolve_evolution(raw_evo)
+                if not erec:
+                    track(z3.BoolVal(False), "A_EVOLUTION_01", f"Unknown eidolon evolution '{raw_evo}' not in eidolon_evolutions_dag.json.")
+                    continue
+                eslug = erec["slug"].lower()
+                selected_evo_counts[eslug] = selected_evo_counts.get(eslug, 0) + 1
+                if selected_evo_counts[eslug] > 1 and not erec.get("repeatable", False):
+                    track(z3.BoolVal(False), "A_EVOLUTION_01", f"Non-repeatable eidolon evolution '{erec['name']}' selected multiple times.")
+                ov = erec.get("unchained_override") if (eff_ruleset == "unchained" and isinstance(erec.get("unchained_override"), dict)) else {}
+                cost = int(ov.get("point_cost", erec.get("point_cost", 1)))
+                min_lvl = int(ov.get("min_summoner_level", erec.get("min_summoner_level", 1)))
+                req_forms = [f.lower() for f in ov.get("required_base_forms", erec.get("required_base_forms") or [])]
+                prereqs = [p.lower() for p in ov.get("prerequisite_evolutions", erec.get("prerequisite_evolutions") or [])]
+                resolved_evos.append((erec, cost, min_lvl, req_forms, prereqs))
+
+            base_free_evos = BASE_FORM_FREE_EVOLUTIONS.get(eid.base_form.lower(), set())
+            available_evos = set(selected_evo_counts.keys()) | base_free_evos
+            evo_cost_terms: List[z3.ArithRef] = []
+            evo_cost_total = 0
+            for erec, cost, min_lvl, req_forms, prereqs in resolved_evos:
+                evo_cost_terms.append(z3.IntVal(cost))
+                evo_cost_total += cost
+                track(
+                    z3.IntVal(eff_sum_lvl) >= min_lvl,
+                    "A_EVOLUTION_01",
+                    f"Eidolon evolution '{erec['name']}' ({eff_ruleset}) requires Summoner level >= {min_lvl} (effective level {eff_sum_lvl}).",
+                )
+                if req_forms:
+                    track(
+                        z3.BoolVal(eid.base_form.lower() in req_forms),
+                        "A_EVOLUTION_01",
+                        f"Eidolon evolution '{erec['name']}' requires base form in {req_forms} (got '{eid.base_form}').",
+                    )
+                for pre_slug in prereqs:
+                    track(
+                        z3.BoolVal(pre_slug in available_evos),
+                        "A_EVOLUTION_01",
+                        f"Eidolon evolution '{erec['name']}' requires prerequisite evolution '{pre_slug}'.",
+                    )
+            if evo_cost_terms:
+                pool_map = catalog.eidolon_evolution_pools.get(eff_ruleset, catalog.eidolon_evolution_pools["apg"])
+                dag_pool_cap = pool_map.get(min(20, eff_sum_lvl), 15)
+                track(
+                    z3.Sum(evo_cost_terms) <= dag_pool_cap,
+                    "A_EVOLUTION_01",
+                    f"Eidolon evolution DAG cost ({evo_cost_total} EP) exceeds {eff_ruleset} pool ({dag_pool_cap} EP) at effective Summoner level {eff_sum_lvl}.",
+                )
+
+        if eid.is_synthesist_fused:
+            if eid.claimed_fused_physical_stats is not None:
+                phys_ok = (eid.eidolon_physical_stats is not None) and (
+                    tuple(int(x) for x in eid.claimed_fused_physical_stats) == tuple(int(x) for x in eid.eidolon_physical_stats)
+                )
+                track(
+                    z3.BoolVal(phys_ok),
+                    "A_EVOLUTION_01",
+                    f"Synthesist fused physical stats {eid.claimed_fused_physical_stats} must equal Eidolon physical stats {eid.eidolon_physical_stats} (UM p. 80).",
+                )
+            if eid.claimed_fused_mental_stats is not None:
+                c_int, c_wis, c_cha = (int(x) for x in eid.claimed_fused_mental_stats)
+                track(
+                    z3.And(
+                        ability_expr_at("int", spec.level) == c_int,
+                        ability_expr_at("wis", spec.level) == c_wis,
+                        ability_expr_at("cha", spec.level) == c_cha,
+                    ),
+                    "A_EVOLUTION_01",
+                    f"Synthesist fused mental stats {eid.claimed_fused_mental_stats} must equal PC mental stats (UM p. 80).",
+                )
+
     # B. Animal Companion Sub-Prover (CRB p. 51-53, Boon Companion FAQ, Animal Archive p. 20)
     if spec.companion is not None:
         comp = spec.companion
@@ -1945,6 +2318,24 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_SUMMON_01",
                 f"Regular summoned creature without SR bypass is hedged out by Protection from Evil (CRB p. 327; Eidolons bypass per PZO1131 p. 25).",
             )
+        if sc.claims_sacred_summons_standard_action:
+            caster_set = {x.strip().lower() for x in sc.caster_aura_subtypes if x.strip()}
+            creature_set = {x.strip().lower() for x in sc.creature_alignment_subtypes if x.strip()}
+            track(
+                z3.BoolVal(bool(caster_set) and bool(creature_set) and caster_set == creature_set),
+                "A_EVOLUTION_01",
+                f"Sacred Summons standard-action summon requires non-empty exact alignment-subtype match (caster={sorted(caster_set)}, creature={sorted(creature_set)}; UM p. 155).",
+            )
+
+    if spec.sacred_summons_claim is not None and spec.sacred_summons_claim.claims_standard_action:
+        ss = spec.sacred_summons_claim
+        caster_set = {x.strip().lower() for x in ss.caster_aura_subtypes if x.strip()}
+        creature_set = {x.strip().lower() for x in ss.creature_alignment_subtypes if x.strip()}
+        track(
+            z3.BoolVal(bool(caster_set) and bool(creature_set) and caster_set == creature_set),
+            "A_EVOLUTION_01",
+            f"Sacred Summons standard-action summon requires non-empty exact alignment-subtype match (caster={sorted(caster_set)}, creature={sorted(creature_set)}; UM p. 155).",
+        )
 
     # D. Convoluted PF1e Combat Routine Claim (Size 1+1, Natural+Manufactured, Additive Multipliers, Vital Strike, Swift/Immediate, Magus)
     if spec.combat_routine is not None:
@@ -1985,6 +2376,46 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if cr.claimed_spellstrike_crit_mult is not None and cr.claimed_spellstrike_crit_mult > 2:
             track(z3.BoolVal(False), "A_COMBAT_04", f"Magus Spellstrike spell critical multiplier is ALWAYS x2, never x{cr.claimed_spellstrike_crit_mult} (Magus FAQ).")
 
+    # E. Tier 3 Exploit-Loop Guards (A_EXPLOIT_01: Paragon Surge, Blood Money, Simulacrum, Army Across Time + Coven)
+    if spec.exploit_claim is not None:
+        ex = spec.exploit_claim
+        ps_pol = catalog.exploit_loop_policies.get("paragon_surge", {})
+        bm_pol = catalog.exploit_loop_policies.get("blood_money", {})
+        sim_pol = catalog.exploit_loop_policies.get("simulacrum", {})
+        aat_pol = catalog.exploit_loop_policies.get("army_across_time_coven", {})
+
+        ps_max = int(ps_pol.get("max_distinct_feats_per_day", 1))
+        track(
+            z3.IntVal(ex.paragon_surge_distinct_feats_per_day) <= ps_max,
+            "A_EXPLOIT_01",
+            f"Paragon Surge distinct feats/day ({ex.paragon_surge_distinct_feats_per_day}) exceeds max {ps_max} (ARG Errata).",
+        )
+        if bm_pol.get("blocks_permanent_crafting", True):
+            track(
+                z3.Not(z3.BoolVal(ex.blood_money_permanent_crafting)),
+                "A_EXPLOIT_01",
+                "Blood Money cannot supply material components for permanent item creation / Wish crafting (RotRL p. 424).",
+            )
+        sim_max_depth = int(sim_pol.get("max_recursion_depth", 0))
+        sim_hd_mult = int(sim_pol.get("max_hd_vs_cl_mult", 2))
+        track(
+            z3.IntVal(ex.simulacrum_recursion_depth) == sim_max_depth,
+            "A_EXPLOIT_01",
+            f"Simulacrum recursion depth ({ex.simulacrum_recursion_depth}) must equal {sim_max_depth} (CRB p. 343).",
+        )
+        if ex.simulacrum_claimed_hd > 0:
+            track(
+                z3.IntVal(ex.simulacrum_claimed_hd) <= sim_hd_mult * ex.simulacrum_caster_level,
+                "A_EXPLOIT_01",
+                f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) exceeds {sim_hd_mult} * CL ({sim_hd_mult * ex.simulacrum_caster_level}; CRB p. 343).",
+            )
+        aat_max_bonus = int(aat_pol.get("max_coven_cl_bonus", 4))
+        track(
+            z3.IntVal(ex.army_across_time_coven_cl_bonus) <= aat_max_bonus,
+            "A_EXPLOIT_01",
+            f"Army Across Time + Coven CL bonus (+{ex.army_across_time_coven_cl_bonus}) exceeds cap +{aat_max_bonus}.",
+        )
+
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!
     # ------------------------------------------------------------------
@@ -2020,6 +2451,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "synthesized_ability_bumps": synthesized_bumps,
             "synthesized_feat_schedule": [(nm, lv) for _, nm, lv, _ in feat_schedule_full],
             "synthesized_prestige_entries": prestige_entries,
+            "computed_bab": m.eval(bab_final_var, model_completion=True).as_long(),
+            "computed_saves": {sv: m.eval(sv_v, model_completion=True).as_long() for sv, sv_v in save_vars.items()},
             "total_cost_gp": sum(e.cost_gp for e in all_claims),
             "wbl_cap_gp": wbl_cap,
             "wbl_override_used": spec.wbl_override_gp is not None,
@@ -2357,6 +2790,38 @@ def run_benchmark_suite() -> Dict[str, Any]:
             base_abilities={"str": 10, "dex": 16, "con": 14, "int": 18, "wis": 10, "cha": 10},
             spells_cast=[("class:wizard", "Mage Hand"), ("class:wizard", "Fireball"), ("class:wizard", "Scorching Ray")],
         ),
+        BuildSpec(
+            name="Legal_14_Dwarf_Fractional_Drawback_ART",
+            level=6,
+            class_levels={"class:fighter": 2, "class:rogue": 2, "class:wizard": 2},
+            race="Dwarf",
+            use_fractional_bonuses=True,
+            drawbacks=["meticulous"],
+            traits=["Reactionary", "Magical Lineage", "Fate's Favored"],
+            alternate_racial_traits=["ancient_enmity", "barrow_scholar"],
+            feats=["Power Attack", "Weapon Finesse", "Combat Reflexes", "Improved Initiative", "Toughness"],
+            base_abilities={"str": 14, "dex": 14, "con": 14, "int": 14, "wis": 12, "cha": 8},
+        ),
+        BuildSpec(
+            name="Legal_15_APG_Summoner10_EidolonDAG_SacredSummons",
+            level=10,
+            class_levels={"class:summoner": 10},
+            alignment="LG",
+            base_abilities={"str": 10, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 18},
+            eidolon=EidolonClaim(
+                base_form="quadruped",
+                ruleset="apg",
+                natural_attacks=5,
+                evolution_points_spent=10,
+                has_pounce=True,
+                evolutions=["large", "pounce", "claws", "rend", "flight"],
+            ),
+            sacred_summons_claim=SacredSummonsClaim(
+                caster_aura_subtypes=["lawful", "good"],
+                creature_alignment_subtypes=["lawful", "good"],
+                claims_standard_action=True,
+            ),
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -2423,6 +2888,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_56_CHRONO01_DelayedFighter_Level1CombatBonus", "A_FEAT_02", BuildSpec("T56", 4, {"class:wizard": 2, "class:fighter": 2}, class_progression=["class:wizard", "class:wizard", "class:fighter", "class:fighter"], race="Elf", feats=["Point-Blank Shot", "Precise Shot"], pinned_feat_levels={"Point-Blank Shot": 1, "Precise Shot": 1})),
         ("Trap_57_CHRONO01_EarlyPrestige_BeforePrereqClasses", "A_CHRONO_01", BuildSpec("T57", 7, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 1}, class_progression=["class:wizard", "class:eldritch_knight", "class:fighter", "class:wizard", "class:wizard", "class:wizard", "class:wizard"], base_abilities={"str": 14, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 10})),
         ("Trap_58_CHRONO01_ArcaneTrickster_LateMageHand_L16", "A_CHRONO_01", BuildSpec("T58", 16, {"class:unchained_rogue": 3, "class:wizard": 3, "class:arcane_trickster": 10}, class_progression=["class:unchained_rogue"] * 3 + ["class:wizard"] * 3 + ["class:arcane_trickster"] * 10, spell_acquisition_levels={"Mage Hand": 16}, alignment="CG", skill_ranks={"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4}, base_abilities={"str": 10, "dex": 16, "con": 14, "int": 18, "wis": 10, "cha": 10}, spells_cast=[("class:wizard", "Mage Hand")])),
+        # --- 10 TIER-3 ADVERSARIAL TRAPS (EIDOLON DAG, MODIFIERS, SACRED SUMMONS, EXPLOIT LOOPS) ---
+        ("Trap_59_EVO01_Eidolon_Large_At_Summoner_L5", "A_EVOLUTION_01", BuildSpec("T59", 5, {"class:summoner": 5}, eidolon=EidolonClaim(base_form="quadruped", ruleset="apg", evolution_points_spent=4, evolutions=["large"]))),
+        ("Trap_60_EVO01_Eidolon_Huge_Without_Large_L14", "A_EVOLUTION_01", BuildSpec("T60", 14, {"class:summoner": 14}, eidolon=EidolonClaim(base_form="quadruped", ruleset="apg", evolution_points_spent=6, evolutions=["huge"]))),
+        ("Trap_61_EVO01_Eidolon_Evolution_EP_Overflow", "A_EVOLUTION_01", BuildSpec("T61", 4, {"class:summoner": 4}, eidolon=EidolonClaim(base_form="quadruped", ruleset="apg", evolution_points_spent=3, evolutions=["limbs", "claws", "grab", "climb", "bite", "pounce"]))),
+        ("Trap_62_EVO01_Unchained_L4_Pounce_Needs_L7", "A_EVOLUTION_01", BuildSpec("T62", 4, {"class:unchained_summoner": 4}, eidolon=EidolonClaim(base_form="quadruped", ruleset="unchained", evolution_points_spent=2, evolutions=["pounce"]))),
+        ("Trap_63_EVO01_Synthesist_Claims_PC_Strength", "A_EVOLUTION_01", BuildSpec("T63", 8, {"class:summoner": 8}, base_abilities={"str": 18, "dex": 10, "con": 10, "int": 14, "wis": 12, "cha": 18}, eidolon=EidolonClaim(base_form="quadruped", ruleset="apg", is_synthesist_fused=True, eidolon_physical_stats=(14, 14, 13), claimed_fused_physical_stats=(18, 14, 13), claimed_fused_mental_stats=(14, 12, 18)))),
+        ("Trap_64_MOD01_Three_Traits_Zero_Drawbacks", "A_MODIFIER_01", BuildSpec("T64", 5, {"class:fighter": 5}, traits=["Reactionary", "Magical Lineage", "Fate's Favored"], drawbacks=[])),
+        ("Trap_65_MOD01_Overlapping_Dwarf_ART_Stonecunning", "A_MODIFIER_01", BuildSpec("T65", 5, {"class:fighter": 5}, race="Dwarf", alternate_racial_traits=["barrow_scholar", "conservative_diplomacy"])),
+        ("Trap_66_EVO01_SacredSummons_CelestialDog_Mismatch", "A_EVOLUTION_01", BuildSpec("T66", 5, {"class:cleric": 5}, alignment="LG", sacred_summons_claim=SacredSummonsClaim(caster_aura_subtypes=["lawful", "good"], creature_alignment_subtypes=[], claims_standard_action=True))),
+        ("Trap_67_EXP01_ParagonSurge_Cycling_3_Feats", "A_EXPLOIT_01", BuildSpec("T67", 7, {"class:sorcerer": 7}, race="Half-Elf", exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=3))),
+        ("Trap_68_EXP01_BloodMoney_Simulacrum_Coven_Exploit", "A_EXPLOIT_01", BuildSpec("T68", 17, {"class:wizard": 17}, exploit_claim=ExploitClaim(blood_money_permanent_crafting=True, simulacrum_recursion_depth=2, simulacrum_claimed_hd=20, simulacrum_caster_level=17, army_across_time_coven_cl_bonus=12))),
     ]
 
     legal_results = []

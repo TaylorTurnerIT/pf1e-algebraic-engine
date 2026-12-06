@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 9 PF1e modules + Main witnesses (86 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 10 PF1e modules + Main witnesses (108 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -102,6 +102,19 @@ import Main
 #print axioms PF1e.fom_blocks_grab_and_swallow_whole
 #print axioms PF1e.shapley4_efficiency
 #print axioms PF1e.party_force_multiplier_superadditivity
+-- Tier3Systems.lean (12)
+#print axioms PF1e.large_evolution_requires_level_8
+#print axioms PF1e.huge_evolution_requires_level_13_and_large
+#print axioms PF1e.apg_pool_ge_unchained_pool
+#print axioms PF1e.synthesist_fused_stats_physical_eidolon_mental_pc
+#print axioms PF1e.sacred_summons_requires_exact_subtype_match
+#print axioms PF1e.drawback_grants_at_most_one_extra_trait
+#print axioms PF1e.alternate_racial_trait_conflict_rejected
+#print axioms PF1e.fractional_bab_ge_standard_multiclass
+#print axioms PF1e.fractional_save_prevents_good_save_dip_stacking
+#print axioms PF1e.paragon_surge_locks_daily_feat
+#print axioms PF1e.exploit_loop_bounds_enforced
+#print axioms PF1e.shadow_disbelief_ev_bounds_and_monotone
 -- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
