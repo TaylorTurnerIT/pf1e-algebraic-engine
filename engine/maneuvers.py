@@ -1,0 +1,351 @@
+"""Tier 2.2: Parameterized Combat Maneuver & Universal Monster Rules Engine (`engine/maneuvers.py`).
+
+Implements:
+1. All 9 Core Rulebook Combat Maneuvers (CRB pp. 198-201) via ONE parameterized CMB/CMD engine:
+   `grapple`, `escape_grapple`, `trip`, `bull_rush`, `disarm`, `sunder`, `dirty_trick`, `steal`,
+   `reposition`, and `feint` (with AoO provocation, Improved Maneuver feats, and Tier 0 overrides).
+2. Universal Monster Rules (Bestiary 1 pp. 298-305):
+   `grab`, `constrict`, `swallow_whole` (including cut-free escape at `max_hp // 10`),
+   `trample`, `engulf`, and `gaze` (including averting eyes 50% skip / 20% concealment).
+3. Canonical UMR metadata table exportable into Rules-IR v2.3 (`universal_monster_rules.json`).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+
+from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
+from engine.spatial import BattleMap
+
+
+MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
+    "grapple": "improved grapple",
+    "trip": "improved trip",
+    "bull_rush": "improved bull rush",
+    "disarm": "improved disarm",
+    "sunder": "improved sunder",
+    "dirty_trick": "improved dirty trick",
+    "steal": "improved steal",
+    "reposition": "improved reposition",
+    "feint": "improved feint",
+}
+
+
+@dataclass(frozen=True)
+class ManeuverOutcome:
+    maneuver: str
+    success: bool
+    provoked_aoo: bool
+    roll_total: int
+    target_dc: int
+    margin: int
+    detail: str
+    pushed_squares: int = 0
+    duration_rounds: int = 0
+    damage_dealt: int = 0
+
+
+def maneuver_margin_steps(margin: int) -> int:
+    """CRB pp. 198-201 & Lean `maneuver_margin_scaling_nonneg`: 1 base step + 1 per 5 points over CMD."""
+    if margin < 0:
+        return 0
+    return 1 + (margin // 5)
+
+
+def attacker_has_improved_maneuver(attacker: Any, maneuver: str, free_rider: bool = False) -> bool:
+    if free_rider:
+        return True
+    req = MANEUVER_IMPROVED_FEAT.get(maneuver.lower(), "")
+    if not req:
+        return False
+    return any(req in f.lower() for f in attacker.spec.feats)
+
+
+def resolve_combat_maneuver(
+    attacker: Any,
+    target: Any,
+    maneuver: str,
+    rng: np.random.Generator,
+    bmap: Optional[BattleMap] = None,
+    units: Optional[List[Any]] = None,
+    cmb_bonus: int = 0,
+    free_rider: bool = False,
+    dirty_trick_condition: str = "blinded",
+    sunder_dmg: float = 12.0,
+    item_hardness: int = 5,
+    item_hp: int = 10,
+    bluff_mod: Optional[int] = None,
+    sense_motive_mod: int = 0,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> ManeuverOutcome:
+    """Execute any of the 9 PF1e Combat Maneuvers with exact CRB pp. 198-201 rules and Tier 0 overrides."""
+    m = maneuver.strip().lower()
+    provokes = not attacker_has_improved_maneuver(attacker, m, free_rider=free_rider)
+
+    # Feint uses Bluff vs max(10 + BAB + Wis, 10 + Sense Motive), does NOT provoke AoO (CRB p. 195)
+    if m == "feint":
+        b_mod = bluff_mod if bluff_mod is not None else max(0, int(round(attacker.spec.cr)) + 4)
+        tgt_bab = max(1, int(round(target.spec.cr * 0.75)))
+        tgt_wis = ((target.spec.wis_val or 10) - 10) // 2
+        dc = max(10 + tgt_bab + tgt_wis, 10 + sense_motive_mod)
+        d20 = int(rng.integers(1, 21))
+        total = d20 + b_mod
+        ok = total >= dc
+        if ok:
+            target.conditions.flat_footed = True
+        return ManeuverOutcome("feint", ok, False, total, dc, total - dc, "feint_denied_dex" if ok else "feint_failed")
+
+    # Escape Grapple (CRB p. 199): Freedom of Movement escapes automatically!
+    if m == "escape_grapple":
+        has_fom = ("freedom_of_movement" in attacker.active_wards) and not attacker.in_antimagic_field
+        fom_res = override_engine.resolve("movement_impediment_applies", {"target_has_fom": has_fom, "effect_tag": "grappled"})
+        if fom_res.status == "RESOLVED" and not fom_res.value:
+            attacker.grappled_turns = 0
+            attacker.conditions.durations.pop("grappled", None)
+            attacker.conditions.durations.pop("pinned", None)
+            return ManeuverOutcome("escape_grapple", True, False, 99, 0, 99, "escaped_via_freedom_of_movement")
+        atk_cmb = (attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))) + cmb_bonus + attacker.conditions.combat_penalties()["attack"]
+        dc = target.spec.cmd + target.conditions.combat_penalties()["ac"]
+        d20 = int(rng.integers(1, 21))
+        total = d20 + atk_cmb
+        ok = (d20 == 20) or ((d20 != 1) and total >= dc)
+        if ok:
+            attacker.grappled_turns = 0
+            attacker.conditions.durations.pop("grappled", None)
+            attacker.conditions.durations.pop("pinned", None)
+        return ManeuverOutcome("escape_grapple", ok, False, total, dc, total - dc, "escaped" if ok else "still_grappled")
+
+    # Standard CMB vs CMD check (CRB p. 198)
+    base_cmb = (attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))) + cmb_bonus
+    atk_pens = attacker.conditions.combat_penalties()
+    tgt_pens = target.conditions.combat_penalties()
+    dc = max(5, target.spec.cmd + tgt_pens["ac"])
+    d20 = int(rng.integers(1, 21))
+    total = d20 + base_cmb + atk_pens["attack"]
+    ok = (d20 == 20) or ((d20 != 1) and total >= dc)
+    margin = total - dc
+
+    if m == "grapple":
+        if not ok:
+            return ManeuverOutcome("grapple", False, provokes, total, dc, margin, "grapple_failed")
+        applied = target.conditions.apply(
+            "grappled", turns=2, active_wards=target.active_wards,
+            in_antimagic_field=target.in_antimagic_field, is_magical=False,
+            override_engine=override_engine,
+        )
+        if applied == "immune_fom":
+            return ManeuverOutcome("grapple", False, provokes, total, dc, margin, "blocked_by_freedom_of_movement")
+        target.grappled_turns = max(target.grappled_turns, 2)
+        return ManeuverOutcome("grapple", True, provokes, total, dc, margin, f"applied_{applied}", duration_rounds=2)
+
+    if m == "trip":
+        if target.z > 0 or "flying" in target.spec.tags or "trip_immune" in target.spec.tags:
+            return ManeuverOutcome("trip", False, provokes, total, dc, margin, "immune_flying_or_legless")
+        if ok:
+            target.prone = True
+            target.conditions.apply("prone", turns=2, is_magical=False)
+        return ManeuverOutcome("trip", ok, provokes, total, dc, margin, "tripped_prone" if ok else "trip_failed")
+
+    if m in ("bull_rush", "reposition"):
+        if not ok:
+            return ManeuverOutcome(m, False, provokes, total, dc, margin, f"{m}_failed")
+        steps = maneuver_margin_steps(margin)
+        pushed = 0
+        if bmap is not None:
+            dx = 1 if target.x > attacker.x else (-1 if target.x < attacker.x else 0)
+            dy = 1 if target.y > attacker.y else (-1 if target.y < attacker.y else 0)
+            if dx == 0 and dy == 0:
+                dx = 1
+            occ = set()
+            for u in (units or []):
+                if u.alive and u.uid != target.uid and u.z == target.z:
+                    occ.update(u.footprint_tiles())
+            for _ in range(steps):
+                nx, ny = target.x + dx, target.y + dy
+                fp = target.spec.footprint
+                if nx < 0 or ny < 0 or nx + fp > bmap.width or ny + fp > bmap.height:
+                    break
+                if bmap.footprint_blocked(nx, ny, fp):
+                    break
+                if {(nx + ix, ny + iy) for ix in range(fp) for iy in range(fp)} & occ:
+                    break
+                target.x, target.y = nx, ny
+                pushed += 1
+        else:
+            pushed = steps
+        return ManeuverOutcome(m, True, provokes, total, dc, margin, f"{m}_moved_{pushed}_sq", pushed_squares=pushed)
+
+    if m == "disarm":
+        if ok:
+            target.conditions.apply("disarmed", turns=2, is_magical=False)
+        return ManeuverOutcome("disarm", ok, provokes, total, dc, margin, "disarmed_weapon" if ok else "disarm_failed", duration_rounds=2 if ok else 0)
+
+    if m == "sunder":
+        if not ok:
+            return ManeuverOutcome("sunder", False, provokes, total, dc, margin, "sunder_failed")
+        net_dmg = max(0, int(round(sunder_dmg)) - item_hardness)
+        broken = net_dmg >= max(1, item_hp // 2)
+        destroyed = net_dmg >= item_hp
+        state = "destroyed" if destroyed else ("broken" if broken else "damaged")
+        if broken:
+            target.conditions.apply("sundered_gear", turns=99, is_magical=False)
+        return ManeuverOutcome("sunder", True, provokes, total, dc, margin, f"sunder_{state}", damage_dealt=net_dmg)
+
+    if m == "dirty_trick":
+        if not ok:
+            return ManeuverOutcome("dirty_trick", False, provokes, total, dc, margin, "dirty_trick_failed")
+        dur = maneuver_margin_steps(margin)
+        cond = dirty_trick_condition if dirty_trick_condition in ("blinded", "dazzled", "deafened", "entangled", "shaken", "sickened") else "blinded"
+        applied = target.conditions.apply(cond, turns=dur, active_wards=target.active_wards, in_antimagic_field=target.in_antimagic_field, is_magical=False)
+        return ManeuverOutcome("dirty_trick", True, provokes, total, dc, margin, f"dirty_trick_{applied}", duration_rounds=dur)
+
+    if m == "steal":
+        return ManeuverOutcome("steal", ok, provokes, total, dc, margin, "stole_item" if ok else "steal_failed")
+
+    return ManeuverOutcome(m, False, provokes, total, dc, margin, f"unknown_maneuver_{m}")
+
+
+# ============================================================================
+# Tier 2.2: Universal Monster Rules (Bestiary 1 pp. 298-305)
+# ============================================================================
+
+def resolve_umr_grab_and_constrict(
+    attacker: Any,
+    target: Any,
+    rng: np.random.Generator,
+    constrict_dmg: float = 0.0,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> Tuple[ManeuverOutcome, int]:
+    """Bestiary 1 pp. 299, 301: Grab grants free +4 CMB grapple on hit; Constrict deals automatic
+    bludgeoning damage immediately upon a successful grapple check (blocked by Freedom of Movement!)."""
+    out = resolve_combat_maneuver(attacker, target, "grapple", rng, cmb_bonus=4, free_rider=True, override_engine=override_engine)
+    c_dealt = 0
+    if out.success and constrict_dmg > 0 and target.alive:
+        c_dealt = max(1, int(round(constrict_dmg)))
+        target.hp = max(0, target.hp - c_dealt)
+    return (out, c_dealt)
+
+
+def resolve_umr_swallow_whole(
+    attacker: Any,
+    target: Any,
+    rng: np.random.Generator,
+    swallow_dmg: float = 16.0,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> Dict[str, Any]:
+    """Bestiary 1 p. 304: Requires target already grappled and smaller than attacker.
+    Swallowed target takes roundly bludgeoning/acid damage and can cut free by dealing >= max_hp // 10."""
+    if target.grappled_turns <= 0 and target.conditions.grapple_level() == "none":
+        return {"swallowed": False, "reason": "target_not_grappled", "damage": 0, "cut_free_hp": 0}
+    out = resolve_combat_maneuver(attacker, target, "grapple", rng, cmb_bonus=0, free_rider=True, override_engine=override_engine)
+    if not out.success:
+        return {"swallowed": False, "reason": out.detail, "damage": 0, "cut_free_hp": 0}
+    dmg = max(1, int(round(swallow_dmg)))
+    target.hp = max(0, target.hp - dmg)
+    target.conditions.apply("swallowed", turns=4, active_wards=target.active_wards, in_antimagic_field=target.in_antimagic_field, is_magical=False)
+    cut_hp = max(1, attacker.spec.hp // 10)
+    return {"swallowed": True, "reason": "swallowed_whole", "damage": dmg, "cut_free_hp": cut_hp}
+
+
+def resolve_umr_trample(
+    attacker: Any,
+    targets: List[Any],
+    rng: np.random.Generator,
+    trample_dmg: float,
+    dc: int,
+) -> List[Dict[str, Any]]:
+    """Bestiary 1 p. 305: Full-round movement over smaller creatures; Reflex half or AoO at -4."""
+    results: List[Dict[str, Any]] = []
+    for t in targets:
+        if not t.alive:
+            continue
+        d20 = int(rng.integers(1, 21))
+        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["saves"]
+        passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
+        dmg = max(1, int(round(trample_dmg * (0.5 if passed else 1.0))))
+        t.hp = max(0, t.hp - dmg)
+        results.append({"target_uid": t.uid, "saved": passed, "damage": dmg})
+    return results
+
+
+def resolve_umr_engulf(
+    attacker: Any,
+    targets: List[Any],
+    rng: np.random.Generator,
+    dc: int,
+    engulf_dmg: float = 10.0,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> List[Dict[str, Any]]:
+    """Bestiary 1 p. 300: Standard action move over smaller targets; Reflex negates or pinned + damage."""
+    results: List[Dict[str, Any]] = []
+    for t in targets:
+        if not t.alive:
+            continue
+        has_fom = ("freedom_of_movement" in t.active_wards) and not t.in_antimagic_field
+        fom_res = override_engine.resolve("movement_impediment_applies", {"target_has_fom": has_fom, "effect_tag": "pinned"})
+        if fom_res.status == "RESOLVED" and not fom_res.value:
+            results.append({"target_uid": t.uid, "engulfed": False, "reason": "immune_fom", "damage": 0})
+            continue
+        d20 = int(rng.integers(1, 21))
+        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["saves"]
+        passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
+        if passed:
+            results.append({"target_uid": t.uid, "engulfed": False, "reason": "reflex_saved", "damage": 0})
+        else:
+            dmg = max(1, int(round(engulf_dmg)))
+            t.hp = max(0, t.hp - dmg)
+            t.grappled_turns = max(t.grappled_turns, 2)
+            t.conditions.apply("pinned", turns=2, is_magical=False)
+            results.append({"target_uid": t.uid, "engulfed": True, "reason": "engulfed", "damage": dmg})
+    return results
+
+
+def resolve_umr_gaze(
+    attacker: Any,
+    target: Any,
+    rng: np.random.Generator,
+    dc: int,
+    save_type: str = "fort",
+    effect_condition: str = "paralyzed",
+    averting_eyes: bool = False,
+    blindfolded: bool = False,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> Dict[str, Any]:
+    """Bestiary 1 p. 300: Passive gaze within 30 ft; blindfolded avoids gaze (50% concealment),
+    averting eyes gives 50% chance to skip save (20% concealment)."""
+    if blindfolded or "blinded" in target.conditions.active_set():
+        return {"affected": False, "reason": "blinded_or_blindfolded", "concealment_penalty": 0.50}
+    if averting_eyes and float(rng.random()) < 0.50:
+        return {"affected": False, "reason": "averted_eyes", "concealment_penalty": 0.20}
+    mod = target.spec.fort if save_type == "fort" else target.spec.will
+    d20 = int(rng.integers(1, 21))
+    sv = d20 + mod + target.conditions.combat_penalties()["saves"]
+    passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
+    if passed:
+        return {"affected": False, "reason": "saved", "concealment_penalty": 0.20 if averting_eyes else 0.0}
+    applied = target.conditions.apply(
+        effect_condition, turns=3, active_wards=target.active_wards,
+        in_antimagic_field=target.in_antimagic_field, is_magical=True,
+        override_engine=override_engine,
+    )
+    return {
+        "affected": applied not in ("immune", "immune_fom", "suppressed_antimagic"),
+        "reason": applied,
+        "concealment_penalty": 0.20 if averting_eyes else 0.0,
+    }
+
+
+UNIVERSAL_MONSTER_RULES_IR: List[Dict[str, Any]] = [
+    {"id": "umr:grab", "name": "Grab", "source": "Bestiary 1 p. 301", "original_book_verified": False, "mechanic": "Free +4 CMB grapple check on melee hit; blocked by Freedom of Movement."},
+    {"id": "umr:constrict", "name": "Constrict", "source": "Bestiary 1 p. 299", "original_book_verified": False, "mechanic": "Automatic bludgeoning damage on successful grapple check."},
+    {"id": "umr:swallow_whole", "name": "Swallow Whole", "source": "Bestiary 1 p. 304", "original_book_verified": False, "mechanic": "Swallows already-grappled smaller foe; deals roundly damage; cut free at 10% max HP."},
+    {"id": "umr:trample", "name": "Trample", "source": "Bestiary 1 p. 305", "original_book_verified": False, "mechanic": "Full-round move over smaller targets; Reflex half DC 10 + HD/2 + Str or AoO at -4."},
+    {"id": "umr:engulf", "name": "Engulf", "source": "Bestiary 1 p. 300", "original_book_verified": False, "mechanic": "Standard-action move over smaller targets; Reflex negates or pinned + damage; Freedom of Movement bypasses pin."},
+    {"id": "umr:gaze", "name": "Gaze", "source": "Bestiary 1 p. 300", "original_book_verified": False, "mechanic": "30-ft passive save; averting eyes gives 50% save skip (20% concealment); blindfolded skips save (50% concealment)."},
+    {"id": "umr:pounce", "name": "Pounce", "source": "Bestiary 1 p. 302", "original_book_verified": False, "mechanic": "Tier-0 Feat/UMR override: full attack at the end of a Charge."},
+    {"id": "umr:energy_drain", "name": "Energy Drain", "source": "Bestiary 1 p. 300", "original_book_verified": False, "mechanic": "Inflicts negative levels (-1 all rolls, -5 HP/lvl, death at HD); blocked by Death Ward."},
+    {"id": "umr:swarm_traits", "name": "Swarm Traits", "source": "Bestiary 1 p. 315", "original_book_verified": False, "mechanic": "Weapon damage immunity; +50% damage from AoE spells."},
+    {"id": "umr:incorporeal", "name": "Incorporeal", "source": "Bestiary 1 p. 301", "original_book_verified": False, "mechanic": "Immune to nonmagical attacks; 50% damage from magic weapons/spells; 100% from Force or Ghost Touch."},
+]

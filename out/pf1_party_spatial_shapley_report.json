@@ -1,0 +1,263 @@
+{
+  "schema_version": "2.0.0",
+  "simulator": "engine/sim.py (2D/3D spatial BattleMap 14x14 + Tier 0/1/2 rules)",
+  "pre_registered_utility": "0.65*WinRate + 0.35*CorePC_HP_Retention",
+  "paired_seeds": [
+    2001,
+    2002,
+    2003
+  ],
+  "encounter_strata": [
+    "Brute_Grab_Constrict",
+    "Dragon_Flyer_Breath",
+    "Evil_Conjurer_PfE",
+    "Swarm_Wraith_Drain"
+  ],
+  "elapsed_seconds": 17.28,
+  "parties": {
+    "Classic_Control_4PC": {
+      "slots": [
+        "Fighter 10",
+        "Unchained Rogue 10",
+        "Cleric 10",
+        "Wizard 10"
+      ],
+      "v_joint_normal": 0.3354,
+      "v_joint_adversarial": 0.2583,
+      "win_rate_normal": 0.4167,
+      "win_rate_adversarial": 0.3333,
+      "fragility_spf": 0.0771,
+      "solo_slot_utilities": {
+        "Fighter 10": 0.0,
+        "Unchained Rogue 10": 0.0,
+        "Cleric 10": 0.0,
+        "Wizard 10": 0.0
+      },
+      "solo_sum_utility": 0.0,
+      "party_force_multiplier_synergy": 0.3354,
+      "shapley4_attribution": {
+        "Fighter 10": 0.0915,
+        "Unchained Rogue 10": 0.0556,
+        "Cleric 10": 0.091,
+        "Wizard 10": 0.0973
+      },
+      "per_stratum_normal": {
+        "Brute_Grab_Constrict": 0.5324,
+        "Dragon_Flyer_Breath": 0.0089,
+        "Evil_Conjurer_PfE": 0.8002,
+        "Swarm_Wraith_Drain": 0.0
+      },
+      "per_stratum_adversarial": {
+        "Brute_Grab_Constrict": 0.0,
+        "Dragon_Flyer_Breath": 0.2318,
+        "Evil_Conjurer_PfE": 0.8013,
+        "Swarm_Wraith_Drain": 0.0
+      },
+      "telemetry_normal": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 0.0,
+        "pfe_blocks": 0.0,
+        "constrict_dmg_dealt": 18.67,
+        "negative_levels_inflicted": 4.5,
+        "summons_spawned": 1.75,
+        "spells_interrupted": 0.25,
+        "temp_hp_absorbed": 0.0
+      },
+      "telemetry_adversarial": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 0.0,
+        "pfe_blocks": 0.0,
+        "constrict_dmg_dealt": 15.17,
+        "negative_levels_inflicted": 2.17,
+        "summons_spawned": 0.0,
+        "spells_interrupted": 0.75,
+        "temp_hp_absorbed": 0.0
+      }
+    },
+    "MultiBody_ForceMult_4PC": {
+      "slots": [
+        "Bard 10 (Inspire+Haste)",
+        "APG Summoner 10 + Eidolon",
+        "Hunter 10 + Big Cat",
+        "Cleric 10 (Sacred SM V)"
+      ],
+      "v_joint_normal": 0.6751,
+      "v_joint_adversarial": 0.7225,
+      "win_rate_normal": 0.75,
+      "win_rate_adversarial": 0.8333,
+      "fragility_spf": -0.0474,
+      "solo_slot_utilities": {
+        "Bard 10 (Inspire+Haste)": 0.0,
+        "APG Summoner 10 + Eidolon": 0.0,
+        "Hunter 10 + Big Cat": 0.0,
+        "Cleric 10 (Sacred SM V)": 0.0
+      },
+      "solo_sum_utility": 0.0,
+      "party_force_multiplier_synergy": 0.6751,
+      "shapley4_attribution": {
+        "Bard 10 (Inspire+Haste)": 0.125,
+        "APG Summoner 10 + Eidolon": 0.1466,
+        "Hunter 10 + Big Cat": 0.1377,
+        "Cleric 10 (Sacred SM V)": 0.2658
+      },
+      "per_stratum_normal": {
+        "Brute_Grab_Constrict": 0.9634,
+        "Dragon_Flyer_Breath": 0.5445,
+        "Evil_Conjurer_PfE": 0.8779,
+        "Swarm_Wraith_Drain": 0.3148
+      },
+      "per_stratum_adversarial": {
+        "Brute_Grab_Constrict": 0.8922,
+        "Dragon_Flyer_Breath": 0.7877,
+        "Evil_Conjurer_PfE": 0.8902,
+        "Swarm_Wraith_Drain": 0.3198
+      },
+      "telemetry_normal": {
+        "life_link_hp_transferred": 11.08,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 3.17,
+        "pfe_blocks": 0.42,
+        "constrict_dmg_dealt": 7.0,
+        "negative_levels_inflicted": 4.0,
+        "summons_spawned": 4.0,
+        "spells_interrupted": 0.0,
+        "temp_hp_absorbed": 0.0
+      },
+      "telemetry_adversarial": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.25,
+        "outflank_aoos": 3.17,
+        "pfe_blocks": 0.42,
+        "constrict_dmg_dealt": 8.17,
+        "negative_levels_inflicted": 4.0,
+        "summons_spawned": 3.75,
+        "spells_interrupted": 0.0,
+        "temp_hp_absorbed": 0.0
+      }
+    },
+    "MasterSummoner_Army_4PC": {
+      "slots": [
+        "Bard 10 (Inspire+Haste)",
+        "Master Summoner 10 (SLA)",
+        "Druid 10 + Big Cat",
+        "Paladin 10"
+      ],
+      "v_joint_normal": 0.5848,
+      "v_joint_adversarial": 0.5573,
+      "win_rate_normal": 0.6667,
+      "win_rate_adversarial": 0.6667,
+      "fragility_spf": 0.0275,
+      "solo_slot_utilities": {
+        "Bard 10 (Inspire+Haste)": 0.0,
+        "Master Summoner 10 (SLA)": 0.2621,
+        "Druid 10 + Big Cat": 0.0,
+        "Paladin 10": 0.0
+      },
+      "solo_sum_utility": 0.2621,
+      "party_force_multiplier_synergy": 0.3227,
+      "shapley4_attribution": {
+        "Bard 10 (Inspire+Haste)": 0.0656,
+        "Master Summoner 10 (SLA)": 0.3064,
+        "Druid 10 + Big Cat": 0.1368,
+        "Paladin 10": 0.076
+      },
+      "per_stratum_normal": {
+        "Brute_Grab_Constrict": 0.8648,
+        "Dragon_Flyer_Breath": 0.2897,
+        "Evil_Conjurer_PfE": 0.8658,
+        "Swarm_Wraith_Drain": 0.319
+      },
+      "per_stratum_adversarial": {
+        "Brute_Grab_Constrict": 0.7935,
+        "Dragon_Flyer_Breath": 0.3172,
+        "Evil_Conjurer_PfE": 0.8143,
+        "Swarm_Wraith_Drain": 0.304
+      },
+      "telemetry_normal": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 0.0,
+        "pfe_blocks": 1.42,
+        "constrict_dmg_dealt": 11.67,
+        "negative_levels_inflicted": 7.83,
+        "summons_spawned": 5.0,
+        "spells_interrupted": 0.0,
+        "temp_hp_absorbed": 0.0
+      },
+      "telemetry_adversarial": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 0.0,
+        "pfe_blocks": 2.75,
+        "constrict_dmg_dealt": 11.67,
+        "negative_levels_inflicted": 5.0,
+        "summons_spawned": 3.0,
+        "spells_interrupted": 0.0,
+        "temp_hp_absorbed": 0.0
+      }
+    },
+    "Synthesist_AntiFragile_4PC": {
+      "slots": [
+        "Synthesist 10 (Fused)",
+        "Hunter 10 + Big Cat",
+        "Cleric 10 (Support)",
+        "Wizard 10 (Evoker)"
+      ],
+      "v_joint_normal": 0.7099,
+      "v_joint_adversarial": 0.5935,
+      "win_rate_normal": 0.8333,
+      "win_rate_adversarial": 0.6667,
+      "fragility_spf": 0.1164,
+      "solo_slot_utilities": {
+        "Synthesist 10 (Fused)": 0.0,
+        "Hunter 10 + Big Cat": 0.0,
+        "Cleric 10 (Support)": 0.0,
+        "Wizard 10 (Evoker)": 0.0
+      },
+      "solo_sum_utility": 0.0,
+      "party_force_multiplier_synergy": 0.7099,
+      "shapley4_attribution": {
+        "Synthesist 10 (Fused)": 0.1383,
+        "Hunter 10 + Big Cat": 0.3122,
+        "Cleric 10 (Support)": 0.0707,
+        "Wizard 10 (Evoker)": 0.1887
+      },
+      "per_stratum_normal": {
+        "Brute_Grab_Constrict": 0.9036,
+        "Dragon_Flyer_Breath": 0.526,
+        "Evil_Conjurer_PfE": 0.906,
+        "Swarm_Wraith_Drain": 0.504
+      },
+      "per_stratum_adversarial": {
+        "Brute_Grab_Constrict": 0.5995,
+        "Dragon_Flyer_Breath": 0.9237,
+        "Evil_Conjurer_PfE": 0.8507,
+        "Swarm_Wraith_Drain": 0.0
+      },
+      "telemetry_normal": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 1.17,
+        "pfe_blocks": 0.33,
+        "constrict_dmg_dealt": 11.67,
+        "negative_levels_inflicted": 6.17,
+        "summons_spawned": 2.75,
+        "spells_interrupted": 0.0,
+        "temp_hp_absorbed": 44.75
+      },
+      "telemetry_adversarial": {
+        "life_link_hp_transferred": 0.0,
+        "eidolons_banished_on_ko": 0.0,
+        "outflank_aoos": 2.17,
+        "pfe_blocks": 0.0,
+        "constrict_dmg_dealt": 12.83,
+        "negative_levels_inflicted": 4.67,
+        "summons_spawned": 0.0,
+        "spells_interrupted": 0.5,
+        "temp_hp_absorbed": 47.42
+      }
+    }
+  }
+}

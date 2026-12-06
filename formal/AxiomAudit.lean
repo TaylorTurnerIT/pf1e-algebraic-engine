@@ -91,6 +91,17 @@ import Main
 #print axioms PF1e.situational_spell_mode_inversion
 #print axioms PF1e.situational_spell_rescues_worst_case_tail
 #print axioms PF1e.situational_ev_monotone_in_prevalence
+-- Tier2Systems.lean (10)
+#print axioms PF1e.dependent_ko_lifecycle_split
+#print axioms PF1e.share_spells_requires_linked_dependent
+#print axioms PF1e.pack_flanking_outflank_bonus
+#print axioms PF1e.animate_dead_hd_pool_cap
+#print axioms PF1e.celestial_fiendish_dr_monotone
+#print axioms PF1e.celestial_fiendish_resist_monotone
+#print axioms PF1e.maneuver_margin_scaling_exact
+#print axioms PF1e.fom_blocks_grab_and_swallow_whole
+#print axioms PF1e.shapley4_efficiency
+#print axioms PF1e.party_force_multiplier_superadditivity
 -- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal

@@ -66,6 +66,7 @@ class AttackSpec:
     precision_dmg: float = 0.0          # precision dice — NEVER multiplied on crit, IS reduced by DR!
     str_mod: int = 0                    # optional Str mod for 0.5x secondary / 1.5x sole-primary natural adjustment
     crit_range_min: int = 20            # natural roll threshold for crit threat (e.g., 18 for 18-20)
+    energy_drain_levels: int = 0        # Bestiary UMR Energy Drain negative levels on hit (blocked by Death Ward)
 
 
 @dataclass(frozen=True)
@@ -281,6 +282,15 @@ class CreatureV2:
     is_spontaneous_caster: bool = False
     occupied_limbs: FrozenSet[str] = frozenset()  # Limbs holding manufactured weapons or shields
     hit_dice: int = 0                   # Actual HD (for negative-level death & Augment Summoning)
+    # Tier 2.1-2.2 DependentLink declarative binding & UMR fields (backward-compatible defaults)
+    dependent_kind: str = ""            # "eidolon" | "animal_companion" | "familiar" | "mount" | "cohort" | "undead"
+    owner_slot_idx: int = -1            # Index into same-team spec list for automatic DependentLink wiring
+    life_link_active: bool = False
+    share_spells: bool = False
+    shared_teamwork_feats: FrozenSet[str] = frozenset()
+    synthesist_temp_hp: int = 0
+    constrict_dmg: float = 0.0          # Bestiary UMR Constrict automatic damage on successful Grab/Grapple
+    initial_wards: FrozenSet[str] = frozenset()  # Pre-buffed wards e.g. {"protection_from_evil", "freedom_of_movement"}
 
 
 # ============================================================================
@@ -484,6 +494,10 @@ class UnitV2:
     active_wards: Set[str] = field(default_factory=set)
     in_antimagic_field: bool = False
     is_eidolon: bool = False
+    # Tier 2.1 Generalized DependentLink & Synthesist temp HP pool
+    dependent_link: Optional[Any] = None
+    temp_hp: int = 0
+    unfused_spec: Optional[CreatureV2] = None
 
     def __post_init__(self):
         if not self.aoe_uses and self.spec.aoes:
@@ -501,6 +515,12 @@ class UnitV2:
             self.summon_uses = [s.uses for s in self.spec.summons]
         if not self.poly_uses and self.spec.polymorphs:
             self.poly_uses = [p.uses for p in self.spec.polymorphs]
+        if self.spec.initial_wards and not self.active_wards:
+            self.active_wards = set(self.spec.initial_wards)
+        if self.spec.synthesist_temp_hp > 0 and self.temp_hp == 0:
+            self.temp_hp = self.spec.synthesist_temp_hp
+        if self.spec.is_eidolon:
+            self.is_eidolon = True
 
     @property
     def alive(self) -> bool:
@@ -588,6 +608,9 @@ class UnitV2:
             active_wards=set(self.active_wards),
             in_antimagic_field=self.in_antimagic_field,
             is_eidolon=self.is_eidolon,
+            dependent_link=self.dependent_link.copy() if self.dependent_link is not None else None,
+            temp_hp=self.temp_hp,
+            unfused_spec=self.unfused_spec,
         )
         return u
 

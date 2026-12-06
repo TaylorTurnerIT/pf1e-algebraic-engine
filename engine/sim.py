@@ -22,6 +22,17 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from engine.belief import BeliefBoardV2
+from engine.dependents import (
+    DependentLink,
+    UnsupportedTemplateError,
+    apply_summon_template_strict,
+    can_share_self_spell,
+    handle_life_link_damage,
+    handle_owner_ko_dependents,
+    resolve_teamwork_flank_bonus,
+    validate_summon_placement,
+)
+from engine.maneuvers import resolve_umr_grab_and_constrict
 from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
 from engine.spatial import (
     BattleMap,
@@ -184,15 +195,17 @@ def _resolve_summon_spec(sspec: SummonSpec) -> CreatureV2:
 
     c = base
     if sspec.template_name:
-        try:
+        # Tier 2.1 Fail-Loud Bestiary 1 Celestial/Fiendish template resolver (fixes ExtremeRT-1 EG-07)
+        if sspec.template_name.strip().lower() in ("celestial", "fiendish"):
+            c = apply_summon_template_strict(c, sspec.template_name, actual_hd=sspec.actual_hd)
+        else:
             if _SUMMON_INDEX_CACHE is None:
                 from pf1_sys.rules_compiler import PF1SystemIndex
                 _SUMMON_INDEX_CACHE = PF1SystemIndex.load_or_build()
             from pf1_sys.rules_compiler import apply_template
-            if _SUMMON_INDEX_CACHE.lookup_template(sspec.template_name):
-                c = apply_template(c, sspec.template_name, _SUMMON_INDEX_CACHE)
-        except Exception:
-            pass
+            if not _SUMMON_INDEX_CACHE.lookup_template(sspec.template_name):
+                raise UnsupportedTemplateError(f"Unknown summon template '{sspec.template_name}'.")
+            c = apply_template(c, sspec.template_name, _SUMMON_INDEX_CACHE)
 
     if sspec.augment_summoning:
         # Exact PF1e Augment Summoning (CRB p. 118): +4 enhancement Str (+2 atk/dmg) & +4 enhancement Con (+2 HP/HD, +2 Fort)
@@ -232,47 +245,24 @@ def spawn_summon_units(
     # APG p. 167 (fixes ExtremeRT-1 EG-02): Superior Summoning adds +1 ONLY when base count > 1!
     n_spawn = sspec.count + (1 if (sspec.superior_summoning and sspec.count > 1) else 0)
     fp = spec.footprint
-    occ: set = set()
-    for x in units:
-        if x.alive and x.z == 0:
-            occ.update(x.footprint_tiles())
+    # Tier 2.1 (EG-04): Pre-validate legal unoccupied squares within spell range before spawning!
+    legal_positions = validate_summon_placement(bmap, units, caster, anchor, fp, n_spawn, max(sspec.range_sq, 6))
+    if not legal_positions:
+        stats["summon_placement_failures"] = stats.get("summon_placement_failures", 0) + 1
+        return []
 
     spawned: List[UnitV2] = []
     next_uid = max((u.uid for u in units), default=200) + 1
     if next_uid < 300:
         next_uid = 300
 
-    for _ in range(n_spawn):
-        placed_pos: Optional[Tuple[int, int]] = None
-        # Spiral search outward from preferred anchor
-        for rad in range(0, 5):
-            for dx in range(-rad, rad + 1):
-                for dy in range(-rad, rad + 1):
-                    if max(abs(dx), abs(dy)) != rad:
-                        continue
-                    ax = anchor[0] + dx
-                    ay = anchor[1] + dy
-                    if ax < 0 or ay < 0 or ax + fp > bmap.width or ay + fp > bmap.height:
-                        continue
-                    if bmap.footprint_blocked(ax, ay, fp):
-                        continue
-                    tiles = {(ax + ix, ay + iy) for ix in range(fp) for iy in range(fp)}
-                    if not (tiles & occ):
-                        placed_pos = (ax, ay)
-                        occ |= tiles
-                        break
-                if placed_pos is not None:
-                    break
-            if placed_pos is not None:
-                break
-        if placed_pos is None:
-            break
-
+    for placed_pos in legal_positions:
         su = UnitV2(
             uid=next_uid, team=caster.team, spec=spec,
             x=placed_pos[0], y=placed_pos[1], z=0, hp=spec.hp,
             aoo_left=spec.aoos_per_round,
             is_summon=True, summon_turns_left=sspec.duration, summoner_uid=caster.uid,
+            dependent_link=DependentLink(kind="summon", owner_uid=caster.uid, banish_on_owner_ko=False),
         )
         next_uid += 1
         units.append(su)
@@ -413,6 +403,8 @@ def _apply_damage_and_emit(
     rng: np.random.Generator,
     stats: Dict[str, Any],
     is_aoe: bool = False,
+    units: Optional[List[UnitV2]] = None,
+    threat_grid: Optional[IncrementalThreatGrid] = None,
 ) -> int:
     """Applies exact PF1e Swarm immunity, DR, energy immunity/resistance, precision-before-DR, and regen suppression."""
     if not target.alive:
@@ -499,11 +491,27 @@ def _apply_damage_and_emit(
             blocked += half_blocked
             dealt -= half_blocked
 
-    target.hp = max(0, target.hp - dealt)
+    # Tier 2.1: Synthesist temporary HP pool absorbs damage BEFORE base HP (UM p. 80)
+    hp_dmg = dealt
+    if hp_dmg > 0 and target.temp_hp > 0:
+        absorbed = min(target.temp_hp, hp_dmg)
+        target.temp_hp -= absorbed
+        hp_dmg -= absorbed
+        stats["temp_hp_absorbed"] = stats.get("temp_hp_absorbed", 0) + absorbed
+
+    # Tier 2.1: Summoner Life Link (APG p. 55) transfers lethal overflow to linked Summoner HP!
+    if hp_dmg > 0 and units is not None:
+        hp_dmg = handle_life_link_damage(target, hp_dmg, units, stats)
+
+    target.hp = max(0, target.hp - hp_dmg)
 
     # Track damage taken during an active 1-round PendingCast for Concentration DC 10 + damage + spell_level!
     if dealt > 0 and target.pending_cast is not None:
         target.pending_cast.damage_taken += dealt
+
+    # Tier 2.1: Summoner KO immediately banishes linked Eidolon (PZO1131 p. 25), NOT Companions!
+    if target.hp <= 0 and units is not None:
+        handle_owner_ko_dependents(target, units, threat_grid, stats)
 
     # Check Regeneration Suppression!
     if dealt > 0 and target.spec.regen_amount > 0 and (dmg_type in target.spec.regen_suppress or (materials & target.spec.regen_suppress)):
@@ -682,7 +690,11 @@ def _resolve_single_attack(
     is_nat1 = d20 == 1
     is_nat20 = d20 == 20
     prone_atk_pen = -4 if (attacker.prone and not is_ranged_atk) else 0
-    bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen + atk_cond_pens["attack"]
+    # Tier 2.1: Hunter Tactics / Teamwork Feats (Pack Flanking + Outflank + Precise Strike)
+    flank_bonus, outflank_crit_aoo, precise_strike_dmg = resolve_teamwork_flank_bonus(
+        attacker, target, units, bmap, flanking
+    )
+    bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + atk_cond_pens["attack"]
     total = d20 + bonus
     hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
 
@@ -717,31 +729,42 @@ def _resolve_single_attack(
     # Tier 1.3 Additive Multiplier & Non-Multiplied Bonus/Precision Dice (CRB pp. 12, 184, 562)
     base_roll = max(1.0, atk_spec.dmg * float(rng.uniform(0.78, 1.22)))
     mults: List[int] = list(extra_multipliers) if extra_multipliers else []
+    confirmed_crit = False
     if d20 >= atk_spec.crit_range_min:
         confirm = int(rng.integers(1, 21)) + bonus >= eff_ac
         if confirm:
+            confirmed_crit = True
             mults.append(max(2, int(round(atk_spec.crit_mult))))
 
-    sneak_extra = atk_spec.precision_dmg
-    if (flanking or denied_dex) and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0:
+    sneak_extra = atk_spec.precision_dmg + precise_strike_dmg
+    if (flank_bonus > 0 or denied_dex) and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0:
         sneak_extra += float(sum(int(rng.integers(1, 7)) for _ in range(attacker.spec.sneak_dice)))
 
     non_prec_dmg, prec_dmg = compute_hit_damage(
         base_roll, mults, precision_dmg=sneak_extra, bonus_dice_dmg=atk_spec.bonus_dice_dmg
     )
+    if confirmed_crit and outflank_crit_aoo:
+        # Outflank (APG p. 165): confirmed crit grants linked flanking ally an immediate AoO!
+        non_prec_dmg += base_roll * 0.65
+        stats["outflank_aoos"] = stats.get("outflank_aoos", 0) + 1
 
     dealt = _apply_damage_and_emit(
         attacker, target, non_prec_dmg, atk_spec.dmg_type, atk_spec.materials,
-        prec_dmg, round_num, boards, rng, stats
+        prec_dmg, round_num, boards, rng, stats, units=units
     )
+    if dealt > 0 and atk_spec.energy_drain_levels > 0 and target.alive:
+        nl = target.conditions.apply_negative_levels(
+            atk_spec.energy_drain_levels,
+            active_wards=target.active_wards,
+            in_antimagic_field=target.in_antimagic_field,
+        )
+        if nl > 0:
+            target.hp = max(0, target.hp - 5 * nl)
+            stats["negative_levels_inflicted"] = stats.get("negative_levels_inflicted", 0) + nl
     if dealt > 0 and atk_spec.has_grab and target.alive and target.grappled_turns == 0:
-        if int(rng.integers(1, 21)) + atk_spec.atk >= target.spec.cmd:
-            res_g = target.conditions.apply(
-                "grappled", turns=1, active_wards=target.active_wards,
-                in_antimagic_field=target.in_antimagic_field, is_magical=False,
-            )
-            if res_g in ("grappled", "pinned"):
-                target.grappled_turns = 1
+        g_out, c_dealt = resolve_umr_grab_and_constrict(attacker, target, rng, constrict_dmg=attacker.spec.constrict_dmg)
+        if c_dealt > 0:
+            stats["constrict_dmg_dealt"] = stats.get("constrict_dmg_dealt", 0) + c_dealt
     if dealt > 0 and atk_spec.has_trip and target.alive and not target.prone and target.z == 0:
         if int(rng.integers(1, 21)) + atk_spec.atk >= target.spec.cmd:
             target.prone = True
@@ -884,6 +907,19 @@ def _place_team(
                         break
                 if placed:
                     break
+    # Tier 2.1: Automatically wire declarative DependentLink bindings (`owner_slot_idx >= 0`)!
+    for idx, u in enumerate(units):
+        sp = u.spec
+        if sp.owner_slot_idx >= 0 and sp.owner_slot_idx < len(units):
+            kind = sp.dependent_kind or ("eidolon" if sp.is_eidolon else "animal_companion")
+            u.dependent_link = DependentLink(
+                kind=kind,
+                owner_uid=units[sp.owner_slot_idx].uid,
+                banish_on_owner_ko=(kind == "eidolon"),
+                life_link_active=sp.life_link_active,
+                share_spells=sp.share_spells,
+                shared_teamwork_feats=sp.shared_teamwork_feats,
+            )
     return units
 
 
@@ -1274,7 +1310,7 @@ def run_battle_v2(
                             if passed:
                                 dmg = dmg * 0.5 if aspec.half_on_save else 0.0
                             if dmg > 0.0:
-                                _apply_damage_and_emit(u, tgt, dmg, aspec.dmg_type, frozenset(), 0.0, rnd, boards, rng, stats, is_aoe=True)
+                                _apply_damage_and_emit(u, tgt, dmg, aspec.dmg_type, frozenset(), 0.0, rnd, boards, rng, stats, is_aoe=True, units=units, threat_grid=threat_grid)
                                 if not tgt.alive:
                                     threat_grid.update_unit(tgt)
                     if e_hits >= 2:
@@ -1339,7 +1375,14 @@ def run_battle_v2(
                 fizzled = _check_spell_interrupt(u, bspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
                     stats["buffs_cast"] += 1
-                    targets = [a for a in units if a.alive and a.team == u.team] if bspec.target_scope == "allies" else [u]
+                    if bspec.target_scope == "allies":
+                        targets = [a for a in units if a.alive and a.team == u.team]
+                    else:
+                        # Tier 2.1 Share Spells (CRB p. 50): extend 'self' buff to linked adjacent dependent!
+                        targets = [u] + [
+                            a for a in units
+                            if a.alive and a.team == u.team and a.uid != u.uid and can_share_self_spell(u, a, bm)
+                        ]
                     for a in targets:
                         a.active_buffs.append(
                             ActiveBuff(
