@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .dot-sw {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .tbl-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+    padding: 5px 6px;
+    white-space: nowrap;
+  }
+  th.num, td.num {
+    text-align: right;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  td {
+    border-bottom: 1px solid var(--border);
+    padding: 5px 6px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.lbl { font-weight: 500; }
+  td.mono { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted-foreground); }
+  .sub { font-size: 10px; color: var(--muted-foreground); font-weight: 400; }
+  .good { color: var(--success); font-weight: 600; }
+  .warn { color: var(--warning); font-weight: 600; }
+  .bad { color: var(--destructive); font-weight: 600; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--secondary);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .kpi-lbl {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">Multi-Body Shapley Attribution &amp; Single-Point-of-Failure Fragility</h2>
+      <p class="card-sub">Level 10 · Shared 62,000 gp WBL · 6 CR 8–9 Strata × 24 Paired Seeds (U = 0.65 Win + 0.35 HP)</p>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="sw" style="background:var(--chart-1)"></span>φ_PC</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-2)"></span>φ_Eidolon / Companion</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-3)"></span>φ_Summons / SLA</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-4)"></span>Synthesist Fused</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-5)"></span>Single-Body Control</span>
+      <span class="leg-item"><span class="dot-sw" style="background:var(--destructive)"></span>Adversarial V_adv</span>
+    </div>
+    <svg viewBox="0 0 680 316" width="100%" height="316" style="display:block;overflow:visible">
+  <line x1="178.0" y1="10" x2="178.0" y2="288" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="178.0" y="304" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.00</text><line x1="283.0" y1="10" x2="283.0" y2="288" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="283.0" y="304" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.25</text><line x1="388.0" y1="10" x2="388.0" y2="288" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="388.0" y="304" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.50</text><line x1="493.0" y1="10" x2="493.0" y2="288" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="493.0" y="304" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.75</text><line x1="598.0" y1="10" x2="598.0" y2="288" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="598.0" y="304" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">1.00</text>
+  
+      <text x="170" y="27" text-anchor="end" font-size="11.5" fill="var(--foreground)">Hunter 10 + Big Cat</text>
+      <rect x="178" y="15" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="15" width="221.3" height="16" rx="2" fill="var(--chart-1)"/><rect x="399.3" y="15" width="152.8" height="16" rx="2" fill="var(--chart-2)"/>
+      <line x1="469.1" y1="12" x2="469.1" y2="34" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="469.1" cy="23" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="27" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.89→0.69</text>
+    
+      <text x="170" y="57" text-anchor="end" font-size="11.5" fill="var(--foreground)">Synthesist 10 (Fused)</text>
+      <rect x="178" y="45" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="45" width="365.1" height="16" rx="2" fill="var(--chart-4)"/>
+      <line x1="534.0" y1="42" x2="534.0" y2="64" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="534.0" cy="53" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="57" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.87→0.85</text>
+    
+      <text x="170" y="87" text-anchor="end" font-size="11.5" fill="var(--foreground)">Cleric 10 (Sacred SM V)</text>
+      <rect x="178" y="75" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="75" width="4.4" height="16" rx="2" fill="var(--chart-1)"/><rect x="182.4" y="75" width="328.4" height="16" rx="2" fill="var(--chart-3)"/>
+      <line x1="346.5" y1="72" x2="346.5" y2="94" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="346.5" cy="83" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="87" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.79→0.40</text>
+    
+      <text x="170" y="117" text-anchor="end" font-size="11.5" fill="var(--foreground)">Unchained Summoner 10</text>
+      <rect x="178" y="105" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="105" width="79.6" height="16" rx="2" fill="var(--chart-1)"/><rect x="257.6" y="105" width="243.1" height="16" rx="2" fill="var(--chart-2)"/>
+      <line x1="427.5" y1="102" x2="427.5" y2="124" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="427.5" cy="113" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="117" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.77→0.59</text>
+    
+      <text x="170" y="147" text-anchor="end" font-size="11.5" fill="var(--foreground)">APG Summoner 10</text>
+      <rect x="178" y="135" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="135" width="48.7" height="16" rx="2" fill="var(--chart-1)"/><rect x="226.7" y="135" width="265.5" height="16" rx="2" fill="var(--chart-2)"/>
+      <line x1="407.1" y1="132" x2="407.1" y2="154" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="407.1" cy="143" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="147" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.75→0.55</text>
+    
+      <text x="170" y="177" text-anchor="end" font-size="11.5" fill="var(--foreground)">Fighter 10 (Control)</text>
+      <rect x="178" y="165" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="165" width="297.8" height="16" rx="2" fill="var(--chart-5)"/>
+      <line x1="472.8" y1="162" x2="472.8" y2="184" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="472.8" cy="173" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="177" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.71→0.70</text>
+    
+      <text x="170" y="207" text-anchor="end" font-size="11.5" fill="var(--foreground)">Master Summoner 10</text>
+      <rect x="178" y="195" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="195" width="6.5" height="16" rx="2" fill="var(--chart-1)"/><rect x="184.5" y="195" width="10.0" height="16" rx="2" fill="var(--chart-2)"/><rect x="194.4" y="195" width="270.1" height="16" rx="2" fill="var(--chart-3)"/>
+      <line x1="306.4" y1="192" x2="306.4" y2="214" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="306.4" cy="203" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="207" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.68→0.31</text>
+    
+      <text x="170" y="237" text-anchor="end" font-size="11.5" fill="var(--foreground)">Druid 10 + Big Cat</text>
+      <rect x="178" y="225" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="225" width="115.4" height="16" rx="2" fill="var(--chart-1)"/><rect x="293.4" y="225" width="101.1" height="16" rx="2" fill="var(--chart-2)"/>
+      <line x1="281.6" y1="222" x2="281.6" y2="244" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="281.6" cy="233" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="237" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.52→0.25</text>
+    
+      <text x="170" y="267" text-anchor="end" font-size="11.5" fill="var(--foreground)">Wizard 10 (1-Rnd SM V)</text>
+      <rect x="178" y="255" width="420" height="16" rx="2" fill="var(--muted)" opacity="0.35"/>
+      <rect x="178.0" y="255" width="2.3" height="16" rx="2" fill="var(--chart-1)"/><rect x="180.3" y="255" width="113.4" height="16" rx="2" fill="var(--chart-3)"/>
+      <line x1="191.0" y1="252" x2="191.0" y2="274" stroke="var(--destructive)" stroke-width="2"/>
+      <circle cx="191.0" cy="263" r="3.2" fill="var(--destructive)"/>
+      <text x="606" y="267" font-size="11" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.28→0.03</text>
+    
+</svg>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Build</th>
+            <th class="num">V_norm</th>
+            <th class="num">V_adv</th>
+            <th class="num">Fragility</th>
+            <th>Shapley / Lift Attribution</th>
+            <th class="num">Synergy I₁₂</th>
+            <th class="num">AE</th>
+          </tr>
+        </thead>
+        <tbody><tr>
+      <td class="lbl">Hunter 10 + Big Cat</td>
+      <td class="num">0.891</td>
+      <td class="num">0.693</td>
+      <td class="num warn">+0.198</td>
+      <td class="mono">PC 0.53 / Comp 0.36</td>
+      <td class="num">+0.429</td>
+      <td class="num">1.88x</td>
+    </tr><tr>
+      <td class="lbl">Synthesist 10 (Fused)</td>
+      <td class="num">0.869</td>
+      <td class="num">0.848</td>
+      <td class="num good">+0.022</td>
+      <td class="mono">Fusion +0.87</td>
+      <td class="num">—</td>
+      <td class="num">1.00x</td>
+    </tr><tr>
+      <td class="lbl">Cleric 10 (Sacred SM V)</td>
+      <td class="num">0.792</td>
+      <td class="num">0.401</td>
+      <td class="num bad">+0.391</td>
+      <td class="mono">Summon +0.78</td>
+      <td class="num">—</td>
+      <td class="num">4.59x</td>
+    </tr><tr>
+      <td class="lbl">Unchained Summoner 10</td>
+      <td class="num">0.768</td>
+      <td class="num">0.594</td>
+      <td class="num warn">+0.174</td>
+      <td class="mono">PC 0.19 / Comp 0.58</td>
+      <td class="num">+0.379</td>
+      <td class="num">2.03x</td>
+    </tr><tr>
+      <td class="lbl">APG Summoner 10</td>
+      <td class="num">0.748</td>
+      <td class="num">0.545</td>
+      <td class="num warn">+0.203</td>
+      <td class="mono">PC 0.12 / Comp 0.63</td>
+      <td class="num">+0.232</td>
+      <td class="num">2.05x</td>
+    </tr><tr>
+      <td class="lbl">Fighter 10 (Control)</td>
+      <td class="num">0.709</td>
+      <td class="num">0.702</td>
+      <td class="num good">+0.007</td>
+      <td class="mono">Single body</td>
+      <td class="num">—</td>
+      <td class="num">1.00x</td>
+    </tr><tr>
+      <td class="lbl">Master Summoner 10</td>
+      <td class="num">0.682</td>
+      <td class="num">0.306</td>
+      <td class="num bad">+0.376</td>
+      <td class="mono">PC 0.02 / Eid 0.02 / SLA 0.64</td>
+      <td class="num">−0.015 (Eid cap)</td>
+      <td class="num">3.71x</td>
+    </tr><tr>
+      <td class="lbl">Druid 10 + Big Cat</td>
+      <td class="num">0.515</td>
+      <td class="num">0.247</td>
+      <td class="num bad">+0.269</td>
+      <td class="mono">PC 0.27 / Comp 0.24</td>
+      <td class="num">+0.220</td>
+      <td class="num">1.97x</td>
+    </tr><tr>
+      <td class="lbl">Wizard 10 (1-Rnd SM V)</td>
+      <td class="num">0.276</td>
+      <td class="num">0.031</td>
+      <td class="num warn">+0.244</td>
+      <td class="mono">Summon +0.27</td>
+      <td class="num">—</td>
+      <td class="num">1.97x</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">Summon Monster V Toolbox Option Value &amp; 1-Round Interruption Penalty</h2>
+      <p class="card-sub">Bralani (1) vs Hound Archons (1d3+1) vs Lantern Archons (1d4+2) · Concentration DC 10 + dmg + 5</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-val">12.9×</div>
+        <div class="kpi-lbl">Adversarial Std-Action vs 1-Rnd Ratio (0.401 vs 0.031)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">+0.118</div>
+        <div class="kpi-lbl">Peak Jensen Option Value (Cleric Adv)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">1.22 / 0.00</div>
+        <div class="kpi-lbl">Interruptions/Fight (1-Rnd Wiz vs Sacred Cleric)</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="sw" style="background:var(--chart-1)"></span>Bralani (1)</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-2)"></span>Hound Archons (1d3+1)</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-3)"></span>Lantern Archons (1d4+2)</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-4)"></span>Adaptive Policy</span>
+      <span class="leg-item"><span class="sw" style="background:var(--chart-5)"></span>Oracle Upper Bound</span>
+    </div>
+    <svg viewBox="0 0 680 206" width="100%" height="206" style="display:block;overflow:visible">
+  <line x1="46" y1="166.0" x2="664" y2="166.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="40" y="169.0" text-anchor="end" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.00</text><line x1="46" y1="129.0" x2="664" y2="129.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="40" y="132.0" text-anchor="end" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.25</text><line x1="46" y1="92.0" x2="664" y2="92.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="40" y="95.0" text-anchor="end" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.50</text><line x1="46" y1="55.0" x2="664" y2="55.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="40" y="58.0" text-anchor="end" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">0.75</text><line x1="46" y1="18.0" x2="664" y2="18.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="40" y="21.0" text-anchor="end" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">1.00</text><rect x="56.0" y="54.2" width="21" height="111.8" rx="2" fill="var(--chart-1)"/><text x="66.5" y="50.2" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.76</text><rect x="81.0" y="66.8" width="21" height="99.2" rx="2" fill="var(--chart-2)"/><text x="91.5" y="62.8" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.67</text><rect x="106.0" y="62.9" width="21" height="103.1" rx="2" fill="var(--chart-3)"/><text x="116.5" y="58.9" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.70</text><rect x="131.0" y="48.7" width="21" height="117.3" rx="2" fill="var(--chart-4)"/><text x="141.5" y="44.7" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.79</text><rect x="156.0" y="47.1" width="21" height="118.9" rx="2" fill="var(--chart-5)"/><text x="166.5" y="43.1" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.80</text><text x="116.5" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">Cleric Std (Normal)</text><text x="116.5" y="196" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">Opt +0.048 | Int 0.00</text><rect x="208.0" y="129.2" width="21" height="36.8" rx="2" fill="var(--chart-1)"/><text x="218.5" y="125.2" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.25</text><rect x="233.0" y="118.9" width="21" height="47.1" rx="2" fill="var(--chart-2)"/><text x="243.5" y="114.9" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.32</text><rect x="258.0" y="114.2" width="21" height="51.8" rx="2" fill="var(--chart-3)"/><text x="268.5" y="110.2" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.35</text><rect x="283.0" y="106.6" width="21" height="59.4" rx="2" fill="var(--chart-4)"/><text x="293.5" y="102.6" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.40</text><rect x="308.0" y="96.8" width="21" height="69.2" rx="2" fill="var(--chart-5)"/><text x="318.5" y="92.8" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.47</text><text x="268.5" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">Cleric Std (Adv)</text><text x="268.5" y="196" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">Opt +0.118 | Int 0.00</text><rect x="360.0" y="127.1" width="21" height="38.9" rx="2" fill="var(--chart-1)"/><text x="370.5" y="123.1" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.26</text><rect x="385.0" y="125.4" width="21" height="40.6" rx="2" fill="var(--chart-2)"/><text x="395.5" y="121.4" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.27</text><rect x="410.0" y="133.0" width="21" height="33.0" rx="2" fill="var(--chart-3)"/><text x="420.5" y="129.0" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.22</text><rect x="435.0" y="125.2" width="21" height="40.8" rx="2" fill="var(--chart-4)"/><text x="445.5" y="121.2" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.28</text><rect x="460.0" y="120.6" width="21" height="45.4" rx="2" fill="var(--chart-5)"/><text x="470.5" y="116.6" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.31</text><text x="420.5" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">Wizard 1-Rnd (Normal)</text><text x="420.5" y="196" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">Opt +0.032 | Int 0.99</text><rect x="512.0" y="163.9" width="21" height="2.1" rx="2" fill="var(--chart-1)"/><rect x="537.0" y="155.2" width="21" height="10.8" rx="2" fill="var(--chart-2)"/><text x="547.5" y="151.2" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.07</text><rect x="562.0" y="161.4" width="21" height="4.6" rx="2" fill="var(--chart-3)"/><text x="572.5" y="157.4" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.03</text><rect x="587.0" y="161.4" width="21" height="4.6" rx="2" fill="var(--chart-4)"/><text x="597.5" y="157.4" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.03</text><rect x="612.0" y="155.1" width="21" height="10.9" rx="2" fill="var(--chart-5)"/><text x="622.5" y="151.1" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--foreground)">0.07</text><text x="572.5" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">Wizard 1-Rnd (Adv)</text><text x="572.5" y="196" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted-foreground)">Opt +0.001 | Int 1.22</text>
+</svg>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">Conditional &amp; Situational Spells Matrix (Bestiary 1–6 Empirical Rates)</h2>
+      <p class="card-sub">n = 1,750 Paizo Bestiary 1–6 statblocks (10,387 full corpus) · Net EV = p_trig · ΔV_cond − CarryCost (★ = optimal mode)</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Spell / Counter</th>
+            <th class="num">p_trig</th>
+            <th class="num">Peak ΔV</th>
+            <th class="num">TPK Rescue</th>
+            <th class="num">Sorc Known</th>
+            <th class="num">Wiz Prep</th>
+            <th class="num">Quick Study</th>
+            <th class="num">Scroll</th>
+          </tr>
+        </thead>
+        <tbody><tr>
+      <td class="lbl">Protection from Evil (vs Compulsion+Summon)<div class="sub">L1 · 25 gp scroll</div></td>
+      <td class="num">22.9%</td>
+      <td class="num">+0.364</td>
+      <td class="num good">+37.5%</td>
+      <td class="num ">+0.0382</td>
+      <td class="num ">+0.0632</td>
+      <td class="num good">+0.0752 ★</td>
+      <td class="num ">+0.0687</td>
+    </tr><tr>
+      <td class="lbl">Freedom of Movement<div class="sub">L4 · 700 gp scroll</div></td>
+      <td class="num">37.6%</td>
+      <td class="num">+0.566</td>
+      <td class="num good">+70.8%</td>
+      <td class="num ">+0.1680</td>
+      <td class="num ">+0.1930</td>
+      <td class="num good">+0.2050 ★</td>
+      <td class="num ">+0.1586</td>
+    </tr><tr>
+      <td class="lbl">See Invisibility<div class="sub">L2 · 150 gp scroll</div></td>
+      <td class="num">20.7%</td>
+      <td class="num">+0.724</td>
+      <td class="num good">+87.5%</td>
+      <td class="num ">+0.1049</td>
+      <td class="num ">+0.1299</td>
+      <td class="num good">+0.1419 ★</td>
+      <td class="num ">+0.1332</td>
+    </tr><tr>
+      <td class="lbl">Death Ward<div class="sub">L4 · 700 gp scroll</div></td>
+      <td class="num">11.7%</td>
+      <td class="num">+0.705</td>
+      <td class="num good">+87.5%</td>
+      <td class="num ">+0.0375</td>
+      <td class="num ">+0.0625</td>
+      <td class="num good">+0.0745 ★</td>
+      <td class="num ">+0.0621</td>
+    </tr><tr>
+      <td class="lbl">Ghostbane Dirge / Force Weapon Counter<div class="sub">L2 · 150 gp scroll</div></td>
+      <td class="num">4.1%</td>
+      <td class="num">+0.472</td>
+      <td class="num good">+54.2%</td>
+      <td class="num bad">-0.0258</td>
+      <td class="num bad">-0.0008</td>
+      <td class="num ">+0.0112</td>
+      <td class="num good">+0.0151 ★</td>
+    </tr><tr>
+      <td class="lbl">Swarm AoE (Fireball / Alchemist's Fire)<div class="sub">L3 · 375 gp scroll</div></td>
+      <td class="num">1.8%</td>
+      <td class="num">+0.649</td>
+      <td class="num good">+75.0%</td>
+      <td class="num bad">-0.0331</td>
+      <td class="num bad">-0.0081</td>
+      <td class="num ">+0.0039</td>
+      <td class="num good">+0.0074 ★</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

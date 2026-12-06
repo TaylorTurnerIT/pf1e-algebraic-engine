@@ -307,12 +307,25 @@ def assemble_dataset() -> Dict[str, Any]:
     _write_jsonl(DATASET_DIR / "spells.jsonl", verified_spells)
     _write_jsonl(DATASET_DIR / "buffs.jsonl", verified_buffs)
 
-    # Export v2.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
+    # Export verbatim PSRD Multi-Body & Summon I-IX tables if present
+    mb_src = SHARD_DIR / "psrd_multibody_summon_tables.json"
+    mb_tables_counts: Dict[str, int] = {}
+    if mb_src.exists():
+        shutil.copyfile(mb_src, DATASET_DIR / "multibody_summon_tables.json")
+        mb_data = json.loads(mb_src.read_text(encoding="utf-8"))
+        mb_tables_counts = {
+            "summon_monster_entries": sum(len(v) for v in mb_data.get("summon_monster_i_ix", {}).values()),
+            "summon_natures_ally_entries": sum(len(v) for v in mb_data.get("summon_natures_ally_i_ix", {}).values()),
+            "eidolon_progression_levels": len(mb_data.get("eidolon_base_statistics_apg", [])),
+            "animal_companion_progression_levels": len(mb_data.get("animal_companion_base_statistics_crb", [])),
+        }
+
+    # Export v2.1 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
     (DATASET_DIR / "z3_lean_axioms.json").write_text(
         json.dumps(
             {
-                "version": "2.0.0",
-                "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 42 machine-checked theorems, 0 sorryAx)",
+                "version": "2.1.0",
+                "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 77 machine-checked theorems, 0 sorryAx)",
                 "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
                 "axioms": Z3_AXIOM_REGISTRY,
             },
@@ -343,15 +356,16 @@ def assemble_dataset() -> Dict[str, Any]:
 
     manifest = {
         "dataset": "pf1e-rules-ir",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "formal_verification": {
             "lean4_version": "4.31.0",
-            "lean4_theorems": 42,
+            "lean4_theorems": 77,
             "lean4_sorry_axioms": 0,
             "z3_version": "5.5.0",
             "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
         },
+        "multibody_summon_tables": mb_tables_counts,
         "counts": {
             "classes_holistic_all": len(verified_classes),
             "canonical_class_features": len(known_features),
@@ -384,12 +398,12 @@ def assemble_dataset() -> Dict[str, Any]:
     }
     (DATASET_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    readme = f"""# PF1e Rules-IR v2.0 Dataset
+    readme = f"""# PF1e Rules-IR v2.1 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 42 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) plus decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms, and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 77 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering stacking, WBL, character legality, multi-body Eidolon/Companion/Summon rules, convoluted combat rules, and Shapley/Jensen/situational-spell power algebra plus decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, coupled Eidolon/Companion/Summon/Combat checking, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms, and level 1-20 progression synthesis.
 
 ## Files ({len(all_active):,} Total Active IR Records)
 

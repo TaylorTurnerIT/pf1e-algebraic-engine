@@ -1,8 +1,8 @@
 import PF1e
 import Main
 
--- AUDIT-01 fix: Complete 100% axiom audit covering EVERY exported theorem and Main witness (0 sorryAx, 0 custom axioms).
--- BonusAlgebra.lean (13 theorems)
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 7 PF1e modules + Main witnesses.
+-- BonusAlgebra.lean (14)
 #print axioms PF1e.other_target_entry_irrelevant
 #print axioms PF1e.typed_bonus_takes_max
 #print axioms PF1e.typed_bonus_idempotent
@@ -17,7 +17,7 @@ import Main
 #print axioms PF1e.resolveLedger_comm_pair
 #print axioms PF1e.keen_improved_crit_no_stack
 #print axioms PF1e.polymorph_suppresses_size_spell
--- FeatSchedule.lean (8 theorems)
+-- FeatSchedule.lean (8)
 #print axioms PF1e.first_level_only_rejects_later_level
 #print axioms PF1e.acquiredStrictlyBefore_irrefl
 #print axioms PF1e.acquiredStrictlyBefore_asymm
@@ -26,7 +26,7 @@ import Main
 #print axioms PF1e.courageous_never_boosts_non_fear
 #print axioms PF1e.mithral_heavy_still_requires_heavy_proficiency
 #print axioms PF1e.wild_armor_retains_acp_asf_and_speed
--- CharacterLegality.lean (17 theorems)
+-- CharacterLegality.lean (17)
 #print axioms PF1e.paladin_barbarian_alignment_impossible
 #print axioms PF1e.paladin_antipaladin_alignment_impossible
 #print axioms PF1e.monk_barbarian_alignment_impossible
@@ -44,7 +44,45 @@ import Main
 #print axioms PF1e.uncanny_dodge_prevents_flat_footed_dex_loss
 #print axioms PF1e.three_rings_illegal
 #print axioms PF1e.two_belts_illegal
--- Main.lean (3 kernel witness theorems)
+-- MultiBody.lean (12)
+#print axioms PF1e.multibody_wbl_cannot_double_budget
+#print axioms PF1e.summoner_eidolon_two_belts_illegal
+#print axioms PF1e.summoner_eidolon_three_rings_illegal
+#print axioms PF1e.standard_summoner_eidolon_and_sla_exclusive
+#print axioms PF1e.master_summoner_eidolon_plus_one_sla_cap
+#print axioms PF1e.eidolon_exceeding_max_attacks_illegal
+#print axioms PF1e.non_quadruped_apg_pounce_illegal
+#print axioms PF1e.boon_companion_never_exceeds_hd
+#print axioms PF1e.low_int_companion_blocks_non_animal_feat
+#print axioms PF1e.quadruped_no_ring_without_extra_slot
+#print axioms PF1e.superior_summoning_never_boosts_single_creature
+#print axioms PF1e.eidolon_bypasses_pfe_regular_summon_hedged
+-- CombatRules.lean (14)
+#print axioms PF1e.actual_size_spells_never_stack
+#print axioms PF1e.effective_size_effects_never_stack
+#print axioms PF1e.one_actual_plus_one_effective_stacks
+#print axioms PF1e.polymorph_suppresses_actual_keeps_effective
+#print axioms PF1e.mixed_routine_demotes_natural_to_secondary
+#print axioms PF1e.occupied_limb_cannot_natural_attack
+#print axioms PF1e.haste_never_adds_secondary_natural
+#print axioms PF1e.sole_primary_natural_gets_150_str
+#print axioms PF1e.pf1e_additive_multipliers
+#print axioms PF1e.precision_and_bonus_dice_never_multiply
+#print axioms PF1e.sneak_attack_subject_to_dr
+#print axioms PF1e.vital_strike_action_restrictions
+#print axioms PF1e.immediate_action_consumes_next_turn_swift
+#print axioms PF1e.magus_spell_combat_and_spellstrike_crit
+-- PowerAlgebra.lean (9)
+#print axioms PF1e.shapley2_efficiency
+#print axioms PF1e.shapley2_symmetry
+#print axioms PF1e.shapley2_null_companion
+#print axioms PF1e.pair_interaction_exact_decomposition
+#print axioms PF1e.shapley3_efficiency
+#print axioms PF1e.jensen_toolbox_option_value_nonneg
+#print axioms PF1e.situational_spell_mode_inversion
+#print axioms PF1e.situational_spell_rescues_worst_case_tail
+#print axioms PF1e.situational_ev_monotone_in_prevalence
+-- Main.lean (3)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
 #print axioms witness_qinggong_conflicting_swap_illegal

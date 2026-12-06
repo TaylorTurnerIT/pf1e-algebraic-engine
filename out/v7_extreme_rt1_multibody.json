@@ -1,0 +1,234 @@
+{
+  "summary": {
+    "scope": "Static inspection of formal/PF1e/*.lean, pf1_sys/z3_legality_prover.py, engine/sim.py, and engine/types.py. No code or shard files were changed.",
+    "result": "The Lean/Z3 build model proves individual-character class, feat, item-slot, WBL, and spell claims. It has no typed model for companions, eidolons, cohorts, shared equipment/budgets, summoning prerequisites/options, or companion actions. The simulator supports generic live summons but omits major class-feature and summon-rule constraints; its API accepts arbitrary summon profiles, which can overstate combat power.",
+    "evidence_limits": "This is a source audit, not a full rules treatise or runtime qualification. The prompt did not provide Paizo FAQ text or source scans. Citations identify rule sources and page/FAQ identifiers; confirm FAQ wording and any table-specific values against the cited publication before treating a rule encoding as final."
+  },
+  "rules_proof_cracks": [
+    {
+      "id": "RP-01",
+      "classification": "Rules/Proof Crack",
+      "finding": "The proof treats equipped slots as belonging to one character. It cannot represent PC plus eidolon shared-body-slot FAQ limits, so it can legalize an extra belt/headband/ring by assigning it to the eidolon. Ordinary individual slot caps do not establish cross-body sharing.",
+      "source": "Core Rulebook p. 459 (body slots); Paizo Summoner FAQ, Eidolon and magic-item slots (FAQ wording/source identifier should be pinned in the rule registry).",
+      "formalization": "Add a shared_slot_group identifier and slot occupancy ledger. For a summoner/eidolon pair, count shared items across both entities and enforce one per normal slot and two rings. Keep explicitly non-shared slots configurable only where the FAQ says so."
+    },
+    {
+      "id": "RP-02",
+      "classification": "Rules/Proof Crack",
+      "finding": "No active-eidolon/summon concurrency state exists. Ordinary summoner Eidolon and Summon Monster SLA are mutually exclusive while the eidolon is summoned; Master Summoner has an archetype-specific exception and must not be blanket-exempted or blanket-banned.",
+      "source": "Advanced Player's Guide pp. 50-54 (Summoner, Eidolon, Summon Monster SLA); Advanced Player's Guide p. 78 (Master Summoner archetype); Paizo Summoner FAQ on simultaneous eidolon and summoned monsters.",
+      "formalization": "Represent active eidolon count, SLA summons, archetype, and ability-specific exception as state. Encode the exact Master Summoner exception and its limits as a separate predicate; do not infer it from archetype name alone."
+    },
+    {
+      "id": "RP-03",
+      "classification": "Rules/Proof Crack",
+      "finding": "Eidolon advancement is absent: no evolution-point budget, natural-attack cap, base-form legality, evolution prerequisites, or size gates. This permits arbitrary attacks/evolutions if downstream build data is trusted.",
+      "source": "Advanced Player's Guide pp. 54-57 and Table 2-9 (eidolon evolutions and natural-attack limits); Pathfinder Unchained pp. 30-32 and Table 1-7 (unchained eidolon); APG evolution entries for Pounce and Large/Huge size requirements.",
+      "formalization": "Give each eidolon a summoner progression variant and level-indexed EP and natural-attack caps from the applicable table. Constrain evolution costs, prerequisites, base-form restrictions (including quadruped-only Pounce where applicable), and Large/Huge level gates. Preserve APG and Unchained tables as distinct rulesets."
+    },
+    {
+      "id": "RP-04",
+      "classification": "Rules/Proof Crack",
+      "finding": "Synthesist rules are not represented. There is no fused state, physical-stat replacement, temporary-HP pool, feat availability while unfused, shared-slot accounting, or special dismissal/banishment vulnerability.",
+      "source": "Ultimate Magic p. 80 (Synthesist); Paizo Synthesist Summoner FAQ (fused physical ability scores, temporary hit points, and dismissal/banishment interactions; pin exact FAQ answer in registry).",
+      "formalization": "Model fused/unfused phases, replaced physical statistics, temporary HP separate from base HP, and feat prerequisites by current state. Model dismissal/banishment as effects against the fused eidolon and resolve the FAQ-defined consequence explicitly."
+    },
+    {
+      "id": "RP-05",
+      "classification": "Rules/Proof Crack",
+      "finding": "Life Link, Shield Ally, Maker's Call, Aspect, and Greater Aspect have no resource, range, timing, or transfer semantics. A build certificate cannot prove their eligibility or consequences.",
+      "source": "Advanced Player's Guide pp. 52-54 (Summoner class features); Pathfinder Unchained pp. 28-30 (Unchained Summoner features and altered progression).",
+      "formalization": "Add class-feature claims keyed by summoner variant and level. Define Life Link transfer limits and HP state transitions, Shield Ally bonuses, Maker's Call targeting/range/action, and Aspect/Greater Aspect grants with their exact level and sharing restrictions."
+    },
+    {
+      "id": "RP-06",
+      "classification": "Rules/Proof Crack",
+      "finding": "Companion effective druid level and Boon Companion are absent. No constraint can stop multiclass stacking beyond the feature's stacking rules or Boon Companion from raising effective druid level above total character level.",
+      "source": "Core Rulebook pp. 50-52 (animal companion); Advanced Player's Guide p. 299 (Boon Companion); Paizo FAQ, Boon Companion effective druid level cap (EDL cannot exceed total character level).",
+      "formalization": "Derive EDL from class levels, archetype substitutions, and explicit stacking rules, then apply Boon Companion's bonus with min(total character level, computed EDL). Keep companion-specific progression distinct from character level."
+    },
+    {
+      "id": "RP-07",
+      "classification": "Rules/Proof Crack",
+      "finding": "Companion Intelligence does not constrain feat access. Animal companions with Int below 3 and those reaching Int 3 or higher need distinct feat eligibility treatment; no companion feat schedule exists.",
+      "source": "Core Rulebook p. 53 (animal companion feats and Intelligence); Paizo FAQ, Intelligence 3 and animal companion feat eligibility.",
+      "formalization": "Add companion Int by advancement, feat slots, and feat prerequisites. Encode the Int 3 threshold and permitted feat categories from the FAQ; do not equate a companion's feat list with its master's."
+    },
+    {
+      "id": "RP-08",
+      "classification": "Rules/Proof Crack",
+      "finding": "One character's slot and WBL checks cannot detect multiple creature sheets each spending a full character budget. Non-humanoid body-slot access and Extra Item Slot exceptions are also missing.",
+      "source": "Core Rulebook p. 399 Table 12-4 (WBL); Animal Archive (companion body slots and Extra Item Slot); Core Rulebook p. 459 (body slots).",
+      "formalization": "Use one encounter/party budget ledger across PC, companion, eidolon, familiar, and cohort where the campaign rule requires shared WBL. Give each creature a body-form slot capability set; reject inaccessible ring/hand/wrist/feet slots unless the relevant ability grants them. Mark campaign cohort/familiar wealth allocation as campaign policy if no single universal allocation applies."
+    },
+    {
+      "id": "RP-09",
+      "classification": "Rules/Proof Crack",
+      "finding": "Share Spells and teamwork-feat sharing are not build or encounter facts. Self-only spells could be incorrectly granted to companions, while Hunter automatic teamwork feats could be omitted or granted without level/range conditions.",
+      "source": "Core Rulebook p. 50 (Share Spells); Advanced Player's Guide p. 27 (Hunter, Hunter Tactics); spell descriptions for Mirror Image, Shield, and Polymorph; Advanced Player's Guide teamwork feat rules.",
+      "formalization": "Represent spell target eligibility and Share Spells' eligible companion/range/casting conditions per spell. Model Hunter teamwork-feat grants as a level-gated relationship with required proximity and the companion's participation, including Pack Flanking, Outflank, and Paired Opportunists only when each feat's conditions hold."
+    },
+    {
+      "id": "RP-10",
+      "classification": "Rules/Proof Crack",
+      "finding": "No rules proof models Summon Monster or Summon Nature's Ally spell level, list/options, casting time, duration, number option, templates, or feat interactions. SummonSpec is a simulator profile, not a legality certificate.",
+      "source": "Core Rulebook pp. 323-324 (Summon Monster); Core Rulebook pp. 316-317 (Summon Nature's Ally); feat descriptions: Superior Summoning and Augment Summoning; Bestiary I pp. 294-295 (celestial/fiendish templates).",
+      "formalization": "Create typed spell-option claims. Validate spell known/prepared and caster access, eligible creature list and alignment, duration, and option count by spell level. Superior Summoning adds one only to an option that summons more than one creature. Apply Augment Summoning's +4 enhancement Str/Con and bonus-type non-stacking through the existing bonus ledger."
+    },
+    {
+      "id": "RP-11",
+      "classification": "Rules/Proof Crack",
+      "finding": "Sacred Summons and Acadamae Graduate casting-time exceptions are not modeled. A generic summon claim cannot prove subtype/alignment matching, school, feat ownership, or exception conditions.",
+      "source": "Inner Sea World Guide p. 286 (Sacred Summons); Chronicle of the Righteous (Acadamae Graduate feat; verify page from the selected printing); Core Rulebook p. 323 (Summon Monster casting time).",
+      "formalization": "Model casting-time reductions as explicit feat/class-feature rule instances. Sacred Summons requires the exact summoned creature alignment subtype condition and qualifying spell; Acadamae Graduate requires its exact feat prerequisites and spell-school restriction. Preserve normal casting time otherwise."
+    }
+  ],
+  "engine_gaps": [
+    {
+      "id": "EG-01",
+      "classification": "Engine Fidelity Gap",
+      "finding": "The engine has no Eidolon, animal companion, familiar, mount, cohort, or controller-feature lifecycle. UnitV2 only labels generic summons with is_summon and summoner_uid.",
+      "source": "APG pp. 50-57; CRB pp. 50-53; CRB p. 107 (familiar); CRB p. 104 (cohort leadership); relevant archetype/class sources.",
+      "recommendation": "Add typed dependent-unit records and rules for independent initiative/actions, command, death/removal, advancement, and controller features. Do not treat every dependent creature as a generic summon."
+    },
+    {
+      "id": "EG-02",
+      "classification": "Engine Fidelity Gap",
+      "finding": "SummonSpec accepts a fixed count and duration. Superior Summoning is implemented as +1 unconditionally when its Boolean is true, including count=1, although the feat only adds one to an option that already summons more than one creature. The engine does not encode the spell's 1, 1d3, and 1d4+1 options or count randomness.",
+      "source": "Core Rulebook pp. 323-324 (Summon Monster); Core Rulebook pp. 316-317 (Summon Nature's Ally); Superior Summoning feat (Advanced Player's Guide p. 167).",
+      "recommendation": "Derive count options from spell level and chosen option. Apply Superior Summoning iff the selected option count exceeds one. Represent randomness or report an explicitly selected option."
+    },
+    {
+      "id": "EG-03",
+      "classification": "Engine Fidelity Gap",
+      "finding": "The simulator runs the summon action immediately and puts spawned creatures at the front of the turn queue. Ordinary Summon Monster/SNA takes 1 round to cast. The generic interrupt check occurs after the action is selected and only checks a readied ranged attack; it does not model the full casting interval, legal attacks of opportunity, concentration modifiers, or feat exceptions.",
+      "source": "Core Rulebook pp. 181-183 (casting time and concentration); Summon Monster spell entries (1-round casting time); Sacred Summons and Acadamae Graduate feat entries (specific faster-casting exceptions).",
+      "recommendation": "Represent casting as a pending action with casting-time duration and interruption opportunities. Resolve concentration using the applicable caster level, damage, and spell level; separately implement standard-action SLA and feat-specific exceptions."
+    },
+    {
+      "id": "EG-04",
+      "classification": "Engine Fidelity Gap",
+      "finding": "A summon occupies a tile only if the generic placement algorithm finds space; no failure outcome, placement rule, or caster-controlled legal destination is exposed to the action chooser. Empty legal space is not required before accepting the cast.",
+      "source": "Core Rulebook pp. 323-324 (Summon Monster spell placement); spell entry says creatures appear where designated within range and cannot appear into occupied spaces.",
+      "recommendation": "Validate a legal unoccupied destination within spell range before resolving the cast. Return a rule-defined failure or no-cast result when placement is impossible, rather than silently spawning fewer creatures."
+    },
+    {
+      "id": "EG-05",
+      "classification": "Engine Fidelity Gap",
+      "finding": "Protection from Evil hedging is not modeled for summoned creature attacks. The defense checker covers spell resistance and spell immunity, but no summoned-creature control protection prevents attacks against protected targets.",
+      "source": "Core Rulebook p. 327 (Protection from Evil; hedge out summoned creatures), spell description duration and target restrictions.",
+      "recommendation": "Track the protection effect and its warded target. Before a summoned creature attacks or makes contact with the warded creature, apply the spell's hedge-out rule and movement/attack prohibition."
+    },
+    {
+      "id": "EG-06",
+      "classification": "Engine Fidelity Gap",
+      "finding": "Augment Summoning is approximated from CR with hd_est = round(CR * 1.4). This is not the summoned creature's actual Hit Dice. The code adds fixed attack/damage/Fort/HP/ CMD changes, and the template path silently falls back on errors. This can produce incorrect stats and conceal unsupported data.",
+      "source": "Augment Summoning feat (Core Rulebook p. 118): +4 enhancement bonus to Strength and Constitution; creature stat blocks provide actual HD; Core Rulebook p. 208 (bonus stacking).",
+      "recommendation": "Store HD and ability scores in creature records, apply typed enhancement bonuses through derived stats, compute HP/saves/attack damage from actual HD, and surface missing template data as an explicit unsupported result."
+    },
+    {
+      "id": "EG-07",
+      "classification": "Engine Fidelity Gap",
+      "finding": "Celestial/Fiendish template behavior can be incomplete in combat. Template application is conditional on a rule index lookup and exceptions are swallowed. The engine's generic fields may capture DR/SR, but smite evil/good, spell resistance by HD, energy resistance, and daily-use behavior need verified complete parsing and activation.",
+      "source": "Bestiary I pp. 294-295 (celestial and fiendish templates); summoned creatures' template benefits and alignment rules.",
+      "recommendation": "Fail visibly on unavailable templates, retain template-granted abilities as typed actions/defenses, and test each template at HD breakpoints and against alignment-valid targets."
+    },
+    {
+      "id": "EG-08",
+      "classification": "Engine Fidelity Gap",
+      "finding": "The engine has generic buff and summon target scopes, but no explicit Share Spells resolution or Hunter teamwork-feat rules. A self-only buff can only reach another actor if data encodes it as allies; no rule checks legality.",
+      "source": "Core Rulebook p. 50; APG p. 27; spell descriptions for Mirror Image, Shield, Polymorph; APG teamwork feats.",
+      "recommendation": "Make target eligibility a rules layer separate from the tactical target list. Add companion relation, Share Spells eligibility, and feat-specific teamwork activation conditions."
+    }
+  ],
+  "power_measurement_traps": [
+    {
+      "id": "PM-01",
+      "classification": "Power-Measurement Trap",
+      "finding": "The current summon path creates up to the requested count and immediately queues every summoned creature to act on the caster's turn. This yields inflated first-round attacks and bypasses the ordinary 1-round casting delay.",
+      "source": "Core Rulebook pp. 181-183 and Summon Monster/SNA spell entries, casting time 1 round.",
+      "recommendation": "Report immediate-acting summons as an engine abstraction, not PF1e performance. For rules-faithful comparisons, delay actions until the casting completes and include interruption risk."
+    },
+    {
+      "id": "PM-02",
+      "classification": "Power-Measurement Trap",
+      "finding": "SummonSpec lets scenario authors freely choose creature, template, count, duration, spell level, and feats. Results can measure hand-picked Bestiary output rather than a legal character's spell list, caster level, alignment, and selected spell option.",
+      "source": "Core Rulebook pp. 316-317, 323-324; Bestiary I pp. 294-295.",
+      "recommendation": "Attach each combat profile to a legal build and spell-option certificate. Publish creature choice, option count, template, alignment, and spell level with every result."
+    },
+    {
+      "id": "PM-03",
+      "classification": "Power-Measurement Trap",
+      "finding": "Superior Summoning can add one even to a single-creature choice. That silently rewards every profile with the feat, not only multi-creature options, and makes feat comparisons invalid.",
+      "source": "Advanced Player's Guide p. 167, Superior Summoning.",
+      "recommendation": "Gate the bonus on base count greater than one and compare same spell option, creature, and resource budget."
+    },
+    {
+      "id": "PM-04",
+      "classification": "Power-Measurement Trap",
+      "finding": "Companion or eidolon builds could be measured with a second full WBL budget and independent magic slots. Their gear then adds power without reducing PC gear, creating a two-character wealth exploit and distorted party win rates.",
+      "source": "Core Rulebook p. 399 Table 12-4; CRB p. 459; Animal Archive companion slot guidance; Paizo Eidolon item-slot FAQ.",
+      "recommendation": "Use one declared shared budget policy for the measured party. Record all entity gear spend and slot ownership in the result manifest."
+    },
+    {
+      "id": "PM-05",
+      "classification": "Power-Measurement Trap",
+      "finding": "Repeated +4 Strength and Constitution from Augment Summoning plus Bull's Strength/Bear's Endurance can be counted as +8 if enhancement types are not retained. These same-type bonuses do not stack; the higher applies.",
+      "source": "Augment Summoning feat (CRB p. 118); Bull's Strength and Bear's Endurance spell descriptions; Core Rulebook p. 208 bonus stacking.",
+      "recommendation": "Use typed ability bonuses and resolve enhancement bonuses by maximum. Report effective stats after stacking, not raw bonus totals."
+    },
+    {
+      "id": "PM-06",
+      "classification": "Power-Measurement Trap",
+      "finding": "Summoned bodies create action economy, occupied squares, flanking, and target diversion. Raw summed DPR or unit-count wins can reward low-value bodies even when they do not survive, reach targets, or contribute within spell duration.",
+      "source": "Core Rulebook pp. 181-183 (casting/time); Summon spell durations and creature actions; CRB p. 197 (flanking).",
+      "recommendation": "Report party damage, rounds to contribution, summon survival, blocked movement, attacks that reached targets, spell resource cost, and objective outcome. Separate per-creature DPR from encounter win rate."
+    },
+    {
+      "id": "PM-07",
+      "classification": "Power-Measurement Trap",
+      "finding": "A single template or hand-picked creature result can overstate the value of all summon options. DR, SR, smite, resistance, and target alignment can reverse matchup performance; Protection from Evil can hedge summons out entirely.",
+      "source": "Bestiary I pp. 294-295; Core Rulebook p. 327 (Protection from Evil); Summon Monster/SNA lists.",
+      "recommendation": "Use a declared matchup matrix with legal creature options and alignment-valid templates. Include protected and unprotected targets, and report results by opponent defense."
+    },
+    {
+      "id": "PM-08",
+      "classification": "Power-Measurement Trap",
+      "finding": "Hunter teamwork feats and Share Spells can create large correlated party gains. Evaluating each creature independently misses the shared benefit; granting benefits without range, action, or feat conditions inflates party power.",
+      "source": "APG p. 27 (Hunter Tactics); CRB p. 50 (Share Spells); APG teamwork feat descriptions.",
+      "recommendation": "Measure both individual and party-level effects with matched companion builds. Count teamwork triggers only when positioning and feat prerequisites are satisfied."
+    }
+  ],
+  "invented_modeling_rules_needed": [
+    {
+      "rule": "Common encounter wealth accounting",
+      "status": "Campaign/model policy required",
+      "proposal": "Apply one total purchased-gear cap across PC and dependent creature sheets in a measured party, unless the scenario explicitly supplies additional treasure.",
+      "why_defensible": "Prevents duplicate budget assignment in comparative optimization. PF1e WBL is an advancement guideline, and the exact allocation to every companion/familiar/cohort is not one universal rule. Label this as an experimental constraint, not a Paizo rule."
+    },
+    {
+      "rule": "Summon count randomness",
+      "status": "Faithful rule with stochastic resolution choice",
+      "proposal": "Sample the listed 1d3 or 1d4+1 count, or enumerate every outcome with probabilities. Apply Superior Summoning after selecting a legal base option greater than one.",
+      "why_defensible": "Preserves spell text while avoiding a biased fixed count. Seed and disclose random outcomes."
+    },
+    {
+      "rule": "Unparsed rules data behavior",
+      "status": "Conservative implementation policy",
+      "proposal": "Treat missing template, evolution, slot, or feature data as unsupported/unknown and exclude that build from rules-faithful results until resolved.",
+      "why_defensible": "Silent fallback to a weaker or default creature changes measured rules. Explicit unknown status avoids false precision."
+    },
+    {
+      "rule": "Scenario action horizon for multi-round casting",
+      "status": "Evaluation policy required",
+      "proposal": "Specify whether battles continue through the full casting time and whether the caster can receive ally protection; report horizon and interruption opportunities.",
+      "why_defensible": "Encounter setups differ, and a short fixed horizon can make a 1-round spell appear unusable or free. The chosen horizon must be held constant across candidates."
+    },
+    {
+      "rule": "Cohort/familiar budget allocation",
+      "status": "Campaign policy required",
+      "proposal": "Represent the campaign's wealth allocation explicitly for cohorts and familiars instead of assuming each receives a full PC WBL share.",
+      "why_defensible": "Leadership cohort equipment and familiar gear depend on campaign interpretation and acquired treasure. An explicit policy is reproducible without claiming a universal Paizo cap."
+    }
+  ]
+}

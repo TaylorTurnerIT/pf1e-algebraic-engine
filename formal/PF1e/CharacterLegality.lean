@@ -44,15 +44,34 @@ def satisfiesAlignment (a : Alignment) (req : AlignmentReq) : Bool :=
 def allAlignmentsValid (a : Alignment) (reqs : List AlignmentReq) : Bool :=
   reqs.all (satisfiesAlignment a)
 
-/-- CHAR-01 fix: Structured class-level record linking class ID, levels, max cap, alignment req, and granted features. -/
+inductive BabRate where
+  | full | med | low
+  deriving Repr, DecidableEq
+
+def babForLevels (rate : BabRate) (lvls : Nat) : Nat :=
+  match rate with
+  | .full => lvls
+  | .med => (lvls * 3) / 4
+  | .low => lvls / 2
+
+/-- CHAR-01 & LEAN-CERTIFICATE-PRESTIGE-SPOOF fix: Structured class-level record with BAB rate & prestige flag
+    so pre-entry BAB and pre-entry Hit Dice are DERIVED inside Lean 4 rather than trusted from caller fields. -/
 structure ClassLevelEntry where
   classId : String
   className : String
   levels : Nat
   maxLevel : Nat := 20
+  babRate : BabRate := .med
+  isPrestige : Bool := false
   alignmentReq : AlignmentReq := .any
   grantedFeatures : List String := []
   deriving Repr, DecidableEq
+
+def derivedNonPrestigeHitDice (classes : List ClassLevelEntry) : Nat :=
+  classes.foldl (fun acc c => if !c.isPrestige then acc + c.levels else acc) 0
+
+def derivedNonPrestigeBab (classes : List ClassLevelEntry) : Nat :=
+  classes.foldl (fun acc c => if !c.isPrestige then acc + babForLevels c.babRate c.levels else acc) 0
 
 /-- ARCH-01 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
     so chosen swaps DO participate in conflict detection and feature loss, while unselected options do not. -/
@@ -165,11 +184,12 @@ def lookupSkillRank (skills : List (String × Nat)) (name : String) : Nat :=
   | some (_, r) => r
   | none => 0
 
-/-- Computes every prestige prerequisite directly inside Lean 4 (CRB p. 86, p. 374; 2015 SLA FAQ). -/
-def prestigeEntryLegal (align : Alignment) (p : PrestigeEntryData) : Bool :=
+/-- Computes every prestige prerequisite directly inside Lean 4 (CRB p. 86, p. 374; 2015 SLA FAQ)
+    using derived non-prestige BAB and Hit Dice from `classLevels` (fixes LEAN-CERTIFICATE-PRESTIGE-SPOOF). -/
+def prestigeEntryLegal (align : Alignment) (derivedBab derivedHd : Nat) (p : PrestigeEntryData) : Bool :=
   satisfiesAlignment align p.requiredAlignment &&
-  p.preEntryBab ≥ p.requiredBab &&
-  p.requiredSkillRanks.all (fun (sk, reqR) => reqR ≤ p.preEntryHitDice && (p.buildSkillRanks.isEmpty || lookupSkillRank p.buildSkillRanks sk ≥ reqR)) &&
+  derivedBab ≥ p.requiredBab &&
+  p.requiredSkillRanks.all (fun (sk, reqR) => reqR ≤ derivedHd && (p.buildSkillRanks.isEmpty || lookupSkillRank p.buildSkillRanks sk ≥ reqR)) &&
   p.requiredFeats.all (fun rf => p.buildFeats.contains rf) &&
   (!p.requiresTrueSpellcasting || p.hasTrueSpellLevel)
 
@@ -265,6 +285,8 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
   let totalLvl := totalClassLevels b.classLevels
   let baseFeats := derivedBaseFeatures b.classLevels
+  let preBab := derivedNonPrestigeBab b.classLevels
+  let preHd := derivedNonPrestigeHitDice b.classLevels
   (1 ≤ totalLvl && totalLvl ≤ 20) &&
   b.classLevels.all (fun c => c.levels ≤ c.maxLevel) &&
   activeClasses.all (fun c => satisfiesAlignment b.alignment c.alignmentReq) &&
@@ -277,7 +299,7 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   traitsLegal b.traits &&
   slotsLegal b.equippedSlots &&
   b.enchants.all enchantSpecLegal &&
-  b.prestigeEntries.all (prestigeEntryLegal b.alignment) &&
+  b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
   b.spellCasts.all spellCastClaimLegal &&
   (b.totalGoldSpent ≤ b.wblCap)
 
@@ -352,10 +374,10 @@ theorem replaced_feature_unavailable
 
 /-- Paizo 2015 SLA FAQ (#v5748eaic9qow): SLAs NEVER satisfy true spellcasting prestige prerequisites. -/
 theorem sla_never_qualifies_prestige
-    (align : Alignment) (p : PrestigeEntryData)
+    (align : Alignment) (bab hd : Nat) (p : PrestigeEntryData)
     (hreq : p.requiresTrueSpellcasting = true)
     (hnotrue : p.hasTrueSpellLevel = false) :
-    prestigeEntryLegal align p = false := by
+    prestigeEntryLegal align bab hd p = false := by
   simp [prestigeEntryLegal, hreq, hnotrue]
 
 /-- CRB p. 468: A magic weapon with special abilities and +0 base enhancement is provably illegal. -/

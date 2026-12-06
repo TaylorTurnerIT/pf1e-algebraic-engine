@@ -71,7 +71,7 @@ theorem witness_qinggong_conflicting_swap_illegal :
   decide
 
 def main : IO Unit := do
-  IO.println s!"PF1e Lean 4 Formal Kernel v0.2.0 (Red-Team Hardened)"
+  IO.println s!"PF1e Lean 4 Formal Kernel v0.3.0 (77 Machine-Checked Theorems, 0 sorryAx)"
   IO.println s!"Cited core axioms: {allCitations.length}"
   IO.println s!"Witness Qinggong+ZenArcher (disjoint swap) legal: {buildCertificateLegal sampleLegalQinggongZenArcher}"
   IO.println s!"Witness Vivisectionist+Bombchucker legal: {buildCertificateLegal sampleIllegalVivisectionistBombchucker}"

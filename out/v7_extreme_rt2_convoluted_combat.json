@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "verdict": "The inspected Lean kernel and Z3 prover cover character-build legality and selected bonus rules, not general combat legality. The simulator implements a coarse subset of combat. It cannot prove or enforce most requested interactions, and several implemented shortcuts create exploitable false positives or false negatives.",
+    "scope": "Static review of formal/PF1e/*.lean, pf1_sys/z3_legality_prover.py, engine/sim.py, engine/conditions.py, and engine/types.py. No code or shard files were edited. Findings describe visible implementation, not tests or runtime execution.",
+    "highest_risk": [
+      "Combat attacks have no natural/manufactured classification, limb ownership, or primary/secondary flag. Mixed routines cannot be normalized correctly.",
+      "Haste blindly appends a copy of the first attack in a routine, with no action or attack-kind restrictions.",
+      "Polymorph replaces stats from a saved base, but the size suppression check tests the incoming effect and permits repeated non-size polymorphs; actual/effective size stacking is not represented.",
+      "Sneak attack is added after damage reduction and incorporeal mitigation, so it bypasses defenses that should apply to its damage type."
+    ]
+  },
+  "formal_kernel_cracks": [
+    {
+      "rule_group": "Size stacking and polymorph",
+      "finding": "BonusAlgebra.lean has only effectiveSizeDelta(polymorphActive, polymorphDelta, sizeSpellDelta), which selects the polymorph delta when the flag is true. It has no typed size effects, source identity, actual/effective categories, stacking resolution, or rule limiting the result to one actual plus one effective increase. The theorem proves only this selector's behavior. CharacterLegality.lean has no combat-size claim. Z3 has no corresponding combat constraint.",
+      "required_proof_or_block": "Represent actual and effective size effects separately. Prove each category contributes at most one selected effect and that a polymorph suppresses incompatible non-polymorph size effects. Reject or normalize Enlarge Person + Righteous Might, multiple effective increases, and three-effect combinations."
+    },
+    {
+      "rule_group": "Natural attacks, manufactured weapons, limb exclusivity",
+      "finding": "The Lean files have no attack routine, attack type, limb map, iterative attack, primary/secondary status, or strength-to-damage model. Z3 BuildSpec and EquipmentClaim validate build claims, not combat routines. No rule can reject a weapon-plus-claw routine, duplicate a limb attack, or enforce secondary penalties and Multiattack prerequisites.",
+      "required_proof_or_block": "Add a structured routine with attack type, limb, handedness, primary status, and routine context. Prove mixed manufactured/natural routines demote natural attacks, weapon/shield limbs cannot also attack, a lone primary attack receives the correct Strength multiplier, and Multiattack applies only when eligible."
+    },
+    {
+      "rule_group": "Charge, mounted multipliers, criticals, precision, Vital Strike",
+      "finding": "The formal model has a Keen/Improved Critical threat-range helper only. It has no damage multiplier algebra, precision or bonus-dice tags, mounted charge state, Vital Strike, or attack-action restrictions. Thus it cannot distinguish additive multipliers from multiplication or protect non-multiplying damage components.",
+      "required_proof_or_block": "Represent multiplier sources and damage components explicitly. Prove additive multiplier composition (x2+x2=x3; x3+x3=x5), keep precision and bonus dice outside multiplied weapon damage, and reject Vital Strike in forbidden action contexts."
+    },
+    {
+      "rule_group": "Swift and immediate actions; Magus; metamagic",
+      "finding": "No formal action economy or turn-phase model exists. No single-swift-action budget, off-turn immediate-action debt, free-hand constraint, Spell Combat penalty, Spellstrike critical rule, or spontaneous metamagic casting-time transition is encoded.",
+      "required_proof_or_block": "Track actions by actor and round, including an immediate action's next-turn swift cost. Make action combinations and casting-time transitions explicit, then reject over-budget combinations and illegal Magus weapon/hand states."
+    },
+    {
+      "rule_group": "Extreme spell and creature edge cases",
+      "finding": "The Lean kernel and Z3 build validator do not model Paragon Surge first-cast locks, Blood Money costs or Strength damage, Simulacrum recursion, Army Across Time/Coven caster-level interactions, Shadow spell disbelief probabilities, swarm weapon immunity, antimagic suppression, or Freedom of Movement immunity interactions. Incorporeal has an engine field, but no formal rule certificate.",
+      "required_proof_or_block": "Treat each as explicit rules data or a bounded subsystem. Reject unsupported loops and spell interactions instead of accepting inferred legality. Encode immunity and suppression precedence, and model shadow spell disbelief as probabilistic outcomes rather than deterministic legality."
+    }
+  ],
+  "engine_cracks": [
+    {
+      "rule_group": "Size stacking and polymorph suppression",
+      "finding": "engine/types.py:PolymorphSpec stores target_size and a boolean is_size_only, but no actual/effective size category or size source. engine/sim.py:apply_polymorph_to_unit checks whether the incoming polymorph spec is size-only while another polymorph is active; it does not suppress an already-active non-polymorph size buff when a polymorph begins. Recasting a non-size-only form overwrites from original_spec without an explicit polymorph-effect compatibility rule. Footprint fallback can also leave base.size while appearance reports target_size when the new footprint does not fit.",
+      "consequence": "The engine cannot compose one actual plus one effective increase, enforce category caps, or maintain a consistent size state across cramped transformation and overlapping effects. The current guard is not a complete implementation of the stated suppression rule."
+    },
+    {
+      "rule_group": "Natural/manufactured routines, limb exclusivity, Haste, Multiattack",
+      "finding": "AttackSpec has no natural/manufactured, limb, primary/secondary, or Strength multiplier fields. Polymorph generates a tuple of attacks, but sim.py executes the tuple as a routine without classifying it. Haste appends melee_full[0] for full_melee and appends the first ranged attack in one ranged-full branch. No secondary-natural restriction exists.",
+      "consequence": "A Haste attack can become an extra secondary natural attack; a natural routine can attack with a shield or occupied hand; mixed routines do not demote all natural attacks; and attacks may be duplicated for a limb. Multiattack and single-primary 1.5x Strength have no implementation path."
+    },
+    {
+      "rule_group": "Charge, mounted damage, criticals, precision, bonus dice, Vital Strike",
+      "finding": "sim.py adds a flat +2 attack bonus for charge and multiplies an attack's entire atk_spec.dmg by crit_mult on a confirmed natural 20. It has no mounted multiplier inputs, damage-component tags, Vital Strike, or action-specific full attack prohibition. Sneak damage is kept outside the critical multiplication, but _apply_damage_and_emit adds it after DR, resistance, and incorporeal mitigation.",
+      "consequence": "Mounted multipliers and additive multiplier algebra cannot be represented. Vital Strike misuse cannot be detected. Precision avoids critical multiplication as desired, but also bypasses damage reduction and incorporeal mitigation, overstating sneak damage. Bonus dice cannot be separated from weapon damage if added to AttackSpec.dmg."
+    },
+    {
+      "rule_group": "Swift and immediate collisions; Magus and spontaneous metamagic",
+      "finding": "ActionV2 contains a chosen action kind and the simulator processes actor turns through a queue. UnitV2 has no swift/immediate budget, off-turn action debt, hand occupancy, or casting-time state. There is no Magus-specific Spell Combat or Spellstrike path, and no spontaneous metamagic action conversion.",
+      "consequence": "The simulator cannot prevent Quicken Spell + Arcane Strike + Smite Evil from consuming too many swift actions, charge an off-turn Immediate Defense against the next swift action, or enforce Spell Combat hand and attack penalties."
+    },
+    {
+      "rule_group": "Grapple, Web, paralysis, Freedom of Movement",
+      "finding": "conditions.py defines grappled and paralyzed effects, while UnitV2 also has a separate grappled_turns counter that sets movement to zero. The simulator has no Freedom of Movement state or immunity checks. Web and other terrain are represented separately, without a general condition immunity interface.",
+      "consequence": "A creature with Freedom of Movement cannot be distinguished from one subject to grapple, web restraint, or paralysis. The simple grapple duration is not a full grapple combat state and does not model opposed checks, escape actions, or condition-specific exceptions."
+    },
+    {
+      "rule_group": "Swarm, incorporeal, Ghost Touch/force, antimagic",
+      "finding": "CreatureV2 has is_incorporeal but no swarm type or weapon-immunity rule. _apply_damage_and_emit applies physical incorporeal mitigation based on material labels and a separate branch for nonphysical damage. No antimagic state suppresses spells or magic equipment. Damage material tags and damage type can be inconsistent because force is checked both as a material and as a damage type.",
+      "consequence": "Swarm immunity is absent. Incorporeal mitigation can be misapplied when input tags are malformed, and antimagic cannot disable otherwise active spell or magic attack effects."
+    },
+    {
+      "rule_group": "Extreme exploit chains and probability",
+      "finding": "Combat schemas include bounded summon specs, but no Simulacrum spell or recursive resource accounting. There are no Blood Money, Army Across Time, Coven, Paragon Surge, or Shadow spell models. Spell defense logic supports spell immunity and SR, not disbelief saves or reality percentages.",
+      "consequence": "The listed loops and spell interactions are outside simulator state and cannot be caught or bounded. Builds based on them receive no meaningful engine-level legality or power check."
+    },
+    {
+      "rule_group": "Action eligibility and condition gates",
+      "finding": "conditions.py exposes can_full_attack() and can_act(), but sim.py dispatches chosen actions without a visible call to those gates. For example, the full_melee and charge execution branch runs its routine based on act.kind and reach. Grappled status uses a separate movement check, not the condition tracker.",
+      "consequence": "Unless the controller independently filters every action, incapacitating or full-attack-blocking conditions can still reach execution. The engine boundary does not enforce action eligibility itself."
+    }
+  ],
+  "naive_power_failure_modes": [
+    {
+      "build": "Enlarge Person + Righteous Might + Lead Blades/Impact + Strong Jaw + Improved Natural Attack while polymorphed",
+      "sheet_prediction": "Several size steps, larger reach/footprint, and multiple weapon or natural-damage increases stack.",
+      "true_combat_failure": "At most one actual and one effective increase apply, and polymorph suppresses incompatible size spells. The current simulator has no complete stacking ledger, so scenario data can overstate attack size, reach, and damage."
+    },
+    {
+      "build": "Hasted natural-attack polymorph with a manufactured weapon or shield",
+      "sheet_prediction": "Full natural routine plus another attack, and possibly weapon or shield attacks using the same limbs.",
+      "true_combat_failure": "Natural attacks become secondary when mixed with a manufactured weapon, occupied limbs cannot attack, and Haste does not add a secondary natural attack. No current engine fields can calculate these penalties, so displayed DPR may be materially high."
+    },
+    {
+      "build": "Lance Spirited Charge with a critical-focused weapon and Sneak Attack/Vital Strike dice",
+      "sheet_prediction": "Multiply charge, critical, precision, and bonus dice together for extreme burst damage.",
+      "true_combat_failure": "Multipliers add, producing x5 for x3 charge plus x3 critical; precision and bonus dice do not multiply. Vital Strike is unavailable in the listed forbidden attack contexts. The simulator has no mounted multiplier or Vital Strike model."
+    },
+    {
+      "build": "Quicken Spell + Arcane Strike + Smite Evil + an off-turn Immediate Defense",
+      "sheet_prediction": "Apply every buff or defense in the same round without tradeoff.",
+      "true_combat_failure": "Only one swift action is available per round, and an off-turn immediate action consumes the next turn's swift action. The simulator has no reaction debt or swift-action budget."
+    },
+    {
+      "build": "Magus two-handing a weapon during Spell Combat, or using a x3 weapon with Spellstrike",
+      "sheet_prediction": "Keep two-handed damage while gaining Spell Combat attacks and a x3 spell critical.",
+      "true_combat_failure": "Spell Combat requires a free hand and imposes -2 to attacks; Spellstrike spell criticals use x2. These states and overrides are absent."
+    },
+    {
+      "build": "Spontaneous caster applying non-Quicken metamagic while moving or taking another standard action",
+      "sheet_prediction": "Treat metamagic as a modified spell with the original action cost.",
+      "true_combat_failure": "Spontaneous metamagic generally changes casting to a full-round action. The simulator has no casting-time transition."
+    },
+    {
+      "build": "Paragon Surge feat cycling, Blood Money crafting, Simulacrum recursion, or Army Across Time/Coven caster-level loop",
+      "sheet_prediction": "Count temporary feat access, free components, recursive minions, or inflated caster level as permanent resources.",
+      "true_combat_failure": "These need source-specific limits, costs, and recursion bounds. The build prover has no such spell interaction model, while the simulator only has bounded ordinary summon specs."
+    },
+    {
+      "build": "Shadow Conjuration/Evocation specialist against targets with weak disbelief saves",
+      "sheet_prediction": "Count the full spell effect as deterministic damage or control.",
+      "true_combat_failure": "The reality percentage and disbelief outcome change expected effect and variance. Neither is in the simulator's spell schemas."
+    },
+    {
+      "build": "Weapon specialist against a swarm or incorporeal target, with selective Ghost Touch/force/magic tags",
+      "sheet_prediction": "Assume ordinary weapon DPR, or assume magic alone bypasses incorporeal defenses fully.",
+      "true_combat_failure": "Swarm weapon immunity can nullify the routine; incorporeal damage depends on attack and damage type. The simulator has a partial incorporeal rule but no swarm immunity, so the matchup estimate can be wrong in either direction."
+    },
+    {
+      "build": "Control caster relying on grapple, Web, or paralysis against Freedom of Movement",
+      "sheet_prediction": "Treat the target's ordinary condition failure chance as the full control value.",
+      "true_combat_failure": "Freedom of Movement changes several restraint and movement interactions, but the engine has no such defense state. Conversely, the simulator also lacks a complete grapple action/escape sequence."
+    },
+    {
+      "build": "Sneak attacker against high-DR or incorporeal targets",
+      "sheet_prediction": "Use normal sneak dice as extra damage after a successful flank.",
+      "true_combat_failure": "The implementation adds precision after physical defenses, so it can overstate damage against DR and incorporeal targets. This is a direct simulator calculation defect."
+    }
+  ]
+}

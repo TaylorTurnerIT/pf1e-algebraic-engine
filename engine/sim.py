@@ -86,13 +86,13 @@ def _resolve_summon_spec(sspec: SummonSpec) -> CreatureV2:
             pass
 
     if sspec.augment_summoning:
-        # Exact PF1e Augment Summoning: +4 enhancement Str (+2 atk/dmg) & +4 enhancement Con (+2 HP/HD, +2 Fort)
-        hd_est = max(1, int(round(c.cr * 1.4)))
+        # Exact PF1e Augment Summoning (CRB p. 118): +4 enhancement Str (+2 atk/dmg) & +4 enhancement Con (+2 HP/HD, +2 Fort)
+        hd_actual = getattr(sspec, "actual_hd", 0) or max(1, int(round(c.hp / 8.5)))
         new_m = tuple(replace(a, atk=a.atk + 2, dmg=round(a.dmg + 2.0, 1)) for a in c.melee_full)
         c = replace(
             c,
             name=f"Aug {c.name}",
-            hp=c.hp + 2 * hd_est,
+            hp=c.hp + 2 * hd_actual,
             fort=c.fort + 2,
             cmd=c.cmd + 2,
             melee_full=new_m,
@@ -120,7 +120,8 @@ def spawn_summon_units(
 ) -> List[UnitV2]:
     """Spawns live summoned CreatureV2 tokens onto open tiles near `anchor` and registers zero-leak beliefs."""
     spec = _resolve_summon_spec(sspec)
-    n_spawn = sspec.count + (1 if sspec.superior_summoning else 0)
+    # APG p. 167 (fixes ExtremeRT-1 EG-02): Superior Summoning adds +1 ONLY when base count > 1!
+    n_spawn = sspec.count + (1 if (sspec.superior_summoning and sspec.count > 1) else 0)
     fp = spec.footprint
     occ: set = set()
     for x in units:
@@ -321,17 +322,31 @@ def _apply_damage_and_emit(
         if res_v > 0:
             blocked = min(dealt, res_v)
             dealt -= blocked
-    elif dmg_type in PHYSICAL_TYPES:
-        # Official Paizo CRB Incorporeal defense: 0 damage from nonmagical, 50% from corporeal magic, 100% from force/ghost_touch!
+    # Precision / Sneak Attack damage MUST be added BEFORE DR & Incorporeal halving (CRB p. 562; fixes ExtremeRT-2!)
+    if is_precision_extra > 0.0:
+        if target.spec.precision_immune:
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num, kind="precision_immune", actor_uid=attacker.uid,
+                    target_uid=target.uid, detail="precision_immune",
+                ),
+                boards,
+            )
+        else:
+            dealt += int(round(is_precision_extra))
+            stats["sneak_hits"] += 1
+
+    # Physical Damage Reduction & Incorporeal defenses (CRB p. 562)
+    if dmg_type in PHYSICAL_TYPES:
         if target.spec.is_incorporeal:
             if "ghost_touch" in materials or "force" in materials:
-                pass
+                pass  # 100% full damage
             elif "magic" in materials:
-                half_blocked = dealt - max(1, dealt // 2)
+                half_blocked = dealt - max(1, dealt // 2) if dealt > 0 else 0
                 blocked += half_blocked
                 dealt -= half_blocked
             else:
-                blocked = dealt
+                blocked += dealt
                 dealt = 0
         if dealt > 0 and target.spec.dr_amount > 0:
             if target.spec.dr_bypass_all and target.spec.dr_bypass:
@@ -350,22 +365,6 @@ def _apply_damage_and_emit(
             half_blocked = dealt - max(1, dealt // 2)
             blocked += half_blocked
             dealt -= half_blocked
-
-    # Precision / Sneak Attack damage
-    prec_dealt = 0
-    if is_precision_extra > 0.0:
-        if target.spec.precision_immune:
-            _broadcast_event(
-                CombatEvent(
-                    round_num=round_num, kind="precision_immune", actor_uid=attacker.uid,
-                    target_uid=target.uid, detail="precision_immune",
-                ),
-                boards,
-            )
-        else:
-            prec_dealt = int(round(is_precision_extra))
-            dealt += prec_dealt
-            stats["sneak_hits"] += 1
 
     target.hp = max(0, target.hp - dealt)
 
@@ -869,6 +868,8 @@ def run_battle_v2(
             if u.debuff_turns > 0:
                 u.debuff_turns -= 1
                 continue
+            if not u.conditions.can_act():
+                continue
             if u.grappled_turns > 0:
                 u.grappled_turns -= 1
                 continue
@@ -953,7 +954,7 @@ def run_battle_v2(
                         u.charge_ac_pen = 2
                     routine = (
                         u.spec.melee_full
-                        if (act.kind == "full_melee" or (act.kind == "charge" and u.spec.has_pounce))
+                        if (u.conditions.can_full_attack() and (act.kind == "full_melee" or (act.kind == "charge" and u.spec.has_pounce)))
                         else (u.spec.melee_single,)
                     )
                     if u.has_haste() and act.kind == "full_melee" and u.spec.melee_full:

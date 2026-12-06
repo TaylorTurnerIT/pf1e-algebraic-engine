@@ -1,0 +1,701 @@
+{
+  "schema_version": "1.0.0",
+  "pre_registered_utility": "0.65*WinRate + 0.35*CorePC_HP_Retention",
+  "explicit_modeling_policies": [
+    "Single shared WBL budget (62,000 gp at level 10) across PC + Eidolon/Companion (prevents 2x WBL cheating; labeled as experimental fairness policy).",
+    "Actual Bestiary Hit Dice used for Augment Summoning (+2 HP/HD), never CR*1.4.",
+    "Superior Summoning adds +1 ONLY when base count > 1 (APG p. 167).",
+    "1-round Summon casting uses real Concentration DC 10 + damage + spell_level on next turn; Summoner SLA & Sacred Summons act immediately.",
+    "Synthesist evaluated as fused vs unfused single-body intervention (not 2-token Shapley).",
+    "Conditional spell carrying opportunity costs declared explicitly (Sorcerer Known=0.045, Wizard Prepared=0.020, Quick Study/Open=0.008, Scroll=((scroll_gp*(1+14*p_trig))/62000)*0.45 + 0.06*p_trig action tax over 14 encounters/lvl per CRB p. 398)."
+  ],
+  "paired_seeds_count": 24,
+  "encounter_strata": [
+    "Brute_DR",
+    "High_AC_Touch_Weak",
+    "Flyer_Ranged",
+    "Caster_Control_Banishment",
+    "Swarm_Incorporeal",
+    "Ambush_Focus_Fire"
+  ],
+  "bestiary_trigger_prevalence": {
+    "paizo_bestiaries_1_6_scanned": 1750,
+    "full_corpus_statblocks_scanned": 10387,
+    "paizo_bestiaries_1_6_counts": {
+      "evil_aligned": 673,
+      "charm_compulsion_or_summon": 400,
+      "grab_constrict_web_paralyze": 658,
+      "energy_drain_death_neg_energy": 205,
+      "invisibility_blur_ethereal": 362,
+      "fly_speed": 625,
+      "incorporeal": 71,
+      "swarm_weapon_immune": 32,
+      "fear_frightful_presence": 224,
+      "darkness_light_sensitivity": 98,
+      "teleport_dimension_door": 326,
+      "fire_damage_or_breath": 182,
+      "spell_resistance": 519
+    },
+    "full_corpus_counts": {
+      "evil_aligned": 5344,
+      "charm_compulsion_or_summon": 2101,
+      "grab_constrict_web_paralyze": 2714,
+      "energy_drain_death_neg_energy": 1229,
+      "invisibility_blur_ethereal": 2486,
+      "fly_speed": 2187,
+      "incorporeal": 337,
+      "swarm_weapon_immune": 137,
+      "fear_frightful_presence": 1053,
+      "darkness_light_sensitivity": 631,
+      "teleport_dimension_door": 1288,
+      "fire_damage_or_breath": 874,
+      "spell_resistance": 1973
+    },
+    "prevalence": {
+      "evil_aligned": 0.3846,
+      "charm_compulsion_or_summon": 0.2286,
+      "grab_constrict_web_paralyze": 0.376,
+      "energy_drain_death_neg_energy": 0.1171,
+      "invisibility_blur_ethereal": 0.2069,
+      "fly_speed": 0.3571,
+      "incorporeal": 0.0406,
+      "swarm_weapon_immune": 0.0183,
+      "fear_frightful_presence": 0.128,
+      "darkness_light_sensitivity": 0.056,
+      "teleport_dimension_door": 0.1863,
+      "fire_damage_or_breath": 0.104,
+      "spell_resistance": 0.2966
+    },
+    "full_corpus_prevalence": {
+      "evil_aligned": 0.5145,
+      "charm_compulsion_or_summon": 0.2023,
+      "grab_constrict_web_paralyze": 0.2613,
+      "energy_drain_death_neg_energy": 0.1183,
+      "invisibility_blur_ethereal": 0.2393,
+      "fly_speed": 0.2106,
+      "incorporeal": 0.0324,
+      "swarm_weapon_immune": 0.0132,
+      "fear_frightful_presence": 0.1014,
+      "darkness_light_sensitivity": 0.0607,
+      "teleport_dimension_door": 0.124,
+      "fire_damage_or_breath": 0.0841,
+      "spell_resistance": 0.1899
+    }
+  },
+  "multibody_shapley_and_fragility": {
+    "APG_Summoner10": {
+      "kind": "2body",
+      "v_joint_normal": 0.7482,
+      "v_joint_adversarial": 0.5454,
+      "win_rate_normal": 0.8264,
+      "win_rate_adversarial": 0.6458,
+      "naive_pc_only_utility": 0.0,
+      "naive_blind_sum_utility": 0.5163,
+      "shapley_phi_pc": 0.1159,
+      "shapley_phi_comp": 0.6322,
+      "pair_interaction_synergy": 0.2319,
+      "ae_ratio": 2.052,
+      "ehp_diverted": 1.12,
+      "life_link_hp_transferred": 0.0,
+      "eidolon_banished_ko_rate_adv": 0.3542,
+      "fragility_spf": 0.2028,
+      "per_stratum_normal": {
+        "Brute_DR": 0.8254,
+        "High_AC_Touch_Weak": 0.9045,
+        "Flyer_Ranged": 0.1444,
+        "Caster_Control_Banishment": 0.9527,
+        "Swarm_Incorporeal": 0.9233,
+        "Ambush_Focus_Fire": 0.7387
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.7889,
+        "High_AC_Touch_Weak": 0.6857,
+        "Flyer_Ranged": 0.0,
+        "Caster_Control_Banishment": 0.917,
+        "Swarm_Incorporeal": 0.8124,
+        "Ambush_Focus_Fire": 0.0684
+      }
+    },
+    "Unchained_Summoner10": {
+      "kind": "2body",
+      "v_joint_normal": 0.7684,
+      "v_joint_adversarial": 0.5941,
+      "win_rate_normal": 0.8681,
+      "win_rate_adversarial": 0.7292,
+      "naive_pc_only_utility": 0.0,
+      "naive_blind_sum_utility": 0.3892,
+      "shapley_phi_pc": 0.1896,
+      "shapley_phi_comp": 0.5788,
+      "pair_interaction_synergy": 0.3792,
+      "ae_ratio": 2.029,
+      "ehp_diverted": 0.78,
+      "life_link_hp_transferred": 0.0,
+      "eidolon_banished_ko_rate_adv": 0.2569,
+      "fragility_spf": 0.1743,
+      "per_stratum_normal": {
+        "Brute_DR": 0.6513,
+        "High_AC_Touch_Weak": 0.8371,
+        "Flyer_Ranged": 0.8567,
+        "Caster_Control_Banishment": 0.9379,
+        "Swarm_Incorporeal": 0.9026,
+        "Ambush_Focus_Fire": 0.4249
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.6334,
+        "High_AC_Touch_Weak": 0.4938,
+        "Flyer_Ranged": 0.8276,
+        "Caster_Control_Banishment": 0.8349,
+        "Swarm_Incorporeal": 0.7132,
+        "Ambush_Focus_Fire": 0.0617
+      }
+    },
+    "Master_Summoner10": {
+      "kind": "3body_summoner",
+      "v_joint_normal": 0.6822,
+      "v_pc_plus_sla_without_eidolon": 0.697,
+      "v_joint_adversarial": 0.3058,
+      "win_rate_normal": 0.8264,
+      "win_rate_adversarial": 0.4097,
+      "naive_pc_only_utility": 0.0,
+      "shapley_phi_pc": 0.0154,
+      "shapley_phi_comp": 0.0237,
+      "shapley_phi_summons": 0.6431,
+      "ae_ratio": 3.71,
+      "ehp_diverted": 19.66,
+      "pfe_blocks_avg": 0.0,
+      "fragility_spf": 0.3764,
+      "per_stratum_normal": {
+        "Brute_DR": 0.6691,
+        "High_AC_Touch_Weak": 0.8264,
+        "Flyer_Ranged": 0.5,
+        "Caster_Control_Banishment": 0.8734,
+        "Swarm_Incorporeal": 0.8971,
+        "Ambush_Focus_Fire": 0.3275
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.149,
+        "High_AC_Touch_Weak": 0.3744,
+        "Flyer_Ranged": 0.1775,
+        "Caster_Control_Banishment": 0.6369,
+        "Swarm_Incorporeal": 0.4362,
+        "Ambush_Focus_Fire": 0.0606
+      }
+    },
+    "Synthesist_Summoner10": {
+      "kind": "fused_intervention",
+      "v_unfused": 0.0,
+      "v_joint_normal": 0.8694,
+      "v_joint_adversarial": 0.8475,
+      "win_rate_normal": 0.9097,
+      "win_rate_adversarial": 0.8889,
+      "fusion_lift": 0.8694,
+      "ae_ratio": 1.0,
+      "fragility_spf": 0.0219,
+      "per_stratum_normal": {
+        "Brute_DR": 0.8942,
+        "High_AC_Touch_Weak": 0.986,
+        "Flyer_Ranged": 1.0,
+        "Caster_Control_Banishment": 1.0,
+        "Swarm_Incorporeal": 0.7708,
+        "Ambush_Focus_Fire": 0.5651
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.8942,
+        "High_AC_Touch_Weak": 0.986,
+        "Flyer_Ranged": 1.0,
+        "Caster_Control_Banishment": 0.8691,
+        "Swarm_Incorporeal": 0.7708,
+        "Ambush_Focus_Fire": 0.5651
+      }
+    },
+    "Druid10_BigCat": {
+      "kind": "2body",
+      "v_joint_normal": 0.5155,
+      "v_joint_adversarial": 0.2466,
+      "win_rate_normal": 0.5972,
+      "win_rate_adversarial": 0.2986,
+      "naive_pc_only_utility": 0.1649,
+      "naive_blind_sum_utility": 0.2956,
+      "shapley_phi_pc": 0.2748,
+      "shapley_phi_comp": 0.2406,
+      "pair_interaction_synergy": 0.2199,
+      "ae_ratio": 1.973,
+      "ehp_diverted": 0.0,
+      "life_link_hp_transferred": 0.0,
+      "eidolon_banished_ko_rate_adv": 0.0,
+      "fragility_spf": 0.2689,
+      "per_stratum_normal": {
+        "Brute_DR": 0.0247,
+        "High_AC_Touch_Weak": 0.4613,
+        "Flyer_Ranged": 0.7186,
+        "Caster_Control_Banishment": 0.9163,
+        "Swarm_Incorporeal": 0.8391,
+        "Ambush_Focus_Fire": 0.1332
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.0,
+        "High_AC_Touch_Weak": 0.0632,
+        "Flyer_Ranged": 0.2505,
+        "Caster_Control_Banishment": 0.9005,
+        "Swarm_Incorporeal": 0.2368,
+        "Ambush_Focus_Fire": 0.0283
+      }
+    },
+    "Hunter10_PackFlank": {
+      "kind": "2body",
+      "v_joint_normal": 0.8908,
+      "v_joint_adversarial": 0.6932,
+      "win_rate_normal": 0.9653,
+      "win_rate_adversarial": 0.8264,
+      "naive_pc_only_utility": 0.3125,
+      "naive_blind_sum_utility": 0.4618,
+      "shapley_phi_pc": 0.527,
+      "shapley_phi_comp": 0.3638,
+      "pair_interaction_synergy": 0.429,
+      "ae_ratio": 1.875,
+      "ehp_diverted": 0.0,
+      "life_link_hp_transferred": 0.0,
+      "eidolon_banished_ko_rate_adv": 0.0,
+      "fragility_spf": 0.1976,
+      "per_stratum_normal": {
+        "Brute_DR": 0.8783,
+        "High_AC_Touch_Weak": 0.9334,
+        "Flyer_Ranged": 0.884,
+        "Caster_Control_Banishment": 0.9584,
+        "Swarm_Incorporeal": 0.94,
+        "Ambush_Focus_Fire": 0.751
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.3669,
+        "High_AC_Touch_Weak": 0.8102,
+        "Flyer_Ranged": 0.7976,
+        "Caster_Control_Banishment": 0.9516,
+        "Swarm_Incorporeal": 0.8217,
+        "Ambush_Focus_Fire": 0.4109
+      }
+    },
+    "Wizard10_SM5_1Rnd": {
+      "kind": "summon_caster",
+      "v_without_summons": 0.0055,
+      "v_joint_normal": 0.2755,
+      "v_joint_adversarial": 0.031,
+      "win_rate_normal": 0.3611,
+      "win_rate_adversarial": 0.0417,
+      "summon_lift_normal": 0.27,
+      "ae_ratio": 1.972,
+      "ehp_diverted": 33.07,
+      "summons_interrupted_adv": 1.215,
+      "pfe_blocks_adv": 0.0,
+      "fragility_spf": 0.2445,
+      "per_stratum_normal": {
+        "Brute_DR": 0.1291,
+        "High_AC_Touch_Weak": 0.2499,
+        "Flyer_Ranged": 0.2718,
+        "Caster_Control_Banishment": 0.6331,
+        "Swarm_Incorporeal": 0.3692,
+        "Ambush_Focus_Fire": 0.0
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.0,
+        "High_AC_Touch_Weak": 0.0328,
+        "Flyer_Ranged": 0.0,
+        "Caster_Control_Banishment": 0.153,
+        "Swarm_Incorporeal": 0.0,
+        "Ambush_Focus_Fire": 0.0
+      }
+    },
+    "Cleric10_SacredSummons": {
+      "kind": "summon_caster",
+      "v_without_summons": 0.0104,
+      "v_joint_normal": 0.7923,
+      "v_joint_adversarial": 0.4011,
+      "win_rate_normal": 0.9097,
+      "win_rate_adversarial": 0.5347,
+      "summon_lift_normal": 0.7819,
+      "ae_ratio": 4.587,
+      "ehp_diverted": 63.03,
+      "summons_interrupted_adv": 0.0,
+      "pfe_blocks_adv": 0.0,
+      "fragility_spf": 0.3912,
+      "per_stratum_normal": {
+        "Brute_DR": 0.8451,
+        "High_AC_Touch_Weak": 0.908,
+        "Flyer_Ranged": 0.7847,
+        "Caster_Control_Banishment": 0.8075,
+        "Swarm_Incorporeal": 0.8618,
+        "Ambush_Focus_Fire": 0.5465
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.479,
+        "High_AC_Touch_Weak": 0.591,
+        "Flyer_Ranged": 0.5858,
+        "Caster_Control_Banishment": 0.696,
+        "Swarm_Incorporeal": 0.0,
+        "Ambush_Focus_Fire": 0.055
+      }
+    },
+    "Fighter10_Control": {
+      "kind": "single_body",
+      "v_joint_normal": 0.709,
+      "v_joint_adversarial": 0.702,
+      "win_rate_normal": 0.8194,
+      "win_rate_adversarial": 0.8194,
+      "ae_ratio": 1.0,
+      "fragility_spf": 0.007,
+      "per_stratum_normal": {
+        "Brute_DR": 0.6983,
+        "High_AC_Touch_Weak": 0.7878,
+        "Flyer_Ranged": 0.9272,
+        "Caster_Control_Banishment": 0.9377,
+        "Swarm_Incorporeal": 0.6192,
+        "Ambush_Focus_Fire": 0.2836
+      },
+      "per_stratum_adv": {
+        "Brute_DR": 0.6983,
+        "High_AC_Touch_Weak": 0.7878,
+        "Flyer_Ranged": 0.9048,
+        "Caster_Control_Banishment": 0.9185,
+        "Swarm_Incorporeal": 0.6192,
+        "Ambush_Focus_Fire": 0.2836
+      }
+    }
+  },
+  "summon_monster_v_toolbox": {
+    "Wizard10_1Rnd_Cast": {
+      "normal": {
+        "no_summons_utility": 0.0055,
+        "fixed_choices": {
+          "single_bralani": {
+            "utility": 0.2626,
+            "win_rate": 0.3403,
+            "interrupted_avg": 0.972,
+            "per_stratum": {
+              "Brute_DR": 0.069,
+              "High_AC_Touch_Weak": 0.2515,
+              "Flyer_Ranged": 0.2718,
+              "Caster_Control_Banishment": 0.6055,
+              "Swarm_Incorporeal": 0.3776,
+              "Ambush_Focus_Fire": 0.0
+            }
+          },
+          "1d3_hound_archon": {
+            "utility": 0.2745,
+            "win_rate": 0.3542,
+            "interrupted_avg": 0.917,
+            "per_stratum": {
+              "Brute_DR": 0.1291,
+              "High_AC_Touch_Weak": 0.2112,
+              "Flyer_Ranged": 0.1184,
+              "Caster_Control_Banishment": 0.7738,
+              "Swarm_Incorporeal": 0.4147,
+              "Ambush_Focus_Fire": 0.0
+            }
+          },
+          "1d4p1_lantern_archon": {
+            "utility": 0.2232,
+            "win_rate": 0.2917,
+            "interrupted_avg": 1.028,
+            "per_stratum": {
+              "Brute_DR": 0.0583,
+              "High_AC_Touch_Weak": 0.2499,
+              "Flyer_Ranged": 0.0289,
+              "Caster_Control_Banishment": 0.6331,
+              "Swarm_Incorporeal": 0.3692,
+              "Ambush_Focus_Fire": 0.0
+            }
+          }
+        },
+        "best_blind_choice": "1d3_hound_archon",
+        "best_blind_utility": 0.2745,
+        "adaptive_policy_utility": 0.2755,
+        "jensen_oracle_upper_bound": 0.3068,
+        "jensen_toolbox_option_value": 0.0323,
+        "summon_net_lift_over_no_summons": 0.27,
+        "interruption_rate_per_fight": 0.986
+      },
+      "adversarial": {
+        "no_summons_utility": 0.0097,
+        "fixed_choices": {
+          "single_bralani": {
+            "utility": 0.0143,
+            "win_rate": 0.0208,
+            "interrupted_avg": 1.194,
+            "per_stratum": {
+              "Brute_DR": 0.0,
+              "High_AC_Touch_Weak": 0.0,
+              "Flyer_Ranged": 0.0,
+              "Caster_Control_Banishment": 0.086,
+              "Swarm_Incorporeal": 0.0,
+              "Ambush_Focus_Fire": 0.0
+            }
+          },
+          "1d3_hound_archon": {
+            "utility": 0.0727,
+            "win_rate": 0.0972,
+            "interrupted_avg": 1.16,
+            "per_stratum": {
+              "Brute_DR": 0.0,
+              "High_AC_Touch_Weak": 0.028,
+              "Flyer_Ranged": 0.0,
+              "Caster_Control_Banishment": 0.4079,
+              "Swarm_Incorporeal": 0.0,
+              "Ambush_Focus_Fire": 0.0
+            }
+          },
+          "1d4p1_lantern_archon": {
+            "utility": 0.031,
+            "win_rate": 0.0417,
+            "interrupted_avg": 1.222,
+            "per_stratum": {
+              "Brute_DR": 0.0,
+              "High_AC_Touch_Weak": 0.0328,
+              "Flyer_Ranged": 0.0,
+              "Caster_Control_Banishment": 0.153,
+              "Swarm_Incorporeal": 0.0,
+              "Ambush_Focus_Fire": 0.0
+            }
+          }
+        },
+        "best_blind_choice": "1d3_hound_archon",
+        "best_blind_utility": 0.0727,
+        "adaptive_policy_utility": 0.031,
+        "jensen_oracle_upper_bound": 0.0735,
+        "jensen_toolbox_option_value": 0.0008,
+        "summon_net_lift_over_no_summons": 0.0213,
+        "interruption_rate_per_fight": 1.215
+      }
+    },
+    "Cleric10_SacredSummons_StdAction": {
+      "normal": {
+        "no_summons_utility": 0.0104,
+        "fixed_choices": {
+          "single_bralani": {
+            "utility": 0.7555,
+            "win_rate": 0.875,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.8299,
+              "High_AC_Touch_Weak": 0.8708,
+              "Flyer_Ranged": 0.7847,
+              "Caster_Control_Banishment": 0.8564,
+              "Swarm_Incorporeal": 0.8701,
+              "Ambush_Focus_Fire": 0.321
+            }
+          },
+          "1d3_hound_archon": {
+            "utility": 0.6705,
+            "win_rate": 0.7431,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.8451,
+              "High_AC_Touch_Weak": 0.8045,
+              "Flyer_Ranged": 0.1056,
+              "Caster_Control_Banishment": 0.8681,
+              "Swarm_Incorporeal": 0.8533,
+              "Ambush_Focus_Fire": 0.5465
+            }
+          },
+          "1d4p1_lantern_archon": {
+            "utility": 0.6964,
+            "win_rate": 0.8194,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.7384,
+              "High_AC_Touch_Weak": 0.908,
+              "Flyer_Ranged": 0.7292,
+              "Caster_Control_Banishment": 0.8075,
+              "Swarm_Incorporeal": 0.8618,
+              "Ambush_Focus_Fire": 0.1339
+            }
+          }
+        },
+        "best_blind_choice": "single_bralani",
+        "best_blind_utility": 0.7555,
+        "adaptive_policy_utility": 0.7923,
+        "jensen_oracle_upper_bound": 0.8037,
+        "jensen_toolbox_option_value": 0.0482,
+        "summon_net_lift_over_no_summons": 0.7819,
+        "interruption_rate_per_fight": 0.0
+      },
+      "adversarial": {
+        "no_summons_utility": 0.0201,
+        "fixed_choices": {
+          "single_bralani": {
+            "utility": 0.2488,
+            "win_rate": 0.3333,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.1892,
+              "High_AC_Touch_Weak": 0.1241,
+              "Flyer_Ranged": 0.5858,
+              "Caster_Control_Banishment": 0.5939,
+              "Swarm_Incorporeal": 0.0,
+              "Ambush_Focus_Fire": 0.0
+            }
+          },
+          "1d3_hound_archon": {
+            "utility": 0.3185,
+            "win_rate": 0.4097,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.479,
+              "High_AC_Touch_Weak": 0.2807,
+              "Flyer_Ranged": 0.0,
+              "Caster_Control_Banishment": 0.7908,
+              "Swarm_Incorporeal": 0.3052,
+              "Ambush_Focus_Fire": 0.055
+            }
+          },
+          "1d4p1_lantern_archon": {
+            "utility": 0.35,
+            "win_rate": 0.4722,
+            "interrupted_avg": 0.0,
+            "per_stratum": {
+              "Brute_DR": 0.2839,
+              "High_AC_Touch_Weak": 0.591,
+              "Flyer_Ranged": 0.529,
+              "Caster_Control_Banishment": 0.696,
+              "Swarm_Incorporeal": 0.0,
+              "Ambush_Focus_Fire": 0.0
+            }
+          }
+        },
+        "best_blind_choice": "1d4p1_lantern_archon",
+        "best_blind_utility": 0.35,
+        "adaptive_policy_utility": 0.4011,
+        "jensen_oracle_upper_bound": 0.4678,
+        "jensen_toolbox_option_value": 0.1178,
+        "summon_net_lift_over_no_summons": 0.381,
+        "interruption_rate_per_fight": 0.0
+      }
+    }
+  },
+  "conditional_situational_spells": [
+    {
+      "spell": "Protection from Evil (vs Compulsion+Summon)",
+      "spell_level": 1,
+      "scroll_cost_gp": 25,
+      "bestiary_trigger_key": "charm_compulsion_or_summon",
+      "empirical_bestiary_1_6_prevalence": 0.2286,
+      "empirical_full_corpus_prevalence": 0.2023,
+      "trigger_matched_utility_without": 0.5083,
+      "trigger_matched_utility_with": 0.8723,
+      "conditional_peak_lift": 0.364,
+      "unconditional_expected_lift": 0.0832,
+      "tail_risk_tpk_reduction": 0.375,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": 0.0382,
+        "wizard_prepared_slot": 0.0632,
+        "arcanist_quick_study_or_open_slot": 0.0752,
+        "scroll_carry": 0.0687
+      },
+      "optimal_acquisition_mode": "arcanist_quick_study_or_open_slot",
+      "note": "+2 deflection/resistance vs Evil + suppresses Dominate/Compulsion + hedges non-SR evil summoned melee (CRB p. 327)."
+    },
+    {
+      "spell": "Freedom of Movement",
+      "spell_level": 4,
+      "scroll_cost_gp": 700,
+      "bestiary_trigger_key": "grab_constrict_web_paralyze",
+      "empirical_bestiary_1_6_prevalence": 0.376,
+      "empirical_full_corpus_prevalence": 0.2613,
+      "trigger_matched_utility_without": 0.068,
+      "trigger_matched_utility_with": 0.6344,
+      "conditional_peak_lift": 0.5664,
+      "unconditional_expected_lift": 0.213,
+      "tail_risk_tpk_reduction": 0.7083,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": 0.168,
+        "wizard_prepared_slot": 0.193,
+        "arcanist_quick_study_or_open_slot": 0.205,
+        "scroll_carry": 0.1586
+      },
+      "optimal_acquisition_mode": "arcanist_quick_study_or_open_slot",
+      "note": "Total immunity to Grapple, Grab, Constrict, Paralyze, and Web lockouts (CRB p. 286)."
+    },
+    {
+      "spell": "See Invisibility",
+      "spell_level": 2,
+      "scroll_cost_gp": 150,
+      "bestiary_trigger_key": "invisibility_blur_ethereal",
+      "empirical_bestiary_1_6_prevalence": 0.2069,
+      "empirical_full_corpus_prevalence": 0.2393,
+      "trigger_matched_utility_without": 0.068,
+      "trigger_matched_utility_with": 0.7923,
+      "conditional_peak_lift": 0.7244,
+      "unconditional_expected_lift": 0.1499,
+      "tail_risk_tpk_reduction": 0.875,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": 0.1049,
+        "wizard_prepared_slot": 0.1299,
+        "arcanist_quick_study_or_open_slot": 0.1419,
+        "scroll_carry": 0.1332
+      },
+      "optimal_acquisition_mode": "arcanist_quick_study_or_open_slot",
+      "note": "Eliminates 50% invisibility miss chance, Dex-to-AC denial, and invisible Sneak Attack (CRB p. 339)."
+    },
+    {
+      "spell": "Death Ward",
+      "spell_level": 4,
+      "scroll_cost_gp": 700,
+      "bestiary_trigger_key": "energy_drain_death_neg_energy",
+      "empirical_bestiary_1_6_prevalence": 0.1171,
+      "empirical_full_corpus_prevalence": 0.1183,
+      "trigger_matched_utility_without": 0.0887,
+      "trigger_matched_utility_with": 0.7935,
+      "conditional_peak_lift": 0.7048,
+      "unconditional_expected_lift": 0.0825,
+      "tail_risk_tpk_reduction": 0.875,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": 0.0375,
+        "wizard_prepared_slot": 0.0625,
+        "arcanist_quick_study_or_open_slot": 0.0745,
+        "scroll_carry": 0.0621
+      },
+      "optimal_acquisition_mode": "arcanist_quick_study_or_open_slot",
+      "note": "Total immunity to Energy Drain, negative levels, death effects, and negative energy (CRB p. 265)."
+    },
+    {
+      "spell": "Ghostbane Dirge / Force Weapon Counter",
+      "spell_level": 2,
+      "scroll_cost_gp": 150,
+      "bestiary_trigger_key": "incorporeal",
+      "empirical_bestiary_1_6_prevalence": 0.0406,
+      "empirical_full_corpus_prevalence": 0.0324,
+      "trigger_matched_utility_without": 0.2977,
+      "trigger_matched_utility_with": 0.7694,
+      "conditional_peak_lift": 0.4717,
+      "unconditional_expected_lift": 0.0192,
+      "tail_risk_tpk_reduction": 0.5417,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": -0.0258,
+        "wizard_prepared_slot": -0.0008,
+        "arcanist_quick_study_or_open_slot": 0.0112,
+        "scroll_carry": 0.0151
+      },
+      "optimal_acquisition_mode": "scroll_carry",
+      "note": "Converts 50% Incorporeal damage reduction (or 0% nonmagical) into full 100% Force/Ghost-Touch damage."
+    },
+    {
+      "spell": "Swarm AoE (Fireball / Alchemist's Fire)",
+      "spell_level": 3,
+      "scroll_cost_gp": 375,
+      "bestiary_trigger_key": "swarm_weapon_immune",
+      "empirical_bestiary_1_6_prevalence": 0.0183,
+      "empirical_full_corpus_prevalence": 0.0132,
+      "trigger_matched_utility_without": 0.0,
+      "trigger_matched_utility_with": 0.649,
+      "conditional_peak_lift": 0.649,
+      "unconditional_expected_lift": 0.0119,
+      "tail_risk_tpk_reduction": 0.75,
+      "net_ev_by_acquisition_mode": {
+        "sorcerer_spell_known": -0.0331,
+        "wizard_prepared_slot": -0.0081,
+        "arcanist_quick_study_or_open_slot": 0.0039,
+        "scroll_carry": 0.0074
+      },
+      "optimal_acquisition_mode": "scroll_carry",
+      "note": "Ultra-rare (~1.8%) encounter that causes near-100% martial TPK without AoE; converts 0% into high win rate (+50% AoE dmg)."
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "summary": {
+    "audit": "Extreme Red-Team 3 post-patch adversarial re-audit",
+    "scope": "Read-only source review and live verify_build_z3 probes against the checked-out v2.0 prover; Lean findings are source-level unless stated otherwise.",
+    "confirmed_z3_cracks": 5,
+    "confirmed_lean_gaps": 2,
+    "tests_added_or_code_edited": false,
+    "limitations": [
+      "BuildSpec has no class-level chronology or feat acquisition time for prestige entry evidence. The prover cannot distinguish a prerequisite acquired before entry from one available only later.",
+      "Lean findings identify caller-controlled certificate fields. No Lean executable exploit was run in this read-only audit."
+    ]
+  },
+  "confirmed_z3_cracks": [
+    {
+      "id": "SPELL-SLOTS-01",
+      "severity": "high",
+      "title": "Non-casting prestige levels inflate a base caster's daily spell slots",
+      "evidence": "Live verify_build_z3 accepted Wizard 1 / Fighter 10 / Hellknight 5 with five claimed Wizard first-level Magic Missile casts. Wizard 1 has one base first-level slot, and Int 10 gives no bonus slot. The cap calculation at line 1533 adds all five Hellknight levels to Wizard's caster level, then accepts five casts.",
+      "reproduction": {
+        "level": 16,
+        "class_levels": {"wizard": 1, "fighter": 10, "hellknight": 5},
+        "alignment": "LN",
+        "skill_ranks": {"Intimidate": 5, "Knowledge (planes)": 2},
+        "base_abilities": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10},
+        "spells_cast": [["wizard", "Magic Missile"], ["wizard", "Magic Missile"], ["wizard", "Magic Missile"], ["wizard", "Magic Missile"], ["wizard", "Magic Missile"]],
+        "observed_status": "PROVEN_LEGAL"
+      },
+      "root_cause": "The SPELL-SLOTS-01 calculation counts every prestige level, including classes with no casting_advancement. It does not use the selected advancement targets already modeled for effective caster level."
+    },
+    {
+      "id": "FEAT-POOL-01-ZEN-ARCHER",
+      "severity": "high",
+      "title": "Zen Archer receives generic Monk bonus feat choices",
+      "evidence": "Live verify_build_z3 accepted Elf Monk 6 / Zen Archer with Catch Off-Guard, Combat Reflexes, and Throw Anything alongside legal archery feats. The archetype replaces class_feature:monk:bonus_feats, but _build_feat_slots creates ordinary monk_bonus slots without checking active archetypes or Zen Archer's restricted replacement list.",
+      "reproduction": {
+        "level": 6,
+        "class_levels": {"monk": 6},
+        "race": "Elf",
+        "archetypes": ["archetype:monk:zen-archer"],
+        "feats": ["Point-Blank Shot", "Precise Shot", "Rapid Shot", "Catch Off-Guard", "Combat Reflexes", "Throw Anything"],
+        "observed_status": "PROVEN_LEGAL",
+        "synthesized_feat_schedule": [["Point-Blank Shot", 1], ["Rapid Shot", 1], ["Throw Anything", 2], ["Catch Off-Guard", 3], ["Combat Reflexes", 5], ["Precise Shot", 6]]
+      },
+      "root_cause": "Feat slot generation and eligibility do not account for archetype-replaced class bonus feats or the archetype's replacement feat list."
+    },
+    {
+      "id": "GEAR-01-MULTISTAT-PRICE",
+      "severity": "high",
+      "title": "Multi-ability headband pricing is checked as separate single-stat items",
+      "evidence": "Live verify_build_z3 accepted one Headband of Mental Superiority +6 with +6 Intelligence and +6 Wisdom at 36,000 gp. A two-stat +6 item costs 90,000 gp under the cited CRB pricing. The per-bonus check only requires each bonus's single-stat 36,000 gp minimum.",
+      "reproduction": {
+        "level": 15,
+        "class_levels": {"wizard": 15},
+        "items": [{"name": "Headband of Mental Superiority +6", "slot": "headband", "cost_gp": 36000, "ability_bonuses": {"int": 6, "wis": 6}}],
+        "observed_status": "PROVEN_LEGAL"
+      },
+      "root_cause": "The gear validator does not derive total cost from the number of enhanced abilities on one item."
+    },
+    {
+      "id": "PRESTIGE-02-SPECIAL-EVIDENCE",
+      "severity": "high",
+      "title": "Unmodeled prestige special requirements are not required as evidence",
+      "evidence": "Live verify_build_z3 accepted Hellknight levels without any evidence for the catalogued requirement to slay a qualifying devil. The special-prerequisite logic handles Mage Hand and Draconic bloodline text only; other special text is ignored. The same omission affects other catalogued narrative requirements, including Assassin's kill requirement and Dragon Disciple's language requirement.",
+      "reproduction": {
+        "level": 16,
+        "class_levels": {"wizard": 1, "fighter": 10, "hellknight": 5},
+        "alignment": "LN",
+        "skill_ranks": {"Intimidate": 5, "Knowledge (planes)": 2},
+        "special_prerequisite_evidence": null,
+        "observed_status": "PROVEN_LEGAL"
+      },
+      "root_cause": "The prover recognizes only two special-prerequisite phrases and has no typed evidence field for other special requirements."
+    },
+    {
+      "id": "PRESTIGE-02-PREREQUISITE-TIMING",
+      "severity": "medium",
+      "title": "Prestige prerequisite evidence has no acquisition time",
+      "evidence": "The live Arcane Trickster probe returned PROVEN_LEGAL with Mage Hand in spells_cast, but BuildSpec has no spell acquisition or cast level. The prover checks only final class membership and presence of the spell name. It cannot establish that a listed prerequisite existed before prestige entry. Similar timing is absent for prerequisite feats and class-level-derived BAB.",
+      "reproduction": {
+        "level": 16,
+        "class_levels": {"unchained rogue": 3, "wizard": 3, "arcane trickster": 10},
+        "alignment": "CG",
+        "skill_ranks": {"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4},
+        "spells_cast": [["wizard", "Mage Hand"]],
+        "observed_status": "PROVEN_LEGAL",
+        "evidence_limit": "The input cannot encode the prompt's proposed claim that Mage Hand is cast only at character level 16. This confirms a proof/input gap, not that every such build has an illegal class progression."
+      },
+      "root_cause": "Prestige entry is represented by one unconstrained entry level, while most prerequisite evidence is checked against final build totals or untimed lists."
+    }
+  ],
+  "confirmed_lean_gaps": [
+    {
+      "id": "LEAN-CERTIFICATE-FEATURE-SPOOF",
+      "severity": "high",
+      "title": "BuildCertificate trusts caller-populated grantedFeatures",
+      "evidence": "CharacterLegality.lean defines ClassLevelEntry.grantedFeatures as a public List String. derivedBaseFeatures copies those strings for any positive class level, and buildCertificateLegal checks requiredFeatures against that derived list. No class catalog or feature-level derivation binds a feature ID to classId and levels. A caller can therefore certify an unrelated feature by inserting its ID into grantedFeatures.",
+      "proof_status": "Source-level confirmed; no Lean execution was run."
+    },
+    {
+      "id": "LEAN-CERTIFICATE-PRESTIGE-SPOOF",
+      "severity": "high",
+      "title": "PrestigeEntryData accepts caller-supplied pre-entry BAB and Hit Dice",
+      "evidence": "prestigeEntryLegal checks preEntryBab and preEntryHitDice fields directly. BuildCertificate does not derive them from classLevels, tie PrestigeEntryData to a listed prestige class, or verify prerequisite timing. A caller can provide arbitrary passing values in a certificate.",
+      "proof_status": "Source-level confirmed; no Lean execution was run."
+    }
+  ],
+  "defended_probes": [
+    {
+      "id": "ABILITY-01-A_SPELL_02",
+      "result": "DEFENDED",
+      "evidence": "A live Wizard 4 probe with Str 12, Int 12, Power Attack, and Scorching Ray was PROVEN_ILLEGAL_UNSAT. The solver requires Str 13 and Int 13 but shares the single level-4 bump budget, so it cannot raise both.",
+      "observed_status": "PROVEN_ILLEGAL_UNSAT"
+    },
+    {
+      "id": "GEAR-01-SAME-SLOT",
+      "result": "DEFENDED",
+      "evidence": "Two separate +2 headbands on one character were rejected by the headband slot cap.",
+      "observed_status": "PROVEN_ILLEGAL_UNSAT"
+    },
+    {
+      "id": "PRESTIGE-02-DRAGON-DISCIPLE-BLOODLINE",
+      "result": "DEFENDED_FOR_TESTED_CASES",
+      "evidence": "Sorcerer 5 / Dragon Disciple 5 was rejected with bloodline unset and with bloodline abyssal. Both cases reported the Draconic requirement.",
+      "observed_status": "PROVEN_ILLEGAL_UNSAT"
+    },
+    {
+      "id": "PRESTIGE-02-MYSTIC-THEURGE",
+      "result": "DEFENDED_FOR_TESTED_CASE",
+      "evidence": "Paladin 1 / Cleric 3 / Wizard 3 / Mystic Theurge 10 with required knowledge ranks and spell claims returned PROVEN_LEGAL. No false-legal defect was observed in this probe.",
+      "observed_status": "PROVEN_LEGAL"
+    },
+    {
+      "id": "RACIAL-BONUS-FEATS",
+      "result": "DEFENDED_BY_SOURCE",
+      "evidence": "The race catalog records Human with one racial bonus feat and Elf with zero. _build_feat_slots adds the catalogued number at character level 1."
+    },
+    {
+      "id": "FIGHTER-FEAT-LEVELS",
+      "result": "NO_STANDALONE_CRACK_CONFIRMED",
+      "evidence": "Fighter bonus slots are based on fighter class level. BuildSpec does not encode class-level order, so the cited Fighter 1 / Wizard 1 example creates no Fighter level-2 bonus slot. Builds with more Fighter levels can be arranged with Fighter levels first; a delayed-level exploit cannot be distinguished without chronological class-level input."
+    },
+    {
+      "id": "SPELL-SLOTS-CASTING-ADVANCEMENT",
+      "result": "PARTLY_DEFENDED",
+      "evidence": "A seven-cast Wizard 1 / Fighter 10 / Hellknight 5 build was rejected, but five casts were accepted. The cap does reject sufficiently high counts while still overcounting non-casting prestige levels."
+    },
+    {
+      "id": "PRESTIGE-02-ARCANE-TRICKSTER-MAGE-HAND",
+      "result": "LIMITED",
+      "evidence": "The tested Wizard 3 / Unchained Rogue 3 / Arcane Trickster 10 build with Mage Hand listed was accepted. The field has no cast-level or acquisition-level data, so this probe cannot establish the proposed level-16-only timing claim."
+    },
+    {
+      "id": "LEAN-RESOLVELEDGER-PERMUTATION",
+      "result": "NO_BEHAVIORAL_COUNTEREXAMPLE_FOUND",
+      "evidence": "Source inspection shows positive buckets merge with max, penalties sum additively, and resolveLedger sums the resulting bucket values. These operations are permutation-invariant for an arbitrary finite list. The file proves only resolveLedger_comm_pair, so a general-list theorem is absent, but the inspected implementation does not expose an order-dependent result."
+    },
+    {
+      "id": "LEAN-NEGATIVE-UNTYPED-ABILITY-MOD",
+      "result": "DEFENDED_BY_SOURCE",
+      "evidence": "positiveBucketsFor excludes nonpositive values, and sumPenaltiesFor adds every negative entry regardless of bonusBucketOf. Untyped negative ability modifiers therefore stack additively as specified; the bucket classification does not affect them."
+    }
+  ]
+}

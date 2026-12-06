@@ -1,0 +1,632 @@
+{
+  "schema_version": "1.0",
+  "task": "Extreme Red-Team 4: objective power quantification for PF1e multi-body builds and Summon Monster/Summon Nature's Ally",
+  "evidence_scope": {
+    "inspected_files": [
+      {
+        "path": "engine/sim.py",
+        "observed": [
+          "SummonSpec resolves one creature spec, spawns count plus Superior Summoning, adds a summoned tag, and stores duration and summoner UID.",
+          "Summons are inserted at the front of the current turn queue and act on the caster's turn.",
+          "Duration is decremented at round start.",
+          "Summoning calls _check_spell_interrupt, which models a readied ranged attack and one concentration DC form."
+        ]
+      },
+      {
+        "path": "engine/types.py",
+        "observed": [
+          "SummonSpec stores one creature name/template, a fixed count, duration, uses, Augment Summoning boolean, and Superior Summoning boolean.",
+          "UnitV2 stores summon flag, duration, summoner UID, and separate ability-use lists.",
+          "CreatureV2 holds one creature's attacks, defenses, spell-like abilities, buffs, terrain, and summons."
+        ]
+      },
+      {
+        "path": "pf1_sys/builder_optimizer.py",
+        "observed": [
+          "The optimizer builds a limited fixed roster of class profiles and adds at most two compiled summon actions to each CreatureV2.",
+          "Summoner, Hunter, Cavalier, Sylvan Sorcerer, Synthesist, animal companion progression, eidolon evolution allocation, familiar, and shared-power class features are not represented by the shown optimizer profile path.",
+          "The generic Summoner class data in the IR does not itself prove a legal or complete tactical build."
+        ]
+      },
+      {
+        "path": "pf1_sys/v5_scale_bench.py",
+        "observed": [
+          "The benchmark compares four-PC parties over 12 seeds against a fixed CR 15+ gauntlet.",
+          "It has no multi-body roster, encounter-class stratification, summon interruption arm, coalition value, or focused countermeasure scenarios.",
+          "Its win, knockout, HP remainder, and round count are useful outcome fields, but insufficient on their own for counterfactual power attribution."
+        ]
+      }
+    ],
+    "static_review_only": true,
+    "runtime_results": "None produced. This is a modeling specification, not an execution report.",
+    "rules_basis": [
+      "Pathfinder Roleplaying Game Core Rulebook: combat, spellcasting, concentration, summoning subschool, and summon monster spell entries I-IX.",
+      "Core Rulebook: Augment Summoning and Improved Familiar feat rules.",
+      "Advanced Player's Guide: Summoner class, eidolon, Life Link, Share Spells, and Master Summoner archetype.",
+      "Pathfinder Unchained: Unchained Summoner, revised eidolon and summon monster list.",
+      "Ultimate Magic: Synthesist archetype, Superior Summoning, Sacred Summons, animal companion and familiar rules as applicable.",
+      "Advanced Class Guide: Hunter, Sacred Huntsmaster, and companion teamwork rules.",
+      "Bestiary summon lists and celestial/fiendish creature templates; use the exact selected printing and errata in the project rules registry."
+    ],
+    "rule_source_caveat": "These are rule-source anchors, not a substitute for checking each option's exact text, errata, alignment, spell list, and campaign permissions against the chosen rules corpus."
+  },
+  "executive_findings": [
+    "Do not collapse permanent companions, eidolons, familiars, mounted companions, and temporary summons into one generic extra body. Their acquisition cost, control, replacement, duration, and action rules differ.",
+    "The current SummonSpec is a combat-token shortcut, not a rules-complete spell implementation. It uses fixed counts and approximates Augment Summoning hit points from CR rather than the creature's Hit Dice.",
+    "Current spawn logic grants summons immediate queued turns after the caster's action. Summon Monster and Summon Nature's Ally have a casting time of 1 round, so this timing can over-credit same-turn deployment and omit the exposure window.",
+    "A single DPR score misses denial, positioning, flanking, threat, screening, body blocking, control, saves, spell-like abilities, scouting, and the value of forcing enemy actions.",
+    "The proposed five metrics are useful only as a linked scorecard with explicit encounter weights, a shared utility function, legal-build controls, and adversarial sensitivity analysis. They are not five independent measurements to add together."
+  ],
+  "metric_framework": [
+    {
+      "id": "M1",
+      "name": "Stratified Encounter Joint Value",
+      "recommended_definition": "V_joint(b,e)=E[U(outcome)|build b, encounter stratum e, policy pi, seed s]. Report a vector by stratum and a declared weighted aggregate V=Σ_e w_e V_joint(b,e), with weights fixed before results.",
+      "utility": "Use a pre-registered terminal utility, preferably win probability as the primary endpoint and a secondary continuous utility that values objective completion, surviving core PCs, remaining resources, turns, and losses. Avoid choosing a utility after seeing which build it favors. Report all component outcomes so weights cannot hide tradeoffs.",
+      "encounter_strata": [
+        {
+          "name": "Brute_DR",
+          "stressors": [
+            "high HP",
+            "physical DR with varied bypass",
+            "melee contact"
+          ]
+        },
+        {
+          "name": "High_AC_Touch_Weak",
+          "stressors": [
+            "high normal AC",
+            "lower touch AC",
+            "spell resistance and saves recorded separately"
+          ]
+        },
+        {
+          "name": "Flyer_Ranged",
+          "stressors": [
+            "airborne target",
+            "ranged threat",
+            "vertical movement and reach"
+          ]
+        },
+        {
+          "name": "Caster_Control_Banishment",
+          "stressors": [
+            "control effects",
+            "spell resistance",
+            "concentration disruption",
+            "dismissal or banishment where legal"
+          ]
+        },
+        {
+          "name": "Swarm_Incorporeal",
+          "stressors": [
+            "area attacks",
+            "incorporeality or swarm defenses",
+            "precision and weapon-material interactions"
+          ]
+        },
+        {
+          "name": "Ambush_Focus_Fire",
+          "stressors": [
+            "surprise/flat-footed state where rules permit",
+            "enemy focus fire",
+            "limited setup and vulnerable summon casting"
+          ]
+        }
+      ],
+      "criticisms_and_repairs": [
+        "These labels are not orthogonal: a flying caster can be both flyer and caster, and an incorporeal swarm is a compound extreme. Define encounter archetype membership and prevent accidental double weighting.",
+        "The six classes omit social, exploration, travel, stealth/scouting, attrition, terrain/objective defense, and multiple waves. Present combat-only claims as combat-only, or add separate campaign utility evaluations.",
+        "A single representative monster per class creates roster overfit. Sample multiple stat blocks per stratum and report per-monster uncertainty.",
+        "Strata need fixed threat budgets and matched encounter difficulty. Do not let summons face a different total enemy XP/CR budget from controls.",
+        "Use paired seeds and common random numbers across build counterfactuals. Report bootstrap confidence intervals over both seeds and encounter instances."
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Exact Coalition Shapley Attribution and Interaction",
+      "recommended_definition": "For components N={PC, permanent_companion, temporary_summons}, evaluate v(S) for every coalition S⊆N under the same encounter, seed, resources, and policy protocol. phi_i=Σ_{S⊆N\\{i}} |S|!(n-|S|-1)!/n! * [v(S∪{i})-v(S)]. Report all 4 coalitions for two players or all 8 for three players, including v(empty).",
+      "synergy_definition": "Do not define Delta as a vague residual if v(empty) is nonzero. Pair interaction I_ij=v(ij)-v(i)-v(j)+v(empty). Three-way interaction I_123=v(123)-v(12)-v(13)-v(23)+v(1)+v(2)+v(3)-v(empty). Shapley values allocate interactions; they do not identify causal mechanism.",
+      "critical_design": [
+        "When disabling a body, preserve PC build, spells, gear, action policy, and encounter; identify the intervention precisely. A companion absent due to a feature removal is different from an identical companion disabled at combat start.",
+        "Summons are adaptive choices. For each coalition, allow a pre-registered legal policy to select spells from the same known list and slots. Also report fixed-policy results to separate roster value from policy optimization.",
+        "For a two-body build, do not call the third player 'summons' if there is no summon resource; use an explicit empty component and keep the player set consistent.",
+        "For Synthesist, the eidolon is fused and shares a body/turn/HP interaction. It is not an independent token coalition. Use a distinct fused-state intervention and do not claim ordinary three-player Shapley attribution.",
+        "Shapley values depend on the chosen utility scale, player definitions, and coalition policy. Include this dependence in results and show marginal distributions across encounter strata."
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Action Economy and Disposable EHP",
+      "recommended_definition": "AE_ratio = calibrated expected allied action-equivalent output attributable to the added body or bodies divided by the actions and turn-equivalents spent to create, command, buff, heal, reposition, or replace them. Report raw counts alongside weighted action-equivalents.",
+      "ehp_definition": "EHP_diverted = damage and control burden assigned to disposable bodies that would otherwise have affected protected PCs, evaluated against a matched no-body counterfactual. Track actual prevented PC HP loss, enemy actions consumed, attacks wasted on overkill, and damage that would have missed/been prevented anyway as separate quantities.",
+      "criticisms_and_repairs": [
+        "An extra creature turn is not automatically a full PC action. Weight by expected legal action quality, range, target access, chance to hit/save, and action type. Report both raw actions and calibrated output.",
+        "A summon that attacks immediately due to an engine queue bug can inflate AE_ratio. Enforce spell casting time and report the caster's spent standard/full-round action and lost opportunity.",
+        "HP redirected is not all value: overkill, area damage, friendly fire, enemy attacks that were not aimed at the party, and forced movement must be simulated. Count only incremental prevented harm.",
+        "Permanent companion healing, resurrection/replacement, equipment, training, and downtime have costs. Summon spell slots and casting rounds have costs. Report combat-only and resource-adjusted views separately.",
+        "Threat and body blocking may divert attacks without the enemy choosing them tactically. Validate opponent policies against focus-fire, threat-aware, area-aware, and objective-aware policies."
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Interruption-Adjusted Summon EV and Flexibility Option Value",
+      "recommended_definition": "EV_summon=E[U(with legal summon cast and its disruption risk)-U(with the caster's best legal alternative action), including cast action, slot, placement, duration, body survival, and future turns]. Estimate across interruption outcomes and pre-registered opponent policies.",
+      "concentration": "For damage while casting, PF1e concentration DC is 10 + damage dealt + spell level; the check is 1d20 + caster level + relevant casting ability modifier, plus applicable bonuses. Do not use a universal +4. A 1-round casting time exposes the caster during the intervening interval. Also model casting defensively (DC 15 + 2×spell level) when threatened and AoOs when the caster does not successfully cast defensively. Other concentration conditions have their own DCs.",
+      "option_value": "FlexibilityValue = E_enc[max_{m∈M_legal} V(m,enc)] - max_{m∈M_legal} E_enc[V(m,enc)]. This is nonnegative under the same policy class and distribution. State whether selection occurs with perfect encounter information, scouting information, or uncertainty; only charge information available to the character.",
+      "criticisms_and_repairs": [
+        "The supplied concentration DC is correct for damage while casting, but omits the correct check modifier, defensive casting, attacks of opportunity, the 1-round cast interval, and non-damage interruptions.",
+        "Summon Monster I-IX and SNA I-IX are not one generic list. Resolve spell level, class list, caster level, alignment restrictions, source list, duration, count choices, and creature statistics exactly.",
+        "The option value formula grants free perfect matching if max is taken after observing the encounter. Bound it by in-world knowledge and include a no-scouting policy baseline.",
+        "Keep per-day spell slots, known/prepared spells, spontaneous substitution rules, and competing spell actions fixed. Otherwise option value can silently receive free extra resources.",
+        "Include SR checks only where the spell or creature ability is subject to SR; distinguish caster-level spell penetration from concentration. Summon spell effects and summoned creature attacks do not all use the same SR rules."
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Single-Point-of-Failure Fragility",
+      "recommended_definition": "Fragility_SPF=V_normal - V_adversarial, accompanied by relative drop (V_normal-V_adversarial)/max(|V_normal|,epsilon), core-PC survival change, and a per-countermeasure breakdown. Define adversarial suite and weights before play.",
+      "attacks": [
+        "Enemy focus fire on the caster or companion",
+        "Ready/disrupt while the caster completes a 1-round summon",
+        "Dismissal/banishment where the exact target type and spell rules allow it",
+        "Protection from Evil and analogous effects when their alignment and charm/compulsion clauses apply",
+        "Antimagic field or suppression where the exact summoned creature's conjuration interaction applies",
+        "Area damage against clustered, low-HP bodies",
+        "Terrain, narrow passages, blocked placement, flying, or objective separation",
+        "Kill, disable, grapple, silence, or force the companion/caster out of command range"
+      ],
+      "criticisms_and_repairs": [
+        "Do not make all counters equally likely. Report a counter suite as stress testing and a separately weighted plausible-opponent model.",
+        "Dismissal, protection from evil, and antimagic are not universal auto-counters. Implement exact target eligibility, saves, SR, spell resistance, spell effects, alignment, dispelling, and duration behavior.",
+        "Fragility can look small when the baseline is already near zero, or large in low-value utility units. Report absolute and relative changes, plus endpoint components.",
+        "Test correlated failure: caster death may dismiss or end linked bodies; companion death may trigger resource loss; control immunity may affect multiple bodies at once. Do not assume independent failure probabilities."
+      ]
+    }
+  ],
+  "red_team_couplings": [
+    {
+      "coupling": "Life Link and shared HP",
+      "risk": "Eidolon damage can be transferred to the summoner under Life Link, so counting eidolon HP as pure disposable EHP double-counts survival and can worsen the PC's risk.",
+      "model_rule": "Track source and destination HP, transfer limits, thresholds, timing, and healing. Run with and without Life Link. Keep eidolon and summoner HP as linked state, not independent health pools."
+    },
+    {
+      "coupling": "Share Spells and self-only buffs",
+      "risk": "Eligible self-target spells may be shared with eidolon under exact feature limits, increasing effective buff coverage. Treating each target as a free extra buff or allowing any spell to share inflates value.",
+      "model_rule": "Implement exact spell eligibility, range, duration, target limits, action and slot cost, and the specific class-feature wording. Use two-body buff outcomes under the same caster resource budget."
+    },
+    {
+      "coupling": "Team buffs scale with body count",
+      "risk": "Haste, Inspire Courage, Bless, aura, and similar effects can add multiple attack/save benefits. Added bodies can create nonlinear returns, but target caps, range, duration, stacking, and action cost can cap them.",
+      "model_rule": "Resolve each buff once with its actual area/targets and bonus types; compute attacks and attacks-per-round per creature. Never multiply a single-target buff across the roster without separate actions/resources."
+    },
+    {
+      "coupling": "Flanking and teamwork",
+      "risk": "A companion or summon can unlock flanking, sneak attack, Outflank, Pack Flanking, teamwork feats, AoOs, and positioning benefits for allies. Independent DPR estimates omit reciprocal damage and threat geometry.",
+      "model_rule": "Use a joint grid state, legal flank geometry, feat prerequisites, ally awareness/training requirements, AoO limits, and paired tactical policy. Distinguish natural attacks, reach, and occupied squares."
+    },
+    {
+      "coupling": "Improved Familiar with UMD",
+      "risk": "A familiar can use wands only when it legally qualifies and succeeds at Use Magic Device; it shares the master's action economy only if the rules allow independent actions and it can act. Counting the master's and familiar's turn as free spellcasting is biased.",
+      "model_rule": "Model familiar statistics, independent initiative/action, command/communication, UMD ranks/ability/skill checks, item access and charges, activation action, spell completion rules, and wand costs. Use legal familiar-specific restrictions and no assumed automatic success."
+    },
+    {
+      "coupling": "Protection from Evil and summon control",
+      "risk": "Protection from Evil is not a blanket shutdown of every summon. Its protection against mental control applies to qualifying effects, and summoned creatures may have alignment/type interactions that require exact rules.",
+      "model_rule": "Resolve the spell's actual clauses and target's alignment/type. Never give a binary immunity to all summoned attacks or all summoned creatures."
+    },
+    {
+      "coupling": "AoE damage against many fragile bodies",
+      "risk": "1d4+1 low-HP creatures may expose more targets to Fireball and other AoEs. Counting their combined HP as linear EHP misses shared AoE losses, friendly-fire risk, clustering, and overkill.",
+      "model_rule": "Simulate footprints and spacing, target coverage, saves, resistance, damage dice, and body-specific deaths. Include enemy AoE policies and protect-PC choices."
+    },
+    {
+      "coupling": "Summon cast action and timing",
+      "risk": "Current simulator queues spawned creatures immediately after the caster. A one-round summon spell has a casting interval and interruption window; treating the cast as a standard action can produce excessive turns and remove counterplay.",
+      "model_rule": "Represent cast-start, concentration/interruption window, completion, placement, and first legal acting time as separate states. Report rules-timed arm and clearly labeled current-engine comparison only."
+    },
+    {
+      "coupling": "Summon duration and initiative",
+      "risk": "One-round-per-level duration, initiative ordering, expiration timing, and arrival time determine whether a summon acts zero, one, or many times. Current round-start decrement may expire early or late relative to spell completion.",
+      "model_rule": "Use absolute expiry time in rounds/turns relative to completion; test casts across initiative order and boundaries. A dismissed/dead/expired creature must leave threat, occupancy, target, and action queues consistently."
+    },
+    {
+      "coupling": "Eidolon and companion lifecycle",
+      "risk": "Eidolons, animal companions, mounts, and familiars have different progression, death/recovery, availability, and replacement costs. Permanent-body survival cannot be valued like a one-slot disposable summon.",
+      "model_rule": "Use class-level advancement tables, legal feats/evolutions, gear rules, death/recovery penalties, and campaign downtime. Use combat-only replacement assumptions only as a separately named scenario."
+    },
+    {
+      "coupling": "Synthesist fusion",
+      "risk": "Fused Synthesist shares a body and uses eidolon physical abilities while retaining summoner features, with specific temporary HP and separation/death rules. Counting the summoner and eidolon as two independent bodies is invalid.",
+      "model_rule": "Implement fused form as a single unit with rules-derived ability/defense substitutions, separate summoner/eidolon state where needed, damage allocation, and unfused counterfactual. Do not apply ordinary two-token Shapley to fused state."
+    },
+    {
+      "coupling": "Celestial/fiendish templates and smite",
+      "risk": "Template resistances, DR, SR, alignment, smite/energy attacks, and spell-like abilities vary by Hit Dice and exact template text. Applying every benefit at every summon level or to every creature overstates power.",
+      "model_rule": "Apply source template to eligible creature and HD, recalculate derived statistics once, retain DR bypass and SR checks, and expose SLA uses/action/range/DC. Audit no duplicate template application."
+    },
+    {
+      "coupling": "Placement and body count",
+      "risk": "A fixed number of bodies can fail to enter through blocked terrain, large footprints, occupied squares, or placement limits. Conversely, ignoring occupancy grants free flanks, blocks, and attacks.",
+      "model_rule": "Spell placement must use legal range and line/space requirements, solid ground and size footprints, allied/enemy occupancy rules, and no partial spawn unless rules support it. Record requested and actually placed counts."
+    },
+    {
+      "coupling": "Opponents adapt",
+      "risk": "A static AI may focus PCs, waste attacks on summons, ignore control, or fail to use AoE and counters. The resulting body value is policy-specific, not objective across adversaries.",
+      "model_rule": "Evaluate at least fixed tactical, threat-aware, focus-fire, and area/counter-aware opponent policies. Report each policy separately and weight only from a predeclared distribution."
+    },
+    {
+      "coupling": "Summoned SLA toolbox",
+      "risk": "Creature spell-like abilities can provide control, mobility, healing, scouting, or dispelling beyond attacks. Omitting them undercounts flexibility; granting unlimited uses or wrong caster levels overcounts it.",
+      "model_rule": "Compile exact SLA use/day, caster level, spell level, action, DC, range, SR, components, and duration. Distinguish summon spell choice from SLA choices after arrival."
+    }
+  ],
+  "required_modeling_rules": [
+    {
+      "rule": "Legal source and build lock",
+      "specification": "Choose a campaign rules corpus and allowed source/errata list. Record class/archetype levels, ability scores, feats, skills, spell selection/preparation, caster level, gear, companion progression, evolution points, templates, and alignment. Use legal checks; no illegal feature stacking or base/Unchained Summoner mixing."
+    },
+    {
+      "rule": "Spell lists and selection",
+      "specification": "Represent SM I-IX and SNA I-IX lists by spell level, creature list tier, class access, alignment restriction, caster level, school/subschool, duration, range, casting time, and source. Choose one creature, 1d3 creatures from one lower list tier, or 1d4+1 creatures from two lower tiers where that spell entry allows it. Roll/record random count using the declared rules and seeds."
+    },
+    {
+      "rule": "Duration and casting time",
+      "specification": "Use exact duration, including 1 round/level where applicable, and one-round casting with completion/interruption states. Preserve initiative order and legal acting time. Do not replace spell casting with an immediate standard action."
+    },
+    {
+      "rule": "Summoning restrictions",
+      "specification": "Enforce valid placement, line/range, open spaces, creature type/list restrictions, summoned creature behavior, no summoning into occupied solid space, dismissal/destruction/expiry cleanup, and any spell-specific limits."
+    },
+    {
+      "rule": "Feats and templates",
+      "specification": "Augment Summoning requires its legal prerequisite chain and gives +4 enhancement to Strength and Constitution to each summoned creature; recalculate modifiers and hit points from actual Hit Dice, saves, attacks, CMB/CMD, and derived stats once. Superior Summoning adds one creature only when its feat text applies to a multi-creature casting. Apply celestial/fiendish template features and SLA/DR/SR by exact creature HD and spell rules."
+    },
+    {
+      "rule": "No CR-to-HD substitution",
+      "specification": "Do not estimate HD as round(CR×1.4) for Augment Summoning HP. Read HD and Constitution from the chosen creature entry, recalculate Constitution-derived HP using its actual HD and rules, and preserve temporary/permanent HP distinctions."
+    },
+    {
+      "rule": "Concentration and AoOs",
+      "specification": "Implement interruption checks by cause. Damage while casting uses DC 10+damage+spell level; check bonus uses caster level plus relevant casting ability modifier and applicable bonuses. Casting defensively uses DC 15+2×spell level. Failed defensive casting can provoke AoOs; non-defensive casting while threatened provokes. Include the full one-round exposure window and all legal damage events."
+    },
+    {
+      "rule": "Spell defenses",
+      "specification": "Resolve saves, SR, spell immunity, energy resistance/immunity, DR, concealment, alignment, mind-affecting immunity, and spell-specific counters in the correct order. Do not conflate concentration failure, SR failure, and creature dismissal."
+    },
+    {
+      "rule": "Creature turns and actions",
+      "specification": "Use initiative and creature action rules. Summoned creatures do not receive repeated free turns from queue insertion; they receive actions only at legal initiative/arrival points. Track full-round attacks, pounce, charge, movement, AoOs, reach, and spell-like abilities accurately."
+    },
+    {
+      "rule": "Companion command and training",
+      "specification": "Represent companion/familiar/eidolon initiative, communication, commands, tricks, action independence, class features, skill checks when applicable, and exact master's action costs. Do not grant autonomous optimal turns without the rules support."
+    },
+    {
+      "rule": "Shared state",
+      "specification": "Track Life Link HP transfers, fused Synthesist state, Share Spells, shared buffs, companion death and return, mount/rider movement, familiar item use, teamwork feat activation, and body-specific conditions as coupled state transitions."
+    },
+    {
+      "rule": "Resource accounting",
+      "specification": "Track spell slots, spells known/prepared, daily uses, wand charges, material/wealth costs, healing, buffs, summon durations, and between-encounter recovery. Compare equal adventuring-day budgets and report single-encounter results separately."
+    },
+    {
+      "rule": "Decision policy and information",
+      "specification": "Pre-register action policies and information available at encounter selection. Compare fixed policy and optimized legal policy. Do not use omniscient encounter-specific spell selection unless reported as an oracle upper bound."
+    },
+    {
+      "rule": "Randomness and reporting",
+      "specification": "Use paired random seeds, sufficient seed counts set by precision analysis, confidence intervals, encounter-level bootstrap, requested-versus-placed summon count, and full outcome components. Report simulator version, exact build hash, rules corpus revision, and encounter roster."
+    }
+  ],
+  "summon_count_and_spell_economy": {
+    "legal_choice_model": "At each spell level, construct legal options from that spell's entry. The high-tier single creature is not assumed equivalent in utility to lower-tier groups. Evaluate each option with the same spell slot and casting opportunity cost.",
+    "count_distribution": {
+      "one_creature": "1",
+      "lower_tier_group_1": "1d3 creatures",
+      "two_tier_lower_group": "1d4+1 creatures"
+    },
+    "Superior_Summoning": "When the exact feat applies to a casting that summons more than one creature, add one to the number of creatures. Do not implement as an unconditional +1 on every cast or as an extra summon list tier.",
+    "Augment_Summoning": "Apply its Strength and Constitution bonuses to each creature summoned by the spell. Recompute each creature's actual stat-derived combat values using its HD and type. Do not add fixed +2 attack and +2 damage universally when size, natural attack rules, ability modifiers, and stat rounding differ.",
+    "celestial_fiendish_features": [
+      "Resolve template HD thresholds and creature alignment/type eligibility.",
+      "Resolve DR, energy resistance, SR, smite/energy effects, and SLA use frequency exactly.",
+      "Do not assume smite is unlimited, triggers on every attack, or bypasses all DR.",
+      "Evaluate good/evil and aligned damage against target alignment and defenses."
+    ],
+    "tradeoff_reporting": [
+      "per-slot spell EV",
+      "per caster action and casting interval EV",
+      "per adventuring-day EV",
+      "single high-tier vs 1d3 lower-tier vs 1d4+1 two-tier-lower option",
+      "resource-adjusted companion and summon comparison",
+      "number spawned and number able to act before expiration"
+    ]
+  },
+  "benchmark_matrix": {
+    "design": "Run each primary build at levels 5, 10, and 15. A row is a build family with a locked legal progression, not a claim that one class feature has identical availability at every level. Explicitly mark unavailable options at level 5. Use matched CR/XP encounter budgets, same gear method, party-size protocol, paired seeds, and solo plus party contexts.",
+    "primary_build_families": [
+      {
+        "id": "B01",
+        "build": "Core Summoner + Eidolon",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "summoner only",
+          "eidolon only where legal to instantiate",
+          "joint",
+          "Life Link on/off",
+          "Share Spells on/off"
+        ],
+        "notes": "Use legal eidolon evolution points and class progression; companion is persistent, not disposable."
+      },
+      {
+        "id": "B02",
+        "build": "Unchained Summoner + Eidolon",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "summoner only",
+          "eidolon only",
+          "joint"
+        ],
+        "notes": "Use Unchained spell and eidolon rules; prohibit base/Unchained feature mixing."
+      },
+      {
+        "id": "B03",
+        "build": "Synthesist Summoner",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "unfused",
+          "fused",
+          "fused under dispel/antimagic/control stress"
+        ],
+        "notes": "Treat fused form as one body with coupled summoner/eidolon state, not two independent tokens."
+      },
+      {
+        "id": "B04",
+        "build": "Master Summoner",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "class feature summon pool",
+          "ordinary spell summons",
+          "combined legal resources"
+        ],
+        "notes": "Enforce archetype tradeoffs, summon duration/uses, and only legal concurrent summon limits."
+      },
+      {
+        "id": "B05",
+        "build": "Druid + Animal Companion (Big Cat)",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "druid only",
+          "druid plus companion",
+          "companion progression variants"
+        ],
+        "notes": "Choose one legal cat species/stat block and apply companion advancement and feats."
+      },
+      {
+        "id": "B06",
+        "build": "Hunter + Pack Flanking Companion",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "hunter only",
+          "hunter plus companion",
+          "teamwork/Pack Flanking feature ablation"
+        ],
+        "notes": "Validate teamwork feat prerequisites and exact flank geometry; record companion's shared feat benefits."
+      },
+      {
+        "id": "B07",
+        "build": "Inquisitor: Sacred Huntsmaster + Companion",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "inquisitor only",
+          "joint",
+          "teamwork feature ablation"
+        ],
+        "notes": "Use archetype exchange rules and avoid giving replaced class features back."
+      },
+      {
+        "id": "B08",
+        "build": "Cavalier + Mount",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "cavalier dismounted",
+          "mounted joint",
+          "charge/space control ablation"
+        ],
+        "notes": "Resolve mounted movement, charge, mount actions, reach, footprint, and narrow terrain."
+      },
+      {
+        "id": "B09",
+        "build": "Sylvan Sorcerer + Animal Companion",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "sorcerer only",
+          "joint",
+          "companion progression"
+        ],
+        "notes": "Use correct archetype spellcasting and companion progression; no assumed druid spell list."
+      },
+      {
+        "id": "B10",
+        "build": "Wizard with SM I-IX access + Improved Familiar",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "wizard only",
+          "wizard plus familiar",
+          "UMD disabled/enabled with legal ranks and wands"
+        ],
+        "notes": "Track spell preparation, highest legal summon levels, familiar choice/eligibility, UMD checks, wand charges and action costs. Wizard baseline control is the same wizard chassis without the extra-body features where possible."
+      },
+      {
+        "id": "B11",
+        "build": "Cleric + Sacred Summons",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "cleric without feat",
+          "with feat and eligible summons",
+          "eligible vs ineligible alignment/type"
+        ],
+        "notes": "Enforce feat prerequisite and exact qualifying summon alignment; do not accelerate all summons."
+      },
+      {
+        "id": "B12",
+        "build": "Summon Monster and Summon Nature's Ally spell specialists",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "counterfactuals": [
+          "single highest tier",
+          "1d3 one tier down",
+          "1d4+1 two tiers down",
+          "Augment Summoning",
+          "Superior Summoning",
+          "both where legal"
+        ],
+        "notes": "Use a legal Wizard/Sorcerer SM arm and Druid SNA arm as linked subarms; choose one class arm for each paired comparison and preserve the same resources."
+      }
+    ],
+    "matched_controls": [
+      {
+        "build": "Fighter",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "purpose": "Non-companion martial baseline; matched WBL, party context, and encounter seeds."
+      },
+      {
+        "build": "Wizard",
+        "levels": [
+          5,
+          10,
+          15
+        ],
+        "purpose": "Full caster baseline; compare the same legal chassis with summon/familiar options disabled and enabled."
+      }
+    ],
+    "minimum_output_columns": [
+      "build_id",
+      "class/archetype progression",
+      "level",
+      "rules/hash",
+      "equipment/WBL",
+      "spell resources",
+      "companion/summon configuration",
+      "encounter stratum",
+      "opponent policy",
+      "seed count",
+      "win probability and CI",
+      "surviving core PCs",
+      "rounds",
+      "PC damage",
+      "body damage/deaths",
+      "enemy actions",
+      "summon casts interrupted",
+      "requested and placed summons",
+      "legal summon turns",
+      "spell slots spent",
+      "AE_ratio",
+      "EHP_diverted",
+      "Shapley values",
+      "interaction terms",
+      "Fragility_SPF"
+    ]
+  },
+  "source_specific_findings": {
+    "engine_sim_py": [
+      "_resolve_summon_spec falls back to Dire Wolf on an unknown creature name, silently turning invalid data into a potentially strong valid creature. Fail closed and report invalid selection.",
+      "Template application exceptions are swallowed, permitting an untemplated creature while the spec requests a template. Surface error or fail closed.",
+      "Template cache key does not include rules/index revision; stale cached results can persist after data changes.",
+      "Augment Summoning estimates HD from CR and applies fixed attack/damage/HP/save/CMD increments; this is not a rules-based derived-stat calculation.",
+      "spawn_summon_units places the maximum possible count in a local spiral but does not validate legal spell placement semantics or report count truncation beyond spawned stats.",
+      "Summons are queued at the front and act immediately in the caster's turn; this distorts casting-time and action economy.",
+      "_check_spell_interrupt only tests a readied ranged attacker, uses rounded creature CR as caster level plus fixed +4, and uses one damage check. It does not model defensive casting, AoOs, one-round exposure or all concentration causes.",
+      "Round-start expiry is not anchored to cast completion or initiative timing. Summon duration can be miscounted.",
+      "Summoned creature SLA uses and actions can be made available from CreatureV2 but current summons are not shown to decrement all such use state or necessarily choose those options correctly."
+    ],
+    "engine_types_py": [
+      "SummonSpec.count is a fixed integer and cannot express legal random counts, tier-relative choices, spell list, target alignment restrictions, or source rules.",
+      "SummonSpec has a template and feat booleans but no caster level, spell access, alignment, duration units, casting phase, spell slot identity, concentration modifier, or option selection metadata.",
+      "UnitV2 only marks is_summon and summoner_uid; it cannot represent permanent companion lifecycle, eidolon fusion, linked HP, command state, familiar item use, or provenance of feature-granted bodies.",
+      "ActionV2 has no explicit cast-start/cast-complete action, readied spell interruption, casting defensively, dismiss, command companion, or wand activation action."
+    ],
+    "builder_optimizer_py": [
+      "The profile-driven builder should not be used as evidence that excluded archetypes/features are simulated. It caps each hero at two actions of a category and limits summons, which can hide prepared-list and option value.",
+      "The class profile approach uses simplified per-level stats and gear ledgers. Companion/eidolon/familiar progression requires a separate legality-aware builder, not a base CreatureV2 overlay.",
+      "One point-estimate build per class is not a power comparison. Match PB, gear, feat optimization, spell policy, and role across counterfactuals."
+    ],
+    "v5_scale_bench_py": [
+      "Twelve seeds and a single mixed gauntlet do not estimate six-stratum performance or uncertainty robustly.",
+      "Four-PC party vs CR 15+ gauntlet confounds class-specific output with party composition and does not isolate extra-body contribution.",
+      "Win percentage, KO count, HP remainder, and duration are valuable secondary outputs but omit damage diverted, control, resource use, action cost, summon interruptions, and fragility.",
+      "Current benchmark results must not be treated as baseline evidence for companion or summon features; those factors are not present in its comparison design."
+    ]
+  },
+  "anti_gaming_checklist": [
+    "Freeze build legality, source rules, equipment budgets, opponent composition, policies, utility weights, and strata weights before opening results.",
+    "Do not select only favorable creature lists, target AC, encounter maps, or seeds for any build.",
+    "Use identical seeds/maps/opponent behavior for coalition and no-body counterfactuals, but permit deterministic randomness streams to remain independent by unit identity where necessary; document the coupling method.",
+    "Report wins and losses, not only averaged damage. Do not hide character deaths behind summon survival.",
+    "Report summon slot/action costs and lost alternative actions. Do not count summons that never act as productive action economy.",
+    "Do not count damage against summons as beneficial EHP unless it changes a protected outcome in the counterfactual.",
+    "Report all six encounter strata separately, plus policy/roster sensitivity and confidence intervals.",
+    "Include adversarial tests for unknown creature names, missing templates, impossible placement, duplicate Augment application, extra turn insertion, expiry boundaries, and summon death cleanup.",
+    "Keep oracle encounter selection separate from character-informed flexibility. Quantify the information premium.",
+    "Do not add metrics M1-M5 into a composite score without a predeclared utility mapping and weights; M2-M5 explain mechanisms and fragility that can overlap with M1 outcomes."
+  ],
+  "recommended_acceptance_gates": [
+    "Rules review confirms each summon spell option and feature against the selected primary sources and project rules corpus.",
+    "Static and synthetic cases cover random count outcomes, all level bands, Superior Summoning, Augment Summoning recalculation, template HD thresholds, placement limits, duration, casting time, and interruption.",
+    "Coalition calculations satisfy Shapley efficiency: sum_i phi_i = v(N)-v(empty), within floating-point tolerance; pair and three-way interaction identities reproduce the grand coalition value.",
+    "Matched seed and opponent-policy comparisons report uncertainty and all primary outcome components.",
+    "No combat score claims campaign-wide power unless resource attrition, recovery, replacement, scouting, and noncombat play are represented."
+  ]
+}

@@ -1,0 +1,162 @@
+import PF1e.Citations
+import PF1e.CharacterLegality
+
+namespace PF1e
+
+/-- APG Table 2-9 (p. 55): Maximum natural attacks allowed for an Eidolon by Summoner class level. -/
+def eidolonMaxNaturalAttacks (summonerLevel : Nat) : Nat :=
+  if summonerLevel ≤ 3 then 3
+  else if summonerLevel ≤ 8 then 4
+  else if summonerLevel ≤ 13 then 5
+  else if summonerLevel ≤ 18 then 6
+  else 7
+
+/-- APG Table 2-9 (p. 55): Eidolon Evolution Pool by Summoner class level. -/
+def eidolonApgEvolutionPool (summonerLevel : Nat) : Nat :=
+  match summonerLevel with
+  | 0 => 0 | 1 => 3 | 2 => 4 | 3 => 5 | 4 => 7 | 5 => 8
+  | 6 => 9 | 7 => 10 | 8 => 11 | 9 => 13 | 10 => 14
+  | 11 => 15 | 12 => 16 | 13 => 17 | 14 => 19 | 15 => 20
+  | 16 => 21 | 17 => 22 | 18 => 23 | 19 => 25 | _ => 26
+
+inductive EidolonBaseForm where
+  | biped | quadruped | serpentine | aquatic | tauric
+  deriving Repr, DecidableEq
+
+/-- Coupled multi-body shared WBL check (Experimental Fairness Policy grounded in CRB p. 399). -/
+def sharedWblLegal (pcGold companionGold wblCap : Nat) : Bool :=
+  pcGold + companionGold ≤ wblCap
+
+/-- Paizo Summoner/Eidolon Shared Slots FAQ: Summoner and Eidolon share one combined set of body slots. -/
+def summonerEidolonSlotsLegal (pcSlots eidolonSlots : List BodySlot) : Bool :=
+  slotsLegal (pcSlots ++ eidolonSlots)
+
+/-- APG p. 57 & UM p. 80: Standard Summoner cannot run Eidolon + Summon Monster SLA simultaneously;
+    Master Summoner may run Lesser Eidolon + at most 1 SLA concurrently. -/
+def summonerConcurrencyLegal
+    (isMasterSummoner : Bool)
+    (eidolonActive : Bool)
+    (activeSlaSummons : Nat) : Bool :=
+  if !eidolonActive then true
+  else if isMasterSummoner then activeSlaSummons ≤ 1
+  else activeSlaSummons == 0
+
+/-- Eidolon build legality (APG Table 2-9 + Pounce quadruped restriction APG p. 62). -/
+structure EidolonBuild where
+  summonerLevel : Nat
+  baseForm : EidolonBaseForm
+  naturalAttackCount : Nat
+  evolutionPointsSpent : Nat
+  hasPounceEvolution : Bool
+  isUnchained : Bool := false
+  deriving Repr, DecidableEq
+
+def eidolonBuildLegal (e : EidolonBuild) : Bool :=
+  e.summonerLevel ≥ 1 &&
+  e.naturalAttackCount ≤ eidolonMaxNaturalAttacks e.summonerLevel &&
+  e.evolutionPointsSpent ≤ eidolonApgEvolutionPool e.summonerLevel &&
+  (!e.hasPounceEvolution || e.isUnchained || e.baseForm == .quadruped)
+
+/-- Paizo Boon Companion FAQ: Effective Druid Level NEVER exceeds Total Character Level (HD). -/
+def effectiveDruidLevel (totalCharacterLevel baseContribution boonBonus : Nat) : Nat :=
+  min totalCharacterLevel (baseContribution + boonBonus)
+
+/-- CRB p. 53 & Paizo Int-3 Companion FAQ: Int < 3 animal companions can ONLY take feats from Animal Feats list. -/
+def companionFeatEligible (companionInt : Nat) (inAnimalFeatsList : Bool) : Bool :=
+  companionInt ≥ 3 || inAnimalFeatsList
+
+/-- Animal Archive p. 20: Quadrupeds lack ring, hands, wrists, and feet slots unless Extra Item Slot is taken. -/
+def quadrupedSlotAllowed (slot : BodySlot) (hasExtraItemSlot : Bool) : Bool :=
+  match slot with
+  | .ring | .hands | .wrists | .feet => hasExtraItemSlot
+  | _ => true
+
+/-- APG p. 167: Superior Summoning adds +1 creature ONLY when the base summoning option summons > 1 creature. -/
+def effectiveSummonCount (baseCount : Nat) (hasSuperiorSummoning : Bool) : Nat :=
+  if hasSuperiorSummoning && baseCount > 1 then baseCount + 1 else baseCount
+
+/-- PZO1131 p. 25 vs CRB p. 327: Eidolons bypass Protection from Evil hedging; regular Summon Monster is hedged out. -/
+def canMeleeAttackWardedTarget (isEidolon : Bool) (targetHasProtectionFromEvil : Bool) (beatSpellResistance : Bool) : Bool :=
+  !targetHasProtectionFromEvil || isEidolon || beatSpellResistance
+
+/-! ### Machine-Checked PF1e Multi-Body & Summon Theorems (Zero `sorry`) -/
+
+/-- Shared WBL fairness policy: spending PC + Companion gold above WBL is provably rejected. -/
+theorem multibody_wbl_cannot_double_budget (pcGold compGold wbl : Nat) (h : pcGold + compGold > wbl) :
+    sharedWblLegal pcGold compGold wbl = false := by
+  unfold sharedWblLegal
+  simp only [decide_eq_false_iff_not]
+  omega
+
+/-- Paizo Summoner Shared-Slots FAQ: Summoner wearing a Belt + Eidolon wearing a Belt violates shared slot cap. -/
+theorem summoner_eidolon_two_belts_illegal :
+    summonerEidolonSlotsLegal [.belt] [.belt] = false := by
+  decide
+
+/-- Paizo Summoner Shared-Slots FAQ: Summoner wearing 2 Rings + Eidolon wearing 1 Ring violates 2-ring shared cap. -/
+theorem summoner_eidolon_three_rings_illegal :
+    summonerEidolonSlotsLegal [.ring, .ring] [.ring] = false := by
+  decide
+
+/-- APG p. 57: Standard Summoner with active Eidolon CANNOT also run Summon Monster SLA. -/
+theorem standard_summoner_eidolon_and_sla_exclusive (k : Nat) (hk : k > 0) :
+    summonerConcurrencyLegal false true k = false := by
+  unfold summonerConcurrencyLegal
+  have hne : (k == 0) = false := by simp [Nat.ne_of_gt hk]
+  simp [hne]
+
+/-- UM Master Summoner: Master Summoner MAY run Lesser Eidolon + 1 SLA concurrently, but NOT 2 SLAs. -/
+theorem master_summoner_eidolon_plus_one_sla_cap :
+    summonerConcurrencyLegal true true 1 = true ∧
+    summonerConcurrencyLegal true true 2 = false := by
+  decide
+
+/-- APG Table 2-9: Exceeding Eidolon max natural attacks cap is provably illegal. -/
+theorem eidolon_exceeding_max_attacks_illegal (e : EidolonBuild)
+    (hover : e.naturalAttackCount > eidolonMaxNaturalAttacks e.summonerLevel) :
+    eidolonBuildLegal e = false := by
+  unfold eidolonBuildLegal
+  have hle : ¬ (e.naturalAttackCount ≤ eidolonMaxNaturalAttacks e.summonerLevel) := by omega
+  simp [hle]
+
+/-- APG p. 62: A non-quadruped APG Eidolon CANNOT take the Pounce evolution. -/
+theorem non_quadruped_apg_pounce_illegal (e : EidolonBuild)
+    (hpounce : e.hasPounceEvolution = true)
+    (hapg : e.isUnchained = false)
+    (hform : e.baseForm ≠ .quadruped) :
+    eidolonBuildLegal e = false := by
+  unfold eidolonBuildLegal
+  have hneq : (e.baseForm == .quadruped) = false := by
+    cases h : e.baseForm <;> simp_all
+  simp [hpounce, hapg, hneq]
+
+/-- Paizo Boon Companion FAQ: Effective Druid Level is ALWAYS bounded by total character level. -/
+theorem boon_companion_never_exceeds_hd (hd base boon : Nat) :
+    effectiveDruidLevel hd base boon ≤ hd := by
+  unfold effectiveDruidLevel
+  exact Nat.min_le_left hd (base + boon)
+
+/-- CRB p. 53 & Int-3 FAQ: An animal companion with Int < 3 cannot take non-Animal-Feats (e.g., Outflank). -/
+theorem low_int_companion_blocks_non_animal_feat (ci : Nat) (hlow : ci < 3) :
+    companionFeatEligible ci false = false := by
+  unfold companionFeatEligible
+  simp only [Bool.or_false, decide_eq_false_iff_not]
+  omega
+
+/-- Animal Archive p. 20: Quadruped companions cannot wear Rings without Extra Item Slot. -/
+theorem quadruped_no_ring_without_extra_slot :
+    quadrupedSlotAllowed .ring false = false := by
+  decide
+
+/-- APG p. 167: Superior Summoning NEVER boosts a single-creature summon (`count = 1` stays `1`). -/
+theorem superior_summoning_never_boosts_single_creature :
+    effectiveSummonCount 1 true = 1 ∧ effectiveSummonCount 2 true = 3 := by
+  decide
+
+/-- PZO1131 p. 25 vs CRB p. 327: Eidolon bypasses Protection from Evil; regular Summon Monster without SR bypass is hedged out. -/
+theorem eidolon_bypasses_pfe_regular_summon_hedged :
+    canMeleeAttackWardedTarget true true false = true ∧
+    canMeleeAttackWardedTarget false true false = false := by
+  decide
+
+end PF1e

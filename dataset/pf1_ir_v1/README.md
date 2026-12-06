@@ -1,9 +1,9 @@
-# PF1e Rules-IR v2.0 Dataset
+# PF1e Rules-IR v2.1 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 42 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) plus decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, minimal `unsat_core()` citations across 26 tracked axioms, and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 77 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering stacking, WBL, character legality, multi-body Eidolon/Companion/Summon rules, convoluted combat rules, and Shapley/Jensen/situational-spell power algebra plus decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, coupled Eidolon/Companion/Summon/Combat checking, minimal `unsat_core()` citations across 34 tracked axioms, and level 1-20 progression synthesis.
 
 ## Files (12,157 Total Active IR Records)
 

@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 42 machine-checked theorems, 0 sorryAx)",
+  "version": "2.1.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 77 machine-checked theorems, 0 sorryAx)",
   "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
   "axioms": {
     "A_LEVEL_01": {
@@ -183,7 +183,63 @@
       "page_ref": "p. 17, p. 78-79 (Spells per Day)",
       "errata_url": null,
       "lean_theorem": null,
-      "rule": "Daily non-cantrip spell casts at each spell level cannot exceed base class spells per day plus ability-modifier bonus spells."
+      "rule": "Daily non-cantrip spell casts at each spell level cannot exceed base class spells per day plus ability-modifier bonus spells (using ONLY casting-advancing prestige levels)."
+    },
+    "A_MULTIBODY_01": {
+      "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+      "page_ref": "CRB p. 399, p. 459; APG p. 54",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+      "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+      "rule": "Summoner and Eidolon share one combined body-slot pool, and PC plus companion/eidolon equipment shares one WBL budget (fairness policy)."
+    },
+    "A_MULTIBODY_02": {
+      "source_book": "Advanced Player's Guide / Ultimate Magic",
+      "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+      "errata_url": null,
+      "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+      "rule": "Standard Summoner Eidolon and Summon Monster SLA are mutually exclusive (Master Summoner <= 1 SLA); Eidolon must obey max natural attacks, evolution pool, and base-form gates."
+    },
+    "A_MULTIBODY_03": {
+      "source_book": "Core Rulebook / Animal Archive / APG",
+      "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+      "errata_url": null,
+      "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+      "rule": "Animal Companion EDL cannot exceed total character level; Int < 3 restricts feats to CRB Animal Feats; quadrupeds lack ring/hands/wrists/feet slots without Extra Item Slot."
+    },
+    "A_SUMMON_01": {
+      "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+      "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+      "errata_url": null,
+      "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+      "rule": "Superior Summoning adds +1 ONLY when base summon count > 1; standard-action summon requires Summoner SLA or Sacred Summons with matching subtype; Protection from Evil hedges regular summons but not Eidolons."
+    },
+    "A_COMBAT_01": {
+      "source_book": "Core Rulebook / Paizo Size-Stacking FAQ",
+      "page_ref": "CRB p. 212; FAQ #v5748eaic9t5u",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9t5u",
+      "lean_theorem": "PF1e.actual_size_spells_never_stack",
+      "rule": "At most ONE actual size increase and ONE effective size increase may stack; Polymorph suppresses non-polymorph actual size spells."
+    },
+    "A_COMBAT_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 302 (Natural Attacks) & Haste FAQ",
+      "errata_url": null,
+      "lean_theorem": "PF1e.mixed_routine_demotes_natural_to_secondary",
+      "rule": "Mixing manufactured weapons demotes all natural attacks to secondary (-5, 0.5x Str); occupied weapon/shield limbs cannot make natural attacks; Haste never adds a secondary natural attack."
+    },
+    "A_COMBAT_03": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 179, p. 201, Vital Strike FAQ",
+      "errata_url": null,
+      "lean_theorem": "PF1e.pf1e_additive_multipliers",
+      "rule": "Multipliers combine additively (m1 + m2 - 1; x3+x3=x5); Vital Strike is legal ONLY on a standard Attack action."
+    },
+    "A_COMBAT_04": {
+      "source_book": "Core Rulebook / Ultimate Magic",
+      "page_ref": "CRB p. 188; UM p. 10 (Magus FAQ)",
+      "errata_url": null,
+      "lean_theorem": "PF1e.immediate_action_consumes_next_turn_swift",
+      "rule": "One swift action per round (off-turn immediate consumes next turn's swift); Magus Spell Combat requires a free hand; Spellstrike spell crit is always x2."
     }
   }
 }
