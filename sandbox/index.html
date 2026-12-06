@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PF1e v4.0 Whole-System Tabletop Sandbox &amp; AP Campaign Runner</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --sec: #1e293b; --border: #334155;
+    --fg: #f1f5f9; --muted: #94a3b8; --primary: #3b82f6;
+    --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444; --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, sans-serif; font-size: 13px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .brand { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin-right: 4px; }
+  select, input, button {
+    background: var(--sec); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button:hover { border-color: var(--primary); }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.purple { background: rgba(167,139,250,0.22); border-color: var(--purple); color: #ddd6fe; }
+  button.ok { background: rgba(34,197,94,0.18); border-color: var(--ok); color: #86efac; }
+  button.warn { background: rgba(245,158,11,0.18); border-color: var(--warn); color: #fde68a; }
+  button.danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
+  button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .partybar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; margin-bottom: 10px; font-size: 12px;
+  }
+  .layout {
+    display: grid; grid-template-columns: 430px minmax(280px, 1fr) minmax(300px, 1fr);
+    gap: 12px; align-items: start;
+  }
+  @media (max-width: 1120px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ptitle {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+  }
+  .turn-banner {
+    padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .turn-hero { background: rgba(59,130,246,0.2); border: 1px solid var(--primary); }
+  .turn-mon { background: rgba(239,68,68,0.2); border: 1px solid var(--danger); }
+  .turn-win { background: rgba(34,197,94,0.22); border: 1px solid var(--ok); }
+
+  .act-list { display: flex; flex-direction: column; gap: 5px; max-height: 290px; overflow-y: auto; }
+  .act-btn { text-align: left; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .act-btn.hint { border-color: var(--ok); background: rgba(34,197,94,0.12); }
+  .tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .override-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .box { background: var(--sec); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .log-box { max-height: 210px; overflow-y: auto; font-size: 11.5px; line-height: 1.45; }
+  .log-line { padding: 2px 0; border-bottom: 1px solid rgba(51,65,85,0.45); }
+  .tms-line { font-size: 11px; color: #6ee7b7; padding: 2px 0; }
+  .cand-item { padding: 4px 0; border-bottom: 1px solid rgba(51,65,85,0.45); }
+  .cand-item:last-child { border-bottom: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .loot-card { background: var(--bg); border: 1px solid var(--warn); border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">PF1e v4.0 Sandbox</span>
+  <select id="presetSel"></select>
+  <select id="tplSel" title="Apply any official PF1e Monster Template"></select>
+  <input id="seedInp" type="number" value="12" style="width:62px;" title="RNG Seed" />
+  <button class="primary" id="btnNew">Skirmish</button>
+  <button class="purple" id="btnRoguelike">4-Room Roguelike</button>
+  <span style="color:var(--muted);">|</span>
+  <select id="apSel" title="Choose any of 8 official Paizo Adventure Paths"></select>
+  <button class="ok" id="btnCampaign">Start AP Campaign (Ch 1–5)</button>
+  <span style="color:var(--muted);">|</span>
+  <input id="searchInp" type="text" placeholder="Search 13,312 monsters..." style="width:170px;" />
+  <button id="btnAddCustom">Fight Custom</button>
+</div>
+
+<div class="partybar">
+  <span style="font-weight:700;color:var(--muted);">22-CLASS PARTY (12 BASE + 10 PRESTIGE):</span>
+  <select id="cls0"></select><select id="cls1"></select><select id="cls2"></select><select id="cls3"></select>
+  <label>Lv <input id="lvlInp" type="number" min="3" max="15" value="6" style="width:48px;" /></label>
+  <label><input id="wblChk" type="checkbox" checked /> WBL Gear</label>
+  <label><input id="featChk" type="checkbox" checked /> Auto-Feats</label>
+  <label><input id="presChk" type="checkbox" checked /> Auto-Prestige (Lv 8+)</label>
+  <span id="wblSummary" class="mono" style="color:#86efac;margin-left:auto;"></span>
+</div>
+
+<div class="layout">
+  <!-- LEFT: SVG TACTICAL BOARD -->
+  <div class="panel">
+    <div id="turnBanner" class="turn-banner turn-hero">Loading...</div>
+    <svg id="board" viewBox="0 0 408 408" width="408" height="408"
+         style="border-radius:8px;border:1px solid var(--border);background:#070d1a;display:block;margin:0 auto;"></svg>
+    <div class="legend">
+      <span><span class="swatch" style="background:#3b82f6;"></span>Party</span>
+      <span><span class="swatch" style="background:#22d3ee;"></span>Summon</span>
+      <span><span class="swatch" style="background:#10b981;"></span>Polymorph</span>
+      <span><span class="swatch" style="background:#ef4444;"></span>Monsters</span>
+      <span><span class="swatch" style="background:rgba(34,197,94,0.35);"></span>0-AoO</span>
+      <span><span class="swatch" style="background:rgba(167,139,250,0.4);"></span>Web/Mist</span>
+      <span><span class="swatch" style="background:#facc15;"></span>Flank</span>
+      <span><span class="swatch" style="background:#ec4899;"></span>Trap</span>
+    </div>
+    <div id="templateStatus" style="font-size:11.5px;color:var(--warn);min-height:16px;"></div>
+
+    <!-- ROGUELIKE BETWEEN-ROOM BAR -->
+    <div id="rogueBar" class="box" style="display:none;">
+      <div class="ptitle"><span>Roguelike Dungeon Progress</span><span id="rogueStats" class="mono"></span></div>
+      <div id="rogueActions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;"></div>
+      <div id="lootContainer"></div>
+    </div>
+  </div>
+
+  <!-- MIDDLE: PLAYER CONTROLS + COMBAT LOG -->
+  <div class="panel">
+    <div class="ptitle">
+      <span>Active Turn Controls</span>
+      <div style="display:flex;gap:5px;">
+        <button class="ok" id="btnAutoHero">Auto-Play Hero</button>
+        <button class="danger" id="btnStepAI">Step Monster AI</button>
+      </div>
+    </div>
+    <div class="box" id="templateBar" style="display:none;">
+      <div class="ptitle" style="margin-bottom:5px;"><span>Place Manual AoE / Terrain</span><button id="btnCancelTpl" style="padding:2px 6px;">Cancel</button></div>
+      <div id="tplButtons" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+    </div>
+    <div class="act-list" id="actionList"></div>
+
+    <div class="ptitle" style="margin-top:4px;"><span>Combat Log</span><span id="statLine" class="mono"></span></div>
+    <div class="box log-box" id="combatLog"></div>
+  </div>
+
+  <!-- RIGHT: MONSTER MIND + WBL RECEIPTS -->
+  <div class="panel">
+    <div class="ptitle"><span>Live GM Override Directive</span><span id="ovrBadge" class="mono">normal</span></div>
+    <div class="override-bar" id="overrideBar"></div>
+
+    <div class="ptitle"><span>Last Monster Decision Receipt</span><span id="recLat" class="mono"></span></div>
+    <div class="box" id="receiptBox"><span style="color:var(--muted);">Step a monster turn to inspect its receipt.</span></div>
+
+    <div class="ptitle"><span>Monster AI's Zero-Leak Belief Board</span></div>
+    <div class="box mono" id="monBeliefs" style="line-height:1.45;"></div>
+
+    <div class="ptitle"><span>Party's Zero-Leak Belief Board</span></div>
+    <div class="box mono" id="partyBeliefs" style="line-height:1.45;"></div>
+
+    <div class="ptitle"><span>Recent TMS / Stealth / Epoch Events</span></div>
+    <div class="box" id="tmsBox" style="max-height:110px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+let STATE = null;
+let TPL_MODE = null;
+let TPL_PREVIEW = null;
+let CUSTOM_MONS = [];
+const CELL = 34;
+
+async function api(path, body = null) {
+  const opts = body !== null
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'GET' };
+  const r = await fetch(path, opts);
+  return await r.json();
+}
+
+function getPartyCfg() {
+  return {
+    party_classes: [0, 1, 2, 3].map(i => document.getElementById('cls' + i).value),
+    party_level: parseInt(document.getElementById('lvlInp').value || '6', 10),
+    optimize_wbl: document.getElementById('wblChk').checked,
+    optimize_feats: document.getElementById('featChk').checked,
+    enable_prestige: document.getElementById('presChk').checked,
+  };
+}
+
+function shortNm(name) {
+  return name.split(' ')[0].slice(0, 4);
+}
+
+function renderBoard() {
+  if (!STATE) return;
+  const svg = document.getElementById('board');
+  let p = [];
+  const wallSet = new Set(STATE.walls.map(w => `${w[0]},${w[1]}`));
+  const objSet = new Set(STATE.objectives.map(o => `${o[0]},${o[1]}`));
+  const modMap = {};
+  for (const m of STATE.modifiers) modMap[`${m.x},${m.y}`] = m;
+  const trapMap = {};
+  for (const tr of (STATE.traps || [])) trapMap[`${tr.x},${tr.y}`] = tr;
+  const tplSet = new Set((TPL_PREVIEW && TPL_PREVIEW.tiles || []).map(t => `${t[0]},${t[1]}`));
+
+  for (let gx = 0; gx < STATE.map_w; gx++) {
+    for (let gy = 0; gy < STATE.map_h; gy++) {
+      const k = `${gx},${gy}`;
+      let fill = 'transparent', stroke = 'rgba(148,163,184,0.14)', sw = 0.8;
+      if (wallSet.has(k)) fill = 'rgba(100,116,139,0.65)';
+      else if (tplSet.has(k)) fill = (TPL_PREVIEW.allies && TPL_PREVIEW.allies.length > 0) ? 'rgba(239,68,68,0.42)' : 'rgba(249,115,22,0.40)';
+      else if (trapMap[k]) { fill = 'rgba(236,72,153,0.32)'; stroke = '#ec4899'; sw = 1.4; }
+      else if (modMap[k]) fill = 'rgba(167,139,250,0.30)';
+      else if (STATE.active_team === 0 && STATE.reachable[k]) {
+        const r = STATE.reachable[k];
+        if (r.flanks && r.flanks.length > 0) { fill = 'rgba(250,204,21,0.28)'; stroke = '#facc15'; sw = 1.4; }
+        else if (r.aoos === 0) fill = 'rgba(34,197,94,0.16)';
+        else fill = 'rgba(245,158,11,0.22)';
+      } else if (objSet.has(k)) { fill = 'rgba(245,158,11,0.16)'; stroke = 'rgba(245,158,11,0.75)'; }
+      p.push(`<rect data-x="${gx}" data-y="${gy}" x="${gx*CELL}" y="${gy*CELL}" width="${CELL}" height="${CELL}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" style="cursor:pointer;" />`);
+    }
+  }
+  for (const u of STATE.units) {
+    if (!u.alive) continue;
+    const x = u.x * CELL + 2, y = u.y * CELL + 2, w = u.fp * CELL - 4, h = u.fp * CELL - 4;
+    const isAct = (u.uid === STATE.active_uid);
+    const fill = u.team === 0
+      ? (u.is_summon ? 'rgba(34,211,238,0.88)' : (u.polymorph_form ? 'rgba(16,185,129,0.88)' : 'rgba(59,130,246,0.88)'))
+      : (u.is_summon ? 'rgba(244,114,182,0.85)' : (u.hidden ? 'rgba(239,68,68,0.35)' : 'rgba(239,68,68,0.85)'));
+    const stroke = isAct ? '#facc15' : (u.polymorph_form ? '#34d399' : (u.prone ? '#f59e0b' : '#e2e8f0'));
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${isAct?2.6:(u.polymorph_form?2.0:1.1)}" ${u.hidden?'stroke-dasharray="4,3"':''} pointer-events="none" />`);
+    const hpF = Math.max(0, Math.min(1, u.hp / Math.max(1, u.max_hp)));
+    p.push(`<rect x="${x+3}" y="${y+h-6}" width="${w-6}" height="4" rx="1.5" fill="rgba(15,23,42,0.8)" pointer-events="none" />`);
+    p.push(`<rect x="${x+3}" y="${y+h-6}" width="${(w-6)*hpF}" height="4" rx="1.5" fill="${hpF>0.45?'#22c55e':'#f59e0b'}" pointer-events="none" />`);
+    const tag = (u.is_summon ? 'S' : '') + (u.mirror_images > 0 ? `I${u.mirror_images}` : '') + (u.z > 0 ? `^${u.z}` : '') + (u.prone ? 'P' : '') + (u.hidden ? '?' : '');
+    p.push(`<text x="${x+w/2}" y="${y+h/2-2}" text-anchor="middle" dominant-baseline="central" fill="#0b1120" font-size="${u.fp>1?12:9.5}" font-weight="800" pointer-events="none">${shortNm(u.name)}${tag?' '+tag:''}</text>`);
+    p.push(`<text x="${x+w/2}" y="${y+h-11}" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="700" pointer-events="none">${u.hp}/${u.max_hp}</text>`);
+  }
+  svg.innerHTML = p.join('');
+
+  svg.querySelectorAll('rect[data-x]').forEach(el => {
+    const gx = parseInt(el.dataset.x, 10), gy = parseInt(el.dataset.y, 10);
+    el.onmouseenter = async () => {
+      if (!TPL_MODE) return;
+      if (TPL_MODE.kind === 'summon') {
+        TPL_PREVIEW = { tiles: [[gx, gy]], enemies: [], allies: [] };
+        document.getElementById('templateStatus').textContent = `Summon ${TPL_MODE.name} @ (${gx},${gy}) — click to conjure!`;
+        renderBoard(); return;
+      }
+      TPL_PREVIEW = await api('/api/preview_aoe', { kind: TPL_MODE.kind, ability_idx: TPL_MODE.idx, cx: gx, cy: gy });
+      document.getElementById('templateStatus').textContent =
+        `${TPL_MODE.name} @ (${gx},${gy}) -> Enemies: [${TPL_PREVIEW.enemies.join(', ') || 'none'}] | Allies: [${TPL_PREVIEW.allies.join(', ') || '0 FF!'}]`;
+      renderBoard();
+    };
+    el.onclick = async () => {
+      if (TPL_MODE) {
+        const u = STATE.units.find(x => x.uid === STATE.active_uid);
+        STATE = await api('/api/player_action', {
+          kind: TPL_MODE.kind, dest: [u.x, u.y], dest_z: u.z,
+          target_uid: -1, ability_idx: TPL_MODE.idx, aoe_center: [gx, gy], path_aoos: 0, move_cost: 0
+        });
+        TPL_MODE = null; TPL_PREVIEW = null;
+        document.getElementById('templateStatus').textContent = '';
+        renderAll(); return;
+      }
+      const k = `${gx},${gy}`;
+      if (STATE.active_team === 0 && STATE.reachable[k]) {
+        const r = STATE.reachable[k];
+        STATE = await api('/api/player_action', {
+          kind: 'disengage', dest: [gx, gy], dest_z: 0, target_uid: -1, ability_idx: 0, aoe_center: [-1, -1], path_aoos: r.aoos, move_cost: r.cost
+        });
+        renderAll();
+      }
+    };
+  });
+}
+
+function renderAll() {
+  if (!STATE) return;
+  const tb = document.getElementById('turnBanner');
+  if (STATE.winner !== null) {
+    tb.className = 'turn-banner turn-win';
+    tb.innerHTML = `<span>${STATE.winner === 0 ? 'ROOM CLEARED (Party Wins)' : 'DEFEAT (Monsters Win)'}</span><span>Round ${STATE.round}</span>`;
+  } else if (STATE.active_team === 0) {
+    tb.className = 'turn-banner turn-hero';
+    tb.innerHTML = `<span>YOUR TURN: ${STATE.active_name}</span><span>Round ${STATE.round}</span>`;
+  } else {
+    tb.className = 'turn-banner turn-mon';
+    tb.innerHTML = `<span>MONSTER TURN: ${STATE.active_name}</span><span>Round ${STATE.round}</span>`;
+  }
+
+  // WBL & Feats summary badge
+  const pc = STATE.party_config;
+  if (pc && pc.gear_receipts) {
+    const totSpent = pc.gear_receipts.reduce((s, r) => s + (r.spent_gp || 0), 0);
+    const totFeats = (pc.feat_lists || []).reduce((s, f) => s + (f ? f.length : 0), 0);
+    document.getElementById('wblSummary').textContent = `Lv ${pc.level} · ${totSpent.toLocaleString()} gp (0 ovl) · ${totFeats} Feats`;
+  }
+
+  // Roguelike & AP Campaign panel
+  const rg = STATE.roguelike;
+  const rbar = document.getElementById('rogueBar');
+  if (rg && rg.active) {
+    rbar.style.display = 'block';
+    document.getElementById('rogueStats').textContent = rg.campaign_mode
+      ? `${rg.ap_title} · Ch ${rg.chapter}/5 · Rm ${rg.room_idx + 1}/${rg.total_rooms} · ${(rg.xp||0).toLocaleString()} XP · ${(rg.gold||0).toLocaleString()} gp · Wand ${rg.wand_charges}`
+      : `Room ${rg.room_idx + 1}/${rg.total_rooms} · Wand CLW: ${rg.wand_charges} chg`;
+    let acts = [];
+    if (STATE.winner === 0 && rg.room_idx + 1 < rg.total_rooms) {
+      if (rg.campaign_mode && rg.needs_campfire) {
+        acts.push(`<button class="ok" onclick="campfireRest()">Campfire Rest &amp; Level Up to Ch ${rg.chapter + 1} &rarr;</button>`);
+      } else {
+        acts.push(`<button class="ok" onclick="useWand()">Heal Party w/ Wand CLW (${rg.wand_charges})</button>`);
+        acts.push(`<button class="primary" onclick="nextRoom()">Enter Room ${rg.room_idx + 2} &rarr;</button>`);
+      }
+    }
+    document.getElementById('rogueActions').innerHTML = acts.join('');
+    if (STATE.winner === 0 && rg.loot_offers && rg.loot_offers.length && !rg.loot_claimed) {
+      const heroes = STATE.units.filter(u => u.team === 0 && u.alive);
+      document.getElementById('lootContainer').innerHTML = rg.loot_offers.map(o => `
+        <div class="loot-card">
+          <div style="font-weight:700;">${o.name} <span class="mono" style="color:var(--muted);">(${o.slot} · ${o.price} gp)</span></div>
+          <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;">
+            ${heroes.map(h => `<button style="padding:2px 6px;font-size:11px;" onclick="claimLoot(${o.idx}, ${h.uid})">Give to ${h.name}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      document.getElementById('lootContainer').innerHTML = '';
+    }
+  } else {
+    rbar.style.display = 'none';
+  }
+
+  // Template bar
+  const actU = STATE.units.find(u => u.uid === STATE.active_uid);
+  const tplBar = document.getElementById('templateBar');
+  if (actU && actU.team === 0 && STATE.winner === null) {
+    const btns = [];
+    for (const a of actU.aoes) if (a.uses !== 0 && a.cd === 0) btns.push(`<button class="warn" onclick="startTpl('aoe',${a.idx},'${a.name}')">Aim ${a.name}</button>`);
+    for (const t of actU.terrains) if (t.uses > 0) btns.push(`<button class="warn" onclick="startTpl('terrain',${t.idx},'${t.name}')">Place ${t.name}</button>`);
+    for (const s of (actU.summons || [])) if (s.uses > 0) btns.push(`<button class="purple" onclick="startTpl('summon',${s.idx},'${s.name} (${s.creature})')">Summon ${s.creature}</button>`);
+    for (const p of (actU.polymorphs || [])) if (p.uses > 0 && !actU.polymorph_form) btns.push(`<button class="ok" onclick="castPoly(${p.idx})">Polymorph: ${p.form}</button>`);
+    tplBar.style.display = btns.length ? 'block' : 'none';
+    document.getElementById('tplButtons').innerHTML = btns.join('');
+  } else {
+    tplBar.style.display = 'none';
+  }
+
+  // Legal Actions
+  const al = document.getElementById('actionList');
+  if (STATE.winner !== null) al.innerHTML = '<div class="box">Encounter complete!</div>';
+  else if (STATE.active_team === 1) al.innerHTML = `<div class="box">Monster turn: <b>${STATE.active_name}</b>. Click <b>Step Monster AI</b>!</div>`;
+  else {
+    const hintDesc = STATE.ai_hint ? STATE.ai_hint.desc : '';
+    al.innerHTML = STATE.legal_actions.slice(0, 18).map((a, idx) =>
+      `<button class="act-btn ${a.desc===hintDesc?'hint':''}" onclick="doAct(${idx})">
+        <span>${a.desc===hintDesc?'★ ':''}${a.desc}</span><span class="tag">${a.kind}</span>
+      </button>`
+    ).join('');
+  }
+
+  // Overrides
+  document.getElementById('ovrBadge').textContent = STATE.gm_override;
+  const ovModes = [['normal','Normal'],['reckless','Reckless'],['cautious','Cautious'],['retreat','Retreat'],['focus:0','Focus #1'],['focus:1','Focus #2'],['focus:2','Focus #3'],['focus:3','Focus #4']];
+  document.getElementById('overrideBar').innerHTML = ovModes.map(([m, l]) => `<button class="${STATE.gm_override===m?'active':''}" onclick="setOvr('${m}')">${l}</button>`).join('');
+
+  // Receipt
+  const rec = STATE.last_monster_receipt;
+  if (rec) {
+    document.getElementById('recLat').textContent = `${rec.latency_ms.toFixed(2)} ms`;
+    document.getElementById('receiptBox').innerHTML = `
+      <div style="font-weight:700;">R${rec.round_num} · ${rec.actor_name} <span style="color:var(--muted);font-weight:400;">(${rec.role})</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">${rec.doctrine} · Override: ${rec.override_mode}</div>
+      <div style="font-weight:700;color:#60a5fa;margin-bottom:5px;">▶ ${rec.chosen_action}</div>
+      ${(rec.top_candidates||[]).map((c,i) => `<div class="cand-item"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:11.5px;"><span>${i===0?'★ ':''}${c.action_desc}</span><span class="mono" style="color:#60a5fa;">${c.total_score.toFixed(1)}</span></div><div class="mono" style="color:var(--muted);font-size:10.5px;">hp=${c.hp_swing.toFixed(1)} · thr=-${c.threat_cost.toFixed(1)} · crd=+${c.coord_bonus.toFixed(1)} · voi=+${c.voi_bonus.toFixed(1)}</div></div>`).join('')}
+    `;
+  }
+
+  document.getElementById('monBeliefs').innerHTML = Object.entries(STATE.monster_beliefs || {}).map(([k, v]) => `<div><b>${k}:</b> ${v}</div>`).join('') || 'None';
+  document.getElementById('partyBeliefs').innerHTML = Object.entries(STATE.party_beliefs || {}).map(([k, v]) => `<div><b>${k}:</b> ${v}</div>`).join('') || 'None';
+  const allTms = [...(STATE.monster_tms || []).map(x => '[Mon] ' + x), ...(STATE.party_tms || []).map(x => '[Party] ' + x)];
+  document.getElementById('tmsBox').innerHTML = allTms.length ? allTms.map(x => `<div class="tms-line">• ${x}</div>`).join('') : '<span style="color:var(--muted);font-size:11px;">No TMS events yet.</span>';
+  document.getElementById('combatLog').innerHTML = (STATE.combat_log || []).slice().reverse().map(l => `<div class="log-line">${l}</div>`).join('');
+  const st = STATE.stats || {};
+  document.getElementById('statLine').textContent = `Flk:${st.flank_attacks||0} Sum:${st.summons_spawned||0} Poly:${st.polymorphs_cast||0} Img:${st.images_popped||0}`;
+  renderBoard();
+}
+
+window.startTpl = (kind, idx, name) => { TPL_MODE = { kind, idx, name }; TPL_PREVIEW = null; document.getElementById('templateStatus').textContent = `Click any square to place ${name}!`; };
+window.castPoly = async (idx) => {
+  const u = STATE.units.find(x => x.uid === STATE.active_uid);
+  STATE = await api('/api/player_action', { kind: 'polymorph', dest: [u.x, u.y], dest_z: u.z, target_uid: u.uid, ability_idx: idx, aoe_center: [-1, -1], path_aoos: 0, move_cost: 0 });
+  renderAll();
+};
+window.doAct = async (idx) => { STATE = await api('/api/player_action', STATE.legal_actions[idx]); renderAll(); };
+window.setOvr = async (mode) => { STATE = await api('/api/override', { mode }); renderAll(); };
+window.claimLoot = async (oi, hu) => { STATE = await api('/api/draft_loot', { offer_idx: oi, hero_uid: hu }); renderAll(); };
+window.useWand = async () => { STATE = await api('/api/use_wand', {}); renderAll(); };
+window.nextRoom = async () => { STATE = await api('/api/next_room', {}); renderAll(); };
+window.campfireRest = async () => { STATE = await api('/api/campfire_rest', {}); renderAll(); };
+
+document.getElementById('btnCancelTpl').onclick = () => { TPL_MODE = null; TPL_PREVIEW = null; document.getElementById('templateStatus').textContent = ''; renderBoard(); };
+document.getElementById('btnStepAI').onclick = async () => { STATE = await api('/api/step_ai', {}); renderAll(); };
+document.getElementById('btnAutoHero').onclick = async () => { STATE = await api('/api/auto_player', {}); renderAll(); };
+document.getElementById('btnNew').onclick = async () => {
+  STATE = await api('/api/new_game', { preset_id: document.getElementById('presetSel').value, template: document.getElementById('tplSel').value, seed: parseInt(document.getElementById('seedInp').value || '12', 10), ...getPartyCfg() });
+  renderAll();
+};
+document.getElementById('btnRoguelike').onclick = async () => {
+  STATE = await api('/api/start_roguelike', { seed: parseInt(document.getElementById('seedInp').value || '42', 10), ...getPartyCfg() });
+  renderAll();
+};
+document.getElementById('btnCampaign').onclick = async () => {
+  STATE = await api('/api/start_campaign', { ap_key: document.getElementById('apSel').value, seed: parseInt(document.getElementById('seedInp').value || '42', 10), ...getPartyCfg() });
+  renderAll();
+};
+document.getElementById('btnAddCustom').onclick = async () => {
+  const q = document.getElementById('searchInp').value.trim();
+  if (!q) return;
+  const res = await api('/api/search?q=' + encodeURIComponent(q));
+  if (!res.length) return alert('No matching monster found.');
+  CUSTOM_MONS.push(res[0].name);
+  if (CUSTOM_MONS.length > 4) CUSTOM_MONS = [res[0].name];
+  STATE = await api('/api/new_game', { custom_monsters: CUSTOM_MONS, template: document.getElementById('tplSel').value, seed: parseInt(document.getElementById('seedInp').value || '12', 10), ...getPartyCfg() });
+  renderAll();
+};
+
+(async () => {
+  const [presets, tpls, classes, aps] = await Promise.all([api('/api/presets'), api('/api/templates'), api('/api/classes'), api('/api/ap_catalog')]);
+  const ps = document.getElementById('presetSel');
+  for (const [k, v] of Object.entries(presets)) { const o = document.createElement('option'); o.value = k; o.textContent = v.title; ps.appendChild(o); }
+  const ts = document.getElementById('tplSel');
+  for (const t of tpls.featured) { const o = document.createElement('option'); o.value = t; o.textContent = t ? `Template: ${t}` : 'No Template'; ts.appendChild(o); }
+  const as = document.getElementById('apSel');
+  for (const [k, v] of Object.entries(aps)) { const o = document.createElement('option'); o.value = k; o.textContent = `AP: ${v.title}`; as.appendChild(o); }
+  const defaults = ['Fighter', 'Rogue', 'Cleric', 'Wizard'];
+  for (let i = 0; i < 4; i++) {
+    const cs = document.getElementById('cls' + i);
+    for (const c of classes) { const o = document.createElement('option'); o.value = c; o.textContent = c; if (c === defaults[i]) o.selected = true; cs.appendChild(o); }
+  }
+  STATE = await api('/api/state');
+  renderAll();
+})();
+</script>
+</body>
+</html>

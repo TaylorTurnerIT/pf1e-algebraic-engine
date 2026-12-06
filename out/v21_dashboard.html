@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PF1e Engine v2.1 — Native CMA-ES Retraining &amp; Maneuvers</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+  }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .sec-title { font-size: 14px; font-weight: 700; color: var(--foreground); }
+  .sec-sub { font-size: 11.5px; color: var(--muted-foreground); }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--secondary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 11px;
+  }
+  .kpi-t { font-size: 10.5px; font-weight: 600; color: var(--muted-foreground); }
+  .kpi-v { font-size: 16px; font-weight: 750; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi-s { font-size: 10.5px; color: var(--muted-foreground); line-height: 1.3; }
+
+  .two-col {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start;
+  }
+  @media (max-width: 620px) { .two-col { grid-template-columns: 1fr; } }
+
+  .d-row {
+    display: grid;
+    grid-template-columns: 74px minmax(76px, 1fr) 48px 116px;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 11.5px;
+  }
+  .d-lbl { font-family: var(--font-mono, monospace); font-size: 11px; color: var(--foreground); }
+  .d-track {
+    position: relative; height: 12px; background: var(--secondary);
+    border-radius: 4px; overflow: hidden;
+  }
+  .d-zero {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+    background: var(--border);
+  }
+  .d-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
+  .d-val { font-family: var(--font-mono, monospace); font-size: 11px; text-align: right; font-weight: 650; }
+  .d-note { font-size: 10.5px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pos { color: var(--success, #22c55e); font-weight: 650; }
+  .neg { color: var(--chart-5, #fb7185); font-weight: 650; }
+  .neu { color: var(--muted-foreground); }
+  .muted { color: var(--muted-foreground); font-size: 11px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted-foreground);
+    padding: 5px 7px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 6px 7px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .proof-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .chip {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    background: var(--secondary); border: 1px solid var(--border);
+  }
+  .chip b { color: var(--success, #22c55e); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">PF1e Engine v2.1 — Native 6x16 CMA-ES Retraining &amp; New Mechanics</div>
+      <div class="sec-sub">Strict 50/50 split (376 train / 376 held-out CR 4-7 creatures) | 70.32s runtime</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-t">Held-Out 3v3 Squads</div>
+        <div class="kpi-v pos">54.0% vs 46.0%</div>
+        <div class="kpi-s">+8.0 pp mirror-paired gain across 50 unseen fights</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-t">Monster PC KOs / Fight</div>
+        <div class="kpi-v">0.72 vs 0.65</div>
+        <div class="kpi-s">40 held-out 2-monster squads vs Lv 6 Party</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-t">Zero-Leak Stealth Proof</div>
+        <div class="kpi-v pos">0.0% div</div>
+        <div class="kpi-s">Teleporting invisible Drider yields identical AI turn</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-t">Playable Sandbox API</div>
+        <div class="kpi-v pos">PASS</div>
+        <div class="kpi-s">8 presets + 2,925 Bestiary search + live AoE preview</div>
+      </div>
+    </div>
+    <div class="proof-strip">
+      <span class="chip"><b>PASS</b> Trip/Prone (27 trips / 24 fights)</span>
+      <span class="chip"><b>PASS</b> Acrobatics Tumble (8 tumbles in held-out 3v3)</span>
+      <span class="chip"><b>PASS</b> Invisibility Position Beliefs (18 stealth hides)</span>
+      <span class="chip"><b>PASS</b> Ready Spell Interrupt (18/30 Fireballs disrupted)</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Learned Native v2.1 Dial Shifts (W_v21 &minus; W_v1)</div>
+        <div class="sec-sub">Emergent PF1e action-economy calibration</div>
+      </div>
+      <div class="d-row">
+  <div class="d-lbl">standoff</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:45.0%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.831</div>
+  <div class="d-note">Ranged spacing</div>
+</div><div class="d-row">
+  <div class="d-lbl">dmg</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:36.6%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.677</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">focus</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:32.3%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.597</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">aoe</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:30.5%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.563</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">terrain_w</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:28.8%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.532</div>
+  <div class="d-note">Web / Mist control</div>
+</div><div class="d-row">
+  <div class="d-lbl">flank</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:24.1%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.446</div>
+  <div class="d-note">Delay-for-Flank</div>
+</div><div class="d-row">
+  <div class="d-lbl">engage</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:12.2%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.226</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">buff_w</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:9.5%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.175</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">aloft</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:3.8%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.071</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">ctrl</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:50%;width:0.9%;background:var(--chart-2,#34d399);"></div></div>
+  <div class="d-val pos">+0.017</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">survive</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:43.6%;width:6.4%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.118</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">charge_bold</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:43.3%;width:6.7%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.124</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">kill</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:40.6%;width:9.4%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.173</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">voi_w</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:38.1%;width:11.9%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.220</div>
+  <div class="d-note"></div>
+</div><div class="d-row">
+  <div class="d-lbl">aoo_avoid</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:25.3%;width:24.7%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.456</div>
+  <div class="d-note">Acrobatics Tumble</div>
+</div><div class="d-row">
+  <div class="d-lbl">heal_w</div>
+  <div class="d-track"><div class="d-zero"></div><div class="d-bar" style="left:21.5%;width:28.5%;background:var(--chart-5,#fb7185);"></div></div>
+  <div class="d-val neg">-0.527</div>
+  <div class="d-note">Avoids chip healing</div>
+</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">CMA-ES Training Trajectory (16 Gens)</div>
+        <div class="sec-sub">Best (green) vs Mean (blue)</div>
+      </div>
+      <svg viewBox="0 0 310 130" width="100%" height="145" style="display:block;">
+        <line x1="30" y1="108" x2="298" y2="108" stroke="var(--border)" stroke-width="1" />
+        <line x1="30" y1="14" x2="30" y2="108" stroke="var(--border)" stroke-width="1" />
+        <polyline fill="none" stroke="var(--chart-1,#60a5fa)" stroke-width="2" points="30.0,82.9 47.9,90.4 65.7,73.8 83.6,75.2 101.5,71.5 119.3,77.0 137.2,73.9 155.1,78.1 172.9,85.1 190.8,72.8 208.7,72.3 226.5,85.4 244.4,44.1 262.3,99.0 280.1,82.2 298.0,44.9" />
+        <polyline fill="none" stroke="var(--chart-2,#34d399)" stroke-width="2.4" points="30.0,69.3 47.9,87.3 65.7,61.8 83.6,72.5 101.5,48.7 119.3,74.2 137.2,48.8 155.1,76.8 172.9,83.8 190.8,69.3 208.7,49.0 226.5,83.2 244.4,23.0 262.3,55.2 280.1,61.1 298.0,34.6" />
+        <text x="30" y="124" fill="var(--muted-foreground)" font-size="9.5">Gen 1</text>
+        <text x="298" y="124" text-anchor="end" fill="var(--muted-foreground)" font-size="9.5">Gen 16</text>
+        <text x="26" y="20" text-anchor="end" fill="var(--muted-foreground)" font-size="9">0.56</text>
+        <text x="26" y="108" text-anchor="end" fill="var(--muted-foreground)" font-size="9">0.35</text>
+      </svg>
+      <div style="margin-top:8px;font-size:11.5px;color:var(--muted-foreground);">
+        CMA-ES raised <b style="color:var(--foreground);">terrain_w (+0.53)</b>, <b style="color:var(--foreground);">standoff (+0.83)</b>, and <b style="color:var(--foreground);">flank (+0.45)</b>, while cutting <b style="color:var(--foreground);">heal_w (&minus;0.53)</b> to avoid low-value mid-combat chip healing and <b style="color:var(--foreground);">aoo_avoid (&minus;0.46)</b> now that Acrobatics Tumble bypasses reach.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">Boss Encounter Stress-Test (Party W_v21 vs Party W_v1)</div>
+      <div class="sec-sub">8 seeds per boss encounter against fixed W_v1 monsters</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Boss Encounter</th>
+          <th class="num">W_v21 Win (Rem HP)</th>
+          <th class="num">W_v1 Win (Rem HP)</th>
+          <th class="num">Delta (Win / HP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><b>Brine + White Dragon</b></td>
+  <td class="num"><b>100%</b> <span class="muted">(69% HP)</span></td>
+  <td class="num">100% <span class="muted">(57% HP)</span></td>
+  <td class="num"><span class="pos">+0 pp / +11.7 HP</span></td>
+</tr><tr>
+  <td><b>2x Bralani Azata</b></td>
+  <td class="num"><b>25%</b> <span class="muted">(62% HP)</span></td>
+  <td class="num">0% <span class="muted">(58% HP)</span></td>
+  <td class="num"><span class="pos">+25 pp / +3.6 HP</span></td>
+</tr><tr>
+  <td><b>Drider + Troll + Wolf</b></td>
+  <td class="num"><b>100%</b> <span class="muted">(54% HP)</span></td>
+  <td class="num">100% <span class="muted">(56% HP)</span></td>
+  <td class="num"><span class="neu">+0 pp / -1.7 HP</span></td>
+</tr><tr>
+  <td><b>2x Troll + Wolf</b></td>
+  <td class="num"><b>100%</b> <span class="muted">(57% HP)</span></td>
+  <td class="num">75% <span class="muted">(49% HP)</span></td>
+  <td class="num"><span class="pos">+25 pp / +7.6 HP</span></td>
+</tr><tr>
+  <td><b>2x Brain Ooze</b></td>
+  <td class="num"><b>100%</b> <span class="muted">(85% HP)</span></td>
+  <td class="num">100% <span class="muted">(93% HP)</span></td>
+  <td class="num"><span class="neg">+0 pp / -8.1 HP</span></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

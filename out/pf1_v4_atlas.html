@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PF1e v4.0 Expansion Atlas</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .wrap { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 620px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .kpi-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+  }
+  .kpi-val {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 3px 0 2px;
+  }
+  .kpi-sub { font-size: 11px; color: var(--muted-foreground); }
+  .c-primary { color: var(--primary); }
+  .c-success { color: var(--success); }
+  .c-warning { color: var(--warning); }
+  .c-danger { color: var(--destructive); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    border-radius: var(--radius, 8px);
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn:hover { color: var(--foreground); border-color: var(--primary); }
+  .tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground, #fff);
+  }
+
+  .pane { display: none; flex-direction: column; gap: 12px; }
+  .pane.active { display: flex; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-title { display: flex; flex-direction: column; gap: 2px; }
+  .card-title h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+  .card-sub { font-size: 11px; color: var(--muted-foreground); }
+
+  .bar-row { display: flex; flex-direction: column; gap: 3px; }
+  .bar-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .bar-name { font-weight: 700; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { width: 100%; height: 7px; border-radius: 4px; background: var(--secondary); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted-foreground); }
+  .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; text-align: right; }
+
+  .ap-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  @media (max-width: 620px) { .ap-grid { grid-template-columns: 1fr; } }
+  .ap-cell { display: flex; flex-direction: column; gap: 3px; }
+
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .pill-muted { background: var(--secondary); color: var(--muted-foreground); }
+  .pill-danger { background: var(--destructive-surface, rgba(239,68,68,0.16)); color: var(--destructive); }
+  .pill-warn { background: var(--warning-surface, rgba(245,158,11,0.16)); color: var(--warning); }
+  .pill-ok { background: var(--accent-surface, rgba(34,197,94,0.15)); color: var(--success); }
+
+  .stat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mini-box {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 9px 11px;
+  }
+  .mini-lbl { font-size: 10.5px; color: var(--muted-foreground); font-weight: 700; }
+  .mini-num { font-size: 16px; font-weight: 800; margin: 2px 0; }
+  .mini-note { font-size: 10.5px; color: var(--muted-foreground); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground, #fff);
+  }
+  .feat-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .feat-tag {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 6px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Feats &amp; Prestige Lift</div>
+      <div class="kpi-val c-success">+40.0 pp</div>
+      <div class="kpi-sub">60% &rarr; 100% CR 13+ wins</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Multi-Stage Spells</div>
+      <div class="kpi-val c-primary">-56% KOs</div>
+      <div class="kpi-sub">+20.1 pp party HP saved</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">8 AP Campaigns</div>
+      <div class="kpi-val c-warning">79.2% Clear</div>
+      <div class="kpi-sub">19/24 runs · 224 encounters</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Live Campaign Spells</div>
+      <div class="kpi-val">341 Sum</div>
+      <div class="kpi-sub">21 poly · 87 img pops</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="proofs">v4.0 Proofs &amp; 8-AP Arcs</button>
+    <button class="tab-btn" data-tab="prestige">10 Prestige Classes &amp; Feat DAG</button>
+    <button class="tab-btn" data-tab="telemetry">AP Chokepoints &amp; Telemetry</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="pane active" id="pane-proofs">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">
+          <h3>Feat-DAG &amp; Prestige Combat Proof</h3>
+          <span class="card-sub">Lv 10 Party vs CR 13+ Apex Gauntlet · 30 fights</span>
+        </div>
+        
+        <div class="bar-row">
+          <div class="bar-head">
+            <span class="bar-name">Base Party (No Feats)</span>
+            <span class="pill pill-warn">60% Win · 30% HP</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:60.0%;background:var(--warning);"></div></div>
+          <div class="bar-meta">
+            <span>6/10 wins · 6.1 avg rnds</span>
+            <span>2.00 PC KOs/fight</span>
+          </div>
+        </div>
+        
+        <div class="bar-row">
+          <div class="bar-head">
+            <span class="bar-name">Feat-DAG Optimized</span>
+            <span class="pill pill-ok">90% Win · 62% HP</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:90.0%;background:var(--chart-1);"></div></div>
+          <div class="bar-meta">
+            <span>9/10 wins · 5.7 avg rnds</span>
+            <span>0.60 PC KOs/fight</span>
+          </div>
+        </div>
+        
+        <div class="bar-row">
+          <div class="bar-head">
+            <span class="bar-name">Prestige + Feat-DAG</span>
+            <span class="pill pill-ok">100% Win · 68% HP</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10/10 wins · 5.5 avg rnds</span>
+            <span>0.60 PC KOs/fight</span>
+          </div>
+        </div>
+        
+        <div class="mini-box" style="margin-top:auto;">
+          <div class="mini-note">
+            <b>3,564</b> official feats indexed. 2-step DAG lookahead autonomously discovered <b>Spell Focus &rarr; Augment &rarr; Superior Summoning</b>.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h3>Live Multi-Stage Spell Ablation</h3>
+          <span class="card-sub">Summon Monster + Polymorph + Mirror Image · 24 fights</span>
+        </div>
+        <div class="stat-pair">
+          <div class="mini-box">
+            <div class="mini-lbl">With Multi-Stage</div>
+            <div class="mini-num c-success">0.58 KOs</div>
+            <div class="mini-note">71.4% HP · 11/12 wins</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-lbl">Without Multi-Stage</div>
+            <div class="mini-num c-warning">1.33 KOs</div>
+            <div class="mini-note">51.3% HP · 11/12 wins</div>
+          </div>
+        </div>
+        <div class="stat-pair">
+          <div class="mini-box">
+            <div class="mini-lbl">Dynamic Entities</div>
+            <div class="mini-num c-primary">59 Summons</div>
+            <div class="mini-note">23 live Polymorph shifts</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-lbl">Illusion Physics</div>
+            <div class="mini-num">41 Images</div>
+            <div class="mini-note">Exact 1/(N+1) figment pops</div>
+          </div>
+        </div>
+        <div class="mini-box" style="margin-top:auto;">
+          <div class="mini-note">
+            Summons soak focus fire and unlock flanking while <b>Beast Shape</b> and <b>Form of the Dragon</b> dynamically shift footprint, reach, flight, and breath weapons.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>8 Official Paizo Adventure Path Campaigns (Lv 4 &rarr; Lv 12)</h3>
+        <span class="card-sub">5 Chapters / 10 Rooms each · Campfire Level-Up + Prestige Unlock @ Lv 8 + Live Traps</span>
+      </div>
+      <div class="ap-grid">
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Kingmaker</span>
+            <span class="pill pill-danger">1/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:40.0%;background:var(--destructive);"></div></div>
+          <div class="bar-meta">
+            <span>4.0/10 rms · 33k gp</span>
+            <span class="trunc">Ch 1 (Bloody Skeletal Champion)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Curse of the Crimson Throne</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Carrion Crown</span>
+            <span class="pill pill-warn">0/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:90.0%;background:var(--warning);"></div></div>
+          <div class="bar-meta">
+            <span>9.0/10 rms · 71k gp</span>
+            <span class="trunc">Ch 5 (Hagmouth)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Iron Gods</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Hell's Rebels</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Reign of Winter</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Mummy's Mask</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+        <div class="ap-cell">
+          <div class="bar-head">
+            <span class="bar-name">Rappan Athuk</span>
+            <span class="pill pill-ok">3/3 Clear</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--success);"></div></div>
+          <div class="bar-meta">
+            <span>10.0/10 rms · 95k gp</span>
+            <span class="trunc">None (Full Clear)</span>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="pane" id="pane-prestige">
+    <div class="card">
+      <div class="card-title">
+        <h3>10 Official PF1e Prestige Classes (Level 10 · WBL + Feat-DAG Optimized)</h3>
+        <span class="card-sub">Click any prestige class to inspect its multiclass stack, stats, spells, and legal feat chain</span>
+      </div>
+      <div class="chip-row" id="prcChips"></div>
+      <div id="prcDetail"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="pane" id="pane-telemetry">
+    <div class="card">
+      <div class="card-title">
+        <h3>Full 8-AP Campaign Telemetry &amp; Chokepoints</h3>
+        <span class="card-sub">24 full campaigns · 81/112 traps spotted (72.3%)</span>
+      </div>
+      <div id="apFullTbl"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"prestige": [{"name": "Eldritch Knight", "stack": "Fighter 1 / Wizard 5 / Eldritch Knight 4", "bab": 7, "cl": 8, "hp": 90, "ac": 20, "saves": [16, 10, 11], "feats": ["Spell Penetration", "Toughness", "Improved Initiative", "Dodge", "Weapon Focus", "Combat Reflexes", "Iron Will", "Great Fortitude", "Lightning Reflexes"], "signature": "Full BAB + 9/10 Arcane Spellcasting + Combat Bonus Feats", "summons": ["Summon Monster IV"], "polymorphs": ["Beast Shape II"], "combat_power": 297.85, "wasted_bonuses": 0}, {"name": "Dragon Disciple", "stack": "Barbarian 1 / Magus 4 / Dragon Disciple 5", "bab": 7, "cl": 6, "hp": 102, "ac": 23, "saves": [17, 8, 12], "feats": ["Spell Penetration", "Toughness", "Improved Initiative", "Weapon Focus", "Spell Focus", "Arcane Strike"], "signature": "+4 Str, +2 Con, +3 Natural Armor, Breath Weapon, Form of the Dragon", "summons": [], "polymorphs": ["Form of the Dragon I"], "combat_power": 334.24, "wasted_bonuses": 0}, {"name": "Arcane Trickster", "stack": "Rogue 3 / Wizard 3 / Arcane Trickster 4", "bab": 5, "cl": 7, "hp": 71, "ac": 19, "saves": [10, 16, 12], "feats": ["Spell Focus", "Augment Summoning", "Superior Summoning", "Spell Penetration", "Greater Spell Penetration", "Greater Spell Focus"], "signature": "10/10 Arcane Spellcasting + Sneak Attack + Impromptu Sneak Attack", "summons": ["Summon Monster IV"], "polymorphs": [], "combat_power": 353.03, "wasted_bonuses": 0}, {"name": "Arcane Archer", "stack": "Fighter 5 / Wizard 1 / Arcane Archer 4", "bab": 9, "cl": 3, "hp": 88, "ac": 22, "saves": [14, 14, 7], "feats": ["Point-Blank Shot", "Precise Shot", "Rapid Shot", "Manyshot", "Weapon Focus", "Weapon Specialization", "Improved Critical", "Arcane Strike", "Deadly Aim"], "signature": "Full BAB + Elemental Enhance Arrows (+1d6 fire) + Imbue Arrow AoE", "summons": [], "polymorphs": [], "combat_power": 456.1, "wasted_bonuses": 0}, {"name": "Mystic Theurge", "stack": "Cleric 3 / Wizard 3 / Mystic Theurge 4", "bab": 5, "cl": 10, "hp": 71, "ac": 15, "saves": [12, 9, 17], "feats": ["Spell Focus", "Augment Summoning", "Superior Summoning", "Greater Spell Focus", "Spell Penetration", "Greater Spell Penetration"], "signature": "10/10 Dual Arcane + Divine Progression (Deepest Spell Pool in PF1e)", "summons": ["Summon Monster IV"], "polymorphs": [], "combat_power": 434.5, "wasted_bonuses": 0}, {"name": "Shadowdancer", "stack": "Rogue 5 / Shadowdancer 5", "bab": 6, "cl": 0, "hp": 78, "ac": 22, "saves": [6, 17, 4], "feats": ["Dodge", "Mobility", "Combat Reflexes", "Weapon Focus", "Toughness", "Improved Initiative"], "signature": "Hide in Plain Sight + Summon Shadow Companion + Evasion", "summons": ["Summon Monster IV"], "polymorphs": [], "combat_power": 291.96, "wasted_bonuses": 0}, {"name": "Duelist", "stack": "Fighter 6 / Duelist 4", "bab": 10, "cl": 0, "hp": 90, "ac": 26, "saves": [10, 15, 7], "feats": ["Weapon Finesse", "Dodge", "Mobility", "Combat Reflexes", "Improved Critical", "Weapon Focus", "Piranha Strike", "Toughness", "Improved Initiative", "Iron Will"], "signature": "Canny Defense (+Int to AC) + Precise Strike (+Duelist Lv dmg)", "summons": [], "polymorphs": [], "combat_power": 389.5, "wasted_bonuses": 0}, {"name": "Stalwart Defender", "stack": "Fighter 7 / Stalwart Defender 3", "bab": 10, "cl": 0, "hp": 143, "ac": 28, "saves": [20, 7, 11], "feats": ["Dodge", "Toughness", "Weapon Focus", "Weapon Specialization", "Power Attack", "Furious Focus", "Improved Critical", "Improved Initiative", "Iron Will", "Great Fortitude"], "signature": "d12 HD + Defensive Stance (+4 Str/+4 Con/+2 Dodge AC) + DR/-", "summons": [], "polymorphs": [], "combat_power": 381.63, "wasted_bonuses": 0}, {"name": "Hellknight", "stack": "Fighter 5 / Hellknight 5", "bab": 10, "cl": 0, "hp": 100, "ac": 23, "saves": [16, 6, 7], "feats": ["Power Attack", "Furious Focus", "Weapon Focus", "Improved Critical", "Weapon Specialization", "Toughness", "Improved Initiative", "Iron Will", "Great Fortitude"], "signature": "Hellknight Armor + Smite Chaos (+Cha atk/AC, +Lv dmg)", "summons": [], "polymorphs": [], "combat_power": 389.19, "wasted_bonuses": 0}, {"name": "Assassin", "stack": "Rogue 5 / Assassin 5", "bab": 6, "cl": 0, "hp": 78, "ac": 22, "saves": [6, 17, 6], "feats": ["Combat Reflexes", "Toughness", "Weapon Focus", "Improved Initiative", "Dodge", "Iron Will"], "signature": "Stacking Sneak Attack + Int-DC Paralyzing Death Attack", "summons": [], "polymorphs": [], "combat_power": 293.93, "wasted_bonuses": 0}], "ap_results": [{"ap_key": "kingmaker", "ap_title": "Kingmaker", "clear_pct": 33.3, "clears": 1, "runs": 3, "avg_chapters": 1.67, "avg_rooms": 4.0, "avg_xp": 28000, "avg_gold": 33033, "primary_chokepoint": "Ch 1: Frontier Awakening \u00b7 Boss (Bloody Skeletal Champion)"}, {"ap_key": "crimson_throne", "ap_title": "Curse of the Crimson Throne", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 80800, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}, {"ap_key": "carrion_crown", "ap_title": "Carrion Crown", "clear_pct": 0.0, "clears": 0, "runs": 3, "avg_chapters": 4.0, "avg_rooms": 9.0, "avg_xp": 55600, "avg_gold": 71500, "primary_chokepoint": "Ch 5: Apex Confrontation \u00b7 Boss (Hagmouth)"}, {"ap_key": "iron_gods", "ap_title": "Iron Gods", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 80800, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}, {"ap_key": "hells_rebels", "ap_title": "Hell's Rebels", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 82400, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}, {"ap_key": "reign_of_winter", "ap_title": "Reign of Winter", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 84800, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}, {"ap_key": "mummys_mask", "ap_title": "Mummy's Mask", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 84000, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}, {"ap_key": "rappan_athuk", "ap_title": "Rappan Athuk", "clear_pct": 100.0, "clears": 3, "runs": 3, "avg_chapters": 5.0, "avg_rooms": 10.0, "avg_xp": 80400, "avg_gold": 95500, "primary_chokepoint": "None (Full Clear)"}], "chokepoints": [{"ap": "Carrion Crown", "encounter": "Ch 5: Apex Confrontation \u00b7 Boss (Hagmouth)", "chapter": 5, "cr": 13.0, "party_lvl": 12, "tpk_hits": 3}, {"ap": "Kingmaker", "encounter": "Ch 1: Frontier Awakening \u00b7 Boss (Bloody Skeletal Champion)", "chapter": 1, "cr": 5.0, "party_lvl": 4, "tpk_hits": 2}], "ap_totals": {"encounters": 224, "summons": 341, "polys": 21, "imgs": 87, "traps_spot": 81, "traps_trig": 31}};
+
+document.getElementById('tabBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
+});
+
+let activePrc = 0;
+function renderPrc() {
+  document.getElementById('prcChips').innerHTML = DATA.prestige.map((p, i) =>
+    `<button class="chip ${i===activePrc?'active':''}" onclick="pickPrc(${i})">${p.name}</button>`
+  ).join('');
+  const p = DATA.prestige[activePrc];
+  const spList = [...(p.summons || []), ...(p.polymorphs || [])];
+  document.getElementById('prcDetail').innerHTML = `
+    <div class="stat-pair" style="margin-bottom:10px;">
+      <div class="mini-box">
+        <div class="mini-lbl">${p.name} · Multiclass Stack</div>
+        <div class="mini-num" style="font-size:14px;">${p.stack}</div>
+        <div class="mini-note">${p.signature}</div>
+      </div>
+      <div class="mini-box">
+        <div class="mini-lbl">Derived Level 10 Combat Stats</div>
+        <div class="mini-num">HP ${p.hp} · AC ${p.ac} · BAB +${p.bab} · CL ${p.cl}</div>
+        <div class="mini-note">Saves F+${p.saves[0]}/R+${p.saves[1]}/W+${p.saves[2]} · Power <b>${p.combat_power}</b> · 0 wasted gp</div>
+      </div>
+    </div>
+    <div style="margin-bottom:8px;">
+      <div class="mini-lbl" style="margin-bottom:5px;">AUTONOMOUS PREREQUISITE-LEGAL FEAT CHAIN (${p.feats.length} FEATS)</div>
+      <div class="feat-tags">${p.feats.map((f, i) => `<span class="feat-tag">${i+1}. ${f}</span>`).join('')}</div>
+    </div>
+    ${spList.length ? `<div class="mini-note">Multi-stage spells online: <b>${spList.join(', ')}</b></div>` : ''}
+  `;
+}
+window.pickPrc = (i) => { activePrc = i; renderPrc(); };
+renderPrc();
+
+document.getElementById('apFullTbl').innerHTML = `
+  <table>
+    <thead><tr><th>Adventure Path</th><th class="num">Clears</th><th class="num">Rooms</th><th class="num">Avg XP</th><th class="num">Avg GP</th><th>Primary Chokepoint</th></tr></thead>
+    <tbody>
+      ${DATA.ap_results.map(r => `<tr>
+        <td><b>${r.ap_title}</b></td>
+        <td class="num ${r.clear_pct>=99?'c-success':(r.clear_pct>0?'c-warning':'c-danger')}"><b>${r.clears}/${r.runs}</b></td>
+        <td class="num">${r.avg_rooms.toFixed(1)}/10</td>
+        <td class="num">${r.avg_xp.toLocaleString()}</td>
+        <td class="num">${r.avg_gold.toLocaleString()}</td>
+        <td style="font-size:11px;color:var(--muted-foreground);">${r.primary_chokepoint}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+</script>
+</body>
+</html>

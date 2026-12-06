@@ -1,0 +1,365 @@
+{
+  "total_games": 2016,
+  "games_per_pair": 72,
+  "elapsed_sec": 10.64,
+  "models": [
+    "Squad-HTN",
+    "CMA-Minimax",
+    "Role-MAP-Elites",
+    "CMA-Lore-Utility",
+    "Minimax-2Ply",
+    "Squad-Utility",
+    "Hand-Utility",
+    "Greedy-DPR"
+  ],
+  "win_matrix": [
+    [
+      0.5,
+      0.4653,
+      0.5278,
+      0.5625,
+      0.4931,
+      0.5625,
+      0.5694,
+      0.5486
+    ],
+    [
+      0.5347,
+      0.5,
+      0.5972,
+      0.5069,
+      0.5208,
+      0.6042,
+      0.5764,
+      0.5417
+    ],
+    [
+      0.4722,
+      0.4028,
+      0.5,
+      0.4931,
+      0.5347,
+      0.5556,
+      0.5625,
+      0.5069
+    ],
+    [
+      0.4375,
+      0.4931,
+      0.5069,
+      0.5,
+      0.5,
+      0.5347,
+      0.5625,
+      0.5417
+    ],
+    [
+      0.5069,
+      0.4792,
+      0.4653,
+      0.5,
+      0.5,
+      0.5625,
+      0.5556,
+      0.5347
+    ],
+    [
+      0.4375,
+      0.3958,
+      0.4444,
+      0.4653,
+      0.4375,
+      0.5,
+      0.5069,
+      0.5764
+    ],
+    [
+      0.4306,
+      0.4236,
+      0.4375,
+      0.4375,
+      0.4444,
+      0.4931,
+      0.5,
+      0.5139
+    ],
+    [
+      0.4514,
+      0.4583,
+      0.4931,
+      0.4583,
+      0.4653,
+      0.4236,
+      0.4861,
+      0.5
+    ]
+  ],
+  "hp_matrix": [
+    [
+      0.0,
+      -0.0471,
+      0.0151,
+      0.0337,
+      -0.0061,
+      0.0723,
+      0.12,
+      0.028
+    ],
+    [
+      0.0471,
+      0.0,
+      0.0981,
+      0.0223,
+      0.031,
+      0.142,
+      0.1098,
+      0.0549
+    ],
+    [
+      -0.0151,
+      -0.0981,
+      0.0,
+      -0.0113,
+      -0.0388,
+      0.066,
+      0.065,
+      -0.0119
+    ],
+    [
+      -0.0337,
+      -0.0223,
+      0.0113,
+      0.0,
+      0.0019,
+      0.067,
+      0.1015,
+      0.0436
+    ],
+    [
+      0.0061,
+      -0.031,
+      0.0388,
+      -0.0019,
+      0.0,
+      0.1092,
+      0.0969,
+      0.0072
+    ],
+    [
+      -0.0723,
+      -0.142,
+      -0.066,
+      -0.067,
+      -0.1092,
+      0.0,
+      0.0482,
+      0.0017
+    ],
+    [
+      -0.12,
+      -0.1098,
+      -0.065,
+      -0.1015,
+      -0.0969,
+      -0.0482,
+      0.0,
+      -0.05
+    ],
+    [
+      -0.028,
+      -0.0549,
+      0.0119,
+      -0.0436,
+      -0.0072,
+      -0.0017,
+      0.05,
+      0.0
+    ]
+  ],
+  "model_stats": [
+    {
+      "name": "Squad-HTN",
+      "avg_win_rate": 0.5327,
+      "avg_hp_diff": 0.0309,
+      "vs_minimax": 0.4931,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 89.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.1,
+        "melee_dist": 2.12,
+        "mindless": 23.2,
+        "mindless_rate": 0.789,
+        "int_save": 20.2,
+        "smart_weak_rate": 0.975,
+        "dumb_weak_rate": 0.845,
+        "tactical_disc": 21.1,
+        "aoo_rate": 0.063,
+        "flank_rate": 0.283,
+        "spec_rate": 0.154
+      },
+      "ms_per_turn": 0.1119
+    },
+    {
+      "name": "CMA-Minimax",
+      "avg_win_rate": 0.5546,
+      "avg_hp_diff": 0.0722,
+      "vs_minimax": 0.5208,
+      "nash_prob": 1.0,
+      "lore": {
+        "total": 93.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.16,
+        "melee_dist": 2.0,
+        "mindless": 22.4,
+        "mindless_rate": 0.763,
+        "int_save": 24.2,
+        "smart_weak_rate": 0.946,
+        "dumb_weak_rate": 0.697,
+        "tactical_disc": 21.7,
+        "aoo_rate": 0.038,
+        "flank_rate": 0.29,
+        "spec_rate": 0.142
+      },
+      "ms_per_turn": 0.2734
+    },
+    {
+      "name": "Role-MAP-Elites",
+      "avg_win_rate": 0.504,
+      "avg_hp_diff": -0.0063,
+      "vs_minimax": 0.5347,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 82.0,
+        "dist_sep": 21.8,
+        "kiter_dist": 3.27,
+        "melee_dist": 1.7,
+        "mindless": 22.4,
+        "mindless_rate": 0.761,
+        "int_save": 19.3,
+        "smart_weak_rate": 0.95,
+        "dumb_weak_rate": 0.774,
+        "tactical_disc": 18.5,
+        "aoo_rate": 0.034,
+        "flank_rate": 0.399,
+        "spec_rate": 0.06
+      },
+      "ms_per_turn": 0.0717
+    },
+    {
+      "name": "CMA-Lore-Utility",
+      "avg_win_rate": 0.5109,
+      "avg_hp_diff": 0.0242,
+      "vs_minimax": 0.5,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 84.5,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.44,
+        "melee_dist": 1.95,
+        "mindless": 23.0,
+        "mindless_rate": 0.781,
+        "int_save": 13.2,
+        "smart_weak_rate": 0.83,
+        "dumb_weak_rate": 0.832,
+        "tactical_disc": 23.3,
+        "aoo_rate": 0.022,
+        "flank_rate": 0.284,
+        "spec_rate": 0.162
+      },
+      "ms_per_turn": 0.0694
+    },
+    {
+      "name": "Minimax-2Ply",
+      "avg_win_rate": 0.5149,
+      "avg_hp_diff": 0.0322,
+      "vs_minimax": 0.5,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 81.0,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.24,
+        "melee_dist": 2.4,
+        "mindless": 21.3,
+        "mindless_rate": 0.723,
+        "int_save": 11.5,
+        "smart_weak_rate": 0.835,
+        "dumb_weak_rate": 0.92,
+        "tactical_disc": 23.2,
+        "aoo_rate": 0.039,
+        "flank_rate": 0.218,
+        "spec_rate": 0.186
+      },
+      "ms_per_turn": 0.4972
+    },
+    {
+      "name": "Squad-Utility",
+      "avg_win_rate": 0.4663,
+      "avg_hp_diff": -0.0581,
+      "vs_minimax": 0.4375,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 84.2,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.22,
+        "melee_dist": 2.04,
+        "mindless": 23.9,
+        "mindless_rate": 0.812,
+        "int_save": 13.9,
+        "smart_weak_rate": 0.815,
+        "dumb_weak_rate": 0.793,
+        "tactical_disc": 21.3,
+        "aoo_rate": 0.055,
+        "flank_rate": 0.271,
+        "spec_rate": 0.152
+      },
+      "ms_per_turn": 0.0734
+    },
+    {
+      "name": "Hand-Utility",
+      "avg_win_rate": 0.4544,
+      "avg_hp_diff": -0.0845,
+      "vs_minimax": 0.4444,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 83.2,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.71,
+        "melee_dist": 2.26,
+        "mindless": 22.9,
+        "mindless_rate": 0.78,
+        "int_save": 12.4,
+        "smart_weak_rate": 0.799,
+        "dumb_weak_rate": 0.812,
+        "tactical_disc": 22.9,
+        "aoo_rate": 0.047,
+        "flank_rate": 0.231,
+        "spec_rate": 0.189
+      },
+      "ms_per_turn": 0.0705
+    },
+    {
+      "name": "Greedy-DPR",
+      "avg_win_rate": 0.4623,
+      "avg_hp_diff": -0.0105,
+      "vs_minimax": 0.4653,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 48.2,
+        "dist_sep": 3.9,
+        "kiter_dist": 2.15,
+        "melee_dist": 1.86,
+        "mindless": 22.5,
+        "mindless_rate": 0.764,
+        "int_save": 4.8,
+        "smart_weak_rate": 1.0,
+        "dumb_weak_rate": 0.857,
+        "tactical_disc": 17.0,
+        "aoo_rate": 0.087,
+        "flank_rate": 0.295,
+        "spec_rate": 0.083
+      },
+      "ms_per_turn": 0.0702
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""
+Shared immutable and live state contracts for PF1e Tactical Engine v2.
+All subsystems (spatial, belief, pf1_ingest, tactical_ai, sim) import exclusively from here.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
+
+# ============================================================================
+# 1. Size, Footprints, Knowledge Skills, and Damage Metadata
+# ============================================================================
+
+SIZE_FOOTPRINT: Dict[str, int] = {
+    "Fine": 1,
+    "Diminutive": 1,
+    "Tiny": 1,
+    "Small": 1,
+    "Medium": 1,
+    "Large": 2,
+    "Huge": 3,
+    "Gargantuan": 4,
+    "Colossal": 4,
+}
+
+TYPE_KNOWLEDGE_SKILL: Dict[str, str] = {
+    "aberration": "dungeoneering",
+    "animal": "nature",
+    "construct": "arcana",
+    "dragon": "arcana",
+    "fey": "nature",
+    "humanoid": "local",
+    "magical beast": "arcana",
+    "monstrous humanoid": "nature",
+    "ooze": "dungeoneering",
+    "outsider": "planes",
+    "plant": "nature",
+    "undead": "religion",
+    "vermin": "nature",
+}
+
+ENERGY_TYPES = ("fire", "cold", "acid", "electricity", "sonic", "force", "negative", "positive")
+PHYSICAL_TYPES = ("bludgeoning", "piercing", "slashing")
+
+
+@dataclass(frozen=True)
+class AttackSpec:
+    name: str
+    atk: int
+    dmg: float
+    dmg_type: str = "slashing"          # physical or energy type
+    materials: FrozenSet[str] = frozenset()  # e.g. {"magic", "cold_iron", "silver", "adamantine", "good"}
+    is_touch: bool = False
+    is_spell: bool = False              # subject to SR / Spell Immunity
+    has_grab: bool = False
+    has_trip: bool = False              # free trip CMB check on hit (Wolf, Dire Wolf)
+    crit_mult: float = 2.0
+
+
+@dataclass(frozen=True)
+class AoESpec:
+    name: str
+    shape: str                          # "burst", "line", "cone"
+    radius_sq: int                      # burst radius in squares (e.g. 2 or 3), or line/cone length in squares
+    range_sq: int                       # cast range (0 for self-origin breath line/cone)
+    dmg: float
+    dmg_type: str                       # "fire", "acid", "cold", "electricity", "sonic", "force", "positive"
+    dc: int
+    save_type: str = "ref"              # "ref", "fort", "will"
+    half_on_save: bool = True
+    is_spell: bool = True
+    subject_to_sr: bool = True
+    uses: int = 2                       # -1 for recharge-based breath weapon
+    cooldown: int = 0                   # e.g. 3 for breath weapon recharge
+    spell_level: int = 3
+
+
+@dataclass(frozen=True)
+class ControlSpec:
+    name: str
+    range_sq: int
+    dc: int
+    save_type: str                      # "will", "fort", "ref"
+    effect: str = "staggered"           # "staggered", "paralyzed", "frightened", "blinded", "entangled"
+    duration: int = 2
+    is_spell: bool = True
+    subject_to_sr: bool = True
+    is_mind_affecting: bool = False
+    uses: int = 2
+    spell_level: int = 2
+
+
+@dataclass(frozen=True)
+class HealSpec:
+    name: str
+    range_sq: int                       # 1 for touch Cure, 6 for Channel Energy burst
+    heal_avg: float
+    is_aoe_allies: bool = False
+    radius_sq: int = 0
+    uses: int = 3
+
+
+@dataclass(frozen=True)
+class BuffSpec:
+    name: str
+    target_scope: str                   # "self" or "allies"
+    ac_bonus: int = 0                   # e.g. Shield (+4), Barkskin (+3), Haste (+1)
+    touch_ac_bonus: int = 0             # e.g. Haste (+1 dodge)
+    atk_bonus: int = 0                  # e.g. Bless (+1), Haste (+1)
+    extra_attack: bool = False          # e.g. Haste
+    concealment: float = 0.0            # e.g. Blur (0.20), Displacement (0.50)
+    mirror_images: int = 0              # exact PF1e Mirror Image count (1d4 + CL/3, max 8)
+    duration: int = 6
+    uses: int = 1
+    spell_level: int = 2
+
+
+@dataclass(frozen=True)
+class SummonSpec:
+    """Live Summon Monster / Summon Nature's Ally action spec."""
+    name: str                           # e.g. "Summon Monster III"
+    spell_level: int = 3
+    creature_name: str = "Dire Wolf"    # Bestiary creature name to instantiate
+    template_name: str = "Celestial"    # Optional template ("Celestial", "Fiendish", "")
+    count: int = 1                      # 1 for top-tier, 2-3 for lower-tier or Superior Summoning
+    range_sq: int = 7
+    duration: int = 6
+    uses: int = 1
+    augment_summoning: bool = False     # +4 Str / +4 Con via BonusLedger!
+    superior_summoning: bool = False    # +1 creature when count >= 2
+
+
+@dataclass(frozen=True)
+class PolymorphSpec:
+    """Live mid-combat Polymorph transformation (Beast Shape, Form of the Dragon, Enlarge Person)."""
+    name: str                           # e.g. "Beast Shape II (Dire Tiger)" or "Form of the Dragon I"
+    form_name: str                      # Display form label
+    spell_level: int = 4
+    target_size: str = "Large"          # Changes footprint & reach dynamically!
+    str_bonus: int = 4                  # Size bonus to Strength (via BonusLedger)
+    dex_bonus: int = -2                 # Size modifier to Dexterity
+    con_bonus: int = 0                  # Size bonus to Constitution
+    nac_bonus: int = 4                  # Natural armor bonus
+    fly_sq: int = 0                     # Granted fly speed (e.g. 12 for Dragon)
+    reach_sq: int = 2                   # Granted melee reach in squares
+    grant_pounce: bool = False
+    grant_grab: bool = False
+    natural_attacks: Tuple[AttackSpec, ...] = ()
+    breath_weapon: Optional[AoESpec] = None
+    duration: int = 6
+    uses: int = 1
+
+
+@dataclass(frozen=True)
+class TerrainSpec:
+    name: str
+    shape: str                          # "burst" or "wall"
+    radius_sq: int
+    range_sq: int
+    difficult: bool = True              # 2x movement cost (Web, Grease)
+    concealment: float = 0.0            # 0.20 or 0.50 (Obscuring Mist)
+    blocks_move: bool = False           # Wall of Stone / Ice
+    blocks_los: bool = False
+    dc: int = 15
+    save_type: str = "ref"
+    duration: int = 4
+    uses: int = 1
+    spell_level: int = 2
+
+
+@dataclass(frozen=True)
+class VisibleAppearance:
+    """Strictly public, zero-leak observables visible on Round 1 without Knowledge checks."""
+    size: str
+    footprint: int
+    ctype_silhouette: str               # "humanoid", "dragon", "ooze", "beast", "aberration", "undead", "construct", "outsider", "fey"
+    armor_class_visual: str             # "heavy_armor", "light_armor", "robes", "natural_scales", "amorphous", "incorporeal", "none"
+    weapon_visual: str                  # "two_handed_melee", "shield_melee", "dual_light", "bow_ranged", "staff_focus", "natural_claws", "tentacles", "none"
+    has_visible_wings: bool = False
+
+
+@dataclass(frozen=True)
+class CreatureV2:
+    name: str
+    cr: float
+    ctype: str
+    size: str
+    footprint: int
+    hp: int
+    ac: int
+    touch_ac: int
+    fort: int
+    ref: int
+    will: int
+    cmd: int
+    init_mod: int
+    land_sq: int
+    fly_sq: int
+    reach_sq: int
+    # Exact parsed actions
+    melee_full: Tuple[AttackSpec, ...] = ()
+    melee_single: Optional[AttackSpec] = None
+    ranged_full: Tuple[AttackSpec, ...] = ()
+    ranged_single: Optional[AttackSpec] = None
+    ranged_range_sq: int = 0
+    aoes: Tuple[AoESpec, ...] = ()
+    controls: Tuple[ControlSpec, ...] = ()
+    heals: Tuple[HealSpec, ...] = ()
+    buffs: Tuple[BuffSpec, ...] = ()
+    terrains: Tuple[TerrainSpec, ...] = ()
+    summons: Tuple[SummonSpec, ...] = ()
+    polymorphs: Tuple[PolymorphSpec, ...] = ()
+    # Exact defenses & resistances
+    dr_amount: int = 0
+    dr_bypass: FrozenSet[str] = frozenset()       # empty = DR/—, e.g. {"cold_iron", "evil"}
+    energy_resist: Tuple[Tuple[str, int], ...] = ()
+    energy_immune: FrozenSet[str] = frozenset()
+    sr: int = 0
+    sr_pen: int = 0                               # Spell Penetration / Greater Spell Penetration bonus
+    spell_immune: bool = False
+    precision_immune: bool = False
+    mind_immune: bool = False
+    is_incorporeal: bool = False
+    fast_heal: int = 0
+    regen_amount: int = 0
+    regen_suppress: FrozenSet[str] = frozenset()  # e.g. {"fire", "acid"} for Troll
+    # Traits & cognition
+    has_pounce: bool = False
+    has_grab: bool = False
+    has_trip: bool = False
+    has_sneak: bool = False
+    sneak_dice: int = 0                 # e.g. 3 for Lv 6 Rogue (3d6)
+    aoos_per_round: int = 1             # >1 for Combat Reflexes
+    acrobatics_mod: int = 0             # Tumble through threatened squares (vs enemy CMD)
+    stealth_mod: int = 0
+    perception_mod: int = 4
+    int_val: Optional[int] = 10
+    wis_val: Optional[int] = 10
+    int_tier: int = 3
+    is_mindless: bool = False
+    knowledge_skill: str = "arcana"
+    knowledge_bonuses: Tuple[Tuple[str, int], ...] = ()  # PC/monster's own knowledge bonuses
+    morale_retreat_hp: float = 0.0      # 0.0 = fights to death; 0.25 = flees below 25% HP when outmatched
+    dom_arch: int = 1
+    arch_w: Tuple[float, ...] = (0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+    appearance: VisibleAppearance = field(default_factory=lambda: VisibleAppearance("Medium", 1, "humanoid", "none", "natural_claws", False))
+    feats: Tuple[str, ...] = ()
+    tags: FrozenSet[str] = frozenset()
+
+
+# ============================================================================
+# 2. Live Battle State, Terrain Modifiers, Actions, Events & GM Receipt
+# ============================================================================
+
+@dataclass
+class TileModifier:
+    kind: str                           # "web", "grease", "obscuring_mist", "wall"
+    difficult: bool = False
+    concealment: float = 0.0
+    blocks_move: bool = False
+    blocks_los: bool = False
+    turns_left: int = 4
+    owner_team: int = 0
+
+
+@dataclass
+class ActiveBuff:
+    name: str
+    ac_bonus: int = 0
+    touch_ac_bonus: int = 0
+    atk_bonus: int = 0
+    extra_attack: bool = False
+    concealment: float = 0.0
+    mirror_images: int = 0              # exact remaining Mirror Images (popped on miss!)
+    turns_left: int = 5
+
+
+@dataclass
+class UnitV2:
+    uid: int
+    team: int                           # 0 = Party, 1 = Monsters
+    spec: CreatureV2
+    x: int                              # Top-left anchor x of footprint
+    y: int                              # Top-left anchor y of footprint
+    z: int = 0                          # Altitude in 5-ft squares (0 = ground, 3 = 15 ft aloft)
+    hp: int = 40
+    aoe_uses: List[int] = field(default_factory=list)
+    aoe_cds: List[int] = field(default_factory=list)
+    ctrl_uses: List[int] = field(default_factory=list)
+    heal_uses: List[int] = field(default_factory=list)
+    buff_uses: List[int] = field(default_factory=list)
+    terrain_uses: List[int] = field(default_factory=list)
+    summon_uses: List[int] = field(default_factory=list)
+    poly_uses: List[int] = field(default_factory=list)
+    active_buffs: List[ActiveBuff] = field(default_factory=list)
+    debuff_turns: int = 0
+    grappled_turns: int = 0
+    prone: bool = False                 # -4 melee AC, +4 ranged AC, -4 melee atk; stand provokes AoO
+    hidden: bool = False                # Stealthed / Invisible (true position hidden from opponent BeliefBoard!)
+    ready_interrupt: bool = False       # Readied attack to disrupt enemy spellcasting
+    regen_suppressed_turns: int = 0
+    charge_ac_pen: int = 0
+    total_def: int = 0
+    aoo_left: int = 1
+    fled: bool = False
+    is_summon: bool = False             # True for live Summon Monster / SNA tokens!
+    summon_turns_left: int = 0
+    summoner_uid: int = -1
+    polymorphed_turns: int = 0
+    polymorph_form: str = ""
+    original_spec: Optional[CreatureV2] = None
+
+    def __post_init__(self):
+        if not self.aoe_uses and self.spec.aoes:
+            self.aoe_uses = [a.uses for a in self.spec.aoes]
+            self.aoe_cds = [0 for _ in self.spec.aoes]
+        if not self.ctrl_uses and self.spec.controls:
+            self.ctrl_uses = [c.uses for c in self.spec.controls]
+        if not self.heal_uses and self.spec.heals:
+            self.heal_uses = [h.uses for h in self.spec.heals]
+        if not self.buff_uses and self.spec.buffs:
+            self.buff_uses = [b.uses for b in self.spec.buffs]
+        if not self.terrain_uses and self.spec.terrains:
+            self.terrain_uses = [t.uses for t in self.spec.terrains]
+        if not self.summon_uses and self.spec.summons:
+            self.summon_uses = [s.uses for s in self.spec.summons]
+        if not self.poly_uses and self.spec.polymorphs:
+            self.poly_uses = [p.uses for p in self.spec.polymorphs]
+
+    @property
+    def alive(self) -> bool:
+        return self.hp > 0 and not self.fled
+
+    @property
+    def aloft(self) -> bool:
+        return self.z > 0
+
+    @property
+    def max_move_sq(self) -> int:
+        if self.grappled_turns > 0:
+            return 0
+        return max(self.spec.land_sq, self.spec.fly_sq)
+
+    def footprint_tiles(self, ox: Optional[int] = None, oy: Optional[int] = None) -> List[Tuple[int, int]]:
+        bx = self.x if ox is None else ox
+        by = self.y if oy is None else oy
+        fp = self.spec.footprint
+        return [(bx + dx, by + dy) for dx in range(fp) for dy in range(fp)]
+
+    def buff_ac_bonus(self) -> int:
+        return sum(b.ac_bonus for b in self.active_buffs)
+
+    def buff_touch_bonus(self) -> int:
+        return sum(b.touch_ac_bonus for b in self.active_buffs)
+
+    def buff_atk_bonus(self) -> int:
+        return sum(b.atk_bonus for b in self.active_buffs)
+
+    def has_haste(self) -> bool:
+        return any(b.extra_attack for b in self.active_buffs)
+
+    def buff_concealment(self) -> float:
+        return max((b.concealment for b in self.active_buffs), default=0.0)
+
+    def mirror_images_count(self) -> int:
+        return sum(max(0, b.mirror_images) for b in self.active_buffs)
+
+    def pop_mirror_image(self) -> bool:
+        for b in self.active_buffs:
+            if b.mirror_images > 0:
+                b.mirror_images -= 1
+                return True
+        return False
+
+    def copy(self) -> "UnitV2":
+        u = UnitV2(
+            uid=self.uid, team=self.team, spec=self.spec,
+            x=self.x, y=self.y, z=self.z, hp=self.hp,
+            aoe_uses=list(self.aoe_uses), aoe_cds=list(self.aoe_cds),
+            ctrl_uses=list(self.ctrl_uses), heal_uses=list(self.heal_uses),
+            buff_uses=list(self.buff_uses), terrain_uses=list(self.terrain_uses),
+            summon_uses=list(self.summon_uses), poly_uses=list(self.poly_uses),
+            active_buffs=[ActiveBuff(**vars(b)) for b in self.active_buffs],
+            debuff_turns=self.debuff_turns, grappled_turns=self.grappled_turns,
+            prone=self.prone, hidden=self.hidden, ready_interrupt=self.ready_interrupt,
+            regen_suppressed_turns=self.regen_suppressed_turns,
+            charge_ac_pen=self.charge_ac_pen, total_def=self.total_def,
+            aoo_left=self.aoo_left, fled=self.fled,
+            is_summon=self.is_summon, summon_turns_left=self.summon_turns_left,
+            summoner_uid=self.summoner_uid, polymorphed_turns=self.polymorphed_turns,
+            polymorph_form=self.polymorph_form, original_spec=self.original_spec,
+        )
+        return u
+
+
+@dataclass(frozen=True)
+class ActionV2:
+    kind: str                           # "full_melee", "move_melee", "charge", "ranged", "aoe", "control",
+                                        # "heal", "buff", "terrain", "probe", "disengage", "retreat", "defend", "delay"
+    dest: Tuple[int, int]
+    dest_z: int = 0
+    target_uid: int = -1
+    ability_idx: int = 0                # index into aoes / controls / heals / buffs / terrains
+    aoe_center: Tuple[int, int] = (-1, -1)
+    path_aoos: int = 0                  # exact AoOs provoked along Dijkstra path + action
+    move_cost: int = 0
+
+
+@dataclass
+class CombatEvent:
+    round_num: int
+    kind: str                           # "attack", "save", "damage", "cast_buff", "cast_spell", "immune_resist", "sr_block", "precision_immune", "regen", "fly"
+    actor_uid: int
+    target_uid: int = -1
+    roll_total: int = 0
+    is_nat1: bool = False
+    is_nat20: bool = False
+    hit: bool = False
+    is_touch: bool = False
+    dmg_dealt: int = 0
+    dmg_blocked: int = 0
+    dmg_type: str = ""
+    materials: FrozenSet[str] = frozenset()
+    save_type: str = ""
+    dc: int = 0
+    passed: bool = False
+    detail: str = ""
+
+
+@dataclass
+class CandidateSummary:
+    action_desc: str
+    total_score: float
+    hp_swing: float
+    threat_cost: float
+    coord_bonus: float
+    voi_bonus: float
+
+
+@dataclass
+class DecisionReceipt:
+    """GM-facing explainability receipt produced on every turn."""
+    round_num: int
+    actor_uid: int
+    actor_name: str
+    team: int
+    override_mode: str                  # "normal", "reckless", "cautious", "retreat", "focus:<uid>"
+    doctrine: str
+    role: str
+    chosen_action: str
+    latency_ms: float
+    top_candidates: List[CandidateSummary] = field(default_factory=list)
+    belief_summary: Dict[str, str] = field(default_factory=dict)
+    recent_tms_events: List[str] = field(default_factory=list)

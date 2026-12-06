@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .panel {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; }
+  .panel-sub { font-size: 11px; color: var(--muted-foreground); }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  @media (max-width: 580px) { .grid-2 { grid-template-columns: 1fr; } }
+  .pareto-box { position: relative; width: 100%; height: 245px; }
+  .cr-box { position: relative; width: 100%; height: 255px; }
+  svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover, var(--card));
+    color: var(--popover-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 7px 9px;
+    font-size: 11px;
+    max-width: 240px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    z-index: 10;
+  }
+  .hm-wrap { overflow-x: auto; }
+  table.hm {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 11px;
+    table-layout: fixed;
+  }
+  table.hm th {
+    font-weight: 500;
+    color: var(--muted-foreground);
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  table.hm th.row-hdr {
+    text-align: right;
+    padding-right: 6px;
+    color: var(--foreground);
+    width: 106px;
+    font-size: 10.5px;
+  }
+  table.hm td {
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+  }
+  table.hm td.diag { background: var(--secondary); color: var(--muted-foreground); opacity: 0.4; }
+  table.hm td.avg-col { font-weight: 600; background: var(--secondary); }
+  .gainer-list { display: flex; flex-direction: column; gap: 6px; }
+  .gainer-row {
+    display: grid;
+    grid-template-columns: 114px 1fr 48px;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .g-name {
+    text-align: right;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10.5px;
+  }
+  .g-track {
+    position: relative;
+    height: 12px;
+    background: var(--secondary);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .g-fill {
+    position: absolute;
+    left: 0; top: 1px; bottom: 1px;
+    border-radius: 2px;
+    background: var(--chart-3);
+  }
+  .g-val {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    text-align: right;
+    color: var(--foreground);
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Grand Showdown: Win Rate vs. Lore Fidelity (2,016 Held-Out Unseen Bestiary Battles)</div>
+      <div class="panel-sub">Dot size = ms/turn latency · CMA-Minimax (100% Nash LP) and Squad-HTN dethrone Minimax-2Ply on all axes</div>
+    </div>
+    <div class="pareto-box">
+      <svg id="pareto" viewBox="0 0 680 245" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tooltip" id="tipPareto"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">8×8 Grand Showdown Win Matrix (Row Win % vs. Column, 72 Mirrored Games / Pair)</div>
+      <div class="panel-sub">Exact LP Nash Equilibrium = 100% CMA-Minimax · Hover cells for HP margin</div>
+    </div>
+    <div class="hm-wrap"><table class="hm" id="hmTable"></table></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Empirical CR vs. Appendix 1 Stat Residuals (n = 264)</div>
+        <div class="panel-sub">9,504 fights vs Lv 6 Party · Minimax r = +0.52</div>
+      </div>
+      <div class="cr-box">
+        <svg id="crScatter" viewBox="0 0 385 255" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="tooltip" id="tipCr"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Biggest Tactical-AI Lethality Spikes</div>
+        <div class="panel-sub">Minimax − Greedy lethality vs Lv 6 Party</div>
+      </div>
+      <div class="gainer-list" id="gainers"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GS_STATS = [{"name": "Squad-HTN", "avg_win_rate": 0.5327, "avg_hp_diff": 0.0309, "vs_minimax": 0.4931, "nash_prob": 0.0, "lore": {"total": 89.4, "dist_sep": 25.0, "kiter_dist": 4.1, "melee_dist": 2.12, "mindless": 23.2, "mindless_rate": 0.789, "int_save": 20.2, "smart_weak_rate": 0.975, "dumb_weak_rate": 0.845, "tactical_disc": 21.1, "aoo_rate": 0.063, "flank_rate": 0.283, "spec_rate": 0.154}, "ms_per_turn": 0.1119}, {"name": "CMA-Minimax", "avg_win_rate": 0.5546, "avg_hp_diff": 0.0722, "vs_minimax": 0.5208, "nash_prob": 1.0, "lore": {"total": 93.4, "dist_sep": 25.0, "kiter_dist": 4.16, "melee_dist": 2.0, "mindless": 22.4, "mindless_rate": 0.763, "int_save": 24.2, "smart_weak_rate": 0.946, "dumb_weak_rate": 0.697, "tactical_disc": 21.7, "aoo_rate": 0.038, "flank_rate": 0.29, "spec_rate": 0.142}, "ms_per_turn": 0.2734}, {"name": "Role-MAP-Elites", "avg_win_rate": 0.504, "avg_hp_diff": -0.0063, "vs_minimax": 0.5347, "nash_prob": 0.0, "lore": {"total": 82.0, "dist_sep": 21.8, "kiter_dist": 3.27, "melee_dist": 1.7, "mindless": 22.4, "mindless_rate": 0.761, "int_save": 19.3, "smart_weak_rate": 0.95, "dumb_weak_rate": 0.774, "tactical_disc": 18.5, "aoo_rate": 0.034, "flank_rate": 0.399, "spec_rate": 0.06}, "ms_per_turn": 0.0717}, {"name": "CMA-Lore-Utility", "avg_win_rate": 0.5109, "avg_hp_diff": 0.0242, "vs_minimax": 0.5, "nash_prob": 0.0, "lore": {"total": 84.5, "dist_sep": 25.0, "kiter_dist": 4.44, "melee_dist": 1.95, "mindless": 23.0, "mindless_rate": 0.781, "int_save": 13.2, "smart_weak_rate": 0.83, "dumb_weak_rate": 0.832, "tactical_disc": 23.3, "aoo_rate": 0.022, "flank_rate": 0.284, "spec_rate": 0.162}, "ms_per_turn": 0.0694}, {"name": "Minimax-2Ply", "avg_win_rate": 0.5149, "avg_hp_diff": 0.0322, "vs_minimax": 0.5, "nash_prob": 0.0, "lore": {"total": 81.0, "dist_sep": 25.0, "kiter_dist": 4.24, "melee_dist": 2.4, "mindless": 21.3, "mindless_rate": 0.723, "int_save": 11.5, "smart_weak_rate": 0.835, "dumb_weak_rate": 0.92, "tactical_disc": 23.2, "aoo_rate": 0.039, "flank_rate": 0.218, "spec_rate": 0.186}, "ms_per_turn": 0.4972}, {"name": "Squad-Utility", "avg_win_rate": 0.4663, "avg_hp_diff": -0.0581, "vs_minimax": 0.4375, "nash_prob": 0.0, "lore": {"total": 84.2, "dist_sep": 25.0, "kiter_dist": 4.22, "melee_dist": 2.04, "mindless": 23.9, "mindless_rate": 0.812, "int_save": 13.9, "smart_weak_rate": 0.815, "dumb_weak_rate": 0.793, "tactical_disc": 21.3, "aoo_rate": 0.055, "flank_rate": 0.271, "spec_rate": 0.152}, "ms_per_turn": 0.0734}, {"name": "Hand-Utility", "avg_win_rate": 0.4544, "avg_hp_diff": -0.0845, "vs_minimax": 0.4444, "nash_prob": 0.0, "lore": {"total": 83.2, "dist_sep": 25.0, "kiter_dist": 4.71, "melee_dist": 2.26, "mindless": 22.9, "mindless_rate": 0.78, "int_save": 12.4, "smart_weak_rate": 0.799, "dumb_weak_rate": 0.812, "tactical_disc": 22.9, "aoo_rate": 0.047, "flank_rate": 0.231, "spec_rate": 0.189}, "ms_per_turn": 0.0705}, {"name": "Greedy-DPR", "avg_win_rate": 0.4623, "avg_hp_diff": -0.0105, "vs_minimax": 0.4653, "nash_prob": 0.0, "lore": {"total": 48.2, "dist_sep": 3.9, "kiter_dist": 2.15, "melee_dist": 1.86, "mindless": 22.5, "mindless_rate": 0.764, "int_save": 4.8, "smart_weak_rate": 1.0, "dumb_weak_rate": 0.857, "tactical_disc": 17.0, "aoo_rate": 0.087, "flank_rate": 0.295, "spec_rate": 0.083}, "ms_per_turn": 0.0702}];
+const GS_MODELS = ["Squad-HTN", "CMA-Minimax", "Role-MAP-Elites", "CMA-Lore-Utility", "Minimax-2Ply", "Squad-Utility", "Hand-Utility", "Greedy-DPR"];
+const GS_WIN = [[0.5, 0.4653, 0.5278, 0.5625, 0.4931, 0.5625, 0.5694, 0.5486], [0.5347, 0.5, 0.5972, 0.5069, 0.5208, 0.6042, 0.5764, 0.5417], [0.4722, 0.4028, 0.5, 0.4931, 0.5347, 0.5556, 0.5625, 0.5069], [0.4375, 0.4931, 0.5069, 0.5, 0.5, 0.5347, 0.5625, 0.5417], [0.5069, 0.4792, 0.4653, 0.5, 0.5, 0.5625, 0.5556, 0.5347], [0.4375, 0.3958, 0.4444, 0.4653, 0.4375, 0.5, 0.5069, 0.5764], [0.4306, 0.4236, 0.4375, 0.4375, 0.4444, 0.4931, 0.5, 0.5139], [0.4514, 0.4583, 0.4931, 0.4583, 0.4653, 0.4236, 0.4861, 0.5]];
+const GS_HP = [[0.0, -0.0471, 0.0151, 0.0337, -0.0061, 0.0723, 0.12, 0.028], [0.0471, 0.0, 0.0981, 0.0223, 0.031, 0.142, 0.1098, 0.0549], [-0.0151, -0.0981, 0.0, -0.0113, -0.0388, 0.066, 0.065, -0.0119], [-0.0337, -0.0223, 0.0113, 0.0, 0.0019, 0.067, 0.1015, 0.0436], [0.0061, -0.031, 0.0388, -0.0019, 0.0, 0.1092, 0.0969, 0.0072], [-0.0723, -0.142, -0.066, -0.067, -0.1092, 0.0, 0.0482, 0.0017], [-0.12, -0.1098, -0.065, -0.1015, -0.0969, -0.0482, 0.0, -0.05], [-0.028, -0.0549, 0.0119, -0.0436, -0.0072, -0.0017, 0.05, 0.0]];
+const COLORS = {"CMA-Minimax": "var(--chart-2)", "Squad-HTN": "var(--chart-1)", "Minimax-2Ply": "var(--chart-3)", "CMA-Lore-Utility": "var(--chart-6)", "Role-MAP-Elites": "var(--chart-4)", "Squad-Utility": "var(--primary)", "Hand-Utility": "var(--chart-5)", "Greedy-DPR": "var(--muted-foreground)"};
+const SHORT = {"CMA-Minimax": "CMA-MM", "Squad-HTN": "Sq-HTN", "Minimax-2Ply": "Minimax", "CMA-Lore-Utility": "CMA-Util", "Role-MAP-Elites": "Role-ME", "Squad-Utility": "Squad", "Hand-Utility": "Hand", "Greedy-DPR": "Greedy"};
+const CR_PTS = [{"n": "Aboleth", "cr": 7.0, "emp": 5.743, "disc": -1.257, "tpk": 0.0, "sidx": -0.119, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Army Ant Swarm", "cr": 5.0, "emp": 4.827, "disc": -0.173, "tpk": 0.0, "sidx": -0.781, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Hound Archon", "cr": 4.0, "emp": 4.242, "disc": 0.242, "tpk": 0.0, "sidx": 0.512, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Barghest", "cr": 4.0, "emp": 4.335, "disc": 0.335, "tpk": 0.0, "sidx": 0.576, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Greater Barghest", "cr": 7.0, "emp": 7.787, "disc": 0.787, "tpk": 0.6667, "sidx": 0.257, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Basilisk", "cr": 5.0, "emp": 4.048, "disc": -0.952, "tpk": 0.0, "sidx": -0.418, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Grizzly Bear", "cr": 4.0, "emp": 4.16, "disc": 0.16, "tpk": 0.0, "sidx": 0.202, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Dire Bear", "cr": 7.0, "emp": 7.286, "disc": 0.286, "tpk": 0.5, "sidx": 0.107, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Giant Stag Beetle", "cr": 4.0, "emp": 3.993, "disc": -0.007, "tpk": 0.0, "sidx": 0.071, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Black Pudding", "cr": 7.0, "emp": 5.618, "disc": -1.382, "tpk": 0.0, "sidx": -1.751, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Dire Boar", "cr": 4.0, "emp": 4.731, "disc": 0.731, "tpk": 0.0, "sidx": -0.038, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Bulette", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.365, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Centipede Swarm", "cr": 4.0, "emp": 4.268, "disc": 0.268, "tpk": 0.0, "sidx": -0.957, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Chimera", "cr": 7.0, "emp": 8.272, "disc": 1.272, "tpk": 0.9167, "sidx": 0.065, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Chuul", "cr": 7.0, "emp": 7.933, "disc": 0.933, "tpk": 0.8333, "sidx": 0.193, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Cloaker", "cr": 5.0, "emp": 4.225, "disc": -0.775, "tpk": 0.0, "sidx": -0.237, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Crab Swarm", "cr": 4.0, "emp": 4.313, "disc": 0.313, "tpk": 0.0, "sidx": -0.862, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Cyclops", "cr": 5.0, "emp": 5.239, "disc": 0.239, "tpk": 0.0, "sidx": 0.59, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Babau", "cr": 6.0, "emp": 6.335, "disc": 0.335, "tpk": 0.25, "sidx": 0.18, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Succubus", "cr": 7.0, "emp": 6.901, "disc": -0.099, "tpk": 0.4167, "sidx": -0.633, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Ankylosaurus", "cr": 6.0, "emp": 8.237, "disc": 2.237, "tpk": 0.8333, "sidx": 0.475, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Elasmosaurus", "cr": 7.0, "emp": 7.985, "disc": 0.985, "tpk": 0.75, "sidx": 0.227, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Stegosaurus", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.512, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Young Black Dragon", "cr": 7.0, "emp": 8.225, "disc": 1.225, "tpk": 0.9167, "sidx": 0.105, "a": 2, "an": "Apex Flying Boss"}, {"n": "Young White Dragon", "cr": 6.0, "emp": 6.644, "disc": 0.644, "tpk": 0.1667, "sidx": 0.128, "a": 2, "an": "Apex Flying Boss"}, {"n": "Young Brass Dragon", "cr": 7.0, "emp": 7.33, "disc": 0.33, "tpk": 0.5, "sidx": 0.021, "a": 2, "an": "Apex Flying Boss"}, {"n": "Drider", "cr": 7.0, "emp": 6.387, "disc": -0.613, "tpk": 0.4167, "sidx": -0.65, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Large Air Elemental", "cr": 5.0, "emp": 8.344, "disc": 3.344, "tpk": 0.9167, "sidx": 0.823, "a": 2, "an": "Apex Flying Boss"}, {"n": "Huge Air Elemental", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.714, "a": 2, "an": "Apex Flying Boss"}, {"n": "Large Earth Elemental", "cr": 5.0, "emp": 5.94, "disc": 0.94, "tpk": 0.0833, "sidx": 0.751, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Earth Elemental", "cr": 7.0, "emp": 8.254, "disc": 1.254, "tpk": 0.9167, "sidx": 0.476, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Large Fire Elemental", "cr": 5.0, "emp": 4.647, "disc": -0.353, "tpk": 0.0, "sidx": 0.272, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Fire Elemental", "cr": 7.0, "emp": 7.905, "disc": 0.905, "tpk": 0.75, "sidx": 0.243, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Large Water Elemental", "cr": 5.0, "emp": 5.446, "disc": 0.446, "tpk": 0.0, "sidx": 0.441, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Water Elemental", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.382, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Elephant", "cr": 7.0, "emp": 8.012, "disc": 1.012, "tpk": 0.75, "sidx": 0.383, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Ettin", "cr": 6.0, "emp": 5.849, "disc": -0.151, "tpk": 0.1667, "sidx": 0.215, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Gargoyle", "cr": 4.0, "emp": 4.008, "disc": 0.008, "tpk": 0.0, "sidx": 0.051, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Djinni", "cr": 5.0, "emp": 5.629, "disc": 0.629, "tpk": 0.0, "sidx": 0.118, "a": 2, "an": "Apex Flying Boss"}, {"n": "Janni", "cr": 4.0, "emp": 4.641, "disc": 0.641, "tpk": 0.0, "sidx": 0.313, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Shaitan", "cr": 7.0, "emp": 6.671, "disc": -0.329, "tpk": 0.3333, "sidx": -0.065, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Hill Giant", "cr": 7.0, "emp": 8.145, "disc": 1.145, "tpk": 0.8333, "sidx": 0.168, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Gibbering Mouther", "cr": 5.0, "emp": 4.047, "disc": -0.953, "tpk": 0.0, "sidx": -0.416, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Girallon", "cr": 6.0, "emp": 4.921, "disc": -1.079, "tpk": 0.0833, "sidx": 0.049, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Flesh Golem", "cr": 7.0, "emp": 7.454, "disc": 0.454, "tpk": 0.5, "sidx": -0.383, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Gray Ooze", "cr": 4.0, "emp": 3.993, "disc": -0.007, "tpk": 0.0, "sidx": -1.015, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Green Hag", "cr": 5.0, "emp": 4.623, "disc": -0.377, "tpk": 0.0, "sidx": 0.266, "a": 2, "an": "Apex Flying Boss"}, {"n": "Griffon", "cr": 4.0, "emp": 4.267, "disc": 0.267, "tpk": 0.0, "sidx": 0.255, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Harpy", "cr": 4.0, "emp": 3.939, "disc": -0.061, "tpk": 0.0, "sidx": 0.064, "a": 2, "an": "Apex Flying Boss"}, {"n": "Bison", "cr": 4.0, "emp": 4.661, "disc": 0.661, "tpk": 0.0, "sidx": 0.326, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Hydra", "cr": 4.0, "emp": 4.539, "disc": 0.539, "tpk": 0.0, "sidx": 0.42, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Invisible Stalker", "cr": 7.0, "emp": 5.527, "disc": -1.473, "tpk": 0.0833, "sidx": -0.173, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Kyton", "cr": 6.0, "emp": 4.519, "disc": -1.481, "tpk": 0.0, "sidx": 0.001, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Lamia", "cr": 6.0, "emp": 6.04, "disc": 0.04, "tpk": 0.25, "sidx": 0.296, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Leech Swarm", "cr": 4.0, "emp": 4.026, "disc": 0.026, "tpk": 0.0, "sidx": -0.776, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Giant Frilled Lizard", "cr": 5.0, "emp": 4.516, "disc": -0.484, "tpk": 0.0, "sidx": 0.131, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Manticore", "cr": 5.0, "emp": 6.208, "disc": 1.208, "tpk": 0.0833, "sidx": 0.327, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Medusa", "cr": 7.0, "emp": 3.983, "disc": -3.017, "tpk": 0.0, "sidx": -1.111, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Mimic", "cr": 4.0, "emp": 4.048, "disc": 0.048, "tpk": 0.0, "sidx": 0.271, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Minotaur", "cr": 4.0, "emp": 5.023, "disc": 1.023, "tpk": 0.0, "sidx": 0.542, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Mummy", "cr": 5.0, "emp": 4.536, "disc": -0.464, "tpk": 0.0, "sidx": 0.364, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Nightmare", "cr": 5.0, "emp": 3.946, "disc": -1.054, "tpk": 0.0, "sidx": 0.036, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Nymph", "cr": 7.0, "emp": 6.285, "disc": -0.715, "tpk": 0.0833, "sidx": -0.803, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Ochre Jelly", "cr": 5.0, "emp": 3.962, "disc": -1.038, "tpk": 0.0, "sidx": -1.648, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Otyugh", "cr": 4.0, "emp": 4.091, "disc": 0.091, "tpk": 0.0, "sidx": -0.027, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Owlbear", "cr": 4.0, "emp": 4.195, "disc": 0.195, "tpk": 0.0, "sidx": 0.328, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Phase Spider", "cr": 5.0, "emp": 4.93, "disc": -0.07, "tpk": 0.0, "sidx": -0.198, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Pixie", "cr": 4.0, "emp": 3.933, "disc": -0.067, "tpk": 0.0, "sidx": -1.286, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Remorhaz", "cr": 7.0, "emp": 7.865, "disc": 0.865, "tpk": 0.6667, "sidx": -0.082, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Rhinoceros", "cr": 4.0, "emp": 4.611, "disc": 0.611, "tpk": 0.0, "sidx": 0.094, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Salamander", "cr": 6.0, "emp": 5.249, "disc": -0.751, "tpk": 0.0, "sidx": 0.227, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Satyr", "cr": 4.0, "emp": 3.943, "disc": -0.057, "tpk": 0.0, "sidx": -0.116, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Sea Hag", "cr": 4.0, "emp": 4.044, "disc": 0.044, "tpk": 0.0, "sidx": -0.02, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Shambling Mound", "cr": 6.0, "emp": 5.101, "disc": -0.899, "tpk": 0.0, "sidx": -0.106, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Spectre", "cr": 7.0, "emp": 3.928, "disc": -3.072, "tpk": 0.0, "sidx": -1.803, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Tiger", "cr": 4.0, "emp": 5.202, "disc": 1.202, "tpk": 0.0, "sidx": 0.608, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Troll", "cr": 5.0, "emp": 4.561, "disc": -0.439, "tpk": 0.0, "sidx": 0.068, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Will-o'-Wisp", "cr": 6.0, "emp": 6.575, "disc": 0.575, "tpk": 0.4167, "sidx": -0.007, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Dire Wolverine", "cr": 4.0, "emp": 4.148, "disc": 0.148, "tpk": 0.0, "sidx": 0.113, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Winter Wolf", "cr": 5.0, "emp": 5.443, "disc": 0.443, "tpk": 0.0833, "sidx": -0.085, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Wraith", "cr": 5.0, "emp": 3.922, "disc": -1.078, "tpk": 0.0, "sidx": -1.203, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Wyvern", "cr": 6.0, "emp": 5.243, "disc": -0.757, "tpk": 0.0, "sidx": 0.074, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Xill", "cr": 6.0, "emp": 5.01, "disc": -0.99, "tpk": 0.0, "sidx": 0.345, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Xorn", "cr": 6.0, "emp": 5.457, "disc": -0.543, "tpk": 0.0, "sidx": -0.012, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Bralani Azata", "cr": 6.0, "emp": 8.462, "disc": 2.462, "tpk": 1.0, "sidx": 0.187, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Lillend Azata", "cr": 7.0, "emp": 7.62, "disc": 0.62, "tpk": 0.6667, "sidx": 0.052, "a": 2, "an": "Apex Flying Boss"}, {"n": "Sabosan", "cr": 5.0, "emp": 4.513, "disc": -0.487, "tpk": 0.0, "sidx": 0.02, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Achaierai", "cr": 5.0, "emp": 4.703, "disc": -0.297, "tpk": 0.0, "sidx": 0.24, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Theletos", "cr": 7.0, "emp": 7.246, "disc": 0.246, "tpk": 0.4167, "sidx": -0.07, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Vulpinal", "cr": 6.0, "emp": 5.249, "disc": -0.751, "tpk": 0.0, "sidx": -0.427, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Aranea", "cr": 4.0, "emp": 4.462, "disc": 0.462, "tpk": 0.0, "sidx": -0.451, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Attic Whisperer", "cr": 4.0, "emp": 3.927, "disc": -0.073, "tpk": 0.0, "sidx": -0.495, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Skaveling", "cr": 5.0, "emp": 5.249, "disc": 0.249, "tpk": 0.0, "sidx": 0.09, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Giant Queen Bee", "cr": 5.0, "emp": 4.479, "disc": -0.521, "tpk": 0.0, "sidx": -0.465, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Slicer Beetle", "cr": 4.0, "emp": 4.482, "disc": 0.482, "tpk": 0.0, "sidx": -0.092, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Belker", "cr": 6.0, "emp": 4.673, "disc": -1.327, "tpk": 0.0, "sidx": 0.124, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Chaos Beast", "cr": 7.0, "emp": 4.949, "disc": -2.051, "tpk": 0.0, "sidx": -0.066, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Charda", "cr": 7.0, "emp": 6.803, "disc": -0.197, "tpk": 0.3333, "sidx": 0.177, "a": 2, "an": "Apex Flying Boss"}, {"n": "Giant Crawling Hand", "cr": 5.0, "emp": 4.531, "disc": -0.469, "tpk": 0.0, "sidx": -0.188, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Ceustodaemon", "cr": 6.0, "emp": 6.212, "disc": 0.212, "tpk": 0.25, "sidx": 0.032, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Devilfish", "cr": 4.0, "emp": 4.504, "disc": 0.504, "tpk": 0.0, "sidx": 0.004, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Allosaurus", "cr": 7.0, "emp": 7.856, "disc": 0.856, "tpk": 0.75, "sidx": 0.372, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Parasaurolophus", "cr": 4.0, "emp": 4.797, "disc": 0.797, "tpk": 0.0, "sidx": 0.247, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Young Brine Dragon", "cr": 7.0, "emp": 7.941, "disc": 0.941, "tpk": 0.75, "sidx": 0.236, "a": 2, "an": "Apex Flying Boss"}, {"n": "Young Crystal Dragon", "cr": 6.0, "emp": 5.962, "disc": -0.038, "tpk": 0.0833, "sidx": 0.064, "a": 2, "an": "Apex Flying Boss"}, {"n": "Flame Drake", "cr": 5.0, "emp": 5.201, "disc": 0.201, "tpk": 0.0, "sidx": 0.176, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Forest Drake", "cr": 4.0, "emp": 4.422, "disc": 0.422, "tpk": 0.0, "sidx": 0.105, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Frost Drake", "cr": 7.0, "emp": 7.387, "disc": 0.387, "tpk": 0.5833, "sidx": -0.086, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Sea Drake", "cr": 6.0, "emp": 5.548, "disc": -0.452, "tpk": 0.0, "sidx": 0.078, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Dullahan", "cr": 7.0, "emp": 7.15, "disc": 0.15, "tpk": 0.4167, "sidx": 0.187, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Large Ice Elemental", "cr": 5.0, "emp": 5.809, "disc": 0.809, "tpk": 0.1667, "sidx": 0.516, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Ice Elemental", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.441, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Large Lightning Elemental", "cr": 5.0, "emp": 5.587, "disc": 0.587, "tpk": 0.0, "sidx": 0.522, "a": 2, "an": "Apex Flying Boss"}, {"n": "Huge Lightning Elemental", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.43, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Large Magma Elemental", "cr": 5.0, "emp": 4.631, "disc": -0.369, "tpk": 0.0, "sidx": -0.019, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Magma Elemental", "cr": 7.0, "emp": 7.425, "disc": 0.425, "tpk": 0.6667, "sidx": -0.189, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Large Mud Elemental", "cr": 5.0, "emp": 4.753, "disc": -0.247, "tpk": 0.0, "sidx": 0.365, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Huge Mud Elemental", "cr": 7.0, "emp": 8.144, "disc": 1.144, "tpk": 0.8333, "sidx": 0.306, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Carrion Golem", "cr": 4.0, "emp": 4.105, "disc": 0.105, "tpk": 0.0, "sidx": -0.252, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Hellcat", "cr": 7.0, "emp": 8.194, "disc": 1.194, "tpk": 0.9167, "sidx": 0.145, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Hound of Tindalos", "cr": 7.0, "emp": 7.637, "disc": 0.637, "tpk": 0.75, "sidx": 0.279, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Leucrotta", "cr": 5.0, "emp": 5.306, "disc": 0.306, "tpk": 0.0, "sidx": 0.238, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Lurker In Light", "cr": 5.0, "emp": 3.94, "disc": -1.06, "tpk": 0.0, "sidx": -0.64, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Arsinoitherium", "cr": 7.0, "emp": 7.702, "disc": 0.702, "tpk": 0.6667, "sidx": 0.164, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Gylptodon", "cr": 6.0, "emp": 5.065, "disc": -0.935, "tpk": 0.0, "sidx": 0.157, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Megaloceros", "cr": 4.0, "emp": 4.359, "disc": 0.359, "tpk": 0.0, "sidx": 0.017, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Megatherium", "cr": 5.0, "emp": 4.468, "disc": -0.532, "tpk": 0.0, "sidx": 0.187, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Mercane", "cr": 5.0, "emp": 4.352, "disc": -0.648, "tpk": 0.0, "sidx": -0.216, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Saltwater Merrow", "cr": 6.0, "emp": 5.928, "disc": -0.072, "tpk": 0.1667, "sidx": 0.062, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Mothman", "cr": 6.0, "emp": 6.113, "disc": 0.113, "tpk": 0.0, "sidx": -0.09, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Peryton", "cr": 4.0, "emp": 3.957, "disc": -0.043, "tpk": 0.0, "sidx": 0.161, "a": 2, "an": "Apex Flying Boss"}, {"n": "Naunet", "cr": 7.0, "emp": 8.293, "disc": 1.293, "tpk": 0.9167, "sidx": 0.265, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Shoggti", "cr": 7.0, "emp": 8.312, "disc": 1.312, "tpk": 0.9167, "sidx": 0.071, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Rast", "cr": 5.0, "emp": 4.006, "disc": -0.994, "tpk": 0.0, "sidx": -0.019, "a": 2, "an": "Apex Flying Boss"}, {"n": "Revenant", "cr": 6.0, "emp": 6.897, "disc": 0.897, "tpk": 0.4167, "sidx": 0.253, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Sceaduinar", "cr": 7.0, "emp": 7.645, "disc": 0.645, "tpk": 0.5833, "sidx": 0.125, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Serpentfolk", "cr": 4.0, "emp": 3.973, "disc": -0.027, "tpk": 0.0, "sidx": -0.064, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Seugathi", "cr": 6.0, "emp": 5.936, "disc": -0.064, "tpk": 0.1667, "sidx": -0.105, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Siren", "cr": 5.0, "emp": 3.949, "disc": -1.051, "tpk": 0.0, "sidx": -0.253, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Emperor Cobra", "cr": 5.0, "emp": 4.994, "disc": -0.006, "tpk": 0.0, "sidx": -0.027, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Albino Cave Solifugid", "cr": 4.0, "emp": 4.334, "disc": 0.334, "tpk": 0.0, "sidx": 0.131, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Tendriculos", "cr": 6.0, "emp": 6.776, "disc": 0.776, "tpk": 0.4167, "sidx": 0.045, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Glacier Toad", "cr": 6.0, "emp": 6.536, "disc": 0.536, "tpk": 0.1667, "sidx": 0.075, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Totenmaske", "cr": 7.0, "emp": 5.857, "disc": -1.143, "tpk": 0.25, "sidx": -0.029, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Witchwyrd", "cr": 6.0, "emp": 5.588, "disc": -0.412, "tpk": 0.0, "sidx": 0.028, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Ahuizotl", "cr": 6.0, "emp": 5.161, "disc": -0.839, "tpk": 0.0, "sidx": -0.007, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Annis Hag", "cr": 6.0, "emp": 5.921, "disc": -0.079, "tpk": 0.25, "sidx": 0.255, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Giant Ant Lion", "cr": 5.0, "emp": 4.958, "disc": -0.042, "tpk": 0.0, "sidx": 0.004, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Giant Adult Ant Lion", "cr": 6.0, "emp": 7.59, "disc": 1.59, "tpk": 0.6667, "sidx": 0.215, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Legion Archon", "cr": 7.0, "emp": 7.478, "disc": 0.478, "tpk": 0.5833, "sidx": 0.116, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Adhukait", "cr": 7.0, "emp": 8.229, "disc": 1.229, "tpk": 0.9167, "sidx": 0.306, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Berbalang", "cr": 6.0, "emp": 4.44, "disc": -1.56, "tpk": 0.0, "sidx": -0.267, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Brain Ooze", "cr": 7.0, "emp": 7.493, "disc": 0.493, "tpk": 0.5, "sidx": -0.618, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Caulborn", "cr": 7.0, "emp": 6.273, "disc": -0.727, "tpk": 0.25, "sidx": -0.14, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Cecaelia", "cr": 5.0, "emp": 4.356, "disc": -0.644, "tpk": 0.0, "sidx": 0.176, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Cerberi", "cr": 6.0, "emp": 4.419, "disc": -1.581, "tpk": 0.0, "sidx": -0.089, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Clockwork Soldier", "cr": 6.0, "emp": 8.149, "disc": 2.149, "tpk": 0.8333, "sidx": 0.511, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Shark-Eating Crab", "cr": 7.0, "emp": 7.243, "disc": 0.243, "tpk": 0.5, "sidx": -0.085, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Vulnudaemon", "cr": 4.0, "emp": 4.152, "disc": 0.152, "tpk": 0.0, "sidx": 0.131, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Deathweb", "cr": 6.0, "emp": 7.533, "disc": 1.533, "tpk": 0.5, "sidx": 0.185, "a": 2, "an": "Apex Flying Boss"}, {"n": "Incubus", "cr": 6.0, "emp": 5.703, "disc": -0.297, "tpk": 0.0, "sidx": 0.252, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Schir", "cr": 4.0, "emp": 4.238, "disc": 0.238, "tpk": 0.0, "sidx": 0.163, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Derhii", "cr": 5.0, "emp": 4.867, "disc": -0.133, "tpk": 0.0, "sidx": 0.524, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Iguanodon", "cr": 6.0, "emp": 5.862, "disc": -0.138, "tpk": 0.0833, "sidx": 0.254, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Pachycephalosaurus", "cr": 4.0, "emp": 4.622, "disc": 0.622, "tpk": 0.0, "sidx": 0.005, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Aghash", "cr": 4.0, "emp": 4.037, "disc": 0.037, "tpk": 0.0, "sidx": 0.037, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Pairaka", "cr": 7.0, "emp": 6.882, "disc": -0.118, "tpk": 0.1667, "sidx": -0.112, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Young Underworld Dragon", "cr": 7.0, "emp": 8.226, "disc": 1.226, "tpk": 0.8333, "sidx": 0.229, "a": 2, "an": "Apex Flying Boss"}, {"n": "Dragonne", "cr": 7.0, "emp": 6.295, "disc": -0.705, "tpk": 0.1667, "sidx": -0.13, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Ghul", "cr": 5.0, "emp": 4.799, "disc": -0.201, "tpk": 0.0, "sidx": 0.177, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Globster", "cr": 5.0, "emp": 4.287, "disc": -0.713, "tpk": 0.0, "sidx": -0.56, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Graven Guardian", "cr": 5.0, "emp": 4.389, "disc": -0.611, "tpk": 0.0, "sidx": -0.135, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Grodair", "cr": 5.0, "emp": 4.74, "disc": -0.26, "tpk": 0.0, "sidx": 0.215, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Hodag", "cr": 6.0, "emp": 4.879, "disc": -1.121, "tpk": 0.0, "sidx": -0.051, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Hungry Fog", "cr": 6.0, "emp": 4.864, "disc": -1.136, "tpk": 0.0, "sidx": -1.856, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Kodama", "cr": 5.0, "emp": 4.164, "disc": -0.836, "tpk": 0.0, "sidx": -0.447, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Kirin", "cr": 7.0, "emp": 7.992, "disc": 0.992, "tpk": 0.8333, "sidx": 0.146, "a": 2, "an": "Apex Flying Boss"}, {"n": "Maftet", "cr": 6.0, "emp": 5.246, "disc": -0.754, "tpk": 0.0, "sidx": 0.049, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Manananggal", "cr": 7.0, "emp": 6.239, "disc": -0.761, "tpk": 0.25, "sidx": -0.07, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Archelon", "cr": 5.0, "emp": 4.604, "disc": -0.396, "tpk": 0.0, "sidx": 0.192, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Megalania", "cr": 7.0, "emp": 8.017, "disc": 1.017, "tpk": 0.75, "sidx": 0.091, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Myceloid", "cr": 4.0, "emp": 4.211, "disc": 0.211, "tpk": 0.0, "sidx": -0.367, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Lunar Naga", "cr": 6.0, "emp": 5.182, "disc": -0.818, "tpk": 0.0, "sidx": -0.707, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Water Naga", "cr": 7.0, "emp": 6.257, "disc": -0.743, "tpk": 0.25, "sidx": -0.468, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Kuwa", "cr": 4.0, "emp": 4.129, "disc": 0.129, "tpk": 0.0, "sidx": 0.334, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Giant Owl", "cr": 5.0, "emp": 4.639, "disc": -0.361, "tpk": 0.0, "sidx": 0.177, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Rot Grub Swarm", "cr": 7.0, "emp": 4.63, "disc": -2.37, "tpk": 0.0, "sidx": -1.211, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Pukwudgie", "cr": 7.0, "emp": 5.766, "disc": -1.234, "tpk": 0.1667, "sidx": -0.268, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Dandasuka", "cr": 5.0, "emp": 4.91, "disc": -0.09, "tpk": 0.0, "sidx": -0.33, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Shadow Mastiff", "cr": 5.0, "emp": 4.374, "disc": -0.626, "tpk": 0.0, "sidx": -0.115, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Shae", "cr": 4.0, "emp": 4.159, "disc": 0.159, "tpk": 0.0, "sidx": 0.016, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Venomous Snake Swarm", "cr": 4.0, "emp": 3.978, "disc": -0.022, "tpk": 0.0, "sidx": -1.105, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Criosphinx", "cr": 7.0, "emp": 6.403, "disc": -0.597, "tpk": 0.3333, "sidx": 0.26, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Hieracosphinx", "cr": 5.0, "emp": 5.47, "disc": 0.47, "tpk": 0.0833, "sidx": 0.317, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Ogre Spider", "cr": 5.0, "emp": 5.06, "disc": 0.06, "tpk": 0.0, "sidx": -0.309, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Spider Eater", "cr": 5.0, "emp": 4.227, "disc": -0.773, "tpk": 0.0, "sidx": 0.1, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Tanuki", "cr": 4.0, "emp": 4.156, "disc": 0.156, "tpk": 0.0, "sidx": 0.239, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Terra-Cotta Soldier", "cr": 6.0, "emp": 4.452, "disc": -1.548, "tpk": 0.0, "sidx": -0.572, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Thriae Soldier", "cr": 4.0, "emp": 4.767, "disc": 0.767, "tpk": 0.0, "sidx": 0.378, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Tojanida", "cr": 5.0, "emp": 4.061, "disc": -0.939, "tpk": 0.0, "sidx": 0.061, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Tupilaq", "cr": 7.0, "emp": 6.61, "disc": -0.39, "tpk": 0.3333, "sidx": -0.297, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Vodyanoi", "cr": 5.0, "emp": 4.036, "disc": -0.964, "tpk": 0.0, "sidx": 0.202, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Voonith", "cr": 4.0, "emp": 4.072, "disc": 0.072, "tpk": 0.0, "sidx": 0.014, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Giant Vulture", "cr": 4.0, "emp": 4.596, "disc": 0.596, "tpk": 0.0, "sidx": 0.297, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Zuvembie", "cr": 4.0, "emp": 4.133, "disc": 0.133, "tpk": 0.0, "sidx": -0.828, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Blood Golem", "cr": 6.0, "emp": 4.548, "disc": -1.452, "tpk": 0.0, "sidx": -0.487, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Lurker Above", "cr": 7.0, "emp": 8.462, "disc": 1.462, "tpk": 1.0, "sidx": 0.023, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Scrag", "cr": 5.0, "emp": 4.467, "disc": -0.533, "tpk": 0.0, "sidx": 0.068, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Frost Wight", "cr": 4.0, "emp": 3.961, "disc": -0.039, "tpk": 0.0, "sidx": -1.169, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Dire Lion", "cr": 5.0, "emp": 5.429, "disc": 0.429, "tpk": 0.0, "sidx": 0.511, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Apocalypse Locust", "cr": 6.0, "emp": 7.375, "disc": 1.375, "tpk": 0.5833, "sidx": -0.026, "a": 2, "an": "Apex Flying Boss"}, {"n": "Brethedan", "cr": 5.0, "emp": 4.484, "disc": -0.516, "tpk": 0.0, "sidx": -0.015, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Buggane", "cr": 5.0, "emp": 4.633, "disc": -0.367, "tpk": 0.0, "sidx": 0.296, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Clockwork Steed", "cr": 6.0, "emp": 6.101, "disc": 0.101, "tpk": 0.0833, "sidx": 0.054, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Comozant Wyrd", "cr": 4.0, "emp": 5.215, "disc": 1.215, "tpk": 0.0, "sidx": -0.397, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Dark Caller", "cr": 5.0, "emp": 4.296, "disc": -0.704, "tpk": 0.0, "sidx": -0.466, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Host Devil", "cr": 6.0, "emp": 5.935, "disc": -0.065, "tpk": 0.0, "sidx": 0.069, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Styracosaurus", "cr": 5.0, "emp": 5.274, "disc": 0.274, "tpk": 0.0833, "sidx": 0.19, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Mist Drake", "cr": 5.0, "emp": 4.443, "disc": -0.557, "tpk": 0.0, "sidx": 0.081, "a": 2, "an": "Apex Flying Boss"}, {"n": "Spire Drake", "cr": 7.0, "emp": 7.777, "disc": 0.777, "tpk": 0.6667, "sidx": -0.063, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Elder Thing", "cr": 5.0, "emp": 4.0, "disc": -1.0, "tpk": 0.0, "sidx": -0.004, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Fachen", "cr": 5.0, "emp": 4.029, "disc": -0.971, "tpk": 0.0, "sidx": -0.286, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Halsora", "cr": 7.0, "emp": 5.15, "disc": -1.85, "tpk": 0.0, "sidx": -0.446, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Formian Taskmaster", "cr": 7.0, "emp": 6.284, "disc": -0.716, "tpk": 0.3333, "sidx": -0.2, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Fossegrim", "cr": 4.0, "emp": 4.177, "disc": 0.177, "tpk": 0.0, "sidx": 0.234, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Freezing Flow", "cr": 4.0, "emp": 4.004, "disc": 0.004, "tpk": 0.0, "sidx": -0.271, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Gaki", "cr": 7.0, "emp": 6.458, "disc": -0.542, "tpk": 0.25, "sidx": -0.449, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Gearghost", "cr": 5.0, "emp": 3.922, "disc": -1.078, "tpk": 0.0, "sidx": -1.354, "a": 0, "an": "Control/SLA Specialist"}, {"n": "River Giant", "cr": 6.0, "emp": 5.395, "disc": -0.605, "tpk": 0.0833, "sidx": -0.122, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Slag Giant", "cr": 7.0, "emp": 8.155, "disc": 1.155, "tpk": 0.8333, "sidx": 0.297, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Junk Golem", "cr": 4.0, "emp": 4.127, "disc": 0.127, "tpk": 0.0, "sidx": -0.095, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Graeae", "cr": 5.0, "emp": 5.393, "disc": 0.393, "tpk": 0.0, "sidx": -0.153, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Huldra", "cr": 4.0, "emp": 4.164, "disc": 0.164, "tpk": 0.0, "sidx": -0.007, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Hypnalis", "cr": 5.0, "emp": 4.733, "disc": -0.267, "tpk": 0.0, "sidx": 0.102, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Karkinoi", "cr": 6.0, "emp": 6.135, "disc": 0.135, "tpk": 0.0833, "sidx": 0.142, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Ostiarius", "cr": 5.0, "emp": 4.463, "disc": -0.537, "tpk": 0.0, "sidx": -1.521, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Lampad", "cr": 5.0, "emp": 4.682, "disc": -0.318, "tpk": 0.0, "sidx": -0.721, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Living Topiary", "cr": 4.0, "emp": 4.055, "disc": 0.055, "tpk": 0.0, "sidx": -0.147, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Living Wall", "cr": 4.0, "emp": 4.037, "disc": 0.037, "tpk": 0.0, "sidx": -0.57, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Lunarma", "cr": 6.0, "emp": 6.135, "disc": 0.135, "tpk": 0.0833, "sidx": -0.026, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Mi-Go", "cr": 6.0, "emp": 4.911, "disc": -1.089, "tpk": 0.0, "sidx": -0.146, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Mudlord", "cr": 6.0, "emp": 5.029, "disc": -0.971, "tpk": 0.0, "sidx": 0.005, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Nightgaunt", "cr": 4.0, "emp": 4.026, "disc": 0.026, "tpk": 0.0, "sidx": 0.147, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Oceanid", "cr": 7.0, "emp": 7.821, "disc": 0.821, "tpk": 0.6667, "sidx": -0.397, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Owb", "cr": 6.0, "emp": 8.143, "disc": 2.143, "tpk": 0.8333, "sidx": 0.299, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Giant Phantom Armor", "cr": 4.0, "emp": 4.419, "disc": 0.419, "tpk": 0.0, "sidx": -0.174, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Catrina", "cr": 5.0, "emp": 4.004, "disc": -0.996, "tpk": 0.0, "sidx": -0.56, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Vanth", "cr": 7.0, "emp": 5.397, "disc": -1.603, "tpk": 0.0, "sidx": 0.037, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Qallupilluk", "cr": 7.0, "emp": 6.372, "disc": -0.628, "tpk": 0.25, "sidx": -0.167, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Rat King", "cr": 5.0, "emp": 4.165, "disc": -0.835, "tpk": 0.0, "sidx": 0.21, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Saguaroi", "cr": 5.0, "emp": 5.235, "disc": 0.235, "tpk": 0.0, "sidx": 0.125, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Sea Cat", "cr": 4.0, "emp": 3.997, "disc": -0.003, "tpk": 0.0, "sidx": 0.458, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Selkie", "cr": 5.0, "emp": 4.152, "disc": -0.848, "tpk": 0.0, "sidx": -0.005, "a": 4, "an": "Agile Low-HP Ambusher"}, {"n": "Shobhad", "cr": 4.0, "emp": 4.238, "disc": 0.238, "tpk": 0.0, "sidx": 0.337, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Shriezyx", "cr": 4.0, "emp": 4.425, "disc": 0.425, "tpk": 0.0, "sidx": 0.119, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Skinstitch", "cr": 5.0, "emp": 4.336, "disc": -0.664, "tpk": 0.0, "sidx": -0.635, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Soulbound Mannequin", "cr": 7.0, "emp": 6.777, "disc": -0.223, "tpk": 0.3333, "sidx": -0.371, "a": 0, "an": "Control/SLA Specialist"}, {"n": "Swan Maiden", "cr": 6.0, "emp": 4.576, "disc": -1.424, "tpk": 0.0, "sidx": -0.851, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Udaeus", "cr": 4.0, "emp": 4.041, "disc": 0.041, "tpk": 0.0, "sidx": 0.073, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Wikkawak", "cr": 4.0, "emp": 4.085, "disc": 0.085, "tpk": 0.0, "sidx": 0.079, "a": 3, "an": "Ranged Skirmisher"}, {"n": "Winter Hag", "cr": 7.0, "emp": 8.078, "disc": 1.078, "tpk": 0.8333, "sidx": 0.169, "a": 2, "an": "Apex Flying Boss"}, {"n": "Xenopterid", "cr": 7.0, "emp": 5.938, "disc": -1.062, "tpk": 0.1667, "sidx": 0.074, "a": 5, "an": "Mindless Tank/Hazard"}, {"n": "Yaoguai", "cr": 7.0, "emp": 7.463, "disc": 0.463, "tpk": 0.6667, "sidx": -0.132, "a": 1, "an": "Reach/Grapple Bruiser"}, {"n": "Faceless Stalker", "cr": 4.0, "emp": 4.106, "disc": 0.106, "tpk": 0.0, "sidx": 0.055, "a": 1, "an": "Reach/Grapple Bruiser"}];
+const ARCH_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+const GAINERS = [{"name": "Manticore", "printed_cr": 5.0, "type": "magical beast", "arch_name": "Ranged Skirmisher", "dom_arch": 3, "int": 7, "fly_sq": 9, "greedy_lethality": 0.2432, "squad_lethality": 0.3445, "minimax_lethality": 0.5034, "greedy_tpk": 0.0, "squad_tpk": 0.0, "minimax_tpk": 0.0833, "tactical_delta_squad": 0.1013, "tactical_delta_minimax": 0.2602, "tactical_delta_best": 0.2602, "tags": ["fly", "high_speed", "ranged_capable", "sneak_stealth"]}, {"name": "Clockwork Soldier", "printed_cr": 6.0, "type": "construct", "arch_name": "Agile Low-HP Ambusher", "dom_arch": 4, "int": null, "fly_sq": 0, "greedy_lethality": 0.6807, "squad_lethality": 0.8631, "minimax_lethality": 0.931, "greedy_tpk": 0.3333, "squad_tpk": 0.6667, "minimax_tpk": 0.8333, "tactical_delta_squad": 0.1824, "tactical_delta_minimax": 0.2503, "tactical_delta_best": 0.2503, "tags": ["dr_or_sr", "mindless"]}, {"name": "Huge Magma Elemental", "printed_cr": 7.0, "type": "outsider", "arch_name": "Reach/Grapple Bruiser", "dom_arch": 1, "int": 6, "fly_sq": 0, "greedy_lethality": 0.5274, "squad_lethality": 0.7297, "minimax_lethality": 0.7716, "greedy_tpk": 0.1667, "squad_tpk": 0.5833, "minimax_tpk": 0.6667, "tactical_delta_squad": 0.2023, "tactical_delta_minimax": 0.2442, "tactical_delta_best": 0.2442, "tags": ["burrow_or_climb", "dr_or_sr", "reach_gt_5"]}, {"name": "Brain Ooze", "printed_cr": 7.0, "type": "ooze", "arch_name": "Control/SLA Specialist", "dom_arch": 0, "int": 15, "fly_sq": 9, "greedy_lethality": 0.5448, "squad_lethality": 0.4082, "minimax_lethality": 0.7864, "greedy_tpk": 0.3333, "squad_tpk": 0.0833, "minimax_tpk": 0.5, "tactical_delta_squad": -0.1366, "tactical_delta_minimax": 0.2416, "tactical_delta_best": 0.2416, "tags": ["fly", "gaze_or_aura", "high_speed", "sla_heavy", "touch_attack"]}, {"name": "Bralani Azata", "printed_cr": 6.0, "type": "outsider", "arch_name": "Ranged Skirmisher", "dom_arch": 3, "int": 13, "fly_sq": 9, "greedy_lethality": 0.7971, "squad_lethality": 0.9643, "minimax_lethality": 1.0, "greedy_tpk": 0.5, "squad_tpk": 0.9167, "minimax_tpk": 1.0, "tactical_delta_squad": 0.1672, "tactical_delta_minimax": 0.2029, "tactical_delta_best": 0.2029, "tags": ["breath_or_aoe", "control_status", "dr_or_sr", "fly", "high_speed", "ranged_capable"]}, {"name": "Remorhaz", "printed_cr": 7.0, "type": "magical beast", "arch_name": "Reach/Grapple Bruiser", "dom_arch": 1, "int": 5, "fly_sq": 0, "greedy_lethality": 0.6693, "squad_lethality": 0.8742, "minimax_lethality": 0.8684, "greedy_tpk": 0.25, "squad_tpk": 0.6667, "minimax_tpk": 0.6667, "tactical_delta_squad": 0.2049, "tactical_delta_minimax": 0.1991, "tactical_delta_best": 0.2049, "tags": ["burrow_or_climb", "grab_constrict", "reach_gt_5", "swallow_whole"]}, {"name": "Will-o'-Wisp", "printed_cr": 6.0, "type": "aberration", "arch_name": "Agile Low-HP Ambusher", "dom_arch": 4, "int": 15, "fly_sq": 9, "greedy_lethality": 0.411, "squad_lethality": 0.5294, "minimax_lethality": 0.5843, "greedy_tpk": 0.25, "squad_tpk": 0.4167, "minimax_tpk": 0.4167, "tactical_delta_squad": 0.1184, "tactical_delta_minimax": 0.1733, "tactical_delta_best": 0.1733, "tags": ["control_status", "fly", "high_speed", "regen_fast_heal", "sneak_stealth", "touch_attack"]}, {"name": "Succubus", "printed_cr": 7.0, "type": "outsider", "arch_name": "Control/SLA Specialist", "dom_arch": 0, "int": 18, "fly_sq": 9, "greedy_lethality": 0.488, "squad_lethality": 0.461, "minimax_lethality": 0.6562, "greedy_tpk": 0.0, "squad_tpk": 0.0833, "minimax_tpk": 0.4167, "tactical_delta_squad": -0.027, "tactical_delta_minimax": 0.1682, "tactical_delta_best": 0.1682, "tags": ["dr_or_sr", "drain_or_level", "fly", "high_speed", "sla_heavy"]}, {"name": "Winter Hag", "printed_cr": 7.0, "type": "monstrous humanoid", "arch_name": "Apex Flying Boss", "dom_arch": 2, "int": 16, "fly_sq": 0, "greedy_lethality": 0.7669, "squad_lethality": 0.829, "minimax_lethality": 0.9153, "greedy_tpk": 0.5833, "squad_tpk": 0.75, "minimax_tpk": 0.8333, "tactical_delta_squad": 0.0621, "tactical_delta_minimax": 0.1484, "tactical_delta_best": 0.1484, "tags": ["breath_or_aoe", "control_status", "dr_or_sr", "sla_heavy", "sneak_stealth"]}, {"name": "Nymph", "printed_cr": 7.0, "type": "fey", "arch_name": "Control/SLA Specialist", "dom_arch": 0, "int": 16, "fly_sq": 0, "greedy_lethality": 0.3738, "squad_lethality": 0.3482, "minimax_lethality": 0.5204, "greedy_tpk": 0.0, "squad_tpk": 0.0, "minimax_tpk": 0.0833, "tactical_delta_squad": -0.0256, "tactical_delta_minimax": 0.1466, "tactical_delta_best": 0.1466, "tags": ["control_status", "dr_or_sr", "gaze_or_aura", "spellcasting", "swim_or_aquatic"]}];
+
+function elSvg(tag, attrs, text) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+// 1. Grand Showdown Pareto
+(function() {
+  const svg = document.getElementById("pareto");
+  const tip = document.getElementById("tipPareto");
+  const W = 680, H = 245, pL = 48, pR = 26, pT = 20, pB = 34;
+  const xMin = 44, xMax = 99, yMin = 43.5, yMax = 57.5;
+  const sx = v => pL + ((v - xMin) / (xMax - xMin)) * (W - pL - pR);
+  const sy = v => pT + (1 - (v - yMin) / (yMax - yMin)) * (H - pT - pB);
+
+  [50, 60, 70, 80, 90].forEach(gx => {
+    const x = sx(gx);
+    svg.appendChild(elSvg("line", { x1: x, y1: pT, x2: x, y2: H - pB, stroke: "var(--border)", "stroke-width": 0.7, opacity: 0.45 }));
+    svg.appendChild(elSvg("text", { x, y: H - pB + 14, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10 }, `${gx}`));
+  });
+  [45, 50, 55].forEach(gy => {
+    const y = sy(gy);
+    svg.appendChild(elSvg("line", {
+      x1: pL, y1: y, x2: W - pR, y2: y,
+      stroke: "var(--border)", "stroke-width": gy === 50 ? 1.3 : 0.7,
+      "stroke-dasharray": gy === 50 ? "4 3" : "none", opacity: gy === 50 ? 0.9 : 0.45
+    }));
+    svg.appendChild(elSvg("text", { x: pL - 8, y: y + 3, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 10 }, `${gy}%`));
+  });
+
+  svg.appendChild(elSvg("text", { x: (pL + W - pR)/2, y: H - 2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10.5 }, "Archetype & Intelligence Lore Fidelity Score (0–100)"));
+  svg.appendChild(elSvg("text", {
+    x: 12, y: (pT + H - pB)/2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10.5,
+    transform: `rotate(-90 12 ${(pT + H - pB)/2})`
+  }, "Held-Out Avg Win Rate"));
+
+  // Compute speed-vs-strength frontier line connecting CMA-Lore-Utility -> Squad-HTN -> CMA-Minimax
+  const byNm = Object.fromEntries(GS_STATS.map(s => [s.name, s]));
+  const chain = ["CMA-Lore-Utility", "Squad-HTN", "CMA-Minimax"].map(k => byNm[k]);
+  svg.appendChild(elSvg("path", {
+    d: chain.map((s, i) => `${i===0?'M':'L'}${sx(s.lore.total).toFixed(1)},${sy(s.avg_win_rate*100).toFixed(1)}`).join(" "),
+    fill: "none", stroke: "var(--chart-2)", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.75
+  }));
+
+  const OFF = {
+    "CMA-Minimax": [-14, -4, "end"],
+    "Squad-HTN": [-12, -3, "end"],
+    "Minimax-2Ply": [-14, -3, "end"],
+    "CMA-Lore-Utility": [10, 4, "start"],
+    "Role-MAP-Elites": [-10, 14, "end"],
+    "Squad-Utility": [10, 3, "start"],
+    "Hand-Utility": [-10, 4, "end"],
+    "Greedy-DPR": [10, 4, "start"],
+  };
+
+  GS_STATS.forEach(s => {
+    const cx = sx(s.lore.total);
+    const cy = sy(s.avg_win_rate * 100);
+    const r = 5.2 + Math.sqrt(s.ms_per_turn) * 8.0;
+    const isTop = s.name === "CMA-Minimax" || s.name === "Squad-HTN";
+    const circ = elSvg("circle", {
+      cx, cy, r,
+      fill: COLORS[s.name], opacity: 0.9,
+      stroke: isTop ? "var(--foreground)" : "var(--card)",
+      "stroke-width": isTop ? 1.8 : 1.0
+    });
+    circ.style.cursor = "pointer";
+    circ.addEventListener("mouseenter", ev => {
+      tip.innerHTML = `<strong>${s.name}</strong><br>Avg Win: <strong>${(s.avg_win_rate*100).toFixed(1)}%</strong> · vs Minimax ${(s.vs_minimax*100).toFixed(1)}%<br>Lore: <strong>${s.lore.total}/100</strong> · Latency: ${s.ms_per_turn.toFixed(3)} ms<br>Nash LP: ${(s.nash_prob*100).toFixed(0)}%`;
+      const rect = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 220, Math.max(8, ev.clientX - rect.left + 10)) + "px";
+      tip.style.top = Math.min(rect.height - 82, Math.max(8, ev.clientY - rect.top - 10)) + "px";
+      tip.style.opacity = "1";
+    });
+    circ.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+    svg.appendChild(circ);
+
+    const [dx, dy, anc] = OFF[s.name] || [10, 4, "start"];
+    svg.appendChild(elSvg("text", {
+      x: cx + dx, y: cy + dy, "text-anchor": anc,
+      fill: "var(--foreground)", stroke: "var(--card)", "stroke-width": 3, "paint-order": "stroke",
+      "font-size": 10.5, "font-weight": isTop ? 600 : 500
+    }, `${s.name} (${s.ms_per_turn.toFixed(2)}ms)`));
+  });
+})();
+
+// 2. 8x8 Heatmap
+(function() {
+  const tbl = document.getElementById("hmTable");
+  const order = GS_STATS.map((s, i) => [s.avg_win_rate, i]).sort((a,b) => b[0]-a[0]).map(x => x[1]);
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  hr.innerHTML = `<th class="row-hdr">Row vs. Col</th>` + order.map(j => `<th>${SHORT[GS_MODELS[j]]}</th>`).join("") + `<th>Avg</th>`;
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  order.forEach(i => {
+    const tr = document.createElement("tr");
+    let rowHtml = `<th class="row-hdr">${GS_MODELS[i]}</th>`;
+    order.forEach(j => {
+      if (i === j) {
+        rowHtml += `<td class="diag">—</td>`;
+      } else {
+        const w = GS_WIN[i][j], hp = GS_HP[i][j];
+        const diff = (w - 0.5) * 100;
+        const intensity = Math.min(0.45, Math.abs(diff) / 22.0);
+        const bg = diff >= 0
+          ? `color-mix(in srgb, var(--chart-2) ${Math.round(intensity*100)}%, var(--secondary))`
+          : `color-mix(in srgb, var(--chart-5) ${Math.round(intensity*100)}%, var(--secondary))`;
+        rowHtml += `<td style="background:${bg}" title="${GS_MODELS[i]} vs ${GS_MODELS[j]}: ${(w*100).toFixed(1)}% (HP ${hp>=0?'+':''}${(hp*100).toFixed(1)}%)">${(w*100).toFixed(1)}</td>`;
+      }
+    });
+    rowHtml += `<td class="avg-col">${(GS_STATS[i].avg_win_rate*100).toFixed(1)}%</td>`;
+    tr.innerHTML = rowHtml;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+})();
+
+// 3. Exp 4 Empirical CR Discrepancy vs Stat Residual Scatter
+(function() {
+  const svg = document.getElementById("crScatter");
+  const tip = document.getElementById("tipCr");
+  const W = 385, H = 255, pL = 38, pR = 14, pT = 14, pB = 30;
+  const xMin = -2.0, xMax = 1.15, yMin = -3.4, yMax = 3.7;
+  const sx = v => pL + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * (W - pL - pR);
+  const sy = v => pT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * (H - pT - pB);
+
+  [-2, -1, 0, 1].forEach(gx => {
+    const x = sx(gx);
+    svg.appendChild(elSvg("line", { x1: x, y1: pT, x2: x, y2: H - pB, stroke: "var(--border)", "stroke-width": gx===0?1.2:0.6, "stroke-dasharray": gx===0?"3 3":"none", opacity: gx===0?0.85:0.4 }));
+    svg.appendChild(elSvg("text", { x, y: H - pB + 13, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5 }, gx>0?`+${gx}`:`${gx}`));
+  });
+  [-3, -2, -1, 0, 1, 2, 3].forEach(gy => {
+    const y = sy(gy);
+    svg.appendChild(elSvg("line", { x1: pL, y1: y, x2: W - pR, y2: y, stroke: "var(--border)", "stroke-width": gy===0?1.2:0.6, "stroke-dasharray": gy===0?"3 3":"none", opacity: gy===0?0.85:0.4 }));
+    svg.appendChild(elSvg("text", { x: pL - 6, y: y + 3, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 9.5 }, gy>0?`+${gy}`:`${gy}`));
+  });
+  svg.appendChild(elSvg("text", { x: (pL + W - pR)/2, y: H - 2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5 }, "Appendix 1 Stat Residual Index"));
+  svg.appendChild(elSvg("text", {
+    x: 10, y: (pT + H - pB)/2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5,
+    transform: `rotate(-90 10 ${(pT + H - pB)/2})`
+  }, "Empirical CR − Printed CR"));
+
+  const CALL = {
+    "Large Air Elemental": [-6, 4, "end"],
+    "Bralani Azata": [-6, 2, "end"],
+    "Ankylosaurus": [-6, 12, "end"],
+    "Spectre": [6, 2, "start"],
+    "Medusa": [6, -6, "start"],
+    "Rot Grub Swarm": [6, 4, "start"],
+  };
+
+  CR_PTS.forEach(p => {
+    const isC = Boolean(CALL[p.n]);
+    const c = elSvg("circle", {
+      cx: sx(p.sidx), cy: sy(p.disc),
+      r: isC ? 4.0 : 2.5,
+      fill: ARCH_COLORS[p.a],
+      stroke: isC ? "var(--foreground)" : "none",
+      "stroke-width": isC ? 1.1 : 0,
+      opacity: isC ? 1.0 : 0.72
+    });
+    c.style.cursor = "pointer";
+    c.addEventListener("mouseenter", ev => {
+      tip.innerHTML = `<strong>${p.n}</strong> (CR ${p.cr} → Emp <strong>${p.emp.toFixed(1)}</strong>)<br>Discrepancy: ${p.disc>=0?'+':''}${p.disc.toFixed(2)} · TPK: ${(p.tpk*100).toFixed(0)}%<br>Stat Index: ${p.sidx>=0?'+':''}${p.sidx.toFixed(2)} · ${p.an}`;
+      const rect = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 210, Math.max(6, ev.clientX - rect.left + 8)) + "px";
+      tip.style.top = Math.min(rect.height - 70, Math.max(6, ev.clientY - rect.top - 8)) + "px";
+      tip.style.opacity = "1";
+    });
+    c.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+    svg.appendChild(c);
+  });
+
+  CR_PTS.forEach(p => {
+    if (!CALL[p.n]) return;
+    const [dx, dy, anc] = CALL[p.n];
+    svg.appendChild(elSvg("text", {
+      x: sx(p.sidx) + dx, y: sy(p.disc) + dy, "text-anchor": anc,
+      fill: "var(--foreground)", stroke: "var(--card)", "stroke-width": 2.8, "paint-order": "stroke",
+      "font-size": 9.5, "font-weight": 500
+    }, p.n));
+  });
+})();
+
+// 4. Tactical-AI Lethality Spikes
+(function() {
+  const root = document.getElementById("gainers");
+  const maxD = 0.28;
+  GAINERS.forEach(g => {
+    const pct = Math.min(100, (g.tactical_delta_minimax / maxD) * 100);
+    const row = document.createElement("div");
+    row.className = "gainer-row";
+    row.title = `${g.name} (CR ${g.printed_cr}, ${g.arch_name}): Greedy TPK ${(g.greedy_tpk*100).toFixed(0)}% -> Minimax TPK ${(g.minimax_tpk*100).toFixed(0)}%`;
+    row.innerHTML = `
+      <div class="g-name">${g.name}</div>
+      <div class="g-track"><div class="g-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="g-val">+${g.tactical_delta_minimax.toFixed(2)}</div>
+    `;
+    root.appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>

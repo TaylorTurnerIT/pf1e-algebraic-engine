@@ -1,0 +1,665 @@
+{
+  "counts": {
+    "pool": 264,
+    "train_creatures": 131,
+    "test_creatures": 133,
+    "test_games_per_pair": 60,
+    "total_tournament_games": 1680
+  },
+  "models": [
+    "Greedy-DPR",
+    "Hand-Utility",
+    "CMA-Utility",
+    "MAP-Elites-Utility",
+    "Squad-Utility",
+    "GOAP-2Step",
+    "Cognitive-Hybrid",
+    "Minimax-2Ply"
+  ],
+  "win_matrix": [
+    [
+      0.5,
+      0.4833,
+      0.4667,
+      0.5417,
+      0.425,
+      0.475,
+      0.4667,
+      0.4917
+    ],
+    [
+      0.5167,
+      0.5,
+      0.4583,
+      0.5417,
+      0.475,
+      0.475,
+      0.4667,
+      0.4417
+    ],
+    [
+      0.5333,
+      0.5417,
+      0.5,
+      0.5833,
+      0.5333,
+      0.5583,
+      0.5167,
+      0.45
+    ],
+    [
+      0.4583,
+      0.4583,
+      0.4167,
+      0.5,
+      0.45,
+      0.4333,
+      0.4833,
+      0.4417
+    ],
+    [
+      0.575,
+      0.525,
+      0.4667,
+      0.55,
+      0.5,
+      0.4917,
+      0.525,
+      0.4333
+    ],
+    [
+      0.525,
+      0.525,
+      0.4417,
+      0.5667,
+      0.5083,
+      0.5,
+      0.525,
+      0.4333
+    ],
+    [
+      0.5333,
+      0.5333,
+      0.4833,
+      0.5167,
+      0.475,
+      0.475,
+      0.5,
+      0.425
+    ],
+    [
+      0.5083,
+      0.5583,
+      0.55,
+      0.5583,
+      0.5667,
+      0.5667,
+      0.575,
+      0.5
+    ]
+  ],
+  "hp_matrix": [
+    [
+      0.0,
+      0.0331,
+      0.0051,
+      0.0959,
+      -0.014,
+      0.0432,
+      0.0053,
+      0.0199
+    ],
+    [
+      -0.0331,
+      0.0,
+      -0.0615,
+      0.0322,
+      -0.0426,
+      -0.0518,
+      -0.0787,
+      -0.0914
+    ],
+    [
+      -0.0051,
+      0.0615,
+      0.0,
+      0.0942,
+      0.0559,
+      0.0999,
+      0.0441,
+      -0.0459
+    ],
+    [
+      -0.0959,
+      -0.0322,
+      -0.0942,
+      0.0,
+      -0.0603,
+      -0.0461,
+      -0.0647,
+      -0.0792
+    ],
+    [
+      0.014,
+      0.0426,
+      -0.0559,
+      0.0603,
+      0.0,
+      0.0274,
+      -0.0134,
+      -0.0986
+    ],
+    [
+      -0.0432,
+      0.0518,
+      -0.0999,
+      0.0461,
+      -0.0274,
+      0.0,
+      -0.0199,
+      -0.1216
+    ],
+    [
+      -0.0053,
+      0.0787,
+      -0.0441,
+      0.0647,
+      0.0134,
+      0.0199,
+      0.0,
+      -0.1081
+    ],
+    [
+      -0.0199,
+      0.0914,
+      0.0459,
+      0.0792,
+      0.0986,
+      0.1216,
+      0.1081,
+      0.0
+    ]
+  ],
+  "model_stats": [
+    {
+      "name": "Greedy-DPR",
+      "avg_win_rate": 0.4786,
+      "vs_greedy": 0.5,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 50.0,
+        "dist_sep": 5.5,
+        "kiter_dist": 2.27,
+        "melee_dist": 1.87,
+        "mindless": 21.7,
+        "mindless_rate": 0.737,
+        "int_save": 5.6,
+        "smart_weak_rate": 1.0,
+        "dumb_weak_rate": 0.893,
+        "tactical_disc": 17.2,
+        "aoo_rate": 0.088,
+        "flank_rate": 0.296,
+        "spec_rate": 0.087
+      },
+      "ms_per_turn": 0.0705
+    },
+    {
+      "name": "Hand-Utility",
+      "avg_win_rate": 0.4821,
+      "vs_greedy": 0.5167,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 82.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.61,
+        "melee_dist": 2.08,
+        "mindless": 23.0,
+        "mindless_rate": 0.782,
+        "int_save": 11.5,
+        "smart_weak_rate": 0.812,
+        "dumb_weak_rate": 0.853,
+        "tactical_disc": 22.9,
+        "aoo_rate": 0.047,
+        "flank_rate": 0.258,
+        "spec_rate": 0.192
+      },
+      "ms_per_turn": 0.0705
+    },
+    {
+      "name": "CMA-Utility",
+      "avg_win_rate": 0.531,
+      "vs_greedy": 0.5333,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 86.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.11,
+        "melee_dist": 1.9,
+        "mindless": 22.7,
+        "mindless_rate": 0.771,
+        "int_save": 19.4,
+        "smart_weak_rate": 0.911,
+        "dumb_weak_rate": 0.0,
+        "tactical_disc": 19.3,
+        "aoo_rate": 0.021,
+        "flank_rate": 0.358,
+        "spec_rate": 0.065
+      },
+      "ms_per_turn": 0.07
+    },
+    {
+      "name": "MAP-Elites-Utility",
+      "avg_win_rate": 0.4488,
+      "vs_greedy": 0.4583,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 70.8,
+        "dist_sep": 15.2,
+        "kiter_dist": 2.9,
+        "melee_dist": 1.81,
+        "mindless": 22.2,
+        "mindless_rate": 0.754,
+        "int_save": 14.9,
+        "smart_weak_rate": 0.873,
+        "dumb_weak_rate": 0.844,
+        "tactical_disc": 18.6,
+        "aoo_rate": 0.118,
+        "flank_rate": 0.313,
+        "spec_rate": 0.153
+      },
+      "ms_per_turn": 0.0819
+    },
+    {
+      "name": "Squad-Utility",
+      "avg_win_rate": 0.5095,
+      "vs_greedy": 0.575,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 82.8,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.2,
+        "melee_dist": 2.0,
+        "mindless": 23.0,
+        "mindless_rate": 0.782,
+        "int_save": 13.6,
+        "smart_weak_rate": 0.838,
+        "dumb_weak_rate": 0.832,
+        "tactical_disc": 21.2,
+        "aoo_rate": 0.054,
+        "flank_rate": 0.29,
+        "spec_rate": 0.148
+      },
+      "ms_per_turn": 0.0731
+    },
+    {
+      "name": "GOAP-2Step",
+      "avg_win_rate": 0.5036,
+      "vs_greedy": 0.525,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 83.7,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.61,
+        "melee_dist": 2.09,
+        "mindless": 23.1,
+        "mindless_rate": 0.785,
+        "int_save": 12.7,
+        "smart_weak_rate": 0.838,
+        "dumb_weak_rate": 0.858,
+        "tactical_disc": 22.9,
+        "aoo_rate": 0.043,
+        "flank_rate": 0.265,
+        "spec_rate": 0.177
+      },
+      "ms_per_turn": 0.2684
+    },
+    {
+      "name": "Cognitive-Hybrid",
+      "avg_win_rate": 0.4917,
+      "vs_greedy": 0.5333,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 82.0,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.38,
+        "melee_dist": 1.95,
+        "mindless": 22.9,
+        "mindless_rate": 0.778,
+        "int_save": 11.7,
+        "smart_weak_rate": 0.851,
+        "dumb_weak_rate": 0.936,
+        "tactical_disc": 22.5,
+        "aoo_rate": 0.046,
+        "flank_rate": 0.282,
+        "spec_rate": 0.169
+      },
+      "ms_per_turn": 0.2921
+    },
+    {
+      "name": "Minimax-2Ply",
+      "avg_win_rate": 0.5548,
+      "vs_greedy": 0.5083,
+      "nash_prob": 1.0,
+      "lore": {
+        "total": 80.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.16,
+        "melee_dist": 2.24,
+        "mindless": 20.7,
+        "mindless_rate": 0.703,
+        "int_save": 11.5,
+        "smart_weak_rate": 0.835,
+        "dumb_weak_rate": 0.928,
+        "tactical_disc": 23.2,
+        "aoo_rate": 0.039,
+        "flank_rate": 0.226,
+        "spec_rate": 0.188
+      },
+      "ms_per_turn": 0.503
+    }
+  ],
+  "cma_history": [
+    {
+      "gen": 0,
+      "best_fit": 0.5569,
+      "mean_fit": 0.4535,
+      "sigma": 0.55
+    },
+    {
+      "gen": 1,
+      "best_fit": 0.6816,
+      "mean_fit": 0.4543,
+      "sigma": 0.526
+    },
+    {
+      "gen": 2,
+      "best_fit": 0.6377,
+      "mean_fit": 0.5562,
+      "sigma": 0.515
+    },
+    {
+      "gen": 3,
+      "best_fit": 0.6152,
+      "mean_fit": 0.4852,
+      "sigma": 0.502
+    },
+    {
+      "gen": 4,
+      "best_fit": 0.6511,
+      "mean_fit": 0.5342,
+      "sigma": 0.499
+    },
+    {
+      "gen": 5,
+      "best_fit": 0.6942,
+      "mean_fit": 0.5553,
+      "sigma": 0.499
+    },
+    {
+      "gen": 6,
+      "best_fit": 0.6578,
+      "mean_fit": 0.56,
+      "sigma": 0.501
+    },
+    {
+      "gen": 7,
+      "best_fit": 0.6218,
+      "mean_fit": 0.5414,
+      "sigma": 0.504
+    },
+    {
+      "gen": 8,
+      "best_fit": 0.6211,
+      "mean_fit": 0.4813,
+      "sigma": 0.505
+    },
+    {
+      "gen": 9,
+      "best_fit": 0.6514,
+      "mean_fit": 0.5213,
+      "sigma": 0.508
+    },
+    {
+      "gen": 10,
+      "best_fit": 0.6226,
+      "mean_fit": 0.5552,
+      "sigma": 0.516
+    },
+    {
+      "gen": 11,
+      "best_fit": 0.6299,
+      "mean_fit": 0.5775,
+      "sigma": 0.514
+    },
+    {
+      "gen": 12,
+      "best_fit": 0.6127,
+      "mean_fit": 0.4419,
+      "sigma": 0.521
+    },
+    {
+      "gen": 13,
+      "best_fit": 0.5756,
+      "mean_fit": 0.446,
+      "sigma": 0.523
+    },
+    {
+      "gen": 14,
+      "best_fit": 0.6154,
+      "mean_fit": 0.5022,
+      "sigma": 0.51
+    },
+    {
+      "gen": 15,
+      "best_fit": 0.738,
+      "mean_fit": 0.6113,
+      "sigma": 0.51
+    },
+    {
+      "gen": 16,
+      "best_fit": 0.5942,
+      "mean_fit": 0.4842,
+      "sigma": 0.51
+    },
+    {
+      "gen": 17,
+      "best_fit": 0.5012,
+      "mean_fit": 0.4535,
+      "sigma": 0.508
+    },
+    {
+      "gen": 18,
+      "best_fit": 0.6835,
+      "mean_fit": 0.5519,
+      "sigma": 0.51
+    },
+    {
+      "gen": 19,
+      "best_fit": 0.6518,
+      "mean_fit": 0.5665,
+      "sigma": 0.504
+    },
+    {
+      "gen": 20,
+      "best_fit": 0.7014,
+      "mean_fit": 0.6156,
+      "sigma": 0.491
+    },
+    {
+      "gen": 21,
+      "best_fit": 0.6858,
+      "mean_fit": 0.4749,
+      "sigma": 0.485
+    },
+    {
+      "gen": 22,
+      "best_fit": 0.6455,
+      "mean_fit": 0.5593,
+      "sigma": 0.476
+    },
+    {
+      "gen": 23,
+      "best_fit": 0.6595,
+      "mean_fit": 0.5377,
+      "sigma": 0.466
+    },
+    {
+      "gen": 24,
+      "best_fit": 0.6768,
+      "mean_fit": 0.5485,
+      "sigma": 0.46
+    },
+    {
+      "gen": 25,
+      "best_fit": 0.5999,
+      "mean_fit": 0.486,
+      "sigma": 0.45
+    },
+    {
+      "gen": 26,
+      "best_fit": 0.5806,
+      "mean_fit": 0.4953,
+      "sigma": 0.447
+    },
+    {
+      "gen": 27,
+      "best_fit": 0.6756,
+      "mean_fit": 0.5654,
+      "sigma": 0.439
+    },
+    {
+      "gen": 28,
+      "best_fit": 0.6116,
+      "mean_fit": 0.5317,
+      "sigma": 0.429
+    },
+    {
+      "gen": 29,
+      "best_fit": 0.7727,
+      "mean_fit": 0.6678,
+      "sigma": 0.424
+    }
+  ],
+  "cma_dial_shifts": [
+    {
+      "dial": "dmg",
+      "hand": 2.633,
+      "cma": 3.59,
+      "shift": 0.957
+    },
+    {
+      "dial": "kill",
+      "hand": 2.2,
+      "cma": 1.375,
+      "shift": -0.825
+    },
+    {
+      "dial": "focus",
+      "hand": 1.0,
+      "cma": 1.46,
+      "shift": 0.46
+    },
+    {
+      "dial": "aoe",
+      "hand": 2.317,
+      "cma": 0.722,
+      "shift": -1.595
+    },
+    {
+      "dial": "ctrl",
+      "hand": 1.933,
+      "cma": 0.035,
+      "shift": -1.898
+    },
+    {
+      "dial": "flank",
+      "hand": 0.983,
+      "cma": 1.192,
+      "shift": 0.209
+    },
+    {
+      "dial": "standoff",
+      "hand": 0.783,
+      "cma": 0.131,
+      "shift": -0.652
+    },
+    {
+      "dial": "aloft",
+      "hand": 1.067,
+      "cma": -0.019,
+      "shift": -1.085
+    },
+    {
+      "dial": "aoo_avoid",
+      "hand": 1.617,
+      "cma": 1.647,
+      "shift": 0.031
+    },
+    {
+      "dial": "survive",
+      "hand": 1.117,
+      "cma": 0.557,
+      "shift": -0.56
+    },
+    {
+      "dial": "engage",
+      "hand": 0.583,
+      "cma": -0.264,
+      "shift": -0.848
+    },
+    {
+      "dial": "charge_bold",
+      "hand": -0.033,
+      "cma": 1.539,
+      "shift": 1.573
+    }
+  ],
+  "map_elites_grid": [
+    {
+      "i": 1,
+      "j": 0,
+      "fit": 0.724
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "fit": 0.726
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "fit": 0.511
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "fit": 0.666
+    },
+    {
+      "i": 2,
+      "j": 1,
+      "fit": 0.685
+    },
+    {
+      "i": 2,
+      "j": 2,
+      "fit": 0.602
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "fit": 0.524
+    },
+    {
+      "i": 3,
+      "j": 1,
+      "fit": 0.606
+    },
+    {
+      "i": 3,
+      "j": 2,
+      "fit": 0.66
+    }
+  ],
+  "elapsed_sec": 46.69
+}

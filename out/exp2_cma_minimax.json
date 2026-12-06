@@ -1,0 +1,551 @@
+{
+  "experiment": "exp2_cma_minimax",
+  "config": {
+    "cr_range": [
+      4.0,
+      7.0
+    ],
+    "split_seed": 2026,
+    "train_seed": 101,
+    "test_seed": 202,
+    "train_matches": 60,
+    "test_matches": 30,
+    "games_per_opponent": 60,
+    "cma_generations": 28,
+    "cma_pop_size": 14,
+    "cma_batch_size": 13,
+    "cma_seed": 42,
+    "alpha_s1": 0.055,
+    "tactical_width": [
+      4,
+      3
+    ],
+    "genius_width": [
+      5,
+      4
+    ]
+  },
+  "counts": {
+    "pool": 264,
+    "train_creatures": 131,
+    "test_creatures": 133
+  },
+  "dial_names": [
+    "dmg",
+    "kill",
+    "focus",
+    "aoe",
+    "ctrl",
+    "flank",
+    "standoff",
+    "aloft",
+    "aoo_avoid",
+    "survive",
+    "engage",
+    "charge_bold"
+  ],
+  "W_cma_lore": [
+    [
+      3.29001,
+      1.4,
+      1.47819,
+      4.56698,
+      2.3,
+      1.57621,
+      2.3,
+      2.37283,
+      2.94244,
+      0.93711,
+      -2.04277,
+      -0.18359
+    ],
+    [
+      3.89001,
+      1.4,
+      1.67819,
+      5.1877,
+      0.4,
+      3.34599,
+      -3.00033,
+      -0.13456,
+      1.74244,
+      0.0,
+      1.227,
+      1.27408
+    ],
+    [
+      3.69001,
+      1.4,
+      1.67819,
+      4.50356,
+      1.7,
+      0.54576,
+      -0.56528,
+      1.66647,
+      2.54244,
+      0.0,
+      -2.17323,
+      1.51029
+    ],
+    [
+      3.69001,
+      1.4,
+      1.87819,
+      5.18139,
+      1.97455,
+      0.78255,
+      2.6,
+      0.84881,
+      3.14244,
+      0.78538,
+      -2.93643,
+      -0.29255
+    ],
+    [
+      3.69001,
+      1.4,
+      2.07819,
+      4.40403,
+      1.59719,
+      2.55091,
+      -1.41357,
+      0.4775,
+      2.74244,
+      1.13026,
+      -1.56808,
+      0.78052
+    ],
+    [
+      4.09001,
+      1.4,
+      1.27819,
+      3.13522,
+      0.02838,
+      -0.10617,
+      -4.03813,
+      -0.65724,
+      1.04244,
+      0.0,
+      1.6,
+      1.34375
+    ]
+  ],
+  "cma_lore_dial_shifts": [
+    {
+      "dial": "dmg",
+      "hand": 2.633,
+      "cma_lore": 3.723,
+      "shift": 1.09
+    },
+    {
+      "dial": "kill",
+      "hand": 2.2,
+      "cma_lore": 1.4,
+      "shift": -0.8
+    },
+    {
+      "dial": "focus",
+      "hand": 1.0,
+      "cma_lore": 1.678,
+      "shift": 0.678
+    },
+    {
+      "dial": "aoe",
+      "hand": 2.317,
+      "cma_lore": 4.496,
+      "shift": 2.18
+    },
+    {
+      "dial": "ctrl",
+      "hand": 1.933,
+      "cma_lore": 1.333,
+      "shift": -0.6
+    },
+    {
+      "dial": "flank",
+      "hand": 0.983,
+      "cma_lore": 1.449,
+      "shift": 0.466
+    },
+    {
+      "dial": "standoff",
+      "hand": 0.783,
+      "cma_lore": -0.686,
+      "shift": -1.47
+    },
+    {
+      "dial": "aloft",
+      "hand": 1.067,
+      "cma_lore": 0.762,
+      "shift": -0.304
+    },
+    {
+      "dial": "aoo_avoid",
+      "hand": 1.617,
+      "cma_lore": 2.359,
+      "shift": 0.742
+    },
+    {
+      "dial": "survive",
+      "hand": 1.117,
+      "cma_lore": 0.475,
+      "shift": -0.641
+    },
+    {
+      "dial": "engage",
+      "hand": 0.583,
+      "cma_lore": -0.982,
+      "shift": -1.566
+    },
+    {
+      "dial": "charge_bold",
+      "hand": -0.033,
+      "cma_lore": 0.739,
+      "shift": 0.772
+    }
+  ],
+  "cma_lore_history": [
+    {
+      "gen": 0,
+      "best_fit": 0.494,
+      "mean_fit": 0.4304,
+      "best_wr": 0.5,
+      "sigma": 0.55
+    },
+    {
+      "gen": 1,
+      "best_fit": 0.641,
+      "mean_fit": 0.4631,
+      "best_wr": 0.6346,
+      "sigma": 0.516
+    },
+    {
+      "gen": 2,
+      "best_fit": 0.6355,
+      "mean_fit": 0.5754,
+      "best_wr": 0.6154,
+      "sigma": 0.491
+    },
+    {
+      "gen": 3,
+      "best_fit": 0.5952,
+      "mean_fit": 0.4817,
+      "best_wr": 0.5962,
+      "sigma": 0.471
+    },
+    {
+      "gen": 4,
+      "best_fit": 0.5761,
+      "mean_fit": 0.5119,
+      "best_wr": 0.5769,
+      "sigma": 0.46
+    },
+    {
+      "gen": 5,
+      "best_fit": 0.6633,
+      "mean_fit": 0.616,
+      "best_wr": 0.6538,
+      "sigma": 0.444
+    },
+    {
+      "gen": 6,
+      "best_fit": 0.5892,
+      "mean_fit": 0.4916,
+      "best_wr": 0.5769,
+      "sigma": 0.432
+    },
+    {
+      "gen": 7,
+      "best_fit": 0.6045,
+      "mean_fit": 0.5158,
+      "best_wr": 0.5962,
+      "sigma": 0.422
+    },
+    {
+      "gen": 8,
+      "best_fit": 0.5845,
+      "mean_fit": 0.5072,
+      "best_wr": 0.5769,
+      "sigma": 0.418
+    },
+    {
+      "gen": 9,
+      "best_fit": 0.5766,
+      "mean_fit": 0.4913,
+      "best_wr": 0.5769,
+      "sigma": 0.416
+    },
+    {
+      "gen": 10,
+      "best_fit": 0.686,
+      "mean_fit": 0.6035,
+      "best_wr": 0.6731,
+      "sigma": 0.415
+    },
+    {
+      "gen": 11,
+      "best_fit": 0.7078,
+      "mean_fit": 0.59,
+      "best_wr": 0.6923,
+      "sigma": 0.416
+    },
+    {
+      "gen": 12,
+      "best_fit": 0.6167,
+      "mean_fit": 0.4824,
+      "best_wr": 0.6154,
+      "sigma": 0.42
+    },
+    {
+      "gen": 13,
+      "best_fit": 0.628,
+      "mean_fit": 0.535,
+      "best_wr": 0.6154,
+      "sigma": 0.425
+    },
+    {
+      "gen": 14,
+      "best_fit": 0.6687,
+      "mean_fit": 0.5426,
+      "best_wr": 0.6538,
+      "sigma": 0.435
+    },
+    {
+      "gen": 15,
+      "best_fit": 0.6839,
+      "mean_fit": 0.6122,
+      "best_wr": 0.6731,
+      "sigma": 0.44
+    },
+    {
+      "gen": 16,
+      "best_fit": 0.5846,
+      "mean_fit": 0.4717,
+      "best_wr": 0.5769,
+      "sigma": 0.446
+    },
+    {
+      "gen": 17,
+      "best_fit": 0.5079,
+      "mean_fit": 0.4402,
+      "best_wr": 0.5192,
+      "sigma": 0.448
+    },
+    {
+      "gen": 18,
+      "best_fit": 0.6613,
+      "mean_fit": 0.5991,
+      "best_wr": 0.6538,
+      "sigma": 0.447
+    },
+    {
+      "gen": 19,
+      "best_fit": 0.7073,
+      "mean_fit": 0.6254,
+      "best_wr": 0.6923,
+      "sigma": 0.445
+    },
+    {
+      "gen": 20,
+      "best_fit": 0.6417,
+      "mean_fit": 0.5799,
+      "best_wr": 0.6346,
+      "sigma": 0.443
+    },
+    {
+      "gen": 21,
+      "best_fit": 0.5335,
+      "mean_fit": 0.4515,
+      "best_wr": 0.5385,
+      "sigma": 0.443
+    },
+    {
+      "gen": 22,
+      "best_fit": 0.5335,
+      "mean_fit": 0.4512,
+      "best_wr": 0.5385,
+      "sigma": 0.443
+    },
+    {
+      "gen": 23,
+      "best_fit": 0.5756,
+      "mean_fit": 0.4545,
+      "best_wr": 0.5769,
+      "sigma": 0.432
+    },
+    {
+      "gen": 24,
+      "best_fit": 0.7928,
+      "mean_fit": 0.7076,
+      "best_wr": 0.7692,
+      "sigma": 0.418
+    },
+    {
+      "gen": 25,
+      "best_fit": 0.5492,
+      "mean_fit": 0.4648,
+      "best_wr": 0.5385,
+      "sigma": 0.411
+    },
+    {
+      "gen": 26,
+      "best_fit": 0.6159,
+      "mean_fit": 0.5077,
+      "best_wr": 0.6154,
+      "sigma": 0.407
+    },
+    {
+      "gen": 27,
+      "best_fit": 0.7833,
+      "mean_fit": 0.6823,
+      "best_wr": 0.7692,
+      "sigma": 0.402
+    }
+  ],
+  "models": {
+    "CMA-Lore-Utility": {
+      "name": "CMA-Lore-Utility",
+      "vs_opponents": {
+        "Greedy-DPR": {
+          "win_rate": 0.5167,
+          "avg_hp_diff": 0.0208,
+          "games": 60
+        },
+        "Hand-Utility": {
+          "win_rate": 0.55,
+          "avg_hp_diff": 0.1057,
+          "games": 60
+        },
+        "Squad-Utility": {
+          "win_rate": 0.4917,
+          "avg_hp_diff": 0.0455,
+          "games": 60
+        },
+        "Minimax-2Ply": {
+          "win_rate": 0.4833,
+          "avg_hp_diff": 0.0069,
+          "games": 60
+        }
+      },
+      "avg_win_rate_vs_4_baselines": 0.5104,
+      "avg_hp_diff_vs_4_baselines": 0.0447,
+      "lore": {
+        "total": 82.4,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.44,
+        "melee_dist": 2.0,
+        "mindless": 22.8,
+        "mindless_rate": 0.774,
+        "int_save": 11.1,
+        "smart_weak_rate": 0.806,
+        "dumb_weak_rate": 0.862,
+        "tactical_disc": 23.5,
+        "aoo_rate": 0.023,
+        "flank_rate": 0.285,
+        "spec_rate": 0.169
+      },
+      "telemetry_counts": {
+        "turns": 4082,
+        "aoe_uses": 315,
+        "ctrl_uses": 374,
+        "smart_weak_save_hits": 249,
+        "smart_ctrl_total": 309,
+        "dumb_weak_save_hits": 56,
+        "dumb_ctrl_total": 65,
+        "mindless_advance": 350,
+        "mindless_turns": 452,
+        "aoos_taken": 92,
+        "flanks": 1164
+      },
+      "ms_per_turn": 0.0684,
+      "head_to_head_vs_peer": {
+        "opponent": "CMA-Minimax",
+        "win_rate": 0.4583,
+        "avg_hp_diff": -0.0373,
+        "games": 60
+      }
+    },
+    "CMA-Minimax": {
+      "name": "CMA-Minimax",
+      "vs_opponents": {
+        "Greedy-DPR": {
+          "win_rate": 0.5,
+          "avg_hp_diff": 0.0295,
+          "games": 60
+        },
+        "Hand-Utility": {
+          "win_rate": 0.575,
+          "avg_hp_diff": 0.1001,
+          "games": 60
+        },
+        "Squad-Utility": {
+          "win_rate": 0.5917,
+          "avg_hp_diff": 0.1263,
+          "games": 60
+        },
+        "Minimax-2Ply": {
+          "win_rate": 0.5083,
+          "avg_hp_diff": 0.0354,
+          "games": 60
+        }
+      },
+      "avg_win_rate_vs_4_baselines": 0.5437,
+      "avg_hp_diff_vs_4_baselines": 0.0728,
+      "lore": {
+        "total": 90.2,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.17,
+        "melee_dist": 1.94,
+        "mindless": 22.2,
+        "mindless_rate": 0.755,
+        "int_save": 21.1,
+        "smart_weak_rate": 0.942,
+        "dumb_weak_rate": 0.774,
+        "tactical_disc": 21.9,
+        "aoo_rate": 0.038,
+        "flank_rate": 0.283,
+        "spec_rate": 0.148
+      },
+      "telemetry_counts": {
+        "turns": 3965,
+        "aoe_uses": 330,
+        "ctrl_uses": 255,
+        "smart_weak_save_hits": 211,
+        "smart_ctrl_total": 224,
+        "dumb_weak_save_hits": 24,
+        "dumb_ctrl_total": 31,
+        "mindless_advance": 333,
+        "mindless_turns": 441,
+        "aoos_taken": 152,
+        "flanks": 1122
+      },
+      "ms_per_turn": 0.2703,
+      "head_to_head_vs_peer": {
+        "opponent": "CMA-Lore-Utility",
+        "win_rate": 0.5417,
+        "avg_hp_diff": 0.0373,
+        "games": 60
+      }
+    }
+  },
+  "minimax_2ply_same_run_ref": {
+    "lore": {
+      "total": 78.4,
+      "dist_sep": 24.9,
+      "kiter_dist": 4.31,
+      "melee_dist": 2.51,
+      "mindless": 19.0,
+      "mindless_rate": 0.648,
+      "int_save": 11.3,
+      "smart_weak_rate": 0.818,
+      "dumb_weak_rate": 0.962,
+      "tactical_disc": 23.2,
+      "aoo_rate": 0.039,
+      "flank_rate": 0.171,
+      "spec_rate": 0.204
+    },
+    "ms_per_turn": 0.4865
+  },
+  "train_sec": 26.54,
+  "elapsed_sec": 29.84
+}

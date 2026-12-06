@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .panel {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; }
+  .panel-sub { font-size: 11px; color: var(--muted-foreground); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 580px) { .grid-2 { grid-template-columns: 1fr; } }
+  .pareto-box { position: relative; width: 100%; height: 245px; }
+  .bar-svg-box { position: relative; width: 100%; height: 175px; }
+  svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover, var(--card));
+    color: var(--popover-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 7px 9px;
+    font-size: 11px;
+    max-width: 240px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    z-index: 10;
+  }
+  .bar-list { display: flex; flex-direction: column; gap: 5px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 126px 1fr 44px;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+  }
+  .bar-label { text-align: right; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  .bar-label.hi { color: var(--foreground); font-weight: 600; }
+  .bar-track { position: relative; height: 11px; background: var(--secondary); border-radius: 3px; overflow: hidden; }
+  .bar-fill { position: absolute; left: 0; top: 1px; bottom: 1px; border-radius: 2px; }
+  .bar-val { font-family: var(--font-mono, monospace); font-size: 10.5px; text-align: right; }
+  table.hm {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 11px;
+    table-layout: fixed;
+  }
+  table.hm th {
+    font-weight: 500;
+    color: var(--muted-foreground);
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 10px;
+  }
+  table.hm th.row-hdr {
+    text-align: right;
+    padding-right: 6px;
+    color: var(--foreground);
+    width: 72px;
+    font-size: 10.5px;
+  }
+  table.hm td {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+  }
+  table.hm td.diag { background: var(--secondary); color: var(--muted-foreground); opacity: 0.4; }
+  .nash-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--secondary);
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .nash-note strong { color: var(--foreground); }
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">10-Model Ablation Showdown: Win Rate vs. Lore Fidelity (3,960 Unseen Battles)</div>
+      <div class="panel-sub">Dot size = ms/turn · Dashed line tracks clean progression from Squad-HTN → HTN-Minimax-Synergy (#1 Win &amp; #1 Lore)</div>
+    </div>
+    <div class="pareto-box">
+      <svg id="pareto" viewBox="0 0 680 245" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tooltip" id="tipPareto"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">High-INT Tactical Squad Win Rate</div>
+        <div class="panel-sub">mean_int_tier ≥ 3 (where bipartite LSA coordinates packs)</div>
+      </div>
+      <div class="bar-list" id="hiBars"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Top-5 Head-to-Head &amp; Exact Nash Cycle</div>
+        <div class="panel-sub">88 mirrored games / pair · Hover for HP diff</div>
+      </div>
+      <table class="hm" id="subHm"></table>
+      <div class="nash-note">
+        <strong>10×10 Nash LP Mixture:</strong> CMA-Minimax <strong>42.9%</strong> · HTN-Minimax-Synergy <strong>28.6%</strong> · HTN-Minimax-Firm <strong>28.6%</strong> (3-way cycle: Synergy &gt; CMA-MM &gt; Firm &gt; Synergy).
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Level 6 Adventuring Party Stress Test (All 264 CR 4–7 Monsters, 3,168 Battles Each)</div>
+      <div class="panel-sub">HTN-Minimax-Synergy beats Minimax-2Ply on TPK rate across every CR tier at 1.7× speed (13.3s vs 22.6s)</div>
+    </div>
+    <div class="legend-row">
+      <span class="leg-item"><span class="leg-sw" style="background:var(--muted-foreground)"></span>Greedy-DPR</span>
+      <span class="leg-item"><span class="leg-sw" style="background:var(--chart-3)"></span>Minimax-2Ply</span>
+      <span class="leg-item"><span class="leg-sw" style="background:var(--chart-2)"></span>HTN-Minimax-Synergy</span>
+    </div>
+    <div class="grid-2">
+      <div class="bar-svg-box"><svg id="crChart" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="bar-svg-box"><svg id="pcChart" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATS = [{"name": "HTN-Minimax-Synergy", "avg_win_rate": 0.5511, "avg_hp_diff": 0.053, "hi_int_win_rate": 0.4228, "lo_int_win_rate": 0.5841, "vs_cma_minimax": 0.5114, "vs_squad_htn": 0.5625, "vs_minimax": 0.5682, "nash_prob": 0.2857, "lore": {"total": 92.3, "dist_sep": 25.0, "kiter_dist": 4.19, "melee_dist": 2.0, "mindless": 23.7, "mindless_rate": 0.807, "int_save": 21.9, "smart_weak_rate": 0.942, "dumb_weak_rate": 0.752, "tactical_disc": 21.6, "aoo_rate": 0.04, "flank_rate": 0.285, "spec_rate": 0.143}, "ms_per_turn": 0.3235}, {"name": "HTN-Minimax-Firm", "avg_win_rate": 0.536, "avg_hp_diff": 0.033, "hi_int_win_rate": 0.4228, "lo_int_win_rate": 0.5651, "vs_cma_minimax": 0.4886, "vs_squad_htn": 0.5398, "vs_minimax": 0.5341, "nash_prob": 0.2857, "lore": {"total": 90.5, "dist_sep": 25.0, "kiter_dist": 4.11, "melee_dist": 1.89, "mindless": 23.6, "mindless_rate": 0.802, "int_save": 20.8, "smart_weak_rate": 0.953, "dumb_weak_rate": 0.797, "tactical_disc": 21.1, "aoo_rate": 0.052, "flank_rate": 0.293, "spec_rate": 0.141}, "ms_per_turn": 0.3447}, {"name": "HTN-Minimax-Split", "avg_win_rate": 0.4975, "avg_hp_diff": -0.0012, "hi_int_win_rate": 0.392, "lo_int_win_rate": 0.5246, "vs_cma_minimax": 0.4318, "vs_squad_htn": 0.5284, "vs_minimax": 0.5114, "nash_prob": 0.0, "lore": {"total": 91.0, "dist_sep": 25.0, "kiter_dist": 4.21, "melee_dist": 1.87, "mindless": 23.9, "mindless_rate": 0.812, "int_save": 21.4, "smart_weak_rate": 0.983, "dumb_weak_rate": 0.823, "tactical_disc": 20.8, "aoo_rate": 0.058, "flank_rate": 0.286, "spec_rate": 0.141}, "ms_per_turn": 0.2117}, {"name": "HTN-CMA-Fast", "avg_win_rate": 0.4912, "avg_hp_diff": -0.0014, "hi_int_win_rate": 0.3704, "lo_int_win_rate": 0.5222, "vs_cma_minimax": 0.4205, "vs_squad_htn": 0.5114, "vs_minimax": 0.5114, "nash_prob": 0.0, "lore": {"total": 91.2, "dist_sep": 25.0, "kiter_dist": 4.16, "melee_dist": 1.89, "mindless": 23.9, "mindless_rate": 0.812, "int_save": 21.7, "smart_weak_rate": 0.983, "dumb_weak_rate": 0.815, "tactical_disc": 20.6, "aoo_rate": 0.063, "flank_rate": 0.285, "spec_rate": 0.142}, "ms_per_turn": 0.114}, {"name": "CMA-Minimax", "avg_win_rate": 0.5404, "avg_hp_diff": 0.0431, "hi_int_win_rate": 0.3889, "lo_int_win_rate": 0.5794, "vs_cma_minimax": 0.5, "vs_squad_htn": 0.5455, "vs_minimax": 0.5455, "nash_prob": 0.4286, "lore": {"total": 91.8, "dist_sep": 25.0, "kiter_dist": 4.21, "melee_dist": 2.06, "mindless": 23.7, "mindless_rate": 0.806, "int_save": 21.2, "smart_weak_rate": 0.931, "dumb_weak_rate": 0.757, "tactical_disc": 21.9, "aoo_rate": 0.034, "flank_rate": 0.27, "spec_rate": 0.142}, "ms_per_turn": 0.2762}, {"name": "Squad-HTN", "avg_win_rate": 0.4912, "avg_hp_diff": -0.0211, "hi_int_win_rate": 0.4074, "lo_int_win_rate": 0.5127, "vs_cma_minimax": 0.4545, "vs_squad_htn": 0.5, "vs_minimax": 0.5284, "nash_prob": 0.0, "lore": {"total": 89.3, "dist_sep": 25.0, "kiter_dist": 4.13, "melee_dist": 2.23, "mindless": 24.5, "mindless_rate": 0.832, "int_save": 18.7, "smart_weak_rate": 0.96, "dumb_weak_rate": 0.865, "tactical_disc": 21.2, "aoo_rate": 0.06, "flank_rate": 0.262, "spec_rate": 0.154}, "ms_per_turn": 0.1119}, {"name": "Minimax-2Ply", "avg_win_rate": 0.4754, "avg_hp_diff": -0.0146, "hi_int_win_rate": 0.3395, "lo_int_win_rate": 0.5103, "vs_cma_minimax": 0.4545, "vs_squad_htn": 0.4716, "vs_minimax": 0.5, "nash_prob": 0.0, "lore": {"total": 79.4, "dist_sep": 23.6, "kiter_dist": 4.24, "melee_dist": 2.54, "mindless": 21.5, "mindless_rate": 0.732, "int_save": 11.0, "smart_weak_rate": 0.797, "dumb_weak_rate": 0.903, "tactical_disc": 23.3, "aoo_rate": 0.038, "flank_rate": 0.204, "spec_rate": 0.181}, "ms_per_turn": 0.5028}, {"name": "CMA-Lore-Utility", "avg_win_rate": 0.4943, "avg_hp_diff": -0.0039, "hi_int_win_rate": 0.3364, "lo_int_win_rate": 0.5349, "vs_cma_minimax": 0.4886, "vs_squad_htn": 0.4489, "vs_minimax": 0.5114, "nash_prob": 0.0, "lore": {"total": 86.5, "dist_sep": 25.0, "kiter_dist": 4.52, "melee_dist": 1.98, "mindless": 24.7, "mindless_rate": 0.841, "int_save": 13.6, "smart_weak_rate": 0.832, "dumb_weak_rate": 0.825, "tactical_disc": 23.2, "aoo_rate": 0.02, "flank_rate": 0.271, "spec_rate": 0.159}, "ms_per_turn": 0.0717}, {"name": "Role-MAP-Elites", "avg_win_rate": 0.4564, "avg_hp_diff": -0.0605, "hi_int_win_rate": 0.3364, "lo_int_win_rate": 0.4873, "vs_cma_minimax": 0.4261, "vs_squad_htn": 0.4886, "vs_minimax": 0.5398, "nash_prob": 0.0, "lore": {"total": 82.5, "dist_sep": 21.4, "kiter_dist": 3.29, "melee_dist": 1.75, "mindless": 24.8, "mindless_rate": 0.842, "int_save": 17.7, "smart_weak_rate": 0.907, "dumb_weak_rate": 0.791, "tactical_disc": 18.6, "aoo_rate": 0.031, "flank_rate": 0.395, "spec_rate": 0.06}, "ms_per_turn": 0.0732}, {"name": "Greedy-DPR", "avg_win_rate": 0.4665, "avg_hp_diff": -0.0264, "hi_int_win_rate": 0.3179, "lo_int_win_rate": 0.5048, "vs_cma_minimax": 0.4602, "vs_squad_htn": 0.483, "vs_minimax": 0.4716, "nash_prob": 0.0, "lore": {"total": 47.6, "dist_sep": 2.9, "kiter_dist": 2.11, "melee_dist": 1.89, "mindless": 24.0, "mindless_rate": 0.815, "int_save": 3.8, "smart_weak_rate": 1.0, "dumb_weak_rate": 0.962, "tactical_disc": 16.9, "aoo_rate": 0.089, "flank_rate": 0.281, "spec_rate": 0.083}, "ms_per_turn": 0.0721}];
+const COLORS = {"HTN-Minimax-Synergy": "var(--chart-2)", "CMA-Minimax": "var(--chart-1)", "HTN-Minimax-Firm": "var(--chart-3)", "HTN-Minimax-Split": "var(--chart-4)", "CMA-Lore-Utility": "var(--chart-6)", "HTN-CMA-Fast": "var(--primary)", "Squad-HTN": "var(--info, var(--chart-1))", "Minimax-2Ply": "var(--chart-5)", "Greedy-DPR": "var(--muted-foreground)", "Role-MAP-Elites": "var(--warning, var(--chart-3))"};
+const HI_INT = [{"name": "HTN-Minimax-Synergy", "hi": 42.28, "avg": 55.11000000000001, "nash": 28.57}, {"name": "HTN-Minimax-Firm", "hi": 42.28, "avg": 53.6, "nash": 28.57}, {"name": "Squad-HTN", "hi": 40.739999999999995, "avg": 49.120000000000005, "nash": 0.0}, {"name": "HTN-Minimax-Split", "hi": 39.2, "avg": 49.75, "nash": 0.0}, {"name": "CMA-Minimax", "hi": 38.89, "avg": 54.04, "nash": 42.86}, {"name": "HTN-CMA-Fast", "hi": 37.04, "avg": 49.120000000000005, "nash": 0.0}, {"name": "Minimax-2Ply", "hi": 33.95, "avg": 47.54, "nash": 0.0}, {"name": "CMA-Lore-Utility", "hi": 33.64, "avg": 49.43, "nash": 0.0}, {"name": "Role-MAP-Elites", "hi": 33.64, "avg": 45.64, "nash": 0.0}, {"name": "Greedy-DPR", "hi": 31.790000000000003, "avg": 46.650000000000006, "nash": 0.0}];
+const TOP5 = ["HTN-Minimax-Synergy", "CMA-Minimax", "HTN-Minimax-Firm", "Squad-HTN", "Minimax-2Ply"];
+const TOP5_SHORT = ["Synergy", "CMA-MM", "Firm", "Sq-HTN", "Minimax"];
+const SUB_W = [[0.5, 0.5114, 0.483, 0.5625, 0.5682], [0.4886, 0.5, 0.5114, 0.5455, 0.5455], [0.517, 0.4886, 0.5, 0.5398, 0.5341], [0.4375, 0.4545, 0.4602, 0.5, 0.5284], [0.4318, 0.4545, 0.4659, 0.4716, 0.5]];
+const SUB_HP = [[0.0, 0.0076, 0.0054, 0.0684, 0.0542], [-0.0076, 0.0, 0.0107, 0.0582, 0.0515], [-0.0054, -0.0107, 0.0, 0.0458, 0.0209], [-0.0684, -0.0582, -0.0458, 0.0, 0.0092], [-0.0542, -0.0515, -0.0209, -0.0092, 0.0]];
+const CR_COMP = [{"cr": "CR 4", "greedy": 0.0, "minimax": 0.0, "synergy": 0.13}, {"cr": "CR 5", "greedy": 2.0500000000000003, "minimax": 2.0500000000000003, "synergy": 2.63}, {"cr": "CR 6", "greedy": 15.06, "minimax": 17.150000000000002, "synergy": 17.47}, {"cr": "CR 7", "greedy": 51.129999999999995, "minimax": 54.169999999999995, "synergy": 55.63}];
+const PC_COMP = [{"pc": "Wizard", "greedy": 50.0, "minimax": 37.15, "synergy": 41.510000000000005}, {"pc": "Rogue", "greedy": 32.23, "minimax": 32.48, "synergy": 34.63}, {"pc": "Cleric", "greedy": 23.86, "minimax": 26.58, "synergy": 27.339999999999996}, {"pc": "Fighter", "greedy": 19.759999999999998, "minimax": 25.509999999999998, "synergy": 26.1}];
+
+function elSvg(tag, attrs, text) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+// 1. Pareto Scatter
+(function() {
+  const svg = document.getElementById("pareto");
+  const tip = document.getElementById("tipPareto");
+  const W = 680, H = 245, pL = 48, pR = 26, pT = 18, pB = 34;
+  const xMin = 44, xMax = 98, yMin = 44.0, yMax = 57.0;
+  const sx = v => pL + ((v - xMin) / (xMax - xMin)) * (W - pL - pR);
+  const sy = v => pT + (1 - (v - yMin) / (yMax - yMin)) * (H - pT - pB);
+
+  [50, 60, 70, 80, 90].forEach(gx => {
+    const x = sx(gx);
+    svg.appendChild(elSvg("line", { x1: x, y1: pT, x2: x, y2: H - pB, stroke: "var(--border)", "stroke-width": 0.7, opacity: 0.45 }));
+    svg.appendChild(elSvg("text", { x, y: H - pB + 14, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10 }, `${gx}`));
+  });
+  [45, 50, 55].forEach(gy => {
+    const y = sy(gy);
+    svg.appendChild(elSvg("line", {
+      x1: pL, y1: y, x2: W - pR, y2: y,
+      stroke: "var(--border)", "stroke-width": gy === 50 ? 1.3 : 0.7,
+      "stroke-dasharray": gy === 50 ? "4 3" : "none", opacity: gy === 50 ? 0.9 : 0.45
+    }));
+    svg.appendChild(elSvg("text", { x: pL - 8, y: y + 3, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 10 }, `${gy}%`));
+  });
+
+  svg.appendChild(elSvg("text", { x: (pL + W - pR)/2, y: H - 2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10.5 }, "Archetype & Intelligence Lore Fidelity Score (0–100)"));
+  svg.appendChild(elSvg("text", {
+    x: 12, y: (pT + H - pB)/2, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10.5,
+    transform: `rotate(-90 12 ${(pT + H - pB)/2})`
+  }, "Held-Out Avg Win Rate"));
+
+  const byNm = Object.fromEntries(STATS.map(s => [s.name, s]));
+  const prog = ["Squad-HTN", "HTN-Minimax-Split", "HTN-Minimax-Firm", "HTN-Minimax-Synergy"].map(k => byNm[k]);
+  svg.appendChild(elSvg("path", {
+    d: prog.map((s, i) => `${i===0?'M':'L'}${sx(s.lore.total).toFixed(1)},${sy(s.avg_win_rate*100).toFixed(1)}`).join(" "),
+    fill: "none", stroke: "var(--chart-2)", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.75
+  }));
+
+  const OFF = {
+    "HTN-Minimax-Synergy": [-14, -4, "end"],
+    "CMA-Minimax": [12, 3, "start"],
+    "HTN-Minimax-Firm": [-13, 3, "end"],
+    "HTN-Minimax-Split": [11, -3, "start"],
+    "HTN-CMA-Fast": [10, 11, "start"],
+    "CMA-Lore-Utility": [-10, -5, "end"],
+    "Squad-HTN": [-10, 13, "end"],
+    "Minimax-2Ply": [-14, 3, "end"],
+    "Role-MAP-Elites": [9, 6, "start"],
+    "Greedy-DPR": [10, 4, "start"],
+  };
+
+  STATS.forEach(s => {
+    const cx = sx(s.lore.total);
+    const cy = sy(s.avg_win_rate * 100);
+    const r = 5.0 + Math.sqrt(s.ms_per_turn) * 7.5;
+    const isChamp = s.name === "HTN-Minimax-Synergy";
+    const isNash = s.nash_prob > 0;
+    const circ = elSvg("circle", {
+      cx, cy, r,
+      fill: COLORS[s.name] || "var(--primary)", opacity: 0.9,
+      stroke: isChamp ? "var(--foreground)" : (isNash ? "var(--foreground)" : "var(--card)"),
+      "stroke-width": isChamp ? 2.2 : (isNash ? 1.3 : 0.9)
+    });
+    circ.style.cursor = "pointer";
+    circ.addEventListener("mouseenter", ev => {
+      tip.innerHTML = `<strong>${s.name}</strong><br>Avg Win: <strong>${(s.avg_win_rate*100).toFixed(1)}%</strong> · Hi-INT: <strong>${(s.hi_int_win_rate*100).toFixed(1)}%</strong><br>Lore: <strong>${s.lore.total}/100</strong> · Latency: ${s.ms_per_turn.toFixed(3)} ms<br>Nash LP: ${(s.nash_prob*100).toFixed(1)}%`;
+      const rect = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 220, Math.max(8, ev.clientX - rect.left + 10)) + "px";
+      tip.style.top = Math.min(rect.height - 82, Math.max(8, ev.clientY - rect.top - 10)) + "px";
+      tip.style.opacity = "1";
+    });
+    circ.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+    svg.appendChild(circ);
+
+    const [dx, dy, anc] = OFF[s.name] || [10, 4, "start"];
+    const lbl = s.name === "HTN-Minimax-Synergy" ? `HTN-Minimax-Synergy (${s.ms_per_turn.toFixed(2)}ms)` : s.name;
+    svg.appendChild(elSvg("text", {
+      x: cx + dx, y: cy + dy, "text-anchor": anc,
+      fill: "var(--foreground)", stroke: "var(--card)", "stroke-width": 3, "paint-order": "stroke",
+      "font-size": isChamp ? 10.5 : 9.8, "font-weight": isChamp ? 600 : 500
+    }, lbl));
+  });
+})();
+
+// 2. High-INT Horizontal Bars
+(function() {
+  const root = document.getElementById("hiBars");
+  HI_INT.forEach(r => {
+    const pct = Math.min(100, (r.hi / 46.0) * 100);
+    const isTop = r.name === "HTN-Minimax-Synergy" || r.name === "HTN-Minimax-Firm";
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="bar-label ${isTop?'hi':''}" title="${r.name}">${r.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${COLORS[r.name] || 'var(--chart-1)'}"></div></div>
+      <div class="bar-val">${r.hi.toFixed(1)}%</div>
+    `;
+    root.appendChild(row);
+  });
+})();
+
+// 3. Top-5 Submatrix
+(function() {
+  const tbl = document.getElementById("subHm");
+  const thead = document.createElement("thead");
+  thead.innerHTML = `<tr><th class="row-hdr">Row vs Col</th>` + TOP5_SHORT.map(s => `<th>${s}</th>`).join("") + `</tr>`;
+  tbl.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  for (let i = 0; i < 5; i++) {
+    const tr = document.createElement("tr");
+    let html = `<th class="row-hdr">${TOP5_SHORT[i]}</th>`;
+    for (let j = 0; j < 5; j++) {
+      if (i === j) {
+        html += `<td class="diag">—</td>`;
+      } else {
+        const w = SUB_W[i][j], hp = SUB_HP[i][j];
+        const diff = (w - 0.5) * 100;
+        const inten = Math.min(0.45, Math.abs(diff) / 14.0);
+        const bg = diff >= 0
+          ? `color-mix(in srgb, var(--chart-2) ${Math.round(inten*100)}%, var(--secondary))`
+          : `color-mix(in srgb, var(--chart-5) ${Math.round(inten*100)}%, var(--secondary))`;
+        html += `<td style="background:${bg}" title="${TOP5[i]} vs ${TOP5[j]}: ${(w*100).toFixed(1)}% (HP ${hp>=0?'+':''}${(hp*100).toFixed(1)}%)">${(w*100).toFixed(1)}</td>`;
+      }
+    }
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody);
+})();
+
+// 4. Grouped Bar Helper for Lv 6 Party Benchmark
+function renderGrouped(svgId, rows, labelKey, yMax, titleTxt) {
+  const svg = document.getElementById(svgId);
+  const W = 320, H = 175, pL = 34, pR = 8, pT = 20, pB = 26;
+  const sy = v => pT + (1 - v / yMax) * (H - pT - pB);
+  svg.appendChild(elSvg("text", { x: pL, y: 12, fill: "var(--muted-foreground)", "font-size": 10.5, "font-weight": 500 }, titleTxt));
+  const step = yMax <= 50 ? 10 : 20;
+  for (let gy = 0; gy <= yMax; gy += step) {
+    const y = sy(gy);
+    svg.appendChild(elSvg("line", { x1: pL, y1: y, x2: W - pR, y2: y, stroke: "var(--border)", "stroke-width": 0.6, opacity: 0.45 }));
+    svg.appendChild(elSvg("text", { x: pL - 5, y: y + 3, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 9 }, `${gy}%`));
+  }
+  const grpW = (W - pL - pR) / rows.length;
+  const barW = Math.min(16, (grpW - 14) / 3);
+  const cols = [["greedy", "var(--muted-foreground)"], ["minimax", "var(--chart-3)"], ["synergy", "var(--chart-2)"]];
+  rows.forEach((r, idx) => {
+    const gx = pL + idx * grpW + (grpW - 3 * barW - 4) / 2;
+    cols.forEach(([k, col], ci) => {
+      const v = r[k];
+      const bx = gx + ci * (barW + 2);
+      const by = sy(v);
+      const bh = Math.max(1.5, sy(0) - by);
+      svg.appendChild(elSvg("rect", { x: bx, y: by, width: barW, height: bh, rx: 2, fill: col, opacity: ci===0?0.7:0.92 }));
+      if (ci === 2 && v >= 2.0) {
+        svg.appendChild(elSvg("text", { x: bx + barW/2, y: by - 3, "text-anchor": "middle", fill: "var(--foreground)", "font-size": 8.5, "font-weight": 600 }, `${v.toFixed(v<10?1:0)}%`));
+      }
+    });
+    svg.appendChild(elSvg("text", { x: pL + idx * grpW + grpW/2, y: H - 8, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10 }, r[labelKey]));
+  });
+}
+
+renderGrouped("crChart", CR_COMP, "cr", 65, "Party TPK Rate by Monster CR");
+renderGrouped("pcChart", PC_COMP, "pc", 55, "PC Knockout Rate (All 3,168 Fights)");
+</script>
+</body>
+</html>

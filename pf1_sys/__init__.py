@@ -1,0 +1,1 @@
+"""Pathfinder 1e Whole-System Algebraic Compiler, Optimizer, Dungeon Engine & Auditor (v3.0)."""

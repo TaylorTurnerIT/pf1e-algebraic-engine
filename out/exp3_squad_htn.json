@@ -1,0 +1,536 @@
+{
+  "experiment": "exp3_squad_htn",
+  "counts": {
+    "pool": 264,
+    "train_creatures": 131,
+    "test_creatures": 133,
+    "test_matches": 30,
+    "games_per_opponent": 60,
+    "high_int_squads_mean_ge3_per_opp": 11,
+    "tact_ge2_squads_per_opp": 31
+  },
+  "squad_htn": {
+    "name": "Squad-HTN",
+    "avg_win_rate": 0.5567,
+    "avg_hp_diff": 0.0754,
+    "per_opponent": {
+      "Greedy-DPR": {
+        "win_rate": 0.5417,
+        "wins": 32.5,
+        "games": 60,
+        "avg_hp_diff": 0.0232,
+        "high_int_mean_ge3_win_rate": 0.2727,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.602,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.4839,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.6034,
+        "tact_lt2_games": 29
+      },
+      "Hand-Utility": {
+        "win_rate": 0.5667,
+        "wins": 34.0,
+        "games": 60,
+        "avg_hp_diff": 0.1256,
+        "high_int_mean_ge3_win_rate": 0.6364,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.551,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.5806,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5517,
+        "tact_lt2_games": 29
+      },
+      "Squad-Utility": {
+        "win_rate": 0.575,
+        "wins": 34.5,
+        "games": 60,
+        "avg_hp_diff": 0.093,
+        "high_int_mean_ge3_win_rate": 0.5,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5918,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.5968,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5517,
+        "tact_lt2_games": 29
+      },
+      "GOAP-2Step": {
+        "win_rate": 0.575,
+        "wins": 34.5,
+        "games": 60,
+        "avg_hp_diff": 0.135,
+        "high_int_mean_ge3_win_rate": 0.5455,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5816,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.6129,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5345,
+        "tact_lt2_games": 29
+      },
+      "Minimax-2Ply": {
+        "win_rate": 0.525,
+        "wins": 31.5,
+        "games": 60,
+        "avg_hp_diff": 0.0004,
+        "high_int_mean_ge3_win_rate": 0.5455,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5204,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.5323,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5172,
+        "tact_lt2_games": 29
+      }
+    },
+    "int_split": {
+      "high_int_mean_ge3": {
+        "win_rate": 0.5,
+        "wins": 27.5,
+        "games": 55,
+        "avg_hp_diff": 0.0153
+      },
+      "low_int_mean_lt3": {
+        "win_rate": 0.5694,
+        "wins": 139.5,
+        "games": 245,
+        "avg_hp_diff": 0.0889
+      },
+      "tact_allies_ge2": {
+        "win_rate": 0.5613,
+        "wins": 87.0,
+        "games": 155,
+        "avg_hp_diff": 0.0958
+      },
+      "tact_allies_lt2": {
+        "win_rate": 0.5517,
+        "wins": 80.0,
+        "games": 145,
+        "avg_hp_diff": 0.0537
+      }
+    },
+    "lore": {
+      "total": 87.5,
+      "dist_sep": 25.0,
+      "kiter_dist": 4.08,
+      "melee_dist": 2.18,
+      "mindless": 21.8,
+      "mindless_rate": 0.742,
+      "int_save": 19.3,
+      "smart_weak_rate": 0.989,
+      "dumb_weak_rate": 0.888,
+      "tactical_disc": 21.5,
+      "aoo_rate": 0.058,
+      "flank_rate": 0.286,
+      "spec_rate": 0.158
+    },
+    "ms_per_turn": 0.1087,
+    "total_turns": 4857
+  },
+  "squad_htn_base_ablation": {
+    "name": "Squad-HTN-Base",
+    "avg_win_rate": 0.555,
+    "avg_hp_diff": 0.0673,
+    "per_opponent": {
+      "Greedy-DPR": {
+        "win_rate": 0.5333,
+        "wins": 32.0,
+        "games": 60,
+        "avg_hp_diff": 0.0144,
+        "high_int_mean_ge3_win_rate": 0.2727,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5918,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.4516,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.6207,
+        "tact_lt2_games": 29
+      },
+      "Hand-Utility": {
+        "win_rate": 0.5833,
+        "wins": 35.0,
+        "games": 60,
+        "avg_hp_diff": 0.1236,
+        "high_int_mean_ge3_win_rate": 0.6364,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5714,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.6129,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5517,
+        "tact_lt2_games": 29
+      },
+      "Squad-Utility": {
+        "win_rate": 0.5833,
+        "wins": 35.0,
+        "games": 60,
+        "avg_hp_diff": 0.1014,
+        "high_int_mean_ge3_win_rate": 0.5455,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5918,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.6129,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5517,
+        "tact_lt2_games": 29
+      },
+      "GOAP-2Step": {
+        "win_rate": 0.5667,
+        "wins": 34.0,
+        "games": 60,
+        "avg_hp_diff": 0.1212,
+        "high_int_mean_ge3_win_rate": 0.5455,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5714,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.6129,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.5172,
+        "tact_lt2_games": 29
+      },
+      "Minimax-2Ply": {
+        "win_rate": 0.5083,
+        "wins": 30.5,
+        "games": 60,
+        "avg_hp_diff": -0.0239,
+        "high_int_mean_ge3_win_rate": 0.4545,
+        "high_int_mean_ge3_games": 11,
+        "low_int_mean_lt3_win_rate": 0.5204,
+        "low_int_mean_lt3_games": 49,
+        "tact_ge2_win_rate": 0.5323,
+        "tact_ge2_games": 31,
+        "tact_lt2_win_rate": 0.4828,
+        "tact_lt2_games": 29
+      }
+    },
+    "int_split": {
+      "high_int_mean_ge3": {
+        "win_rate": 0.4909,
+        "wins": 27.0,
+        "games": 55,
+        "avg_hp_diff": -0.0092
+      },
+      "low_int_mean_lt3": {
+        "win_rate": 0.5694,
+        "wins": 139.5,
+        "games": 245,
+        "avg_hp_diff": 0.0845
+      },
+      "tact_allies_ge2": {
+        "win_rate": 0.5645,
+        "wins": 87.5,
+        "games": 155,
+        "avg_hp_diff": 0.0768
+      },
+      "tact_allies_lt2": {
+        "win_rate": 0.5448,
+        "wins": 79.0,
+        "games": 145,
+        "avg_hp_diff": 0.0572
+      }
+    },
+    "lore": {
+      "total": 88.3,
+      "dist_sep": 25.0,
+      "kiter_dist": 4.11,
+      "melee_dist": 2.2,
+      "mindless": 21.7,
+      "mindless_rate": 0.739,
+      "int_save": 19.9,
+      "smart_weak_rate": 0.993,
+      "dumb_weak_rate": 0.877,
+      "tactical_disc": 21.7,
+      "aoo_rate": 0.058,
+      "flank_rate": 0.281,
+      "spec_rate": 0.163
+    },
+    "ms_per_turn": 0.107,
+    "total_turns": 4833
+  },
+  "baselines_on_same_split": {
+    "Hand-Utility": {
+      "name": "Hand-Utility",
+      "avg_win_rate": 0.4817,
+      "avg_hp_diff": -0.0438,
+      "per_opponent": {
+        "Greedy-DPR": {
+          "win_rate": 0.5167,
+          "wins": 31.0,
+          "games": 60,
+          "avg_hp_diff": -0.0331,
+          "high_int_mean_ge3_win_rate": 0.3636,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.551,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.5484,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.4828,
+          "tact_lt2_games": 29
+        },
+        "Hand-Utility": {
+          "win_rate": 0.5,
+          "wins": 30.0,
+          "games": 60,
+          "avg_hp_diff": 0.0,
+          "high_int_mean_ge3_win_rate": 0.3636,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.5306,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.4839,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5172,
+          "tact_lt2_games": 29
+        },
+        "Squad-Utility": {
+          "win_rate": 0.475,
+          "wins": 28.5,
+          "games": 60,
+          "avg_hp_diff": -0.0426,
+          "high_int_mean_ge3_win_rate": 0.3636,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.5,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.4355,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5172,
+          "tact_lt2_games": 29
+        },
+        "GOAP-2Step": {
+          "win_rate": 0.475,
+          "wins": 28.5,
+          "games": 60,
+          "avg_hp_diff": -0.0518,
+          "high_int_mean_ge3_win_rate": 0.2727,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.5204,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.4032,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        },
+        "Minimax-2Ply": {
+          "win_rate": 0.4417,
+          "wins": 26.5,
+          "games": 60,
+          "avg_hp_diff": -0.0914,
+          "high_int_mean_ge3_win_rate": 0.4091,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.449,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.3387,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        }
+      },
+      "int_split": {
+        "high_int_mean_ge3": {
+          "win_rate": 0.3545,
+          "wins": 19.5,
+          "games": 55,
+          "avg_hp_diff": -0.2165
+        },
+        "low_int_mean_lt3": {
+          "win_rate": 0.5102,
+          "wins": 125.0,
+          "games": 245,
+          "avg_hp_diff": -0.005
+        },
+        "tact_allies_ge2": {
+          "win_rate": 0.4419,
+          "wins": 68.5,
+          "games": 155,
+          "avg_hp_diff": -0.0749
+        },
+        "tact_allies_lt2": {
+          "win_rate": 0.5241,
+          "wins": 76.0,
+          "games": 145,
+          "avg_hp_diff": -0.0104
+        }
+      },
+      "lore": {
+        "total": 81.0,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.73,
+        "melee_dist": 2.27,
+        "mindless": 21.9,
+        "mindless_rate": 0.744,
+        "int_save": 11.2,
+        "smart_weak_rate": 0.816,
+        "dumb_weak_rate": 0.875,
+        "tactical_disc": 22.9,
+        "aoo_rate": 0.047,
+        "flank_rate": 0.235,
+        "spec_rate": 0.193
+      },
+      "ms_per_turn": 0.0688,
+      "total_turns": 5113
+    },
+    "Squad-Utility": {
+      "name": "Squad-Utility",
+      "avg_win_rate": 0.505,
+      "avg_hp_diff": -0.0029,
+      "per_opponent": {
+        "Greedy-DPR": {
+          "win_rate": 0.575,
+          "wins": 34.5,
+          "games": 60,
+          "avg_hp_diff": 0.014,
+          "high_int_mean_ge3_win_rate": 0.3636,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.6224,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.5806,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.569,
+          "tact_lt2_games": 29
+        },
+        "Hand-Utility": {
+          "win_rate": 0.525,
+          "wins": 31.5,
+          "games": 60,
+          "avg_hp_diff": 0.0426,
+          "high_int_mean_ge3_win_rate": 0.4091,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.551,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.5,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        },
+        "Squad-Utility": {
+          "win_rate": 0.5,
+          "wins": 30.0,
+          "games": 60,
+          "avg_hp_diff": 0.0,
+          "high_int_mean_ge3_win_rate": 0.2727,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.551,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.4516,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        },
+        "GOAP-2Step": {
+          "win_rate": 0.4917,
+          "wins": 29.5,
+          "games": 60,
+          "avg_hp_diff": 0.0274,
+          "high_int_mean_ge3_win_rate": 0.2273,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.551,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.4355,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        },
+        "Minimax-2Ply": {
+          "win_rate": 0.4333,
+          "wins": 26.0,
+          "games": 60,
+          "avg_hp_diff": -0.0986,
+          "high_int_mean_ge3_win_rate": 0.2727,
+          "high_int_mean_ge3_games": 11,
+          "low_int_mean_lt3_win_rate": 0.4694,
+          "low_int_mean_lt3_games": 49,
+          "tact_ge2_win_rate": 0.3226,
+          "tact_ge2_games": 31,
+          "tact_lt2_win_rate": 0.5517,
+          "tact_lt2_games": 29
+        }
+      },
+      "int_split": {
+        "high_int_mean_ge3": {
+          "win_rate": 0.3091,
+          "wins": 17.0,
+          "games": 55,
+          "avg_hp_diff": -0.1666
+        },
+        "low_int_mean_lt3": {
+          "win_rate": 0.549,
+          "wins": 134.5,
+          "games": 245,
+          "avg_hp_diff": 0.0338
+        },
+        "tact_allies_ge2": {
+          "win_rate": 0.4581,
+          "wins": 71.0,
+          "games": 155,
+          "avg_hp_diff": -0.0638
+        },
+        "tact_allies_lt2": {
+          "win_rate": 0.5552,
+          "wins": 80.5,
+          "games": 145,
+          "avg_hp_diff": 0.0622
+        }
+      },
+      "lore": {
+        "total": 82.7,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.25,
+        "melee_dist": 2.13,
+        "mindless": 22.6,
+        "mindless_rate": 0.768,
+        "int_save": 13.7,
+        "smart_weak_rate": 0.841,
+        "dumb_weak_rate": 0.833,
+        "tactical_disc": 21.4,
+        "aoo_rate": 0.054,
+        "flank_rate": 0.271,
+        "spec_rate": 0.152
+      },
+      "ms_per_turn": 0.0716,
+      "total_turns": 4939
+    }
+  },
+  "htn_telemetry": {
+    "total_decisions": 4857,
+    "tactical_turns": 2776,
+    "low_int_fallback_turns": 2081,
+    "tactical_turn_share": 0.5715,
+    "multi_tactical_turns": 1558,
+    "distinct_role_turns": 1558,
+    "distinct_role_rate_when_multi": 1.0,
+    "role_counts": {
+      "PRIMARY_STRIKER": 623,
+      "FLANK_PIN": 670,
+      "AOE_CONTROL": 872,
+      "OVERWATCH_SECONDARY": 611
+    },
+    "role_shares": {
+      "PRIMARY_STRIKER": 0.2244,
+      "FLANK_PIN": 0.2414,
+      "AOE_CONTROL": 0.3141,
+      "OVERWATCH_SECONDARY": 0.2201
+    },
+    "doctrine_counts": {
+      "CLUSTER_SHATTER": 92,
+      "FOCUS_EXECUTE": 1442,
+      "BREACH_AND_PIN": 1242
+    },
+    "doctrine_shares": {
+      "CLUSTER_SHATTER": 0.0331,
+      "FOCUS_EXECUTE": 0.5195,
+      "BREACH_AND_PIN": 0.4474
+    },
+    "overkill_redirects": 20,
+    "overkill_redirect_rate": 0.0072,
+    "economy_of_force_saves": 209,
+    "flank_opportunities_taken": 243,
+    "backline_pins_taken": 170,
+    "ff_aoe_avoided": 173,
+    "aoe_zone_dodges": 6,
+    "weak_save_ctrl_plans": 263,
+    "diverged_from_hand": 1108,
+    "divergence_rate_vs_hand": 0.3991
+  },
+  "elapsed_sec": 7.69
+}

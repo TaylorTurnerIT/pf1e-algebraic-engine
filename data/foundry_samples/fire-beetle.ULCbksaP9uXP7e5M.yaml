@@ -1,0 +1,282 @@
+_id: ULCbksaP9uXP7e5M
+_key: '!actors!ULCbksaP9uXP7e5M'
+_stats:
+  coreVersion: '14.370'
+  createdTime: 1789624798448
+img: systems/pf1/icons/skills/fire_01.jpg
+items:
+  - _id: NDsOpKu3vouOU59k
+    _key: '!actors.items!ULCbksaP9uXP7e5M.NDsOpKu3vouOU59k'
+    _stats:
+      compendiumSource: Compendium.pf1.racial-hd.Item.g3gX00gTvJU478ju
+      coreVersion: '14.370'
+      createdTime: 1789624804201
+    img: systems/pf1/icons/skills/green_05.jpg
+    name: Vermin
+    system:
+      bab: med
+      description:
+        value: >-
+          <p>This type includes insects, arachnids, other arthropods, worms, and
+          similar invertebrates.</p>
+
+          <h2>Features</h2>
+
+          <p>Vermin have the following features.</p>
+
+          <ul>
+
+          <li>d8 Hit Die.</li>
+
+          <li>Base attack bonus equal to 3/4 total Hit Dice (medium
+          progression).</li>
+
+          <li>Good <em>Fortitude</em> saves.</li>
+
+          <li>Skill points equal to 2 + Int modifier (minimum 1) per Hit Die.
+          Most vermin, however, are mindless and gain no skill points or feats.
+          Vermin have no class skills.</li>
+
+          </ul>
+
+          <h2>Traits</h2>
+
+          <p>Vermin possess the following traits (unless otherwise noted in a
+          creature’s entry).</p>
+
+          <ul>
+
+          <li>Mindless: No <em>Intelligence</em> score, and immunity to all
+          mind-affecting effects (charms, compulsions, morale effects, patterns,
+          and phantasms). A vermin-like creature with an <em>Intelligence</em>
+          score is usually either an animal or a magical beast, depending on its
+          other abilities.</li>
+
+          <li><em>Darkvision</em> 60 feet.</li>
+
+          <li>Proficient with its natural weapons only.</li>
+
+          <li>Proficient with no armor.</li>
+
+          <li>Vermin breathe, eat, and sleep.</li>
+
+          </ul>
+      hd: 8
+      hp: 4
+      level: 1
+      savingThrows:
+        fort:
+          value: high
+        ref:
+          value: low
+        will:
+          value: low
+      skillsPerLevel: 2
+      subType: racial
+      tag: vermin
+    type: class
+  - _id: ch1Ye5qIAv8KvW0M
+    _key: '!actors.items!ULCbksaP9uXP7e5M.ch1Ye5qIAv8KvW0M'
+    _stats:
+      compendiumSource: Compendium.pf1.monster-abilities.Item.szjeStouwI3F3WdP
+      coreVersion: '14.370'
+      createdTime: 1789624804201
+    img: systems/pf1/icons/skills/red_29.jpg
+    name: Bite
+    system:
+      actions:
+        jxtofrfc2lcw0osl:
+          _id: jxtofrfc2lcw0osl
+          ability:
+            attack: str
+            critMult: 2
+            critRange: 20
+            damage: str
+            damageMult: 1
+          actionType: mwak
+          activation:
+            type: attack
+            unchained:
+              type: attack
+          damage:
+            parts:
+              - formula: sizeRoll(1, 6, @size)
+                types:
+                  - piercing
+                  - bludgeoning
+                  - slashing
+          img: systems/pf1/icons/skills/red_29.jpg
+          name: Attack
+          range:
+            units: melee
+          sort: 0
+          tag: bite
+      baseTypes:
+        - Bite
+      description:
+        value: >-
+          <p>A primary natural weapon that crushes, punctures and tears with
+          teeth and jaws.</p><p>It deals bludgeoning, slashing or piercing
+          damage, whichever is most beneficial one.</p><hr><p>For general rules
+          on natural attacks, see:
+          @UUID[Compendium.pf1.pf1e-rules.nBnUY0koBzXqoEft.JournalEntryPage.8zivKFrhTVkbtjm3]{Natural
+          Attacks} (UMR).</p>
+      proficient: true
+      subType: natural
+      weaponGroups:
+        - natural
+    type: attack
+  - _id: qahEsoY1PKsoWPPX
+    _key: '!actors.items!ULCbksaP9uXP7e5M.qahEsoY1PKsoWPPX'
+    _stats:
+      coreVersion: '14.370'
+      createdTime: 1789624804202
+    img: systems/pf1/icons/spells/light-sky-3.jpg
+    name: Luminescence
+    system:
+      abilityType: ex
+      description:
+        value: >-
+          <p>A fire beetle's glowing glands provide light in a 10-foot radius. A
+          dead fire beetle’s luminescent glands continue to glow for 1d6 days
+          after its death.</p>
+      sources:
+        - id: PZO1112
+          pages: '33'
+      subType: misc
+    type: feat
+  - _id: p6CcTmUYKQ9l0ozO
+    _key: '!actors.items!ULCbksaP9uXP7e5M.p6CcTmUYKQ9l0ozO'
+    _stats:
+      compendiumSource: Compendium.pf1.monster-abilities.Item.qe671ZP4ZsO5cbrt
+      coreVersion: '14.370'
+      createdTime: 1789624804202
+    img: icons/creatures/eyes/humanoid-single-yellow.webp
+    name: Low-Light Vision
+    system:
+      abilityType: ex
+      changeFlags:
+        - lowLightVision
+      description:
+        value: >-
+          <p>A creature with low-light vision can see twice as far as a human in
+          starlight, moonlight, torchlight, and similar conditions of dim light.
+          It retains the ability to distinguish color and detail under these
+          conditions.</p><p><em>Format:</em> low-light
+          vision</p><p><em>Location:</em> Senses.</p>
+      sources:
+        - id: PZO1112
+          pages: '301'
+        - id: PZO1127
+          pages: '296'
+        - id: PZO1133
+          pages: '295'
+        - id: PZO1137
+          pages: '295'
+      subType: misc
+    type: feat
+  - _id: 2sMwjjtQQyrllTNp
+    _key: '!actors.items!ULCbksaP9uXP7e5M.2sMwjjtQQyrllTNp'
+    _stats:
+      coreVersion: '14.370'
+      createdTime: 1792228208775
+    img: icons/svg/book.svg
+    name: Movement
+    system:
+      changes:
+        fly0000000000000:
+          _id: HdiGHV9X
+          formula: '30'
+          operator: set
+          priority: 1
+          target: flySpeed
+          type: base
+        flyManeuv0000000:
+          _id: jyvtP5iH
+          formula: '-1'
+          operator: set
+          priority: 1
+          target: flyManeuverability
+          type: base
+        land000000000000:
+          _id: 88qEgHIq
+          formula: '30'
+          operator: set
+          priority: 1
+          target: landSpeed
+          type: base
+      subType: misc
+    type: feat
+  - _id: uCZ1pP8QhvUKwLMB
+    _key: '!actors.items!ULCbksaP9uXP7e5M.uCZ1pP8QhvUKwLMB'
+    _stats:
+      coreVersion: '14.370'
+      createdTime: 1792228208778
+    img: icons/svg/book.svg
+    name: Defenses
+    system:
+      changes:
+        nac000:
+          _id: LBQmJzGz
+          formula: '1'
+          target: nac
+          type: untyped
+      contextNotes:
+        cmd000:
+          target: cmd
+          text: 17 vs. trip
+      subType: misc
+    type: feat
+name: Fire Beetle
+prototypeToken:
+  height: 1
+  light:
+    color: '#f57900'
+    dim: 10
+  name: Fire Beetle
+  sight:
+    enabled: true
+  texture:
+    scaleX: 1
+    scaleY: 1
+    src: systems/pf1/icons/skills/fire_01.jpg
+  width: 1
+system:
+  abilities:
+    cha:
+      value: 7
+    con:
+      value: 11
+    dex:
+      value: 11
+    int:
+      value: null
+    str:
+      value: 10
+    wis:
+      value: 10
+  attributes:
+    quadruped: true
+  details:
+    alignment: tn
+    biography:
+      value: >-
+        <p>Although nocturnal, the fire beetle lacks darkvision—it relies on its
+        own glowing glands for illumination. Caged fire beetles are a popular
+        source of long-lasting illumination among eccentrics and miners.</p>
+    cr:
+      offset: 4
+    notes:
+      value: <p><strong>Source</strong> <em>Pathfinder RPG Bestiary pg. 33</em></p>
+    xp:
+      value: 0
+  traits:
+    ageCategory: adult
+    ci:
+      - mindAffecting
+    senses:
+      ll:
+        enabled: true
+    size: sm
+    stature: tall
+type: npc

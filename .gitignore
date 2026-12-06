@@ -1,0 +1,20 @@
+# Python & local environment
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Upstream 3rd-party mirrored repos (fetched reproducibly via scripts/fetch_upstream_pf1.py)
+data/pf1_repos/
+
+# Fast-rebuilt local caches (>10 MB)
+out/pf1_system_index.json
+out/pf1_feats_index.json
+
+# Unrelated pre-project scratch files in workspace
+extracted/
+work/
+ledger/
+build_ledger.py
+parse_gemini_activity.py
+*.zip

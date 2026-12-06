@@ -1,0 +1,3290 @@
+{
+  "best_beta_from_train": 0.1,
+  "train_check": [
+    {
+      "beta_htn": 0.03,
+      "vs_cma_mm": 0.4722,
+      "vs_squad_htn": 0.5417,
+      "avg": 0.5069,
+      "hp_avg": 0.0091
+    },
+    {
+      "beta_htn": 0.06,
+      "vs_cma_mm": 0.4653,
+      "vs_squad_htn": 0.5556,
+      "avg": 0.5104,
+      "hp_avg": 0.0014
+    },
+    {
+      "beta_htn": 0.1,
+      "vs_cma_mm": 0.4792,
+      "vs_squad_htn": 0.5625,
+      "avg": 0.5208,
+      "hp_avg": 0.017
+    }
+  ],
+  "total_showdown_games": 3960,
+  "games_per_pair": 88,
+  "models": [
+    "HTN-Minimax-Synergy",
+    "HTN-Minimax-Firm",
+    "HTN-Minimax-Split",
+    "HTN-CMA-Fast",
+    "CMA-Minimax",
+    "Squad-HTN",
+    "Minimax-2Ply",
+    "CMA-Lore-Utility",
+    "Role-MAP-Elites",
+    "Greedy-DPR"
+  ],
+  "win_matrix": [
+    [
+      0.5,
+      0.483,
+      0.5625,
+      0.5739,
+      0.5114,
+      0.5625,
+      0.5682,
+      0.5284,
+      0.6193,
+      0.5511
+    ],
+    [
+      0.517,
+      0.5,
+      0.5455,
+      0.5511,
+      0.4886,
+      0.5398,
+      0.5341,
+      0.5227,
+      0.5795,
+      0.5455
+    ],
+    [
+      0.4375,
+      0.4545,
+      0.5,
+      0.4943,
+      0.4318,
+      0.5284,
+      0.5114,
+      0.5057,
+      0.5909,
+      0.5227
+    ],
+    [
+      0.4261,
+      0.4489,
+      0.5057,
+      0.5,
+      0.4205,
+      0.5114,
+      0.5114,
+      0.5057,
+      0.5568,
+      0.5341
+    ],
+    [
+      0.4886,
+      0.5114,
+      0.5682,
+      0.5795,
+      0.5,
+      0.5455,
+      0.5455,
+      0.5114,
+      0.5739,
+      0.5398
+    ],
+    [
+      0.4375,
+      0.4602,
+      0.4716,
+      0.4886,
+      0.4545,
+      0.5,
+      0.5284,
+      0.5511,
+      0.5114,
+      0.517
+    ],
+    [
+      0.4318,
+      0.4659,
+      0.4886,
+      0.4886,
+      0.4545,
+      0.4716,
+      0.5,
+      0.4886,
+      0.4602,
+      0.5284
+    ],
+    [
+      0.4716,
+      0.4773,
+      0.4943,
+      0.4943,
+      0.4886,
+      0.4489,
+      0.5114,
+      0.5,
+      0.517,
+      0.5455
+    ],
+    [
+      0.3807,
+      0.4205,
+      0.4091,
+      0.4432,
+      0.4261,
+      0.4886,
+      0.5398,
+      0.483,
+      0.5,
+      0.517
+    ],
+    [
+      0.4489,
+      0.4545,
+      0.4773,
+      0.4659,
+      0.4602,
+      0.483,
+      0.4716,
+      0.4545,
+      0.483,
+      0.5
+    ]
+  ],
+  "hp_matrix": [
+    [
+      0.0,
+      0.0054,
+      0.0616,
+      0.0542,
+      0.0076,
+      0.0684,
+      0.0542,
+      0.0302,
+      0.1256,
+      0.0698
+    ],
+    [
+      -0.0054,
+      0.0,
+      0.038,
+      0.0415,
+      -0.0107,
+      0.0458,
+      0.0209,
+      0.0116,
+      0.1006,
+      0.0543
+    ],
+    [
+      -0.0616,
+      -0.038,
+      0.0,
+      -0.0125,
+      -0.0508,
+      0.0285,
+      0.02,
+      0.0107,
+      0.072,
+      0.0207
+    ],
+    [
+      -0.0542,
+      -0.0415,
+      0.0125,
+      0.0,
+      -0.0573,
+      0.0229,
+      0.0099,
+      0.0129,
+      0.0694,
+      0.0127
+    ],
+    [
+      -0.0076,
+      0.0107,
+      0.0508,
+      0.0573,
+      0.0,
+      0.0582,
+      0.0515,
+      0.0248,
+      0.0943,
+      0.0484
+    ],
+    [
+      -0.0684,
+      -0.0458,
+      -0.0285,
+      -0.0229,
+      -0.0582,
+      0.0,
+      0.0092,
+      0.0156,
+      0.0133,
+      -0.004
+    ],
+    [
+      -0.0542,
+      -0.0209,
+      -0.02,
+      -0.0099,
+      -0.0515,
+      -0.0092,
+      0.0,
+      -0.0101,
+      0.0366,
+      0.008
+    ],
+    [
+      -0.0302,
+      -0.0116,
+      -0.0107,
+      -0.0129,
+      -0.0248,
+      -0.0156,
+      0.0101,
+      0.0,
+      0.0206,
+      0.0399
+    ],
+    [
+      -0.1256,
+      -0.1006,
+      -0.072,
+      -0.0694,
+      -0.0943,
+      -0.0133,
+      -0.0366,
+      -0.0206,
+      0.0,
+      -0.0125
+    ],
+    [
+      -0.0698,
+      -0.0543,
+      -0.0207,
+      -0.0127,
+      -0.0484,
+      0.004,
+      -0.008,
+      -0.0399,
+      0.0125,
+      0.0
+    ]
+  ],
+  "model_stats": [
+    {
+      "name": "HTN-Minimax-Synergy",
+      "avg_win_rate": 0.5511,
+      "avg_hp_diff": 0.053,
+      "hi_int_win_rate": 0.4228,
+      "lo_int_win_rate": 0.5841,
+      "vs_cma_minimax": 0.5114,
+      "vs_squad_htn": 0.5625,
+      "vs_minimax": 0.5682,
+      "nash_prob": 0.2857,
+      "lore": {
+        "total": 92.3,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.19,
+        "melee_dist": 2.0,
+        "mindless": 23.7,
+        "mindless_rate": 0.807,
+        "int_save": 21.9,
+        "smart_weak_rate": 0.942,
+        "dumb_weak_rate": 0.752,
+        "tactical_disc": 21.6,
+        "aoo_rate": 0.04,
+        "flank_rate": 0.285,
+        "spec_rate": 0.143
+      },
+      "ms_per_turn": 0.3235
+    },
+    {
+      "name": "HTN-Minimax-Firm",
+      "avg_win_rate": 0.536,
+      "avg_hp_diff": 0.033,
+      "hi_int_win_rate": 0.4228,
+      "lo_int_win_rate": 0.5651,
+      "vs_cma_minimax": 0.4886,
+      "vs_squad_htn": 0.5398,
+      "vs_minimax": 0.5341,
+      "nash_prob": 0.2857,
+      "lore": {
+        "total": 90.5,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.11,
+        "melee_dist": 1.89,
+        "mindless": 23.6,
+        "mindless_rate": 0.802,
+        "int_save": 20.8,
+        "smart_weak_rate": 0.953,
+        "dumb_weak_rate": 0.797,
+        "tactical_disc": 21.1,
+        "aoo_rate": 0.052,
+        "flank_rate": 0.293,
+        "spec_rate": 0.141
+      },
+      "ms_per_turn": 0.3447
+    },
+    {
+      "name": "HTN-Minimax-Split",
+      "avg_win_rate": 0.4975,
+      "avg_hp_diff": -0.0012,
+      "hi_int_win_rate": 0.392,
+      "lo_int_win_rate": 0.5246,
+      "vs_cma_minimax": 0.4318,
+      "vs_squad_htn": 0.5284,
+      "vs_minimax": 0.5114,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 91.0,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.21,
+        "melee_dist": 1.87,
+        "mindless": 23.9,
+        "mindless_rate": 0.812,
+        "int_save": 21.4,
+        "smart_weak_rate": 0.983,
+        "dumb_weak_rate": 0.823,
+        "tactical_disc": 20.8,
+        "aoo_rate": 0.058,
+        "flank_rate": 0.286,
+        "spec_rate": 0.141
+      },
+      "ms_per_turn": 0.2117
+    },
+    {
+      "name": "HTN-CMA-Fast",
+      "avg_win_rate": 0.4912,
+      "avg_hp_diff": -0.0014,
+      "hi_int_win_rate": 0.3704,
+      "lo_int_win_rate": 0.5222,
+      "vs_cma_minimax": 0.4205,
+      "vs_squad_htn": 0.5114,
+      "vs_minimax": 0.5114,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 91.2,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.16,
+        "melee_dist": 1.89,
+        "mindless": 23.9,
+        "mindless_rate": 0.812,
+        "int_save": 21.7,
+        "smart_weak_rate": 0.983,
+        "dumb_weak_rate": 0.815,
+        "tactical_disc": 20.6,
+        "aoo_rate": 0.063,
+        "flank_rate": 0.285,
+        "spec_rate": 0.142
+      },
+      "ms_per_turn": 0.114
+    },
+    {
+      "name": "CMA-Minimax",
+      "avg_win_rate": 0.5404,
+      "avg_hp_diff": 0.0431,
+      "hi_int_win_rate": 0.3889,
+      "lo_int_win_rate": 0.5794,
+      "vs_cma_minimax": 0.5,
+      "vs_squad_htn": 0.5455,
+      "vs_minimax": 0.5455,
+      "nash_prob": 0.4286,
+      "lore": {
+        "total": 91.8,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.21,
+        "melee_dist": 2.06,
+        "mindless": 23.7,
+        "mindless_rate": 0.806,
+        "int_save": 21.2,
+        "smart_weak_rate": 0.931,
+        "dumb_weak_rate": 0.757,
+        "tactical_disc": 21.9,
+        "aoo_rate": 0.034,
+        "flank_rate": 0.27,
+        "spec_rate": 0.142
+      },
+      "ms_per_turn": 0.2762
+    },
+    {
+      "name": "Squad-HTN",
+      "avg_win_rate": 0.4912,
+      "avg_hp_diff": -0.0211,
+      "hi_int_win_rate": 0.4074,
+      "lo_int_win_rate": 0.5127,
+      "vs_cma_minimax": 0.4545,
+      "vs_squad_htn": 0.5,
+      "vs_minimax": 0.5284,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 89.3,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.13,
+        "melee_dist": 2.23,
+        "mindless": 24.5,
+        "mindless_rate": 0.832,
+        "int_save": 18.7,
+        "smart_weak_rate": 0.96,
+        "dumb_weak_rate": 0.865,
+        "tactical_disc": 21.2,
+        "aoo_rate": 0.06,
+        "flank_rate": 0.262,
+        "spec_rate": 0.154
+      },
+      "ms_per_turn": 0.1119
+    },
+    {
+      "name": "Minimax-2Ply",
+      "avg_win_rate": 0.4754,
+      "avg_hp_diff": -0.0146,
+      "hi_int_win_rate": 0.3395,
+      "lo_int_win_rate": 0.5103,
+      "vs_cma_minimax": 0.4545,
+      "vs_squad_htn": 0.4716,
+      "vs_minimax": 0.5,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 79.4,
+        "dist_sep": 23.6,
+        "kiter_dist": 4.24,
+        "melee_dist": 2.54,
+        "mindless": 21.5,
+        "mindless_rate": 0.732,
+        "int_save": 11.0,
+        "smart_weak_rate": 0.797,
+        "dumb_weak_rate": 0.903,
+        "tactical_disc": 23.3,
+        "aoo_rate": 0.038,
+        "flank_rate": 0.204,
+        "spec_rate": 0.181
+      },
+      "ms_per_turn": 0.5028
+    },
+    {
+      "name": "CMA-Lore-Utility",
+      "avg_win_rate": 0.4943,
+      "avg_hp_diff": -0.0039,
+      "hi_int_win_rate": 0.3364,
+      "lo_int_win_rate": 0.5349,
+      "vs_cma_minimax": 0.4886,
+      "vs_squad_htn": 0.4489,
+      "vs_minimax": 0.5114,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 86.5,
+        "dist_sep": 25.0,
+        "kiter_dist": 4.52,
+        "melee_dist": 1.98,
+        "mindless": 24.7,
+        "mindless_rate": 0.841,
+        "int_save": 13.6,
+        "smart_weak_rate": 0.832,
+        "dumb_weak_rate": 0.825,
+        "tactical_disc": 23.2,
+        "aoo_rate": 0.02,
+        "flank_rate": 0.271,
+        "spec_rate": 0.159
+      },
+      "ms_per_turn": 0.0717
+    },
+    {
+      "name": "Role-MAP-Elites",
+      "avg_win_rate": 0.4564,
+      "avg_hp_diff": -0.0605,
+      "hi_int_win_rate": 0.3364,
+      "lo_int_win_rate": 0.4873,
+      "vs_cma_minimax": 0.4261,
+      "vs_squad_htn": 0.4886,
+      "vs_minimax": 0.5398,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 82.5,
+        "dist_sep": 21.4,
+        "kiter_dist": 3.29,
+        "melee_dist": 1.75,
+        "mindless": 24.8,
+        "mindless_rate": 0.842,
+        "int_save": 17.7,
+        "smart_weak_rate": 0.907,
+        "dumb_weak_rate": 0.791,
+        "tactical_disc": 18.6,
+        "aoo_rate": 0.031,
+        "flank_rate": 0.395,
+        "spec_rate": 0.06
+      },
+      "ms_per_turn": 0.0732
+    },
+    {
+      "name": "Greedy-DPR",
+      "avg_win_rate": 0.4665,
+      "avg_hp_diff": -0.0264,
+      "hi_int_win_rate": 0.3179,
+      "lo_int_win_rate": 0.5048,
+      "vs_cma_minimax": 0.4602,
+      "vs_squad_htn": 0.483,
+      "vs_minimax": 0.4716,
+      "nash_prob": 0.0,
+      "lore": {
+        "total": 47.6,
+        "dist_sep": 2.9,
+        "kiter_dist": 2.11,
+        "melee_dist": 1.89,
+        "mindless": 24.0,
+        "mindless_rate": 0.815,
+        "int_save": 3.8,
+        "smart_weak_rate": 1.0,
+        "dumb_weak_rate": 0.962,
+        "tactical_disc": 16.9,
+        "aoo_rate": 0.089,
+        "flank_rate": 0.281,
+        "spec_rate": 0.083
+      },
+      "ms_per_turn": 0.0721
+    }
+  ],
+  "override_telemetry": {
+    "HTN-Minimax-Synergy": {
+      "minimax_turns": 16090,
+      "htn_agree_rate": 0.7434,
+      "override_rate": 0.2566,
+      "cma_agree_rate": 0.7016
+    },
+    "HTN-Minimax-Firm": {
+      "minimax_turns": 7563,
+      "htn_agree_rate": 0.8847,
+      "override_rate": 0.1153,
+      "cma_agree_rate": 0.6852
+    }
+  },
+  "lv6_party_champion": "HTN-Minimax-Synergy",
+  "lv6_party_benchmark": {
+    "elapsed_sec": 13.34,
+    "total_battles": 3168,
+    "pc_mortality": {
+      "Fighter 6": 0.261,
+      "Rogue 6": 0.3463,
+      "Cleric 6": 0.2734,
+      "Wizard 6": 0.4151
+    },
+    "overall_lethality": 0.3612,
+    "overall_tpk": 0.1979,
+    "overall_hp_lost": 0.4362,
+    "overall_deaths": 1.296,
+    "by_cr": {
+      "4": {
+        "n": 65,
+        "hp_lost": 0.138,
+        "deaths": 0.187,
+        "tpk": 0.0013,
+        "lethality": 0.0856
+      },
+      "5": {
+        "n": 73,
+        "hp_lost": 0.2628,
+        "deaths": 0.529,
+        "tpk": 0.0263,
+        "lethality": 0.1816
+      },
+      "6": {
+        "n": 52,
+        "hp_lost": 0.5375,
+        "deaths": 1.527,
+        "tpk": 0.1747,
+        "lethality": 0.4286
+      },
+      "7": {
+        "n": 74,
+        "hp_lost": 0.7982,
+        "deaths": 2.864,
+        "tpk": 0.5563,
+        "lethality": 0.7331
+      }
+    },
+    "by_arch": {
+      "0": {
+        "n": 56,
+        "tpk": 0.1473,
+        "lethality": 0.3276
+      },
+      "1": {
+        "n": 70,
+        "tpk": 0.3143,
+        "lethality": 0.4877
+      },
+      "2": {
+        "n": 21,
+        "tpk": 0.4325,
+        "lethality": 0.6077
+      },
+      "3": {
+        "n": 28,
+        "tpk": 0.1756,
+        "lethality": 0.3302
+      },
+      "4": {
+        "n": 30,
+        "tpk": 0.1056,
+        "lethality": 0.2349
+      },
+      "5": {
+        "n": 59,
+        "tpk": 0.0819,
+        "lethality": 0.2342
+      }
+    },
+    "per_creature": [
+      {
+        "name": "Aboleth",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6426,
+        "pc_deaths_avg": 1.6667,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4796
+      },
+      {
+        "name": "Army Ant Swarm",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.2685,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1488
+      },
+      {
+        "name": "Hound Archon",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1856,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1074
+      },
+      {
+        "name": "Barghest",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.1637,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0891
+      },
+      {
+        "name": "Greater Barghest",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9248,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.8333,
+        "lethality": 0.8937
+      },
+      {
+        "name": "Basilisk",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.0941,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.047
+      },
+      {
+        "name": "Grizzly Bear",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.0876,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0438
+      },
+      {
+        "name": "Dire Bear",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.6624,
+        "pc_deaths_avg": 2.3333,
+        "tpk_rate": 0.3333,
+        "lethality": 0.5854
+      },
+      {
+        "name": "Giant Stag Beetle",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0799,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0472
+      },
+      {
+        "name": "Black Pudding",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.4553,
+        "pc_deaths_avg": 1.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.3589
+      },
+      {
+        "name": "Dire Boar",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2603,
+        "pc_deaths_avg": 0.75,
+        "tpk_rate": 0.0,
+        "lethality": 0.1958
+      },
+      {
+        "name": "Bulette",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Centipede Swarm",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1147,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0573
+      },
+      {
+        "name": "Chimera",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.9235,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.8333,
+        "lethality": 0.893
+      },
+      {
+        "name": "Chuul",
+        "cr": 7.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8991,
+        "pc_deaths_avg": 3.1667,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7891
+      },
+      {
+        "name": "Cloaker",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.131,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0655
+      },
+      {
+        "name": "Crab Swarm",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.134,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.067
+      },
+      {
+        "name": "Cyclops",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4588,
+        "pc_deaths_avg": 1.3333,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3585
+      },
+      {
+        "name": "Babau",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.695,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.1667,
+        "lethality": 0.5475
+      },
+      {
+        "name": "Succubus",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.7049,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.3333,
+        "lethality": 0.5774
+      },
+      {
+        "name": "Ankylosaurus",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.9781,
+        "pc_deaths_avg": 3.8333,
+        "tpk_rate": 0.9167,
+        "lethality": 0.962
+      },
+      {
+        "name": "Elasmosaurus",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.9107,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.75,
+        "lethality": 0.8741
+      },
+      {
+        "name": "Stegosaurus",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Young Black Dragon",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9631,
+        "pc_deaths_avg": 3.75,
+        "tpk_rate": 0.8333,
+        "lethality": 0.9347
+      },
+      {
+        "name": "Young White Dragon",
+        "cr": 6.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7706,
+        "pc_deaths_avg": 2.3333,
+        "tpk_rate": 0.25,
+        "lethality": 0.627
+      },
+      {
+        "name": "Young Brass Dragon",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9154,
+        "pc_deaths_avg": 3.1667,
+        "tpk_rate": 0.6667,
+        "lethality": 0.8348
+      },
+      {
+        "name": "Drider",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.622,
+        "pc_deaths_avg": 1.6667,
+        "tpk_rate": 0.25,
+        "lethality": 0.4943
+      },
+      {
+        "name": "Large Air Elemental",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.951,
+        "pc_deaths_avg": 3.6667,
+        "tpk_rate": 0.8333,
+        "lethality": 0.9213
+      },
+      {
+        "name": "Huge Air Elemental",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Large Earth Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.5829,
+        "pc_deaths_avg": 1.75,
+        "tpk_rate": 0.1667,
+        "lethality": 0.4696
+      },
+      {
+        "name": "Huge Earth Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Large Fire Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.305,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0,
+        "lethality": 0.2035
+      },
+      {
+        "name": "Huge Fire Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Large Water Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.4201,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.2538
+      },
+      {
+        "name": "Huge Water Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.9605,
+        "pc_deaths_avg": 3.6667,
+        "tpk_rate": 0.9167,
+        "lethality": 0.9386
+      },
+      {
+        "name": "Elephant",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.9008,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.6667,
+        "lethality": 0.8566
+      },
+      {
+        "name": "Ettin",
+        "cr": 6.0,
+        "dom_arch": 3,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.5241,
+        "pc_deaths_avg": 1.5833,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4131
+      },
+      {
+        "name": "Gargoyle",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1104,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0552
+      },
+      {
+        "name": "Djinni",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6568,
+        "pc_deaths_avg": 1.5,
+        "tpk_rate": 0.1667,
+        "lethality": 0.4846
+      },
+      {
+        "name": "Janni",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2964,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0,
+        "lethality": 0.2284
+      },
+      {
+        "name": "Shaitan",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.7981,
+        "pc_deaths_avg": 2.5833,
+        "tpk_rate": 0.5833,
+        "lethality": 0.7126
+      },
+      {
+        "name": "Hill Giant",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.8823,
+        "pc_deaths_avg": 3.3333,
+        "tpk_rate": 0.6667,
+        "lethality": 0.8328
+      },
+      {
+        "name": "Gibbering Mouther",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0765,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0382
+      },
+      {
+        "name": "Girallon",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.3162,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2216
+      },
+      {
+        "name": "Flesh Golem",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.7152,
+        "pc_deaths_avg": 2.1667,
+        "tpk_rate": 0.1667,
+        "lethality": 0.5722
+      },
+      {
+        "name": "Gray Ooze",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0292,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0146
+      },
+      {
+        "name": "Green Hag",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2345,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.1537
+      },
+      {
+        "name": "Griffon",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1615,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.1172
+      },
+      {
+        "name": "Harpy",
+        "cr": 4.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0833,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.049
+      },
+      {
+        "name": "Bison",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2268,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1717
+      },
+      {
+        "name": "Hydra",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1946,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.141
+      },
+      {
+        "name": "Invisible Stalker",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.4472,
+        "pc_deaths_avg": 1.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.333
+      },
+      {
+        "name": "Kyton",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2809,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.1769
+      },
+      {
+        "name": "Lamia",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.5494,
+        "pc_deaths_avg": 1.4167,
+        "tpk_rate": 0.1667,
+        "lethality": 0.4237
+      },
+      {
+        "name": "Leech Swarm",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0915,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0457
+      },
+      {
+        "name": "Giant Frilled Lizard",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1963,
+        "pc_deaths_avg": 0.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.1273
+      },
+      {
+        "name": "Manticore",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.433,
+        "pc_deaths_avg": 1.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.3477
+      },
+      {
+        "name": "Medusa",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0314,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0157
+      },
+      {
+        "name": "Mimic",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0666,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0333
+      },
+      {
+        "name": "Minotaur",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3101,
+        "pc_deaths_avg": 1.1667,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2697
+      },
+      {
+        "name": "Mummy",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3617,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0,
+        "lethality": 0.2611
+      },
+      {
+        "name": "Nightmare",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0305,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0152
+      },
+      {
+        "name": "Nymph",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6684,
+        "pc_deaths_avg": 1.75,
+        "tpk_rate": 0.1667,
+        "lethality": 0.5123
+      },
+      {
+        "name": "Ochre Jelly",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0408,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0204
+      },
+      {
+        "name": "Otyugh",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0825,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0412
+      },
+      {
+        "name": "Owlbear",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.125,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0625
+      },
+      {
+        "name": "Phase Spider",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2221,
+        "pc_deaths_avg": 0.8333,
+        "tpk_rate": 0.0,
+        "lethality": 0.184
+      },
+      {
+        "name": "Pixie",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0073,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0037
+      },
+      {
+        "name": "Remorhaz",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.9265,
+        "pc_deaths_avg": 3.5833,
+        "tpk_rate": 0.8333,
+        "lethality": 0.9018
+      },
+      {
+        "name": "Rhinoceros",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1667,
+        "pc_deaths_avg": 0.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.1125
+      },
+      {
+        "name": "Salamander",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.3793,
+        "pc_deaths_avg": 0.75,
+        "tpk_rate": 0.0,
+        "lethality": 0.2553
+      },
+      {
+        "name": "Satyr",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0073,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0037
+      },
+      {
+        "name": "Sea Hag",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0614,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0307
+      },
+      {
+        "name": "Shambling Mound",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3595,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2381
+      },
+      {
+        "name": "Spectre",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0017,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0009
+      },
+      {
+        "name": "Tiger",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.36,
+        "pc_deaths_avg": 1.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.2966
+      },
+      {
+        "name": "Troll",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2006,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1222
+      },
+      {
+        "name": "Will-o'-Wisp",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.5146,
+        "pc_deaths_avg": 1.6667,
+        "tpk_rate": 0.3333,
+        "lethality": 0.4531
+      },
+      {
+        "name": "Dire Wolverine",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1018,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0509
+      },
+      {
+        "name": "Winter Wolf",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.5434,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.33
+      },
+      {
+        "name": "Wraith",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0039,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0019
+      },
+      {
+        "name": "Wyvern",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.363,
+        "pc_deaths_avg": 0.8333,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2669
+      },
+      {
+        "name": "Xill",
+        "cr": 6.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.4661,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3257
+      },
+      {
+        "name": "Xorn",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4141,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2998
+      },
+      {
+        "name": "Bralani Azata",
+        "cr": 6.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Lillend Azata",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9085,
+        "pc_deaths_avg": 3.5833,
+        "tpk_rate": 0.75,
+        "lethality": 0.8803
+      },
+      {
+        "name": "Sabosan",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2745,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1956
+      },
+      {
+        "name": "Achaierai",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3256,
+        "pc_deaths_avg": 0.8333,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2482
+      },
+      {
+        "name": "Theletos",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8445,
+        "pc_deaths_avg": 3.0,
+        "tpk_rate": 0.5833,
+        "lethality": 0.7723
+      },
+      {
+        "name": "Vulpinal",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.4622,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2894
+      },
+      {
+        "name": "Aranea",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2083,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.1042
+      },
+      {
+        "name": "Attic Whisperer",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0034,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0017
+      },
+      {
+        "name": "Skaveling",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3866,
+        "pc_deaths_avg": 1.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.3027
+      },
+      {
+        "name": "Giant Queen Bee",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.189,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.131
+      },
+      {
+        "name": "Slicer Beetle",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1791,
+        "pc_deaths_avg": 0.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.1187
+      },
+      {
+        "name": "Belker",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.4137,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0,
+        "lethality": 0.287
+      },
+      {
+        "name": "Chaos Beast",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.311,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.1992
+      },
+      {
+        "name": "Charda",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7676,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.3333,
+        "lethality": 0.6088
+      },
+      {
+        "name": "Giant Crawling Hand",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1598,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.0945
+      },
+      {
+        "name": "Ceustodaemon",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7122,
+        "pc_deaths_avg": 1.8333,
+        "tpk_rate": 0.25,
+        "lethality": 0.554
+      },
+      {
+        "name": "Devilfish",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2625,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.1312
+      },
+      {
+        "name": "Allosaurus",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.8338,
+        "pc_deaths_avg": 2.9167,
+        "tpk_rate": 0.25,
+        "lethality": 0.7096
+      },
+      {
+        "name": "Parasaurolophus",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2526,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0,
+        "lethality": 0.1773
+      },
+      {
+        "name": "Young Brine Dragon",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9107,
+        "pc_deaths_avg": 3.25,
+        "tpk_rate": 0.6667,
+        "lethality": 0.8397
+      },
+      {
+        "name": "Young Crystal Dragon",
+        "cr": 6.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.6491,
+        "pc_deaths_avg": 1.8333,
+        "tpk_rate": 0.25,
+        "lethality": 0.5224
+      },
+      {
+        "name": "Flame Drake",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3965,
+        "pc_deaths_avg": 1.25,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3201
+      },
+      {
+        "name": "Forest Drake",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2332,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.1166
+      },
+      {
+        "name": "Frost Drake",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8587,
+        "pc_deaths_avg": 3.25,
+        "tpk_rate": 0.5,
+        "lethality": 0.7887
+      },
+      {
+        "name": "Sea Drake",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4171,
+        "pc_deaths_avg": 1.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.3252
+      },
+      {
+        "name": "Dullahan",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.8381,
+        "pc_deaths_avg": 3.25,
+        "tpk_rate": 0.5,
+        "lethality": 0.7784
+      },
+      {
+        "name": "Large Ice Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.4983,
+        "pc_deaths_avg": 1.5,
+        "tpk_rate": 0.1667,
+        "lethality": 0.4054
+      },
+      {
+        "name": "Huge Ice Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Large Lightning Elemental",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.5717,
+        "pc_deaths_avg": 2.0833,
+        "tpk_rate": 0.25,
+        "lethality": 0.5057
+      },
+      {
+        "name": "Huge Lightning Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Large Magma Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2272,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.1136
+      },
+      {
+        "name": "Huge Magma Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.8093,
+        "pc_deaths_avg": 2.9167,
+        "tpk_rate": 0.5833,
+        "lethality": 0.7473
+      },
+      {
+        "name": "Large Mud Elemental",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3011,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.187
+      },
+      {
+        "name": "Huge Mud Elemental",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Carrion Golem",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0747,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0374
+      },
+      {
+        "name": "Hellcat",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9751,
+        "pc_deaths_avg": 3.8333,
+        "tpk_rate": 0.9167,
+        "lethality": 0.9605
+      },
+      {
+        "name": "Hound of Tindalos",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Leucrotta",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4987,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.3077
+      },
+      {
+        "name": "Lurker In Light",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0043,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0021
+      },
+      {
+        "name": "Arsinoitherium",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.8862,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.75,
+        "lethality": 0.8618
+      },
+      {
+        "name": "Gylptodon",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2668,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1553
+      },
+      {
+        "name": "Megaloceros",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1482,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.096
+      },
+      {
+        "name": "Megatherium",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2466,
+        "pc_deaths_avg": 0.3333,
+        "tpk_rate": 0.0,
+        "lethality": 0.1524
+      },
+      {
+        "name": "Mercane",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.1482,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.096
+      },
+      {
+        "name": "Saltwater Merrow",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3651,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2753
+      },
+      {
+        "name": "Mothman",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.8007,
+        "pc_deaths_avg": 2.0833,
+        "tpk_rate": 0.1667,
+        "lethality": 0.6076
+      },
+      {
+        "name": "Peryton",
+        "cr": 4.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0584,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0365
+      },
+      {
+        "name": "Naunet",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9622,
+        "pc_deaths_avg": 3.75,
+        "tpk_rate": 0.9167,
+        "lethality": 0.9467
+      },
+      {
+        "name": "Shoggti",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9485,
+        "pc_deaths_avg": 3.5833,
+        "tpk_rate": 0.8333,
+        "lethality": 0.9128
+      },
+      {
+        "name": "Rast",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1778,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.1327
+      },
+      {
+        "name": "Revenant",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.7208,
+        "pc_deaths_avg": 2.5,
+        "tpk_rate": 0.4167,
+        "lethality": 0.6416
+      },
+      {
+        "name": "Sceaduinar",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9592,
+        "pc_deaths_avg": 3.6667,
+        "tpk_rate": 0.75,
+        "lethality": 0.9129
+      },
+      {
+        "name": "Serpentfolk",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0159,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0079
+      },
+      {
+        "name": "Seugathi",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6632,
+        "pc_deaths_avg": 1.75,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4972
+      },
+      {
+        "name": "Siren",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0219,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.011
+      },
+      {
+        "name": "Emperor Cobra",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.3217,
+        "pc_deaths_avg": 0.8333,
+        "tpk_rate": 0.0,
+        "lethality": 0.2338
+      },
+      {
+        "name": "Albino Cave Solifugid",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1465,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.0951
+      },
+      {
+        "name": "Tendriculos",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.5069,
+        "pc_deaths_avg": 1.25,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3753
+      },
+      {
+        "name": "Glacier Toad",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.7178,
+        "pc_deaths_avg": 2.5,
+        "tpk_rate": 0.4167,
+        "lethality": 0.6401
+      },
+      {
+        "name": "Totenmaske",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.7427,
+        "pc_deaths_avg": 2.3333,
+        "tpk_rate": 0.3333,
+        "lethality": 0.6255
+      },
+      {
+        "name": "Witchwyrd",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6319,
+        "pc_deaths_avg": 1.5,
+        "tpk_rate": 0.25,
+        "lethality": 0.4847
+      },
+      {
+        "name": "Ahuizotl",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4704,
+        "pc_deaths_avg": 1.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.33
+      },
+      {
+        "name": "Annis Hag",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.6503,
+        "pc_deaths_avg": 1.8333,
+        "tpk_rate": 0.25,
+        "lethality": 0.5231
+      },
+      {
+        "name": "Giant Ant Lion",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.3308,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2237
+      },
+      {
+        "name": "Giant Adult Ant Lion",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.811,
+        "pc_deaths_avg": 2.9167,
+        "tpk_rate": 0.3333,
+        "lethality": 0.7107
+      },
+      {
+        "name": "Legion Archon",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8741,
+        "pc_deaths_avg": 3.1667,
+        "tpk_rate": 0.75,
+        "lethality": 0.8267
+      },
+      {
+        "name": "Adhukait",
+        "cr": 7.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Berbalang",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0872,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0436
+      },
+      {
+        "name": "Brain Ooze",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9016,
+        "pc_deaths_avg": 3.0,
+        "tpk_rate": 0.5,
+        "lethality": 0.7883
+      },
+      {
+        "name": "Caulborn",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.7075,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.25,
+        "lethality": 0.5662
+      },
+      {
+        "name": "Cecaelia",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1933,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1185
+      },
+      {
+        "name": "Cerberi",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2453,
+        "pc_deaths_avg": 0.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.1591
+      },
+      {
+        "name": "Clockwork Soldier",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.8948,
+        "pc_deaths_avg": 3.4167,
+        "tpk_rate": 0.6667,
+        "lethality": 0.8463
+      },
+      {
+        "name": "Shark-Eating Crab",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.8046,
+        "pc_deaths_avg": 2.75,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7054
+      },
+      {
+        "name": "Vulnudaemon",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.128,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.064
+      },
+      {
+        "name": "Deathweb",
+        "cr": 6.0,
+        "dom_arch": 2,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.8101,
+        "pc_deaths_avg": 2.75,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7082
+      },
+      {
+        "name": "Incubus",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.6942,
+        "pc_deaths_avg": 1.5833,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4981
+      },
+      {
+        "name": "Schir",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2491,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.1319
+      },
+      {
+        "name": "Derhii",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3608,
+        "pc_deaths_avg": 1.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2825
+      },
+      {
+        "name": "Iguanodon",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.6018,
+        "pc_deaths_avg": 1.9167,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4811
+      },
+      {
+        "name": "Pachycephalosaurus",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1993,
+        "pc_deaths_avg": 0.75,
+        "tpk_rate": 0.0,
+        "lethality": 0.1653
+      },
+      {
+        "name": "Aghash",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0588,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0294
+      },
+      {
+        "name": "Pairaka",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.8179,
+        "pc_deaths_avg": 2.6667,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7048
+      },
+      {
+        "name": "Young Underworld Dragon",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.942,
+        "pc_deaths_avg": 3.6667,
+        "tpk_rate": 0.75,
+        "lethality": 0.9043
+      },
+      {
+        "name": "Dragonne",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.6512,
+        "pc_deaths_avg": 2.25,
+        "tpk_rate": 0.3333,
+        "lethality": 0.5725
+      },
+      {
+        "name": "Ghul",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2762,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0,
+        "lethality": 0.1891
+      },
+      {
+        "name": "Globster",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1735,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1086
+      },
+      {
+        "name": "Graven Guardian",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1787,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1039
+      },
+      {
+        "name": "Grodair",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3101,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.1624
+      },
+      {
+        "name": "Hodag",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3548,
+        "pc_deaths_avg": 0.9167,
+        "tpk_rate": 0.0,
+        "lethality": 0.2576
+      },
+      {
+        "name": "Hungry Fog",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.2887,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0833,
+        "lethality": 0.2006
+      },
+      {
+        "name": "Kodama",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0851,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0425
+      },
+      {
+        "name": "Kirin",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9304,
+        "pc_deaths_avg": 3.5,
+        "tpk_rate": 0.75,
+        "lethality": 0.884
+      },
+      {
+        "name": "Maftet",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.5752,
+        "pc_deaths_avg": 1.4167,
+        "tpk_rate": 0.0,
+        "lethality": 0.4115
+      },
+      {
+        "name": "Manananggal",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.826,
+        "pc_deaths_avg": 3.25,
+        "tpk_rate": 0.5833,
+        "lethality": 0.7849
+      },
+      {
+        "name": "Archelon",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.204,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.102
+      },
+      {
+        "name": "Megalania",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.8183,
+        "pc_deaths_avg": 3.0833,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7414
+      },
+      {
+        "name": "Myceloid",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1375,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0687
+      },
+      {
+        "name": "Lunar Naga",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4983,
+        "pc_deaths_avg": 1.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.3439
+      },
+      {
+        "name": "Water Naga",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.6851,
+        "pc_deaths_avg": 1.75,
+        "tpk_rate": 0.25,
+        "lethality": 0.5332
+      },
+      {
+        "name": "Kuwa",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0954,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.055
+      },
+      {
+        "name": "Giant Owl",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.1937,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.1406
+      },
+      {
+        "name": "Rot Grub Swarm",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.2809,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.1842
+      },
+      {
+        "name": "Pukwudgie",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.5202,
+        "pc_deaths_avg": 1.0,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3601
+      },
+      {
+        "name": "Dandasuka",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.3664,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.2051
+      },
+      {
+        "name": "Shadow Mastiff",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2384,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1411
+      },
+      {
+        "name": "Shae",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.146,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.0949
+      },
+      {
+        "name": "Venomous Snake Swarm",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.0438,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0219
+      },
+      {
+        "name": "Criosphinx",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7534,
+        "pc_deaths_avg": 2.6667,
+        "tpk_rate": 0.3333,
+        "lethality": 0.6601
+      },
+      {
+        "name": "Hieracosphinx",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3028,
+        "pc_deaths_avg": 1.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.2389
+      },
+      {
+        "name": "Ogre Spider",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.3638,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2402
+      },
+      {
+        "name": "Spider Eater",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1512,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.0902
+      },
+      {
+        "name": "Tanuki",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1224,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0612
+      },
+      {
+        "name": "Terra-Cotta Soldier",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.1641,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.0966
+      },
+      {
+        "name": "Thriae Soldier",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2719,
+        "pc_deaths_avg": 0.8333,
+        "tpk_rate": 0.0,
+        "lethality": 0.2089
+      },
+      {
+        "name": "Tojanida",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0391,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0195
+      },
+      {
+        "name": "Tupilaq",
+        "cr": 7.0,
+        "dom_arch": 4,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.7728,
+        "pc_deaths_avg": 2.75,
+        "tpk_rate": 0.5,
+        "lethality": 0.702
+      },
+      {
+        "name": "Vodyanoi",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0924,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0462
+      },
+      {
+        "name": "Voonith",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0666,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0406
+      },
+      {
+        "name": "Giant Vulture",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2199,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1683
+      },
+      {
+        "name": "Zuvembie",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0954,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0477
+      },
+      {
+        "name": "Blood Golem",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.2272,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1355
+      },
+      {
+        "name": "Lurker Above",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Scrag",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2633,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.1754
+      },
+      {
+        "name": "Frost Wight",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0159,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0079
+      },
+      {
+        "name": "Dire Lion",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.5056,
+        "pc_deaths_avg": 1.5833,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4038
+      },
+      {
+        "name": "Apocalypse Locust",
+        "cr": 6.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7869,
+        "pc_deaths_avg": 2.1667,
+        "tpk_rate": 0.1667,
+        "lethality": 0.6081
+      },
+      {
+        "name": "Brethedan",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1826,
+        "pc_deaths_avg": 0.5,
+        "tpk_rate": 0.0,
+        "lethality": 0.135
+      },
+      {
+        "name": "Buggane",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.2663,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1915
+      },
+      {
+        "name": "Clockwork Steed",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.5485,
+        "pc_deaths_avg": 1.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.4201
+      },
+      {
+        "name": "Comozant Wyrd",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4905,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.3036
+      },
+      {
+        "name": "Dark Caller",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1821,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0911
+      },
+      {
+        "name": "Host Devil",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.6499,
+        "pc_deaths_avg": 2.0833,
+        "tpk_rate": 0.1667,
+        "lethality": 0.5322
+      },
+      {
+        "name": "Styracosaurus",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.2912,
+        "pc_deaths_avg": 0.75,
+        "tpk_rate": 0.0,
+        "lethality": 0.2112
+      },
+      {
+        "name": "Mist Drake",
+        "cr": 5.0,
+        "dom_arch": 2,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2075,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.1256
+      },
+      {
+        "name": "Spire Drake",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8299,
+        "pc_deaths_avg": 3.25,
+        "tpk_rate": 0.5833,
+        "lethality": 0.7868
+      },
+      {
+        "name": "Elder Thing",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0537,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0341
+      },
+      {
+        "name": "Fachen",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0808,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0477
+      },
+      {
+        "name": "Halsora",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.4343,
+        "pc_deaths_avg": 1.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.3192
+      },
+      {
+        "name": "Formian Taskmaster",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.6495,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.3333,
+        "lethality": 0.5497
+      },
+      {
+        "name": "Fossegrim",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1203,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0601
+      },
+      {
+        "name": "Freezing Flow",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.0593,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0296
+      },
+      {
+        "name": "Gaki",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.7685,
+        "pc_deaths_avg": 2.5833,
+        "tpk_rate": 0.3333,
+        "lethality": 0.6603
+      },
+      {
+        "name": "Gearghost",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.0,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0
+      },
+      {
+        "name": "River Giant",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4523,
+        "pc_deaths_avg": 1.4167,
+        "tpk_rate": 0.0833,
+        "lethality": 0.3626
+      },
+      {
+        "name": "Slag Giant",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.9635,
+        "pc_deaths_avg": 3.8333,
+        "tpk_rate": 0.8333,
+        "lethality": 0.9422
+      },
+      {
+        "name": "Junk Golem",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.1276,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0711
+      },
+      {
+        "name": "Graeae",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.515,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.3159
+      },
+      {
+        "name": "Huldra",
+        "cr": 4.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1074,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0537
+      },
+      {
+        "name": "Hypnalis",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.3295,
+        "pc_deaths_avg": 1.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.2668
+      },
+      {
+        "name": "Karkinoi",
+        "cr": 6.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.6387,
+        "pc_deaths_avg": 2.0,
+        "tpk_rate": 0.0833,
+        "lethality": 0.5069
+      },
+      {
+        "name": "Ostiarius",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2474,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.1237
+      },
+      {
+        "name": "Lampad",
+        "cr": 5.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.3754,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.195
+      },
+      {
+        "name": "Living Topiary",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0966,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0483
+      },
+      {
+        "name": "Living Wall",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.049,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0245
+      },
+      {
+        "name": "Lunarma",
+        "cr": 6.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.6748,
+        "pc_deaths_avg": 2.0833,
+        "tpk_rate": 0.4167,
+        "lethality": 0.5822
+      },
+      {
+        "name": "Mi-Go",
+        "cr": 6.0,
+        "dom_arch": 0,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.2784,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0,
+        "lethality": 0.1902
+      },
+      {
+        "name": "Mudlord",
+        "cr": 6.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.4081,
+        "pc_deaths_avg": 1.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.3134
+      },
+      {
+        "name": "Nightgaunt",
+        "cr": 4.0,
+        "dom_arch": 4,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1237,
+        "pc_deaths_avg": 0.25,
+        "tpk_rate": 0.0,
+        "lethality": 0.0837
+      },
+      {
+        "name": "Oceanid",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 4,
+        "party_hp_lost_pct": 0.9089,
+        "pc_deaths_avg": 3.4167,
+        "tpk_rate": 0.75,
+        "lethality": 0.8659
+      },
+      {
+        "name": "Owb",
+        "cr": 6.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Giant Phantom Armor",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1671,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.0981
+      },
+      {
+        "name": "Catrina",
+        "cr": 5.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0627,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0314
+      },
+      {
+        "name": "Vanth",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.5507,
+        "pc_deaths_avg": 1.8333,
+        "tpk_rate": 0.0833,
+        "lethality": 0.4483
+      },
+      {
+        "name": "Qallupilluk",
+        "cr": 7.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8273,
+        "pc_deaths_avg": 2.6667,
+        "tpk_rate": 0.5,
+        "lethality": 0.722
+      },
+      {
+        "name": "Rat King",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.0842,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0421
+      },
+      {
+        "name": "Saguaroi",
+        "cr": 5.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.4601,
+        "pc_deaths_avg": 0.5833,
+        "tpk_rate": 0.0,
+        "lethality": 0.2811
+      },
+      {
+        "name": "Sea Cat",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.0662,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0331
+      },
+      {
+        "name": "Selkie",
+        "cr": 5.0,
+        "dom_arch": 4,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0842,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0421
+      },
+      {
+        "name": "Shobhad",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1375,
+        "pc_deaths_avg": 0.1667,
+        "tpk_rate": 0.0,
+        "lethality": 0.0833
+      },
+      {
+        "name": "Shriezyx",
+        "cr": 4.0,
+        "dom_arch": 5,
+        "int_tier": 2,
+        "party_hp_lost_pct": 0.1937,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0969
+      },
+      {
+        "name": "Skinstitch",
+        "cr": 5.0,
+        "dom_arch": 1,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.168,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0913
+      },
+      {
+        "name": "Soulbound Mannequin",
+        "cr": 7.0,
+        "dom_arch": 0,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.8363,
+        "pc_deaths_avg": 2.9167,
+        "tpk_rate": 0.4167,
+        "lethality": 0.7359
+      },
+      {
+        "name": "Swan Maiden",
+        "cr": 6.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.2019,
+        "pc_deaths_avg": 0.6667,
+        "tpk_rate": 0.0,
+        "lethality": 0.1593
+      },
+      {
+        "name": "Udaeus",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0326,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0163
+      },
+      {
+        "name": "Wikkawak",
+        "cr": 4.0,
+        "dom_arch": 3,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.0816,
+        "pc_deaths_avg": 0.0,
+        "tpk_rate": 0.0,
+        "lethality": 0.0408
+      },
+      {
+        "name": "Winter Hag",
+        "cr": 7.0,
+        "dom_arch": 2,
+        "int_tier": 4,
+        "party_hp_lost_pct": 1.0,
+        "pc_deaths_avg": 4.0,
+        "tpk_rate": 1.0,
+        "lethality": 1.0
+      },
+      {
+        "name": "Xenopterid",
+        "cr": 7.0,
+        "dom_arch": 5,
+        "int_tier": 0,
+        "party_hp_lost_pct": 0.6662,
+        "pc_deaths_avg": 2.25,
+        "tpk_rate": 0.3333,
+        "lethality": 0.58
+      },
+      {
+        "name": "Yaoguai",
+        "cr": 7.0,
+        "dom_arch": 1,
+        "int_tier": 1,
+        "party_hp_lost_pct": 0.8303,
+        "pc_deaths_avg": 3.0833,
+        "tpk_rate": 0.6667,
+        "lethality": 0.785
+      },
+      {
+        "name": "Faceless Stalker",
+        "cr": 4.0,
+        "dom_arch": 1,
+        "int_tier": 3,
+        "party_hp_lost_pct": 0.1787,
+        "pc_deaths_avg": 0.0833,
+        "tpk_rate": 0.0,
+        "lethality": 0.0966
+      }
+    ]
+  },
+  "elapsed_sec": 45.48
+}

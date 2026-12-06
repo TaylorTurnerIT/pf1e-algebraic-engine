@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PF1e Tactical Engine v2 — Verification & GM Receipt Inspector</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 13px 15px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 9px;
+    flex-wrap: wrap;
+  }
+  .sec-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+  .sec-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .kpi-val {
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+  }
+  .badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .badge.ok {
+    background: color-mix(in srgb, var(--success, #22c55e) 18%, transparent);
+    color: var(--success, #22c55e);
+  }
+  .badge.err {
+    background: color-mix(in srgb, var(--destructive, #ef4444) 18%, transparent);
+    color: var(--destructive, #ef4444);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 5px 7px;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .enc-name { font-weight: 650; color: var(--foreground); }
+  .enc-sub { font-size: 10.5px; color: var(--muted-foreground); }
+  .muted { color: var(--muted-foreground); }
+  .delta { font-weight: 650; font-size: 11.5px; }
+  .delta.pos { color: var(--success, #22c55e); }
+  .delta.neg { color: var(--warning, #f59e0b); }
+  .delta.neu { color: var(--muted-foreground); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .p-buf { background: color-mix(in srgb, var(--chart-1, #60a5fa) 20%, transparent); color: var(--chart-1, #60a5fa); }
+  .p-heal { background: color-mix(in srgb, var(--success, #22c55e) 20%, transparent); color: var(--success, #22c55e); }
+  .p-ter { background: color-mix(in srgb, var(--chart-3, #a78bfa) 20%, transparent); color: var(--chart-3, #a78bfa); }
+  .p-voi { background: color-mix(in srgb, var(--warning, #f59e0b) 20%, transparent); color: var(--warning, #f59e0b); }
+  .p-reg { background: color-mix(in srgb, var(--destructive, #f87171) 20%, transparent); color: var(--destructive, #f87171); }
+  .p-ep { background: color-mix(in srgb, var(--chart-2, #34d399) 20%, transparent); color: var(--chart-2, #34d399); }
+  .p-tms { background: color-mix(in srgb, var(--chart-5, #fb7185) 20%, transparent); color: var(--chart-5, #fb7185); }
+
+  .mono-chip {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+  }
+
+  /* Interactive GM Decision Receipt Inspector */
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: 286px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .inspector-grid { grid-template-columns: 1fr; }
+  }
+  .map-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--primary); }
+  button.active {
+    background: var(--primary);
+    color: var(--primary-foreground, #fff);
+    border-color: var(--primary);
+  }
+  .turn-label {
+    font-size: 11.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+    color: var(--muted-foreground);
+  }
+  .receipt-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rec-header {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .rec-actor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .rec-name { font-size: 14px; font-weight: 750; }
+  .rec-lat {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .rec-meta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .rec-act {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--primary);
+  }
+  .sub-box {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .sub-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    margin-bottom: 6px;
+  }
+  .cand-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    font-size: 11.5px;
+  }
+  .cand-row:last-child { border-bottom: none; }
+  .cand-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .cand-desc { font-weight: 600; color: var(--foreground); }
+  .cand-tot {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .cand-math {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+  }
+  .belief-line {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 2px 0;
+    color: var(--foreground);
+    word-break: break-word;
+  }
+  .tms-line {
+    font-size: 11px;
+    color: var(--chart-2, #34d399);
+    padding: 2px 0;
+  }
+  .legend {
+    display: flex;
+    gap: 10px;
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    flex-wrap: wrap;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 1. Verification Scorecard -->
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">PF1e Tactical Engine v2 — 8-Upgrade Verification Scorecard</div>
+      <div class="sec-sub">2,925 Bestiary creatures + FoundryVTT pf1 YAML | 248 benchmark battles</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">Zero-Leak Invariance</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">0.0% div</div>
+  <div class="kpi-sub">Mutated AC 11-&gt;29, HP 18-&gt;185; identical R1 action</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">Epoch-TMS Buffs</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">Epoch 0 -&gt; 1</div>
+  <div class="kpi-sub">Observed Shield [20, 22] &amp; surprise [20, 24]</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">30x30 Grid Parity</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">100% (411x)</div>
+  <div class="kpi-sub">0.0099ms inc vs 4.062ms brute</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">Turn Latency</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">0.98 ms</div>
+  <div class="kpi-sub">12x12 (5 tok) | 30x30 (15 tok): 3.45 ms</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">Combined-Threat 2-Ply</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">12.5% TPK</div>
+  <div class="kpi-sub">vs 5.0% Single-Responder (0.8 vs 0.72 KOs)</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">Zero-FF Templates</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">0 FF hits</div>
+  <div class="kpi-sub">Across 526 full-grid AoEs in 168 fights</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">FoundryVTT pf1 YAML</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">3/3 parsed</div>
+  <div class="kpi-sub">Direct GitLab YAML: Fire Beetle, Battle Mage, Acolyte</div>
+</div><div class="kpi">
+  <div class="kpi-top"><span class="kpi-title">GM Override Modes</span><span class="badge ok">PASS</span></div>
+  <div class="kpi-val">5/5 verified</div>
+  <div class="kpi-sub">normal, reckless, cautious, retreat, focus:&lt;uid&gt;</div>
+</div>
+    </div>
+  </div>
+
+  <!-- 2. Showcase Matrix -->
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">Full-Mechanics Boss Matrix (Realistic Knowledge vs Blind Zero-Leak)</div>
+      <div class="sec-sub">12 seeds x 2 modes per encounter | Lv 6 Party (Haste, Bless, Heals, Cold Iron/Silver, VoI Probes)</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Encounter</th>
+          <th class="num">Real / Blind</th>
+          <th class="num">Know &Delta;</th>
+          <th class="num">Flank</th>
+          <th class="num">FF</th>
+          <th>Active v2 Mechanics Observed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><div class="enc-name">Brine + White Dragon</div><div class="enc-sub">3D Flight + Line/Cone Breath + Mist</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 100%</span></td>
+  <td class="num"><span class="delta neu">+0.0 pp</span></td>
+  <td class="num">36%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 29</span><span class="pill p-heal">Heal 41</span><span class="pill p-ter">Terr 14</span><span class="pill p-voi">Probe 4</span><span class="pill p-ep">Ep 0.8/f</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">Drider + Troll</div><div class="enc-sub">2x2 + SR 18 + Web + Regen 5</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 100%</span></td>
+  <td class="num"><span class="delta neu">+0.0 pp</span></td>
+  <td class="num">29%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 41</span><span class="pill p-heal">Heal 9</span><span class="pill p-ter">Terr 4</span><span class="pill p-voi">Probe 15</span><span class="pill p-reg">RegSup 9</span><span class="pill p-ep">Ep 0.8/f</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">2x Brain Ooze</div><div class="enc-sub">Deceptive AC 23/T19 + PrecImm + TMS</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 100%</span></td>
+  <td class="num"><span class="delta neu">+0.0 pp</span></td>
+  <td class="num">52%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 31</span><span class="pill p-heal">Heal 11</span><span class="pill p-ter">Terr 1</span><span class="pill p-voi">Probe 1</span><span class="pill p-ep">Ep 0.2/f</span><span class="pill p-tms">TMS 2.2/f</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">2x Will-o&#x27;-Wisp</div><div class="enc-sub">AC 26 + Spell Immunity + VoI Probe</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 100%</span></td>
+  <td class="num"><span class="delta neu">+0.0 pp</span></td>
+  <td class="num">65%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 33</span><span class="pill p-heal">Heal 20</span><span class="pill p-ter">Terr 2</span><span class="pill p-voi">Probe 1</span><span class="pill p-tms">TMS 2.4/f</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">2x Bralani Azata</div><div class="enc-sub">DR 10/CI + SR 17 + Blur/Heal + Flight</div></td>
+  <td class="num"><b>50%</b> <span class="muted">/ 42%</span></td>
+  <td class="num"><span class="delta pos">+8.3 pp</span></td>
+  <td class="num">51%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 73</span><span class="pill p-heal">Heal 102</span><span class="pill p-ter">Terr 37</span><span class="pill p-voi">Probe 5</span><span class="pill p-ep">Ep 2.3/f</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">2x Troll + Wolf</div><div class="enc-sub">2x2 Reach + Regen 5 (Acid/Fire VoI)</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 92%</span></td>
+  <td class="num"><span class="delta pos">+8.3 pp</span></td>
+  <td class="num">33%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 33</span><span class="pill p-heal">Heal 14</span><span class="pill p-voi">Probe 3</span><span class="pill p-reg">RegSup 8</span></div></td>
+</tr><tr>
+  <td><div class="enc-name">4x Dire Wolf Pack</div><div class="enc-sub">2x2 Pack Delay-for-Flank + Morale</div></td>
+  <td class="num"><b>100%</b> <span class="muted">/ 100%</span></td>
+  <td class="num"><span class="delta neu">+0.0 pp</span></td>
+  <td class="num">27%</td>
+  <td class="num">0</td>
+  <td><div class="pills"><span class="pill p-buf">Buff 29</span><span class="pill p-heal">Heal 4</span><span class="pill p-ep">Ep 0.1/f</span><span class="pill p-tms">TMS 1.0/f</span></div></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. GM Override Proof -->
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">GM Override Policy Verification (Wounded Young Brine Dragon, 21% HP, Flanked)</div>
+      <div class="sec-sub">Identical board state evaluated across all 5 GM directives</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Override</th>
+          <th>Chosen Action</th>
+          <th class="num">Score</th>
+          <th class="num">Threat</th>
+          <th class="num">Coord</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><span class="mono-chip">normal</span></td>
+  <td>Full Melee -&gt; Rogue 6 @ (6, 5)</td>
+  <td class="num">44.1</td>
+  <td class="num">12.8</td>
+  <td class="num">0.0</td>
+</tr><tr>
+  <td><span class="mono-chip">reckless</span></td>
+  <td>Full Melee -&gt; Rogue 6 @ (6, 5)</td>
+  <td class="num">65.2</td>
+  <td class="num">11.1</td>
+  <td class="num">0.0</td>
+</tr><tr>
+  <td><span class="mono-chip">cautious</span></td>
+  <td>Full Melee -&gt; Rogue 6 @ (6, 5)</td>
+  <td class="num">33.8</td>
+  <td class="num">23.2</td>
+  <td class="num">0.0</td>
+</tr><tr>
+  <td><span class="mono-chip">retreat</span></td>
+  <td>Morale Retreat -&gt; (9, 11) z=3</td>
+  <td class="num">119.8</td>
+  <td class="num">2.3</td>
+  <td class="num">2.1</td>
+</tr><tr>
+  <td><span class="mono-chip">focus:3</span></td>
+  <td>AoE Breath Weapon (acid) -&gt; Wizard 6 @ center=(2, 3) from (6, 5) z=3</td>
+  <td class="num">97.1</td>
+  <td class="num">2.3</td>
+  <td class="num">67.1</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. Interactive GM Decision Receipt Inspector -->
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title">Interactive GM Decision Receipt &amp; Zero-Leak Belief Inspector</div>
+      <div class="sec-sub">Lv 6 Party vs Drider + Troll + Dire Wolf (Pillared Chamber) (Seed 12 | 5 rounds)</div>
+    </div>
+    <div class="inspector-grid">
+      <div class="map-box">
+        <svg id="boardSvg" viewBox="0 0 288 288" width="286" height="286" style="border-radius:8px;border:1px solid var(--border);background:var(--code-background,#0f172a);display:block;"></svg>
+        <div class="controls">
+          <button id="btnPrev">&larr; Prev</button>
+          <button id="btnPlay">Play</button>
+          <button id="btnNext">Next &rarr;</button>
+          <span class="turn-label" id="turnLabel">Turn 1 / 26</span>
+        </div>
+        <input id="turnSlider" type="range" min="0" max="25" value="0" style="width:100%;" />
+        <div class="legend">
+          <span><span class="dot" style="background:var(--chart-1,#60a5fa);"></span>Party (1x1)</span>
+          <span><span class="dot" style="background:var(--destructive,#f87171);"></span>Monsters (2x2)</span>
+          <span><span class="dot" style="background:var(--muted-foreground,#64748b);"></span>Pillars</span>
+          <span><span class="dot" style="background:var(--warning,#f59e0b);"></span>Objective</span>
+        </div>
+      </div>
+
+      <div class="receipt-panel">
+        <div class="rec-header">
+          <div class="rec-actor">
+            <span class="rec-name" id="recActor">-</span>
+            <span class="rec-lat" id="recLat">-</span>
+          </div>
+          <div class="rec-meta" id="recMeta">-</div>
+          <div class="rec-act" id="recAction">-</div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-label">Top-3 Candidate Score Breakdown</div>
+          <div id="recCands"></div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-label">Actor Team's Zero-Leak Belief Board</div>
+          <div id="recBeliefs"></div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-label">Recent TMS / Knowledge Events</div>
+          <div id="recTms"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRACE = {"seed": 12, "title": "Lv 6 Party vs Drider + Troll + Dire Wolf (Pillared Chamber)", "map_w": 12, "map_h": 12, "walls": [[5, 3], [5, 4], [6, 8], [6, 9]], "objectives": [[6, 5], [6, 6]], "winner": 0, "stats": {"rounds": 5, "aoe_casts": 1, "aoe_ff_hits": 0, "aoe_multi_hits": 1, "flank_attacks": 10, "total_melee_attacks": 26, "delays_used": 2, "heals_cast": 1, "buffs_cast": 3, "terrains_cast": 1, "probes_used": 1, "aoos_taken": 2, "aoos_held": 0, "retreats": 1, "dr_bypasses": 0, "sr_blocks": 0, "spell_immune_blocks": 0, "regen_suppressions": 0, "sneak_hits": 3, "concealment_misses": 2, "mean_turn_ms": 0.943, "p95_turn_ms": 1.9335}, "tms": {"team0_retractions": 0, "team0_epochs": 1, "team1_retractions": 0, "team1_epochs": 12, "team0_knowledge": {"100": {"target_uid": 100, "target_name": "Drider", "skill": "dungeoneering", "roller_uid": 3, "roller_name": "Wizard 6", "trained": true, "bonus": 11, "d20": 13, "total": 24, "dc": 17, "passed": true, "facts_unlocked": 2}, "101": {"target_uid": 101, "target_name": "Troll", "skill": "local", "roller_uid": 3, "roller_name": "Wizard 6", "trained": true, "bonus": 10, "d20": 6, "total": 16, "dc": 15, "passed": true, "facts_unlocked": 1}, "102": {"target_uid": 102, "target_name": "Dire Wolf", "skill": "nature", "roller_uid": 3, "roller_name": "Wizard 6", "trained": true, "bonus": 11, "d20": 20, "total": 31, "dc": 13, "passed": true, "facts_unlocked": 4}}}, "receipts": [{"round_num": 1, "actor_uid": 101, "actor_name": "Troll", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Move+Melee -> Wizard 6 @ (3, 0) (aoos=0)", "latency_ms": 0.506, "top_candidates": [{"action_desc": "Move+Melee -> Wizard 6 @ (3, 0) (aoos=0)", "total_score": 5.17, "hp_swing": 8.56, "threat_cost": 6.58, "coord_bonus": 3.2, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Rogue 6 @ (3, 1) (aoos=0)", "total_score": 3.07, "hp_swing": 6.68, "threat_cost": 6.81, "coord_bonus": 3.2, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (9, 3)", "total_score": -0.08, "hp_swing": 2.0, "threat_cost": 2.08, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=22(E0) | T=11 | HP~58/58 | F/R/W=7.0/2.4/4.1 | Know:2", "Rogue 6": "AC=[14,19](E0) | T=[12,16] | HP~42/42 | F/R/W=4.6/6.5/3.7", "Cleric 6": "AC=[19,25](E0) | T=[9,13] | HP~55/55 | F/R/W=7.0/2.4/4.1", "Wizard 6": "AC=[11,15](E0) | T=[11,15] | HP~34/34 | F/R/W=3.2/4.1/7.0 | Caster"}, "recent_tms_events": ["R0 [Fighter 6] Knowledge(local) by Drider (trained): 19+5=24 vs DC 16 -> PASS (2 facts)", "R0 [Rogue 6] Knowledge(local) by Drider (trained): 2+5=7 vs DC 16 -> FAIL", "R0 [Cleric 6] Knowledge(local) by Drider (trained): 4+5=9 vs DC 16 -> FAIL", "R0 [Wizard 6] Knowledge(local) by Drider (trained): 4+5=9 vs DC 16 -> FAIL"]}, {"round_num": 1, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Delay for Flank @ (1, 4)", "latency_ms": 0.943, "top_candidates": [{"action_desc": "Delay for Flank @ (1, 4)", "total_score": 9.11, "hp_swing": 15.38, "threat_cost": 8.27, "coord_bonus": 2.0, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Dire Wolf @ (1, 4)", "total_score": 0.72, "hp_swing": 5.64, "threat_cost": 7.52, "coord_bonus": 2.6, "voi_bonus": 0.0}, {"action_desc": "Charge -> Dire Wolf @ (8, 6)", "total_score": -1.26, "hp_swing": 7.32, "threat_cost": 11.18, "coord_bonus": 2.6, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=20(E0) | T=12 | HP~76/76 | F/R/W=7.0/4.6/6.5 | Know:2 SR=18", "Troll": "AC=[12,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~37/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Drider] Knowledge(dungeoneering) by Wizard 6 (trained): 13+11=24 vs DC 17 -> PASS (2 facts)", "R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)"]}, {"round_num": 1, "actor_uid": 102, "actor_name": "Dire Wolf", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Mindless Tank)", "role": "Flank Striker", "chosen_action": "Move+Melee -> Wizard 6 @ (2, 3) (aoos=0)", "latency_ms": 0.565, "top_candidates": [{"action_desc": "Move+Melee -> Wizard 6 @ (2, 3) (aoos=0)", "total_score": 8.96, "hp_swing": 8.96, "threat_cost": 0.0, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Rogue 6 @ (2, 3) (aoos=0)", "total_score": 6.87, "hp_swing": 6.87, "threat_cost": 0.0, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Cleric 6 @ (2, 6) (aoos=0)", "total_score": 4.38, "hp_swing": 3.58, "threat_cost": 0.0, "coord_bonus": 0.0, "voi_bonus": 0.8}], "belief_summary": {"Fighter 6": "AC=22(E0) | T=11 | HP~58/58 | F/R/W=7.0/2.4/4.1 | Know:2", "Rogue 6": "AC=[14,19](E0) | T=[12,16] | HP~42/42 | F/R/W=4.6/6.5/3.7", "Cleric 6": "AC=[19,25](E0) | T=[9,13] | HP~55/55 | F/R/W=7.0/2.4/4.1", "Wizard 6": "AC=[11,15](E0) | T=[11,15] | HP~23/34 | F/R/W=3.2/4.1/7.0 | Caster"}, "recent_tms_events": ["R0 [Fighter 6] Knowledge(local) by Drider (trained): 19+5=24 vs DC 16 -> PASS (2 facts)", "R0 [Rogue 6] Knowledge(local) by Drider (trained): 2+5=7 vs DC 16 -> FAIL", "R0 [Cleric 6] Knowledge(local) by Drider (trained): 4+5=9 vs DC 16 -> FAIL", "R0 [Wizard 6] Knowledge(local) by Drider (trained): 4+5=9 vs DC 16 -> FAIL"]}, {"round_num": 1, "actor_uid": 3, "actor_name": "Wizard 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Control / SLA)", "role": "Blaster / Controller", "chosen_action": "Buff Haste @ (0, 1)", "latency_ms": 3.812, "top_candidates": [{"action_desc": "Buff Haste @ (0, 1)", "total_score": 88.48, "hp_swing": 99.74, "threat_cost": 11.25, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Buff Shield @ (0, 1)", "total_score": 6.29, "hp_swing": 13.5, "threat_cost": 7.21, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "VoI Probe (Acid Splash) -> Troll @ (0, 1)", "total_score": -4.21, "hp_swing": 7.42, "threat_cost": 11.63, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=20(E0) | T=12 | HP~76/76 | F/R/W=7.0/4.6/6.5 | Know:2 SR=18", "Troll": "AC=[12,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~37/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Drider] Knowledge(dungeoneering) by Wizard 6 (trained): 13+11=24 vs DC 17 -> PASS (2 facts)", "R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)"]}, {"round_num": 1, "actor_uid": 100, "actor_name": "Drider", "team": 1, "override_mode": "normal", "doctrine": "Solo Combined-Threat 2-Ply (Ranged Skirmisher)", "role": "Blaster / Controller", "chosen_action": "Buff Invisibility @ (9, 5)", "latency_ms": 1.968, "top_candidates": [{"action_desc": "Buff Invisibility @ (9, 5)", "total_score": 15.2, "hp_swing": 18.0, "threat_cost": 2.8, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Terrain Web @ (0, 6)", "total_score": 14.05, "hp_swing": 16.86, "threat_cost": 2.8, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "AoE Lightning Bolt -> Fighter 6 @ center=(1, 6) from (9, 5)", "total_score": 8.93, "hp_swing": 11.74, "threat_cost": 2.8, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=[22,25](E1) | T=[11,14] | HP~58/58 | F/R/W=7.0/4.0/6.7 | Know:2 DivineCaster", "Rogue 6": "AC=[14,22](E1) | T=[12,19] | HP~42/42 | F/R/W=4.6/7.4/3.7 | Caster", "Cleric 6": "AC=[19,28](E1) | T=[9,16] | HP~55/55 | F/R/W=7.0/4.0/6.7 | DivineCaster", "Wizard 6": "AC=[11,18](E1) | T=[11,18] | HP~23/34 | F/R/W=3.2/5.4/7.0 | Caster"}, "recent_tms_events": ["R1 [Cleric 6] AC: Epoch 0->1 (cast_buff:Haste) -> [19, 28]", "R1 [Cleric 6] TouchAC: Epoch 0->1 (cast_buff:Haste) -> [9, 16]", "R1 [Wizard 6] AC: Epoch 0->1 (cast_buff:Haste) -> [11, 18]", "R1 [Wizard 6] TouchAC: Epoch 0->1 (cast_buff:Haste) -> [11, 18]"]}, {"round_num": 1, "actor_uid": 2, "actor_name": "Cleric 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Control / SLA)", "role": "Healer / Support", "chosen_action": "Buff Bless @ (1, 8)", "latency_ms": 0.718, "top_candidates": [{"action_desc": "Buff Bless @ (1, 8)", "total_score": 13.61, "hp_swing": 18.06, "threat_cost": 4.45, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Control Blindness -> Troll @ (1, 8)", "total_score": 7.57, "hp_swing": 12.02, "threat_cost": 4.45, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Control Hold Person -> Troll @ (1, 8)", "total_score": 7.24, "hp_swing": 11.69, "threat_cost": 4.45, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[12,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~37/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Drider] Knowledge(dungeoneering) by Wizard 6 (trained): 13+11=24 vs DC 17 -> PASS (2 facts)", "R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]"]}, {"round_num": 1, "actor_uid": 0, "actor_name": "Fighter 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Full Melee -> Dire Wolf @ (1, 5)", "latency_ms": 0.947, "top_candidates": [{"action_desc": "Full Melee -> Dire Wolf @ (1, 5)", "total_score": 56.88, "hp_swing": 56.75, "threat_cost": 3.07, "coord_bonus": 3.2, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Dire Wolf @ (4, 5) (aoos=0)", "total_score": 16.52, "hp_swing": 16.04, "threat_cost": 3.07, "coord_bonus": 3.55, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Dire Wolf @ (1, 5) (aoos=0)", "total_score": 16.17, "hp_swing": 16.04, "threat_cost": 3.07, "coord_bonus": 3.2, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[12,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~37/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Drider] Knowledge(dungeoneering) by Wizard 6 (trained): 13+11=24 vs DC 17 -> PASS (2 facts)", "R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]"]}, {"round_num": 1, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Ranged -> Troll @ (1, 4)", "latency_ms": 0.741, "top_candidates": [{"action_desc": "Ranged -> Troll @ (1, 4)", "total_score": 4.48, "hp_swing": 6.17, "threat_cost": 4.29, "coord_bonus": 2.6, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (1, 4)", "total_score": -1.95, "hp_swing": 2.0, "threat_cost": 3.95, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Drider @ (1, 4)", "total_score": -2.25, "hp_swing": 2.12, "threat_cost": 5.16, "coord_bonus": 0.0, "voi_bonus": 0.8}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[12,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']"]}, {"round_num": 2, "actor_uid": 101, "actor_name": "Troll", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Full Melee -> Wizard 6 @ (2, 0)", "latency_ms": 0.694, "top_candidates": [{"action_desc": "Full Melee -> Wizard 6 @ (2, 0)", "total_score": 21.18, "hp_swing": 27.72, "threat_cost": 6.54, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Full Melee -> Rogue 6 @ (2, 1)", "total_score": 6.65, "hp_swing": 13.42, "threat_cost": 6.77, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Wizard 6 @ (2, 0) (aoos=0)", "total_score": 0.94, "hp_swing": 6.68, "threat_cost": 6.54, "coord_bonus": 0.0, "voi_bonus": 0.8}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~58/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,34](E2) | T=[9,16] | HP~55/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,24](E2) | T=[11,18] | HP~23/34 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Fighter 6] AC: Epoch 1->2 (cast_buff:Bless) -> [20, 31]", "R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]"]}, {"round_num": 2, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Delay for Flank @ (1, 4)", "latency_ms": 0.749, "top_candidates": [{"action_desc": "Delay for Flank @ (1, 4)", "total_score": 12.74, "hp_swing": 15.38, "threat_cost": 4.63, "coord_bonus": 2.0, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Troll @ (1, 4)", "total_score": 4.33, "hp_swing": 5.64, "threat_cost": 3.91, "coord_bonus": 2.6, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (1, 4)", "total_score": -1.12, "hp_swing": 2.0, "threat_cost": 3.12, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Troll] Knowledge(local) by Wizard 6 (trained): 6+10=16 vs DC 15 -> PASS (1 facts)", "R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']"]}, {"round_num": 2, "actor_uid": 100, "actor_name": "Drider", "team": 1, "override_mode": "normal", "doctrine": "Solo Combined-Threat 2-Ply (Ranged Skirmisher)", "role": "Blaster / Controller", "chosen_action": "Terrain Web @ (0, 6)", "latency_ms": 1.83, "top_candidates": [{"action_desc": "Terrain Web @ (0, 6)", "total_score": 14.83, "hp_swing": 16.08, "threat_cost": 1.25, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "AoE Lightning Bolt -> Fighter 6 @ center=(1, 5) from (9, 5)", "total_score": 9.98, "hp_swing": 11.24, "threat_cost": 1.25, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "VoI Probe (Magic Missile) -> Fighter 6 @ (9, 5)", "total_score": 8.95, "hp_swing": 10.2, "threat_cost": 1.25, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~58/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,34](E2) | T=[9,16] | HP~55/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Fighter 6] AC: Epoch 1->2 (cast_buff:Bless) -> [20, 31]", "R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]"]}, {"round_num": 2, "actor_uid": 2, "actor_name": "Cleric 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Control / SLA)", "role": "Healer / Support", "chosen_action": "Control Blindness -> Troll @ (1, 8)", "latency_ms": 0.554, "top_candidates": [{"action_desc": "Control Blindness -> Troll @ (1, 8)", "total_score": 6.15, "hp_swing": 9.61, "threat_cost": 3.46, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Control Hold Person -> Troll @ (1, 8)", "total_score": 5.89, "hp_swing": 9.35, "threat_cost": 3.46, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Buff Shield of Faith @ (1, 8)", "total_score": 3.22, "hp_swing": 6.0, "threat_cost": 2.78, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.1/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web"]}, {"round_num": 2, "actor_uid": 0, "actor_name": "Fighter 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Charge -> Drider @ (8, 4)", "latency_ms": 0.742, "top_candidates": [{"action_desc": "Charge -> Drider @ (8, 4)", "total_score": 10.38, "hp_swing": 7.09, "threat_cost": 2.52, "coord_bonus": 5.8, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Troll @ (1, 2) (aoos=1)", "total_score": 6.39, "hp_swing": 15.2, "threat_cost": 12.01, "coord_bonus": 3.2, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Troll @ (0, 4)", "total_score": 4.04, "hp_swing": 5.91, "threat_cost": 1.87, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web"]}, {"round_num": 2, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Charge -> Drider @ (9, 7)", "latency_ms": 0.721, "top_candidates": [{"action_desc": "Charge -> Drider @ (9, 7)", "total_score": 5.87, "hp_swing": 7.97, "threat_cost": 4.75, "coord_bonus": 2.65, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Troll @ (1, 4)", "total_score": 4.33, "hp_swing": 5.64, "threat_cost": 3.91, "coord_bonus": 2.6, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (1, 4)", "total_score": -1.12, "hp_swing": 2.0, "threat_cost": 3.12, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~76/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R0 [Dire Wolf] Knowledge(nature) by Wizard 6 (trained): 20+11=31 vs DC 13 -> PASS (4 facts)", "R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web"]}, {"round_num": 3, "actor_uid": 101, "actor_name": "Troll", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Move+Melee -> Fighter 6 @ (5, 1) (aoos=0)", "latency_ms": 0.437, "top_candidates": [{"action_desc": "Move+Melee -> Fighter 6 @ (5, 1) (aoos=0)", "total_score": -5.66, "hp_swing": 2.94, "threat_cost": 11.63, "coord_bonus": 2.23, "voi_bonus": 0.8}, {"action_desc": "Total Defense @ (2, 0)", "total_score": -9.91, "hp_swing": 2.0, "threat_cost": 11.91, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Cleric 6 @ (3, 5) (aoos=0)", "total_score": -10.88, "hp_swing": 1.87, "threat_cost": 13.56, "coord_bonus": 0.0, "voi_bonus": 0.8}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~58/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,34](E2) | T=[9,16] | HP~55/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]", "R2 [Cleric 6] cast spell: Blindness"]}, {"round_num": 3, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Full Melee -> Drider @ (9, 7)", "latency_ms": 0.511, "top_candidates": [{"action_desc": "Full Melee -> Drider @ (9, 7)", "total_score": 22.14, "hp_swing": 20.51, "threat_cost": 3.62, "coord_bonus": 5.25, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Drider @ (9, 7) (aoos=0)", "total_score": 9.27, "hp_swing": 6.84, "threat_cost": 3.62, "coord_bonus": 5.25, "voi_bonus": 0.8}, {"action_desc": "Ranged -> Troll @ (8, 8)", "total_score": 1.9, "hp_swing": 5.64, "threat_cost": 3.74, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~49/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R1 [Drider] AC: Epoch 0->1 (cast_buff:Invisibility) -> [18, 26]", "R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web", "R2 [Drider] DR bypassed by ['magic', 'silver']"]}, {"round_num": 3, "actor_uid": 100, "actor_name": "Drider", "team": 1, "override_mode": "normal", "doctrine": "Solo Combined-Threat 2-Ply (Ranged Skirmisher)", "role": "Blaster / Controller", "chosen_action": "VoI Probe (Magic Missile) -> Fighter 6 @ (10, 4)", "latency_ms": 1.604, "top_candidates": [{"action_desc": "VoI Probe (Magic Missile) -> Fighter 6 @ (10, 4)", "total_score": -11.66, "hp_swing": 10.2, "threat_cost": 21.86, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "VoI Probe (Magic Missile) -> Cleric 6 @ (10, 4)", "total_score": -11.66, "hp_swing": 10.2, "threat_cost": 21.86, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "VoI Probe (Magic Missile) -> Rogue 6 @ (10, 4)", "total_score": -11.93, "hp_swing": 9.93, "threat_cost": 21.86, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~58/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,34](E2) | T=[9,16] | HP~55/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]", "R2 [Cleric 6] cast spell: Blindness"]}, {"round_num": 3, "actor_uid": 2, "actor_name": "Cleric 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Control / SLA)", "role": "Healer / Support", "chosen_action": "Charge -> Drider @ (9, 4)", "latency_ms": 0.476, "top_candidates": [{"action_desc": "Charge -> Drider @ (9, 4)", "total_score": 2.4, "hp_swing": 2.62, "threat_cost": 3.42, "coord_bonus": 3.2, "voi_bonus": 0.0}, {"action_desc": "Buff Shield of Faith @ (1, 8)", "total_score": 0.69, "hp_swing": 3.41, "threat_cost": 2.73, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (1, 8)", "total_score": 0.05, "hp_swing": 2.0, "threat_cost": 1.95, "coord_bonus": 0.0, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~26/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web", "R2 [Drider] DR bypassed by ['magic', 'silver']", "R3 [Drider] cast spell: Magic Missile"]}, {"round_num": 3, "actor_uid": 0, "actor_name": "Fighter 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Full Melee -> Troll @ (7, 3)", "latency_ms": 0.645, "top_candidates": [{"action_desc": "Full Melee -> Troll @ (7, 3)", "total_score": 44.43, "hp_swing": 41.37, "threat_cost": 2.75, "coord_bonus": 5.8, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Troll @ (7, 3) (aoos=0)", "total_score": 18.25, "hp_swing": 15.2, "threat_cost": 2.75, "coord_bonus": 5.8, "voi_bonus": 0.0}, {"action_desc": "Full Melee -> Drider @ (9, 3)", "total_score": 16.95, "hp_swing": 15.71, "threat_cost": 1.96, "coord_bonus": 3.2, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~26/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~65/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R1 [Dire Wolf] DR bypassed by ['cold_iron', 'magic']", "R2 [Drider] cast spell: Web", "R2 [Drider] DR bypassed by ['magic', 'silver']", "R3 [Drider] cast spell: Magic Missile"]}, {"round_num": 4, "actor_uid": 101, "actor_name": "Troll", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Full Melee -> Cleric 6 @ (6, 1)", "latency_ms": 1.126, "top_candidates": [{"action_desc": "Full Melee -> Cleric 6 @ (6, 1)", "total_score": -12.99, "hp_swing": 8.2, "threat_cost": 23.43, "coord_bonus": 2.23, "voi_bonus": 0.0}, {"action_desc": "Total Defense @ (5, 1)", "total_score": -13.05, "hp_swing": 2.0, "threat_cost": 15.05, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Charge -> Rogue 6 @ (6, 4)", "total_score": -14.77, "hp_swing": 5.88, "threat_cost": 23.65, "coord_bonus": 3.0, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~46/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,34](E2) | T=[9,16] | HP~55/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]", "R2 [Cleric 6] cast spell: Blindness"]}, {"round_num": 4, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Move+Melee -> Drider @ (11, 6) (aoos=0)", "latency_ms": 0.616, "top_candidates": [{"action_desc": "Move+Melee -> Drider @ (11, 6) (aoos=0)", "total_score": 14.03, "hp_swing": 11.39, "threat_cost": 3.41, "coord_bonus": 5.25, "voi_bonus": 0.8}, {"action_desc": "Full Melee -> Drider @ (9, 6)", "total_score": 11.4, "hp_swing": 12.21, "threat_cost": 3.41, "coord_bonus": 2.6, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Drider @ (9, 6) (aoos=0)", "total_score": 4.06, "hp_swing": 4.07, "threat_cost": 3.41, "coord_bonus": 2.6, "voi_bonus": 0.8}], "belief_summary": {"Drider": "AC=[18,26](E1) | T=12 | HP~26/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~35/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R2 [Drider] cast spell: Web", "R2 [Drider] DR bypassed by ['magic', 'silver']", "R3 [Drider] cast spell: Magic Missile", "R4 [Troll] TMS: regenerated 5 HP (est regen=5)"]}, {"round_num": 4, "actor_uid": 100, "actor_name": "Drider", "team": 1, "override_mode": "normal", "doctrine": "Solo Combined-Threat 2-Ply (Ranged Skirmisher)", "role": "Blaster / Controller", "chosen_action": "AoE Lightning Bolt -> Fighter 6 @ center=(9, 4) from (10, 4)", "latency_ms": 1.116, "top_candidates": [{"action_desc": "AoE Lightning Bolt -> Fighter 6 @ center=(9, 4) from (10, 4)", "total_score": -25.8, "hp_swing": 34.47, "threat_cost": 60.27, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Full Melee -> Rogue 6 @ (10, 4)", "total_score": -26.29, "hp_swing": 6.47, "threat_cost": 32.76, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Rogue 6 @ (10, 4) (aoos=0)", "total_score": -28.13, "hp_swing": 3.83, "threat_cost": 32.76, "coord_bonus": 0.0, "voi_bonus": 0.8}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~46/58 | F/R/W=7.4/4.9/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,22](E2) | T=[9,16] | HP~46/55 | F/R/W=7.4/4.9/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Rogue 6] AC: Epoch 1->2 (cast_buff:Bless) -> [12, 28]", "R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]", "R2 [Cleric 6] cast spell: Blindness"]}, {"round_num": 4, "actor_uid": 2, "actor_name": "Cleric 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Control / SLA)", "role": "Healer / Support", "chosen_action": "Heal Cure Serious Wounds -> Cleric 6 @ (9, 4)", "latency_ms": 0.517, "top_candidates": [{"action_desc": "Heal Cure Serious Wounds -> Cleric 6 @ (9, 4)", "total_score": 7.81, "hp_swing": 40.55, "threat_cost": 32.74, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Heal Channel Positive Energy -> Fighter 6 @ (9, 4)", "total_score": 5.41, "hp_swing": 38.15, "threat_cost": 32.74, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Full Melee -> Drider @ (9, 3)", "total_score": -1.35, "hp_swing": 11.34, "threat_cost": 14.73, "coord_bonus": 2.04, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,20](E1) | T=12 | HP~19/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~35/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R2 [Drider] DR bypassed by ['magic', 'silver']", "R3 [Drider] cast spell: Magic Missile", "R4 [Troll] TMS: regenerated 5 HP (est regen=5)", "R4 [Drider] cast spell: Lightning Bolt"]}, {"round_num": 4, "actor_uid": 0, "actor_name": "Fighter 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Full Melee -> Troll @ (7, 3)", "latency_ms": 0.572, "top_candidates": [{"action_desc": "Full Melee -> Troll @ (7, 3)", "total_score": 51.35, "hp_swing": 53.37, "threat_cost": 7.82, "coord_bonus": 5.8, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Troll @ (7, 3) (aoos=0)", "total_score": 13.18, "hp_swing": 15.2, "threat_cost": 7.82, "coord_bonus": 5.8, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Drider @ (9, 3) (aoos=2)", "total_score": 2.08, "hp_swing": 22.81, "threat_cost": 24.28, "coord_bonus": 3.55, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,20](E1) | T=12 | HP~19/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~35/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R2 [Drider] DR bypassed by ['magic', 'silver']", "R3 [Drider] cast spell: Magic Missile", "R4 [Troll] TMS: regenerated 5 HP (est regen=5)", "R4 [Drider] cast spell: Lightning Bolt"]}, {"round_num": 5, "actor_uid": 101, "actor_name": "Troll", "team": 1, "override_mode": "normal", "doctrine": "Instinctive Pack (Reach / Bruiser)", "role": "Frontline Bruiser", "chosen_action": "Morale Retreat -> (0, 0)", "latency_ms": 1.088, "top_candidates": [{"action_desc": "Morale Retreat -> (0, 0)", "total_score": 11.16, "hp_swing": 22.0, "threat_cost": 10.84, "coord_bonus": 0.0, "voi_bonus": 0.0}, {"action_desc": "Full Melee -> Cleric 6 @ (6, 1)", "total_score": 9.54, "hp_swing": 25.88, "threat_cost": 18.56, "coord_bonus": 2.23, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Cleric 6 @ (6, 1) (aoos=0)", "total_score": -10.19, "hp_swing": 6.15, "threat_cost": 18.56, "coord_bonus": 2.23, "voi_bonus": 0.0}], "belief_summary": {"Fighter 6": "AC=[20,31](E2) | T=[11,14] | HP~34/58 | F/R/W=7.4/6.7/7.1 | Know:2 DivineCaster", "Rogue 6": "AC=[12,28](E2) | T=[12,19] | HP~42/42 | F/R/W=5.4/7.8/4.6 | Caster", "Cleric 6": "AC=[17,22](E2) | T=[9,16] | HP~22/55 | F/R/W=7.4/3.2/7.1 | DivineCaster", "Wizard 6": "AC=[9,16](E2) | T=[11,18] | HP~12/48 | F/R/W=4.3/6.1/7.4 | Caster"}, "recent_tms_events": ["R1 [Cleric 6] AC: Epoch 1->2 (cast_buff:Bless) -> [17, 34]", "R1 [Wizard 6] AC: Epoch 1->2 (cast_buff:Bless) -> [9, 24]", "R2 [Cleric 6] cast spell: Blindness", "R4 [Cleric 6] cast spell: Cure Serious Wounds"]}, {"round_num": 5, "actor_uid": 1, "actor_name": "Rogue 6", "team": 0, "override_mode": "normal", "doctrine": "Squad-HTN + Combined-Threat 2-Ply (Agile Ambusher)", "role": "Flank Striker", "chosen_action": "Full Melee -> Drider @ (11, 6)", "latency_ms": 0.319, "top_candidates": [{"action_desc": "Full Melee -> Drider @ (11, 6)", "total_score": 51.07, "hp_swing": 54.72, "threat_cost": 8.9, "coord_bonus": 5.25, "voi_bonus": 0.0}, {"action_desc": "Move+Melee -> Drider @ (11, 6) (aoos=0)", "total_score": 19.29, "hp_swing": 22.94, "threat_cost": 8.9, "coord_bonus": 5.25, "voi_bonus": 0.0}, {"action_desc": "Ranged -> Drider @ (10, 7)", "total_score": -1.71, "hp_swing": 4.58, "threat_cost": 8.9, "coord_bonus": 2.6, "voi_bonus": 0.0}], "belief_summary": {"Drider": "AC=[18,20](E1) | T=12 | HP~19/76 | F/R/W=7.4/5.4/7.0 | Know:2 SR=18 Caster", "Troll": "AC=[15,17](E0) | T=[10,14] | HP~1/65 | F/R/W=5.9/4.6/4.1 | Know:1 Regen5(acid,fire)", "Dire Wolf": "AC=14(E0) | T=11 | HP~1/37 | F/R/W=7.0/6.0/2.0 | Know:4"}, "recent_tms_events": ["R4 [Drider] cast spell: Lightning Bolt", "R4 [Troll] TMS: regenerated 5 HP (est regen=5)", "R5 [Troll] TMS: regenerated 5 HP (est regen=5)", "R5 [Troll] TMS: regenerated 5 HP (est regen=5)"]}], "snapshots": [{"round": 1, "actor_uid": 101, "actor_name": "Troll", "action": "Move+Melee -> Wizard 6 @ (3, 0) (aoos=0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 1, "y": 2, "z": 0, "hp": 34, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 9, "y": 3, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 9, "y": 7, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Delay for Flank @ (1, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 1, "y": 2, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 9, "y": 7, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 102, "actor_name": "Dire Wolf", "action": "Move+Melee -> Wizard 6 @ (2, 3) (aoos=0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 1, "y": 2, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 9, "y": 7, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 3, "actor_name": "Wizard 6", "action": "Buff Haste @ (0, 1)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 1, "y": 2, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 100, "actor_name": "Drider", "action": "Buff Invisibility @ (9, 5)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 2, "actor_name": "Cleric 6", "action": "Buff Bless @ (1, 8)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 0, "actor_name": "Fighter 6", "action": "Full Melee -> Dire Wolf @ (1, 5)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 6, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 37, "max_hp": 37, "fp": 2, "alive": true}]}, {"round": 1, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Ranged -> Troll @ (1, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 101, "actor_name": "Troll", "action": "Full Melee -> Wizard 6 @ (2, 0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 23, "max_hp": 34, "fp": 1, "alive": true}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 3, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Delay for Flank @ (1, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 100, "actor_name": "Drider", "action": "Terrain Web @ (0, 6)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 2, "actor_name": "Cleric 6", "action": "Control Blindness -> Troll @ (1, 8)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 0, "actor_name": "Fighter 6", "action": "Charge -> Drider @ (8, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 1, "y": 5, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 2, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Charge -> Drider @ (9, 7)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 1, "y": 4, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 76, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 3, "actor_uid": 101, "actor_name": "Troll", "action": "Move+Melee -> Fighter 6 @ (5, 1) (aoos=0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 49, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 2, "y": 0, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 3, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Full Melee -> Drider @ (9, 7)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 49, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 5, "y": 1, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 3, "actor_uid": 100, "actor_name": "Drider", "action": "VoI Probe (Magic Missile) -> Fighter 6 @ (10, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 58, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 9, "y": 5, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 5, "y": 1, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 3, "actor_uid": 2, "actor_name": "Cleric 6", "action": "Charge -> Drider @ (9, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 46, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 1, "y": 8, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 5, "y": 1, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 3, "actor_uid": 0, "actor_name": "Fighter 6", "action": "Full Melee -> Troll @ (7, 3)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 8, "y": 4, "z": 0, "hp": 46, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 5, "y": 1, "z": 0, "hp": 63, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 4, "actor_uid": 101, "actor_name": "Troll", "action": "Full Melee -> Cleric 6 @ (6, 1)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 46, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 48, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 5, "y": 1, "z": 0, "hp": 33, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 4, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Move+Melee -> Drider @ (11, 6) (aoos=0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 46, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 9, "y": 7, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 39, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 6, "y": 1, "z": 0, "hp": 33, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 4, "actor_uid": 100, "actor_name": "Drider", "action": "AoE Lightning Bolt -> Fighter 6 @ center=(9, 4) from (10, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 46, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 11, "y": 6, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 39, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 26, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 6, "y": 1, "z": 0, "hp": 33, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 4, "actor_uid": 2, "actor_name": "Cleric 6", "action": "Heal Cure Serious Wounds -> Cleric 6 @ (9, 4)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 34, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 11, "y": 6, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 15, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 19, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 6, "y": 1, "z": 0, "hp": 33, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 4, "actor_uid": 0, "actor_name": "Fighter 6", "action": "Full Melee -> Troll @ (7, 3)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 34, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 11, "y": 6, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 37, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 19, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 6, "y": 1, "z": 0, "hp": 33, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 5, "actor_uid": 101, "actor_name": "Troll", "action": "Morale Retreat -> (0, 0)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 34, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 11, "y": 6, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 37, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 19, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 6, "y": 1, "z": 0, "hp": 6, "max_hp": 63, "fp": 2, "alive": true}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}, {"round": 5, "actor_uid": 1, "actor_name": "Rogue 6", "action": "Full Melee -> Drider @ (11, 6)", "units": [{"uid": 0, "name": "Fighter 6", "team": 0, "x": 7, "y": 3, "z": 0, "hp": 34, "max_hp": 58, "fp": 1, "alive": true}, {"uid": 1, "name": "Rogue 6", "team": 0, "x": 11, "y": 6, "z": 0, "hp": 42, "max_hp": 42, "fp": 1, "alive": true}, {"uid": 2, "name": "Cleric 6", "team": 0, "x": 9, "y": 4, "z": 0, "hp": 37, "max_hp": 48, "fp": 1, "alive": true}, {"uid": 3, "name": "Wizard 6", "team": 0, "x": 0, "y": 1, "z": 0, "hp": 0, "max_hp": 34, "fp": 1, "alive": false}, {"uid": 100, "name": "Drider", "team": 1, "x": 10, "y": 4, "z": 0, "hp": 19, "max_hp": 76, "fp": 2, "alive": true}, {"uid": 101, "name": "Troll", "team": 1, "x": 0, "y": 0, "z": 0, "hp": 1, "max_hp": 63, "fp": 2, "alive": false}, {"uid": 102, "name": "Dire Wolf", "team": 1, "x": 2, "y": 3, "z": 0, "hp": 0, "max_hp": 37, "fp": 2, "alive": false}]}]};
+let idx = 0;
+let timer = null;
+
+const svg = document.getElementById('boardSvg');
+const slider = document.getElementById('turnSlider');
+const lbl = document.getElementById('turnLabel');
+const btnPlay = document.getElementById('btnPlay');
+
+function shortName(name) {
+  if (name.startsWith('Fighter')) return 'Ftr';
+  if (name.startsWith('Rogue')) return 'Rog';
+  if (name.startsWith('Cleric')) return 'Clr';
+  if (name.startsWith('Wizard')) return 'Wiz';
+  if (name.startsWith('Drider')) return 'Drid';
+  if (name.startsWith('Troll')) return 'Trol';
+  if (name.startsWith('Dire Wolf')) return 'Wolf';
+  return name.slice(0, 4);
+}
+
+function renderStep(i) {
+  idx = Math.max(0, Math.min(TRACE.receipts.length - 1, i));
+  slider.value = idx;
+  lbl.textContent = `Turn ${idx + 1} / ${TRACE.receipts.length}`;
+
+  const rec = TRACE.receipts[idx];
+  const snap = TRACE.snapshots[idx];
+  const cell = 24;
+
+  // Draw SVG grid
+  let parts = [];
+  for (let gx = 0; gx < TRACE.map_w; gx++) {
+    for (let gy = 0; gy < TRACE.map_h; gy++) {
+      parts.push(`<rect x="${gx*cell}" y="${gy*cell}" width="${cell}" height="${cell}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="0.7" />`);
+    }
+  }
+  // Objectives
+  for (const [ox, oy] of (TRACE.objectives || [])) {
+    parts.push(`<rect x="${ox*cell+2}" y="${oy*cell+2}" width="${cell-4}" height="${cell-4}" rx="3" fill="rgba(245,158,11,0.20)" stroke="rgba(245,158,11,0.75)" stroke-width="1" stroke-dasharray="2,2" />`);
+  }
+  // Walls/Pillars
+  for (const [wx, wy] of (TRACE.walls || [])) {
+    parts.push(`<rect x="${wx*cell+1}" y="${wy*cell+1}" width="${cell-2}" height="${cell-2}" rx="2" fill="rgba(100,116,139,0.55)" stroke="rgba(148,163,184,0.6)" stroke-width="1" />`);
+  }
+  // Units (multi-square footprints!)
+  for (const u of snap.units) {
+    if (!u.alive) continue;
+    const x = u.x * cell + 2;
+    const y = u.y * cell + 2;
+    const w = u.fp * cell - 4;
+    const h = u.fp * cell - 4;
+    const isAct = (u.uid === rec.actor_uid);
+    const fill = u.team === 0 ? 'rgba(96,165,250,0.85)' : 'rgba(248,113,113,0.82)';
+    const stroke = isAct ? '#facc15' : (u.team === 0 ? '#bfdbfe' : '#fecaca');
+    const sw = isAct ? 2.4 : 1.1;
+    parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`);
+    // HP bar
+    const hpFrac = Math.max(0, Math.min(1, u.hp / Math.max(1, u.max_hp)));
+    parts.push(`<rect x="${x+2}" y="${y+h-5}" width="${w-4}" height="3" rx="1" fill="rgba(15,23,42,0.75)" />`);
+    parts.push(`<rect x="${x+2}" y="${y+h-5}" width="${(w-4)*hpFrac}" height="3" rx="1" fill="${hpFrac > 0.45 ? '#22c55e' : '#f59e0b'}" />`);
+    parts.push(`<text x="${x+w/2}" y="${y+h/2-1}" text-anchor="middle" dominant-baseline="central" fill="#0b1120" font-size="${u.fp > 1 ? 11 : 8.5}" font-weight="800">${shortName(u.name)}</text>`);
+  }
+  svg.innerHTML = parts.join('');
+
+  // Receipt panel
+  document.getElementById('recActor').textContent = `R${rec.round_num} · ${rec.actor_name}`;
+  document.getElementById('recLat').textContent = `${rec.latency_ms.toFixed(2)} ms`;
+  document.getElementById('recMeta').textContent = `${rec.doctrine} · Role: ${rec.role} · Override: ${rec.override_mode}`;
+  document.getElementById('recAction').textContent = `▶ ${rec.chosen_action}`;
+
+  const candsHtml = (rec.top_candidates || []).map((c, k) => `
+    <div class="cand-row">
+      <div class="cand-top">
+        <span class="cand-desc">${k === 0 ? '★ ' : ''}${c.action_desc}</span>
+        <span class="cand-tot">${c.total_score.toFixed(1)}</span>
+      </div>
+      <div class="cand-math">hp=${c.hp_swing.toFixed(1)} · thr=-${c.threat_cost.toFixed(1)} · crd=+${c.coord_bonus.toFixed(1)} · voi=+${c.voi_bonus.toFixed(1)}</div>
+    </div>
+  `).join('');
+  document.getElementById('recCands').innerHTML = candsHtml || '<div class="muted">No candidates</div>';
+
+  const belEntries = Object.entries(rec.belief_summary || {});
+  document.getElementById('recBeliefs').innerHTML = belEntries.map(([k, v]) =>
+    `<div class="belief-line"><b>${k}:</b> ${v}</div>`
+  ).join('') || '<div class="muted">None</div>';
+
+  const tmsList = rec.recent_tms_events || [];
+  document.getElementById('recTms').innerHTML = tmsList.length
+    ? tmsList.map(ev => `<div class="tms-line">• ${ev}</div>`).join('')
+    : '<div class="muted" style="font-size:11px;">No TMS retractions or epoch shifts yet</div>';
+}
+
+document.getElementById('btnPrev').onclick = () => renderStep(idx - 1);
+document.getElementById('btnNext').onclick = () => renderStep(idx + 1);
+slider.oninput = (e) => renderStep(parseInt(e.target.value, 10));
+btnPlay.onclick = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = 'Play';
+    btnPlay.classList.remove('active');
+  } else {
+    btnPlay.textContent = 'Pause';
+    btnPlay.classList.add('active');
+    timer = setInterval(() => {
+      if (idx >= TRACE.receipts.length - 1) idx = -1;
+      renderStep(idx + 1);
+    }, 1300);
+  }
+};
+
+renderStep(0);
+</script>
+</body>
+</html>

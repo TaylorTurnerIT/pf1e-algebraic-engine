@@ -1,0 +1,1817 @@
+{
+  "version": "v3.0",
+  "elapsed_s": 7.76,
+  "system_counts": {
+    "spells": 3028,
+    "buffs": 390,
+    "templates": 198,
+    "classes": 49,
+    "magic_items": 3816,
+    "traps_and_haunts": 92,
+    "statblocks": 10387,
+    "feats": 3641,
+    "traits": 1998,
+    "class_abilities": 5482
+  },
+  "spell_audit": {
+    "total_spells_indexed": 3028,
+    "combat_compiled_spells": 1695,
+    "kind_counts": {
+      "control": 1419,
+      "buff": 18,
+      "ranged": 70,
+      "heal": 86,
+      "aoe": 62,
+      "terrain": 40
+    },
+    "level_curve": [
+      {
+        "level": 0,
+        "count": 28,
+        "median_value": 5.5,
+        "q25": 4.5,
+        "q75": 5.5,
+        "top_spell": "Lullaby",
+        "top_value": 9.0
+      },
+      {
+        "level": 1,
+        "count": 231,
+        "median_value": 5.5,
+        "q25": 5.5,
+        "q75": 5.5,
+        "top_spell": "Entangle",
+        "top_value": 17.7
+      },
+      {
+        "level": 2,
+        "count": 341,
+        "median_value": 8.6,
+        "q25": 8.6,
+        "q75": 8.6,
+        "top_spell": "Sickening Entanglement",
+        "top_value": 27.8
+      },
+      {
+        "level": 3,
+        "count": 311,
+        "median_value": 11.8,
+        "q25": 11.8,
+        "q75": 16.2,
+        "top_spell": "Haste",
+        "top_value": 136.5
+      },
+      {
+        "level": 4,
+        "count": 270,
+        "median_value": 14.9,
+        "q25": 14.9,
+        "q75": 20.2,
+        "top_spell": "Blaze of Glory",
+        "top_value": 96.2
+      },
+      {
+        "level": 5,
+        "count": 189,
+        "median_value": 18.1,
+        "q25": 18.1,
+        "q75": 29.7,
+        "top_spell": "Life Conduit, Greater",
+        "top_value": 53.5
+      },
+      {
+        "level": 6,
+        "count": 127,
+        "median_value": 21.2,
+        "q25": 21.2,
+        "q75": 42.5,
+        "top_spell": "Music of the Spheres",
+        "top_value": 145.6
+      },
+      {
+        "level": 7,
+        "count": 100,
+        "median_value": 24.4,
+        "q25": 24.4,
+        "q75": 48.7,
+        "top_spell": "Joyful Rapture",
+        "top_value": 170.3
+      },
+      {
+        "level": 8,
+        "count": 54,
+        "median_value": 27.5,
+        "q25": 27.5,
+        "q75": 43.3,
+        "top_spell": "Horrid Wilting",
+        "top_value": 105.0
+      },
+      {
+        "level": 9,
+        "count": 44,
+        "median_value": 30.7,
+        "q25": 30.7,
+        "q75": 53.0,
+        "top_spell": "Heal, Mass",
+        "top_value": 442.0
+      }
+    ],
+    "top_overbudget": [
+      {
+        "name": "Haste",
+        "level": 3,
+        "kind": "buff",
+        "school": "trs",
+        "value": 136.5,
+        "min_cl": 5,
+        "ratio_to_median": 11.57
+      },
+      {
+        "name": "Music of the Spheres",
+        "level": 6,
+        "kind": "heal",
+        "school": "con",
+        "value": 145.6,
+        "min_cl": 11,
+        "ratio_to_median": 6.87
+      },
+      {
+        "name": "Minor Reversion, Mass",
+        "level": 6,
+        "kind": "heal",
+        "school": "con",
+        "value": 145.6,
+        "min_cl": 11,
+        "ratio_to_median": 6.87
+      },
+      {
+        "name": "Blaze of Glory",
+        "level": 4,
+        "kind": "heal",
+        "school": "con",
+        "value": 96.2,
+        "min_cl": 7,
+        "ratio_to_median": 6.46
+      },
+      {
+        "name": "Healing Flames",
+        "level": 4,
+        "kind": "heal",
+        "school": "con",
+        "value": 96.2,
+        "min_cl": 7,
+        "ratio_to_median": 6.46
+      },
+      {
+        "name": "Reviving Finale",
+        "level": 3,
+        "kind": "heal",
+        "school": "con",
+        "value": 71.5,
+        "min_cl": 5,
+        "ratio_to_median": 6.06
+      },
+      {
+        "name": "Sickening Entanglement",
+        "level": 2,
+        "kind": "terrain",
+        "school": "trs",
+        "value": 27.8,
+        "min_cl": 3,
+        "ratio_to_median": 3.23
+      },
+      {
+        "name": "Entangle",
+        "level": 1,
+        "kind": "terrain",
+        "school": "trs",
+        "value": 17.7,
+        "min_cl": 1,
+        "ratio_to_median": 3.22
+      },
+      {
+        "name": "Glitterdust",
+        "level": 2,
+        "kind": "control",
+        "school": "con",
+        "value": 25.9,
+        "min_cl": 3,
+        "ratio_to_median": 3.01
+      },
+      {
+        "name": "Life Conduit, Greater",
+        "level": 5,
+        "kind": "heal",
+        "school": "con",
+        "value": 53.5,
+        "min_cl": 9,
+        "ratio_to_median": 2.96
+      }
+    ],
+    "top_underbudget_damage": [
+      {
+        "name": "Besmara's Grasping Depths",
+        "level": 5,
+        "kind": "ranged",
+        "school": "nec",
+        "value": 3.0,
+        "min_cl": 9,
+        "ratio_to_median": 0.17
+      },
+      {
+        "name": "Heatstroke",
+        "level": 3,
+        "kind": "ranged",
+        "school": "evo",
+        "value": 2.1,
+        "min_cl": 5,
+        "ratio_to_median": 0.18
+      },
+      {
+        "name": "Unshakable Chill",
+        "level": 2,
+        "kind": "ranged",
+        "school": "nec",
+        "value": 3.0,
+        "min_cl": 3,
+        "ratio_to_median": 0.35
+      },
+      {
+        "name": "Burning Disarm",
+        "level": 1,
+        "kind": "ranged",
+        "school": "trs",
+        "value": 2.1,
+        "min_cl": 1,
+        "ratio_to_median": 0.38
+      },
+      {
+        "name": "Torrent of Elemental Rage",
+        "level": 6,
+        "kind": "aoe",
+        "school": "evo",
+        "value": 8.2,
+        "min_cl": 11,
+        "ratio_to_median": 0.39
+      },
+      {
+        "name": "Phantasmal Killer",
+        "level": 4,
+        "kind": "ranged",
+        "school": "ill",
+        "value": 8.9,
+        "min_cl": 7,
+        "ratio_to_median": 0.6
+      }
+    ]
+  },
+  "item_audit": {
+    "total_items_indexed": 3816,
+    "mechanically_scored_items": 124,
+    "pareto_optimal_count": 44,
+    "strictly_dominated_count": 80,
+    "top_gp_efficient": [
+      {
+        "name": "Cloak of Resistance +1",
+        "slot": "shoulders",
+        "price": 1000,
+        "power_pts": 5.2,
+        "pts_per_1k_gp": 5.2
+      },
+      {
+        "name": "Cloak of Resistance +2",
+        "slot": "shoulders",
+        "price": 4000,
+        "power_pts": 10.4,
+        "pts_per_1k_gp": 2.6
+      },
+      {
+        "name": "Bracers of Armor +1",
+        "slot": "wrists",
+        "price": 1000,
+        "power_pts": 2.4,
+        "pts_per_1k_gp": 2.4
+      },
+      {
+        "name": "Cloak of Resistance +3",
+        "slot": "shoulders",
+        "price": 9000,
+        "power_pts": 15.6,
+        "pts_per_1k_gp": 1.733
+      },
+      {
+        "name": "Ring of Protection +1",
+        "slot": "ring",
+        "price": 2000,
+        "power_pts": 3.0,
+        "pts_per_1k_gp": 1.5
+      },
+      {
+        "name": "Amulet of Natural Armor +1",
+        "slot": "neck",
+        "price": 2000,
+        "power_pts": 2.6,
+        "pts_per_1k_gp": 1.3
+      },
+      {
+        "name": "Cloak of Resistance +4",
+        "slot": "shoulders",
+        "price": 16000,
+        "power_pts": 20.8,
+        "pts_per_1k_gp": 1.3
+      },
+      {
+        "name": "Pale Green Prism Ioun Stone, Cracked (Saves)",
+        "slot": "slotless",
+        "price": 4000,
+        "power_pts": 5.2,
+        "pts_per_1k_gp": 1.3
+      },
+      {
+        "name": "Bracers of Armor +2",
+        "slot": "wrists",
+        "price": 4000,
+        "power_pts": 4.8,
+        "pts_per_1k_gp": 1.2
+      },
+      {
+        "name": "Pale Green Prism Ioun Stone, Cracked (Attack)",
+        "slot": "slotless",
+        "price": 4000,
+        "power_pts": 4.5,
+        "pts_per_1k_gp": 1.125
+      },
+      {
+        "name": "Belt of Mighty Constitution +2",
+        "slot": "belt",
+        "price": 4000,
+        "power_pts": 4.4,
+        "pts_per_1k_gp": 1.1
+      },
+      {
+        "name": "Belt of Giant Strength +2",
+        "slot": "belt",
+        "price": 4000,
+        "power_pts": 4.4,
+        "pts_per_1k_gp": 1.1
+      }
+    ],
+    "pareto_by_slot": {
+      "belt": [
+        {
+          "name": "Belt of the Snake King",
+          "slot": "belt",
+          "price": 2600,
+          "power_pts": 2.6,
+          "pts_per_1k_gp": 1.0
+        },
+        {
+          "name": "Belt of Mighty Constitution +2",
+          "slot": "belt",
+          "price": 4000,
+          "power_pts": 4.4,
+          "pts_per_1k_gp": 1.1
+        },
+        {
+          "name": "Belt of Physical Might +2 (Dex & Con)",
+          "slot": "belt",
+          "price": 10000,
+          "power_pts": 8.8,
+          "pts_per_1k_gp": 0.88
+        },
+        {
+          "name": "Belt of Physical Perfection +2",
+          "slot": "belt",
+          "price": 16000,
+          "power_pts": 13.2,
+          "pts_per_1k_gp": 0.825
+        },
+        {
+          "name": "Belt of Physical Might +4 (Dex & Con)",
+          "slot": "belt",
+          "price": 40000,
+          "power_pts": 17.6,
+          "pts_per_1k_gp": 0.44
+        },
+        {
+          "name": "Belt of Physical Perfection +4",
+          "slot": "belt",
+          "price": 64000,
+          "power_pts": 26.4,
+          "pts_per_1k_gp": 0.413
+        }
+      ],
+      "body": [
+        {
+          "name": "Corset of Dire Witchcraft",
+          "slot": "body",
+          "price": 22000,
+          "power_pts": 9.6,
+          "pts_per_1k_gp": 0.436
+        },
+        {
+          "name": "Otherworldly Kimono",
+          "slot": "body",
+          "price": 67000,
+          "power_pts": 20.8,
+          "pts_per_1k_gp": 0.31
+        },
+        {
+          "name": "Robe of the Archmagi (Grey)",
+          "slot": "body",
+          "price": 75000,
+          "power_pts": 32.8,
+          "pts_per_1k_gp": 0.437
+        }
+      ],
+      "head": [
+        {
+          "name": "Jingasa of the Fortunate Soldier",
+          "slot": "head",
+          "price": 5000,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 0.6
+        }
+      ],
+      "headband": [
+        {
+          "name": "Headband of Vast Intelligence +2",
+          "slot": "headband",
+          "price": 4000,
+          "power_pts": 4.4,
+          "pts_per_1k_gp": 1.1
+        },
+        {
+          "name": "Headband of Mental Prowess +2 (Wis & Cha)",
+          "slot": "headband",
+          "price": 10000,
+          "power_pts": 8.8,
+          "pts_per_1k_gp": 0.88
+        },
+        {
+          "name": "Headband of Mental Superiority +2",
+          "slot": "headband",
+          "price": 16000,
+          "power_pts": 13.2,
+          "pts_per_1k_gp": 0.825
+        },
+        {
+          "name": "Headband of Mental Prowess +4 (Int & Cha)",
+          "slot": "headband",
+          "price": 40000,
+          "power_pts": 17.6,
+          "pts_per_1k_gp": 0.44
+        },
+        {
+          "name": "Headband of Mental Superiority +4",
+          "slot": "headband",
+          "price": 64000,
+          "power_pts": 26.4,
+          "pts_per_1k_gp": 0.413
+        },
+        {
+          "name": "Headband of Mental Superiority +6",
+          "slot": "headband",
+          "price": 154000,
+          "power_pts": 39.6,
+          "pts_per_1k_gp": 0.257
+        }
+      ],
+      "neck": [
+        {
+          "name": "Amulet of Natural Armor +1",
+          "slot": "neck",
+          "price": 2000,
+          "power_pts": 2.6,
+          "pts_per_1k_gp": 1.3
+        },
+        {
+          "name": "Amulet of Natural Armor +2",
+          "slot": "neck",
+          "price": 8000,
+          "power_pts": 5.2,
+          "pts_per_1k_gp": 0.65
+        },
+        {
+          "name": "Amulet of Natural Armor +3",
+          "slot": "neck",
+          "price": 18000,
+          "power_pts": 7.8,
+          "pts_per_1k_gp": 0.433
+        },
+        {
+          "name": "Amulet of Natural Armor +4",
+          "slot": "neck",
+          "price": 32000,
+          "power_pts": 10.4,
+          "pts_per_1k_gp": 0.325
+        },
+        {
+          "name": "Amulet of Natural Armor +5",
+          "slot": "neck",
+          "price": 50000,
+          "power_pts": 13.0,
+          "pts_per_1k_gp": 0.26
+        }
+      ],
+      "ring": [
+        {
+          "name": "Ring of Protection +1",
+          "slot": "ring",
+          "price": 2000,
+          "power_pts": 3.0,
+          "pts_per_1k_gp": 1.5
+        },
+        {
+          "name": "Ring of Protection +2",
+          "slot": "ring",
+          "price": 8000,
+          "power_pts": 6.0,
+          "pts_per_1k_gp": 0.75
+        },
+        {
+          "name": "Ring of Protection +3",
+          "slot": "ring",
+          "price": 18000,
+          "power_pts": 9.0,
+          "pts_per_1k_gp": 0.5
+        },
+        {
+          "name": "Ring of Protection +4",
+          "slot": "ring",
+          "price": 32000,
+          "power_pts": 12.0,
+          "pts_per_1k_gp": 0.375
+        },
+        {
+          "name": "Ring of Protection +5",
+          "slot": "ring",
+          "price": 50000,
+          "power_pts": 15.0,
+          "pts_per_1k_gp": 0.3
+        }
+      ],
+      "shoulders": [
+        {
+          "name": "Cloak of Resistance +1",
+          "slot": "shoulders",
+          "price": 1000,
+          "power_pts": 5.2,
+          "pts_per_1k_gp": 5.2
+        },
+        {
+          "name": "Cloak of Resistance +2",
+          "slot": "shoulders",
+          "price": 4000,
+          "power_pts": 10.4,
+          "pts_per_1k_gp": 2.6
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "price": 9000,
+          "power_pts": 15.6,
+          "pts_per_1k_gp": 1.733
+        },
+        {
+          "name": "Cloak of Resistance +4",
+          "slot": "shoulders",
+          "price": 16000,
+          "power_pts": 20.8,
+          "pts_per_1k_gp": 1.3
+        },
+        {
+          "name": "Cloak of Resistance +5",
+          "slot": "shoulders",
+          "price": 25000,
+          "power_pts": 26.0,
+          "pts_per_1k_gp": 1.04
+        },
+        {
+          "name": "Cape of Free Will +5",
+          "slot": "shoulders",
+          "price": 37500,
+          "power_pts": 28.8,
+          "pts_per_1k_gp": 0.768
+        }
+      ],
+      "slotless": [
+        {
+          "name": "Pale Green Prism Ioun Stone, Cracked (Saves)",
+          "slot": "slotless",
+          "price": 4000,
+          "power_pts": 5.2,
+          "pts_per_1k_gp": 1.3
+        },
+        {
+          "name": "Pale Green Prism Ioun Stone, Flawed",
+          "slot": "slotless",
+          "price": 28000,
+          "power_pts": 9.7,
+          "pts_per_1k_gp": 0.346
+        },
+        {
+          "name": "Emerald Wedge Ioun Stone",
+          "slot": "slotless",
+          "price": 32000,
+          "power_pts": 13.2,
+          "pts_per_1k_gp": 0.413
+        }
+      ],
+      "wrists": [
+        {
+          "name": "Bracers of Armor +1",
+          "slot": "wrists",
+          "price": 1000,
+          "power_pts": 2.4,
+          "pts_per_1k_gp": 2.4
+        },
+        {
+          "name": "Bracers of Armor +2",
+          "slot": "wrists",
+          "price": 4000,
+          "power_pts": 4.8,
+          "pts_per_1k_gp": 1.2
+        },
+        {
+          "name": "Bracers of Armor +3",
+          "slot": "wrists",
+          "price": 9000,
+          "power_pts": 7.2,
+          "pts_per_1k_gp": 0.8
+        },
+        {
+          "name": "Bracers of Armor +4",
+          "slot": "wrists",
+          "price": 16000,
+          "power_pts": 9.6,
+          "pts_per_1k_gp": 0.6
+        },
+        {
+          "name": "Bracers of Armor +5",
+          "slot": "wrists",
+          "price": 25000,
+          "power_pts": 12.0,
+          "pts_per_1k_gp": 0.48
+        },
+        {
+          "name": "Bracers of Armor +6",
+          "slot": "wrists",
+          "price": 36000,
+          "power_pts": 14.4,
+          "pts_per_1k_gp": 0.4
+        }
+      ]
+    }
+  },
+  "template_audit": [
+    {
+      "template": "Baseline (No Template)",
+      "cr": 5.0,
+      "stated_cr_delta": 0.0,
+      "hp": 63,
+      "ac": 16,
+      "sr": 0,
+      "dr": 0,
+      "tpk_pct": 0.0,
+      "avg_pc_kos": 0.9,
+      "party_hp_rem_pct": 73.9
+    },
+    {
+      "template": "Young",
+      "cr": 4.0,
+      "stated_cr_delta": -1.0,
+      "hp": 49,
+      "ac": 16,
+      "sr": 0,
+      "dr": 0,
+      "tpk_pct": 0.0,
+      "avg_pc_kos": 0.3,
+      "party_hp_rem_pct": 86.5
+    },
+    {
+      "template": "Fiendish",
+      "cr": 6.0,
+      "stated_cr_delta": 1.0,
+      "hp": 63,
+      "ac": 16,
+      "sr": 10,
+      "dr": 5,
+      "tpk_pct": 0.0,
+      "avg_pc_kos": 1.6,
+      "party_hp_rem_pct": 60.8
+    },
+    {
+      "template": "Celestial",
+      "cr": 6.0,
+      "stated_cr_delta": 1.0,
+      "hp": 63,
+      "ac": 16,
+      "sr": 10,
+      "dr": 5,
+      "tpk_pct": 0.0,
+      "avg_pc_kos": 1.4,
+      "party_hp_rem_pct": 63.3
+    },
+    {
+      "template": "Advanced (Quick)",
+      "cr": 6.0,
+      "stated_cr_delta": 1.0,
+      "hp": 77,
+      "ac": 20,
+      "sr": 0,
+      "dr": 0,
+      "tpk_pct": 0.0,
+      "avg_pc_kos": 1.6,
+      "party_hp_rem_pct": 56.0
+    },
+    {
+      "template": "Giant",
+      "cr": 6.0,
+      "stated_cr_delta": 1.0,
+      "hp": 70,
+      "ac": 18,
+      "sr": 0,
+      "dr": 0,
+      "tpk_pct": 60.0,
+      "avg_pc_kos": 2.2,
+      "party_hp_rem_pct": 41.2
+    }
+  ],
+  "class_wbl_builds": [
+    {
+      "class_name": "Fighter",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Cold Iron Greatsword",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Giant Strength +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 189.71,
+      "derived_stats": {
+        "hp": 56,
+        "ac": 23,
+        "touch_ac": 12,
+        "saves": [
+          9,
+          5,
+          5
+        ],
+        "atk": 11,
+        "dmg": 23.0
+      }
+    },
+    {
+      "class_name": "Rogue",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Silver Short Sword",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 188.31,
+      "derived_stats": {
+        "hp": 48,
+        "ac": 22,
+        "touch_ac": 16,
+        "saves": [
+          6,
+          12,
+          4
+        ],
+        "atk": 10,
+        "dmg": 9.5
+      }
+    },
+    {
+      "class_name": "Cleric",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15150,
+      "items": [
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "headband",
+          "name": "Headband of Inspired Wisdom +2",
+          "price": 4000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 253.28,
+      "derived_stats": {
+        "hp": 48,
+        "ac": 22,
+        "touch_ac": 12,
+        "saves": [
+          9,
+          5,
+          12
+        ],
+        "atk": 6,
+        "dmg": 6.5
+      }
+    },
+    {
+      "class_name": "Wizard",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15000,
+      "items": [
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "headband",
+          "name": "Headband of Vast Intelligence +2",
+          "price": 4000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        },
+        {
+          "slot": "wrists",
+          "name": "Bracers of Armor +1",
+          "price": 1000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 228.45,
+      "derived_stats": {
+        "hp": 42,
+        "ac": 15,
+        "touch_ac": 14,
+        "saves": [
+          6,
+          7,
+          8
+        ],
+        "atk": 2,
+        "dmg": 2.5
+      }
+    },
+    {
+      "class_name": "Paladin",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Cold Iron Greatsword",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Giant Strength +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 187.6,
+      "derived_stats": {
+        "hp": 56,
+        "ac": 22,
+        "touch_ac": 11,
+        "saves": [
+          12,
+          7,
+          10
+        ],
+        "atk": 9,
+        "dmg": 20.0
+      }
+    },
+    {
+      "class_name": "Barbarian",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Greataxe",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Giant Strength +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 205.46,
+      "derived_stats": {
+        "hp": 80,
+        "ac": 19,
+        "touch_ac": 11,
+        "saves": [
+          12,
+          6,
+          4
+        ],
+        "atk": 12,
+        "dmg": 23.5
+      }
+    },
+    {
+      "class_name": "Magus",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Scimitar",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 143.65,
+      "derived_stats": {
+        "hp": 48,
+        "ac": 21,
+        "touch_ac": 15,
+        "saves": [
+          9,
+          8,
+          7
+        ],
+        "atk": 9,
+        "dmg": 15.5
+      }
+    },
+    {
+      "class_name": "Alchemist",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Morningstar",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Mighty Constitution +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 189.57,
+      "derived_stats": {
+        "hp": 54,
+        "ac": 24,
+        "touch_ac": 16,
+        "saves": [
+          10,
+          12,
+          4
+        ],
+        "atk": 5,
+        "dmg": 5.5
+      }
+    },
+    {
+      "class_name": "Ranger",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Longsword",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 182.45,
+      "derived_stats": {
+        "hp": 56,
+        "ac": 22,
+        "touch_ac": 16,
+        "saves": [
+          9,
+          12,
+          6
+        ],
+        "atk": 9,
+        "dmg": 7.5
+      }
+    },
+    {
+      "class_name": "Witch",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15000,
+      "items": [
+        {
+          "slot": "belt",
+          "name": "Belt of Incredible Dexterity +2",
+          "price": 4000
+        },
+        {
+          "slot": "headband",
+          "name": "Headband of Vast Intelligence +2",
+          "price": 4000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        },
+        {
+          "slot": "wrists",
+          "name": "Bracers of Armor +1",
+          "price": 1000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 225.82,
+      "derived_stats": {
+        "hp": 42,
+        "ac": 15,
+        "touch_ac": 14,
+        "saves": [
+          6,
+          7,
+          8
+        ],
+        "atk": 2,
+        "dmg": 2.0
+      }
+    },
+    {
+      "class_name": "Inquisitor",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15450,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Cold Iron Falchion",
+          "price": 2300
+        },
+        {
+          "slot": "armor",
+          "name": "+1 Armor",
+          "price": 1150
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Mighty Constitution +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 147.6,
+      "derived_stats": {
+        "hp": 54,
+        "ac": 21,
+        "touch_ac": 13,
+        "saves": [
+          10,
+          6,
+          10
+        ],
+        "atk": 7,
+        "dmg": 16.0
+      }
+    },
+    {
+      "class_name": "Monk",
+      "level": 6,
+      "budget_gp": 16000,
+      "spent_gp": 15300,
+      "items": [
+        {
+          "slot": "weapon",
+          "name": "+1 Unarmed Strike",
+          "price": 2300
+        },
+        {
+          "slot": "belt",
+          "name": "Belt of Giant Strength +2",
+          "price": 4000
+        },
+        {
+          "slot": "neck",
+          "name": "Amulet of Natural Armor +1",
+          "price": 2000
+        },
+        {
+          "slot": "ring",
+          "name": "Ring of Protection +1",
+          "price": 2000
+        },
+        {
+          "slot": "shoulders",
+          "name": "Cloak of Resistance +2",
+          "price": 4000
+        },
+        {
+          "slot": "wrists",
+          "name": "Bracers of Armor +1",
+          "price": 1000
+        }
+      ],
+      "wasted_bonuses": [],
+      "combat_power": 175.34,
+      "derived_stats": {
+        "hp": 56,
+        "ac": 20,
+        "touch_ac": 18,
+        "saves": [
+          9,
+          10,
+          7
+        ],
+        "atk": 10,
+        "dmg": 8.5
+      }
+    }
+  ],
+  "adventuring_day": {
+    "resource_aware": {
+      "runs": 12,
+      "boss_clear_pct": 25.0,
+      "avg_boss_slots_left": 3.92,
+      "avg_survivors": 1.33,
+      "avg_wand_used": 9.8,
+      "traps_spotted": 16,
+      "traps_triggered": 8
+    },
+    "go_nova": {
+      "runs": 12,
+      "boss_clear_pct": 16.7,
+      "avg_boss_slots_left": 3.58,
+      "avg_survivors": 1.33,
+      "avg_wand_used": 10.9,
+      "traps_spotted": 16,
+      "traps_triggered": 8
+    }
+  },
+  "statblock_census": {
+    "total_packs": 48,
+    "total_files_on_disk": 10387,
+    "sampled_parsed": 2643,
+    "median_cr_overall": 7.0,
+    "top_packs": [
+      {
+        "pack": "sb-pfs",
+        "total_files": 1726,
+        "sampled": 60,
+        "median_cr": 4.0,
+        "mean_d_ac": 0.42,
+        "median_hp_ratio": 0.76
+      },
+      {
+        "pack": "sb-tome-of-horrors",
+        "total_files": 1007,
+        "sampled": 60,
+        "median_cr": 7.0,
+        "mean_d_ac": -1.64,
+        "median_hp_ratio": 0.76
+      },
+      {
+        "pack": "sb-bestiaries1-3",
+        "total_files": 957,
+        "sampled": 62,
+        "median_cr": 6.0,
+        "mean_d_ac": -0.05,
+        "median_hp_ratio": 0.83
+      },
+      {
+        "pack": "sb-npcs-and-villians",
+        "total_files": 825,
+        "sampled": 63,
+        "median_cr": 7.0,
+        "mean_d_ac": -1.91,
+        "median_hp_ratio": 0.63
+      },
+      {
+        "pack": "sb-bestiaries4-6",
+        "total_files": 793,
+        "sampled": 55,
+        "median_cr": 8.0,
+        "mean_d_ac": -0.59,
+        "median_hp_ratio": 0.85
+      },
+      {
+        "pack": "sb-rappan-athuk",
+        "total_files": 494,
+        "sampled": 58,
+        "median_cr": 5.0,
+        "mean_d_ac": 0.08,
+        "median_hp_ratio": 0.71
+      },
+      {
+        "pack": "sb-monsters-dragons",
+        "total_files": 462,
+        "sampled": 66,
+        "median_cr": 8.0,
+        "mean_d_ac": -0.04,
+        "median_hp_ratio": 0.77
+      },
+      {
+        "pack": "sb-campaign-settings",
+        "total_files": 416,
+        "sampled": 66,
+        "median_cr": 7.0,
+        "mean_d_ac": -1.26,
+        "median_hp_ratio": 0.7
+      },
+      {
+        "pack": "sb-sword-of-air",
+        "total_files": 236,
+        "sampled": 77,
+        "median_cr": 6.0,
+        "mean_d_ac": -2.66,
+        "median_hp_ratio": 0.76
+      },
+      {
+        "pack": "sb-skull-shackles",
+        "total_files": 186,
+        "sampled": 59,
+        "median_cr": 7.0,
+        "mean_d_ac": -0.24,
+        "median_hp_ratio": 0.78
+      },
+      {
+        "pack": "sb-serpents-skull",
+        "total_files": 176,
+        "sampled": 88,
+        "median_cr": 7.0,
+        "mean_d_ac": -0.4,
+        "median_hp_ratio": 0.8
+      },
+      {
+        "pack": "sb-ironfang-invasion",
+        "total_files": 161,
+        "sampled": 74,
+        "median_cr": 8.0,
+        "mean_d_ac": -0.38,
+        "median_hp_ratio": 0.87
+      },
+      {
+        "pack": "sb-hells-vengeance",
+        "total_files": 149,
+        "sampled": 75,
+        "median_cr": 7.0,
+        "mean_d_ac": -0.2,
+        "median_hp_ratio": 0.73
+      },
+      {
+        "pack": "sb-lost-city-barakus",
+        "total_files": 141,
+        "sampled": 67,
+        "median_cr": 2.0,
+        "mean_d_ac": 0.6,
+        "median_hp_ratio": 0.8
+      },
+      {
+        "pack": "sb-hells-rebels",
+        "total_files": 140,
+        "sampled": 67,
+        "median_cr": 7.0,
+        "mean_d_ac": -0.49,
+        "median_hp_ratio": 0.72
+      }
+    ],
+    "biggest_cr_outliers": [
+      {
+        "name": "Choek",
+        "pack": "sb-iron-gods",
+        "cr": 15.0,
+        "ac": 5,
+        "d_ac": -25.8,
+        "hp": 312,
+        "hp_ratio": 1.39
+      },
+      {
+        "name": "The Steward Of Stethelos",
+        "pack": "sb-return-of-runelords",
+        "cr": 19.0,
+        "ac": 15,
+        "d_ac": -20.8,
+        "hp": 173,
+        "hp_ratio": 0.61
+      },
+      {
+        "name": "Greater Verduous Ooze",
+        "pack": "sb-kingmaker",
+        "cr": 11.0,
+        "ac": 6,
+        "d_ac": -19.8,
+        "hp": 175,
+        "hp_ratio": 1.06
+      },
+      {
+        "name": "Dark Plasma Ooze",
+        "pack": "sb-mummys-mask",
+        "cr": 16.0,
+        "ac": 12,
+        "d_ac": -20.0,
+        "hp": 225,
+        "hp_ratio": 0.94
+      },
+      {
+        "name": "Putrid Ooze",
+        "pack": "sb-bestiaries4-6",
+        "cr": 11.0,
+        "ac": 7,
+        "d_ac": -18.8,
+        "hp": 172,
+        "hp_ratio": 1.04
+      },
+      {
+        "name": "Living Doldrums",
+        "pack": "sb-ruins-of-azlant",
+        "cr": 12.0,
+        "ac": 8,
+        "d_ac": -19.0,
+        "hp": 162,
+        "hp_ratio": 0.9
+      },
+      {
+        "name": "Dark Matter Entropic Ooze",
+        "pack": "sb-reign-of-winter",
+        "cr": 14.0,
+        "ac": 13,
+        "d_ac": -16.5,
+        "hp": 290,
+        "hp_ratio": 1.38
+      },
+      {
+        "name": "Erich Zann",
+        "pack": "sb-strange-aeons",
+        "cr": 15.0,
+        "ac": 13,
+        "d_ac": -17.8,
+        "hp": 75,
+        "hp_ratio": 0.33
+      },
+      {
+        "name": "Marcus Endrin",
+        "pack": "sb-curse-crimson-throne",
+        "cr": 13.0,
+        "ac": 11,
+        "d_ac": -17.2,
+        "hp": 91,
+        "hp_ratio": 0.47
+      },
+      {
+        "name": "Gilbrok The Tongue",
+        "pack": "sb-skull-shackles",
+        "cr": 12.0,
+        "ac": 10,
+        "d_ac": -17.0,
+        "hp": 74,
+        "hp_ratio": 0.41
+      },
+      {
+        "name": "Numoz Yantis",
+        "pack": "sb-tyrants-grasp",
+        "cr": 16.0,
+        "ac": 15,
+        "d_ac": -17.0,
+        "hp": 161,
+        "hp_ratio": 0.67
+      },
+      {
+        "name": "Adaptive Ooze",
+        "pack": "sb-ruins-of-azlant",
+        "cr": 7.0,
+        "ac": 4,
+        "d_ac": -16.8,
+        "hp": 85,
+        "hp_ratio": 0.81
+      }
+    ]
+  },
+  "ap_audit": {
+    "ap_summaries": [
+      {
+        "ap": "Kingmaker",
+        "pack": "sb-kingmaker",
+        "total_statblocks": 129,
+        "encounters_audited": 5,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.05
+      },
+      {
+        "ap": "Curse of the Crimson Throne",
+        "pack": "sb-curse-crimson-throne",
+        "total_statblocks": 115,
+        "encounters_audited": 5,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.1
+      },
+      {
+        "ap": "Carrion Crown",
+        "pack": "sb-carrion-crown",
+        "total_statblocks": 126,
+        "encounters_audited": 5,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.5
+      },
+      {
+        "ap": "Iron Gods",
+        "pack": "sb-iron-gods",
+        "total_statblocks": 129,
+        "encounters_audited": 5,
+        "tpk_pct": 5.0,
+        "avg_pc_kos": 0.5
+      },
+      {
+        "ap": "Hell's Rebels",
+        "pack": "sb-hells-rebels",
+        "total_statblocks": 140,
+        "encounters_audited": 5,
+        "tpk_pct": 10.0,
+        "avg_pc_kos": 0.55
+      },
+      {
+        "ap": "Reign of Winter",
+        "pack": "sb-reign-of-winter",
+        "total_statblocks": 140,
+        "encounters_audited": 5,
+        "tpk_pct": 5.0,
+        "avg_pc_kos": 0.55
+      },
+      {
+        "ap": "Mummy's Mask",
+        "pack": "sb-mummys-mask",
+        "total_statblocks": 138,
+        "encounters_audited": 5,
+        "tpk_pct": 30.0,
+        "avg_pc_kos": 1.35
+      },
+      {
+        "ap": "Rappan Athuk",
+        "pack": "sb-rappan-athuk",
+        "total_statblocks": 494,
+        "encounters_audited": 5,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.25
+      }
+    ],
+    "deadliest_encounters": [
+      {
+        "ap": "Mummy's Mask",
+        "name": "Graven Guardian Of Set",
+        "cr": 9.0,
+        "ac": 22,
+        "hp": 112,
+        "tpk_pct": 100.0,
+        "avg_pc_kos": 4.0,
+        "spells": []
+      },
+      {
+        "ap": "Hell's Rebels",
+        "name": "2x Elder Cordulegaster",
+        "cr": 7.0,
+        "ac": 20,
+        "hp": 85,
+        "tpk_pct": 50.0,
+        "avg_pc_kos": 2.5,
+        "spells": [
+          "Aqueous Orb",
+          "Confusion"
+        ]
+      },
+      {
+        "ap": "Mummy's Mask",
+        "name": "2x Burning Dervish",
+        "cr": 7.0,
+        "ac": 17,
+        "hp": 58,
+        "tpk_pct": 50.0,
+        "avg_pc_kos": 1.5,
+        "spells": []
+      },
+      {
+        "ap": "Iron Gods",
+        "name": "Gammenore",
+        "cr": 8.0,
+        "ac": 22,
+        "hp": 102,
+        "tpk_pct": 25.0,
+        "avg_pc_kos": 2.0,
+        "spells": []
+      },
+      {
+        "ap": "Reign of Winter",
+        "name": "Drakelands Sorcerer",
+        "cr": 9.0,
+        "ac": 24,
+        "hp": 92,
+        "tpk_pct": 25.0,
+        "avg_pc_kos": 1.5,
+        "spells": [
+          "Breath Weapon (cold)",
+          "Shout",
+          "Burning Hands",
+          "Fear",
+          "Fly",
+          "Resist Energy"
+        ]
+      },
+      {
+        "ap": "Carrion Crown",
+        "name": "2x Corpsewater Bog Mummy",
+        "cr": 7.0,
+        "ac": 20,
+        "hp": 95,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 1.5,
+        "spells": []
+      },
+      {
+        "ap": "Mummy's Mask",
+        "name": "Cultist Of Areshkagal",
+        "cr": 9.0,
+        "ac": 23,
+        "hp": 113,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 1.25,
+        "spells": [
+          "Cat's Grace"
+        ]
+      },
+      {
+        "ap": "Carrion Crown",
+        "name": "2x Acrietia",
+        "cr": 7.0,
+        "ac": 23,
+        "hp": 60,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 1.0,
+        "spells": []
+      },
+      {
+        "ap": "Rappan Athuk",
+        "name": "Droog (fighter 5)",
+        "cr": 8.0,
+        "ac": 18,
+        "hp": 94,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.75,
+        "spells": []
+      },
+      {
+        "ap": "Reign of Winter",
+        "name": "2x Dragon Legion Crossbowman",
+        "cr": 7.0,
+        "ac": 20,
+        "hp": 80,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.5,
+        "spells": []
+      },
+      {
+        "ap": "Curse of the Crimson Throne",
+        "name": "Cressida Kroft",
+        "cr": 9.0,
+        "ac": 23,
+        "hp": 97,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.25,
+        "spells": []
+      },
+      {
+        "ap": "Reign of Winter",
+        "name": "Caigreal",
+        "cr": 9.0,
+        "ac": 15,
+        "hp": 117,
+        "tpk_pct": 0.0,
+        "avg_pc_kos": 0.25,
+        "spells": [
+          "Dread Bolt",
+          "Bestow Curse",
+          "Disfiguring Touch",
+          "Death Knell"
+        ]
+      }
+    ]
+  }
+}
