@@ -1,0 +1,2104 @@
+[
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_speed",
+    "name": "Boots of Speed",
+    "slot": "feet",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 10,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "haste for 10 rounds/day",
+        "activation": "free",
+        "uses_per_day": 10
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- As a free action, the wearer of boots of speed can click her heels together, letting her act as though affected by a haste spell for up to 10 rounds each day"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_striding_and_springing",
+    "name": "Boots of Striding and Springing",
+    "slot": "feet",
+    "price_gp": 5500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "jump checks"
+    ],
+    "bonuses": [
+      {
+        "target": "speed",
+        "bonus_type": "enhancement",
+        "formula": "10",
+        "condition": ""
+      },
+      {
+        "target": "acrobatics",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "jump checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "enhanced speed and jumping",
+        "activation": "passive",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These boots increase the wearer's base land speed by 10 feet. In addition to this striding ability (considered an enhancement bonus), these boots allow the w"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_the_winterlands",
+    "name": "Boots of the Winterlands",
+    "slot": "feet",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- The wearer of these boots is able to travel across snow at her normal speed, leaving no tracks. Additionally, the boots enable her to travel at normal speed "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_levitation",
+    "name": "Boots of Levitation",
+    "slot": "feet",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "levitate on command",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These soft leather boots are incredibly light and comfortable, with thin soles reinforced by strips of tough hide that provide an unexpected amount of suppor"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:winged_boots",
+    "name": "Winged Boots",
+    "slot": "feet",
+    "price_gp": 16000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while flying"
+    ],
+    "bonuses": [
+      {
+        "target": "fly",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "while flying"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "fly for up to 5 minutes/flight",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: These boots appear to be ordinary footgear. On command, they sprout wings at the heel and let the wearer fly, without having to maintain concentration, as if affected by a fly spel"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_teleportation",
+    "name": "Boots of Teleportation",
+    "slot": "feet",
+    "price_gp": 49000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "teleport",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- When scrutinized closely, parts of these light gray boots appear to fade in and out of existence. Any character wearing this footwear may teleport three time"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:boots_of_the_earth",
+    "name": "Boots of the Earth",
+    "slot": "feet",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "move",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "against bull rush, reposition, or trip while planted"
+    ],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": "against bull rush, reposition, or trip while planted"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "fast healing 1 while planted",
+        "activation": "move",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These sturdy leather dwarven boots have soles made of thick gray marble. As a move action, the wearer can plant her feet and draw strength from the earth, ga"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_displacement_minor",
+    "name": "Cloak of Displacement, Minor",
+    "slot": "shoulders",
+    "price_gp": 24000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "20% miss chance"
+    ],
+    "bonuses": [
+      {
+        "target": "concealment",
+        "bonus_type": "untyped",
+        "formula": "20",
+        "condition": "20% miss chance"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This item appears to be a normal cloak, with a pattern very similar to a major cloak of displacement nocturnal designs, but when worn its magical properties "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_displacement_major",
+    "name": "Cloak of Displacement, Major",
+    "slot": "shoulders",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 15,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "activated; up to 15 rounds/day"
+    ],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "displacement for up to 15 rounds/day",
+        "activation": "standard",
+        "uses_per_day": 15
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Embroidered with images of falling stars and pale moons, this item appears to be a normal cloak, but on command its magical properties distort and warp light"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_arachnida",
+    "name": "Cloak of Arachnida",
+    "slot": "shoulders",
+    "price_gp": 14000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "against poison from spiders"
+    ],
+    "bonuses": [
+      {
+        "target": "fort",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "against poison from spiders"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "web",
+        "activation": "standard",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This red and violet silk garment, delicately embroidered with a barely perceptible web-like pattern, gives the wearer the ability to climb as if a spider cli"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_manta_ray",
+    "name": "Cloak of the Manta Ray",
+    "slot": "shoulders",
+    "price_gp": 7200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "in manta ray form"
+    ],
+    "bonuses": [
+      {
+        "target": "nac",
+        "bonus_type": "natural",
+        "formula": "3",
+        "condition": "in manta ray form"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This cloak appears to be made of leather until the wearer enters salt water. At that time, the cloak of the manta ray adheres to the individual, and he appea"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_the_bat",
+    "name": "Cloak of the Bat",
+    "slot": "shoulders",
+    "price_gp": 26000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Fashioned of dark brown or black cloth, this cloak bestows a +5 competence bonus on Stealth checks. The wearer is also able to hang upside down from the ceil"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cloak_of_etherealness",
+    "name": "Cloak of Etherealness",
+    "slot": "shoulders",
+    "price_gp": 55000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "ethereal jaunt; up to 10 minutes/day",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This silvery gray cloak seems to absorb light rather than be illuminated by it. On command, the cloak makes its wearer ethereal (as the ethereal jaunt spell)"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mantle_of_spell_resistance",
+    "name": "Mantle of Spell Resistance",
+    "slot": "chest",
+    "price_gp": 90000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "spellResist",
+        "bonus_type": "untyped",
+        "formula": "21",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This light mantle bears a variety of mysterious symbols. When worn over normal clothing or armor, this magical garment grants the wearer spell resistance 21."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:muleback_cords",
+    "name": "Muleback Cords",
+    "slot": "shoulders",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "carrying capacity only; not combat, breaking items, or other Strength checks"
+    ],
+    "bonuses": [
+      {
+        "target": "str",
+        "bonus_type": "untyped",
+        "formula": "8",
+        "condition": "carrying capacity only; not combat, breaking items, or other Strength checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These thick leather cords wrap around the wearer's biceps and shoulders. When worn, they make the wearer's muscles appear larger than normal. The wearer trea"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:quick_runner_s_shirt",
+    "name": "Quick Runner's Shirt",
+    "slot": "chest",
+    "price_gp": 1000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "swift",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "extra move action, then end turn",
+        "activation": "swift",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: This shirt is made of light, gossamer-thin fabric embroidered with arrangements of winged feet. Once per day as a swift action, the wearer can take an additional move action to mov"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:aegis_of_recovery",
+    "name": "Aegis of Recovery",
+    "slot": "neck",
+    "price_gp": 1500,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "saving throws to recover from continuing effects"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "resistance",
+        "formula": "2",
+        "condition": "saving throws to recover from continuing effects"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: An aegis of recovery grants its wearer a +2 resistance bonus on all saving throws made to recover from a continuing effect, such as ongoing poison damage, daily saving throws again"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:stone_of_good_luck_luckstone",
+    "name": "Stone of Good Luck (luckstone)",
+    "slot": "pf-wondrous",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "ability checks"
+    ],
+    "bonuses": [
+      {
+        "target": "allSavingThrows",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": ""
+      },
+      {
+        "target": "skills",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": ""
+      },
+      {
+        "target": "skills",
+        "bonus_type": "luck",
+        "formula": "1",
+        "condition": "ability checks"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This small bit of agate grants its possessor a +1 luck bonus on saving throws, ability checks, and skill checks."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:clear_spindle_ioun_stone",
+    "name": "Clear Spindle Ioun Stone",
+    "slot": "pf-wondrous",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "protection from alignment spell; drains stone",
+        "activation": "immediate",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: instructions: >- Only 75% of normal ioun stones grant resonant powers when placed in a wayfinder. Rules about Ioun Stones unidentified: A clear prism with 10 or more s"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:pink_rhomboid_ioun_stone_cracked",
+    "name": "Pink Rhomboid Ioun Stone, Cracked",
+    "slot": "pf-wondrous",
+    "price_gp": 3400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "chosen Endurance-affected check"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "4",
+        "condition": "chosen Endurance-affected check"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: instructions: >- Update the context note on the changes tab of this item to reflect the chosen check type. This check type is chosen when the stone is created. Delete "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:vibrant_purple_prism_ioun_stone",
+    "name": "Vibrant Purple Prism Ioun Stone",
+    "slot": "pf-wondrous",
+    "price_gp": 36000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: instructions: >- Stored spells in the vibrant purple stone must be placed by a spellcaster but can be used by anyone (see @UUID[Compendium.pf-content.pf-wondrous.Item."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_evasion",
+    "name": "Ring of Evasion",
+    "slot": "ring",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring continually grants the wearer the ability to avoid damage as if she had evasion. Whenever she makes a Reflex saving throw to determine whether she "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_freedom_of_movement",
+    "name": "Ring of Freedom of Movement",
+    "slot": "ring",
+    "price_gp": 40000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This gold ring allows the wearer to act as if continually under the effect of a freedom of movement spell."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_force_shield",
+    "name": "Ring of Force Shield",
+    "slot": "ring",
+    "price_gp": 8500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while activated"
+    ],
+    "bonuses": [
+      {
+        "target": "ac",
+        "bonus_type": "shield",
+        "formula": "2",
+        "condition": "while activated"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "See source prose for specified spell-like, triggered, or utility effect.",
+        "activation": "passive",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring generates a shield-sized (and shield-shaped) wall of force that stays with the ring and can be wielded by the wearer as if it were a heavy shield ("
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_counterspells",
+    "name": "Ring of Counterspells",
+    "slot": "ring",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Upon first examination, this ring seems to be a ring of spell storing. However, while it allows a single spell of 1st through 6th level to be cast into it, t"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_sustenance",
+    "name": "Ring of Sustenance",
+    "slot": "ring",
+    "price_gp": 2500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "See source prose for specified spell-like, triggered, or utility effect.",
+        "activation": "passive",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring continually provides its wearer with life-sustaining nourishment. The ring also refreshes the body and mind; its wearer only needs to sleep 2 hours"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_spell_turning",
+    "name": "Ring of Spell Turning",
+    "slot": "ring",
+    "price_gp": 100000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "spell turning; reflects up to 9 spell levels",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Up to three times per day on command, this simple platinum band automatically reflects the next nine levels of spells cast at the wearer, exactly as if spell"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_invisibility",
+    "name": "Ring of Invisibility",
+    "slot": "ring",
+    "price_gp": 20000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "invisibility",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- By activating this simple silver ring, the wearer can benefit from invisibility, as the spell."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_blinking",
+    "name": "Ring of Blinking",
+    "slot": "ring",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "blink",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- On command, this ring makes the wearer blink, as the blink spell."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_regeneration",
+    "name": "Ring of Regeneration",
+    "slot": "ring",
+    "price_gp": 90000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This white gold ring is generally set with a large green sapphire. When worn, the ring continually allows a living wearer to heal 1 point of damage per round"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_mind_shielding",
+    "name": "Ring of Mind Shielding",
+    "slot": "ring",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring is usually of fine workmanship and wrought from heavy gold. The wearer is continually immune to detect thoughts, discern lies, and any attempt to m"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_feather_falling",
+    "name": "Ring of Feather Falling",
+    "slot": "ring",
+    "price_gp": 2200,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "feather fall when falling more than 5 feet",
+        "activation": "triggered",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring is crafted with a feather pattern all around its edge. It acts exactly like a feather fall spell, and activates immediately if the wearer falls mor"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_energy_resistance_minor",
+    "name": "Ring of Energy Resistance, Minor",
+    "slot": "ring",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "chosen energy type"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "10",
+        "condition": "chosen energy type"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Rings of this type come in a wide variety of designs and colorations, typically related to the types of energy they defend against. These rings continually p"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_energy_resistance_major",
+    "name": "Ring of Energy Resistance, Major",
+    "slot": "ring",
+    "price_gp": 28000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "chosen energy type"
+    ],
+    "bonuses": [
+      {
+        "target": "energy_resist",
+        "bonus_type": "resistance",
+        "formula": "20",
+        "condition": "chosen energy type"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Rings of this type come in a wide variety of designs and colorations, typically related to the types of energy they defend against. These rings continually p"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_chameleon_power",
+    "name": "Ring of Chameleon Power",
+    "slot": "ring",
+    "price_gp": 12700,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while blended"
+    ],
+    "bonuses": [
+      {
+        "target": "stealth",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "while blended"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- As a free action, the wearer of this ring can gain the ability to magically blend in with her surroundings. This provides a +10 competence bonus on her Steal"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_friend_shield",
+    "name": "Ring of Friend Shield",
+    "slot": "ring",
+    "price_gp": 50000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "shield other with paired ring wearer",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These curious rings always come in pairs. A ring of friend shield without its mate is useless. Either wearer of one of a pair of the rings can, at any time, "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_telekinesis",
+    "name": "Ring of Telekinesis",
+    "slot": "ring",
+    "price_gp": 75000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "telekinesis",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring, knotted with metallic tendrils encasing a setting of red and amber gemstones, allows the caster to use the spell telekinesis on command, lifting a"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:ring_of_three_wishes",
+    "name": "Ring of Three Wishes",
+    "slot": "ring",
+    "price_gp": 120000,
+    "source_origin": "codex_luna",
+    "dependency_status": "consumable_or_mount",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": true,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "wish; one per remaining ruby",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This ring is set with three rubies. Each ruby stores a wish spell, activated by the ring. When a wish is used, that ruby disappears. For a randomly generated"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:wings_of_flying",
+    "name": "Wings of Flying",
+    "slot": "shoulders",
+    "price_gp": 54000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "while flying"
+    ],
+    "bonuses": [
+      {
+        "target": "fly",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "while flying"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- A pair of these wings might appear to be nothing more than a plain cloak of old, black cloth, or they could be as elegant as a long cape of blue feathers. Wh"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:handy_haversack",
+    "name": "Handy Haversack",
+    "slot": "slotless",
+    "price_gp": 2000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: >- Craft Wondrous Item, secret chest description: unidentified: >- A backpack of this sort appears to be well made, well used, and quite ordinary. It has two side pouc"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robe_of_eyes",
+    "name": "Robe of Eyes",
+    "slot": "body",
+    "price_gp": 120000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "retains Dexterity bonus when flat-footed"
+    ],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": ""
+      },
+      {
+        "target": "ac",
+        "bonus_type": "untyped",
+        "formula": "0",
+        "condition": "retains Dexterity bonus when flat-footed"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This valuable garment appears to be a normal robe until it is put on. Its wearer is able to see in all directions at the same moment due to scores of visible"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:robe_of_blending",
+    "name": "Robe of Blending",
+    "slot": "body",
+    "price_gp": 8400,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "alter self for 1 hour",
+        "activation": "standard",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Once per day this simple woolen robe allows you to assume the form of another humanoid creature, as if using alter self. This change lasts for 1 hour, althou"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:scarab_of_protection",
+    "name": "Scarab of Protection",
+    "slot": "neck",
+    "price_gp": 38000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This device appears to be a jade medallion in the shape of a beetle. If it is held for 1 round, an inscription appears on its surface letting the holder know"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:goggles_of_night",
+    "name": "Goggles of Night",
+    "slot": "eyes",
+    "price_gp": 12000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- The lenses of this item are made of violet crystal. Even though the lenses are opaque, when placed over the eyes of the wearer, they enable him to see normal"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:eyes_of_doom",
+    "name": "Eyes of Doom",
+    "slot": "eyes",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "doom gaze attack; fear gaze 1/week",
+        "activation": "standard",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These crystal lenses fit over the user's eyes, enabling him to cast doom upon those around him (one target per round) as a gaze attack, except that the weare"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_telepathy",
+    "name": "Helm of Telepathy",
+    "slot": "head",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "suggestion with telepathic message",
+        "activation": "standard",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This pale metal or ivory helm covers much of the head when worn. The wearer can use detect thoughts at will. Furthermore, he can send a telepathic message to"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_teleportation",
+    "name": "Helm of Teleportation",
+    "slot": "head",
+    "price_gp": 73500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "teleport",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- A character wearing this helm may teleport three times per day, instantly transporting himself and objects he might be carrying on his person to a designated"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:helm_of_brilliance",
+    "name": "Helm of Brilliance",
+    "slot": "head",
+    "price_gp": 125000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This normal-looking helm takes its true form and manifests its powers when the user dons it and speaks the command word. Made of brilliant silver and polishe"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:amulet_of_proof_against_detection_and_location",
+    "name": "Amulet of Proof Against Detection and Location",
+    "slot": "neck",
+    "price_gp": 35000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This silver amulet protects the wearer from scrying and magical location just as a nondetection spell does. If a divination spell is attempted against the we"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:periapt_of_proof_against_poison",
+    "name": "Periapt of Proof Against Poison",
+    "slot": "neck",
+    "price_gp": 27000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This item is a brilliant-cut black gem on a delicate silver chain meant to be worn about the neck. The wearer is immune to poison, although poisons active wh"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:periapt_of_wound_closure",
+    "name": "Periapt of Wound Closure",
+    "slot": "neck",
+    "price_gp": 15000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This stone is bright blue and dangles on a silver chain meant to be worn on the neck. The wearer of this periapt automatically becomes stable if his hit poin"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gloves_of_arrow_snaring",
+    "name": "Gloves of Arrow Snaring",
+    "slot": "hands",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 2,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "act as if possessing Snatch Arrows feat",
+        "activation": "immediate",
+        "uses_per_day": 2
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Once worn, these snug gloves seem to meld with the hands, becoming almost invisible to casual observation. Twice per day, the wearer can act as if he had the"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:gauntlets_of_the_skilled_maneuver",
+    "name": "Gauntlets of the Skilled Maneuver",
+    "slot": "hands",
+    "price_gp": 4000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "one maneuver type chosen at creation"
+    ],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "one maneuver type chosen at creation"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: The wearer of these gauntlets gains a +2 bonus on one type of combat maneuver check (such as bull rush, disarm, or steal) chosen by the creator when the item is created."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bracers_of_archery_lesser",
+    "name": "Bracers of Archery, Lesser",
+    "slot": "wrists",
+    "price_gp": 5000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "with bows"
+    ],
+    "bonuses": [
+      {
+        "target": "rattack",
+        "bonus_type": "competence",
+        "formula": "1",
+        "condition": "with bows"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These wristbands appear similar to greater bracers of archery, though they are typically constructed of lighter material. They function as greater bracers of"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bracers_of_archery_greater",
+    "name": "Bracers of Archery, Greater",
+    "slot": "wrists",
+    "price_gp": 25000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "with bow type wearer is proficient with",
+      "with bow type wearer is proficient with"
+    ],
+    "bonuses": [
+      {
+        "target": "rattack",
+        "bonus_type": "competence",
+        "formula": "2",
+        "condition": "with bow type wearer is proficient with"
+      },
+      {
+        "target": "rdamage",
+        "bonus_type": "competence",
+        "formula": "1",
+        "condition": "with bow type wearer is proficient with"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- These bracers look like normal protective wear. They empower the wearer to use any bow (not including crossbows) as if she were proficient in its use. If she"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:swarmbane_clasp",
+    "name": "Swarmbane Clasp",
+    "slot": "neck",
+    "price_gp": 3000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: An ancient fossilized insect lies trapped within this ornate amber clasp, impaled by the long golden pin that fastens the wearer's cloak. The wearer's weapons, unarmed attacks, and"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:four_leaf_clover",
+    "name": "Four-Leaf Clover",
+    "slot": "slotless",
+    "price_gp": 3750,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "one ability check, saving throw, or skill check; 3/day"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "luck",
+        "formula": "2",
+        "condition": "one ability check, saving throw, or skill check; 3/day"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "boost one check",
+        "activation": "free",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: Craft Wondrous Item, divine favor description: unidentified: >- This curio is a four-leaf clover that was harvested from the wild and preserved. Typically encased in g"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:pauldrons_of_the_bull",
+    "name": "Pauldrons of the Bull",
+    "slot": "shoulders",
+    "price_gp": 10000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "against bull rush"
+    ],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "against bull rush"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "bull rush check twice, take better result",
+        "activation": "passive",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: These steel pauldrons are engraved with images of charging bulls. When their wearer makes a bull rush combat maneuver, she can make the check twice and take the better result. Furt"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:juggernaut_s_pauldrons",
+    "name": "Juggernaut's Pauldrons",
+    "slot": "shoulders",
+    "price_gp": 40000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "immediate",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "immediate action after wearer kills an opponent"
+    ],
+    "bonuses": [
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "4",
+        "condition": ""
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "deadly juggernaut after killing opponent",
+        "activation": "immediate",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: These massive pauldrons take the shape of a pair of clenched fists made of beaten bronze. They bestow a +4 bonus on CMD, and grant the wearer the ferocity ability ( Bestiary 300). "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:mask_of_stony_demeanor",
+    "name": "Mask of Stony Demeanor",
+    "slot": "head",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "Bluff checks to lie",
+      "Bluff checks to feint",
+      "Bluff checks to pass a hidden message"
+    ],
+    "bonuses": [
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "10",
+        "condition": "Bluff checks to lie"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "competence",
+        "formula": "5",
+        "condition": "Bluff checks to feint"
+      },
+      {
+        "target": "skills",
+        "bonus_type": "penalty",
+        "formula": "-5",
+        "condition": "Bluff checks to pass a hidden message"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: When worn, this mask transforms the wearer's face into a stone statue and its voice into an emotionless monotone. Though it allows the wearer to speak, its facial expressions and v"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:belt_of_superior_maneuvers_2",
+    "name": "Belt of Superior Maneuvers +2",
+    "slot": "belt",
+    "price_gp": 8000,
+    "source_origin": "codex_luna",
+    "dependency_status": "class_feature_dependent",
+    "depends_on": [
+      "class_feature:brawler:martial_flexibility"
+    ],
+    "activation": "free",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": true,
+    "conditions": [
+      "chosen combat maneuver",
+      "brawler gains one additional daily use of martial flexibility"
+    ],
+    "bonuses": [
+      {
+        "target": "cmb",
+        "bonus_type": "enhancement",
+        "formula": "2",
+        "condition": "selected maneuver; 1 round"
+      },
+      {
+        "target": "cmd",
+        "bonus_type": "untyped",
+        "formula": "2",
+        "condition": "against selected maneuver; 1 round"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "selected combat maneuver bonus for 1 round",
+        "activation": "free",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: instructions: >- If your actor has the Brawler class, and the Martial Flexibility class feature, you can add 1 to the available daily uses of this feature. unidentifie"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:wanderer_s_scarf",
+    "name": "Wanderer's Scarf",
+    "slot": "pf-magic-items",
+    "price_gp": 7812,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Dyed in somber shades of gray and tipped with treated shards of bone instead of blade-tips, this +1 bladed scarf is predominantly used by wandering Varisian "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:midsummer_sickle",
+    "name": "Midsummer Sickle",
+    "slot": "pf-magic-items",
+    "price_gp": 7806,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Created by the druids of the Green Faith, this +1 mithral spell storing sickle serves as a divine focus for druids. It can only store spells on the druid spe"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:everflowing_aspergillum",
+    "name": "Everflowing Aspergillum",
+    "slot": "pf-magic-items",
+    "price_gp": 7805,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "full_round",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "dispense holy water as ranged touch attack",
+        "activation": "full_round",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- The holy water in this +1 battle aspergillum never runs dry. However, the water vanishes 1 round after leaving the aspergillum, so it cannot be collected. As"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shooting_starknife",
+    "name": "Shooting Starknife",
+    "slot": "pf-magic-items",
+    "price_gp": 7724,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "jump with +20 bonus",
+        "activation": "standard",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This bright +1 starknife is engraved with a beautiful moth icon. When wielded, it leaves a trail of harmless starry motes that shed light as a candle in any "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:dagger_of_venom",
+    "name": "Dagger of Venom",
+    "slot": "pf-magic-items",
+    "price_gp": 8302,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "poison effect, DC 14, on creature struck this round",
+        "activation": "free",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This black +1 dagger has a serrated edge. It allows the wielder to use a poison effect (as the spell, save DC 14) upon a creature struck by the blade once pe"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:buoyant_harpoon",
+    "name": "Buoyant Harpoon",
+    "slot": "pf-magic-items",
+    "price_gp": 8305,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- Commonly used by Erutaki hunters and whalers, this +1 harpoon is wrapped in fur, and several small gourds dangle from the weapon and the rope attached to it."
+  },
+  {
+    "entity_type": "item",
+    "id": "item:cave_dweller_s_greataxe",
+    "name": "Cave Dweller's Greataxe",
+    "slot": "pf-magic-items",
+    "price_gp": 8305,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "free",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "slow then possible petrification on hit",
+        "activation": "free",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- A cave dweller's greataxe appears to be a thin slab of stone crudely lashed to a bone haft. It's as serviceable as a metal weapon of the same type would be, "
+  },
+  {
+    "entity_type": "item",
+    "id": "item:akitonian_blade",
+    "name": "Akitonian Blade",
+    "slot": "pf-magic-items",
+    "price_gp": 8311,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This delicate-looking +1 bill imparts to its wielder the grace and agility of one born in the low gravity of the red planet Akiton. When holding the blade, t"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:leng_flail_lesser",
+    "name": "Leng Flail, Lesser",
+    "slot": "pf-magic-items",
+    "price_gp": 8315,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "See source prose for specified spell-like, triggered, or utility effect.",
+        "activation": "passive",
+        "uses_per_day": -1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- The immense and inscrutable Leng spiders are known to construct makeshift flails by linking nearby debris, such as rocks or skulls, with their own extruded w"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:rusting_teeth_of_the_rough",
+    "name": "Rusting Teeth of the Rough",
+    "slot": "pf-magic-items",
+    "price_gp": 8320,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "passive",
+    "uses_per_day": -1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This +1 greataxe has a corroded edge that constantly sheds metal shards and rusty powder, though the blade never gets any smaller and this doesn't weaken the"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:shearing_sword",
+    "name": "Shearing Sword",
+    "slot": "pf-magic-items",
+    "price_gp": 8350,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 3,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "force field for 1 minute",
+        "activation": "standard",
+        "uses_per_day": 3
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This +1 greatsword is often found among the robot-hunters of Numeria. Three times per day as a standard action, the wielder can envelop the blade with a razo"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:spear_of_the_watchful_guardian",
+    "name": "Spear of the Watchful Guardian",
+    "slot": "pf-magic-items",
+    "price_gp": 8462,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [
+      {
+        "target": "perception",
+        "bonus_type": "insight",
+        "formula": "2",
+        "condition": ""
+      },
+      {
+        "target": "attack",
+        "bonus_type": "competence",
+        "formula": "1",
+        "condition": "once/day, add after failed attack roll"
+      }
+    ],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "change weapon physical properties for 5 minutes",
+        "activation": "standard",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: value: >- This magically strengthened bronze-tipped +1 spear enables its wielder to better face a variety of foes. Originally created by priests of Nethys for use by t"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:talisman_of_danger_sense_greater",
+    "name": "Talisman of Danger Sense, Greater",
+    "slot": "neck",
+    "price_gp": 7500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "triggered",
+    "uses_per_day": 1,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "anticipate peril on first initiative roll",
+        "activation": "triggered",
+        "uses_per_day": 1
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: Craft Wondrous Item, anticipate peril description: unidentified: These talismans are inscribed with depictions of predatory animals. value: >- A greater talisman funct"
+  },
+  {
+    "entity_type": "item",
+    "id": "item:bag_of_tricks_rust",
+    "name": "Bag of Tricks, Rust",
+    "slot": "slotless",
+    "price_gp": 8500,
+    "source_origin": "codex_luna",
+    "dependency_status": "standalone",
+    "depends_on": [],
+    "activation": "standard",
+    "uses_per_day": 2,
+    "is_consumable": false,
+    "is_mount_only": false,
+    "is_conditional": false,
+    "conditions": [],
+    "bonuses": [],
+    "feature_modifiers": [],
+    "granted_actions": [
+      {
+        "name": "draw animal; maximum 2/day, 10/week",
+        "activation": "standard",
+        "uses_per_day": 2
+      }
+    ],
+    "confidence": 0.78,
+    "rule_citation": "Source prose: description: >- Craft Wondrous Item, summon nature's ally III description: unidentified: >- This small sack looks empty at first glance. Anyone reaching into the bag feels a small,"
+  }
+]

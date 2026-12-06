@@ -1,0 +1,595 @@
+[
+  {
+    "entity_type": "spell",
+    "id": "spell:dispel_magic",
+    "name": "Dispel Magic",
+    "level": 3,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "dispel",
+    "mechanics": {
+      "dispel_max_buffs": 1,
+      "check_bonus_cap": 10,
+      "can_area_dispel": false
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:dispel_magic_greater",
+    "name": "Dispel Magic, Greater",
+    "level": 6,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "dispel",
+    "mechanics": {
+      "dispel_max_buffs": "floor(@cl / 4)",
+      "check_bonus_cap": 20,
+      "can_area_dispel": true
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:stoneskin",
+    "name": "Stoneskin",
+    "level": 4,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "dr_pool",
+    "mechanics": {
+      "dr_amount": 10,
+      "dr_bypass": [
+        "adamantine"
+      ],
+      "pool_formula": "min(150, @cl * 10)"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:protection_from_energy",
+    "name": "Protection from Energy",
+    "level": 3,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "fort",
+    "effect_kind": "energy_pool",
+    "mechanics": {
+      "energy_types": [
+        "acid",
+        "cold",
+        "electricity",
+        "fire",
+        "sonic"
+      ],
+      "pool_formula": "min(120, @cl * 12)"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:resist_energy",
+    "name": "Resist Energy",
+    "level": 2,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "fort",
+    "effect_kind": "energy_pool",
+    "mechanics": {
+      "energy_types": [
+        "acid",
+        "cold",
+        "electricity",
+        "fire",
+        "sonic"
+      ],
+      "resist_formula": "10 + 10 * gte(@cl, 7) + 10 * gte(@cl, 11)"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:dimension_door",
+    "name": "Dimension Door",
+    "level": 4,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "teleport",
+    "mechanics": {
+      "range_sq": "80 + 8 * @cl",
+      "ends_turn": true,
+      "provokes_aoo": false
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:black_tentacles",
+    "name": "Black Tentacles",
+    "level": 4,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "grapple_zone",
+    "mechanics": {
+      "radius_ft": 20,
+      "cmb_formula": "@cl + 5",
+      "dmg_formula": "1d6 + 4",
+      "difficult_terrain": true
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:create_pit",
+    "name": "Create Pit",
+    "level": 2,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "ref",
+    "effect_kind": "hazard_zone",
+    "mechanics": {
+      "depth_ft_formula": "min(30, floor(@cl / 2) * 10)",
+      "fall_dmg_formula": "3d6",
+      "save_negates": true
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:spiked_pit",
+    "name": "Spiked Pit",
+    "level": 4,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "ref",
+    "effect_kind": "hazard_zone",
+    "mechanics": {
+      "depth_ft_formula": "min(30, floor(@cl / 2) * 10)",
+      "fall_dmg_formula": "3d6 + spikes",
+      "save_negates": true
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:acid_pit",
+    "name": "Acid Pit",
+    "level": 4,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "ref",
+    "effect_kind": "hazard_zone",
+    "mechanics": {
+      "depth_ft_formula": "min(30, floor(@cl / 2) * 10)",
+      "fall_dmg_formula": "3d6 + acid",
+      "save_negates": true
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:grease",
+    "name": "Grease",
+    "level": 1,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "ref",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Makes 10-ft. square or one object slippery.\n\nA grease spell covers a solid surface with a layer of slippery grease. Any creature in the area when the spell is cast must make a successful Reflex save or fall. A creature can walk within or through the area of grease at half normal speed with a DC 10 Acrobatics check. Failure means it can't move that round (and must then make a Reflex save or fall), while failure by 5 or more means it falls (see the Acrobatics skill for details). Creatures that do not move on their turn do not need to make this check and are not considered flat-footed.\n The spell can also be used to create a greasy coating on an item. Material objects not in use are always affected by this spell, while an object wielded or employed by a creature requires its bearer to make a Reflex saving throw to avoid the effect. If the initial saving throw fails, the creature immediately drops the item. A saving throw must be made in each round that the creature attempts to pick up or "
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:stinking_cloud",
+    "name": "Stinking Cloud",
+    "level": 3,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "fort",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Nauseating vapors, 1 round/level.\n\nStinking cloud creates a bank of fog like that created by fog cloud , except that the vapors are nauseating. Living creatures in the cloud become nauseated. This condition lasts as long as the creature is in the cloud and for 1d4+1 rounds after it leaves. (Roll separately for each nauseated character.) Any creature that succeeds on its save but remains in the cloud must continue to save each round on your turn. This is a poison effect.\n Stinking cloud can be made permanent with a permanency spell. A permanent stinking cloud dispersed by wind reforms in 10 minutes."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:cloudkill",
+    "name": "Cloudkill",
+    "level": 5,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "fort",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Kills 3 HD or less; 4-6 HD save or die; 6+ HD take Con damage.\n\nThis spell generates a bank of fog, similar to a fog cloud , except that its vapors are yellowish green and poisonous. These vapors automatically kill any living creature with 3 or fewer HD (no save). A living creature with 4 to 6 HD is slain unless it succeeds on a Fortitude save (in which case it takes 1d4 points of Constitution damage on your turn each round while in the cloud).\n A living creature with 6 or more HD takes 1d4 points of Constitution damage on your turn each round while in the cloud (a successful Fortitude save halves this damage). Holding one's breath doesn't help, but creatures immune to poison are unaffected by the spell.\n Unlike a fog cloud , the cloudkill moves away from you at 10 feet per round, rolling along the surface of the ground.\n Figure out the cloud's new spread each round based on its new point of origin, which is 10 feet farther away from the point of origin where you cast the spell.\n Becau"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:acid_fog",
+    "name": "Acid Fog",
+    "level": 6,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Fog deals acid damage.\n\nAcid fog creates a billowing mass of misty vapors like the solid fog spell. In addition to slowing down creatures and obscuring sight, this spell's vapors are highly acidic. Each round on your turn, starting when you cast the spell, the fog deals 2d6 points of acid damage to each creature and object within it."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:see_invisibility",
+    "name": "See Invisibility",
+    "level": 2,
+    "school": "divination",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "utility",
+    "mechanics": {
+      "rules_text": "Reveals invisible creatures or objects.\n\nYou can see any objects or beings that are invisible within your range of vision, as well as any that are ethereal, as if they were normally visible. Such creatures are visible to you as translucent shapes, allowing you easily to discern the difference between visible, invisible, and ethereal creatures.\n The spell does not reveal the method used to obtain invisibility. It does not reveal illusions or enable you to see through opaque objects. It does not reveal creatures who are simply hiding, concealed, or otherwise hard to see.\n See invisibility can be made permanent with a permanency spell."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:true_seeing",
+    "name": "True Seeing",
+    "level": 6,
+    "school": "divination",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "utility",
+    "mechanics": {
+      "rules_text": "Lets you see all things as they really are.\n\nYou confer on the subject the ability to see all things as they actually are. The subject sees through normal and magical darkness, notices secret doors hidden by magic, sees the exact locations of creatures or objects under blur or displacement effects, sees invisible creatures or objects normally, sees through illusions, and sees the true form of polymorphed, changed, or transmuted things. Further, the subject can focus its vision to see into the Ethereal Plane (but not into extradimensional spaces). The range of true seeing conferred is 120 feet.\n True seeing , however, does not penetrate solid objects. It in no way confers X-ray vision or its equivalent. It does not negate concealment, including that caused by fog and the like. True seeing does not help the viewer see through mundane disguises, spot creatures who are simply hiding, or notice secret doors hidden by mundane means. In addition, the spell effects cannot be further enhanced w"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:freedom_of_movement",
+    "name": "Freedom of Movement",
+    "level": 4,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "defense_immunity",
+    "mechanics": {
+      "rules_text": "Subject moves normally despite impediments to movement.\n\nThis spell enables you or a creature you touch to move and attack normally for the duration of the spell, even under the influence of magic that usually impedes movement, such as paralysis, solid fog , slow , and web . All combat maneuver checks made to grapple the target automatically fail. The subject automatically succeeds on any combat maneuver checks and Escape Artist checks made to escape a grapple or a pin.\n The spell also allows the subject to move and attack normally while underwater, even with slashing weapons such as axes and swords or with bludgeoning weapons such as flails, hammers, and maces, provided that the weapon is wielded in the hand rather than hurled. The freedom of movement spell does not, however, grant water breathing."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:death_ward",
+    "name": "Death Ward",
+    "level": 4,
+    "school": "necromancy",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "defense_immunity",
+    "mechanics": {
+      "rules_text": "Grants bonuses against death spells and negative energy.\n\nThe subject gains a +4 morale bonus on saves against all death spells and magical death effects. The subject is granted a save to negate such effects even if one is not normally allowed. The subject is immune to energy drain and any negative energy effects, including channeled negative energy.\n This spell does not remove negative levels that the subject has already gained, but it does remove the penalties from negative levels for the duration of its effect.\n Death ward does not protect against other sorts of attacks, even if those attacks might be lethal."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:heroism_greater",
+    "name": "Heroism, Greater",
+    "level": 6,
+    "school": "enchantment",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "buff",
+    "mechanics": {
+      "rules_text": "Gives +4 bonus on attack rolls, saves, skill checks; immunity to fear; temporary hp.\n\nThis spell functions like heroism , except the creature gains a +4 morale bonus on attack rolls, saves, and skill checks, immunity to fear effects, and temporary hit points equal to your caster level (maximum 20)."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:enervation",
+    "name": "Enervation",
+    "level": 4,
+    "school": "necromancy",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "damage",
+    "mechanics": {
+      "rules_text": "Subject gains 1d4 negative levels.\n\nYou point your finger and fire a black ray of negative energy that suppresses the life force of any living creature it strikes. You must make a ranged touch attack to hit. If you hit, the subject gains 1d4 temporary negative levels (see Special Abilities). Negative levels stack.\n Assuming the subject survives, it regains lost levels after a number of hours equal to your caster level (maximum 15 hours). Usually, negative levels have a chance of becoming permanent, but the negative levels from enervation don't last long enough to do so.\n An undead creature struck by the ray gains 1d4 \u00d7 5 temporary hit points for 1 hour."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:ray_of_exhaustion",
+    "name": "Ray of Exhaustion",
+    "level": 3,
+    "school": "necromancy",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "fort",
+    "effect_kind": "debuff",
+    "mechanics": {
+      "rules_text": "Ray makes subject exhausted.\n\nA black ray projects from your pointing finger. You must succeed on a ranged touch attack with the ray to strike a target.\n The subject is immediately exhausted for the spell's duration. A successful Fortitude save means the creature is only fatigued.\n A character that is already fatigued instead becomes exhausted.\n This spell has no effect on a creature that is already exhausted. Unlike normal exhaustion or fatigue, the effect ends as soon as the spell's duration expires."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:wall_of_force",
+    "name": "Wall of Force",
+    "level": 5,
+    "school": "evocation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "utility",
+    "mechanics": {
+      "rules_text": "Wall is immune to damage.\n\nA wall of force creates an invisible wall of pure force. The wall cannot move and is not easily destroyed. A wall of force is immune to dispel magic , although a mage's disjunction can still dispel it. A wall of force can be damaged by spells as normal, except for disintegrate , which automatically destroys it. It can be damaged by weapons and supernatural abilities, but a wall of force has hardness 30 and a number of hit points equal to 20 per caster level. Contact with a sphere of annihilation or rod of cancellation instantly destroys a wall of force .\n Breath weapons and spells cannot pass through a wall of force in either direction, although dimension door , teleport , and similar effects can bypass the barrier. It blocks ethereal creatures as well as material ones (though ethereal creatures can usually circumvent the wall by going around it, through material floors and ceilings). Gaze attacks can operate through a wall of force .\n The caster can form the"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:wall_of_fire",
+    "name": "Wall of Fire",
+    "level": 4,
+    "school": "evocation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "damage",
+    "mechanics": {
+      "rules_text": "2d4 fire damage to 10 ft. and 1d4 to 20 ft. Passing through wall deals 2d6 damage +1/level.\n\nAn immobile, blazing curtain of shimmering violet fire springs into existence. One side of the wall, selected by you, sends forth waves of heat, dealing 2d4 points of fire damage to creatures within 10 feet and 1d4 points of fire damage to those past 10 feet but within 20 feet. The wall deals this damage when it appears, and to all creatures in the area on your turn each round. In addition, the wall deals 2d6 points of fire damage + 1 point of fire damage per caster level (maximum +20) to any creature passing through it. The wall deals double damage to undead creatures.\n If you evoke the wall so that it appears where creatures are, each creature takes damage as if passing through the wall. If any 5-foot length of wall takes 20 points or more of cold damage in 1 round, that length goes away. (Do not divide cold damage by 2, as normal for objects.)\n Wall of fire can be made permanent with a perma"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:wall_of_ice",
+    "name": "Wall of Ice",
+    "level": 4,
+    "school": "evocation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "ref",
+    "effect_kind": "hazard_zone",
+    "mechanics": {
+      "rules_text": "Ice plane creates wall or hemisphere creates dome.\n\nThis spell creates an anchored plane of ice or a hemisphere of ice, depending on the version selected. A wall of ice cannot form in an area occupied by physical objects or creatures. Its surface must be smooth and unbroken when created. Any creature adjacent to the wall when it is created may attempt a Reflex save to disrupt the wall as it is being formed. A successful save indicates that the spell automatically fails. Fire can melt a wall of ice , and it deals full damage to the wall (instead of the normal half damage taken by objects). Suddenly melting a wall of ice creates a great cloud of steamy fog that lasts for 10 minutes.\n Ice Plane : A sheet of strong, hard ice appears. The wall is 1 inch thick per caster level. It covers up to a 10-foot-square area per caster level (so a 10th-level wizard can create a wall of ice 100 feet long and 10 feet high, a wall 50 feet long and 20 feet high, or any other combination of length and heig"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:heal",
+    "name": "Heal",
+    "level": 6,
+    "school": "conjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "heal",
+    "mechanics": {
+      "rules_text": "Cures 10 points/level damage, all diseases and mental conditions.\n\nHeal enables you to channel positive energy into a creature to wipe away injury and afflictions. It immediately ends any and all of the following adverse conditions affecting the target: ability damage, blinded, confused , dazed, dazzled, deafened, diseased, exhausted, fatigued, feebleminded , insanity, nauseated, poisoned, sickened, and stunned. It also cures 10 hit points of damage per level of the caster, to a maximum of 150 points at 15th level.\n Heal does not remove negative levels or restore permanently drained ability score points.\n If used against an undead creature, heal instead acts like harm ."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:harm",
+    "name": "Harm",
+    "level": 6,
+    "school": "necromancy",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "damage",
+    "mechanics": {
+      "rules_text": "Deals 10 points/level damage to target.\n\nHarm charges a subject with negative energy that deals 10 points of damage per caster level (to a maximum of 150 points at 15th level). If the creature successfully saves, harm deals half this amount. Harm cannot reduce the target's hit points to less than 1.\n If used on an undead creature, harm acts like heal ."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:spell_turning",
+    "name": "Spell Turning",
+    "level": 7,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "defense_immunity",
+    "mechanics": {
+      "rules_text": "Reflect 1d4+6 spell levels back at caster.\n\nSpells and spell-like effects targeted on you are turned back upon the original caster. The abjuration turns only spells that have you as a target. Effect and area spells are not affected. Spell turning also fails to stop touch range spells. From seven to ten (1d4+6) spell levels are affected by the turning. The exact number is rolled secretly.\n When you are targeted by a spell of higher level than the amount of spell turning you have left, that spell is partially turned. Subtract the amount of spell turning left from the spell level of the incoming spell, then divide the result by the spell level of the incoming spell to see what fraction of the effect gets through. For damaging spells, you and the caster each take a fraction of the damage. For nondamaging spells, each of you has a proportional chance to be the one who is affected. If you and a spellcasting attacker are both warded by spell turning effects in operation, a resonating field is"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:globe_of_invulnerability_lesser",
+    "name": "Globe of Invulnerability, Lesser",
+    "level": 4,
+    "school": "abjuration",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "defense_immunity",
+    "mechanics": {
+      "rules_text": "Stops 1st- through 3rd-level spell effects.\n\nAn immobile, faintly shimmering magical sphere surrounds you and excludes all spell effects of 3rd level or lower. The area or effect of any such spells does not include the area of the lesser globe of invulnerability . Such spells fail to affect any target located within the globe. Excluded effects include spell-like abilities and spells or spell-like effects from items. Any type of spell, however, can be cast through or out of the magical globe. Spells of 4th level and higher are not affected by the globe, nor are spells already in effect when the globe is cast. The globe can be brought down by a dispel magic spell . You can leave and return to the globe without penalty.\n Note that spell effects are not disrupted unless their effects enter the globe, and even then they are merely suppressed, not dispelled. \n If a given spell has more than one level depending on which character class is casting it, use the level appropriate to the caster to"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:silence",
+    "name": "Silence",
+    "level": 2,
+    "school": "illusion",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": true,
+    "save_type": "will",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Negates sound in 20-ft. radius.\n\nUpon the casting of this spell, complete silence prevails in the affected area. All sound is stopped: Conversation is impossible, spells with verbal components cannot be cast, and no noise whatsoever issues from, enters, or passes through the area. The spell can be cast on a point in space, but the effect is stationary unless cast on a mobile object. The spell can be centered on a creature, and the effect then radiates from the creature and moves as it moves. An unwilling creature can attempt a Will save to negate the spell and can use spell resistance, if any. Items in a creature's possession or magic items that emit sound receive the benefits of saves and spell resistance, but unattended objects and points in space do not. Creatures in an area of a silence spell are immune to sonic or language-based attacks, spells, and effects."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:deeper_darkness",
+    "name": "Deeper Darkness",
+    "level": 3,
+    "school": "evocation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "condition_aoe",
+    "mechanics": {
+      "rules_text": "Object sheds shadows in 60-ft. radius.\n\nThis spell functions as darkness , except that objects radiate darkness in a 60-foot radius and the light level is lowered by two steps. Bright light becomes dim light and normal light becomes darkness. Areas of dim light and darkness become supernaturally dark. This functions like darkness, but even creatures with darkvision cannot see within the spell's confines. \n This spell does not stack with itself. Deeper darkness can be used to counter or dispel any light spell of equal or lower spell level."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:fly",
+    "name": "Fly",
+    "level": 3,
+    "school": "transmutation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "will",
+    "effect_kind": "buff",
+    "mechanics": {
+      "rules_text": "Subject flies at a speed of 60 ft.\n\nThe subject can fly at a speed of 60 feet (or 40 feet if it wears medium or heavy armor, or if it carries a medium or heavy load). It can ascend at half speed and descend at double speed, and its maneuverability is good. Using a fly spell requires only as much concentration as walking, so the subject can attack or cast spells normally. The subject of a fly spell can charge but not run, and it cannot carry aloft more weight than its maximum load, plus any armor it wears. The subject gains a bonus on Fly skill checks equal to 1/2 your caster level.\n Should the spell duration expire while the subject is still aloft, the magic fails slowly. The subject floats downward 60 feet per round for 1d6 rounds. If it reaches the ground in that amount of time, it lands safely. If not, it falls the rest of the distance, taking 1d6 points of damage per 10 feet of fall. Since dispelling a spell effectively ends it, the subject also descends safely in this way if the f"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:overland_flight",
+    "name": "Overland Flight",
+    "level": 5,
+    "school": "transmutation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "buff",
+    "mechanics": {
+      "rules_text": "You fly at a speed of 40 ft. and can hustle over long distances.\n\nThis spell functions like a fly spell, except you can fly at a speed of 40 feet (30 feet if wearing medium or heavy armor, or if carrying a medium or heavy load) with a bonus on Fly skill checks equal to half your caster level. When using this spell for long-distance movement, you can hustle without taking nonlethal damage (a forced march still requires Constitution checks). This means you can cover 64 miles in an 8-hour period of flight (or 48 miles at a speed of 30 feet)."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:air_walk",
+    "name": "Air Walk",
+    "level": 4,
+    "school": "transmutation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "buff",
+    "mechanics": {
+      "rules_text": "Subject treads on air as if solid (climb or descend at 45-degree angle).\n\nThe subject can tread on air as if walking on solid ground. Moving upward is similar to walking up a hill. The maximum upward or downward angle possible is 45 degrees, at a rate equal to half the air walker's normal speed.\n A strong wind (21+ miles per hour) can push the subject along or hold it back. At the end of a creature's turn each round, the wind blows the air walker 5 feet for each 5 miles per hour of wind speed. The creature may be subject to additional penalties in exceptionally strong or turbulent winds, such as loss of control over movement or physical damage from being buffeted about.\n Should the spell duration expire while the subject is still aloft, the magic fails slowly. The subject floats downward 60 feet per round for 1d6 rounds. If it reaches the ground in that amount of time, it lands safely. If not, it falls the rest of the distance, taking 1d6 points of damage per 10 feet of fall. Since dis"
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:vampiric_touch",
+    "name": "Vampiric Touch",
+    "level": 3,
+    "school": "necromancy",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "damage",
+    "mechanics": {
+      "rules_text": "Touch deals 1d6 damage/2 levels; caster gains damage as temporary hp.\n\nYou must succeed on a melee touch attack. Your touch deals 1d6 points of damage per two caster levels (maximum 10d6). You gain temporary hit points equal to the damage you deal. You can't gain more than the subject's current hit points + the subject's Constitution score (which is enough to kill the subject). The temporary hit points disappear 1 hour later."
+    },
+    "confidence": 0.98
+  },
+  {
+    "entity_type": "spell",
+    "id": "spell:contingency",
+    "name": "Contingency",
+    "level": 6,
+    "school": "evocation",
+    "source_origin": "codex_luna",
+    "cast_action": "standard",
+    "sr": false,
+    "save_type": "none",
+    "effect_kind": "utility",
+    "mechanics": {
+      "rules_text": "Sets trigger condition for another spell.\n\nYou can place another spell upon your person so that it comes into effect under some condition you dictate when casting contingency . The contingency spell and the companion spell are cast at the same time. The 10-minute casting time is the minimum total for both castings; if the companion spell has a casting time longer than 10 minutes, use that instead. You must pay any costs associated with the companion spell when you cast contingency .\n The spell to be brought into effect by the contingency must be one that affects your person and be of a spell level no higher than one-third your caster level (rounded down, maximum 6th level).\n The conditions needed to bring the spell into effect must be clear, although they can be general. In all cases, the contingency immediately brings into effect the companion spell, the latter being \u201ccast\u201d instantaneously when the prescribed circumstances occur. If complicated or convoluted conditions are prescribed,"
+    },
+    "confidence": 0.98
+  }
+]

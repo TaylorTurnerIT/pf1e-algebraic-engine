@@ -1,0 +1,668 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:cleric",
+    "name": "Cleric",
+    "source_book": "Core Rulebook",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "proficiencies": [
+      "simple weapons; light and medium armor; shields except tower shields; deity favored weapon"
+    ],
+    "casting": {
+      "tradition": "divine",
+      "ability": "wis",
+      "preparation": "prepared",
+      "spell_levels": "0-9",
+      "caster_level": "class level",
+      "slot_progression": "CRB Cleric table; Wisdom bonus slots; one domain slot per spell level",
+      "save_dc": "10 + spell_level + Wisdom modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "channel_energy_uses",
+        "formula": "3 + @abilities.cha.mod",
+        "refresh": "daily",
+        "level_scaling": "channel_energy_dice = 1 + floor((@level - 1) / 2)"
+      },
+      {
+        "id": "spell_slots",
+        "formula": "CRB Cleric table + Wisdom bonus slots + domain slot"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:cleric:aura",
+        "name": "Aura",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Aura strength equals cleric level for detection and effects that measure divine aura; alignment follows deity.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:channel_energy",
+        "name": "Channel Energy",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "At 1st level, channel positive or negative energy 1d6, usable 3 + Charisma modifier times/day; damage/healing dice rise by 1d6 every 2 levels after 1st (10d6 at 19th). 30-foot burst; Will DC 10 + half cleric level + Charisma modifier; select positive or negative at creation; channel feats modify use and effect.",
+        "bonuses": [
+          {
+            "target": "dc",
+            "bonus_type": "base",
+            "formula": "10 + floor(@cl / 2)",
+            "condition": "channel energy save DC before Charisma modifier"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:cleric:domains",
+        "name": "Domains",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose two deity domains; gain granted powers and one domain spell slot at each spell level, plus access to domain spell lists. Domain powers may scale by cleric level and have their own triggers.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:spontaneous_casting",
+        "name": "Spontaneous Casting",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Good clerics convert prepared non-domain spells into cure spells; evil clerics convert them into inflict spells. Neutral clerics choose one mode at creation. The conversion expends the prepared spell slot.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:orisons",
+        "name": "Orisons",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare and cast any number of 0-level cleric spells each day; these spells are not expended.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:spells",
+        "name": "Divine Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Wisdom-based prepared spellcasting, 0th\u20139th level. Caster level equals cleric level. Spells per day follow CRB cleric table; add Wisdom bonus slots and one domain slot per spell level. Save DC = 10 + spell level + Wisdom modifier; spontaneous conversion uses eligible prepared slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:weapon_armor_proficiency",
+        "name": "Weapon and Armor Proficiency",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "All simple weapons, light and medium armor, shields except tower shields, and deity favored weapon.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:channel_progression",
+        "name": "Channel Energy Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Channel dice: 1d6 at level 1, then +1d6 at each odd level through 19 (10d6). Uses/day = 3 + Charisma modifier. Save DC = 10 + floor(level/2) + Charisma modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:cleric:spell_progression",
+        "name": "Spell and Domain Slot Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepared slots progress per CRB Cleric table from 1st-level spells at level 1 to 9th-level spells at level 17. Domain slot is one per spell level and must contain a domain spell. Wisdom grants bonus slots.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "channel_energy_dice",
+      "channel_energy_uses",
+      "channel_energy_dc",
+      "domain_powers",
+      "domain_spell_slots",
+      "spontaneous_cure_or_inflict",
+      "orisons",
+      "cleric_spell_slots"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:wizard",
+    "name": "Wizard",
+    "source_book": "Core Rulebook",
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "proficiencies": [
+      "club; dagger; heavy and light crossbows; quarterstaff; no armor or shields"
+    ],
+    "casting": {
+      "tradition": "arcane",
+      "ability": "int",
+      "preparation": "prepared from spellbook",
+      "spell_levels": "0-9",
+      "caster_level": "class level",
+      "slot_progression": "CRB Wizard table; Intelligence bonus slots",
+      "save_dc": "10 + spell_level + Intelligence modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "spell_slots",
+        "formula": "CRB Wizard table + Intelligence bonus slots",
+        "refresh": "daily"
+      },
+      {
+        "id": "arcane_bond_daily_cast",
+        "formula": "1 bonded-object spell/day",
+        "refresh": "daily"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:wizard:arcane_bond",
+        "name": "Arcane Bond",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose a bonded object or familiar. A bonded object can cast one prepared spell per day without preparation, using wizard level and Intelligence; familiar grants its normal familiar benefits. Replacing or losing bond follows class rules.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:arcane_school",
+        "name": "Arcane School",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose one arcane school, gaining its powers and two opposition schools; opposition-school spells require two preparation slots and cannot be cast spontaneously from those slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:scribe_scroll",
+        "name": "Scribe Scroll",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Scribe Scroll as a bonus feat at 1st level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Gain a bonus feat at wizard levels 5, 10, 15, and 20; select item creation or metamagic feats, subject to prerequisites.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare a daily number of 0-level spells shown on class table. Cantrips are not expended when cast; opposition-school cantrips use two slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:spells",
+        "name": "Arcane Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Intelligence-based prepared arcane spells, 0th\u20139th level. Spellbook required. Caster level equals wizard level; daily slots follow CRB Wizard table plus Intelligence bonus slots. Save DC = 10 + spell level + Intelligence modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:spellbook",
+        "name": "Spellbook",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Begins with all 0-level wizard spells and three 1st-level spells plus Intelligence modifier additional 1st-level spells. Gains two spells per wizard level and can copy additional wizard spells into the book.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:familiar_or_bonded_item",
+        "name": "Bond Selection",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Arcane bond selection is either a familiar or bonded object; object daily spell use and familiar abilities interact with wizard spellcasting and level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:spell_progression",
+        "name": "Spell Slot Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spell slots advance per CRB Wizard table: 1st-level spells at level 1 and 9th-level spells at level 17, with four base slots per spell level at level 20.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:wizard:weapon_armor_proficiency",
+        "name": "Weapon and Armor Proficiency",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Club, dagger, heavy crossbow, light crossbow, and quarterstaff; no armor or shields. Armor can cause arcane spell failure for somatic components.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "arcane_bond_recall",
+      "arcane_bond_daily_spell",
+      "arcane_school_powers",
+      "wizard_spell_slots",
+      "cantrips",
+      "scribe_scroll",
+      "bonus_feats"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:magus",
+    "name": "Magus",
+    "source_book": "Core Rulebook",
+    "hd": 8,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "proficiencies": [
+      "simple and martial weapons; light armor; medium armor at 7; heavy armor at 13"
+    ],
+    "casting": {
+      "tradition": "arcane",
+      "ability": "int",
+      "preparation": "prepared from spellbook",
+      "spell_levels": "0-6",
+      "caster_level": "class level",
+      "slot_progression": "CRB Magus table; Intelligence bonus slots",
+      "save_dc": "10 + spell_level + Intelligence modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "arcane_pool_points",
+        "formula": "max(1, floor(@cl / 2) + @abilities.int.mod)",
+        "refresh": "daily"
+      },
+      {
+        "id": "magus_spell_slots",
+        "formula": "CRB Magus table + Intelligence bonus slots",
+        "refresh": "daily"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:magus:arcane_pool",
+        "name": "Arcane Pool",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Pool points/day = half magus level (minimum 1) + Intelligence modifier. Spend points as swift action to enhance held weapon for 1 minute; enhancement bonus begins +1 and rises at levels 5, 9, 13, 17. Enhancement may be exchanged for listed weapon properties.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:spell_combat",
+        "name": "Spell Combat",
+        "min_level": 1,
+        "activation": "full_round",
+        "summary": "While wielding a light or one-handed melee weapon in the other hand, cast a magus spell and make full attacks at -2; spell must have casting time 1 standard action. Concentration check is required if threatened.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:spellstrike",
+        "name": "Spellstrike",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Deliver a touch spell through a wielded melee weapon as part of a melee attack; use weapon critical range, and a hit applies weapon damage plus spell effect. Missed touch spells can be held as normal.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:magus_arcana",
+        "name": "Magus Arcana",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain an arcana at levels 3, 6, 9, 12, 15, and 18. Arcana may modify arcane pool, spell combat, spellstrike, or other class functions; prerequisites and point costs apply.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:spell_recall",
+        "name": "Spell Recall",
+        "min_level": 4,
+        "activation": "swift",
+        "summary": "Spend arcane pool points equal to spell level to recall a magus spell already cast that day; spell becomes prepared again. Improved Spell Recall at level 11 reduces cost by 1 (minimum 1).",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:medium_armor",
+        "name": "Medium Armor",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "At 7th level, cast magus spells in medium armor without arcane spell failure. This benefit does not apply to spells from other classes.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:heavy_armor",
+        "name": "Heavy Armor",
+        "min_level": 13,
+        "activation": "passive",
+        "summary": "At 13th level, cast magus spells in heavy armor without arcane spell failure. This benefit does not apply to spells from other classes.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare and cast magus 0-level spells at will; they are not expended.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:spellcasting",
+        "name": "Magus Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Intelligence-based prepared arcane spells, 0th\u20136th level, from magus list. Spellbook, caster level = magus level; daily slots follow CRB Magus table with Intelligence bonus spells. Save DC = 10 + spell level + Intelligence modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:knowledge_pool",
+        "name": "Knowledge Pool",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "At 7th level, spend arcane pool points to prepare a spell from another magus spellbook as if known; copied spell remains available for preparation thereafter.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:improved_spell_combat",
+        "name": "Improved Spell Combat",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, spell combat concentration checks gain +2; this bonus increases by +1 per four magus levels beyond 8.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:fighter_training",
+        "name": "Fighter Training",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "At 10th level, magus level counts as fighter level - 4 for qualifying feats; levels stack with fighter levels.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:improved_spell_recall",
+        "name": "Improved Spell Recall",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level, spell recall costs one fewer arcane pool point per spell level, minimum 1.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:greater_spell_combat",
+        "name": "Greater Spell Combat",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, when spell combat spell resolves, gain +2 circumstance bonus on melee attacks until end of turn.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:counterstrike",
+        "name": "Counterstrike",
+        "min_level": 16,
+        "activation": "immediate",
+        "summary": "At 16th level, when a creature within reach successfully casts defensively, make one melee attack against it as immediate action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:greater_spell_access",
+        "name": "Greater Spell Access",
+        "min_level": 19,
+        "activation": "passive",
+        "summary": "At 19th level, add selected wizard spells to magus spellbook and magus spell list according to class feature.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:true_magus",
+        "name": "True Magus",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, once per day cast a magus spell as a swift action; spell must have casting time no longer than 1 standard action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Gain bonus combat feats at magus levels 5, 11, and 17; magus level counts as fighter level for prerequisites.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:spell_progression",
+        "name": "Spell Slot Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepared spell slots advance per CRB Magus table through 6th-level spells at level 16, reaching five base slots per spell level at level 20.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:magus:weapon_armor_proficiency",
+        "name": "Weapon and Armor Proficiency",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "All simple and martial weapons and light armor. Magus spells ignore arcane spell failure in light armor; medium armor at 7 and heavy armor at 13. Shields and other-class spells retain normal failure.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "arcane_pool_points",
+      "arcane_pool_enhancement",
+      "spell_combat",
+      "spellstrike_crit",
+      "spell_recall",
+      "magus_arcana",
+      "medium_armor",
+      "heavy_armor",
+      "magus_spell_slots",
+      "bonus_feats"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:alchemist",
+    "name": "Alchemist",
+    "source_book": "Core Rulebook",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "proficiencies": [
+      "simple weapons and bombs; light armor; no shields"
+    ],
+    "casting": {
+      "tradition": "extracts",
+      "ability": "int",
+      "preparation": "prepared formulae",
+      "spell_levels": "1-6",
+      "caster_level": "class level",
+      "slot_progression": "CRB Alchemist extract table; Intelligence bonus slots",
+      "save_dc": "10 + extract_level + Intelligence modifier"
+    },
+    "resource_pools": [
+      {
+        "id": "bomb_uses",
+        "formula": "@cl + @abilities.int.mod",
+        "refresh": "daily"
+      },
+      {
+        "id": "extract_slots",
+        "formula": "CRB Alchemist table + Intelligence bonus slots",
+        "refresh": "daily"
+      },
+      {
+        "id": "mutagen_doses",
+        "formula": "1 active dose",
+        "refresh": "brew; one dose maintained"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:alchemist:bombs",
+        "name": "Bomb",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Daily bombs = alchemist level + Intelligence modifier. Standard action to create and throw a 20-foot splash weapon; direct hit deals 1d6 fire + Intelligence modifier, plus 1d6 per odd level after 1 (10d6 at 19). Splash is minimum bomb damage; Reflex half, DC 10 + half level + Intelligence modifier. Bombs are unstable and personal.",
+        "bonuses": [
+          {
+            "target": "damage",
+            "bonus_type": "base",
+            "formula": "floor((@cl - 1) / 2)",
+            "condition": "bomb bonus dice; base bomb die is 1d6"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:alchemist:mutagen",
+        "name": "Mutagen",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Brew one dose in 1 hour; only one dose can be maintained. Drinking is standard action and grants +4 alchemical bonus to one physical ability, +2 natural armor, paired -2 mental ability penalty, for 10 minutes per level. Effects do not stack.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:extracts",
+        "name": "Alchemy and Extracts",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Intelligence-based prepared formula extracts, levels 1\u20136; daily slots follow CRB Alchemist table plus Intelligence bonus slots. Mixing takes 1 minute; drink as standard action, caster level equals alchemist level, save DC 10 + formula level + Intelligence modifier. Extract affects only drinker and becomes inert outside alchemist possession.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:throw_anything",
+        "name": "Throw Anything",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Throw Anything bonus feat and add Intelligence modifier to splash weapon damage; this Intelligence damage is already included in bomb direct-hit damage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:discoveries",
+        "name": "Discovery",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Choose one discovery at levels 2, 4, 6, 8, 10, 12, 14, 16, and 18. Discoveries add alchemical options, often modifying bombs, mutagens, or extracts; bomb modifying discoveries marked with an asterisk do not stack on one bomb. Discovery save DC = 10 + half level + Intelligence modifier.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:poison_resistance",
+        "name": "Poison Resistance and Immunity",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Poison resistance +2 at level 2, increasing by +2 every 3 levels to +6 at level 8; gain poison immunity at level 10. Poison use begins at level 2.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:swift_alchemy",
+        "name": "Swift Alchemy",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, create alchemical items in half normal time and apply poison as a move action; at 6th level, applying poison becomes swift action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:mutagen_bombs",
+        "name": "Mutagen and Bomb Interactions",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Mutagen and bomb are independent class features. Discoveries can alter either feature; mutagen grants physical enhancement and natural armor, while bombs use Intelligence for attack-related DC and damage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:brew_potion",
+        "name": "Brew Potion",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Brew Potion as bonus feat; brew potions for known formulae up to 3rd level using alchemist level as caster level, without meeting feat prerequisites.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:alchemy",
+        "name": "Alchemy",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain alchemist level competence bonus on Craft (alchemy); use Craft (alchemy) to identify potions as detect magic after holding for 1 round. Create extracts, bombs, and mutagens.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:poison_use",
+        "name": "Poison Use",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At level 2, apply poison to a weapon without risk of accidentally poisoning yourself.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:swift_poisoning",
+        "name": "Swift Poisoning",
+        "min_level": 6,
+        "activation": "move",
+        "summary": "At level 6, apply poison as a swift action.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:persistent_mutagen",
+        "name": "Persistent Mutagen",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At level 14, mutagen duration becomes 1 hour per alchemist level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:instant_alchemy",
+        "name": "Instant Alchemy",
+        "min_level": 18,
+        "activation": "passive",
+        "summary": "At level 18, create alchemical items as a full-round action; use swift alchemy to create potions and poisons at accelerated rates as described by feature.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:grand_discovery",
+        "name": "Grand Discovery",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At level 20, select a grand discovery; may select additional grand discoveries in place of ordinary discoveries where allowed.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:spell_progression",
+        "name": "Extract Slot Progression",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Extract slots progress per CRB Alchemist table through 6th-level extracts at level 16; five base slots of each level at level 20, plus Intelligence bonus slots.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:weapon_armor_proficiency",
+        "name": "Weapon and Armor Proficiency",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "All simple weapons and bombs, light armor, no shields.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "bomb_dice",
+      "bomb_uses",
+      "bomb_save_dc",
+      "mutagen_duration",
+      "mutagen_ability_bonus",
+      "extract_slots",
+      "extract_dc",
+      "discovery_count",
+      "poison_resistance",
+      "swift_alchemy"
+    ]
+  }
+]

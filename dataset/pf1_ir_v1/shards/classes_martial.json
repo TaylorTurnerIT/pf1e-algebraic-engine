@@ -1,0 +1,630 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:fighter",
+    "name": "Fighter",
+    "source_book": "Core Rulebook",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:fighter:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Bonus combat feats at levels 1 and every even level thereafter, for 11 total by level 20.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:fighter:bravery",
+        "name": "Bravery",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Morale bonus on Will saves against fear: +1 at 2nd, increasing by +1 every four levels to +5 at 18th.",
+        "bonuses": [
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "1 + floor((@level - 2) / 4)",
+            "condition": "against fear"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:fighter:armor_training",
+        "name": "Armor Training",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level and every four levels thereafter, reduce armor check penalty by 1 and increase maximum Dexterity bonus by 1; at 7th level, gain armor movement speed benefits.",
+        "bonuses": [
+          {
+            "target": "speed",
+            "bonus_type": "untyped",
+            "formula": "5 * floor((@level - 3) / 4)",
+            "condition": "while wearing armor; movement speed increase"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:fighter:weapon_training",
+        "name": "Weapon Training",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Select a weapon group at 5th level and every four levels thereafter; gain +1 attack and damage with each selected group, +1 per four fighter levels.",
+        "bonuses": [
+          {
+            "target": "attack",
+            "bonus_type": "untyped",
+            "formula": "1 + floor((@level - 5) / 4)",
+            "condition": "with weapon groups selected for weapon training"
+          },
+          {
+            "target": "damage",
+            "bonus_type": "untyped",
+            "formula": "1 + floor((@level - 5) / 4)",
+            "condition": "with weapon groups selected for weapon training"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:fighter:weapon_mastery",
+        "name": "Weapon Mastery",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, select one weapon; critical threats with it are automatically confirmed and its damage cannot be reduced by damage reduction.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:fighter:heavy_armor_training",
+        "name": "Heavy Armor Training",
+        "min_level": 19,
+        "activation": "passive",
+        "summary": "At 19th level, armor training benefits apply while wearing heavy armor.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "weapon_training_bonus",
+      "weapon_training_group_selection",
+      "fighter_bonus_feat_progression",
+      "armor_training_mobility",
+      "weapon_mastery_critical_confirmation",
+      "weapon_mastery_damage_reduction_bypass"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:barbarian",
+    "name": "Barbarian",
+    "source_book": "Core Rulebook",
+    "hd": 12,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "resource_pools": [
+      {
+        "id": "rage_rounds",
+        "formula": "4 + @abilities.con.mod + (@level - 1) * 2",
+        "refresh": "daily",
+        "summary": "Rage rounds per day; Constitution modifier applies once at first level."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:barbarian:fast_movement",
+        "name": "Fast Movement",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Land speed increases by 10 feet while wearing no armor, light armor, or medium armor and not carrying a heavy load.",
+        "bonuses": [
+          {
+            "target": "speed",
+            "bonus_type": "untyped",
+            "formula": "10",
+            "condition": "qualifying armor and load"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:rage",
+        "name": "Rage",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Rage uses per day equal to 4 + Constitution modifier + 2 per barbarian level; rage grants scaling morale bonuses, temporary hit points, and restrictions.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "4 + floor((@level - 1) / 4)",
+            "condition": "while raging"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "4 + floor((@level - 1) / 4)",
+            "condition": "while raging"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "2",
+            "condition": "while raging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:rage_powers",
+        "name": "Rage Powers",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain one rage power at 2nd level and every two levels thereafter; powers can modify rage actions, defenses, attacks, and resource use.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:barbarian:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, cannot be caught flat-footed or lose Dexterity bonus to AC against invisible attackers; stacking class levels apply if gained twice.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:barbarian:trap_sense",
+        "name": "Trap Sense",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, gain +1 Reflex and dodge AC against traps, increasing by +1 every three levels to +6 at 18th.",
+        "bonuses": [
+          {
+            "target": "ref",
+            "bonus_type": "dodge",
+            "formula": "floor((@level + 0) / 3)",
+            "condition": "against traps"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "dodge",
+            "formula": "floor((@level + 0) / 3)",
+            "condition": "against trap attacks"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:damage_reduction",
+        "name": "Damage Reduction",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Gain DR 1/\u2014 at 7th level, increasing by 1 every three levels to DR 5/\u2014 at 19th.",
+        "bonuses": [
+          {
+            "target": "dr",
+            "bonus_type": "untyped",
+            "formula": "floor((@level - 1) / 3) - 1",
+            "condition": "damage reduction bypassed by qualifying weapon"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:greater_rage",
+        "name": "Greater Rage",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level, rage morale bonuses to Strength and Constitution become +6 and Will saves become +3; temporary hit points increase accordingly.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "6",
+            "condition": "while raging at level 11 or higher"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "6",
+            "condition": "while raging at level 11 or higher"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "3",
+            "condition": "while raging at level 11 or higher"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:indomitable_will",
+        "name": "Indomitable Will",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, gain +4 bonus on Will saves against enchantment while raging.",
+        "bonuses": [
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "against enchantment while raging"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:barbarian:tireless_rage",
+        "name": "Tireless Rage",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, no longer becomes fatigued at the end of rage.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:barbarian:mighty_rage",
+        "name": "Mighty Rage",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, rage morale bonuses to Strength and Constitution become +8 and Will saves become +4; temporary hit points increase accordingly.",
+        "bonuses": [
+          {
+            "target": "str",
+            "bonus_type": "morale",
+            "formula": "8",
+            "condition": "while raging at level 20"
+          },
+          {
+            "target": "con",
+            "bonus_type": "morale",
+            "formula": "8",
+            "condition": "while raging at level 20"
+          },
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "while raging at level 20"
+          }
+        ]
+      }
+    ],
+    "interaction_hooks": [
+      "rage_pool_rounds",
+      "rage_activation",
+      "rage_power_selection",
+      "rage_morale_bonus",
+      "rage_temporary_hit_points",
+      "damage_reduction",
+      "fast_movement"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:paladin",
+    "name": "Paladin",
+    "source_book": "Core Rulebook",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "resource_pools": [
+      {
+        "id": "lay_on_hands_uses",
+        "formula": "floor(@level / 2) + @abilities.cha.mod",
+        "refresh": "daily",
+        "summary": "Daily uses of lay on hands."
+      },
+      {
+        "id": "smite_evil_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily",
+        "summary": "Daily uses of smite evil."
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:paladin:aura_of_good",
+        "name": "Aura of Good",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Paladin radiates a good aura with strength equal to paladin level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:detect_evil",
+        "name": "Detect Evil",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "At will, use detect evil as a spell-like ability.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:smite_evil",
+        "name": "Smite Evil",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Once per day at 1st level and one additional use every three levels, add Charisma bonus to attack and paladin level to damage against evil target; gain deflection AC versus target.",
+        "bonuses": [
+          {
+            "target": "attack",
+            "bonus_type": "untyped",
+            "formula": "@abilities.cha.mod",
+            "condition": "against designated evil target"
+          },
+          {
+            "target": "damage",
+            "bonus_type": "untyped",
+            "formula": "@level",
+            "condition": "against designated evil target"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "deflection",
+            "formula": "@abilities.cha.mod",
+            "condition": "against designated evil target"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:paladin:divine_grace",
+        "name": "Divine Grace",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, add Charisma modifier as a bonus on all saving throws.",
+        "bonuses": [
+          {
+            "target": "allSavingThrows",
+            "bonus_type": "untyped",
+            "formula": "@abilities.cha.mod",
+            "condition": ""
+          }
+        ]
+      },
+      {
+        "id": "class_feature:paladin:lay_on_hands",
+        "name": "Lay on Hands",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, heal 1d6 per two paladin levels per use; uses per day equal 1/2 paladin level plus Charisma modifier. Can harm undead.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:aura_of_courage",
+        "name": "Aura of Courage",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, immune to fear and allies within 10 feet gain +4 morale bonus on saves against fear.",
+        "bonuses": [
+          {
+            "target": "will",
+            "bonus_type": "morale",
+            "formula": "4",
+            "condition": "allies within 10 feet against fear"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:paladin:divine_health",
+        "name": "Divine Health",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, immune to all diseases, including supernatural and magical diseases.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:mercy",
+        "name": "Mercy",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level and every three levels thereafter, add a mercy to lay on hands; each use can also remove qualifying conditions.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:channel_positive_energy",
+        "name": "Channel Positive Energy",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, expend two lay on hands uses to channel positive energy; damage/healing is 1d6 per two paladin levels, with Charisma-based save DC.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:divine_bond",
+        "name": "Divine Bond",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level, choose a bonded weapon or celestial mount; weapon bond gains enhancement and special abilities by level, mount advances with paladin level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:spells",
+        "name": "Spells",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, gains prepared divine spells; caster level equals paladin level minus three.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:aura_of_resolve",
+        "name": "Aura of Resolve",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, immune to charm and allies within 10 feet gain +4 morale bonus on saves against charm.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:aura_of_justice",
+        "name": "Aura of Justice",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level, expend two smite uses to grant allies within 10 feet smite evil benefits.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:aura_of_faith",
+        "name": "Aura of Faith",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, weapons of the paladin and allies within 10 feet count as good aligned for overcoming damage reduction.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:aura_of_righteousness",
+        "name": "Aura of Righteousness",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, gain DR 5/evil and immunity to compulsion; allies within 10 feet gain +4 morale bonus against compulsion.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:paladin:holy_champion",
+        "name": "Holy Champion",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, smite evil bypasses DR and resistance; successful smite can banish evil outsider.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "smite_evil_target",
+      "smite_evil_uses",
+      "lay_on_hands_healing_dice",
+      "lay_on_hands_uses",
+      "mercy_condition_removal",
+      "channel_positive_energy",
+      "divine_bond_weapon_enhancement",
+      "divine_bond_mount"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:rogue",
+    "name": "Rogue",
+    "source_book": "Core Rulebook",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:rogue:sneak_attack",
+        "name": "Sneak Attack",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Deal +1d6 precision damage when target is denied Dexterity bonus or flanked; increases by 1d6 every two rogue levels to +10d6 at 19th.",
+        "bonuses": [
+          {
+            "target": "sneak_dice",
+            "bonus_type": "untyped",
+            "formula": "floor((@level + 1) / 2)",
+            "condition": "eligible attack; ranged attack within 30 feet"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:rogue:trapfinding",
+        "name": "Trapfinding",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add half rogue level, minimum +1, to Perception checks to locate traps and Disable Device checks; can disable magic traps.",
+        "bonuses": [
+          {
+            "target": "skills",
+            "bonus_type": "untyped",
+            "formula": "floor((@level + 1) / 2)",
+            "condition": "Perception to locate traps and Disable Device"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:rogue:evasion",
+        "name": "Evasion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, take no damage on a successful Reflex save against an effect that normally deals half damage; requires light/no armor and not helpless.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:rogue:rogue_talents",
+        "name": "Rogue Talents",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain one rogue talent at 2nd level and every two levels thereafter; talents marked advanced may replace talents from 10th level.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:rogue:trap_sense",
+        "name": "Trap Sense",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, gain +1 Reflex and dodge AC against traps, increasing by +1 every three levels to +6 at 18th; stacks across classes.",
+        "bonuses": [
+          {
+            "target": "ref",
+            "bonus_type": "dodge",
+            "formula": "floor(@level / 3)",
+            "condition": "against traps"
+          },
+          {
+            "target": "ac",
+            "bonus_type": "dodge",
+            "formula": "floor(@level / 3)",
+            "condition": "against trap attacks"
+          }
+        ]
+      },
+      {
+        "id": "class_feature:rogue:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, cannot be caught flat-footed or lose Dexterity bonus to AC against invisible attackers; if already gained, gain improved uncanny dodge.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:rogue:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, cannot be flanked except by a rogue at least four levels higher; uncanny dodge class levels stack for this threshold.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:rogue:advanced_talents",
+        "name": "Advanced Talents",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "At 10th level and every two levels thereafter, select an advanced talent in place of a rogue talent.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:rogue:master_strike",
+        "name": "Master Strike",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, sneak attack can inflict sleep, paralysis, or death once per day; target receives a Fortitude save.",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "sneak_attack_dice",
+      "sneak_attack_eligibility",
+      "sneak_attack_range",
+      "trapfinding_skill_bonus",
+      "rogue_talent_selection",
+      "trap_sense",
+      "uncanny_dodge",
+      "improved_uncanny_dodge",
+      "advanced_talent_selection"
+    ]
+  }
+]

@@ -1,0 +1,937 @@
+{
+  "rules_digest": {
+    "official_bonus_types": [
+      "alchemical",
+      "armor",
+      "bab",
+      "base",
+      "circumstance",
+      "competence",
+      "deflection",
+      "dodge",
+      "enh",
+      "enhancement",
+      "inherent",
+      "insight",
+      "luck",
+      "morale",
+      "natural",
+      "penalty",
+      "profane",
+      "racial",
+      "resist",
+      "resistance",
+      "sacred",
+      "shield",
+      "size",
+      "trait",
+      "untyped"
+    ],
+    "stacking_bonus_types": [
+      "circumstance",
+      "dodge",
+      "penalty",
+      "untyped"
+    ],
+    "pf_rules_yaml_count": 893,
+    "psrd_books_present": [
+      "Core Rulebook",
+      "Advanced Player's Guide",
+      "Ultimate Magic",
+      "Ultimate Combat",
+      "Ultimate Equipment",
+      "Advanced Class Guide",
+      "GameMastery Guide"
+    ],
+    "rule_anchors": {
+      "Combat": [
+        {
+          "title": "00 How Combat Works",
+          "file": "00_How_Combat_Works_14fCSA9bLjhQW28d.yaml"
+        },
+        {
+          "title": "01 Combat Statistics",
+          "file": "01_Combat_Statistics_GY65FtJNKIlC0ndi.yaml"
+        }
+      ],
+      "Magic": [
+        {
+          "title": "00 Magic Basics",
+          "file": "00_Magic_Basics_zcCMo97bY7HQ8cns.yaml"
+        },
+        {
+          "title": "01 Magic Items",
+          "file": "01_Magic_Items_1SBSobU6ZnbSTMmG.yaml"
+        }
+      ],
+      "Magic Items": [
+        {
+          "title": "01 Magic Items",
+          "file": "01_Magic_Items_1SBSobU6ZnbSTMmG.yaml"
+        },
+        {
+          "title": "6.1.01. Magic Items and Detect Magic",
+          "file": "6_1_01__Magic_Items_and_Detect_Magic_sP6qrGJREE0X596I.yaml"
+        }
+      ],
+      "Actions in Combat": [
+        {
+          "title": "02 Actions in Combat",
+          "file": "02_Actions_in_Combat_6xAF0VmbLWU6dblG.yaml"
+        },
+        {
+          "title": "2.02. Actions in Combat",
+          "file": "2_02__Actions_in_Combat_VZCpOrg3jCyNaYeg.yaml"
+        }
+      ],
+      "Traps": [
+        {
+          "title": "01 Traps",
+          "file": "01_Traps_GvRXJrNElDk9KwJW.yaml"
+        },
+        {
+          "title": "3.1.2. List of Traps",
+          "file": "3_1_2__List_of_Traps_XIjPXv3Qe62dFI3Z.yaml"
+        }
+      ],
+      "Common Terms": [
+        {
+          "title": "01 Common Terms",
+          "file": "01_Common_Terms_YdfdDwTv0nzadnlU.yaml"
+        },
+        {
+          "title": "1.1. Common Terms",
+          "file": "1_1__Common_Terms_yamoxc6efGhmX3cm.yaml"
+        }
+      ],
+      "Bonuses": [
+        {
+          "title": "2.10.01. Ability Score Bonuses",
+          "file": "2_10_01__Ability_Score_Bonuses_ArJtyc6VMS8w5R1V.yaml"
+        },
+        {
+          "title": "8.05.03.1. Bonuses",
+          "file": "8_05_03_1__Bonuses_iG79Q6J5AF7Krn2I.yaml"
+        }
+      ]
+    }
+  },
+  "classes": [
+    {
+      "class_name": "Fighter",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "Some take up arms for glory, wealth, or revenge. Others do battle to prove themselves, to protect others, or because they know nothing else. Still others learn the ways of weaponcraft to hone their bodies in battle and prove their mettle in the forge of war. Lords of the battlefield, fighters are a disparate lot, training with many weapons or just one, perfecting the uses of armor, learning the fighting techniques of exotic masters, and studying the art of combat, all to shape themselves into living weapons. Far more than mere thugs, these skilled warriors reveal the true deadliness of their weapons, turning hunks of metal into arms capable of taming kingdoms, slaughtering monsters, and rousing the hearts of armies. Soldiers, knights, hunters, and artists of war, fighters are unparalleled champions, and woe to those who dare stand against them.\n\n## Role (section)\nFighters excel at combat\u2014defeating their enemies, controlling the flow of battle, and surviving such sorties themselves. While their specific weapons and methods grant them a wide variety of tactics, few can match fighters for sheer battle prowess.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for fighter characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe fighter's class skills are Climb (Str), Craft (Int), Handle Animal (Cha), Intimidate (Cha), Knowledge (dungeoneering) (Int), Knowledge (engineering) (Int), Profession (Wis), Ride (Dex), Survival (Wis), and Swim (Str).\n\n## Skill Ranks per Level (section)\n2 + Int modifier.\n\n## Table: Fighter (table)\nTable: Fighter Level Base Attack Bonus Fort Save Ref Save Will Save Special \n 1st +1 +2 +0 +0 Bonus feat \n 2nd +2 +3 +0 +0 Bonus feat, bravery +1 \n 3rd +3 +3 +1 +1 Armor training 1 \n 4th +4 +4 +1 +1 Bonus feat \n 5th +5 +4 +1 +1 Weapon training 1 \n 6th +6/+1 +5 +2 +2 Bonus feat, bravery +2 \n 7th +7/+2 +5 +2 +2 Armor training 2 \n 8th +8/+3 +6 +2 +2 Bonus feat \n 9th +9/+4 +6 +3 +3 Weapon training 2 \n 10th +10/+5 +7 +3 +3 Bonus feat, bravery +3 \n 11th +11/+6/+1 +7 +3 +3 Armor training 3 \n 12th +12/+7/+2 +8 +4 +4 Bonus feat \n 13th +13/+8/+3 +8 +4 +4 Weapon training 3 \n 14th +14/+9/+4 +9 +4 +4 Bonus feat, bravery +4 \n 15th +15/+10/+5 +9 +5 +5 Armor training 4 \n 16th +16/+11/+6/+1 +10 +5 +5 Bonus feat \n 17th +17/+12/+7/+2 +10 +5 +5 Weapon training 4 \n 18th +18/+13/+8/+3 +11 +6 +6 Bonus feat, bravery +5 \n 19th +19/+14/+9/+4 +11 +6 +6 Armor mastery \n 20th +20/+15/+10/+5 +12 +6 +6 Bonus feat, weapon mastery\n\n## Class Features (section)\nThe following are class features of the fighter.\n\n## Weapon and Armor Proficiency (section)\nA fighter is proficient with all simple and martial weapons and with all armor (heavy, light, and medium) and shields (including tower shields).\n\n## Bonus Feats (section)\nAt 1st level, and at every even level thereafter, a fighter gains a bonus feat in addition to those gained from normal advancement (meaning that the fighter gains a feat at every level). These bonus feats must be selected from those listed as combat feats, sometimes also called \u201cfighter bonus feats.\u201d\n Upon reaching 4th level, and every four levels thereafter (8th, 12th, and so on), a fighter can choose to learn a new bonus feat in place of a bonus feat he has already learned. In effect, the fighter loses the bonus feat in exchange for the new one. The old feat cannot be one that was used as a prerequisite for another feat, prestige class, or other ability. A fighter can only change one feat at any given level and must choose whether or not to swap the feat at the time he gains a new bonus feat for the level.\n\n## Bravery (ability)\nStarting at 2nd level, a fighter gains a +1 bonus on Will saves against fear. This bonus increases by +1 for every four levels beyond 2nd.\n\n## Armor Training (ability)\nStarting at 3rd level, a fighter learns to be more maneuverable while wearing armor. Whenever he is wearing armor, he reduces the armor check penalty by 1 (to a minimum of 0) and increases the maximum Dexterity bonus allowed by his armor by 1. Every four levels thereafter (7th, 11th, and 15th), these bonuses increase by +1 each time, to a maximum \u20134 reduction of the armor check penalty and a +4 increase of the maximum Dexterity bonus allowed.\n In addition, a fighter can also move at his normal speed while wearing medium armor. At 7th level, a fighter can move at his normal speed while wearing heavy armor.\n\n## Weapon Training (ability)\nStarting at 5th level, a fighter can select one group of weapons, as noted below. Whenever he attacks with a weapon from this group, he gains a +1 bonus on attack and damage rolls.\n Every four levels thereafter (9th, 13th, and 17th), a fighter becomes further trained in another group of weapons. He gains a +1 bonus on attack and damage rolls when using a weapon from this group. In addition, the bonuses granted by previous weapon groups increase by +1 each. For example, when a fighter reaches 9th level, he receives a +1 bonus on attack and damage rolls with one weapon group and a +2 bonus on attack and damage rolls with the weapon group selected at 5th level. Bonuses granted from overlapping groups do not stack. Take the highest bonus granted for a weapon if it resides in two or more groups.\n A fighter also adds this bonus to any combat maneuver checks made with weapons from this group. This bonus also applies to the fighter's Combat Maneuver Defense when defending against disarm and sunder attempts made against weapons from this group.\n Weapon groups are defined as follows (GMs may add other weapons to these groups, or add entirely new groups):\n\n## Axes (section)\nbattleaxe, dwarven waraxe, greataxe, handaxe, heavy pick, light pick, orc double axe, and throwing axe.\n\n## Blades, Heavy (section)\nbastard sword, elven curve blade, falchion, greatsword, longsword, scimitar, scythe, and two-bladed sword.\n\n## Blades, Light (section)\ndagger, kama, kukri, rapier, sickle, starknife, and short sword.\n\n## Bows (section)\ncomposite longbow, composite shortbow, longbow, and shortbow.\n\n## Close (section)\ngauntlet, heavy shield, light shield, punching dagger, sap, spiked armor, spiked gauntlet, spiked shield, and unarmed strike.\n\n## Crossbows (section)\nhand crossbow, heavy crossbow, light crossbow, heavy repeating crossbow, and light repeating crossbow.\n\n## Double (section)\ndire flail, dwarven urgrosh, gnome hooked hammer, orc double axe, quarterstaff, and two-bladed sword.\n\n## Flails (section)\ndire flail, flail, heavy flail, morningstar, nunchaku, spiked chain, and whip.\n\n## Hammers (section)\nclub, greatclub, heavy mace, light hammer, light mace, and warhammer.\n\n## Monk (section)\nkama, nunchaku, quarterstaff, sai, shuriken, siangham, and unarmed strike.\n\n## Natural (section)\nunarmed strike and all natural weapons, such as bite, claw, gore, tail, and wing.\n\n## Pole Arms (section)\nglaive, guisarme, halberd, and ranseur.\n\n## Spears (section)\njavelin, lance, longspear, shortspear, spear, and trident.\n\n## Thrown (section)\nblowgun, bolas, club, dagger, dart, halfling sling staff, javelin, light hammer, net, shortspear, shuriken, sling, spear, starknife, throwing axe, and trident.\n\n## Armor Mastery (ability)\nAt 19th level, a fighter gains DR 5/\u2014 whenever he is wearing armor or using a shield.\n\n## Weapon Mastery (ability)\nAt 20th level, a fighter chooses one weapon, such as the longsword, greataxe, or longbow. Any attacks made with that weapon automatically confirm all critical threats and have their damage multiplier increased by 1 (\u00d72 becomes \u00d73, for example). In addition, he cannot be disarmed while wielding a weapon of this type.",
+      "foundry_class_abilities": [
+        {
+          "name": "Armor Mastery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Armor Training (Heavy Armor)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Armor Training",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "clamp(floor((@class.unlevel + 1) / 4), 0, 4)",
+              "target": "mDexA",
+              "type": "untyped"
+            },
+            {
+              "formula": "-clamp(floor((@class.unlevel + 1) / 4), 0, 4)",
+              "target": "acpA",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Bonus Feats (FGT)",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1 + floor(@class.unlevel / 2)",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Bravery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Weapon Mastery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Weapon Training",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        }
+      ]
+    },
+    {
+      "class_name": "Barbarian",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "For some, there is only rage. In the ways of their people, in the fury of their passion, in the howl of battle, conflict is all these brutal souls know. Savages, hired muscle, masters of vicious martial techniques, they are not soldiers or professional warriors\u2014they are the battle possessed, creatures of slaughter and spirits of war. Known as barbarians, these warmongers know little of training, preparation, or the rules of warfare; for them, only the moment exists, with the foes that stand before them and the knowledge that the next moment might hold their death. They possess a sixth sense in regard to danger and the endurance to weather all that might entail. These brutal warriors might rise from all walks of life, both civilized and savage, though whole societies embracing such philosophies roam the wild places of the world. Within barbarians storms the primal spirit of battle, and woe to those who face their rage.\n\n## Role (section)\nBarbarians excel in combat, possessing the martial prowess and fortitude to take on foes seemingly far superior to themselves. With rage granting them boldness and daring beyond that of most other warriors, barbarians charge furiously into battle and ruin all who would stand in their way.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for barbarian characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe barbarian's class skills are Acrobatics (Dex), Climb (Str), Craft (Int), Handle Animal (Cha), Intimidate (Cha), Knowledge (nature) (Int), Perception (Wis), Ride (Dex), Survival (Wis), and Swim (Str).\n\n## Skill Ranks per Level (section)\n4 + Int modifier.\n\n## Table: Barbarian (table)\nTable: Barbarian Level Base Attack Bonus Fort Save Ref Save Will Save Special \n 1st +1 +2 +0 +0 Fast movement, rage \n 2nd +2 +3 +0 +0 Rage power, uncanny dodge \n 3rd +3 +3 +1 +1 Trap sense +1 \n 4th +4 +4 +1 +1 Rage power \n 5th +5 +4 +1 +1 Improved uncanny dodge \n 6th +6/+1 +5 +2 +2 Rage power, Trap sense +2 \n 7th +7/+2 +5 +2 +2 Damage reduction 1/\u2014 \n 8th +8/+3 +6 +2 +2 Rage power \n 9th +9/+4 +6 +3 +3 Trap sense +3 \n 10th +10/+5 +7 +3 +3 Damage reduction 2/\u2014, Rage power \n 11th +11/+6/+1 +7 +3 +3 Greater rage \n 12th +12/+7/+2 +8 +4 +4 Rage power, Trap sense +4 \n 13th +13/+8/+3 +8 +4 +4 Damage reduction 3/\u2014 \n 14th +14/+9/+4 +9 +4 +4 Indomitable will, Rage power \n 15th +15/+10/+5 +9 +5 +5 Trap sense +5 \n 16th +16/+11/+6/+1 +10 +5 +5 Damage reduction 4/\u2014, Rage power \n 17th +17/+12/+7/+2 +10 +5 +5 Tireless rage \n 18th +18/+13/+8/+3 +11 +6 +6 Rage power, Trap sense +6 \n 19th +19/+14/+9/+4 +11 +6 +6 Damage reduction 5/\u2014 \n 20th +20/+15/+10/+5 +12 +6 +6 Mighty rage, Rage power\n\n## Class Features (section)\nAll of the following are class features of the barbarian.\n\n## Weapon and Armor Proficiency (section)\nA barbarian is proficient with all simple and martial weapons, light armor, medium armor, and shields (except tower shields).\n\n## Fast Movement (ability)\nA barbarian's land speed is faster than the norm for her race by +10 feet. This benefit applies only when she is wearing no armor, light armor, or medium armor, and not carrying a heavy load. Apply this bonus before modifying the barbarian's speed because of any load carried or armor worn. This bonus stacks with any other bonuses to the barbarian's land speed.\n\n## Rage (ability)\nA barbarian can call upon inner reserves of strength and ferocity, granting her additional combat prowess. Starting at 1st level, a barbarian can rage for a number of rounds per day equal to 4 + her Constitution modifier. At each level after 1st, she can rage for 2 additional rounds. Temporary increases to Constitution, such as those gained from rage and spells like bear's endurance , do not increase the total number of rounds that a barbarian can rage per day. A barbarian can enter rage as a free action. The total number of rounds of rage per day is renewed after resting for 8 hours, although these hours do not need to be consecutive.\n While in rage, a barbarian gains a +4 morale bonus to her Strength and Constitution, as well as a +2 morale bonus on Will saves. In addition, she takes a \u20132 penalty to Armor Class. The increase to Constitution grants the barbarian 2 hit points per Hit Dice, but these disappear when the rage ends and are not lost first like temporary hit points. While in rage, a barbarian cannot use any Charisma-, Dexterity-, or Intelligence-based skills (except Acrobatics, Fly, Intimidate, and Ride) or any ability that requires patience or concentration.\n A barbarian can end her rage as a free action and is fatigued after rage for a number of rounds equal to 2 times the number of rounds spent in the rage. A barbarian cannot enter a new rage while fatigued or exhausted but can otherwise enter rage multiple times during a single encounter or combat. If a barbarian falls unconscious, her rage immediately ends, placing her in peril of death.\n\n## Rage Powers (ability)\nAs a barbarian gains levels, she learns to use her rage in new ways. Starting at 2nd level, a barbarian gains a rage power. She gains another rage power for every two levels of barbarian attained after 2nd level. A barbarian gains the benefits of rage powers only while raging, and some of these powers require the barbarian to take an action first. Unless otherwise noted, a barbarian cannot select an individual power more than once.\n\n## Animal Fury (ability)\nWhile raging, the barbarian gains a bite attack. If used as part of a full attack action, the bite attack is made at the barbarian's full base attack bonus \u20135. If the bite hits, it deals 1d4 points of damage (assuming the barbarian is Medium; 1d3 points of damage if Small) plus half the barbarian's Strength modifier. A barbarian can make a bite attack as part of the action to maintain or break free from a grapple. This attack is resolved before the grapple check is made. If the bite attack hits, any grapple checks made by the barbarian against the target this round are at a +2 bonus.\n\n## Clear Mind (ability)\nA barbarian may reroll a failed Will save. This power is used as an immediate action after the first save is attempted, but before the results are revealed by the GM. The barbarian must take the second result, even if it is worse. A barbarian must be at least 8th level before selecting this power. This power can only be used once per rage.\n\n## Fearless Rage (ability)\nWhile raging, the barbarian is immune to the shaken and frightened conditions. A barbarian must be at least 12th level before selecting this rage power.\n\n## Guarded Stance (ability)\nThe barbarian gains a +1 dodge bonus to her Armor Class against melee attacks for a number of rounds equal to the barbarian's current Constitution modifier (minimum 1). This bonus increases by +1 for every 6 levels the barbarian has attained. Activating this ability is a move action that does not provoke an attack of opportunity.\n\n## Increased Damage Reduction (ability)\nThe barbarian's damage reduction increases by 1/\u2014. This increase is always active while the barbarian is raging. A barbarian can select this rage power up to three times. Its effects stack. A barbarian must be at least 8th level before selecting this rage power.\n\n## Internal Fortitude (ability)\nWhile raging, the barbarian is immune to the sickened and nauseated conditions. A barbarian must be at least 8th level before selecting this rage power.\n\n## Intimidating Glare (ability)\nThe barbarian can make an Intimidate check against one adjacent foe as a move action. If the barbarian successfully demoralizes her opponent, the foe is shaken for 1d4 rounds + 1 round for every 5 points by which the barbarian's check exceeds the DC.\n\n## Knockback (ability)\nOnce per round, the barbarian can make a bull rush attempt against one target in place of a melee attack. If successful, the target takes damage equal to the barbarian's Strength modifier and is moved back as normal. The barbarian does not need to move with the target if successful. This does not provoke an attack of opportunity.\n\n## Low-Light Vision (ability)\nThe barbarian's senses sharpen and she gains low-light vision while raging.\n\n## Mighty Swing (ability)\nThe barbarian automatically confirms a critical hit. This power is used as an immediate action once a critical threat has been determined. A barbarian must be at least 12th level before selecting this power. This power can only be used once per rage.\n\n## Moment of Clarity (ability)\nThe barbarian does not gain any benefits or take any of the penalties from rage for 1 round. Activating this power is a swift action. This includes the penalty to Armor Class and the restriction on what actions can be performed. This round still counts against her total number of rounds of rage per day. This power can only be used once per rage.\n\n## Night Vision (ability)\nThe barbarian's senses grow incredibly sharp while raging and she gains darkvision 60 feet. A barbarian must have low-light vision as a rage power or a racial trait to select this rage power.\n\n## No Escape (ability)\nThe barbarian can move up to double her normal speed as an immediate action but she can only use this ability when an adjacent foe uses a withdraw action to move away from her. She must end her movement adjacent to the enemy that used the withdraw action. The barbarian provokes attacks of opportunity as normal during this movement. This power can only be used once per rage.\n\n## Powerful Blow (ability)\nThe barbarian gains a +1 bonus on a single damage roll. This bonus increases by +1 for every 4 levels the barbarian has attained. This power is used as a swift action before the roll to hit is made. This power can only be used once per rage.\n\n## Quick Reflexes (ability)\nWhile raging, the barbarian can make one additional attack of opportunity per round.\n\n## Raging Climber (ability)\nWhen raging, the barbarian adds her level as an enhancement bonus on all Climb skill checks.\n\n## Raging Leaper (ability)\nWhen raging, the barbarian adds her level as an enhancement bonus on all Acrobatics skill checks made to jump. When making a jump in this way, the barbarian is always considered to have a running start.\n\n## Raging Swimmer (ability)\nWhen raging, the barbarian adds her level as an enhancement bonus on all Swim skill checks.\n\n## Renewed Vigor (ability)\nAs a standard action, the barbarian heals 1d8 points of damage + her Constitution modifier. For every four levels the barbarian has attained above 4th, this amount of damage healed increases by 1d8, to a maximum of 5d8 at 20th level. A barbarian must be at least 4th level before selecting this power. This power can be used only once per day and only while raging.\n\n## Rolling Dodge (ability)\nThe barbarian gains a +1 dodge bonus to her Armor Class against ranged attacks for a number of rounds equal to the barbarian's current Constitution modifier (minimum 1). This bonus increases by +1 for every 6 levels the barbarian has attained. Activating this ability is a move action that does not provoke an attack of opportunity.\n\n## Roused Anger (ability)\nThe barbarian may enter a rage even if fatigued. While raging after using this ability, the barbarian is immune to the fatigued condition. Once this rage ends, the barbarian is exhausted for 10 minutes per round spent raging.\n\n## Scent (ability)\nThe barbarian gains the scent ability while raging and can use this ability to locate unseen foes (see Special Abilities for rules on the scent ability).\n\n## Strength Surge (ability)\nThe barbarian adds her barbarian level on one Strength check or combat maneuver check, or to her Combat Maneuver Defense when an opponent attempts a maneuver against her. This power is used as an immediate action. This power can only be used once per rage.\n\n## Superstition (ability)\nThe barbarian gains a +2 morale bonus on saving throws made to resist spells, supernatural abilities, and spell-like abilities. This bonus increases by +1 for every 4 levels the barbarian has attained. While raging, the barbarian cannot be a willing target of any spell and must make saving throws to resist all spells, even those cast by allies.\n\n## Surprise Accuracy (ability)\nThe barbarian gains a +1 morale bonus on one attack roll. This bonus increases by +1 for every 4 levels the barbarian has attained. This power is used as a swift action before the roll to hit is made. This power can only be used once per rage.\n\n## Swift Foot (ability)\nThe barbarian gains a 5-foot enhancement bonus to her speed. This increase is always active while the barbarian is raging. A barbarian can select this rage power up to three times. Its effects stack.\n\n## Terrifying Howl (ability)\nThe barbarian unleashes a terrifying howl as a standard action. All shaken enemies within 30 feet must make a Will save (DC equal to 10 + 1/2 the barbarian's level + the barbarian's Strength modifier) or be panicked for 1d4+1 rounds. Once an enemy has made a save versus terrifying howl (successful or not), it is immune to this power for 24 hours. A barbarian must have the intimidating glare rage power to select this rage power. A barbarian must be at least 8th level before selecting this power.\n\n## Unexpected Strike (ability)\nThe barbarian can make an attack of opportunity against a foe that moves into any square threatened by the barbarian, regardless of whether or not that movement would normally provoke an attack of opportunity. This power can only be used once per rage. A barbarian must be at least 8th level before selecting this power.\n\n## Uncanny Dodge (ability)\nAt 2nd level, a barbarian gains the ability to react to danger before her senses would normally allow her to do so. She cannot be caught flat-footed, even if the attacker is invisible. She still loses her Dexterity bonus to AC if immobilized. A barbarian with this ability can still lose her Dexterity bonus to AC if an opponent successfully uses the feint action against her.\n If a barbarian already has uncanny d",
+      "foundry_class_abilities": [
+        {
+          "name": "Abyssal Blood, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Abyssal Blood, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Abyssal Blood",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Air Totem, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Air Totem",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Ancestor Totem, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Ancestor Totem, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Ancestor Totem",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Animal Fury, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Animal Fury (Rage Power)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Armor Ripper",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aryzul's Curse",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Atavism Totem, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Atavism Totem, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Atavism Totem",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Auspicious Mark",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Autumn Rage",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Battle Roar",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Beast Totem, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Beast Totem, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Beast Totem",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bestial Climber",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bestial Flyer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bestial Leaper",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bestial Swimmer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bleeding Blow",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bloody Bite",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bloody Fist",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Boar's Charge",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Boasting Taunt",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Body Bludgeon",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Brawler, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Brawler",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Breathtaker",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Blood, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Blood, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Blood",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Totem, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Totem, Lesser",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Totem",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        }
+      ]
+    },
+    {
+      "class_name": "Paladin",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "Through a select, worthy few shines the power of the divine. Called paladins, these noble souls dedicate their swords and lives to the battle against evil. Knights, crusaders, and law-bringers, paladins seek not just to spread divine justice but to embody the teachings of the virtuous deities they serve. In pursuit of their lofty goals, they adhere to ironclad laws of morality and discipline. As reward for their righteousness, these holy champions are blessed with boons to aid them in their quests: powers to banish evil, heal the innocent, and inspire the faithful. Although their convictions might lead them into conflict with the very souls they would save, paladins weather endless challenges of faith and dark temptations, risking their lives to do right and fighting to bring about a brighter future.\n\n## Role (section)\nPaladins serve as beacons for their allies within the chaos of battle. While deadly opponents of evil, they can also empower goodly souls to aid in their crusades. Their magic and martial skills also make them well suited to defending others and blessing the fallen with the strength to continue fighting.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for paladin characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe paladin's class skills are Craft (Int), Diplomacy (Cha), Handle Animal (Cha), Heal (Wis), Knowledge (nobility) (Int), Knowledge (religion) (Int), Profession (Wis), Ride (Dex), Sense Motive (Wis), and Spellcraft (Int).\n\n## Skill Ranks per Level (section)\n2 + Int modifier.\n\n## Table: Paladin (table)\nTable: Paladin Level Base Attack Bonus Fort Save Ref Save Will Save Special Spells per Day \n 1st 2nd 3rd 4th \n 1st +1 +2 +0 +2 Aura of good , detect evil, smite evil 1/day \u2014 \u2014 \u2014 \u2014 \n 2nd +2 +3 +0 +3 Divine grace, lay on hands \u2014 \u2014 \u2014 \u2014 \n 3rd +3 +3 +1 +3 Aura of courage, divine health, mercy \u2014 \u2014 \u2014 \u2014 \n 4th +4 +4 +1 +4 Channel positive energy, smite evil 2/day 0 \u2014 \u2014 \u2014 \n 5th +5 +4 +1 +4 Divine bond 1 \u2014 \u2014 \u2014 \n 6th +6/+1 +5 +2 +5 Mercy 1 \u2014 \u2014 \u2014 \n 7th +7/+2 +5 +2 +5 Smite evil 3/day 1 0 \u2014 \u2014 \n 8th +8/+3 +6 +2 +6 Aura of resolve 1 1 \u2014 \u2014 \n 9th +9/+4 +6 +3 +6 Mercy 2 1 \u2014 \u2014 \n 10th +10/+5 +7 +3 +7 Smite evil 4/day 2 1 0 \u2014 \n 11th +11/+6/+1 +7 +3 +7 Aura of justice 2 1 1 \u2014 \n 12th +12/+7/+2 +8 +4 +8 Mercy 2 2 1 \u2014 \n 13th +13/+8/+3 +8 +4 +8 Smite evil 5/day 3 2 1 0 \n 14th +14/+9/+4 +9 +4 +9 Aura of faith 3 2 1 1 \n 15th +15/+10/+5 +9 +5 +9 Mercy 3 2 2 1 \n 16th +16/+11/+6/+1 +10 +5 +10 Smite evil 6/day 3 3 2 1 \n 17th +17/+12/+7/+2 +10 +5 +10 Aura of righteousness 4 3 2 1 \n 18th +18/+13/+8/+3 +11 +6 +11 Mercy 4 3 2 2 \n 19th +19/+14/+9/+4 +11 +6 +11 Smite evil 7/day 4 3 3 2 \n 20th +20/+15/+10/+5 +12 +6 +12 Holy champion 4 4 3 3\n\n## Class Features (section)\nAll of the following are class features of the paladin.\n\n## Weapon and Armor Proficiency (section)\nPaladins are proficient with all simple and martial weapons, with all types of armor (heavy, medium, and light), and with shields (except tower shields).\n\n## Aura of Good (ability)\nThe power of a paladin's aura of good (see the detect good spell) is equal to her paladin level.\n\n## Detect Evil (ability)\nAt will, a paladin can use detect evil , as the spell. A paladin can, as a move action, concentrate on a single item or individual within 60 feet and determine if it is evil, learning the strength of its aura as if having studied it for 3 rounds. While focusing on one individual or object, the paladin does not detect evil in any other object or individual within range.\n\n## Smite Evil (ability)\nOnce per day, a paladin can call out to the powers of good to aid her in her struggle against evil. As a swift action, the paladin chooses one target within sight to smite. If this target is evil, the paladin adds her Charisma bonus (if any) to her attack rolls and adds her paladin level to all damage rolls made against the target of her smite. If the target of smite evil is an outsider with the evil subtype, an evil-aligned dragon, or an undead creature, the bonus to damage on the first successful attack increases to 2 points of damage per level the paladin possesses. Regardless of the target, smite evil attacks automatically bypass any DR the creature might possess.\n In addition, while smite evil is in effect, the paladin gains a deflection bonus equal to her Charisma modifier (if any) to her AC against attacks made by the target of the smite. If the paladin targets a creature that is not evil, the smite is wasted with no effect.\n The smite evil effect remains until the target of the smite is dead or the next time the paladin rests and regains her uses of this ability. At 4th level, and at every three levels thereafter, the paladin may smite evil one additional time per day, as indicated on Table: Paladin, to a maximum of seven times per day at 19th level.\n\n## Divine Grace (ability)\nAt 2nd level, a paladin gains a bonus equal to her Charisma bonus (if any) on all saving throws.\n\n## Lay On Hands (ability)\nBeginning at 2nd level, a paladin can heal wounds (her own or those of others) by touch. Each day she can use this ability a number of times equal to 1/2 her paladin level plus her Charisma modifier. With one use of this ability, a paladin can heal 1d6 hit points of damage for every two paladin levels she possesses. Using this ability is a standard action, unless the paladin targets herself, in which case it is a swift action. Despite the name of this ability, a paladin only needs one free hand to use this ability.\n Alternatively, a paladin can use this healing power to deal damage to undead creatures, dealing 1d6 points of damage for every two levels the paladin possesses. Using lay on hands in this way requires a successful melee touch attack and doesn't provoke an attack of opportunity. Undead do not receive a saving throw against this damage.\n\n## Aura of Courage (ability)\nAt 3rd level, a paladin is immune to fear (magical or otherwise). Each ally within 10 feet of her gains a +4 morale bonus on saving throws against fear effects. This ability functions only while the paladin is conscious, not if she is unconscious or dead.\n\n## Divine Health (ability)\nAt 3rd level, a paladin is immune to all diseases, including supernatural and magical diseases, including mummy rot.\n\n## Mercy (ability)\nAt 3rd level, and every three levels thereafter, a paladin can select one mercy. Each mercy adds an effect to the paladin's lay on hands ability. Whenever the paladin uses lay on hands to heal damage to one target, the target also receives the additional effects from all of the mercies possessed by the paladin. A mercy can remove a condition caused by a curse, disease, or poison without curing the affliction. Such conditions return after 1 hour unless the mercy actually removes the affliction that causes the condition.\n At 3rd level, the paladin can select from the following initial mercies.\n\n## Fatigued (section)\nThe target is no longer fatigued.\n\n## Shaken (section)\nThe target is no longer shaken.\n\n## Sickened (section)\nThe target is no longer sickened. \n At 6th level, a paladin adds the following mercies to the list of those that can be selected.\n\n## Dazed (section)\nThe target is no longer dazed.\n\n## Diseased (section)\nThe paladin's lay on hands ability also acts as remove disease , using the paladin's level as the caster level.\n\n## Staggered (section)\nThe target is no longer staggered, unless the target is at exactly 0 hit points.\n At 9th level, a paladin adds the following mercies to the list of those that can be selected.\n\n## Cursed (section)\nThe paladin's lay on hands ability also acts as remove curse , using the paladin's level as the caster level.\n\n## Exhausted (section)\nThe target is no longer exhausted. The paladin must have the fatigue mercy before selecting this mercy.\n\n## Frightened (section)\nThe target is no longer frightened. The paladin must have the shaken mercy before selecting this mercy.\n\n## Nauseated (section)\nThe target is no longer nauseated. The paladin must have the sickened mercy before selecting this mercy.\n\n## Poisoned (section)\nThe paladin's lay on hands ability also acts as neutralize poison , using the paladin's level as the caster level.\n At 12th level, a paladin adds the following mercies to the list of those that can be selected.\n\n## Blinded (section)\nThe target is no longer blinded.\n\n## Deafened (section)\nThe target is no longer deafened.\n\n## Paralyzed (section)\nThe target is no longer paralyzed.\n\n## Stunned (section)\nThe target is no longer stunned. \n These abilities are cumulative. For example, a 12th-level paladin's lay on hands ability heals 6d6 points of damage and might also cure fatigued and exhausted conditions as well as removing diseases and neutralizing poisons. Once a condition or spell effect is chosen, it can't be changed.\n\n## Channel Positive Energy (ability)\nWhen a paladin reaches 4th level, she gains the supernatural ability to channel positive energy like a cleric. Using this ability consumes two uses of her lay on hands ability. A paladin uses her level as her effective cleric level when channeling positive energy. This is a Charisma-based ability.\n\n## Spells (section)\nBeginning at 4th level, a paladin gains the ability to cast a small number of divine spells which are drawn from the paladin spell list presented in Spell Lists. A paladin must choose and prepare her spells in advance.\n To prepare or cast a spell, a paladin must have a Charisma score equal to at least 10 + the spell level. The Difficulty Class for a saving throw against a paladin's spell is 10 + the spell level + the paladin's Charisma modifier.\n Like other spellcasters, a paladin can cast only a certain number of spells of each spell level per day. Her base daily spell allotment is given on Table: Paladin. In addition, she receives bonus spells per day if she has a high Charisma score (see Table: Ability Modifiers and Bonus Spells). When Table: Paladin indicates that the paladin gets 0 spells per day of a given spell level, she gains only the bonus spells she would be entitled to based on her Charisma score for that spell level.\n A paladin must spend 1 hour each day in quiet prayer and meditation to regain her daily allotment of spells. A paladin may prepare and cast any spell on the paladin spell list, provided that she can cast spells of that level, but she must choose which spells to prepare during her daily meditation.\n Through 3rd level, a paladin has no caster level. At 4th level and higher, her caster level is equal to her paladin level \u2013 3.\n\n## Divine Bond (ability)\nUpon reaching 5th level, a paladin forms a divine bond with her god. This bond can take one of two forms. Once the form is chosen, it cannot be changed.\n The first type of bond allows the paladin to enhance her weapon as a standard action by calling upon the aid of a celestial spirit for 1 minute per paladin level. When called, the spirit causes the weapon to shed light as a torch. At 5th level, this spirit grants the weapon a +1 enhancement bonus. For every three levels beyond 5th, the weapon gains another +1 enhancement bonus, to a maximum of +6 at 20th level. These bonuses can be added to the weapon, stacking with existing weapon bonuses to a maximum of +5, or they can be used to add any of the following weapon properties: axiomatic , brilliant energy, defending, disruption, flaming, flaming burst, holy, keen, merciful , and speed . Adding these properties consumes an amount of bonus equal to the property's cost (see Table: Melee Weapon Special Abilities). These bonuses are added to any properties the weapon already has, but duplicate abilities do not stack. If the weapon is not magical, at least a +1 enhancement bonus must be added before any other properties can be added. The bonus and properties granted by the spirit are determined when the spirit is called and cannot be changed until the spirit is called again. The celestial spirit imparts no bonuses if the weapon is held by anyone other than the paladin but resumes giving bonuses if returned to the paladin. These bonuses apply to only one end of a double weapon. A paladin can use this ability once per day at 5th level, and one additional time per day for every four levels beyond 5th, to a total of four times per day at 17th level.\n If a weapon bonded with a celestial spirit is destroyed, the paladin loses the use of this ability for 30 days, or until she gains a level, whichever comes first. During this 30-day period, the paladin takes a \u20131 penalty on attack and weapon damage rolls.\n The second type of bond allows a paladin to gain the service of an unusually intelligent, strong, and loyal steed to serve her in her crusade against evil. This mount is usually a heavy horse (for a Medium paladin) or a pony (for a Small paladin), although more exotic mounts, such as a boar, camel, or dog are also suitable. This mount functions as a druid's animal companion, using the paladin's level as her effective druid level. Bonded mounts have an Intelligence of at least 6. \n Once per day, as a full-round action, a paladin may magically call her mount to her side. This ability is the equivalent of a spell of a level equal to one-third the paladin's level. The mount immediately appears adjacent to the paladin. A paladin can use this ability once per day at 5th level, and one additional time per day for every 4 levels thereafter, for a total of four times per day at 17th level.\n At 11th level, the mount gains the celestial template and becomes a magical beast for the purposes of determining which spells affect it. At 15th level, a paladin's mount gains spell resistance equal to the paladin's level + 11.\n Should the paladin's mount die, the paladin may not summon another mount for 30 days or until she gains a paladin level, whichever comes first. During this 30-day period, the paladin takes a \u20131 penalty on attack and weapon damage rolls.\n\n## Aura of Resolve (ability)\nAt 8th level, a pa",
+      "foundry_class_abilities": [
+        {
+          "name": "Aura of Courage",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Faith",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Good",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Justice",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Resolve",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Righteousness",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Channel Positive Energy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Detect Evil",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Divine Bond (Mount)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Divine Bond (Weapon)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Divine Bond",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Divine Grace",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "@abilities.cha.mod",
+              "target": "allSavingThrows",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Divine Health",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Holy Champion",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Lay on Hands",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Mercy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Paladin Spells",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Smite Evil",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        }
+      ]
+    },
+    {
+      "class_name": "Rogue",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "Life is an endless adventure for those who live by their wits. Ever just one step ahead of danger, rogues bank on their cunning, skill, and charm to bend fate to their favor. Never knowing what to expect, they prepare for everything, becoming masters of a wide variety of skills, training themselves to be adept manipulators, agile acrobats, shadowy stalkers, or masters of any of dozens of other professions or talents. Thieves and gamblers, fast talkers and diplomats, bandits and bounty hunters, and explorers and investigators all might be considered rogues, as well as countless other professions that rely upon wits, prowess, or luck. Although many rogues favor cities and the innumerable opportunities of civilization, some embrace lives on the road, journeying far, meeting exotic people, and facing fantastic danger in pursuit of equally fantastic riches. In the end, any who desire to shape their fates and live life on their own terms might come to be called rogues.\n\n## Role (section)\nRogues excel at moving about unseen and catching foes unaware, and tend to avoid head-to-head combat. Their varied skills and abilities allow them to be highly versatile, with great variations in expertise existing between different rogues. Most, however, excel in overcoming hindrances of all types, from unlocking doors and disarming traps to outwitting magical hazards and conning dull-witted opponents.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for rogue characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe rogue's class skills are Acrobatics (Dex), Appraise (Int), Bluff (Cha), Climb (Str), Craft (Int), Diplomacy (Cha), Disable Device (Dex), Disguise (Cha), Escape Artist (Dex), Intimidate (Cha), Knowledge (dungeoneering) (Int), Knowledge (local) (Int), Linguistics (Int), Perception (Wis), Perform (Cha), Profession (Wis), Sense Motive (Wis), Sleight of Hand (Dex), Stealth (Dex), Swim (Str), and Use Magic Device (Cha).\n\n## Skill Ranks per Level (section)\n8 + Int modifier.\n\n## Table: Rogue (table)\nTable: Rogue Level Base Attack Bonus Fort Save Ref Save Will Save Special \n 1st +0 +0 +2 +0 Sneak attack +1d6, trapfinding \n 2nd +1 +0 +3 +0 Evasion, rogue talent \n 3rd +2 +1 +3 +1 Sneak attack +2d6, trap sense +1 \n 4th +3 +1 +4 +1 Rogue talent, uncanny dodge \n 5th +3 +1 +4 +1 Sneak attack +3d6 \n 6th +4 +2 +5 +2 Rogue talent, trap sense +2 \n 7th +5 +2 +5 +2 Sneak attack +4d6 \n 8th +6/+1 +2 +6 +2 Improved uncanny dodge, rogue talent \n 9th +6/+1 +3 +6 +3 Sneak attack +5d6, trap sense +3 \n 10th +7/+2 +3 +7 +3 Advanced talents, rogue talent \n 11th +8/+3 +3 +7 +3 Sneak attack +6d6 \n 12th +9/+4 +4 +8 +4 Rogue talent, trap sense +4 \n 13th +9/+4 +4 +8 +4 Sneak attack +7d6 \n 14th +10/+5 +4 +9 +4 Rogue talent \n 15th +11/+6/+1 +5 +9 +5 Sneak attack +8d6, trap sense +5 \n 16th +12/+7/+2 +5 +10 +5 Rogue talent \n 17th +12/+7/+2 +5 +10 +5 Sneak attack +9d6 \n 18th +13/+8/+3 +6 +11 +6 Rogue talent, trap sense +6 \n 19th +14/+9/+4 +6 +11 +6 Sneak attack +10d6 \n 20th +15/+10/+5 +6 +12 +6 Master strike, rogue talent\n\n## Class Features (section)\nThe following are class features of the rogue.\n\n## Weapon and Armor Proficiency (section)\nRogues are proficient with all simple weapons, plus the hand crossbow, rapier, sap, shortbow, and short sword. They are proficient with light armor, but not with shields.\n\n## Sneak Attack (section)\nIf a rogue can catch an opponent when he is unable to defend himself effectively from her attack, she can strike a vital spot for extra damage.\n The rogue's attack deals extra damage anytime her target would be denied a Dexterity bonus to AC (whether the target actually has a Dexterity bonus or not), or when the rogue flanks her target. This extra damage is 1d6 at 1st level, and increases by 1d6 every two rogue levels thereafter. Should the rogue score a critical hit with a sneak attack, this extra damage is not multiplied. Ranged attacks can count as sneak attacks only if the target is within 30 feet.\n With a weapon that deals nonlethal damage (like a sap, whip, or an unarmed strike), a rogue can make a sneak attack that deals nonlethal damage instead of lethal damage. She cannot use a weapon that deals lethal damage to deal nonlethal damage in a sneak attack, not even with the usual \u20134 penalty.\n The rogue must be able to see the target well enough to pick out a vital spot and must be able to reach such a spot. A rogue cannot sneak attack while striking a creature with concealment.\n\n## Trapfinding (section)\nA rogue adds 1/2 her level to Perception skill checks made to locate traps and to Disable Device skill checks (minimum +1). A rogue can use Disable Device to disarm magic traps.\n\n## Evasion (ability)\nAt 2nd level and higher, a rogue can avoid even magical and unusual attacks with great agility. If she makes a successful Reflex saving throw against an attack that normally deals half damage on a successful save, she instead takes no damage. Evasion can be used only if the rogue is wearing light armor or no armor. A helpless rogue does not gain the benefit of evasion.\n\n## Rogue Talents (section)\nAs a rogue gains experience, she learns a number of talents that aid her and confound her foes. Starting at 2nd level, a rogue gains one rogue talent. She gains an additional rogue talent for every 2 levels of rogue attained after 2nd level. A rogue cannot select an individual talent more than once.\n Talents marked with an asterisk add effects to a rogue's sneak attack. Only one of these talents can be applied to an individual attack and the decision must be made before the attack roll is made.\n\n## Bleeding Attack* (ability)\nA rogue with this ability can cause living opponents to bleed by hitting them with a sneak attack. This attack causes the target to take 1 additional point of damage each round for each die of the rogue's sneak attack (e.g., 4d6 equals 4 points of bleed). Bleeding creatures take that amount of damage every round at the start of each of their turns. The bleeding can be stopped by a DC 15 Heal check or the application of any effect that heals hit point damage. Bleeding damage from this ability does not stack with itself. Bleeding damage bypasses any damage reduction the creature might possess.\n\n## Combat Trick (section)\nA rogue that selects this talent gains a bonus combat feat (see Feats).\n\n## Fast Stealth (ability)\nThis ability allows a rogue to move at full speed using the Stealth skill without penalty.\n\n## Finesse Rogue (section)\nA rogue that selects this talent gains Weapon Finesse as a bonus feat.\n\n## Ledge Walker (ability)\nThis ability allows a rogue to move along narrow surfaces at full speed using the Acrobatics skill without penalty. In addition, a rogue with this talent is not flat-footed when using Acrobatics to move along narrow surfaces.\n\n## Major Magic (ability)\nA rogue with this talent gains the ability to cast a 1st-level spell from the sorcerer/wizard spell list two times a day as a spell-like ability. The caster level for this ability is equal to the rogue's level. The save DC for this spell is 11 + the rogue's Intelligence modifier. The rogue must have an Intelligence of at least 11 to select this talent. A rogue must have the minor magic rogue talent before choosing this talent.\n\n## Minor Magic (ability)\nA rogue with this talent gains the ability to cast a 0-level spell from the sorcerer/wizard spell list. This spell can be cast three times a day as a spell-like ability. The caster level for this ability is equal to the rogue's level. The save DC for this spell is 10 + the rogue's Intelligence modifier. The rogue must have an Intelligence of at least 10 to select this talent.\n\n## Quick Disable (ability)\nIt takes a rogue with this ability half the normal amount of time to disable a trap using the Disable Device skill (minimum 1 round).\n\n## Resiliency (ability)\nOnce per day, a rogue with this ability can gain a number of temporary hit points equal to the rogue's level. Activating this ability is an immediate action that can only be performed when she is brought to below 0 hit points. This ability can be used to prevent her from dying. These temporary hit points last for 1 minute. If the rogue's hit points drop below 0 due to the loss of these temporary hit points, she falls unconscious and is dying as normal.\n\n## Rogue Crawl (ability)\nWhile prone, a rogue with this ability can move at half speed. This movement provokes attacks of opportunity as normal. A rogue with this talent can take a 5-foot step while crawling.\n\n## Slow Reactions* (ability)\nOpponents damaged by the rogue's sneak attack can't make attacks of opportunity for 1 round.\n\n## Stand Up (ability)\nA rogue with this ability can stand up from a prone position as a free action. This still provokes attacks of opportunity for standing up while threatened by a foe.\n\n## Surprise Attack (ability)\nDuring the surprise round, opponents are always considered flat-footed to a rogue with this ability, even if they have already acted.\n\n## Trap Spotter (ability)\nWhenever a rogue with this talent comes within 10 feet of a trap, she receives an immediate Perception skill check to notice the trap. This check should be made in secret by the GM.\n\n## Weapon Training (section)\nA rogue that selects this talent gains Weapon Focus as a bonus feat.\n\n## Trap Sense (ability)\nAt 3rd level, a rogue gains an intuitive sense that alerts her to danger from traps, giving her a +1 bonus on Reflex saves made to avoid traps and a +1 dodge bonus to AC against attacks made by traps. These bonuses rise to +2 when the rogue reaches 6th level, to +3 when she reaches 9th level, to +4 when she reaches 12th level, to +5 at 15th, and to +6 at 18th level.\n Trap sense bonuses gained from multiple classes stack.\n\n## Uncanny Dodge (ability)\nStarting at 4th level, a rogue can react to danger before her senses would normally allow her to do so. She cannot be caught flat-footed, nor does she lose her Dex bonus to AC if the attacker is invisible. She still loses her Dexterity bonus to AC if immobilized. A rogue with this ability can still lose her Dexterity bonus to AC if an opponent successfully uses the feint action (see Combat) against her.\n If a rogue already has uncanny dodge from a different class, she automatically gains improved uncanny dodge (see below) instead.\n\n## Improved Uncanny Dodge (ability)\nA rogue of 8th level or higher can no longer be flanked.\n This defense denies another rogue the ability to sneak attack the character by flanking her, unless the attacker has at least four more rogue levels than the target does.\n If a character already has uncanny dodge (see above) from another class, the levels from the classes that grant uncanny dodge stack to determine the minimum rogue level required to flank the character.\n\n## Advanced Talents (section)\nAt 10th level, and every two levels thereafter, a rogue can choose one of the following advanced talents in place of a rogue talent.\n\n## Crippling Strike* (ability)\nA rogue with this ability can sneak attack opponents with such precision that her blows weaken and hamper them. An opponent damaged by one of her sneak attacks also takes 2 points of Strength damage.\n\n## Defensive Roll (ability)\nWith this advanced talent, the rogue can roll with a potentially lethal blow to take less damage from it than she otherwise would. Once per day, when she would be reduced to 0 or fewer hit points by damage in combat (from a weapon or other blow, not a spell or special ability), the rogue can attempt to roll with the damage. To use this ability, the rogue must attempt a Reflex saving throw (DC = damage dealt). If the save succeeds, she takes only half damage from the blow; if it fails, she takes full damage. She must be aware of the attack and able to react to it in order to execute her defensive roll\u2014if she is denied her Dexterity bonus to AC, she can't use this ability. Since this effect would not normally allow a character to make a Reflex save for half damage, the rogue's evasion ability does not apply to the defensive roll.\n\n## Dispelling Attack* (ability)\nOpponents that are dealt sneak attack damage by a rogue with this ability are affected by a targeted dispel magic , targeting the lowest-level spell effect active on the target. The caster level for this ability is equal to the rogue's level. A rogue must have the major magic rogue talent before choosing dispelling attack.\n\n## Improved Evasion (ability)\nThis works like evasion, except that while the rogue still takes no damage on a successful Reflex saving throw against attacks, she henceforth takes only half damage on a failed save. A helpless rogue does not gain the benefit of improved evasion.\n\n## Opportunist (ability)\nOnce per round, the rogue can make an attack of opportunity against an opponent who has just been struck for damage in melee by another character. This attack counts as an attack of opportunity for that round. Even a rogue with the Combat Reflexes feat can't use the opportunist ability more than once per round.\n\n## Skill Mastery (section)\nThe rogue becomes so confident in the use of certain skills that she can use them reliably even under adverse conditions.\n Upon gaining this ability, she selects a number of skills equal to 3 + her Intelligence modifier. When making a skill check with one of these skills, she may take 10 even if stress and distractions would normally prevent her from doing so. A rogue may gain this special ability multiple times, selecting additional skills for skill mastery to apply to each time.\n\n## Slippery Mind (ability)\nThis ability represents the rogue's ability to wriggle free from magical effects that would otherwise control or compel her. If a rogue with slippery mind is affected by an enchantment spell or effect and fails her saving throw, she can attempt it again 1 round later at the same DC. She gets only this one extra chance to succeed on her saving throw.\n\n## Feat (sect",
+      "foundry_class_abilities": [
+        {
+          "name": "Acceleration of Form",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Accurate Poisoner",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Acrobatic Assist",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Acrobatic Master",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Acrobatic Stunt",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Advanced Talents (ROG)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Against the Wall",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aligned Disguise",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aligned Sneak Attack",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "All the Stars in the Sky",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Ambuscading Grapple",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Another Day (ROG)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Backfire",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Armor Piercer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aspexia's Mysticism",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Assassinate (NIN)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Assault Leader",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bardic Pretender",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Befuddling Strike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Black Market Connections",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bleeding Attack",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Blinding Bomb (NIN)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Blinding Strike",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Blood Debt",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": true
+        },
+        {
+          "name": "Bomber's Discovery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bomber",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Breath of the Ancestors",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Camouflage (Talent)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Canny Observer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Card Sharp",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Careful Stab",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Castling",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Charmer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Choking Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Claimed Turf",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Climbing Stunt",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Cloying Shades",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Coax Information",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Combat Swipe",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Combat Trick",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        }
+      ]
+    }
+  ]
+}

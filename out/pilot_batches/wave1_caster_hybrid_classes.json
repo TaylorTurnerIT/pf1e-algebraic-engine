@@ -1,0 +1,1316 @@
+{
+  "rules_digest": {
+    "official_bonus_types": [
+      "alchemical",
+      "armor",
+      "bab",
+      "base",
+      "circumstance",
+      "competence",
+      "deflection",
+      "dodge",
+      "enh",
+      "enhancement",
+      "inherent",
+      "insight",
+      "luck",
+      "morale",
+      "natural",
+      "penalty",
+      "profane",
+      "racial",
+      "resist",
+      "resistance",
+      "sacred",
+      "shield",
+      "size",
+      "trait",
+      "untyped"
+    ],
+    "stacking_bonus_types": [
+      "circumstance",
+      "dodge",
+      "penalty",
+      "untyped"
+    ],
+    "pf_rules_yaml_count": 893,
+    "psrd_books_present": [
+      "Core Rulebook",
+      "Advanced Player's Guide",
+      "Ultimate Magic",
+      "Ultimate Combat",
+      "Ultimate Equipment",
+      "Advanced Class Guide",
+      "GameMastery Guide"
+    ],
+    "rule_anchors": {
+      "Combat": [
+        {
+          "title": "00 How Combat Works",
+          "file": "00_How_Combat_Works_14fCSA9bLjhQW28d.yaml"
+        },
+        {
+          "title": "01 Combat Statistics",
+          "file": "01_Combat_Statistics_GY65FtJNKIlC0ndi.yaml"
+        }
+      ],
+      "Magic": [
+        {
+          "title": "00 Magic Basics",
+          "file": "00_Magic_Basics_zcCMo97bY7HQ8cns.yaml"
+        },
+        {
+          "title": "01 Magic Items",
+          "file": "01_Magic_Items_1SBSobU6ZnbSTMmG.yaml"
+        }
+      ],
+      "Magic Items": [
+        {
+          "title": "01 Magic Items",
+          "file": "01_Magic_Items_1SBSobU6ZnbSTMmG.yaml"
+        },
+        {
+          "title": "6.1.01. Magic Items and Detect Magic",
+          "file": "6_1_01__Magic_Items_and_Detect_Magic_sP6qrGJREE0X596I.yaml"
+        }
+      ],
+      "Actions in Combat": [
+        {
+          "title": "02 Actions in Combat",
+          "file": "02_Actions_in_Combat_6xAF0VmbLWU6dblG.yaml"
+        },
+        {
+          "title": "2.02. Actions in Combat",
+          "file": "2_02__Actions_in_Combat_VZCpOrg3jCyNaYeg.yaml"
+        }
+      ],
+      "Traps": [
+        {
+          "title": "01 Traps",
+          "file": "01_Traps_GvRXJrNElDk9KwJW.yaml"
+        },
+        {
+          "title": "3.1.2. List of Traps",
+          "file": "3_1_2__List_of_Traps_XIjPXv3Qe62dFI3Z.yaml"
+        }
+      ],
+      "Common Terms": [
+        {
+          "title": "01 Common Terms",
+          "file": "01_Common_Terms_YdfdDwTv0nzadnlU.yaml"
+        },
+        {
+          "title": "1.1. Common Terms",
+          "file": "1_1__Common_Terms_yamoxc6efGhmX3cm.yaml"
+        }
+      ],
+      "Bonuses": [
+        {
+          "title": "2.10.01. Ability Score Bonuses",
+          "file": "2_10_01__Ability_Score_Bonuses_ArJtyc6VMS8w5R1V.yaml"
+        },
+        {
+          "title": "8.05.03.1. Bonuses",
+          "file": "8_05_03_1__Bonuses_iG79Q6J5AF7Krn2I.yaml"
+        }
+      ]
+    }
+  },
+  "classes": [
+    {
+      "class_name": "Cleric",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "In faith and the miracles of the divine, many find a greater purpose. Called to serve powers beyond most mortal understanding, all priests preach wonders and provide for the spiritual needs of their people. Clerics are more than mere priests, though; these emissaries of the divine work the will of their deities through strength of arms and the magic of their gods. Devoted to the tenets of the religions and philosophies that inspire them, these ecclesiastics quest to spread the knowledge and influence of their faith. Yet while they might share similar abilities, clerics prove as different from one another as the divinities they serve, with some offering healing and redemption, others judging law and truth, and still others spreading conflict and corruption. The ways of the cleric are varied, yet all who tread these paths walk with the mightiest of allies and bear the arms of the gods themselves.\n\n## Role (section)\nMore than capable of upholding the honor of their deities in battle, clerics often prove stalwart and capable combatants. Their true strength lies in their capability to draw upon the power of their deities, whether to increase their own and their allies' prowess in battle, to vex their foes with divine magic, or to lend healing to companions in need.\n As their powers are influenced by their faith, all clerics must focus their worship upon a divine source. While the vast majority of clerics revere a specific deity, a small number dedicate themselves to a divine concept worthy of devotion\u2014such as battle, death, justice, or knowledge\u2014free of a deific abstraction. (Work with your GM if you prefer this path to selecting a specific deity.)\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for cleric characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe cleric's class skills are Appraise (Int), Craft (Int), Diplomacy (Cha), Heal (Wis), Knowledge (arcana) (Int), Knowledge (history) (Int), Knowledge (nobility) (Int), Knowledge (planes) (Int), Knowledge (religion) (Int), Linguistics (Int), Profession (Wis), Sense Motive (Wis), and Spellcraft (Int).\n\n## Skill Ranks per Level (section)\n2 + Int modifier.\n\n## Table: Cleric (table)\nTable: Cleric Level Base Attack Bonus Fort Save Ref Save Will Save Special Spells per Day \n 0 1st 2nd 3rd 4th 5th 6th 7th 8th 9th \n 1st +0 +2 +0 +2 Aura, channel energy 1d6,domains, orisons 3 1+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 2nd +1 +3 +0 +3 4 2+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 3rd +2 +3 +1 +3 Channel energy 2d6 4 2+1 1+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 4th +3 +4 +1 +4 4 3+1 2+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 5th +3 +4 +1 +4 Channel energy 3d6 4 3+1 2+1 1+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 6th +4 +5 +2 +5 4 3+1 3+1 2+1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 7th +5 +5 +2 +5 Channel energy 4d6 4 4+1 3+1 2+1 1+1 \u2014 \u2014 \u2014 \u2014 \u2014 \n 8th +6/+1 +6 +2 +6 4 4+1 3+1 3+1 2+1 \u2014 \u2014 \u2014 \u2014 \u2014 \n 9th +6/+1 +6 +3 +6 Channel energy 5d6 4 4+1 4+1 3+1 2+1 1+1 \u2014 \u2014 \u2014 \u2014 \n 10th +7/+2 +7 +3 +7 4 4+1 4+1 3+1 3+1 2+1 \u2014 \u2014 \u2014 \u2014 \n 11th +8/+3 +7 +3 +7 Channel energy 6d6 4 4+1 4+1 4+1 3+1 2+1 1+1 \u2014 \u2014 \u2014 \n 12th +9/+4 +8 +4 +8 4 4+1 4+1 4+1 3+1 3+1 2+1 \u2014 \u2014 \u2014 \n 13th +9/+4 +8 +4 +8 Channel energy 7d6 4 4+1 4+1 4+1 4+1 3+1 2+1 1+1 \u2014 \u2014 \n 14th +10/+5 +9 +4 +9 4 4+1 4+1 4+1 4+1 3+1 3+1 2+1 \u2014 \u2014 \n 15th +11/+6/+1 +9 +5 +9 Channel energy 8d6 4 4+1 4+1 4+1 4+1 4+1 3+1 2+1 1+1 \u2014 \n 16th +12/+7/+2 +10 +5 +10 4 4+1 4+1 4+1 4+1 4+1 3+1 3+1 2+1 \u2014 \n 17th +12/+7/+2 +10 +5 +10 Channel energy 9d6 4 4+1 4+1 4+1 4+1 4+1 4+1 3+1 2+1 1+1 \n 18th +13/+8/+3 +11 +6 +11 4 4+1 4+1 4+1 4+1 4+1 4+1 3+1 3+1 2+1 \n 19th +14/+9/+4 +11 +6 +11 Channel energy 10d6 4 4+1 4+1 4+1 4+1 4+1 4+1 4+1 3+1 3+1 \n 20th +15/+10/+5 +12 +6 +12 4 4+1 4+1 4+1 4+1 4+1 4+1 4+1 4+1 4+1 \n Note: \u201c+1\u201d represents the domain spell slot\n\n## Class Features (section)\nThe following are class features of the cleric.\n\n## Weapon and Armor Proficiency (section)\nClerics are proficient with all simple weapons, light armor, medium armor, and shields (except tower shields). Clerics are also proficient with the favored weapon of their deity.\n\n## Aura (ability)\nA cleric of a chaotic, evil, good, or lawful deity has a particularly powerful aura corresponding to the deity's alignment (see the detect evil spell for details).\n\n## Spells (section)\nA cleric casts divine spells which are drawn from the cleric spell list presented in Spell Lists. Her alignment, however, may restrict her from casting certain spells opposed to her moral or ethical beliefs; see chaotic, evil, good, and lawful spells. A cleric must choose and prepare her spells in advance.\n To prepare or cast a spell, a cleric must have a Wisdom score equal to at least 10 + the spell level. The Difficulty Class for a saving throw against a cleric's spell is 10 + the spell level + the cleric's Wisdom modifier.\n Like other spellcasters, a cleric can cast only a certain number of spells of each spell level per day. Her base daily spell allotment is given on Table: Cleric. In addition, she receives bonus spells per day if she has a high Wisdom score (see Table: Ability Modifiers and Bonus Spells). \n Clerics meditate or pray for their spells. Each cleric must choose a time when she must spend 1 hour each day in quiet contemplation or supplication to regain her daily allotment of spells. A cleric may prepare and cast any spell on the cleric spell list, provided that she can cast spells of that level, but she must choose which spells to prepare during her daily meditation.\n\n## Channel Energy (ability)\nRegardless of alignment, any cleric can release a wave of energy by channeling the power of her faith through her holy (or unholy) symbol. This energy can be used to cause or heal damage, depending on the type of energy channeled and the creatures targeted. \n A good cleric (or one who worships a good deity) channels positive energy and can choose to deal damage to undead creatures or to heal living creatures. An evil cleric (or one who worships an evil deity) channels negative energy and can choose to deal damage to living creatures or to heal undead creatures. A neutral cleric who worships a neutral deity (or one who is not devoted to a particular deity) must choose whether she channels positive or negative energy. Once this choice is made, it cannot be reversed. This decision also determines whether the cleric casts spontaneous cure or inflict spells (see spontaneous casting). \n Channeling energy causes a burst that affects all creatures of one type (either undead or living) in a 30-foot radius centered on the cleric. The amount of damage dealt or healed is equal to 1d6 points of damage plus 1d6 points of damage for every two cleric levels beyond 1st (2d6 at 3rd, 3d6 at 5th, and so on). Creatures that take damage from channeled energy receive a Will save to halve the damage. The DC of this save is equal to 10 + 1/2 the cleric's level + the cleric's Charisma modifier. Creatures healed by channeled energy cannot exceed their maximum hit point total\u2014all excess healing is lost. A cleric may channel energy a number of times per day equal to 3 + her Charisma modifier. This is a standard action that does not provoke an attack of opportunity. A cleric can choose whether or not to include herself in this effect. A cleric must be able to present her holy symbol to use this ability.\n\n## Domains (section)\nA cleric's deity influences her alignment, what magic she can perform, her values, and how others see her. A cleric chooses two domains from among those belonging to her deity. A cleric can select an alignment domain (Chaos, Evil, Good, or Law) only if her alignment matches that domain. If a cleric is not devoted to a particular deity, she still selects two domains to represent her spiritual inclinations and abilities (subject to GM approval). The restriction on alignment domains still applies.\n Each domain grants a number of domain powers, dependent upon the level of the cleric, as well as a number of bonus spells. A cleric gains one domain spell slot for each level of cleric spell she can cast, from 1st on up. Each day, a cleric can prepare one of the spells from her two domains in that slot. If a domain spell is not on the cleric spell list, a cleric can prepare it only in her domain spell slot. Domain spells cannot be used to cast spells spontaneously. \n In addition, a cleric gains the listed powers from both of her domains, if she is of a high enough level. Unless otherwise noted, using a domain power is a standard action. Cleric domains are listed at the end of this class entry.\n\n## Granted Powers (section)\nYou can manipulate lightning, mist, and wind, traffic with air creatures, and are resistant to electricity damage.\n\n## Lightning Arc (ability)\nAs a standard action, you can unleash an arc of electricity targeting any foe within 30 feet as a ranged touch attack. This arc of electricity deals 1d6 points of electricity damage + 1 point for every two cleric levels you possess. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\n\n## Electricity Resistance (ability)\nAt 6th level, you gain resist electricity 10. This resistance increases to 20 at 12th level. At 20th level, you gain immunity to electricity.\n\n## Domain Spells (section)\n1st\u2014 obscuring mist , 2nd\u2014 wind wall , 3rd\u2014 gaseous form , 4th\u2014 air walk , 5th\u2014 control winds , 6th\u2014 chain lightning , 7th\u2014 elemental body IV (air only) , 8th\u2014 whirlwind , 9th\u2014 elemental swarm (air spell only).\n\n## Granted Powers (section)\nYou can speak with and befriend animals with ease. In addition, you treat Knowledge (nature) as a class skill.\n\n## Speak with Animals (ability)\nYou can speak with animals , as per the spell, for a number of rounds per day equal to 3 + your cleric level.\n\n## Animal Companion (ability)\nAt 4th level, you gain the service of an animal companion. Your effective druid level for this animal companion is equal to your cleric level \u2013 3. (Druids who take this ability through their nature bond class feature use their druid level \u2013 3 to determine the abilities of their animal companions).\n\n## Domain Spells (section)\n1st\u2014 calm animals , 2nd\u2014 hold animal , 3rd\u2014 dominate animal , 4th\u2014 summon nature's ally IV (animals only), 5th\u2014 beast shape III (animals only) , 6th\u2014 antilife shell , 7th\u2014 animal shapes , 8th\u2014 summon nature's ally VIII (animals only), 9th\u2014 shapechange .\n\n## Granted Powers (section)\nYou can repair damage to objects, animate objects with life, and create objects from nothing.\n\n## Artificer's Touch (ability)\nYou can cast mending at will, using your cleric level as the caster level to repair damaged objects. In addition, you can cause damage to objects and construct creatures by striking them with a melee touch attack. Objects and constructs take 1d6 points of damage +1 for every two cleric levels you possess. This attack bypasses an amount of damage reduction and hardness equal to your cleric level. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\n\n## Dancing Weapons (ability)\nAt 8th level, you can give a weapon touched the dancing special weapon quality for 4 rounds. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\n\n## Domain Spells (section)\n1st\u2014 animate rope , 2nd\u2014 wood shape , 3rd\u2014 stone shape , 4th\u2014 minor creation , 5th\u2014 fabricate , 6th\u2014 major creation , 7th\u2014 wall of iron , 8th\u2014 statue , 9th\u2014 prismatic sphere .\n\n## Granted Powers (section)\nYour touch infuses life and weapons with chaos, and you revel in all things anarchic.\n\n## Touch of Chaos (ability)\nYou can imbue a target with chaos as a melee touch attack. For the next round, anytime the target rolls a d20, he must roll twice and take the less favorable result. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\n\n## Chaos Blade (ability)\nAt 8th level, you can give a weapon touched the anarchic special weapon quality for a number of rounds equal to 1/2 your cleric level. You can use this ability once per day at 8th level, and an additional time per day for every four levels beyond 8th.\n\n## Domain Spells (section)\n1st\u2014 protection from law , 2nd\u2014 align weapon (chaos only), 3rd\u2014 magic circle against law , 4th\u2014 chaos hammer , 5th\u2014 dispel law , 6th\u2014 animate objects , 7th\u2014 word of chaos , 8th\u2014 cloak of chaos , 9th\u2014 summon monster IX (chaos spell only).\n\n## Granted Powers (section)\nYou can baffle and befuddle foes with a touch or a smile, and your beauty and grace are divine.\n\n## Dazing Touch (ability)\nYou can cause a living creature to become dazed for 1 round as a melee touch attack. Creatures with more Hit Dice than your cleric level are unaffected. You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\n\n## Charming Smile (ability)\nAt 8th level, you can cast charm person as a swift action, with a DC of 10 + 1/2 your cleric level + your Wisdom modifier. You can only have one creature charmed in this way at a time. The total number of rounds of this effect per day is equal to your cleric level. The rounds do not need to be consecutive, and you can dismiss the charm at any time as a free action. Each attempt to use this ability consumes 1 round of its duration, whether or not the creature succeeds on its save to resist the effect.\n\n## Domain Spells (section)\n1st\u2014 charm person , 2nd\u2014 calm emotions , 3rd\u2014 suggestion , 4th\u2014 heroism , 5th\u2014 charm monster , 6th\u2014 geas/quest , 7th\u2014 insanity , 8th\u2014 demand , 9th\u2014 dominate monster .\n\n## Granted Powers (section)\nYour touch can heal wounds, and your presence instills unity and strengthens emotional bonds.\n\n## Calming Touch (ability)\nYou can touch a creature as a standard action to heal it of 1d6 points of nonlethal damage + 1 point per cleric level. This touch also removes the fatigued, shaken, and sickened conditions (but has no effect on more severe conditions). You can use this ability a number of times per day equal to 3 + your Wisdom modifier.\n\n## Unity (ability)\nAt 8th level, whenever a spell or effect targets you and one or more allies",
+      "foundry_class_abilities": [
+        {
+          "name": "Acid Dart",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Acid Resistance",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Adoration",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Agile Feet (Domain Power)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Animal Companion",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Animate Servant",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Anything to Please",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Beacon",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Artificer's Touch",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Athletic Exploit",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Bedlam",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Chaos",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Decay",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Efficiency",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Forgetfulness",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Heroism",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Isolation",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Madness",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Menace",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Protection (Domain Power)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Repitition",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Sanctification",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Battle Rage",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bestow Resolve",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Binding Ties",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bit of Luck",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Blast Rune (Domain Power)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bleeding Touch",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Blessed Surgery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Blinding Flash",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Body of Ice",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bolstering Touch",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bonus Languages (CLE)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bramble Armor",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Call Fire",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Calming Touch",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Chameleon Aspect",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Channel Energy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Chaos Blade",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        }
+      ]
+    },
+    {
+      "class_name": "Wizard",
+      "psrd_source": "Core Rulebook",
+      "psrd_text": "Beyond the veil of the mundane hide the secrets of absolute power. The works of beings beyond mortals, the legends of realms where gods and spirits tread, the lore of creations both wondrous and terrible\u2014such mysteries call to those with the ambition and the intellect to rise above the common folk to grasp true might. Such is the path of the wizard. These shrewd magic-users seek, collect, and covet esoteric knowledge, drawing on cultic arts to work wonders beyond the abilities of mere mortals. While some might choose a particular field of magical study and become masters of such powers, others embrace versatility, reveling in the unbounded wonders of all magic. In either case, wizards prove a cunning and potent lot, capable of smiting their foes, empowering their allies, and shaping the world to their every desire.\n\n## Role (section)\nWhile universalist wizards might study to prepare themselves for any manner of danger, specialist wizards research schools of magic that make them exceptionally skilled within a specific focus. Yet no matter their specialty, all wizards are masters of the impossible and can aid their allies in overcoming any danger.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for wizard characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe wizard's class skills are Appraise (Int), Craft (Int), Fly (Dex), Knowledge (all) (Int), Linguistics (Int), Profession (Wis), and Spellcraft (Int).\n\n## Skill Ranks per Level (section)\n2 + Int modifier.\n\n## Table: Wizard (table)\nTable: Wizard Level Base Attack Bonus Fort Save Ref Save Will Save Special Spells per Day \n 0 1st 2nd 3rd 4th 5th 6th 7th 8th 9th \n 1st +0 +0 +0 +2 Arcane bond, arcane school,cantrips, Scribe Scroll 3 1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 2nd +1 +0 +0 +3 4 2 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 3rd +1 +1 +1 +3 4 2 1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 4th +2 +1 +1 +4 4 3 2 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 5th +2 +1 +1 +4 Bonus feat 4 3 2 1 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 6th +3 +2 +2 +5 4 3 3 2 \u2014 \u2014 \u2014 \u2014 \u2014 \u2014 \n 7th +3 +2 +2 +5 4 4 3 2 1 \u2014 \u2014 \u2014 \u2014 \u2014 \n 8th +4 +2 +2 +6 4 4 3 3 2 \u2014 \u2014 \u2014 \u2014 \u2014 \n 9th +4 +3 +3 +6 4 4 4 3 2 1 \u2014 \u2014 \u2014 \u2014 \n 10th +5 +3 +3 +7 Bonus feat 4 4 4 3 3 2 \u2014 \u2014 \u2014 \u2014 \n 11th +5 +3 +3 +7 4 4 4 4 3 2 1 \u2014 \u2014 \u2014 \n 12th +6/+1 +4 +4 +8 4 4 4 4 3 3 2 \u2014 \u2014 \u2014 \n 13th +6/+1 +4 +4 +8 4 4 4 4 4 3 2 1 \u2014 \u2014 \n 14th +7/+2 +4 +4 +9 4 4 4 4 4 3 3 2 \u2014 \u2014 \n 15th +7/+2 +5 +5 +9 Bonus feat 4 4 4 4 4 4 3 2 1 \u2014 \n 16th +8/+3 +5 +5 +10 4 4 4 4 4 4 3 3 2 \u2014 \n 17th +8/+3 +5 +5 +10 4 4 4 4 4 4 4 3 2 1 \n 18th +9/+4 +6 +6 +11 4 4 4 4 4 4 4 3 3 2 \n 19th +9/+4 +6 +6 +11 4 4 4 4 4 4 4 4 3 3 \n 20th +10/+5 +6 +6 +12 Bonus feat 4 4 4 4 4 4 4 4 4 4\n\n## Class Features (section)\nThe following are the class features of the wizard.\n\n## Weapon and Armor Proficiency (section)\nWizards are proficient with the club, dagger, heavy crossbow, light crossbow, and quarterstaff, but not with any type of armor or shield. Armor interferes with a wizard's movements, which can cause his spells with somatic components to fail.\n\n## Spells (section)\nA wizard casts arcane spells drawn from the sorcerer/wizard spell list presented in Spell Lists. A wizard must choose and prepare his spells ahead of time.\n To learn, prepare, or cast a spell, the wizard must have an Intelligence score equal to at least 10 + the spell level. The Difficulty Class for a saving throw against a wizard's spell is 10 + the spell level + the wizard's Intelligence modifier.\n A wizard can cast only a certain number of spells of each spell level per day. His base daily spell allotment is given on Table: Wizard. In addition, he receives bonus spells per day if he has a high Intelligence score (see Table: Ability Modifiers and Bonus Spells).\n A wizard may know any number of spells. He must choose and prepare his spells ahead of time by getting 8 hours of sleep and spending 1 hour studying his spellbook. While studying, the wizard decides which spells to prepare.\n\n## Bonus Languages (section)\nA wizard may substitute Draconic for one of the bonus languages available to the character because of his race.\n\n## Arcane Bond (ability)\nAt 1st level, wizards form a powerful bond with an object or a creature. This bond can take one of two forms: a familiar or a bonded object. A familiar is a magical pet that enhances the wizard's skills and senses and can aid him in magic, while a bonded object is an item a wizard can use to cast additional spells or to serve as a magical item. Once a wizard makes this choice, it is permanent and cannot be changed. Rules for bonded items are given below, while rules for familiars are at the end of this section.\n Wizards who select a bonded object begin play with one at no cost. Objects that are the subject of an arcane bond must fall into one of the following categories: amulet, ring, staff, wand, or weapon. These objects are always masterwork quality. Weapons acquired at 1st level are not made of any special material. If the object is an amulet or ring, it must be worn to have effect, while staves, wands, and weapons must be held in one hand. If a wizard attempts to cast a spell without his bonded object worn or in hand, he must make a concentration check or lose the spell. The DC for this check is equal to 20 + the spell's level. If the object is a ring or amulet, it occupies the ring or neck slot accordingly.\n A bonded object can be used once per day to cast any one spell that the wizard has in his spellbook and is capable of casting, even if the spell is not prepared. This spell is treated like any other spell cast by the wizard, including casting time, duration, and other effects dependent on the wizard's level. This spell cannot be modified by metamagic feats or other abilities. The bonded object cannot be used to cast spells from the wizard's opposition schools (see arcane school).\n A wizard can add additional magic abilities to his bonded object as if he has the required item creation feats and if he meets the level prerequisites of the feat. For example, a wizard with a bonded dagger must be at least 5th level to add magic abilities to the dagger (see the Craft Magic Arms and Armor feat in Feats). If the bonded object is a wand, it loses its wand abilities when its last charge is consumed, but it is not destroyed and it retains all of its bonded object properties and can be used to craft a new wand. The magic properties of a bonded object, including any magic abilities added to the object, only function for the wizard who owns it. If a bonded object's owner dies, or the item is replaced, the object reverts to being an ordinary masterwork item of the appropriate type.\n If a bonded object is damaged, it is restored to full hit points the next time the wizard prepares his spells. If the object of an arcane bond is lost or destroyed, it can be replaced after 1 week in a special ritual that costs 200 gp per wizard level plus the cost of the masterwork item. This ritual takes 8 hours to complete. Items replaced in this way do not possess any of the additional enchantments of the previous bonded item. A wizard can designate an existing magic item as his bonded item. This functions in the same way as replacing a lost or destroyed item except that the new magic item retains its abilities while gaining the benefits and drawbacks of becoming a bonded item.\n\n## Arcane School (section)\nA wizard can choose to specialize in one school of magic, gaining additional spells and powers based on that school. This choice must be made at 1st level, and once made, it cannot be changed. A wizard that does not select a school receives the universalist school instead.\n A wizard that chooses to specialize in one school of magic must select two other schools as his opposition schools, representing knowledge sacrificed in one area of arcane lore to gain mastery in another. A wizard who prepares spells from his opposition schools must use two spell slots of that level to prepare the spell. For example, a wizard with evocation as an opposition school must expend two of his available 3rd-level spell slots to prepare a fireball . In addition, a specialist takes a \u20134 penalty on any skill checks made when crafting a magic item that has a spell from one of his opposition schools as a prerequisite. A universalist wizard can prepare spells from any school without restriction.\n Each arcane school gives the wizard a number of school powers. In addition, specialist wizards receive an additional spell slot of each spell level he can cast, from 1st on up. Each day, a wizard can prepare a spell from his specialty school in that slot. This spell must be in the wizard's spellbook. A wizard can select a spell modified by a metamagic feat to prepare in his school slot, but it uses up a higher-level spell slot. Wizards with the universalist school do not receive a school slot.\n\n## Cantrips (section)\nWizards can prepare a number of cantrips, or 0-level spells, each day, as noted on Table: Wizard under \u201cSpells per Day.\u201d These spells are cast like any other spell, but they are not expended when cast and may be used again. A wizard can prepare a cantrip from a prohibited school, but it uses up two of his available slots (see below).\n\n## Scribe Scroll (section)\nAt 1st level, a wizard gains Scribe Scroll as a bonus feat.\n\n## Bonus Feats (section)\nAt 5th, 10th, 15th, and 20th level, a wizard gains a bonus feat. At each such opportunity, he can choose a metamagic feat, an item creation feat, or Spell Mastery. The wizard must still meet all prerequisites for a bonus feat, including caster level minimums. These bonus feats are in addition to the feats that a character of any class gets from advancing levels. The wizard is not limited to the categories of item creation feats, metamagic feats, or Spell Mastery when choosing those feats.\n\n## Spellbooks (section)\nA wizard must study his spellbook each day to prepare his spells. He cannot prepare any spell not recorded in his spellbook, except for read magic , which all wizards can prepare from memory.\n A wizard begins play with a spellbook containing all 0-level wizard spells (except those from his prohibited schools, if any; see Arcane Schools) plus three 1st-level spells of his choice. The wizard also selects a number of additional 1st-level spells equal to his Intelligence modifier to add to the spellbook. At each new wizard level, he gains two new spells of any spell level or levels that he can cast (based on his new wizard level) for his spellbook. At any time, a wizard can also add spells found in other wizards' spellbooks to his own (see Magic).\n\n## Arcane Schools (section)\nThe following descriptions detail each arcane school and its corresponding powers.\n\n## Abjuration School (section)\nThe abjurer uses magic against itself, and masters the art of defensive and warding magics.\n\n## Resistance (ability)\nYou gain resistance 5 to an energy type of your choice, chosen when you prepare spells. This resistance can be changed each day. At 11th level, this resistance increases to 10. At 20th level, this resistance changes to immunity to the chosen energy type.\n\n## Protective Ward (ability)\nAs a standard action, you can create a 10-foot-radius field of protective magic centered on you that lasts for a number of rounds equal to your Intelligence modifier. All allies in this area (including you) receive a +1 deflection bonus to their AC. This bonus increases by +1 for every five wizard levels you possess. You can use this ability a number of times per day equal to 3 + your Intelligence modifier.\n\n## Energy Absorption (ability)\nAt 6th level, you gain an amount of energy absorption equal to 3 times your wizard level per day. Whenever you take energy damage, apply immunity, vulnerability (if any), and resistance first and apply the rest to this absorption, reducing your daily total by that amount. Any damage in excess of your absorption is applied to you normally.\n\n## Conjuration School (section)\nThe conjurer focuses on the study of summoning monsters and magic alike to bend to his will.\n\n## Summoner's Charm (ability)\nWhenever you cast a conjuration (summoning) spell, increase the duration by a number of rounds equal to 1/2 your wizard level (minimum 1). At 20th level, you can change the duration of all summon monster spells to permanent. You can have no more than one summon monster spell made permanent in this way at one time. If you designate another summon monster spell as permanent, the previous spell immediately ends.\n\n## Acid Dart (ability)\nAs a standard action you can unleash an acid dart targeting any foe within 30 feet as a ranged touch attack. The acid dart deals 1d6 points of acid damage + 1 for every two wizard levels you possess. You can use this ability a number of times per day equal to 3 + your Intelligence modifier. This attack ignores spell resistance.\n\n## Dimensional Steps (ability)\nAt 8th level, you can use this ability to teleport up to 30 feet per wizard level per day as a standard action. This teleportation must be used in 5-foot increments and such movement does not provoke an attack of opportunity. You can bring other willing creatures with you, but you must expend an equal amount of distance for each additional creature brought with you.\n\n## Divination School (section)\nDiviners are masters of remote viewing, prophecies, and using magic to explore the world.\n\n## Forewarned (ability)\nYou can always act in the surprise round even if you fail to make a Perception roll to notice a foe, but you are still considered flat-footed until you take an action. In addition, you receive a bonus on initiative checks equal to 1/2 your wizard level (minimum +1). At 20th level, anytime you roll initiative, assume the roll resulted in a natural 20.\n\n## Diviner's Fortune (ability)\nWhen you activate this school power, you can touch any creature as a standard action to give it an insight bonus on all of its attack rolls, skill checks, ability checks, and saving throws equal to 1/2 your wizard level (minimum +1) for 1 round. You can",
+      "foundry_class_abilities": [
+        {
+          "name": "Acid Cloud",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Acid Dart (WIZ)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aether Magic",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aether Supremacy",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "2 + floor(@class.unlevel / 5)",
+              "target": "skill.sleightOfHand",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Air Supremacy",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "2 + floor(@class.unlevel / 5)",
+              "target": "skill.fly",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Bond",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Crafter Susbchool",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane School",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Assume Control",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Augment",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Banishment",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Aura of Despair",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aura of Prescience",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Battleshaping",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bedeviling Aura",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Beguiling Touch",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Binding Darkness",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Blinding Ray",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Body of Smoke",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bolster",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bonus Feats (WIZ)",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "floor(@class.unlevel / 5)",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Cantrips",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Change Shape",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Cold Blast (WIZ)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Cooperative Defense",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Counterspell Mastery",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Create Gear",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Creator's Will",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Cyclone",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Dancing Flame",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Dazing Touch (WIZ)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Deceptive Flourish",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "2 + (floor(@class.unlevel / 5))",
+              "target": "skill.disguise",
+              "type": "enh"
+            },
+            {
+              "formula": "2 + (floor(@class.unlevel / 5))",
+              "target": "skill.bluff",
+              "type": "enh"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Dimensional Steps",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Disruption",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Diviner's Fortune",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Earth Glide (WIZ)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Earth Supremacy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Elemental Arcane Schools",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Elemental Manipulation",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Elemental Wall",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        }
+      ]
+    },
+    {
+      "class_name": "Magus",
+      "psrd_source": "Ultimate Magic",
+      "psrd_text": "There are those who spend their lives poring over ancient tomes and texts, unlocking the power of magic, and there are those who spend their time perfecting the use of individual weapons, becoming masters without equal. The magus is at once a student of both philosophies, blending magical ability and martial prowess into something entirely unique, a discipline in which both spell and steel are used to devastating effect. As he grows in power, the magus unlocks powerful forms of arcana that allow him to merge his talents further, and at the pinnacle of his art, the magus becomes a blur of steel and magic, a force that few foes would dare to stand against.\n\n## Role (section)\nMagi spend much of their time traveling the world, learning whatever martial or arcane secrets they can find. They might spend months learning a new sword-fighting style from a master warrior, while simultaneously moonlighting in the local library, poring through tomes of ancient lore. Most who take this path dabble in all sorts of lore, picking up anything that might aid them in their search for perfection.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for magus characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe magus's class skills are Climb (Str), Craft (Int), Fly (Dex), Intimidate (Cha), Knowledge (arcana) (Int), Knowledge (dungeoneering) (Int), Knowledge (planes) (Int), Profession (Wis), Ride (Dex), Spellcraft (Int), Swim (Str), and Use Magic Device (Cha).\n\n## Skill Ranks per Level (section)\n2 + Int modifier.\n\n## Class Features (section)\nThe following are the class features of the magus.\n\n## Table: Magus (table)\nTable: Magus Level Base Attack Bonus Fort Save Ref Save Will Save Special Spells per Day \n 0 1st 2nd 3rd 4th 5th 6th \n 1st +0 +2 +0 +2 Arcane Pool, Cantrips, Spell Combat 3 1 \u2014 \u2014 \u2014 \u2014 \u2014 \n 2nd +1 +3 +0 +3 Spellstrike 4 2 \u2014 \u2014 \u2014 \u2014 \u2014 \n 3rd +2 +3 +1 +3 Magus Arcana 4 3 \u2014 \u2014 \u2014 \u2014 \u2014 \n 4th +3 +4 +1 +4 Spell Recall 4 3 1 \u2014 \u2014 \u2014 \u2014 \n 5th +3 +4 +1 +4 Bonus Feat 4 4 2 \u2014 \u2014 \u2014 \u2014 \n 6th +4 +5 +2 +5 Magus Arcana 5 4 3 \u2014 \u2014 \u2014 \u2014 \n 7th +5 +5 +2 +5 Knowledge Pool, Medium Armor 5 4 3 1 \u2014 \u2014 \u2014 \n 8th +6/+1 +6 +2 +6 Improved Spell Combat 5 4 4 2 \u2014 \u2014 \u2014 \n 9th +6/+1 +6 +3 +6 Magus Arcana 5 5 4 3 \u2014 \u2014 \u2014 \n 10th +7/+2 +7 +3 +7 Fighter Training 5 5 4 3 1 \u2014 \u2014 \n 11th +8/+3 +7 +3 +7 Bonus Feat, Improved Spell Recall 5 5 4 4 2 \u2014 \u2014 \n 12th +9/+4 +8 +4 +8 Magus Arcana 5 5 5 4 3 \u2014 \u2014 \n 13th +9/+4 +8 +4 +8 Heavy Armor 5 5 5 4 3 1 \u2014 \n 14th +10/+5 +9 +4 +9 Greater Spell Combat 5 5 5 4 4 2 \u2014 \n 15th +11/+6/+1 +9 +5 +9 Magus Arcana 5 5 5 5 4 3 \u2014 \n 16th +12/+7/+2 +10 +5 +10 Counterstrike 5 5 5 5 4 3 1 \n 17th +12/+7/+2 +10 +5 +10 Bonus Feat 5 5 5 5 4 4 2 \n 18th +13/+8/+3 +11 +6 +11 Magus Arcana 5 5 5 5 5 4 3 \n 19th +14/+9/+4 +11 +6 +11 Greater Spell Access 5 5 5 5 5 5 4 \n 20th +15/+10/+5 +12 +6 +12 True Magus 5 5 5 5 5 5 5\n\n## Weapon and Armor Proficiency (section)\nA magus is proficient with all simple and martial weapons. A magus is also proficient with light armor. He can cast magus spells while wearing light armor without incurring the normal arcane spell failure chance. Like any other arcane spellcaster, a magus wearing medium armor, heavy armor, or a shield incurs a chance of arcane spell failure if the spell in question has a somatic component. A multiclass magus still incurs the normal arcane spell failure chance for arcane spells received from other classes.\n\n## Spells (section)\nA magus casts arcane spells drawn from the magus spell list. A magus must choose and prepare his spells ahead of time.\n To learn, prepare, or cast a spell, the magus must have an Intelligence score equal to at least 10 + the spell level. The Difficulty Class for a saving throw against a magus's spell is 10 + the spell level + the magus's Intelligence modifier.\n A magus can cast only a certain number of spells of each spell level per day. His base daily spell allotment is given on the table above. In addition, he receives bonus spells per day if he has a high Intelligence score (see the Ability Modifiers and Bonus Spells Table).\n A magus may know any number of spells. He must choose and prepare his spells ahead of time by getting 8 hours of sleep and spending 1 hour studying his spellbook. While studying, the magus decides which spells to prepare.\n\n## Spellbooks (section)\nA magus must study his spellbook each day to prepare his spells. He cannot prepare any spell not recorded in his spellbook except for read magic , which all magi can prepare from memory. A magus begins play with a spellbook containing all 0-level magus spells plus three 1st-level magus spells of his choice. The magus also selects a number of additional 1st-level magus spells equal to his Intelligence modifier to add to his spellbook. At each new magus level, he gains two new magus spells of any spell level or levels that he can cast (based on his new magus level) for his spellbook. At any time, a magus can also add spells found in other spellbooks to his own (see Arcane Spells).\n A magus can learn spells from a wizard's spellbook, just as a wizard can from a magus's spellbook. The spells learned must be on the magus spell list, as normal. An alchemist (see the Alchemist description) can learn formulae from a magus's spellbook, if the spells are also on the alchemist spell list. A magus cannot learn spells from an alchemist.\n\n## Arcane Pool (ability)\nAt 1st level, the magus gains a reservoir of mystical arcane energy that he can draw upon to fuel his powers and enhance his weapon. This arcane pool has a number of points equal to 1/2 his magus level (minimum 1) + his Intelligence modifier. The pool refreshes once per day when the magus prepares his spells.\n At 1st level, a magus can expend 1 point from his arcane pool as a swift action to grant any weapon he is holding a +1 enhancement bonus for 1 minute. For every four levels beyond 1st, the weapon gains another +1 enhancement bonus, to a maximum of +5 at 17th level. These bonuses can be added to the weapon, stacking with existing weapon enhancement to a maximum of +5. Multiple uses of this ability do not stack with themselves.\n At 5th level, these bonuses can be used to add any of the following weapon properties: dancing , flaming , flaming burst , frost , icy burst , keen , shock , shocking burst , speed , or vorpal . Adding these properties consumes an amount of bonus equal to the property's base price modifier (see the Magic Weapon Special Ability Descriptions). These properties are added to any the weapon already has, but duplicates do not stack. If the weapon is not magical, at least a +1 enhancement bonus must be added before any other properties can be added. These bonuses and properties are decided when the arcane pool point is spent and cannot be changed until the next time the magus uses this ability. These bonuses do not function if the weapon is wielded by anyone other than the magus.\n A magus can only enhance one weapon in this way at one time. If he uses this ability again, the first use immediately ends.\n\n## Cantrips (section)\nA magus can prepare a number of cantrips, or 0-level spells, each day, as noted in the table above under \u201cSpells per Day.\u201d These spells are cast like any other spell, but they are not expended when cast and may be used again.\n\n## Spell Combat (ability)\nAt 1st level, a magus learns to cast spells and wield his weapons at the same time. This functions much like two-weapon fighting, but the off-hand weapon is a spell that is being cast. To use this ability, the magus must have one hand free (even if the spell being cast does not have somatic components), while wielding a light or one-handed melee weapon in the other hand. As a full-round action, he can make all of his attacks with his melee weapon at a \u20132 penalty and can also cast any spell from the magus spell list with a casting time of 1 standard action (any attack roll made as part of this spell also takes this penalty). If he casts this spell defensively, he can decide to take an additional penalty on his attack rolls, up to his Intelligence bonus, and add the same amount as a circumstance bonus on his concentration check. If the check fails, the spell is wasted, but the attacks still take the penalty. A magus can choose to cast the spell first or make the weapon attacks first, but if he has more than one attack, he cannot cast the spell between weapon attacks.\n\n## Spellstrike (ability)\nAt 2nd level, whenever a magus casts a spell with a range of \u201ctouch\u201d from the magus spell list, he can deliver the spell through any weapon he is wielding as part of a melee attack. Instead of the free melee touch attack normally allowed to deliver the spell, a magus can make one free melee attack with his weapon (at his highest base attack bonus) as part of casting this spell. If successful, this melee attack deals its normal damage as well as the effects of the spell. If the magus makes this attack in concert with spell combat, this melee attack takes all the penalties accrued by spell combat melee attacks. This attack uses the weapon's critical range (20, 19\u201320, or 18\u201320 and modified by the keen weapon property or similar effects), but the spell effect only deals \u00d7 2 damage on a successful critical hit, while the weapon damage uses its own critical modifier.\n\n## Magus Arcana (section)\nAs he gains levels, a magus learns arcane secrets tailored to his specific way of blending martial puissance and magical skill. Starting at 3rd level, a magus gains one magus arcana. He gains an additional magus arcana for every three levels of magus attained after 3rd level. Unless specifically noted in a magus arcana's description, a magus cannot select a particular magus arcana more than once. Magus arcana that affect spells can only be used to modify spells from the magus spell list unless otherwise noted.\n\n## Arcane Accuracy (ability)\nThe magus can expend 1 point from his arcane pool as a swift action to grant himself an insight bonus equal to his Intelligence bonus on all attack rolls until the end of his turn.\n\n## Broad Study (ability)\nThe magus selects another one of his spellcasting classes. The magus can use his spellstrike and spell combat abilities while casting or using spells from the spell list of that class. This does not allow him to cast arcane spells from that class's spell list without suffering the normal chances of arcane spell failure, unless the spell lacks somatic components. The magus must be at least 6th level and must possess levels in at least one other spellcasting class before selecting this arcana.\n\n## Close Range (ability)\nThe magus can deliver ray spells that feature a ranged touch attack as melee touch spells. He can use a ranged touch attack spell that targets more than one creature (such as scorching ray ), but he makes only one melee touch attack to deliver one of these ranged touch effects; additional ranged touch attacks from that spell are wasted and have no effect. These spells can be used with the spellstrike class feature.\n\n## Concentrate (ability)\nThe magus can reroll any concentration check he has just made with a +4 bonus. He must use this ability after the roll is made, but before the roll's outcome is determined. The magus must take the second roll, even if it is worse. The magus can use this ability once per day.\n\n## Critical Strike (ability)\nWhenever the magus scores a critical hit with a melee weapon, he may cast a spell with a range of touch as a swift action, then make a touch attack with that spell against the target of the critical hit as a free action. The magus can use this ability once per day. The magus must be at least 12th level before selecting this arcana.\n\n## Dispelling Strike (ability)\nThe magus can spend 1 or more points from his arcane pool as a swift action to imbue his weapon with a special power. If the weapon strikes a creature within the next minute, that creature is the subject of a targeted dispel magic using the magus's level as the caster level, except that this effect cannot dispel a spell of a level higher than the number of arcane pool points expended to activate this ability (treat higher-level spells as if they do not exist and apply the dispel attempt to the remaining spells with the highest caster level). Once the strike is made, the power dissipates, even if the dispel attempt is unsuccessful. The magus must be at least 9th level before selecting this arcana.\n\n## Empowered Magic (ability)\nThe magus can cast one spell per day as if it were modified by the Empower Spell feat. This does not increase the casting time or the level of the spell. The magus must be at least 6th level before selecting this magus arcana.\n\n## Familiar (ability)\nThe magus gains a familiar, using his magus level as his effective wizard level. This familiar follows the rules for familiars presented in the arcane bond wizard class feature.\n\n## Hasted Assault (ability)\nThe magus can expend 1 point from his arcane pool as a swift action to move more quickly. This functions as haste , but only targets the magus and lasts for a number of rounds equal to the magus's Intelligence bonus. The magus must be at least 9th level before selecting this magus arcana.\n\n## Maneuver Mastery (ability)\nThe magus has mastered one combat maneuver. He selects one maneuver when selecting this arcana. Whenever he is attempting the selected maneuver, he uses his magus level in place of his base attack bonus (in addition to any base attack bonus gained from other classes). A magus can select this magus arcana more than once. Its effects do not stack. Each time he selects this arcana, he selects another combat maneuver.\n\n## Maximized Magic (ability)\nThe magus can cast one spell per day as if it were modified by the Maximize Spell feat. This does not increase the casting time or the level of the spell. The magus must be at least 12th level before selecting this magus arcana.\n\n## Pool Strike (ability)\nThe magus can expend 1",
+      "foundry_class_abilities": [
+        {
+          "name": "Accurate Strike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aquatic Agility",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Accuracy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Cloak",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Dealer",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Deed",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Edge",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Pool",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Arcane Redoubt, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Arcane Redoubt",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bane Blade",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bonus Feats (MAG)",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "floor((@class.unlevel + 1) / 6)",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Book-Bound",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Broad Study",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Cantrips",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Circle of Order",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Close Range",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Concentrate",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Counterstrike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Critical Strike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Dark Shifter",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Devoted Blade",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Dispelling Strike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Disruptive (MAG)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Distant Spellstrike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Divinatory Strike",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Empowered Magic",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Enduring Blade",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Familiar (MAG)",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Fighter Training",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Flamboyant Arcana",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Ghost Blade",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Greater Spell Access",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Greater Spell Combat",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Hasted Assault",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Heavy Armor",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Improved Spell Combat",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Improved Spell Recall",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Intuitive Protection",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Ki Arcana",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        }
+      ]
+    },
+    {
+      "class_name": "Alchemist",
+      "psrd_source": "Advanced Player's Guide",
+      "psrd_text": "Whether secreted away in a smoky basement laboratory or gleefully experimenting in a well-respected school of magic, the alchemist is often regarded as being just as unstable, unpredictable, and dangerous as the concoctions he brews. While some creators of alchemical items content themselves with sedentary lives as merchants, providing tindertwigs and smokesticks, the true alchemist answers a deeper calling. Rather than cast magic like a spellcaster, the alchemist captures his own magic potential within liquids and extracts he creates, infusing his chemicals with virulent power to grant him impressive skill with poisons, explosives, and all manner of self-transformative magic.\n\n## Role (section)\nThe alchemist's reputation is not softened by his exuberance (some would say dangerous recklessness) in perfecting his magical extracts and potion-like creations, infusing these substances with magic siphoned from his aura and using his own body as experimental stock. Nor is it mollified by the alchemist's almost gleeful passion for building explosive bombs and discovering strange new poisons and methods for their use. These traits, while making him a liability and risk for most civilized organizations and institutions of higher learning, seem to fit quite well with most adventuring groups.\n\n## Starting Wealth (section)\nThe following table lists the starting gold piece value for alchemist characters. In addition, each character begins play with an outfit worth 10 gp or less.\n\n## Class Skills (section)\nThe alchemist's class skills are Appraise (Int), Craft (any) (Int), Disable Device (Dex), Fly (Dex), Heal (Wis), Knowledge (arcana) (Int), Knowledge (nature) (Int), Perception (Wis), Profession (Wis), Sleight of Hand (Dex), Spellcraft (Int), Survival (Wis), Use Magic Device (Cha).\n\n## Skill Ranks per Level (section)\n4 + Int modifier.\n\n## Table: Alchemist (table)\nTable: Alchemist Level Base Attack Bonus Fort Save Ref Save Will Save Special Extracts per Day \n 1st 2nd 3rd 4th 5th 6th \n 1st +0 +2 +2 +0 Alchemy, bomb 1d6, Brew Potion, mutagen, Throw Anything 1 \u2014 \u2014 \u2014 \u2014 \u2014 \n 2nd +1 +3 +3 +0 Discovery, poison resistance +2, poison use 2 \u2014 \u2014 \u2014 \u2014 \u2014 \n 3rd +2 +3 +3 +1 Bomb 2d6, swift alchemy 3 \u2014 \u2014 \u2014 \u2014 \u2014 \n 4th +3 +4 +4 +1 Discovery 3 1 \u2014 \u2014 \u2014 \u2014 \n 5th +3 +4 +4 +1 Bomb 3d6, poison resistance +4 4 2 \u2014 \u2014 \u2014 \u2014 \n 6th +4 +5 +5 +2 Discovery, swift poisoning 4 3 \u2014 \u2014 \u2014 \u2014 \n 7th +5 +5 +5 +2 Bomb 4d6 4 3 1 \u2014 \u2014 \u2014 \n 8th +6/+1 +6 +6 +2 Discovery, poison resistance +6 4 4 2 \u2014 \u2014 \u2014 \n 9th +6/+1 +6 +6 +3 Bomb 5d6 5 4 3 \u2014 \u2014 \u2014 \n 10th +7/+2 +7 +7 +3 Discovery, poison immunity 5 4 3 1 \u2014 \u2014 \n 11th +8/+3 +7 +7 +3 Bomb 6d6 5 4 4 2 \u2014 \u2014 \n 12th +9/+4 +8 +8 +4 Discovery 5 5 4 3 \u2014 \u2014 \n 13th +9/+4 +8 +8 +4 Bomb 7d6 5 5 4 3 1 \u2014 \n 14th +10/+5 +9 +9 +4 Discovery, persistent mutagen 5 5 4 4 2 \u2014 \n 15th +11/+6/+1 +9 +9 +5 Bomb 8d6 5 5 5 4 3 \u2014 \n 16th +12/+7/+2 +10 +10 +5 Discovery 5 5 5 4 3 1 \n 17th +12/+7/+2 +10 +10 +5 Bomb 9d6 5 5 5 4 4 2 \n 18th +13/+8/+3 +11 +11 +6 Discovery, instant alchemy 5 5 5 5 4 3 \n 19th +14/+9/+4 +11 +11 +6 Bomb 10d6 5 5 5 5 5 4 \n 20th +15/+10/+5 +12 +12 +6 Grand discovery 5 5 5 5 5 5\n\n## Class Features (section)\nThe following are class features of the alchemist.\n\n## Weapon and Armor Proficiency (section)\nAlchemists are proficient with all simple weapons and bombs. They are also proficient with light armor, but not with shields.\n\n## Alchemy (ability)\nAlchemists are not only masters of creating mundane alchemical substances such as alchemist's fire and smokesticks, but also of fashioning magical potion-like extracts in which they can store spell effects. In effect, an alchemist prepares his spells by mixing ingredients into a number of extracts, and then \u201ccasts\u201d his spells by drinking the extract. When an alchemist creates an extract or bomb, he infuses the concoction with a tiny fraction of his own magical power\u2014this enables the creation of powerful effects, but also binds the effects to the creator.\n When using Craft (alchemy) to create an alchemical item, an alchemist gains a competence bonus equal to his class level on the Craft (alchemy) check. In addition, an alchemist can use Craft (alchemy) to identify potions as if using detect magic . He must hold the potion for 1 round to make such a check.\n An alchemist can create three special types of magical items\u2014extracts, bombs, and mutagens. Bombs are explosive splash weapons, and mutagens are transformative elixirs that the alchemist drinks to enhance his physical abilities\u2014both of these are detailed in their own sections below.\n Extracts are the most varied of the three. In many ways, they behave like spells in potion form, and as such their effects can be dispelled by effects like dispel magic using the alchemist's level as the caster level. Unlike potions, though, extracts can have powerful effects and duplicate spells that a potion normally could not.\n An alchemist can create only a certain number of extracts of each level per day. His base daily allotment of extracts is given on Table 2\u20131. In addition, he receives bonus extracts per day if he has a high Intelligence score, in the same way a wizard receives bonus spells per day.\n When an alchemist mixes an extract, he infuses the chemicals and reagents in the extract with magic siphoned from his own magical aura. An extract immediately becomes inert if it leaves the alchemist's possession, reactivating as soon as it returns to his keeping\u2014an alchemist cannot normally pass out his extracts for allies to use (but see the \u201cinfusion\u201d discovery below). An extract, once created, remains potent for 1 day before losing its magic, so an alchemist must re-prepare his extracts every day. Mixing an extract takes 1 minute of work\u2014most alchemists prepare many extracts at the start of the day or just before going on an adventure, but it's not uncommon for an alchemist to keep some (or even all) of his daily extract slots open so that he can prepare extracts in the field as needed.\n Although the alchemist doesn't actually cast spells, he does have a formulae list that determines what extracts he can create. An alchemist can utilize spell-trigger items if the spell appears on his formulae list, but not spell-completion items (unless he uses Use Magic Device to do so). An extract is \u201ccast\u201d by drinking it, as if imbibing a potion\u2014the effects of an extract exactly duplicate the spell upon which its formula is based, save that the spell always affects only the drinking alchemist. An alchemist can draw and drink an extract as a standard action. The alchemist uses his level as the caster level to determine any effect based on caster level.\n Creating extracts consumes raw materials, but the cost of these materials is insignificant\u2014comparable to the valueless material components of most spells. If a spell normally has a costly material component, that component is expended during the consumption of that particular extract. Extracts cannot be made from spells that have focus requirements (alchemist extracts that duplicate divine spells never have a divine focus requirement).\n An alchemist can prepare an extract of any formula he knows. To learn or use an extract, an alchemist must have an Intelligence score equal to at least 10 + the extract's level. The Difficulty Class for a saving throw against an alchemist's extract is 10 + the extract level + the alchemist's Intelligence modifier.\n An alchemist may know any number of formulae. He stores his formulae in a special tome called a formula book. He must refer to this book whenever he prepares an extract but not when he consumes it. An alchemist begins play with two 1st-level formulae of his choice, plus a number of additional forumlae equal to his Intelligence modifier. At each new alchemist level, he gains one new formula of any level that he can create. An alchemist can also add formulae to his book just like a wizard adds spells to his spellbook, using the same costs, pages, and time requirements. An alchemist can study a wizard's spellbook to learn any formula that is equivalent to a spell the spellbook contains. A wizard, however, cannot learn spells from a formula book. An alchemist does not need to decipher arcane writings before copying them.\n\n## Bomb (ability)\nIn addition to magical extracts, alchemists are adept at swiftly mixing various volatile chemicals and infusing them with their magical reserves to create powerful bombs that they can hurl at their enemies. An alchemist can use a number of bombs each day equal to his class level + his Intelligence modifier. Bombs are unstable, and if not used in the round they are created, they degrade and become inert\u2014their method of creation prevents large volumes of explosive material from being created and stored. In order to create a bomb, the alchemist must use a small vial containing an ounce of liquid catalyst\u2014the alchemist can create this liquid catalyst from small amounts of chemicals from an alchemy lab, and these supplies can be readily refilled in the same manner as a spellcaster's component pouch. Most alchemists create a number of catalyst vials at the start of the day equal to the total number of bombs they can create in that day\u2014once created, a catalyst vial remains usable by the alchemist for years.\n Drawing the components of, creating, and throwing a bomb requires a standard action that provokes an attack of opportunity. Thrown bombs have a range of 20 feet and use the Throw Splash Weapon special attack. Bombs are considered weapons and can be selected using feats such as Point-Blank Shot and Weapon Focus. On a direct hit, an alchemist's bomb inflicts 1d6 points of fire damage + additional damage equal to the alchemist's Intelligence modifier. The damage of an alchemist's bomb increases by 1d6 points at every odd-numbered alchemist level (this bonus damage is not multiplied on a critical hit or by using feats such as Vital Strike). Splash damage from an alchemist bomb is always equal to the bomb's minimum damage (so if the bomb would deal 2d6+4 points of fire damage on a direct hit, its splash damage would be 6 points of fire damage). Those caught in the splash damage can attempt a Reflex save for half damage. The DC of this save is equal to 10 + 1/2 the alchemist's level + the alchemist's Intelligence modifier.\n Alchemists can learn new types of bombs as discoveries (see the Discovery ability) as they level up. An alchemist's bomb, like an extract, becomes inert if used or carried by anyone else.\n\n## Brew Potion (ability)\nAt 1st level, alchemists receive Brew Potion as a bonus feat. An alchemist can brew potions of any formulae he knows (up to 3rd level), using his alchemist level as his caster level. The spell must be one that can be made into a potion. The alchemist does not need to meet the prerequisites for this feat.\n\n## Mutagen (ability)\nAt 1st level, an alchemist discovers how to create a mutagen that he can imbibe in order to heighten his physical prowess at the cost of his personality. It takes 1 hour to brew a dose of mutagen, and once brewed, it remains potent until used. An alchemist can only maintain one dose of mutagen at a time\u2014if he brews a second dose, any existing mutagen becomes inert. As with an extract or bomb, a mutagen that is not in an alchemist's possession becomes inert until an alchemist picks it up again.\n When an alchemist brews a mutagen, he selects one physical ability score\u2014either Strength, Dexterity, or Constitution. It's a standard action to drink a mutagen. Upon being imbibed, the mutagen causes the alchemist to grow bulkier and more bestial, granting him a +2 natural armor bonus and a +4 alchemical bonus to the selected ability score for 10 minutes per alchemist level. In addition, while the mutagen is in effect, the alchemist takes a \u20132 penalty to one of his mental ability scores. If the mutagen enhances his Strength, it applies a penalty to his Intelligence. If it enhances his Dexterity, it applies a penalty to his Wisdom. If it enhances his Constitution, it applies a penalty to his Charisma.\n A non-alchemist who drinks a mutagen must make a Fortitude save (DC 10 + 1/2 the alchemist's level + the alchemist's Intelligence modifier) or become nauseated for 1 hour\u2014a non-alchemist can never gain the benefit of a mutagen, but an alchemist can gain the effects of another alchemist's mutagen if he drinks it. (Although if the other alchemist creates a different mutagen, the effects of the \u201cstolen\u201d mutagen immediately cease.) The effects of a mutagen do not stack. Whenever an alchemist drinks a mutagen, the effects of any previous mutagen immediately end.\n\n## Throw Anything (ability)\nAll alchemists gain the Throw Anything feat as a bonus feat at 1st level. An alchemist adds his Intelligence modifier to damage done with splash weapons, including the splash damage if any. This bonus damage is already included in the bomb class feature.\n\n## Discovery (ability)\nAt 2nd level, and then again every 2 levels thereafter (up to 18th level), an alchemist makes an incredible alchemical discovery. Unless otherwise noted, an alchemist cannot select an individual discovery more than once. Some discoveries can only be made if the alchemist has met certain prerequisites first, such as uncovering other discoveries. Discoveries that modify bombs that are marked with an asterisk (*) do not stack. Only one such discovery can be applied to an individual bomb. The DC of any saving throw called for by a discovery is equal to 10 + 1/2 the alchemist's level + the alchemist's Intelligence modifier.\n\n## Acid bomb* (section)\nWhen the alchemist creates a bomb, he can choose to have it inflict acid damage. Creatures that take a direct hit from an acid bomb take an additional 1d6 points of acid damage 1 round later.\n\n## Combine extracts (section)\nWhen the alchemist creates an extract, he can place two formulae into one extract. When the extract is consumed, both formulae take effect. This extract has a level two levels higher than the highest-level formulae placed in the extract. ",
+      "foundry_class_abilities": [
+        {
+          "name": "Acid Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Air Lung",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Alchemical Simulacrum",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Alchemical Zombie",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Alchemy",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Anarchic Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Anguish Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Aromatic Extract",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Awakened Intellect",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "2",
+              "target": "int",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Axiomatic Bombs",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bitter Pill",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Blackstar Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Blinding Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bone-Spike Mutagen",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Boneshard Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Bottled Ooze",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Bounding Gloom",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Breath Weapon Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Brew Potion",
+          "summary": "",
+          "has_changes": true,
+          "changes": [
+            {
+              "formula": "1",
+              "target": "bonusFeats",
+              "type": "untyped"
+            }
+          ],
+          "has_actions": false
+        },
+        {
+          "name": "Celestial Poisons",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Chameleon",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Change Alignment, Greater",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Change Alignment",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Cognatogen",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Collective Memory",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Combine Extracts",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Concentrate Poison",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Concussive Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Confusion Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Constructive Dyes",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Cursed Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Cytillesh Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Darkness Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Deadly Excretions",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Debilitating Gloom",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        },
+        {
+          "name": "Defoliant Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Delayed Bomb",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Demolition Charge",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": true
+        },
+        {
+          "name": "Designer Poison",
+          "summary": "",
+          "has_changes": false,
+          "changes": [],
+          "has_actions": false
+        }
+      ]
+    }
+  ]
+}
