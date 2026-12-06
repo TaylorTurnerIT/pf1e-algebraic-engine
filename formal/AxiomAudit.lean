@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 13 PF1e modules + Main witnesses (138 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 14 PF1e modules + Main witnesses (150 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -148,6 +148,19 @@ import Main
 #print axioms PF1e.mythic_power_conservation_across_rounds
 #print axioms PF1e.shapley4_efficiency_preserves_tier4_party_total
 #print axioms PF1e.campaign_prior_convex_ev_bounds
+-- InheritedRules.lean (12)
+#print axioms PF1e.alchemist_extract_not_spell_for_item_creation_or_metamagic
+#print axioms PF1e.alchemist_extract_not_potion_and_requires_infusion_for_allies
+#print axioms PF1e.ray_forbids_deadly_aim_unlike_firearm_touch_ac
+#print axioms PF1e.volley_spell_precision_applies_once_le_per_ray
+#print axioms PF1e.monk_unarmed_accepts_both_magic_weapon_and_magic_fang
+#print axioms PF1e.monk_unarmed_never_stacks_as_secondary_natural
+#print axioms PF1e.maneuver_inherits_general_attack_bonuses_always
+#print axioms PF1e.maneuver_weapon_bonus_restricted_to_weapon_maneuvers
+#print axioms PF1e.wand_no_aoo_and_usable_before_slots_unlike_scroll
+#print axioms PF1e.staff_inherits_max_wielder_cl_and_dc_ge_wand
+#print axioms PF1e.polymorph_melded_gear_disables_armor_keeps_continuous
+#print axioms PF1e.polymorph_size_bonus_no_stack_with_enlarge
 -- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal

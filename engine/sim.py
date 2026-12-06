@@ -141,6 +141,15 @@ class Tier4CombatConfig:
     rage_cycling_immune: bool = False
     rage_cycling_source: Optional[str] = None
     resource_pool: Optional[ResourcePoolState] = None
+    # 6. Inherited-Rules Enforcement (strictly opt-in; all None/False by default)
+    enforce_inherited_rules: bool = False
+    polymorph_melds_gear: bool = False
+    melded_armor_bonus: Optional[int] = None
+    melded_shield_bonus: Optional[int] = None
+    continuous_deflection_bonus: Optional[int] = None
+    continuous_natural_bonus: Optional[int] = None
+    allow_deadly_aim_on_rays: bool = False
+    magic_item_kind: Optional[str] = None
 
 
 def _get_t4_attr(unit: UnitV2, name: str, default: Any = None) -> Any:
@@ -1304,6 +1313,237 @@ def resolve_live_rage_cycle(
     return res
 
 
+def _extract_target_touch_ac(target: Any) -> int:
+    """Resolve target Touch AC from UnitV2, CreatureV2, dict, or int."""
+    if isinstance(target, (int, float)):
+        return int(round(target))
+    if isinstance(target, dict):
+        return int(round(target.get("ac_touch", target.get("touch_ac", 10))))
+    if hasattr(target, "spec"):
+        base_t = int(target.spec.touch_ac)
+        buff_t = int(target.buff_touch_bonus()) if hasattr(target, "buff_touch_bonus") else 0
+        cond_ac = int(target.conditions.combat_penalties()["ac"]) if hasattr(target, "conditions") else 0
+        return base_t + buff_t + cond_ac
+    if hasattr(target, "touch_ac"):
+        return int(target.touch_ac)
+    return 10
+
+
+def _extract_caster_bab(caster: Any) -> int:
+    """Resolve caster BAB from UnitV2, CreatureV2, dict, or fallback."""
+    if caster is None:
+        return 4
+    if isinstance(caster, dict):
+        if "bab" in caster:
+            return int(caster["bab"])
+        if "level" in caster:
+            return max(0, int(caster["level"]) // 2)
+    if hasattr(caster, "bab"):
+        return int(caster.bab)
+    if hasattr(caster, "spec"):
+        return max(1, int(round(caster.spec.cr * 0.5)))
+    if hasattr(caster, "cr"):
+        return max(1, int(round(caster.cr * 0.5)))
+    return 4
+
+
+def resolve_live_volley_ray_attack(
+    caster: Any,
+    target: Any,
+    *,
+    num_rays: int,
+    ray_atk_bonus: int,
+    ray_damage_mean: float,
+    sneak_attack_mean: float = 0.0,
+    allow_deadly_aim: bool = False,
+    enforce_paizo_single_precision: bool = True,
+    deadly_aim_atk_pen: Optional[int] = None,
+    deadly_aim_dmg_bonus: Optional[float] = None,
+    target_touch_ac_override: Optional[int] = None,
+    crit_range_min: int = 20,
+    crit_mult: int = 2,
+) -> Dict[str, Any]:
+    """Compute exact multi-ray expected DPR under Paizo RAW vs naive per-ray precision / Deadly Aim.
+
+    Paizo FAQ: simultaneous ray volleys (Scorching Ray, Hellfire Ray) apply precision damage
+    (Sneak Attack) AT MOST ONCE per volley, and Deadly Aim does not apply to touch attacks.
+    """
+    touch_ac = int(target_touch_ac_override) if target_touch_ac_override is not None else _extract_target_touch_ac(target)
+    n_rays = max(0, int(num_rays))
+
+    if allow_deadly_aim:
+        bab = _extract_caster_bab(caster)
+        da_steps = 1 + (max(0, bab) // 4)
+        da_pen = -da_steps if deadly_aim_atk_pen is None else int(deadly_aim_atk_pen)
+        da_dmg = float(2 * da_steps) if deadly_aim_dmg_bonus is None else float(deadly_aim_dmg_bonus)
+    else:
+        da_pen = 0
+        da_dmg = 0.0
+
+    eff_atk = int(ray_atk_bonus) + da_pen
+    p_hit = max(0.05, min(0.95, (21.0 - (touch_ac - eff_atk)) / 20.0))
+    p_threat_window = (21.0 - max(2, min(20, int(crit_range_min)))) / 20.0
+    p_threat_hit = min(p_hit, p_threat_window)
+    p_crit = p_threat_hit * p_hit
+
+    per_ray_dmg = float(ray_damage_mean) + da_dmg
+    per_ray_base_expected = (p_hit + p_crit * max(0, int(crit_mult) - 1)) * per_ray_dmg
+    base_ray_dpr = n_rays * per_ray_base_expected
+
+    p_at_least_one_hit = (1.0 - ((1.0 - p_hit) ** n_rays)) if n_rays > 0 else 0.0
+    if enforce_paizo_single_precision:
+        precision_apps_expected = p_at_least_one_hit
+        precision_dpr = p_at_least_one_hit * float(sneak_attack_mean)
+        precision_apps_max = 1 if n_rays > 0 else 0
+    else:
+        precision_apps_expected = n_rays * p_hit
+        precision_dpr = n_rays * p_hit * float(sneak_attack_mean)
+        precision_apps_max = n_rays
+
+    total_dpr = base_ray_dpr + precision_dpr
+    return {
+        "num_rays": n_rays,
+        "target_touch_ac": touch_ac,
+        "ray_atk_bonus": int(ray_atk_bonus),
+        "effective_atk_bonus": eff_atk,
+        "deadly_aim_applied": bool(allow_deadly_aim),
+        "deadly_aim_atk_pen": da_pen,
+        "deadly_aim_dmg_bonus": da_dmg,
+        "enforce_paizo_single_precision": bool(enforce_paizo_single_precision),
+        "hit_prob_per_ray": round(p_hit, 6),
+        "crit_prob_per_ray": round(p_crit, 6),
+        "at_least_one_hit_prob": round(p_at_least_one_hit, 6),
+        "precision_applications_max": precision_apps_max,
+        "precision_applications_expected": round(precision_apps_expected, 6),
+        "base_ray_dpr": round(base_ray_dpr, 4),
+        "precision_dpr": round(precision_dpr, 4),
+        "expected_dpr": round(total_dpr, 4),
+    }
+
+
+def resolve_live_polymorph_ac(
+    base_ac: int,
+    *,
+    melded_armor_bonus: int = 0,
+    melded_shield_bonus: int = 0,
+    continuous_deflection_bonus: int = 0,
+    continuous_natural_bonus: int = 0,
+    form_natural_armor: int = 0,
+    size_ac_mod: int = 0,
+    melds_gear: bool = True,
+) -> Dict[str, Any]:
+    """Compute exact PF1e Polymorph AC (CRB p. 211): melded armor/shield cease functioning,
+    continuous deflection/resistance items stay active, and natural armor does not stack."""
+    active_armor = 0 if melds_gear else int(melded_armor_bonus)
+    active_shield = 0 if melds_gear else int(melded_shield_bonus)
+    disabled_armor = int(melded_armor_bonus) if melds_gear else 0
+    disabled_shield = int(melded_shield_bonus) if melds_gear else 0
+    active_deflection = int(continuous_deflection_bonus)
+    active_natural = max(int(continuous_natural_bonus), int(form_natural_armor))
+    effective_ac = (
+        int(base_ac)
+        + active_armor
+        + active_shield
+        + active_deflection
+        + active_natural
+        + int(size_ac_mod)
+    )
+    touch_ac = int(base_ac) + active_deflection + int(size_ac_mod)
+    naive_ac_if_unmelded = (
+        int(base_ac)
+        + int(melded_armor_bonus)
+        + int(melded_shield_bonus)
+        + active_deflection
+        + active_natural
+        + int(size_ac_mod)
+    )
+    return {
+        "effective_ac": effective_ac,
+        "touch_ac": touch_ac,
+        "melds_gear": bool(melds_gear),
+        "active_armor_bonus": active_armor,
+        "active_shield_bonus": active_shield,
+        "disabled_armor_bonus": disabled_armor,
+        "disabled_shield_bonus": disabled_shield,
+        "active_deflection_bonus": active_deflection,
+        "active_natural_armor": active_natural,
+        "size_ac_mod": int(size_ac_mod),
+        "naive_ac_if_unmelded": naive_ac_if_unmelded,
+        "ac_delta_from_melding": effective_ac - naive_ac_if_unmelded,
+    }
+
+
+def resolve_live_magic_item_use(
+    item_kind: str,
+    spell_level: int,
+    *,
+    item_cl: int,
+    user_cl: int,
+    user_stat_mod: int,
+    user_has_slots: bool = True,
+    target_save_bonus: Optional[int] = None,
+    user_has_spell_on_list: bool = True,
+    umd_check_succeeded: bool = False,
+) -> Dict[str, Any]:
+    """Compute PF1e Scroll vs Wand vs Staff legality, AoO provocation, CL/DC, and save failure rate.
+
+    - Scroll (spell completion): provokes AoO, pinned at item_cl and min DC (10 + SL + SL//2).
+    - Wand (spell trigger): no AoO, usable without spell slots (e.g. L1-3 Paladin), pinned at item_cl & min DC.
+    - Staff (spell trigger): no AoO, uses max(item_cl, user_cl) and wielder stat mod for DC.
+    """
+    kind = item_kind.strip().lower()
+    sl = max(0, int(spell_level))
+    min_stat_mod = sl // 2
+    min_dc = 10 + sl + min_stat_mod
+
+    if kind == "staff":
+        provokes_aoo = False
+        effective_cl = max(int(item_cl), int(user_cl))
+        effective_dc = 10 + sl + max(int(user_stat_mod), min_stat_mod)
+        usable = bool(user_has_spell_on_list or umd_check_succeeded)
+        activation = "spell_trigger"
+    elif kind == "wand":
+        provokes_aoo = False
+        effective_cl = int(item_cl)
+        effective_dc = min_dc
+        usable = bool(user_has_spell_on_list or umd_check_succeeded)
+        activation = "spell_trigger"
+    elif kind == "scroll":
+        provokes_aoo = True
+        effective_cl = int(item_cl)
+        effective_dc = min_dc
+        usable = bool(
+            (user_has_spell_on_list and (user_has_slots or int(user_cl) > 0) and int(user_stat_mod) >= min_stat_mod)
+            or umd_check_succeeded
+        )
+        activation = "spell_completion"
+    else:
+        provokes_aoo = kind in ("potion", "oil")
+        effective_cl = int(item_cl)
+        effective_dc = min_dc
+        usable = True
+        activation = "use_activated"
+
+    save_fail_prob: Optional[float] = None
+    if target_save_bonus is not None:
+        raw_fail = (effective_dc - int(target_save_bonus) - 1) / 20.0
+        save_fail_prob = round(max(0.05, min(0.95, raw_fail)), 6)
+
+    return {
+        "item_kind": kind,
+        "activation": activation,
+        "spell_level": sl,
+        "provokes_aoo": provokes_aoo,
+        "usable": usable,
+        "effective_cl": effective_cl,
+        "effective_dc": effective_dc,
+        "item_min_cl": int(item_cl),
+        "item_min_dc": min_dc,
+        "target_save_bonus": int(target_save_bonus) if target_save_bonus is not None else None,
+        "save_fail_prob": save_fail_prob,
+    }
+
+
 # ============================================================================
 # Tier 1.3 Pure Combat Rules Helpers (Exact Mirror of Lean `CombatRules.lean`)
 # ============================================================================
@@ -1587,13 +1827,36 @@ def apply_polymorph_to_unit(
         caster.aoe_cds.append(0)
 
     caster.x, caster.y = new_x, new_y
+    use_meld = bool(
+        _get_t4_attr(caster, "polymorph_melds_gear", False)
+        or _get_t4_attr(caster, "enforce_inherited_rules", False)
+    )
+    melded_arm = int(_get_t4_attr(caster, "melded_armor_bonus", 0) or 0)
+    melded_shd = int(_get_t4_attr(caster, "melded_shield_bonus", 0) or 0)
+    if use_meld and not pspec.is_size_only and (melded_arm > 0 or melded_shd > 0):
+        cont_defl = int(_get_t4_attr(caster, "continuous_deflection_bonus", 0) or 0)
+        cont_nat = int(_get_t4_attr(caster, "continuous_natural_bonus", 0) or 0)
+        unarmored_base = base.ac - melded_arm - melded_shd - cont_defl - cont_nat
+        poly_ac_info = resolve_live_polymorph_ac(
+            unarmored_base + d_dex,
+            melded_armor_bonus=melded_arm,
+            melded_shield_bonus=melded_shd,
+            continuous_deflection_bonus=cont_defl,
+            continuous_natural_bonus=cont_nat,
+            form_natural_armor=pspec.nac_bonus,
+            size_ac_mod=sz_ac_pen,
+            melds_gear=True,
+        )
+        new_poly_ac = max(5, poly_ac_info["effective_ac"])
+    else:
+        new_poly_ac = max(5, base.ac + d_ac)
     caster.spec = replace(
         base,
         name=f"{base.name} [{pspec.form_name}]",
         size=pspec.target_size if eff_fp == target_fp else base.size,
         footprint=eff_fp,
         hp=base.hp + hp_add,
-        ac=max(5, base.ac + d_ac),
+        ac=new_poly_ac,
         touch_ac=max(5, base.touch_ac + d_tac),
         fort=base.fort + d_con,
         ref=base.ref + d_dex,

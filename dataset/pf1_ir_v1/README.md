@@ -1,11 +1,12 @@
-# PF1e Rules-IR v3.1 Dataset
+# PF1e Rules-IR v3.2 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core and campaign priors across 22 official Paizo Adventure Paths plus The Emerald Spire Superdungeon:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`, `v0.9.0`):** 138 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, universal `AbilityKind` (`Spell` / `Sp` / `Su` / `Ex` / `Na`) CRB/FAQ lattice, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, and decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification across 3,069 catalog spells (2,905 25-class catalog + 164 Artemis delta spells), chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4/AbilityType sub-provers, minimal `unsat_core()` citations across 42 tracked axioms (`19/19` legal builds proven, `85/85` trap builds caught with exact axiom citations), and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`, `v1.0.0`):** 150 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, universal `AbilityKind` (`Spell` / `Sp` / `Su` / `Ex` / `Na`) CRB/FAQ lattice, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, universal Inherited-Rules (`X inherits from Y, EXCEPT Z`) theorems, and decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification across 3,069 catalog spells (2,905 25-class catalog + 164 Artemis delta spells), chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4/AbilityType/InheritedRules sub-provers, minimal `unsat_core()` citations across 43 tracked axioms (`20/20` legal builds proven, `95/95` trap builds caught with exact axiom citations), and level 1-20 progression synthesis.
 - **Campaign & Bestiary Priors (`pf1_sys/all23_ap_priors_engine.py`):** Empirical statblock priors across 22 official PF1e Adventure Paths plus The Emerald Spire Superdungeon, cross-checked against 3,658 Artemis structured creatures.
 - **Ability-Type Matrix (`ability_type_matrix.json`):** Machine-readable CRB Special Ability Types + Paizo 2015 SLA Prerequisite FAQ + Mythic `Amazing Initiative` policy matrix (`block_spells_and_sla` vs `raw_spells_only`).
+- **Inherited-Rules Matrix (`inherited_rules_matrix.json`):** Machine-readable 6-chain `X inherits from Y, EXCEPT Z` resolution matrix (`engine/inherited_rules.py`) covering Alchemist Extracts vs Spells/Potions, Rays & Weapon-Like Spells vs Ranged Weapons/Firearms, Monk vs Non-Monk Unarmed Strike, Combat Maneuvers vs Attack Rolls, Scroll vs Wand vs Staff, and Polymorph Subschool vs Target Creature with Tier 0 precedence traces.
 
 ## Files (20,484 Total Active IR Records)
 
@@ -34,6 +35,7 @@ Backed by a two-layer formal verification core and campaign priors across 22 off
 - `class_pools_and_firearms_catalog.json` — Tier 4 Firearms & Class Pools catalog (35 firearms, 7 class resource pools).
 - `multibody_summon_tables.json` — Verbatim PSRD Multi-Body & Summon I-IX tables (95 Summon Monster, 90 Summon Nature's Ally).
 - `universal_monster_rules.json` — 10 Universal Monster Rules IR definitions.
-- `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, Z3 axioms (42), and Lean 4 theorems (130).
+- `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, Z3 axioms (43), and Lean 4 theorems (150).
+- `inherited_rules_matrix.json` & `ability_type_matrix.json` — machine-readable 6-chain Inherited-Rules (`X inherits from Y, EXCEPT Z`) and Ability-Type policy matrices with Tier 0 precedence traces.
 - `three_way_triangulation.json`, `rules_digest.json`, & `schema.json` — three-way provenance snapshot, core rules digest, and IR JSON schema.
 - `manifest.json` — Build provenance, counts, errata audit totals, and verifier log.

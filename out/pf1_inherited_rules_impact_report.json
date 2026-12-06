@@ -1,0 +1,520 @@
+{
+  "schema_version": "pf1_inherited_rules_impact_report_v1",
+  "original_book_verified": false,
+  "corpus": {
+    "priors_path": "out/pf1_artemis_3658_bestiary_priors.json",
+    "structured_path": "dataset/pf1_ir_v1/shards/artemis_bestiary_structured.jsonl",
+    "total_bestiary_records": 3658,
+    "cr9_12_count": 659,
+    "cr13_16_count": 446
+  },
+  "chains": {
+    "1_volley_precision": {
+      "rule": "Volley Precision (1x Sneak Attack per volley, no Deadly Aim on touch attacks)",
+      "scenario": "L11 Arcane Trickster casting Scorching Ray (3 rays x 4d6, 5d6 Sneak Attack, +10 ray atk)",
+      "target_cohort": {
+        "cr_band": "CR 9-12",
+        "creature_count": 659,
+        "empirical_mean_touch_ac": 13.14,
+        "rounded_touch_ac": 13
+      },
+      "mean_target_comparison": {
+        "raw_enforced": {
+          "num_rays": 3,
+          "target_touch_ac": 13,
+          "ray_atk_bonus": 10,
+          "effective_atk_bonus": 10,
+          "deadly_aim_applied": false,
+          "deadly_aim_atk_pen": 0,
+          "deadly_aim_dmg_bonus": 0.0,
+          "enforce_paizo_single_precision": true,
+          "hit_prob_per_ray": 0.9,
+          "crit_prob_per_ray": 0.045,
+          "at_least_one_hit_prob": 0.999,
+          "precision_applications_max": 1,
+          "precision_applications_expected": 0.999,
+          "base_ray_dpr": 39.69,
+          "precision_dpr": 17.4825,
+          "expected_dpr": 57.1725
+        },
+        "naive_3x_precision_plus_deadly_aim": {
+          "num_rays": 3,
+          "target_touch_ac": 13,
+          "ray_atk_bonus": 10,
+          "effective_atk_bonus": 8,
+          "deadly_aim_applied": true,
+          "deadly_aim_atk_pen": -2,
+          "deadly_aim_dmg_bonus": 4.0,
+          "enforce_paizo_single_precision": false,
+          "hit_prob_per_ray": 0.8,
+          "crit_prob_per_ray": 0.04,
+          "at_least_one_hit_prob": 0.992,
+          "precision_applications_max": 3,
+          "precision_applications_expected": 2.4,
+          "base_ray_dpr": 45.36,
+          "precision_dpr": 42.0,
+          "expected_dpr": 87.36
+        },
+        "naive_3x_precision_only": {
+          "num_rays": 3,
+          "target_touch_ac": 13,
+          "ray_atk_bonus": 10,
+          "effective_atk_bonus": 10,
+          "deadly_aim_applied": false,
+          "deadly_aim_atk_pen": 0,
+          "deadly_aim_dmg_bonus": 0.0,
+          "enforce_paizo_single_precision": false,
+          "hit_prob_per_ray": 0.9,
+          "crit_prob_per_ray": 0.045,
+          "at_least_one_hit_prob": 0.999,
+          "precision_applications_max": 3,
+          "precision_applications_expected": 2.7,
+          "base_ray_dpr": 39.69,
+          "precision_dpr": 47.25,
+          "expected_dpr": 86.94
+        },
+        "dpr_overcount_delta": 30.1875,
+        "dpr_overcount_multiplier": 1.528,
+        "precision_overcount_multiplier": 2.4024
+      },
+      "empirical_cohort_mean": {
+        "raw_expected_dpr": 53.9704,
+        "naive_expected_dpr": 84.0956,
+        "dpr_overcount_delta": 30.1252,
+        "dpr_overcount_multiplier": 1.5582,
+        "raw_precision_dpr": 17.0943,
+        "naive_precision_dpr": 40.4306,
+        "precision_overcount_multiplier": 2.3651
+      }
+    },
+    "2_polymorph_melded_gear": {
+      "rule": "Polymorph Melded Gear (armor/shield bonuses meld OFF; Ring +2 & Cloak +3 stay ON)",
+      "caster_gear": "+2 Full Plate (+11), +2 Heavy Shield (+4), Ring of Protection +2 (+2), Cloak of Resistance +3 (+3)",
+      "empirical_threat_cohort": {
+        "cr_band": "CR 9-12",
+        "parsed_melee_monsters": 635,
+        "mean_primary_melee_attack": 14.83,
+        "mean_full_attack_raw_damage": 30.47
+      },
+      "forms": [
+        {
+          "form": "Beast Shape III (Large Animal)",
+          "hp_in_form": 95,
+          "continuous_items_preserved": {
+            "ring_of_protection_plus2": 2,
+            "cloak_of_resistance_plus3": 3
+          },
+          "raw_enforced": {
+            "effective_ac": 15,
+            "touch_ac": 11,
+            "melds_gear": true,
+            "active_armor_bonus": 0,
+            "active_shield_bonus": 0,
+            "disabled_armor_bonus": 11,
+            "disabled_shield_bonus": 4,
+            "active_deflection_bonus": 2,
+            "active_natural_armor": 4,
+            "size_ac_mod": -1,
+            "naive_ac_if_unmelded": 30,
+            "ac_delta_from_melding": -15,
+            "mean_hit_prob_received": 0.8655,
+            "mean_dpr_received": 27.994,
+            "expected_survival_rounds": 3.39
+          },
+          "naive_gear_retained": {
+            "effective_ac": 30,
+            "touch_ac": 11,
+            "melds_gear": false,
+            "active_armor_bonus": 11,
+            "active_shield_bonus": 4,
+            "disabled_armor_bonus": 0,
+            "disabled_shield_bonus": 0,
+            "active_deflection_bonus": 2,
+            "active_natural_armor": 4,
+            "size_ac_mod": -1,
+            "naive_ac_if_unmelded": 30,
+            "ac_delta_from_melding": 0,
+            "mean_hit_prob_received": 0.3311,
+            "mean_dpr_received": 12.784,
+            "expected_survival_rounds": 7.43
+          },
+          "distortion": {
+            "ac_inflation": 15,
+            "hit_prob_received_gap_pp": 53.44,
+            "survival_rounds_overestimate_multiplier": 2.19,
+            "survival_rounds_overestimate_delta": 4.04
+          }
+        },
+        {
+          "form": "Form of the Dragon I (Medium Dragon)",
+          "hp_in_form": 106,
+          "continuous_items_preserved": {
+            "ring_of_protection_plus2": 2,
+            "cloak_of_resistance_plus3": 3
+          },
+          "raw_enforced": {
+            "effective_ac": 17,
+            "touch_ac": 13,
+            "melds_gear": true,
+            "active_armor_bonus": 0,
+            "active_shield_bonus": 0,
+            "disabled_armor_bonus": 11,
+            "disabled_shield_bonus": 4,
+            "active_deflection_bonus": 2,
+            "active_natural_armor": 4,
+            "size_ac_mod": 0,
+            "naive_ac_if_unmelded": 32,
+            "ac_delta_from_melding": -15,
+            "mean_hit_prob_received": 0.8258,
+            "mean_dpr_received": 27.353,
+            "expected_survival_rounds": 3.88
+          },
+          "naive_gear_retained": {
+            "effective_ac": 32,
+            "touch_ac": 13,
+            "melds_gear": false,
+            "active_armor_bonus": 11,
+            "active_shield_bonus": 4,
+            "disabled_armor_bonus": 0,
+            "disabled_shield_bonus": 0,
+            "active_deflection_bonus": 2,
+            "active_natural_armor": 4,
+            "size_ac_mod": 0,
+            "naive_ac_if_unmelded": 32,
+            "ac_delta_from_melding": 0,
+            "mean_hit_prob_received": 0.2594,
+            "mean_dpr_received": 10.098,
+            "expected_survival_rounds": 10.5
+          },
+          "distortion": {
+            "ac_inflation": 15,
+            "hit_prob_received_gap_pp": 56.65,
+            "survival_rounds_overestimate_multiplier": 2.709,
+            "survival_rounds_overestimate_delta": 6.62
+          }
+        }
+      ]
+    },
+    "3_maneuver_weapon_bonus": {
+      "rule": "Maneuver Weapon Bonus (enhancement/WF/WT apply to Trip/Disarm/Sunder or maneuver quality only)",
+      "attacker_profile": {
+        "base_cmb": 16,
+        "general_attack_bonus": 3,
+        "weapon_specific_bonus": 7
+      },
+      "cr_bands": {
+        "CR 9-12": {
+          "creature_count_with_cmd": 639,
+          "mean_cmd": 31.59,
+          "median_cmd": 32,
+          "maneuvers": [
+            {
+              "maneuver": "trip",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.7184,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "disarm",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.7184,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "sunder",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.7184,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "bull_rush",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_bull_rush",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.4278,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 29.06
+            },
+            {
+              "maneuver": "grapple",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_grapple",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.4278,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 29.06
+            },
+            {
+              "maneuver": "dirty_trick",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_dirty_trick",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.4278,
+              "naive_success_prob": 0.7184,
+              "success_prob_inflation_pp": 29.06
+            }
+          ],
+          "maneuver_quality_exception": {
+            "maneuver": "dirty_trick",
+            "weapon_has_maneuver_quality": true,
+            "effective_cmb": 26,
+            "success_prob": 0.7184
+          }
+        },
+        "CR 13-16": {
+          "creature_count_with_cmd": 430,
+          "mean_cmd": 39.47,
+          "median_cmd": 40.0,
+          "maneuvers": [
+            {
+              "maneuver": "trip",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.3912,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "disarm",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.3912,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "sunder",
+              "weapon_bonus_applied": 7,
+              "weapon_bonus_rejected": 0,
+              "reason": "weapon_maneuver_eligible",
+              "raw_effective_cmb": 26,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.3912,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 0.0
+            },
+            {
+              "maneuver": "bull_rush",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_bull_rush",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.179,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 21.22
+            },
+            {
+              "maneuver": "grapple",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_grapple",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.179,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 21.22
+            },
+            {
+              "maneuver": "dirty_trick",
+              "weapon_bonus_applied": 0,
+              "weapon_bonus_rejected": 7,
+              "reason": "weapon_bonus_rejected_for_dirty_trick",
+              "raw_effective_cmb": 19,
+              "naive_cmb": 26,
+              "raw_success_prob": 0.179,
+              "naive_success_prob": 0.3912,
+              "success_prob_inflation_pp": 21.22
+            }
+          ],
+          "maneuver_quality_exception": {
+            "maneuver": "dirty_trick",
+            "weapon_has_maneuver_quality": true,
+            "effective_cmb": 26,
+            "success_prob": 0.3912
+          }
+        }
+      }
+    },
+    "4_scroll_wand_staff": {
+      "rule": "Scroll vs Wand vs Staff (Staff uses wielder CL/DC; Wand/Scroll pinned at min; Spell Trigger no AoO & works for L1-3 Paladin)",
+      "target_cohort": {
+        "cr_band": "CR 9-12",
+        "creature_count": 659,
+        "empirical_mean_will": 9.41,
+        "empirical_mean_ref": 9.9
+      },
+      "sl3_will_negates_slow_hold_person": {
+        "scroll": {
+          "item_kind": "scroll",
+          "activation": "spell_completion",
+          "spell_level": 3,
+          "provokes_aoo": true,
+          "usable": true,
+          "effective_cl": 5,
+          "effective_dc": 14,
+          "item_min_cl": 5,
+          "item_min_dc": 14,
+          "target_save_bonus": 9,
+          "save_fail_prob": 0.2,
+          "empirical_cr9_12_save_fail_prob": 0.1999
+        },
+        "wand": {
+          "item_kind": "wand",
+          "activation": "spell_trigger",
+          "spell_level": 3,
+          "provokes_aoo": false,
+          "usable": true,
+          "effective_cl": 5,
+          "effective_dc": 14,
+          "item_min_cl": 5,
+          "item_min_dc": 14,
+          "target_save_bonus": 9,
+          "save_fail_prob": 0.2,
+          "empirical_cr9_12_save_fail_prob": 0.1999
+        },
+        "staff": {
+          "item_kind": "staff",
+          "activation": "spell_trigger",
+          "spell_level": 3,
+          "provokes_aoo": false,
+          "usable": true,
+          "effective_cl": 12,
+          "effective_dc": 20,
+          "item_min_cl": 5,
+          "item_min_dc": 14,
+          "target_save_bonus": 9,
+          "save_fail_prob": 0.5,
+          "empirical_cr9_12_save_fail_prob": 0.4791
+        },
+        "staff_vs_wand_scroll_dc_gap": 6,
+        "staff_vs_wand_scroll_fail_prob_lift_pp": 27.92,
+        "naive_wand_with_user_dc_false_fail_prob_inflation_pp": 27.92
+      },
+      "sl3_fireball_comparison": {
+        "scroll": {
+          "effective_cl": 5,
+          "effective_dc": 14,
+          "provokes_aoo": true,
+          "base_damage_mean": 17.5,
+          "empirical_cr9_12_ref_fail_prob": 0.1875,
+          "expected_fireball_damage_per_target": 10.39
+        },
+        "wand": {
+          "effective_cl": 5,
+          "effective_dc": 14,
+          "provokes_aoo": false,
+          "base_damage_mean": 17.5,
+          "empirical_cr9_12_ref_fail_prob": 0.1875,
+          "expected_fireball_damage_per_target": 10.39
+        },
+        "staff": {
+          "effective_cl": 12,
+          "effective_dc": 20,
+          "provokes_aoo": false,
+          "base_damage_mean": 35.0,
+          "empirical_cr9_12_ref_fail_prob": 0.4561,
+          "expected_fireball_damage_per_target": 25.483
+        },
+        "staff_vs_wand_expected_damage_ratio": 2.453
+      },
+      "aoo_provocation_cost": {
+        "scroll_provokes_aoo": true,
+        "wand_provokes_aoo": false,
+        "staff_provokes_aoo": false,
+        "expected_aoo_damage_on_scroll_use": 13.45
+      },
+      "paladin_l1_to_l3_wand_access": {
+        "raw_wand_usable_without_slots": true,
+        "naive_slot_gated_wand_usable": false,
+        "raw_scroll_usable_without_slots_or_umd": false
+      }
+    },
+    "5_firearms_vs_rays": {
+      "rule": "Firearms vs Rays (Deadly Aim legal on Firearm Touch AC, illegal on Ray Touch Attacks)",
+      "target_cohort": {
+        "cr_band": "CR 9-12",
+        "creature_count": 659
+      },
+      "l10_gunslinger_early_pistol_20ft": {
+        "deadly_aim_legal": true,
+        "without_deadly_aim_dpr": 35.5,
+        "with_deadly_aim_raw_dpr": 50.273,
+        "deadly_aim_dpr_lift": 14.773,
+        "deadly_aim_dpr_lift_pct": 41.61,
+        "past_first_increment_full_ac_dpr": 17.709
+      },
+      "l10_ray_caster_scorching_ray_2rays": {
+        "deadly_aim_legal": false,
+        "raw_no_deadly_aim_dpr": 24.584,
+        "naive_illegal_deadly_aim_dpr": 29.11,
+        "illegal_deadly_aim_dpr_inflation": 4.526,
+        "illegal_deadly_aim_dpr_inflation_pct": 18.41
+      }
+    },
+    "6_alchemist_and_monk": {
+      "rule": "Alchemist Infusion Sharing + Magic Fang Monk vs Non-Monk Unarmed",
+      "alchemist_infusion_action_economy": {
+        "rule": "Infusion lets ally drink personal extracts (e.g. Shield +4 AC) while occupying Alchemist slot until used",
+        "alchemist_round1_fast_bombs_dpr_retained": 38.123,
+        "ally_fighter_ac_without_infusion": 26,
+        "ally_fighter_ac_with_infused_shield": 30,
+        "ally_incoming_hit_prob_without_shield": 0.498,
+        "ally_incoming_hit_prob_with_shield": 0.3311,
+        "ally_incoming_hit_prob_drop_pp": 16.69,
+        "ally_incoming_dpr_reduction": 5.732
+      },
+      "magic_fang_monk_vs_non_monk": {
+        "rule": "Monk unarmed counts as natural+manufactured (Greater Magic Fang +3 legal); non-Monk unarmed cannot be targeted by Magic Fang",
+        "cr9_12_dr_prevalence": 0.4613,
+        "monk_with_legal_greater_magic_fang_plus3": {
+          "mean_hit_prob": 0.4201,
+          "expected_dpr": 30.874
+        },
+        "monk_without_magic_fang": {
+          "mean_hit_prob": 0.2921,
+          "expected_dpr": 13.808
+        },
+        "monk_magic_fang_dpr_lift": 17.066,
+        "monk_magic_fang_hit_lift_pp": 12.8,
+        "non_monk_raw_rejected": {
+          "mean_hit_prob": 0.2572,
+          "expected_dpr": 3.247
+        },
+        "non_monk_naive_illegal_magic_fang": {
+          "mean_hit_prob": 0.3743,
+          "expected_dpr": 10.611
+        },
+        "non_monk_illegal_dpr_inflation": 7.364,
+        "non_monk_illegal_hit_inflation_pp": 11.71
+      }
+    }
+  }
+}

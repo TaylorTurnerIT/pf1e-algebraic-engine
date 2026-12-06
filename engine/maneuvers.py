@@ -32,6 +32,48 @@ MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
     "feint": "improved feint",
 }
 
+WEAPON_ELIGIBLE_MANEUVERS = frozenset({"trip", "disarm", "sunder"})
+
+
+def compute_effective_maneuver_cmb(
+    base_cmb: int,
+    maneuver_name: str,
+    *,
+    general_attack_bonus: int = 0,
+    weapon_specific_bonus: int = 0,
+    weapon_has_maneuver_quality: bool = False,
+) -> Dict[str, Any]:
+    """Compute effective CMB for a combat maneuver under PF1e CRB p. 198 / Paizo FAQ.
+
+    Always adds `general_attack_bonus` (morale, competence, haste, flanking).
+    Adds `weapon_specific_bonus` (enhancement, masterwork, Weapon Focus, Weapon Training)
+    ONLY when `maneuver_name` is in (`trip`, `disarm`, `sunder`) or `weapon_has_maneuver_quality=True`.
+    """
+    m = maneuver_name.strip().lower()
+    eligible = (m in WEAPON_ELIGIBLE_MANEUVERS) or bool(weapon_has_maneuver_quality)
+    applied_weapon = int(weapon_specific_bonus) if eligible else 0
+    rejected_weapon = 0 if eligible else int(weapon_specific_bonus)
+    effective_cmb = int(base_cmb) + int(general_attack_bonus) + applied_weapon
+    if m in WEAPON_ELIGIBLE_MANEUVERS:
+        reason = "weapon_maneuver_eligible"
+    elif weapon_has_maneuver_quality:
+        reason = "weapon_has_maneuver_quality"
+    elif rejected_weapon != 0:
+        reason = f"weapon_bonus_rejected_for_{m}"
+    else:
+        reason = "no_weapon_bonus_supplied"
+    return {
+        "maneuver": m,
+        "base_cmb": int(base_cmb),
+        "general_attack_bonus": int(general_attack_bonus),
+        "weapon_specific_bonus": int(weapon_specific_bonus),
+        "weapon_has_maneuver_quality": bool(weapon_has_maneuver_quality),
+        "effective_cmb": effective_cmb,
+        "weapon_bonus_applied": applied_weapon,
+        "weapon_bonus_rejected": rejected_weapon,
+        "reason": reason,
+    }
+
 
 @dataclass(frozen=True)
 class ManeuverOutcome:
@@ -79,6 +121,8 @@ def resolve_combat_maneuver(
     bluff_mod: Optional[int] = None,
     sense_motive_mod: int = 0,
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+    weapon_specific_bonus: int = 0,
+    weapon_has_maneuver_quality: bool = False,
 ) -> ManeuverOutcome:
     """Execute any of the 9 PF1e Combat Maneuvers with exact CRB pp. 198-201 rules and Tier 0 overrides."""
     m = maneuver.strip().lower()
@@ -118,7 +162,15 @@ def resolve_combat_maneuver(
         return ManeuverOutcome("escape_grapple", ok, False, total, dc, total - dc, "escaped" if ok else "still_grappled")
 
     # Standard CMB vs CMD check (CRB p. 198)
-    base_cmb = (attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))) + cmb_bonus
+    raw_cmb = attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))
+    cmb_info = compute_effective_maneuver_cmb(
+        raw_cmb,
+        m,
+        general_attack_bonus=cmb_bonus,
+        weapon_specific_bonus=weapon_specific_bonus,
+        weapon_has_maneuver_quality=weapon_has_maneuver_quality,
+    )
+    base_cmb = cmb_info["effective_cmb"]
     atk_pens = attacker.conditions.combat_penalties()
     tgt_pens = target.conditions.combat_penalties()
     dc = max(5, target.spec.cmd + tgt_pens["ac"])

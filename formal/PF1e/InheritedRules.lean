@@ -1,0 +1,363 @@
+import PF1e.AbilityTypes
+import PF1e.CombatRules
+
+namespace PF1e
+
+/-! # Inherited & Exception PF1e Rules (`v1.0.0` Milestone)
+
+Machine-checked formalization of 12 subtle PF1e rule inheritance and exception boundaries:
+1. Alchemist extracts fail general item-creation CL prerequisites, standard metamagic,
+   and counterspelling despite being dispellable and suppressed by *antimagic field* (APG p. 30-31).
+2. Alchemist extracts are not potions for *Alchemical Allocation* and require the
+   `Infusion` discovery for ally consumption (APG p. 30, 202).
+3. Rays forbid *Deadly Aim* as touch attacks, whereas firearms explicitly override
+   touch-attack exclusion so *Deadly Aim* applies (CRB p. 121; UC p. 136).
+4. Simultaneous volley spells (*Scorching Ray*, *Hellfire Ray*) apply precision damage
+   only once (`1 ≤ numRays`), proving naive per-ray Sneak Attack strictly overcounts for `numRays ≥ 2`.
+5. Monk unarmed strikes accept both *Magic Weapon* and *Magic Fang*, unlike non-Monk
+   unarmed strikes which reject *Magic Fang* (CRB p. 57).
+6. Monk unarmed strikes never stack as secondary natural attacks on top of a manufactured
+   weapon full-attack routine (Paizo Monk FAQ).
+7. All 9 combat maneuvers inherit general attack bonuses (`morale`, `competence`, `haste`,
+   `flanking`), making effective CMB strictly monotone in `generalBonus` (CRB p. 198).
+8. Weapon-specific bonuses apply only to `trip`, `disarm`, `sunder`, and `grapple` with a
+   grapple-trait weapon (`hasTrait = true`), never to `bullRush`, `overrun`, `steal`,
+   `dirtyTrick`, `reposition`, or standard `grapple` (Paizo Maneuver FAQ).
+9. Scrolls provoke AoOs and require spell slots/caster level, whereas wands and staves do not
+   provoke AoOs and allow class-list use before gaining spell slots (CRB p. 458).
+10. Staves inherit `max itemCL userCL` and `max baseDC userDC`, dominating wands and scrolls
+    whenever the wielder exceeds the item's minimum (CRB p. 492).
+11. Polymorph melds gear, disabling armor/shield AC (`0`) while keeping continuous magic items
+    active (CRB p. 212).
+12. Polymorph suppresses *Enlarge Person* size bonuses rather than adding them (`polySize < polySize + enlargeSize`)
+    (CRB p. 212).
+-/
+
+/-! ### 1 & 2. Alchemist Extracts: Spell-Boundary & Infusion Rules -/
+
+/-- Comparison of true spellcasting traditions against Alchemist extracts. -/
+inductive MagicalEffectSource where
+  | arcaneSpell
+  | divineSpell
+  | psychicSpell
+  | alchemistExtract
+  deriving DecidableEq, Repr
+
+/-- Whether the effect can be dispelled (CRB/APG: extracts behave like spells for dispel). -/
+def sourceDispellable : MagicalEffectSource → Bool
+  | .arcaneSpell | .divineSpell | .psychicSpell | .alchemistExtract => true
+
+/-- Whether the effect is suppressed inside an *antimagic field*. -/
+def sourceSuppressedByAMF : MagicalEffectSource → Bool
+  | .arcaneSpell | .divineSpell | .psychicSpell | .alchemistExtract => true
+
+/-- Whether the source satisfies general item-creation caster-level prerequisites. -/
+def sourceSatisfiesItemCreationCL : MagicalEffectSource → Bool
+  | .arcaneSpell | .divineSpell | .psychicSpell => true
+  | .alchemistExtract => false
+
+/-- Whether standard metamagic feats can modify the effect. -/
+def sourceAllowsStandardMetamagic : MagicalEffectSource → Bool
+  | .arcaneSpell | .divineSpell | .psychicSpell => true
+  | .alchemistExtract => false
+
+/-- Whether the effect can be counterspelled or used to counterspell. -/
+def sourceCanCounterspell : MagicalEffectSource → Bool
+  | .arcaneSpell | .divineSpell | .psychicSpell => true
+  | .alchemistExtract => false
+
+/-- Consumable categories distinguishing potions/elixirs from alchemist extracts. -/
+inductive ConsumableKind where
+  | potion
+  | elixir
+  | alchemistExtract
+  deriving DecidableEq, Repr
+
+/-- *Alchemical Allocation* (APG p. 202) works only on potions and elixirs, never extracts. -/
+def canUseAlchemicalAllocationOn : ConsumableKind → Bool
+  | .potion | .elixir => true
+  | .alchemistExtract => false
+
+/-- Only the creator can drink an un-infused extract; allies require `hasInfusion = true`. -/
+def extractConsumableBy (isCreator hasInfusion : Bool) : Bool :=
+  isCreator || hasInfusion
+
+/-! ### 3. Rays vs Firearms & Deadly Aim -/
+
+/-- Ranged attack modes relevant to Touch AC and *Deadly Aim*. -/
+inductive RangedAttackMode where
+  | standardRanged
+  | ray
+  | firearm
+  deriving DecidableEq, Repr
+
+/-- Whether the attack mode normally resolves against Touch AC. -/
+def isTouchAttackMode : RangedAttackMode → Bool
+  | .standardRanged => false
+  | .ray | .firearm => true
+
+/-- *Deadly Aim* normally forbids touch attacks (`.ray = false`), but firearms override this (`true`). -/
+def deadlyAimAllowed : RangedAttackMode → Bool
+  | .standardRanged => true
+  | .ray => false
+  | .firearm => true
+
+/-! ### 4. Simultaneous Volley Spells & Precision Damage -/
+
+/-- Paizo Sneak Attack Volley FAQ: simultaneous rays from one spell apply precision damage at most once. -/
+def volleyPrecisionApps (numRays : Nat) : Nat :=
+  if numRays ≥ 1 then 1 else 0
+
+/-! ### 5 & 6. Monk Unarmed Strike Dual-Typing & Non-Stacking -/
+
+/-- Monk's Unarmed Strike class feature allows *Magic Weapon*; non-Monk unarmed strikes do not. -/
+def unarmedAcceptsMagicWeapon (isMonk : Bool) : Bool := isMonk
+
+/-- Monk's Unarmed Strike class feature allows *Magic Fang*; non-Monk unarmed strikes do not. -/
+def unarmedAcceptsMagicFang (isMonk : Bool) : Bool := isMonk
+
+/-- Even a Monk's unarmed strike cannot be added as a secondary natural attack onto a weapon routine. -/
+def unarmedStacksAsSecondaryNatural (_isMonk : Bool) : Bool := false
+
+/-! ### 7 & 8. Combat Maneuver Bonus Inheritance & Weapon Restrictions -/
+
+/-- The 9 standard PF1e combat maneuvers (CRB p. 198; APG p. 320-322). -/
+inductive CombatManeuver where
+  | bullRush
+  | dirtyTrick
+  | disarm
+  | grapple
+  | overrun
+  | reposition
+  | steal
+  | sunder
+  | trip
+  deriving DecidableEq, Repr
+
+/-- General attack bonus categories that apply to all combat maneuver checks. -/
+inductive GeneralAttackBonusKind where
+  | morale
+  | competence
+  | haste
+  | flanking
+  deriving DecidableEq, Repr
+
+/-- All 9 combat maneuvers inherit general attack bonuses. -/
+def generalBonusAppliesToManeuver (_m : CombatManeuver) (_b : GeneralAttackBonusKind) : Bool := true
+
+/-- Paizo Combat Maneuver FAQ: weapon bonuses apply to trip, disarm, sunder, and grapple with a grapple weapon. -/
+def weaponBonusAppliesToManeuver (m : CombatManeuver) (hasTrait : Bool) : Bool :=
+  match m with
+  | .trip | .disarm | .sunder => true
+  | .grapple => hasTrait
+  | .bullRush | .overrun | .steal | .dirtyTrick | .reposition => false
+
+/-- Effective CMB combining base CMB, inherited general attack bonuses, and conditional weapon bonuses. -/
+def effectiveCMB
+    (m : CombatManeuver)
+    (hasTrait : Bool)
+    (baseCMB generalBonus weaponBonus : Int) : Int :=
+  baseCMB + generalBonus + (if weaponBonusAppliesToManeuver m hasTrait then weaponBonus else 0)
+
+/-! ### 9 & 10. Scrolls vs Wands vs Staves -/
+
+/-- Spell-completion (`scroll`) vs spell-trigger (`wand`, `staff`) magic item categories. -/
+inductive SpellItemKind where
+  | scroll
+  | wand
+  | staff
+  deriving DecidableEq, Repr
+
+/-- Scrolls (spell completion) provoke AoOs; wands and staves (spell trigger) do not. -/
+def itemProvokesAoO : SpellItemKind → Bool
+  | .scroll => true
+  | .wand | .staff => false
+
+/-- Spell-trigger items work for class-list users (e.g., level 1-3 Paladin/Ranger) before gaining spell slots. -/
+def usableBeforeSpellSlots : SpellItemKind → Bool
+  | .scroll => false
+  | .wand | .staff => true
+
+/-- Staves use the higher of the staff's CL or the wielder's CL (CRB p. 492). -/
+def staffEffectiveCL (itemCL userCL : Nat) : Nat := max itemCL userCL
+
+/-- Wands and scrolls use only the item's fixed caster level. -/
+def wandEffectiveCL (itemCL _userCL : Nat) : Nat := itemCL
+
+/-- Staves use the higher of the staff's base DC or the wielder's ability/feat DC (CRB p. 492). -/
+def staffEffectiveDC (baseDC userDC : Nat) : Nat := max baseDC userDC
+
+/-- Wands and scrolls use only the item's minimum stat DC. -/
+def wandEffectiveDC (baseDC _userDC : Nat) : Nat := baseDC
+
+/-! ### 11 & 12. Polymorph Melded Gear & Non-Stacking Size Bonuses -/
+
+/-- Melded armor/shield bonuses cease to grant AC while polymorphed (CRB p. 212). -/
+def effectiveMeldedArmorAC (armorBonus : Nat) (melded : Bool) : Nat :=
+  if melded then 0 else armorBonus
+
+/-- Continuous non-armor items remain active while melded into a polymorphed form (CRB p. 212). -/
+def continuousItemActive (_melded : Bool) : Bool := true
+
+/-- Polymorph suppresses *Enlarge Person* size bonuses rather than stacking them (CRB p. 212). -/
+def effectivePolymorphSizeBonus (polySize _enlargeSize : Nat) : Nat := polySize
+
+/-! ### Machine-Checked v1.0.0 Inherited & Exception Theorems (Zero `sorry`) -/
+
+/-- 1. Alchemist extracts fail general item-creation CL prerequisites, standard metamagic,
+    and counterspelling despite being dispellable and AMF-suppressed. -/
+theorem alchemist_extract_not_spell_for_item_creation_or_metamagic :
+    (sourceDispellable .alchemistExtract = true ∧
+      sourceSuppressedByAMF .alchemistExtract = true ∧
+      sourceSatisfiesItemCreationCL .alchemistExtract = false ∧
+      sourceAllowsStandardMetamagic .alchemistExtract = false ∧
+      sourceCanCounterspell .alchemistExtract = false) ∧
+    (sourceSatisfiesItemCreationCL .arcaneSpell = true ∧
+      sourceAllowsStandardMetamagic .arcaneSpell = true ∧
+      sourceCanCounterspell .arcaneSpell = true) ∧
+    (sourceSatisfiesItemCreationCL .divineSpell = true ∧
+      sourceAllowsStandardMetamagic .divineSpell = true ∧
+      sourceCanCounterspell .divineSpell = true) ∧
+    (sourceSatisfiesItemCreationCL .psychicSpell = true ∧
+      sourceAllowsStandardMetamagic .psychicSpell = true ∧
+      sourceCanCounterspell .psychicSpell = true) := by
+  decide
+
+/-- 2. Extracts fail *Alchemical Allocation* (not potions) and require `hasInfusion = true` for ally use. -/
+theorem alchemist_extract_not_potion_and_requires_infusion_for_allies :
+    canUseAlchemicalAllocationOn .alchemistExtract = false ∧
+    canUseAlchemicalAllocationOn .potion = true ∧
+    canUseAlchemicalAllocationOn .elixir = true ∧
+    extractConsumableBy false false = false ∧
+    extractConsumableBy false true = true ∧
+    (∀ hasInfusion : Bool, extractConsumableBy true hasInfusion = true) := by
+  decide
+
+/-- 3. Rays are touch attacks forbidden from *Deadly Aim*, whereas firearms override touch-attack exclusion. -/
+theorem ray_forbids_deadly_aim_unlike_firearm_touch_ac :
+    isTouchAttackMode .ray = true ∧
+    isTouchAttackMode .firearm = true ∧
+    deadlyAimAllowed .ray = false ∧
+    deadlyAimAllowed .firearm = true ∧
+    deadlyAimAllowed .standardRanged = true := by
+  decide
+
+/-- 4. Simultaneous volley spells apply precision damage once (`1 ≤ numRays`), so `numRays ≥ 2` strictly overcounts. -/
+theorem volley_spell_precision_applies_once_le_per_ray
+    (numRays : Nat) (hge : numRays ≥ 1) :
+    volleyPrecisionApps numRays = 1 ∧
+    volleyPrecisionApps numRays ≤ numRays ∧
+    (numRays ≥ 2 → volleyPrecisionApps numRays < numRays) := by
+  have hv : volleyPrecisionApps numRays = 1 := if_pos hge
+  refine ⟨hv, ?_, ?_⟩
+  · omega
+  · intro h2; omega
+
+/-- 5. Monk unarmed strikes accept both *Magic Weapon* and *Magic Fang*, unlike non-Monk unarmed strikes. -/
+theorem monk_unarmed_accepts_both_magic_weapon_and_magic_fang :
+    unarmedAcceptsMagicWeapon true = true ∧
+    unarmedAcceptsMagicFang true = true ∧
+    unarmedAcceptsMagicFang false = false ∧
+    unarmedAcceptsMagicWeapon false = false := by
+  decide
+
+/-- 6. Monk (and non-Monk) unarmed strikes never stack as secondary natural attacks. -/
+theorem monk_unarmed_never_stacks_as_secondary_natural :
+    ∀ isMonk : Bool, unarmedStacksAsSecondaryNatural isMonk = false := by
+  intro isMonk
+  rfl
+
+/-- 7. All 9 combat maneuvers inherit general attack bonuses (`morale`, `competence`, `haste`, `flanking`),
+    so effective CMB increases monotonically with `generalBonus`. -/
+theorem maneuver_inherits_general_attack_bonuses_always :
+    (∀ m : CombatManeuver, ∀ b : GeneralAttackBonusKind, generalBonusAppliesToManeuver m b = true) ∧
+    (∀ m : CombatManeuver, ∀ hasTrait : Bool, ∀ baseCMB g1 g2 weaponBonus : Int,
+      g1 ≤ g2 →
+      effectiveCMB m hasTrait baseCMB g1 weaponBonus ≤
+        effectiveCMB m hasTrait baseCMB g2 weaponBonus) ∧
+    (∀ m : CombatManeuver, ∀ hasTrait : Bool, ∀ baseCMB g1 g2 weaponBonus : Int,
+      g1 < g2 →
+      effectiveCMB m hasTrait baseCMB g1 weaponBonus <
+        effectiveCMB m hasTrait baseCMB g2 weaponBonus) := by
+  refine ⟨fun m b => by cases m <;> cases b <;> rfl, ?_, ?_⟩
+  · intro m hasTrait baseCMB g1 g2 weaponBonus hle
+    unfold effectiveCMB
+    omega
+  · intro m hasTrait baseCMB g1 g2 weaponBonus hlt
+    unfold effectiveCMB
+    omega
+
+/-- 8. Weapon-specific bonuses apply only to `trip`, `disarm`, `sunder`, and `grapple` with a grapple trait,
+    never to `bullRush`, `overrun`, `steal`, `dirtyTrick`, `reposition`, or standard `grapple`. -/
+theorem maneuver_weapon_bonus_restricted_to_weapon_maneuvers :
+    (∀ hasTrait : Bool,
+      weaponBonusAppliesToManeuver .trip hasTrait = true ∧
+      weaponBonusAppliesToManeuver .disarm hasTrait = true ∧
+      weaponBonusAppliesToManeuver .sunder hasTrait = true) ∧
+    (∀ hasTrait : Bool,
+      weaponBonusAppliesToManeuver .bullRush hasTrait = false ∧
+      weaponBonusAppliesToManeuver .overrun hasTrait = false ∧
+      weaponBonusAppliesToManeuver .steal hasTrait = false ∧
+      weaponBonusAppliesToManeuver .dirtyTrick hasTrait = false ∧
+      weaponBonusAppliesToManeuver .reposition hasTrait = false) ∧
+    weaponBonusAppliesToManeuver .grapple false = false ∧
+    weaponBonusAppliesToManeuver .grapple true = true := by
+  decide
+
+/-- 9. Scrolls provoke AoOs and require spell slots, whereas wands and staves do not provoke
+    and remain usable via class spell list before gaining spell slots. -/
+theorem wand_no_aoo_and_usable_before_slots_unlike_scroll :
+    (itemProvokesAoO .scroll = true ∧ usableBeforeSpellSlots .scroll = false) ∧
+    (itemProvokesAoO .wand = false ∧ usableBeforeSpellSlots .wand = true) ∧
+    (itemProvokesAoO .staff = false ∧ usableBeforeSpellSlots .staff = true) := by
+  decide
+
+/-- 10. Staves use `max itemCL userCL` and `max baseDC userDC`, dominating wands and scrolls
+    whenever the wielder exceeds the item's minimum. -/
+theorem staff_inherits_max_wielder_cl_and_dc_ge_wand
+    (itemCL userCL baseDC userDC : Nat) :
+    staffEffectiveCL itemCL userCL = max itemCL userCL ∧
+    staffEffectiveCL itemCL userCL ≥ itemCL ∧
+    staffEffectiveCL itemCL userCL ≥ wandEffectiveCL itemCL userCL ∧
+    staffEffectiveDC baseDC userDC = max baseDC userDC ∧
+    staffEffectiveDC baseDC userDC ≥ baseDC ∧
+    staffEffectiveDC baseDC userDC ≥ wandEffectiveDC baseDC userDC ∧
+    (userCL > itemCL → staffEffectiveCL itemCL userCL > wandEffectiveCL itemCL userCL) ∧
+    (userDC > baseDC → staffEffectiveDC baseDC userDC > wandEffectiveDC baseDC userDC) := by
+  unfold staffEffectiveCL wandEffectiveCL staffEffectiveDC wandEffectiveDC
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_, ?_⟩ <;> omega
+
+/-- 11. Polymorph melds gear, zeroing armor AC (`0`) while keeping continuous magic items active,
+    so retaining melded armor strictly inflates AC whenever `armorBonus > 0`. -/
+theorem polymorph_melded_gear_disables_armor_keeps_continuous
+    (armorBonus : Nat) :
+    effectiveMeldedArmorAC armorBonus true = 0 ∧
+    effectiveMeldedArmorAC armorBonus false = armorBonus ∧
+    continuousItemActive true = true ∧
+    (armorBonus > 0 → 0 < armorBonus) ∧
+    (armorBonus > 0 → effectiveMeldedArmorAC armorBonus true < armorBonus) := by
+  refine ⟨rfl, rfl, rfl, ?_, ?_⟩
+  · intro hpos; omega
+  · intro hpos
+    simp only [effectiveMeldedArmorAC, ↓reduceIte]
+    omega
+
+/-- 12. Combining *Enlarge Person* with *Polymorph* never adds the two size bonuses together. -/
+theorem polymorph_size_bonus_no_stack_with_enlarge
+    (polySize enlargeSize : Nat) :
+    effectivePolymorphSizeBonus polySize enlargeSize = polySize ∧
+    effectivePolymorphSizeBonus polySize enlargeSize ≤ polySize + enlargeSize ∧
+    max polySize enlargeSize ≤ polySize + enlargeSize ∧
+    (polySize > 0 → enlargeSize > 0 → max polySize enlargeSize < polySize + enlargeSize) ∧
+    (enlargeSize > 0 → effectivePolymorphSizeBonus polySize enlargeSize < polySize + enlargeSize) ∧
+    resolveSizeIncreaseSteps true (polySize : Int) [(enlargeSize : Int)] [] =
+      ((effectivePolymorphSizeBonus polySize enlargeSize : Nat) : Int) := by
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold effectivePolymorphSizeBonus; omega
+  · omega
+  · intro hp he; omega
+  · intro he; unfold effectivePolymorphSizeBonus; omega
+  · simp only [effectivePolymorphSizeBonus, resolveSizeIncreaseSteps, maxPosInt, ↓reduceIte]
+    omega
+
+end PF1e

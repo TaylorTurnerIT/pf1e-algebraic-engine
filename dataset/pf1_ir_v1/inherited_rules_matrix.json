@@ -1,0 +1,2790 @@
+{
+  "schema_version": "pf1_ir_v1.inherited_rules_matrix.1.0",
+  "original_book_verified": false,
+  "sources": [
+    "Core Rulebook pp. 57, 116-142, 182-221, 307-308, 458-496",
+    "Advanced Player's Guide pp. 26-31, 202 (Alchemist Extracts, Infusion, Alchemical Allocation)",
+    "Ultimate Combat p. 138 (Firearms & Deadly Aim)",
+    "Ultimate Equipment (Weapon Maneuver Qualities)",
+    "Paizo FAQs (Alchemist CL, Simultaneous Ray Volley Precision, Weapon Finesse CMB, Unarmed/Natural)"
+  ],
+  "subsystems": {
+    "extracts_vs_spells_and_potions": {
+      "standard_extract": {
+        "inherits_from": [
+          "spell"
+        ],
+        "diverges_from": [
+          "spell",
+          "potion"
+        ],
+        "action_type": "standard",
+        "provokes_aoo": true,
+        "dispellable": true,
+        "suppressed_by_amf": true,
+        "is_spell": false,
+        "is_potion": false,
+        "satisfies_item_creation_cl_prereq": false,
+        "qualifies_for_craft_wondrous_item": false,
+        "qualifies_for_craft_magic_arms_and_armor": false,
+        "qualifies_for_brew_potion_bonus_feat": true,
+        "accepts_standard_metamagic": false,
+        "counterspellable": false,
+        "works_with_alchemical_allocation": false,
+        "has_infusion_discovery": false,
+        "ally_can_drink": false,
+        "tier0_resolutions": {
+          "is_spell": {
+            "domain": "inherited_rule:extract:is_spell",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_IS_SPELL"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_IS_SPELL"
+            ],
+            "citations": [
+              "APG p. 31 & Alchemy/CL FAQ (Extracts are not spells)"
+            ]
+          },
+          "is_potion": {
+            "domain": "inherited_rule:extract:is_potion",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_IS_POTION"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_IS_POTION"
+            ],
+            "citations": [
+              "APG p. 31 (Extracts are not potions)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:extract:provokes_aoo",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 183 / APG p. 31"
+            ]
+          },
+          "dispellable": {
+            "domain": "inherited_rule:extract:dispellable",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_DISPELLABLE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 206 / APG p. 31"
+            ]
+          },
+          "suppressed_by_amf": {
+            "domain": "inherited_rule:extract:suppressed_by_amf",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_SUPPRESSED_BY_AMF"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 244 / APG p. 31"
+            ]
+          },
+          "satisfies_item_creation_cl_prereq": {
+            "domain": "inherited_rule:extract:satisfies_item_creation_cl_prereq",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_SATISFIES_ITEM_CREATION_CL_PREREQ"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_SATISFIES_ITEM_CREATION_CL_PREREQ"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_craft_wondrous_item": {
+            "domain": "inherited_rule:extract:qualifies_for_craft_wondrous_item",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_QUALIFIES_FOR_CRAFT_WONDROUS_ITEM"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_CRAFT_WONDROUS_ITEM"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_craft_magic_arms_and_armor": {
+            "domain": "inherited_rule:extract:qualifies_for_craft_magic_arms_and_armor",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_QUALIFIES_FOR_CRAFT_MAGIC_ARMS_AND_ARMOR"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_CRAFT_MAGIC_ARMS_AND_ARMOR"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_brew_potion_bonus_feat": {
+            "domain": "inherited_rule:extract:qualifies_for_brew_potion_bonus_feat",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "APG_ALCHEMIST_BREW_POTION_BONUS_FEAT"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_BREW_POTION_BONUS_FEAT"
+            ],
+            "citations": [
+              "APG p. 26 (Alchemist Brew Potion class feature)"
+            ]
+          },
+          "accepts_standard_metamagic": {
+            "domain": "inherited_rule:extract:accepts_standard_metamagic",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_ACCEPTS_STANDARD_METAMAGIC"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_ACCEPTS_STANDARD_METAMAGIC"
+            ],
+            "citations": [
+              "APG p. 31 (Metamagic feats do not apply to extracts)"
+            ]
+          },
+          "counterspellable": {
+            "domain": "inherited_rule:extract:counterspellable",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_COUNTERSPELLABLE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_COUNTERSPELLABLE"
+            ],
+            "citations": [
+              "APG p. 31 (Extracts cannot be counterspelled)"
+            ]
+          },
+          "works_with_alchemical_allocation": {
+            "domain": "inherited_rule:extract:works_with_alchemical_allocation",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_WORKS_WITH_ALCHEMICAL_ALLOCATION"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_WORKS_WITH_ALCHEMICAL_ALLOCATION"
+            ],
+            "citations": [
+              "APG p. 202 & FAQ (Potions/elixirs only, not extracts)"
+            ]
+          },
+          "ally_can_drink": {
+            "domain": "inherited_rule:extract:ally_can_drink",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_ALLY_CAN_DRINK"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_ALLY_CAN_DRINK"
+            ],
+            "citations": [
+              "APG p. 31 (Extracts function only for the alchemist)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "infusion_extract": {
+        "inherits_from": [
+          "spell"
+        ],
+        "diverges_from": [
+          "spell",
+          "potion"
+        ],
+        "action_type": "standard",
+        "provokes_aoo": true,
+        "dispellable": true,
+        "suppressed_by_amf": true,
+        "is_spell": false,
+        "is_potion": false,
+        "satisfies_item_creation_cl_prereq": false,
+        "qualifies_for_craft_wondrous_item": false,
+        "qualifies_for_craft_magic_arms_and_armor": false,
+        "qualifies_for_brew_potion_bonus_feat": true,
+        "accepts_standard_metamagic": false,
+        "counterspellable": false,
+        "works_with_alchemical_allocation": false,
+        "has_infusion_discovery": true,
+        "ally_can_drink": true,
+        "tier0_resolutions": {
+          "is_spell": {
+            "domain": "inherited_rule:extract:is_spell",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_IS_SPELL"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_IS_SPELL"
+            ],
+            "citations": [
+              "APG p. 31 & Alchemy/CL FAQ (Extracts are not spells)"
+            ]
+          },
+          "is_potion": {
+            "domain": "inherited_rule:extract:is_potion",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_IS_POTION"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_IS_POTION"
+            ],
+            "citations": [
+              "APG p. 31 (Extracts are not potions)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:extract:provokes_aoo",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 183 / APG p. 31"
+            ]
+          },
+          "dispellable": {
+            "domain": "inherited_rule:extract:dispellable",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_DISPELLABLE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 206 / APG p. 31"
+            ]
+          },
+          "suppressed_by_amf": {
+            "domain": "inherited_rule:extract:suppressed_by_amf",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_EXTRACT_INHERITS_SUPPRESSED_BY_AMF"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 244 / APG p. 31"
+            ]
+          },
+          "satisfies_item_creation_cl_prereq": {
+            "domain": "inherited_rule:extract:satisfies_item_creation_cl_prereq",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_SATISFIES_ITEM_CREATION_CL_PREREQ"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_SATISFIES_ITEM_CREATION_CL_PREREQ"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_craft_wondrous_item": {
+            "domain": "inherited_rule:extract:qualifies_for_craft_wondrous_item",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_QUALIFIES_FOR_CRAFT_WONDROUS_ITEM"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_CRAFT_WONDROUS_ITEM"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_craft_magic_arms_and_armor": {
+            "domain": "inherited_rule:extract:qualifies_for_craft_magic_arms_and_armor",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_QUALIFIES_FOR_CRAFT_MAGIC_ARMS_AND_ARMOR"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_CRAFT_MAGIC_ARMS_AND_ARMOR"
+            ],
+            "citations": [
+              "Paizo Alchemist Caster Level FAQ"
+            ]
+          },
+          "qualifies_for_brew_potion_bonus_feat": {
+            "domain": "inherited_rule:extract:qualifies_for_brew_potion_bonus_feat",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "APG_ALCHEMIST_BREW_POTION_BONUS_FEAT"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_QUALIFIES_FOR_BREW_POTION_BONUS_FEAT"
+            ],
+            "citations": [
+              "APG p. 26 (Alchemist Brew Potion class feature)"
+            ]
+          },
+          "accepts_standard_metamagic": {
+            "domain": "inherited_rule:extract:accepts_standard_metamagic",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_ACCEPTS_STANDARD_METAMAGIC"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_ACCEPTS_STANDARD_METAMAGIC"
+            ],
+            "citations": [
+              "APG p. 31 (Metamagic feats do not apply to extracts)"
+            ]
+          },
+          "counterspellable": {
+            "domain": "inherited_rule:extract:counterspellable",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_COUNTERSPELLABLE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_COUNTERSPELLABLE"
+            ],
+            "citations": [
+              "APG p. 31 (Extracts cannot be counterspelled)"
+            ]
+          },
+          "works_with_alchemical_allocation": {
+            "domain": "inherited_rule:extract:works_with_alchemical_allocation",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "APG_EXTRACT_DIVERGES_WORKS_WITH_ALCHEMICAL_ALLOCATION"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_WORKS_WITH_ALCHEMICAL_ALLOCATION"
+            ],
+            "citations": [
+              "APG p. 202 & FAQ (Potions/elixirs only, not extracts)"
+            ]
+          },
+          "ally_can_drink": {
+            "domain": "inherited_rule:extract:ally_can_drink",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "APG_INFUSION_DISCOVERY_ALLOWS_ALLY_DRINK"
+            ],
+            "overridden_rule_ids": [
+              "BASE_EXTRACT_INHERITS_ALLY_CAN_DRINK",
+              "APG_EXTRACT_DIVERGES_ALLY_CAN_DRINK"
+            ],
+            "citations": [
+              "APG p. 30 (Infusion Alchemist Discovery)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    },
+    "rays_and_weapon_like_spells_vs_ranged_weapons": {
+      "scorching_ray_3_rays": {
+        "attack_kind": "ray",
+        "inherits_from": "ranged_weapon",
+        "is_touch_attack": true,
+        "weapon_focus_ray_applies": true,
+        "point_blank_shot_applies": true,
+        "crit_threat": 20,
+        "crit_mult": 2,
+        "deadly_aim_legal": false,
+        "firearms_deadly_aim_legal": true,
+        "num_rays": 3,
+        "num_attacks": 1,
+        "simultaneous_volley": true,
+        "precision_dice_applications": 1,
+        "tier0_resolutions": {
+          "weapon_focus_ray_applies": {
+            "domain": "inherited_rule:ray_volley:weapon_focus_ray_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_WEAPON_FOCUS_RAY_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 136, 214 (Weapon Focus [ray])"
+            ]
+          },
+          "point_blank_shot_applies": {
+            "domain": "inherited_rule:ray_volley:point_blank_shot_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_POINT_BLANK_SHOT_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 131 (Point-Blank Shot)"
+            ]
+          },
+          "deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "CRB_DEADLY_AIM_BLOCKS_TOUCH_ATTACKS"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL"
+            ],
+            "citations": [
+              "CRB p. 121 (Deadly Aim does not apply to touch attacks)"
+            ]
+          },
+          "firearms_deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "UC_FIREARMS_DEADLY_AIM_OVERRIDE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL",
+              "CRB_DEADLY_AIM_BLOCKS_TOUCH_ATTACKS"
+            ],
+            "citations": [
+              "Ultimate Combat p. 138 (Deadly Aim applies to firearm touch attacks)"
+            ]
+          },
+          "precision_once_per_volley": {
+            "domain": "inherited_rule:ray_volley:precision_once_per_volley",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "FAQ_SIMULTANEOUS_VOLLEY_SINGLE_PRECISION"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_PRECISION_ONCE_PER_VOLLEY"
+            ],
+            "citations": [
+              "Paizo Precision Damage / Simultaneous Volley FAQ (Scorching Ray, Hellfire Ray)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "ranged_weapon_3_iterative_attacks": {
+        "attack_kind": "ranged_weapon",
+        "inherits_from": "ranged_weapon",
+        "is_touch_attack": false,
+        "weapon_focus_ray_applies": true,
+        "point_blank_shot_applies": true,
+        "crit_threat": 20,
+        "crit_mult": 2,
+        "deadly_aim_legal": true,
+        "firearms_deadly_aim_legal": true,
+        "num_rays": 1,
+        "num_attacks": 3,
+        "simultaneous_volley": false,
+        "precision_dice_applications": 3,
+        "tier0_resolutions": {
+          "weapon_focus_ray_applies": {
+            "domain": "inherited_rule:ray_volley:weapon_focus_ray_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_WEAPON_FOCUS_RAY_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 136, 214 (Weapon Focus [ray])"
+            ]
+          },
+          "point_blank_shot_applies": {
+            "domain": "inherited_rule:ray_volley:point_blank_shot_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_POINT_BLANK_SHOT_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 131 (Point-Blank Shot)"
+            ]
+          },
+          "deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 121 (Ranged attack Deadly Aim baseline)"
+            ]
+          },
+          "firearms_deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "UC_FIREARMS_DEADLY_AIM_OVERRIDE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL",
+              "CRB_DEADLY_AIM_BLOCKS_TOUCH_ATTACKS"
+            ],
+            "citations": [
+              "Ultimate Combat p. 138 (Deadly Aim applies to firearm touch attacks)"
+            ]
+          },
+          "precision_once_per_volley": {
+            "domain": "inherited_rule:ray_volley:precision_once_per_volley",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_PRECISION_ONCE_PER_VOLLEY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 183 (Iterative ranged attacks apply precision per attack)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "firearm_3_iterative_touch_attacks": {
+        "attack_kind": "firearm",
+        "inherits_from": "ranged_weapon",
+        "is_touch_attack": true,
+        "weapon_focus_ray_applies": true,
+        "point_blank_shot_applies": true,
+        "crit_threat": 20,
+        "crit_mult": 2,
+        "deadly_aim_legal": true,
+        "firearms_deadly_aim_legal": true,
+        "num_rays": 1,
+        "num_attacks": 3,
+        "simultaneous_volley": false,
+        "precision_dice_applications": 3,
+        "tier0_resolutions": {
+          "weapon_focus_ray_applies": {
+            "domain": "inherited_rule:ray_volley:weapon_focus_ray_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_WEAPON_FOCUS_RAY_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 136, 214 (Weapon Focus [ray])"
+            ]
+          },
+          "point_blank_shot_applies": {
+            "domain": "inherited_rule:ray_volley:point_blank_shot_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_POINT_BLANK_SHOT_APPLIES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 131 (Point-Blank Shot)"
+            ]
+          },
+          "deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "UC_FIREARMS_DEADLY_AIM_OVERRIDE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL",
+              "CRB_DEADLY_AIM_BLOCKS_TOUCH_ATTACKS"
+            ],
+            "citations": [
+              "Ultimate Combat p. 138 (Deadly Aim applies to firearm touch attacks)"
+            ]
+          },
+          "firearms_deadly_aim_legal": {
+            "domain": "inherited_rule:ray_volley:deadly_aim_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "UC_FIREARMS_DEADLY_AIM_OVERRIDE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_RANGED_DEADLY_AIM_LEGAL",
+              "CRB_DEADLY_AIM_BLOCKS_TOUCH_ATTACKS"
+            ],
+            "citations": [
+              "Ultimate Combat p. 138 (Deadly Aim applies to firearm touch attacks)"
+            ]
+          },
+          "precision_once_per_volley": {
+            "domain": "inherited_rule:ray_volley:precision_once_per_volley",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_RANGED_PRECISION_ONCE_PER_VOLLEY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 183 (Iterative ranged attacks apply precision per attack)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    },
+    "monk_vs_non_monk_unarmed_strike": {
+      "monk": {
+        "is_monk": true,
+        "has_improved_unarmed_strike": false,
+        "inherits_from": "manufactured_weapon",
+        "counts_as_manufactured": true,
+        "counts_as_natural": true,
+        "magic_weapon_legal": true,
+        "magic_fang_legal": true,
+        "uses_iterative_bab_or_flurry": true,
+        "stacks_as_secondary_natural_attack": false,
+        "provokes_aoo": false,
+        "lethal_without_penalty": true,
+        "tier0_resolutions": {
+          "counts_as_manufactured": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_manufactured",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_MANUFACTURED"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 142 (Unarmed Strike as light weapon)"
+            ]
+          },
+          "counts_as_natural": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_natural",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "MONK_UNARMED_COUNTS_AS_NATURAL"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_NATURAL"
+            ],
+            "citations": [
+              "CRB p. 57 (Monk Unarmed Strike counts as both manufactured and natural)"
+            ]
+          },
+          "magic_weapon_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_weapon_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_MAGIC_WEAPON_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 308 (Magic Weapon targets manufactured/unarmed)"
+            ]
+          },
+          "magic_fang_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_fang_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "MONK_UNARMED_MAGIC_FANG_LEGAL"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_MAGIC_FANG_LEGAL"
+            ],
+            "citations": [
+              "CRB p. 57 (Magic Fang legal on Monk unarmed strike)"
+            ]
+          },
+          "uses_iterative_bab_or_flurry": {
+            "domain": "inherited_rule:unarmed_strike:uses_iterative_bab_or_flurry",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_USES_ITERATIVE_BAB_OR_FLURRY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 187 (Unarmed strike uses iterative BAB)"
+            ]
+          },
+          "stacks_as_secondary_natural_attack": {
+            "domain": "inherited_rule:unarmed_strike:stacks_as_secondary_natural_attack",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_STACKS_AS_SECONDARY_NATURAL_ATTACK"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 182 & Unarmed/Natural Attack FAQ"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:unarmed_strike:provokes_aoo",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "MONK_UNARMED_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_PROVOKES_AOO"
+            ],
+            "citations": [
+              "CRB p. 57 (Monk bonus Improved Unarmed Strike)"
+            ]
+          },
+          "lethal_without_penalty": {
+            "domain": "inherited_rule:unarmed_strike:lethal_without_penalty",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "MONK_UNARMED_LETHAL_WITHOUT_PENALTY"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_LETHAL_WITHOUT_PENALTY"
+            ],
+            "citations": [
+              "CRB p. 57 (Monk deals lethal unarmed damage without penalty)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "non_monk_without_ius": {
+        "is_monk": false,
+        "has_improved_unarmed_strike": false,
+        "inherits_from": "manufactured_weapon",
+        "counts_as_manufactured": true,
+        "counts_as_natural": false,
+        "magic_weapon_legal": true,
+        "magic_fang_legal": false,
+        "uses_iterative_bab_or_flurry": true,
+        "stacks_as_secondary_natural_attack": false,
+        "provokes_aoo": true,
+        "lethal_without_penalty": false,
+        "tier0_resolutions": {
+          "counts_as_manufactured": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_manufactured",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_MANUFACTURED"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 142 (Unarmed Strike as light weapon)"
+            ]
+          },
+          "counts_as_natural": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_natural",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_NATURAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 142 / Magic Fang FAQ (Non-monk unarmed != natural)"
+            ]
+          },
+          "magic_weapon_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_weapon_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_MAGIC_WEAPON_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 308 (Magic Weapon targets manufactured/unarmed)"
+            ]
+          },
+          "magic_fang_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_fang_legal",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_MAGIC_FANG_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 307 (Magic Fang requires natural weapon)"
+            ]
+          },
+          "uses_iterative_bab_or_flurry": {
+            "domain": "inherited_rule:unarmed_strike:uses_iterative_bab_or_flurry",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_USES_ITERATIVE_BAB_OR_FLURRY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 187 (Unarmed strike uses iterative BAB)"
+            ]
+          },
+          "stacks_as_secondary_natural_attack": {
+            "domain": "inherited_rule:unarmed_strike:stacks_as_secondary_natural_attack",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_STACKS_AS_SECONDARY_NATURAL_ATTACK"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 182 & Unarmed/Natural Attack FAQ"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:unarmed_strike:provokes_aoo",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 139 (Unarmed strike provokes AoO by default)"
+            ]
+          },
+          "lethal_without_penalty": {
+            "domain": "inherited_rule:unarmed_strike:lethal_without_penalty",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_LETHAL_WITHOUT_PENALTY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 139 (-4 penalty for lethal unarmed strike)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "non_monk_with_ius": {
+        "is_monk": false,
+        "has_improved_unarmed_strike": true,
+        "inherits_from": "manufactured_weapon",
+        "counts_as_manufactured": true,
+        "counts_as_natural": false,
+        "magic_weapon_legal": true,
+        "magic_fang_legal": false,
+        "uses_iterative_bab_or_flurry": true,
+        "stacks_as_secondary_natural_attack": false,
+        "provokes_aoo": false,
+        "lethal_without_penalty": true,
+        "tier0_resolutions": {
+          "counts_as_manufactured": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_manufactured",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_MANUFACTURED"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 142 (Unarmed Strike as light weapon)"
+            ]
+          },
+          "counts_as_natural": {
+            "domain": "inherited_rule:unarmed_strike:counts_as_natural",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_COUNTS_AS_NATURAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 142 / Magic Fang FAQ (Non-monk unarmed != natural)"
+            ]
+          },
+          "magic_weapon_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_weapon_legal",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_MAGIC_WEAPON_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 308 (Magic Weapon targets manufactured/unarmed)"
+            ]
+          },
+          "magic_fang_legal": {
+            "domain": "inherited_rule:unarmed_strike:magic_fang_legal",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_MAGIC_FANG_LEGAL"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 307 (Magic Fang requires natural weapon)"
+            ]
+          },
+          "uses_iterative_bab_or_flurry": {
+            "domain": "inherited_rule:unarmed_strike:uses_iterative_bab_or_flurry",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_USES_ITERATIVE_BAB_OR_FLURRY"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 187 (Unarmed strike uses iterative BAB)"
+            ]
+          },
+          "stacks_as_secondary_natural_attack": {
+            "domain": "inherited_rule:unarmed_strike:stacks_as_secondary_natural_attack",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_UNARMED_STACKS_AS_SECONDARY_NATURAL_ATTACK"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 182 & Unarmed/Natural Attack FAQ"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:unarmed_strike:provokes_aoo",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "IUS_FEAT_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_PROVOKES_AOO"
+            ],
+            "citations": [
+              "CRB p. 128 (Improved Unarmed Strike)"
+            ]
+          },
+          "lethal_without_penalty": {
+            "domain": "inherited_rule:unarmed_strike:lethal_without_penalty",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "IUS_FEAT_LETHAL_WITHOUT_PENALTY"
+            ],
+            "overridden_rule_ids": [
+              "BASE_UNARMED_LETHAL_WITHOUT_PENALTY"
+            ],
+            "citations": [
+              "CRB p. 128 (Improved Unarmed Strike)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    },
+    "combat_maneuvers_vs_attack_rolls": {
+      "trip": {
+        "maneuver": "trip",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": true,
+        "applicable_weapon_bonuses": [
+          "enhancement",
+          "masterwork",
+          "weapon_focus",
+          "weapon_training"
+        ],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_TRIP_DISARM_SUNDER_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "citations": [
+              "CRB p. 198 & Paizo CMB FAQ (Trip, Disarm, Sunder use weapon bonuses)"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "disarm": {
+        "maneuver": "disarm",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": true,
+        "applicable_weapon_bonuses": [
+          "enhancement",
+          "masterwork",
+          "weapon_focus",
+          "weapon_training"
+        ],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_TRIP_DISARM_SUNDER_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "citations": [
+              "CRB p. 198 & Paizo CMB FAQ (Trip, Disarm, Sunder use weapon bonuses)"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "sunder": {
+        "maneuver": "sunder",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": true,
+        "applicable_weapon_bonuses": [
+          "enhancement",
+          "masterwork",
+          "weapon_focus",
+          "weapon_training"
+        ],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_TRIP_DISARM_SUNDER_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "citations": [
+              "CRB p. 198 & Paizo CMB FAQ (Trip, Disarm, Sunder use weapon bonuses)"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "grapple": {
+        "maneuver": "grapple",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "bull_rush": {
+        "maneuver": "bull_rush",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "overrun": {
+        "maneuver": "overrun",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "steal": {
+        "maneuver": "steal",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "dirty_trick": {
+        "maneuver": "dirty_trick",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "reposition": {
+        "maneuver": "reposition",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "drag": {
+        "maneuver": "drag",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "grapple_with_grapple_weapon": {
+        "maneuver": "grapple",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": true,
+        "weapon_specific_bonuses_apply": true,
+        "applicable_weapon_bonuses": [
+          "enhancement",
+          "masterwork",
+          "weapon_focus",
+          "weapon_training"
+        ],
+        "dex_to_cmb_applies": false,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "UE_WEAPON_MANEUVER_QUALITY_BONUS"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "citations": [
+              "Ultimate Equipment / Bestiary (Matching weapon maneuver quality adds weapon bonuses)"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB uses Strength modifier by default)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "trip_with_weapon_finesse": {
+        "maneuver": "trip",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": true,
+        "applicable_weapon_bonuses": [
+          "enhancement",
+          "masterwork",
+          "weapon_focus",
+          "weapon_training"
+        ],
+        "dex_to_cmb_applies": true,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_TRIP_DISARM_SUNDER_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "citations": [
+              "CRB p. 198 & Paizo CMB FAQ (Trip, Disarm, Sunder use weapon bonuses)"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "FEAT_WEAPON_FINESSE_WEAPON_MANEUVER_DEX"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "citations": [
+              "Paizo Weapon Finesse + Combat Maneuvers FAQ"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "bull_rush_with_agile_maneuvers": {
+        "maneuver": "bull_rush",
+        "inherits_from": "attack_roll",
+        "general_attack_bonuses_apply": true,
+        "applicable_general_bonuses": [
+          "morale",
+          "competence",
+          "haste",
+          "flanking",
+          "invisible_attacker"
+        ],
+        "weapon_has_matching_maneuver_quality": false,
+        "weapon_specific_bonuses_apply": false,
+        "applicable_weapon_bonuses": [],
+        "dex_to_cmb_applies": true,
+        "tier0_resolutions": {
+          "general_attack_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:general_attack_bonuses_apply",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 (CMB is an attack roll inheriting morale/competence/haste/flanking/invisibility)"
+            ]
+          },
+          "weapon_specific_bonuses_apply": {
+            "domain": "inherited_rule:maneuver:weapon_specific_bonuses_apply",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MANEUVER_NO_WEAPON_BONUSES"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ"
+            ]
+          },
+          "dex_to_cmb_applies": {
+            "domain": "inherited_rule:maneuver:dex_to_cmb_applies",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "FEAT_AGILE_MANEUVERS_ALL_DEX"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MANEUVER_STR_FOR_CMB"
+            ],
+            "citations": [
+              "CRB p. 116 (Agile Maneuvers)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    },
+    "scroll_vs_wand_vs_staff": {
+      "scroll_underleveled_cl": {
+        "item_type": "scroll",
+        "activation_type": "spell_completion",
+        "inherits_from": "spell_activation",
+        "provokes_aoo": true,
+        "usable_before_class_gets_slots": false,
+        "spell_level": 3,
+        "item_cl": 5,
+        "user_cl": 3,
+        "min_stat_mod": 1,
+        "user_stat_mod": 4,
+        "effective_cl": 5,
+        "effective_dc": 14,
+        "requires_cl_check": true,
+        "tier0_resolutions": {
+          "activation_type": {
+            "domain": "inherited_rule:magic_item:activation_type",
+            "status": "RESOLVED",
+            "value": "spell_completion",
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SCROLL_SPELL_COMPLETION"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 458, 490 (Scrolls use Spell Completion)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:magic_item:provokes_aoo",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 458 (Default spell-like activation provokes)"
+            ]
+          },
+          "usable_before_class_gets_slots": {
+            "domain": "inherited_rule:magic_item:usable_before_class_gets_slots",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USABLE_BEFORE_CLASS_GETS_SLOTS"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 490 (Scrolls require caster readiness)"
+            ]
+          },
+          "uses_wielder_cl_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_cl_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_CL_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default item CL)"
+            ]
+          },
+          "uses_wielder_stat_dc_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_stat_dc_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_STAT_DC_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default min stat DC)"
+            ]
+          },
+          "requires_cl_check_when_underleveled": {
+            "domain": "inherited_rule:magic_item:requires_cl_check_when_underleveled",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SCROLL_REQUIRES_CL_CHECK"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_REQUIRES_CL_CHECK_WHEN_UNDERLEVELED"
+            ],
+            "citations": [
+              "CRB p. 490 (Scroll requires CL check if user_cl < item_cl)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "scroll_sufficient_cl": {
+        "item_type": "scroll",
+        "activation_type": "spell_completion",
+        "inherits_from": "spell_activation",
+        "provokes_aoo": true,
+        "usable_before_class_gets_slots": false,
+        "spell_level": 3,
+        "item_cl": 5,
+        "user_cl": 5,
+        "min_stat_mod": 1,
+        "user_stat_mod": 4,
+        "effective_cl": 5,
+        "effective_dc": 14,
+        "requires_cl_check": false,
+        "tier0_resolutions": {
+          "activation_type": {
+            "domain": "inherited_rule:magic_item:activation_type",
+            "status": "RESOLVED",
+            "value": "spell_completion",
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SCROLL_SPELL_COMPLETION"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 458, 490 (Scrolls use Spell Completion)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:magic_item:provokes_aoo",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_PROVOKES_AOO"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 458 (Default spell-like activation provokes)"
+            ]
+          },
+          "usable_before_class_gets_slots": {
+            "domain": "inherited_rule:magic_item:usable_before_class_gets_slots",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USABLE_BEFORE_CLASS_GETS_SLOTS"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 490 (Scrolls require caster readiness)"
+            ]
+          },
+          "uses_wielder_cl_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_cl_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_CL_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default item CL)"
+            ]
+          },
+          "uses_wielder_stat_dc_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_stat_dc_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_STAT_DC_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default min stat DC)"
+            ]
+          },
+          "requires_cl_check_when_underleveled": {
+            "domain": "inherited_rule:magic_item:requires_cl_check_when_underleveled",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SCROLL_REQUIRES_CL_CHECK"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_REQUIRES_CL_CHECK_WHEN_UNDERLEVELED"
+            ],
+            "citations": [
+              "CRB p. 490 (Scroll requires CL check if user_cl < item_cl)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "wand_level_1_paladin": {
+        "item_type": "wand",
+        "activation_type": "spell_trigger",
+        "inherits_from": "spell_activation",
+        "provokes_aoo": false,
+        "usable_before_class_gets_slots": true,
+        "spell_level": 1,
+        "item_cl": 1,
+        "user_cl": 0,
+        "min_stat_mod": 0,
+        "user_stat_mod": 1,
+        "effective_cl": 1,
+        "effective_dc": 11,
+        "requires_cl_check": false,
+        "tier0_resolutions": {
+          "activation_type": {
+            "domain": "inherited_rule:magic_item:activation_type",
+            "status": "RESOLVED",
+            "value": "spell_trigger",
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_WAND_STAFF_SPELL_TRIGGER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 458, 492, 496 (Wands and Staves use Spell Trigger)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:magic_item:provokes_aoo",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SPELL_TRIGGER_NO_AOO"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_PROVOKES_AOO"
+            ],
+            "citations": [
+              "CRB p. 458 (Spell Trigger does not provoke AoO)"
+            ]
+          },
+          "usable_before_class_gets_slots": {
+            "domain": "inherited_rule:magic_item:usable_before_class_gets_slots",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "CRB_SPELL_TRIGGER_BEFORE_SLOTS"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_USABLE_BEFORE_CLASS_GETS_SLOTS"
+            ],
+            "citations": [
+              "CRB pp. 62, 66, 458 (Level 1-3 Paladin/Ranger can trigger class-list wands/staves)"
+            ]
+          },
+          "uses_wielder_cl_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_cl_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_CL_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default item CL)"
+            ]
+          },
+          "uses_wielder_stat_dc_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_stat_dc_if_higher",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_STAT_DC_IF_HIGHER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 459, 490, 496 (Default min stat DC)"
+            ]
+          },
+          "requires_cl_check_when_underleveled": {
+            "domain": "inherited_rule:magic_item:requires_cl_check_when_underleveled",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_REQUIRES_CL_CHECK_WHEN_UNDERLEVELED"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 458 (Spell Trigger never needs CL check)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "staff_wielder_higher_cl_and_stat": {
+        "item_type": "staff",
+        "activation_type": "spell_trigger",
+        "inherits_from": "spell_activation",
+        "provokes_aoo": false,
+        "usable_before_class_gets_slots": true,
+        "spell_level": 3,
+        "item_cl": 8,
+        "user_cl": 12,
+        "min_stat_mod": 1,
+        "user_stat_mod": 5,
+        "effective_cl": 12,
+        "effective_dc": 18,
+        "requires_cl_check": false,
+        "tier0_resolutions": {
+          "activation_type": {
+            "domain": "inherited_rule:magic_item:activation_type",
+            "status": "RESOLVED",
+            "value": "spell_trigger",
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_WAND_STAFF_SPELL_TRIGGER"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB pp. 458, 492, 496 (Wands and Staves use Spell Trigger)"
+            ]
+          },
+          "provokes_aoo": {
+            "domain": "inherited_rule:magic_item:provokes_aoo",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_SPELL_TRIGGER_NO_AOO"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_PROVOKES_AOO"
+            ],
+            "citations": [
+              "CRB p. 458 (Spell Trigger does not provoke AoO)"
+            ]
+          },
+          "usable_before_class_gets_slots": {
+            "domain": "inherited_rule:magic_item:usable_before_class_gets_slots",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CLASS_FEATURE",
+            "winning_tier_rank": 2,
+            "winning_rule_ids": [
+              "CRB_SPELL_TRIGGER_BEFORE_SLOTS"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_USABLE_BEFORE_CLASS_GETS_SLOTS"
+            ],
+            "citations": [
+              "CRB pp. 62, 66, 458 (Level 1-3 Paladin/Ranger can trigger class-list wands/staves)"
+            ]
+          },
+          "uses_wielder_cl_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_cl_if_higher",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "CRB_STAFF_INHERITS_WIELDER_CL"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_CL_IF_HIGHER"
+            ],
+            "citations": [
+              "CRB p. 492 (Staves use wielder CL if higher than staff CL)"
+            ]
+          },
+          "uses_wielder_stat_dc_if_higher": {
+            "domain": "inherited_rule:magic_item:uses_wielder_stat_dc_if_higher",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SPECIFIC_ITEM_OR_TRAIT",
+            "winning_tier_rank": 5,
+            "winning_rule_ids": [
+              "CRB_STAFF_INHERITS_WIELDER_STAT_DC"
+            ],
+            "overridden_rule_ids": [
+              "BASE_MAGIC_ITEM_USES_WIELDER_STAT_DC_IF_HIGHER"
+            ],
+            "citations": [
+              "CRB p. 492 (Staves use wielder ability modifier for save DC if higher)"
+            ]
+          },
+          "requires_cl_check_when_underleveled": {
+            "domain": "inherited_rule:magic_item:requires_cl_check_when_underleveled",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_MAGIC_ITEM_REQUIRES_CL_CHECK_WHEN_UNDERLEVELED"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 458 (Spell Trigger never needs CL check)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    },
+    "polymorph_subschool_vs_target_creature": {
+      "beast_shape_melds_gear": {
+        "spell_name": "beast_shape",
+        "target_form_type": "non_humanoid",
+        "inherits_from": "target_creature",
+        "melds_gear": true,
+        "inherits_unlisted_ex_su_sp": false,
+        "inherits_spell_listed_abilities_only": true,
+        "melded_armor_ac_active": false,
+        "melded_shield_ac_active": false,
+        "continuous_non_armor_items_active": true,
+        "stacks_with_enlarge_person": false,
+        "stacks_with_other_polymorph": false,
+        "tier0_resolutions": {
+          "inherits_unlisted_ex_su_sp": {
+            "domain": "inherited_rule:polymorph:inherits_unlisted_ex_su_sp",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only abilities listed in spell)"
+            ]
+          },
+          "inherits_spell_listed_abilities_only": {
+            "domain": "inherited_rule:polymorph:inherits_spell_listed_abilities_only",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only spell-listed abilities)"
+            ]
+          },
+          "melded_armor_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_armor_ac_active",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_MELD_MELDED_ARMOR_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_MELDED_ARMOR_AC_ACTIVE"
+            ],
+            "citations": [
+              "CRB p. 212 (Melded armor AC bonus ceases functioning)"
+            ]
+          },
+          "melded_shield_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_shield_ac_active",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_MELD_MELDED_SHIELD_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_MELDED_SHIELD_AC_ACTIVE"
+            ],
+            "citations": [
+              "CRB p. 212 (Melded shield AC bonus ceases functioning)"
+            ]
+          },
+          "continuous_non_armor_items_active": {
+            "domain": "inherited_rule:polymorph:continuous_non_armor_items_active",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_CREATURE_CONTINUOUS_NON_ARMOR_ITEMS_ACTIVE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 212 (Continuous magic items active)"
+            ]
+          },
+          "stacks_with_enlarge_person": {
+            "domain": "inherited_rule:polymorph:stacks_with_enlarge_person",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "citations": [
+              "CRB p. 211 (Multiple polymorph/size effects do not stack)"
+            ]
+          },
+          "stacks_with_other_polymorph": {
+            "domain": "inherited_rule:polymorph:stacks_with_other_polymorph",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "citations": [
+              "CRB p. 211 (Only one polymorph effect at a time)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "form_of_the_dragon_melds_gear": {
+        "spell_name": "form_of_the_dragon",
+        "target_form_type": "non_humanoid",
+        "inherits_from": "target_creature",
+        "melds_gear": true,
+        "inherits_unlisted_ex_su_sp": false,
+        "inherits_spell_listed_abilities_only": true,
+        "melded_armor_ac_active": false,
+        "melded_shield_ac_active": false,
+        "continuous_non_armor_items_active": true,
+        "stacks_with_enlarge_person": false,
+        "stacks_with_other_polymorph": false,
+        "tier0_resolutions": {
+          "inherits_unlisted_ex_su_sp": {
+            "domain": "inherited_rule:polymorph:inherits_unlisted_ex_su_sp",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only abilities listed in spell)"
+            ]
+          },
+          "inherits_spell_listed_abilities_only": {
+            "domain": "inherited_rule:polymorph:inherits_spell_listed_abilities_only",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only spell-listed abilities)"
+            ]
+          },
+          "melded_armor_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_armor_ac_active",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_MELD_MELDED_ARMOR_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_MELDED_ARMOR_AC_ACTIVE"
+            ],
+            "citations": [
+              "CRB p. 212 (Melded armor AC bonus ceases functioning)"
+            ]
+          },
+          "melded_shield_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_shield_ac_active",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "FEAT_OR_SPELL_EXCEPTION",
+            "winning_tier_rank": 4,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_MELD_MELDED_SHIELD_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_MELDED_SHIELD_AC_ACTIVE"
+            ],
+            "citations": [
+              "CRB p. 212 (Melded shield AC bonus ceases functioning)"
+            ]
+          },
+          "continuous_non_armor_items_active": {
+            "domain": "inherited_rule:polymorph:continuous_non_armor_items_active",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_CREATURE_CONTINUOUS_NON_ARMOR_ITEMS_ACTIVE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 212 (Continuous magic items active)"
+            ]
+          },
+          "stacks_with_enlarge_person": {
+            "domain": "inherited_rule:polymorph:stacks_with_enlarge_person",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "citations": [
+              "CRB p. 211 (Multiple polymorph/size effects do not stack)"
+            ]
+          },
+          "stacks_with_other_polymorph": {
+            "domain": "inherited_rule:polymorph:stacks_with_other_polymorph",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "citations": [
+              "CRB p. 211 (Only one polymorph effect at a time)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      },
+      "alter_self_unmelded_gear": {
+        "spell_name": "alter_self",
+        "target_form_type": "humanoid",
+        "inherits_from": "target_creature",
+        "melds_gear": false,
+        "inherits_unlisted_ex_su_sp": false,
+        "inherits_spell_listed_abilities_only": true,
+        "melded_armor_ac_active": true,
+        "melded_shield_ac_active": true,
+        "continuous_non_armor_items_active": true,
+        "stacks_with_enlarge_person": false,
+        "stacks_with_other_polymorph": false,
+        "tier0_resolutions": {
+          "inherits_unlisted_ex_su_sp": {
+            "domain": "inherited_rule:polymorph:inherits_unlisted_ex_su_sp",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_UNLISTED_EX_SU_SP"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only abilities listed in spell)"
+            ]
+          },
+          "inherits_spell_listed_abilities_only": {
+            "domain": "inherited_rule:polymorph:inherits_spell_listed_abilities_only",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "SUBSYSTEM_DEFAULT",
+            "winning_tier_rank": 1,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_INHERITS_SPELL_LISTED_ABILITIES_ONLY"
+            ],
+            "citations": [
+              "CRB p. 211 (Polymorph grants only spell-listed abilities)"
+            ]
+          },
+          "melded_armor_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_armor_ac_active",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_CREATURE_MELDED_ARMOR_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 151 (Worn armor AC active by default)"
+            ]
+          },
+          "melded_shield_ac_active": {
+            "domain": "inherited_rule:polymorph:melded_shield_ac_active",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_CREATURE_MELDED_SHIELD_AC_ACTIVE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 151 (Worn shield AC active by default)"
+            ]
+          },
+          "continuous_non_armor_items_active": {
+            "domain": "inherited_rule:polymorph:continuous_non_armor_items_active",
+            "status": "RESOLVED",
+            "value": true,
+            "winning_tier": "CORE_GENERAL",
+            "winning_tier_rank": 0,
+            "winning_rule_ids": [
+              "BASE_CREATURE_CONTINUOUS_NON_ARMOR_ITEMS_ACTIVE"
+            ],
+            "overridden_rule_ids": [],
+            "citations": [
+              "CRB p. 212 (Continuous magic items active)"
+            ]
+          },
+          "stacks_with_enlarge_person": {
+            "domain": "inherited_rule:polymorph:stacks_with_enlarge_person",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_ENLARGE_PERSON"
+            ],
+            "citations": [
+              "CRB p. 211 (Multiple polymorph/size effects do not stack)"
+            ]
+          },
+          "stacks_with_other_polymorph": {
+            "domain": "inherited_rule:polymorph:stacks_with_other_polymorph",
+            "status": "RESOLVED",
+            "value": false,
+            "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+            "winning_tier_rank": 6,
+            "winning_rule_ids": [
+              "CRB_POLYMORPH_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "overridden_rule_ids": [
+              "BASE_CREATURE_STACKS_WITH_OTHER_POLYMORPH"
+            ],
+            "citations": [
+              "CRB p. 211 (Only one polymorph effect at a time)"
+            ]
+          }
+        },
+        "original_book_verified": false
+      }
+    }
+  }
+}

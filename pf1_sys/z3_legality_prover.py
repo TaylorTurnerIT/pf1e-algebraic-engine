@@ -285,6 +285,13 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "lean_theorem": None,
         "rule": "Universal Ability-Type (Spell vs Sp vs Su vs Ex) legality: category spell prereqs, standard metamagic feats, counterspelling, and un-overridden Spell Combat require true Spells (not Sp/Su/Ex/NA); named-spell prereqs and effect feats (Augment Summoning) allow Spells or Sp; Antimagic Field blocks Spells/Sp/Su (only Ex/NA function); Amazing Initiative blocks Spells always and blocks Sp when policy=='block_spells_and_sla'.",
     },
+    "A_INHERIT_01": {
+        "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
+        "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
+        "errata_url": None,
+        "lean_theorem": None,
+        "rule": "Universal Inherited-Rules legality (partial-inheritance exceptions): Alchemist extracts bar item-creation prereqs, metamagic, Alchemical Allocation, and ally use without Infusion; rays/volley spells bar Deadly Aim and cap precision damage at <= 1 application per volley; Magic Fang on unarmed strikes requires Monk unarmed; weapon-specific bonuses apply to maneuvers only for trip/disarm/sunder or maneuver-quality weapons; scrolls forbid no-AoO/wielder CL+DC/class-list-before-slots, wands forbid wielder CL/DC while allowing no-AoO and class-list-before-slots, staves allow all three; polymorphed melded gear loses armor AC and does not stack with Enlarge Person while continuous non-armor items remain active.",
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -929,6 +936,37 @@ class AbilityTypeClaim:
 
 
 @dataclass
+class InheritedRuleClaim:
+    # Alchemist Extracts
+    uses_extract_for_item_creation_prereq: bool = False
+    applies_metamagic_to_extract: bool = False
+    uses_alchemical_allocation_on_extract: bool = False
+    ally_drinks_extract: bool = False
+    has_infusion_discovery: bool = False
+    # Rays & Volley Precision
+    uses_deadly_aim_on_ray: bool = False
+    volley_spell_rays: int = 0
+    claimed_volley_precision_applications: int = 0
+    # Unarmed Strike
+    casts_magic_fang_on_unarmed: bool = False
+    is_monk_unarmed: bool = False
+    # Maneuver Weapon Bonus
+    maneuver_name: str = ""
+    claims_weapon_specific_bonus_on_maneuver: bool = False
+    weapon_has_maneuver_quality: bool = False
+    # Scroll / Wand / Staff
+    item_kind: str = ""  # "" | "scroll" | "wand" | "staff"
+    claims_no_aoo: bool = False
+    claims_wielder_cl_dc: bool = False
+    uses_class_list_before_slots: bool = False
+    # Polymorph Melded Gear
+    is_polymorphed_melded_gear: bool = False
+    claims_melded_armor_ac: bool = False
+    claims_continuous_non_armor_item: bool = False
+    stacks_polymorph_with_enlarge_person: bool = False
+
+
+@dataclass
 class PoolAndFirearmClaim:
     firearm_type: str = ""  # "" | "early" | "advanced"
     distance_ft: int = 0
@@ -984,6 +1022,8 @@ class BuildSpec:
     pool_and_firearm_claim: Optional[PoolAndFirearmClaim] = None
     ability_type_claim: Optional[AbilityTypeClaim] = None
     ability_type_claims: List[AbilityTypeClaim] = field(default_factory=list)
+    inherited_rule_claim: Optional[InheritedRuleClaim] = None
+    inherited_rule_claims: List[InheritedRuleClaim] = field(default_factory=list)
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -1757,6 +1797,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         all_ability_type_claims.append(spec.ability_type_claim)
     if spec.ability_type_claims:
         all_ability_type_claims.extend(spec.ability_type_claims)
+
+    all_inherited_rule_claims: List[InheritedRuleClaim] = []
+    if spec.inherited_rule_claim is not None:
+        all_inherited_rule_claims.append(spec.inherited_rule_claim)
+    if spec.inherited_rule_claims:
+        all_inherited_rule_claims.extend(spec.inherited_rule_claims)
 
     has_sla_named_spell_prereq = any(
         (atc.ability_kind or "").strip().lower() in ("spell_arcane", "spell_divine", "spell_psychic", "sp")
@@ -2777,6 +2823,110 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     f"Effect-modifying feats such as Augment Summoning apply only to spells or SLAs, not '{kind}' (Paizo FAQ).",
                 )
 
+    # J. Tier 4 Universal Inherited-Rules Legality (A_INHERIT_01)
+    if all_inherited_rule_claims:
+        valid_item_kinds = {"", "scroll", "wand", "staff"}
+        for irc in all_inherited_rule_claims:
+            # 1. Alchemist Extracts
+            if irc.uses_extract_for_item_creation_prereq:
+                track(
+                    z3.BoolVal(False),
+                    "A_INHERIT_01",
+                    "Alchemist extracts do not count as spells or caster level for item creation feat prerequisites (APG p. 30; Paizo FAQ).",
+                )
+            if irc.applies_metamagic_to_extract:
+                track(
+                    z3.BoolVal(False),
+                    "A_INHERIT_01",
+                    "Metamagic feats cannot be applied to Alchemist extracts (APG p. 30).",
+                )
+            if irc.uses_alchemical_allocation_on_extract:
+                track(
+                    z3.BoolVal(False),
+                    "A_INHERIT_01",
+                    "Alchemical Allocation applies only to potions and elixirs, not Alchemist extracts (APG p. 201; Paizo FAQ).",
+                )
+            if irc.ally_drinks_extract:
+                track(
+                    z3.BoolVal(irc.has_infusion_discovery),
+                    "A_INHERIT_01",
+                    "An ally cannot drink an Alchemist extract without the Infusion discovery (APG p. 30).",
+                )
+
+            # 2. Rays & Volley Precision
+            if irc.uses_deadly_aim_on_ray:
+                track(
+                    z3.BoolVal(False),
+                    "A_INHERIT_01",
+                    "Deadly Aim applies only to ranged weapon attacks, not touch-attack spells or rays (CRB p. 121; Paizo FAQ).",
+                )
+            if irc.volley_spell_rays >= 1:
+                track(
+                    z3.IntVal(irc.claimed_volley_precision_applications) <= 1,
+                    "A_INHERIT_01",
+                    f"A single volley spell ({irc.volley_spell_rays} rays) can apply precision damage at most once, not {irc.claimed_volley_precision_applications} times (Paizo Volley FAQ).",
+                )
+
+            # 3. Unarmed Strike
+            if irc.casts_magic_fang_on_unarmed:
+                track(
+                    z3.BoolVal(irc.is_monk_unarmed),
+                    "A_INHERIT_01",
+                    "Magic Fang affects natural weapons (or Monk unarmed strikes treated as natural weapons), not non-Monk unarmed strikes (CRB p. 57, p. 308).",
+                )
+
+            # 4. Maneuver Weapon Bonus
+            if irc.claims_weapon_specific_bonus_on_maneuver:
+                mname = (irc.maneuver_name or "").strip().lower()
+                track(
+                    z3.BoolVal(mname in ("trip", "disarm", "sunder") or irc.weapon_has_maneuver_quality),
+                    "A_INHERIT_01",
+                    f"Weapon-specific bonuses apply to combat maneuver '{irc.maneuver_name}' only for trip, disarm, sunder, or maneuver-quality weapons (CRB p. 198; Paizo FAQ).",
+                )
+
+            # 5. Scroll / Wand / Staff
+            ikind = (irc.item_kind or "").strip().lower()
+            track(
+                z3.BoolVal(ikind in valid_item_kinds),
+                "A_INHERIT_01",
+                f"InheritedRuleClaim item_kind '{irc.item_kind}' must be one of {sorted(valid_item_kinds)}.",
+            )
+            if ikind == "scroll":
+                track(
+                    z3.Not(z3.BoolVal(irc.claims_no_aoo)),
+                    "A_INHERIT_01",
+                    "Activating a spell-completion scroll provokes an Attack of Opportunity (CRB p. 490).",
+                )
+                track(
+                    z3.Not(z3.BoolVal(irc.claims_wielder_cl_dc)),
+                    "A_INHERIT_01",
+                    "Scrolls use the item's caster level and minimum ability DC, not the wielder's CL/DC (CRB p. 459, p. 490).",
+                )
+                track(
+                    z3.Not(z3.BoolVal(irc.uses_class_list_before_slots)),
+                    "A_INHERIT_01",
+                    "Scroll activation requires the spell on your class list and sufficient caster level/ability score, not merely class-list access before slots (CRB p. 490).",
+                )
+            elif ikind == "wand":
+                track(
+                    z3.Not(z3.BoolVal(irc.claims_wielder_cl_dc)),
+                    "A_INHERIT_01",
+                    "Wands use the wand's fixed caster level and minimum ability DC, not the wielder's CL/DC (CRB p. 459, p. 496).",
+                )
+
+            # 6. Polymorph Melded Gear
+            if irc.is_polymorphed_melded_gear:
+                track(
+                    z3.Not(z3.BoolVal(irc.claims_melded_armor_ac)),
+                    "A_INHERIT_01",
+                    "Armor and shields melded into a polymorphed form lose their AC and enhancement bonuses (CRB p. 211-212).",
+                )
+                track(
+                    z3.Not(z3.BoolVal(irc.stacks_polymorph_with_enlarge_person)),
+                    "A_INHERIT_01",
+                    "Multiple magical size-changing or polymorph effects do not stack (e.g., Enlarge Person cannot stack with Polymorph; CRB p. 212).",
+                )
+
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!
     # ------------------------------------------------------------------
@@ -3249,6 +3399,41 @@ def run_benchmark_suite() -> Dict[str, Any]:
                 ),
             ],
         ),
+        BuildSpec(
+            name="Legal_20_InheritedRules_MonkMagicFang_PaladinWand_StaffDC_Infusion_Polymorph",
+            level=10,
+            class_levels={"class:monk": 1, "class:paladin": 2, "class:alchemist": 2, "class:wizard": 5},
+            alignment="LG",
+            base_abilities={"str": 14, "dex": 14, "con": 12, "int": 16, "wis": 12, "cha": 14},
+            inherited_rule_claim=InheritedRuleClaim(
+                casts_magic_fang_on_unarmed=True,
+                is_monk_unarmed=True,
+            ),
+            inherited_rule_claims=[
+                InheritedRuleClaim(
+                    item_kind="wand",
+                    claims_no_aoo=True,
+                    claims_wielder_cl_dc=False,
+                    uses_class_list_before_slots=True,
+                ),
+                InheritedRuleClaim(
+                    item_kind="staff",
+                    claims_no_aoo=True,
+                    claims_wielder_cl_dc=True,
+                    uses_class_list_before_slots=True,
+                ),
+                InheritedRuleClaim(
+                    ally_drinks_extract=True,
+                    has_infusion_discovery=True,
+                ),
+                InheritedRuleClaim(
+                    is_polymorphed_melded_gear=True,
+                    claims_melded_armor_ac=False,
+                    claims_continuous_non_armor_item=True,
+                    stacks_polymorph_with_enlarge_person=False,
+                ),
+            ],
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -3345,6 +3530,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_83_ABTYPE01_Counterspell_Against_Or_With_SLA", "A_ABILITY_TYPE_01", BuildSpec("T83", 7, {"class:wizard": 7}, ability_type_claim=AbilityTypeClaim(ability_kind="sp", attempts_counterspell=True))),
         ("Trap_84_ABTYPE01_AmazingInitiative_KineticBlast_SLA_Blocked", "A_MYTHIC_01", BuildSpec("T84", 10, {"class:kineticist": 10}, base_abilities={"str": 10, "dex": 16, "con": 20, "int": 10, "wis": 12, "cha": 10}, mythic_claim=MythicClaim(mythic_tier=3, mythic_power_spent=5, claimed_surge_die_sides=6, amazing_initiative_used=True, amazing_initiative_casts_spell=False, amazing_initiative_uses_sla=True, amazing_initiative_policy="block_spells_and_sla"), ability_type_claim=AbilityTypeClaim(ability_kind="sp", uses_with_amazing_initiative=True, amazing_initiative_policy="block_spells_and_sla"))),
         ("Trap_85_ABTYPE01_Supernatural_Or_SLA_Inside_AntimagicField", "A_ABILITY_TYPE_01", BuildSpec("T85", 10, {"class:paladin": 10}, ability_type_claim=AbilityTypeClaim(ability_kind="su", uses_inside_antimagic_field=True))),
+        # --- 10 UNIVERSAL INHERITED-RULES ADVERSARIAL TRAPS ---
+        ("Trap_86_INHERIT01_AlchemistExtract_ItemCreationPrereq", "A_INHERIT_01", BuildSpec("T86", 5, {"class:alchemist": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(uses_extract_for_item_creation_prereq=True))),
+        ("Trap_87_INHERIT01_AlchemistExtract_AllyWithoutInfusion", "A_INHERIT_01", BuildSpec("T87", 5, {"class:alchemist": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(ally_drinks_extract=True, has_infusion_discovery=False))),
+        ("Trap_88_INHERIT01_AlchemistExtract_AlchemicalAllocation", "A_INHERIT_01", BuildSpec("T88", 5, {"class:alchemist": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(uses_alchemical_allocation_on_extract=True))),
+        ("Trap_89_INHERIT01_DeadlyAim_On_RayTouchAttack", "A_INHERIT_01", BuildSpec("T89", 5, {"class:wizard": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, feats=["Deadly Aim"], spells_cast=[("class:wizard", "Scorching Ray")], inherited_rule_claim=InheritedRuleClaim(uses_deadly_aim_on_ray=True))),
+        ("Trap_90_INHERIT01_ScorchingRay_3x_SneakAttack_Volley", "A_INHERIT_01", BuildSpec("T90", 12, {"class:wizard": 11, "class:rogue": 1}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10}, spells_cast=[("class:wizard", "Scorching Ray")], inherited_rule_claim=InheritedRuleClaim(volley_spell_rays=3, claimed_volley_precision_applications=3))),
+        ("Trap_91_INHERIT01_NonMonk_Unarmed_MagicFang", "A_INHERIT_01", BuildSpec("T91", 5, {"class:fighter": 5}, inherited_rule_claim=InheritedRuleClaim(casts_magic_fang_on_unarmed=True, is_monk_unarmed=False))),
+        ("Trap_92_INHERIT01_WeaponEnhancement_On_BullRush", "A_INHERIT_01", BuildSpec("T92", 8, {"class:fighter": 8}, feats=["Weapon Focus"], items=[EquipmentClaim("+4 Greatsword", slot="weapon", cost_gp=32350, base_enhancement=4)], inherited_rule_claim=InheritedRuleClaim(maneuver_name="bull_rush", claims_weapon_specific_bonus_on_maneuver=True, weapon_has_maneuver_quality=False))),
+        ("Trap_93_INHERIT01_Scroll_ClaimsNoAoO_Or_WielderDC", "A_INHERIT_01", BuildSpec("T93", 5, {"class:wizard": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(item_kind="scroll", claims_no_aoo=True, claims_wielder_cl_dc=True))),
+        ("Trap_94_INHERIT01_Wand_ClaimsWielderDC_LikeStaff", "A_INHERIT_01", BuildSpec("T94", 5, {"class:wizard": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(item_kind="wand", claims_wielder_cl_dc=True))),
+        ("Trap_95_INHERIT01_Polymorph_MeldedFullPlate_And_EnlargeStack", "A_INHERIT_01", BuildSpec("T95", 8, {"class:druid": 8}, alignment="NG", base_abilities={"str": 12, "dex": 12, "con": 14, "int": 10, "wis": 18, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(is_polymorphed_melded_gear=True, claims_melded_armor_ac=True, stacks_polymorph_with_enlarge_person=True))),
     ]
 
     legal_results = []
