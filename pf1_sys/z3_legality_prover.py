@@ -557,6 +557,37 @@ class PF1Catalog:
                 self.spells[sp["id"]] = sp
                 self.spells[sp["name"].lower()] = sp
 
+        artemis_class_map = {
+            "wizard": "wiz",
+            "sorcerer": "sor",
+            "unsummoner": "summoner_unchained",
+            "unchained summoner": "summoner_unchained",
+            "unchained_summoner": "summoner_unchained",
+        }
+        delta_jsonl = SHARDS.parent / "artemis_delta_spells.jsonl"
+        delta_json = SHARDS / "artemis_delta_spells.json"
+        delta_spells: List[Dict[str, Any]] = []
+        if delta_jsonl.exists():
+            delta_spells = [
+                json.loads(line)
+                for line in delta_jsonl.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+        elif delta_json.exists():
+            delta_spells = json.loads(delta_json.read_text(encoding="utf-8"))
+        for sp in delta_spells:
+            raw_lists = sp.get("class_levels") or sp.get("spell_lists") or {}
+            norm_lists: Dict[str, int] = {}
+            for raw_cls, raw_lvl in raw_lists.items():
+                lk = str(raw_cls).strip().lower()
+                norm_cls = artemis_class_map.get(lk, lk.replace(" ", "_"))
+                norm_lists[norm_cls] = int(raw_lvl)
+            merged = dict(sp)
+            merged["class_levels"] = norm_lists
+            merged.setdefault("descriptors", [])
+            self.spells.setdefault(merged["id"], merged)
+            self.spells.setdefault(merged["name"].strip().lower(), merged)
+
         t_path = SHARDS / "foundry_traits.json"
         if t_path.exists():
             for tr in json.loads(t_path.read_text(encoding="utf-8")):
@@ -3074,6 +3105,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
                 has_fatigue_immunity=True,
             ),
         ),
+        BuildSpec(
+            name="Legal_18_ArtemisDeltaSpell_Psychic_And_Cleric",
+            level=5,
+            class_levels={"class:cleric": 3, "class:psychic": 2},
+            alignment="NG",
+            base_abilities={"str": 10, "dex": 12, "con": 14, "int": 16, "wis": 16, "cha": 10},
+            spells_cast=[
+                ("class:cleric", "Admonishing Ray"),
+                ("class:psychic", "Abjuring Step"),
+            ],
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -3162,6 +3204,8 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_76_POOL01_EarlyFirearm_TouchAC_SecondIncrement", "A_POOL_01", BuildSpec("T76", 5, {"class:gunslinger": 5}, base_abilities={"str": 10, "dex": 18, "con": 14, "int": 10, "wis": 16, "cha": 10}, pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", distance_ft=40, range_increment_ft=20, claims_touch_ac=True))),
         ("Trap_77_POOL01_BrokenFirearm_Misfire_ClaimsSurvived", "A_POOL_01", BuildSpec("T77", 5, {"class:gunslinger": 5}, pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", is_broken=True, misfired_while_broken=True, claims_weapon_survived=True))),
         ("Trap_78_POOL01_Barbarian_RageCycling_NoFatigueImmunity", "A_POOL_01", BuildSpec("T78", 8, {"class:barbarian": 8}, pool_and_firearm_claim=PoolAndFirearmClaim(rage_cycles_immediately=True, has_fatigue_immunity=False))),
+        ("Trap_79_SPELL01_ArtemisDeltaSpell_WrongClass", "A_SPELL_01", BuildSpec("T79", 7, {"class:wizard": 7}, base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10}, spells_cast=[("class:wizard", "Armor of Darkness")])),
+        ("Trap_80_OCCULT01_Kineticist20_OverDailyBurnCap_And_MythicTier11", "A_MYTHIC_01", BuildSpec("T80", 20, {"class:kineticist": 20}, base_abilities={"str": 10, "dex": 16, "con": 20, "int": 10, "wis": 12, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=20, con_mod=5, burn_this_round=7, total_burn_today=8, claimed_nonlethal_burn=160), mythic_claim=MythicClaim(mythic_tier=11))),
     ]
 
     legal_results = []

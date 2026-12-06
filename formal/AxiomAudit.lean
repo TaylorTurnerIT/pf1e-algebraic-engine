@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 11 PF1e modules + Main witnesses (120 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 12 PF1e modules + Main witnesses (130 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -128,6 +128,17 @@ import Main
 #print axioms PF1e.early_firearm_touch_ac_within_first_increment
 #print axioms PF1e.broken_firearm_misfire_expands_by_4_and_explodes
 #print axioms PF1e.rage_cycling_requires_fatigue_immunity
+-- Tier5Unified.lean (10)
+#print axioms PF1e.corpus_union_coverage_monotone
+#print axioms PF1e.touch_ac_gap_nonneg_implies_hit_prob_monotone
+#print axioms PF1e.mythic_reactive_surge_strictly_improves_miss_window
+#print axioms PF1e.kineticist_nonlethal_ko_threshold
+#print axioms PF1e.shadow_solid_shadows_dominates_base_reality
+#print axioms PF1e.psychic_center_self_reduces_dc_by_10
+#print axioms PF1e.firearm_early_vs_advanced_range_dominance
+#print axioms PF1e.mythic_power_conservation_across_rounds
+#print axioms PF1e.shapley4_efficiency_preserves_tier4_party_total
+#print axioms PF1e.campaign_prior_convex_ev_bounds
 -- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal

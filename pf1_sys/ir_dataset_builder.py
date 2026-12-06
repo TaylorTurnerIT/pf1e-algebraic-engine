@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-PF1e Rules-IR v2.5.0 Deterministic Verifier & Reusable Dataset Assembler
+PF1e Rules-IR v3.0.0 Deterministic Verifier & Reusable Dataset Assembler
 (`pf1_sys/ir_dataset_builder.py`).
 
 Assembles ALL zero-token Foundry direct ports + verified Codex Luna shards +
 quantified formal rules axioms + Paizo errata / three-way triangulation provenance +
 Tier 3 Eidolon Evolution DAG, Alternate Racial Traits, Drawbacks & Racial FCBs +
-Tier 4 Mythic, Occult/Kineticist, Firearms/Class Pools & Artemis Delta Spells
-into the standalone reusable dataset at `dataset/pf1_ir_v1/`:
+Tier 4 Mythic, Occult/Kineticist, Firearms/Class Pools & Artemis Tabletop API
+Bestiary, Delta Items, and Delta Spells into the standalone reusable dataset at
+`dataset/pf1_ir_v1/`:
   - `schema.json`
   - `formal_rules_axioms.json`
   - `z3_lean_axioms.json`
@@ -18,6 +19,8 @@ into the standalone reusable dataset at `dataset/pf1_ir_v1/`:
   - `feats.jsonl`                    (Codex Luna prose feats + Foundry direct feats)
   - `spells.jsonl`                   (Codex Luna complex/utility spells + Foundry compiled spells)
   - `artemis_delta_spells.jsonl`     (164 Artemis Tabletop API delta spells closing catalog gap)
+  - `artemis_bestiary_structured.jsonl` (3,658 Artemis Tabletop API structured creatures)
+  - `artemis_delta_items.jsonl`      (2,783 Artemis Tabletop API delta items closing catalog gap)
   - `buffs.jsonl`                    (Zero-token Foundry structured combat buffs)
   - `eidolon_evolutions.jsonl`       (Tier 3 Eidolon Evolution DAG records)
   - `alternate_racial_traits.jsonl`  (Tier 3 Racial & Alternate Racial Traits)
@@ -65,6 +68,16 @@ def _load_shard(path: Path) -> List[Dict[str, Any]]:
         return []
     raw = json.loads(path.read_text(encoding="utf-8"))
     return raw if isinstance(raw, list) else []
+
+
+def _load_jsonl_shard(path: Path) -> List[Dict[str, Any]]:
+    if not path.exists():
+        return []
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
 
 def _normalize_slot(slot: str, name: str) -> str:
@@ -314,7 +327,7 @@ def assemble_dataset() -> Dict[str, Any]:
     tier3_drawbacks: List[Dict[str, Any]] = list(df_raw.get("drawbacks", []))
     tier3_racial_fcb: List[Dict[str, Any]] = list(df_raw.get("racial_favored_class_bonuses", []))
 
-    # Tier 4 catalogs: Mythic Adventures, Occult/Kineticist, Firearms/Class Pools & Artemis Delta Spells
+    # Tier 4 & v3.0 catalogs: Mythic Adventures, Occult/Kineticist, Firearms/Class Pools & Artemis Shards
     ma_src = SHARD_DIR / "mythic_adventures_catalog.json"
     ma_raw = json.loads(ma_src.read_text(encoding="utf-8")) if ma_src.exists() else {}
     oc_src = SHARD_DIR / "occult_and_kineticist_catalog.json"
@@ -322,8 +335,10 @@ def assemble_dataset() -> Dict[str, Any]:
     cp_src = SHARD_DIR / "class_pools_and_firearms_catalog.json"
     cp_raw = json.loads(cp_src.read_text(encoding="utf-8")) if cp_src.exists() else {}
     artemis_delta_spells: List[Dict[str, Any]] = _load_shard(SHARD_DIR / "artemis_delta_spells.json")
+    artemis_bestiary_structured: List[Dict[str, Any]] = _load_jsonl_shard(SHARD_DIR / "artemis_bestiary_structured.jsonl")
+    artemis_delta_items: List[Dict[str, Any]] = _load_jsonl_shard(SHARD_DIR / "artemis_delta_items.jsonl")
 
-    # Write clean reusable JSONL files (v1.1 core + v2.0 full-parity tables + v2.4 Tier 3 + v2.5 Tier 4 & Artemis)
+    # Write clean reusable JSONL files (v1.1 core + v2.0 full-parity tables + v2.4 Tier 3 + v2.5 Tier 4 + v3.0 Artemis)
     _write_jsonl(DATASET_DIR / "classes.jsonl", verified_classes)
     _write_jsonl(DATASET_DIR / "archetypes.jsonl", v2_archetypes)
     _write_jsonl(DATASET_DIR / "conditions.jsonl", v2_conditions)
@@ -342,6 +357,8 @@ def assemble_dataset() -> Dict[str, Any]:
     _write_jsonl(DATASET_DIR / "feats.jsonl", verified_feats)
     _write_jsonl(DATASET_DIR / "spells.jsonl", verified_spells)
     _write_jsonl(DATASET_DIR / "artemis_delta_spells.jsonl", artemis_delta_spells)
+    _write_jsonl(DATASET_DIR / "artemis_bestiary_structured.jsonl", artemis_bestiary_structured)
+    _write_jsonl(DATASET_DIR / "artemis_delta_items.jsonl", artemis_delta_items)
     _write_jsonl(DATASET_DIR / "buffs.jsonl", verified_buffs)
     _write_jsonl(DATASET_DIR / "eidolon_evolutions.jsonl", tier3_evolutions)
     _write_jsonl(DATASET_DIR / "alternate_racial_traits.jsonl", tier3_racial_traits)
@@ -372,13 +389,21 @@ def assemble_dataset() -> Dict[str, Any]:
         json.dumps(UNIVERSAL_MONSTER_RULES_IR, indent=2) + "\n", encoding="utf-8"
     )
 
-    # Export v2.5.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
+    z3_catalog_spells_count = len(v2_spells_cat) + len(artemis_delta_spells)
+
+    # Export v3.0.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
     (DATASET_DIR / "z3_lean_axioms.json").write_text(
         json.dumps(
             {
-                "version": "2.5.0",
-                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.7.0, 120 machine-checked theorems, 0 sorryAx)",
-                "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
+                "version": "3.0.0",
+                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.8.0, 130 machine-checked theorems, 0 sorryAx)",
+                "smt_solver": f"pf1_sys/z3_legality_prover.py (Z3 5.5.0, {len(Z3_AXIOM_REGISTRY)} tracked axioms, {z3_catalog_spells_count:,} catalog spells, 18/18 legal, 80/80 traps)",
+                "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
+                "z3_catalog_spells": z3_catalog_spells_count,
+                "z3_verification_suite": {
+                    "legal_builds_passed": "18/18",
+                    "trap_builds_caught": "80/80",
+                },
                 "axioms": Z3_AXIOM_REGISTRY,
             },
             indent=2,
@@ -393,7 +418,14 @@ def assemble_dataset() -> Dict[str, Any]:
         + v2_feats_dag + v2_spells_cat
         + items_standalone + items_dependent + verified_feats + verified_spells + verified_buffs
     )
-    all_active = core_active + tier3_evolutions + tier3_racial_traits + artemis_delta_spells
+    all_active = (
+        core_active
+        + tier3_evolutions
+        + tier3_racial_traits
+        + artemis_delta_spells
+        + artemis_bestiary_structured
+        + artemis_delta_items
+    )
     by_origin: Dict[str, int] = {}
     for r in core_active:
         org = r.get("source_origin", "pathfindercommunity" if "prerequisite_feats" in r or "class_levels" in r else "codex_luna")
@@ -404,7 +436,7 @@ def assemble_dataset() -> Dict[str, Any]:
     for r in tier3_racial_traits:
         org = r.get("source_origin") or art_origin
         by_origin[org] = by_origin.get(org, 0) + 1
-    for r in artemis_delta_spells:
+    for r in artemis_delta_spells + artemis_bestiary_structured + artemis_delta_items:
         org = r.get("source_origin") or "artemis_tabletop_api"
         by_origin[org] = by_origin.get(org, 0) + 1
 
@@ -432,18 +464,24 @@ def assemble_dataset() -> Dict[str, Any]:
         "firearms": len(cp_raw.get("firearms", [])),
         "class_resource_pools": len(cp_raw.get("class_resource_pools", {})),
         "artemis_delta_spells": len(artemis_delta_spells),
+        "artemis_bestiary_creatures": len(artemis_bestiary_structured),
+        "artemis_delta_items": len(artemis_delta_items),
     }
 
     manifest = {
         "dataset": "pf1e-rules-ir",
-        "version": "2.5.0",
+        "version": "3.0.0",
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "formal_verification": {
             "lean4_version": "4.31.0",
-            "lean4_theorems": 120,
+            "lean4_kernel_version": "v0.8.0",
+            "lean4_theorems": 130,
             "lean4_sorry_axioms": 0,
             "z3_version": "5.5.0",
             "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
+            "z3_catalog_spells": z3_catalog_spells_count,
+            "z3_legal_builds_passed": "18/18",
+            "z3_trap_builds_caught": "80/80",
         },
         "universal_monster_rules_ir_count": len(UNIVERSAL_MONSTER_RULES_IR),
         "multibody_summon_tables": mb_tables_counts,
@@ -465,6 +503,8 @@ def assemble_dataset() -> Dict[str, Any]:
             "feats_dag_nodes": len(v2_feats_dag),
             "spells_25class_catalog": len(v2_spells_cat),
             "artemis_delta_spells": len(artemis_delta_spells),
+            "artemis_bestiary_creatures": len(artemis_bestiary_structured),
+            "artemis_delta_items": len(artemis_delta_items),
             "items_standalone_verified": len(items_standalone),
             "items_dependent_unblocked": len(items_dependent),
             "items_deferred_queue": len(deferred_from_shards),
@@ -486,12 +526,13 @@ def assemble_dataset() -> Dict[str, Any]:
     }
     (DATASET_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    readme = f"""# PF1e Rules-IR v2.5 Dataset
+    readme = f"""# PF1e Rules-IR v3.0 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
-Backed by a two-layer formal verification core:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 120 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, and decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4 sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms, and level 1-20 progression synthesis.
+Backed by a two-layer formal verification core and campaign priors across 22 official Paizo Adventure Paths plus The Emerald Spire Superdungeon:
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`, `v0.8.0`):** 130 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, and decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification across {z3_catalog_spells_count:,} catalog spells ({len(v2_spells_cat):,} 25-class catalog + {len(artemis_delta_spells):,} Artemis delta spells), chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4 sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms (`18/18` legal builds proven, `80/80` trap builds caught with exact axiom citations), and level 1-20 progression synthesis.
+- **Campaign & Bestiary Priors (`pf1_sys/all23_ap_priors_engine.py`):** Empirical statblock priors across 22 official PF1e Adventure Paths plus The Emerald Spire Superdungeon, cross-checked against {len(artemis_bestiary_structured):,} Artemis structured creatures.
 
 ## Files ({len(all_active):,} Total Active IR Records)
 
@@ -505,18 +546,23 @@ Backed by a two-layer formal verification core:
 - `enchantments.jsonl` — {len(v2_enchants)} iconic weapon and armor special abilities with errata exclusions.
 - `subclasses.jsonl` — {len(v2_subclasses)} PSRD-Data verbatim Cleric domains, Sorcerer bloodlines, Oracle mysteries, and Witch patrons.
 - `afflictions.jsonl` — {len(v2_afflictions)} iconic poisons, diseases, and curses.
-- `feats_dag.jsonl` — {len(v2_feats_dag)} structured feat prerequisite DAG nodes (`first_level_only`, BAB, ability, skill, and feat prerequisites).
-- `spells_catalog.jsonl` — {len(v2_spells_cat)} spells across 25 class spell lists (including `summoner_unchained`), 25 descriptors, saves, and SR.
-- `artemis_delta_spells.jsonl` ({len(artemis_delta_spells)}) — Artemis Tabletop API delta spells closing the remaining spell catalog gap.
-- `items_standalone.jsonl` ({len(items_standalone)}) & `items_dependent.jsonl` ({len(items_dependent)}) — 100% of class-dependent items unblocked (`{len(deferred_from_shards)}` deferred).
-- `feats.jsonl` ({len(verified_feats)}), `spells.jsonl` ({len(verified_spells)}), `buffs.jsonl` ({len(verified_buffs)}) — rich prose & Foundry direct combat records.
+- `feats_dag.jsonl` — {len(v2_feats_dag):,} structured feat prerequisite DAG nodes (`first_level_only`, BAB, ability, skill, and feat prerequisites).
+- `spells_catalog.jsonl` — {len(v2_spells_cat):,} spells across 25 class spell lists (including `summoner_unchained`), 25 descriptors, saves, and SR.
+- `artemis_delta_spells.jsonl` ({len(artemis_delta_spells)}) — Artemis Tabletop API delta spells closing the remaining spell catalog gap ({z3_catalog_spells_count:,} total catalog spells).
+- `artemis_bestiary_structured.jsonl` ({len(artemis_bestiary_structured):,}) — Artemis Tabletop API structured creatures with CR, saves, AC/touch/flat-footed, BAB/CMB/CMD, DR/SR, immunities, resistances, and attack counts.
+- `artemis_delta_items.jsonl` ({len(artemis_delta_items):,}) — Artemis Tabletop API delta items closing the magic/equipment item catalog gap.
+- `items_standalone.jsonl` ({len(items_standalone):,}), `items_dependent.jsonl` ({len(items_dependent)}), & `items_deferred_queue.jsonl` ({len(deferred_from_shards)}) — 100% of class-dependent items unblocked (`{len(deferred_from_shards)}` deferred).
+- `feats.jsonl` ({len(verified_feats)}), `spells.jsonl` ({len(verified_spells):,}), `buffs.jsonl` ({len(verified_buffs)}) — rich prose & Foundry direct combat records.
 - `eidolon_evolutions.jsonl` ({len(tier3_evolutions)}) — Tier 3 Eidolon Evolution DAG nodes with APG/Unchained overrides, base-form gates, and prerequisite evolutions.
-- `alternate_racial_traits.jsonl` ({len(tier3_racial_traits)}) — Tier 3 racial and alternate racial traits with explicit replaced base-trait mappings.
+- `alternate_racial_traits.jsonl` ({len(tier3_racial_traits):,}) — Tier 3 racial and alternate racial traits with explicit replaced base-trait mappings.
 - `drawbacks_and_fcb.json` — {len(tier3_drawbacks)} character drawbacks, {len(tier3_racial_fcb)} racial favored class bonuses, and Unchained fractional base bonus rules.
 - `mythic_adventures_catalog.json` — Tier 4 Mythic Adventures catalog ({tier4_and_artemis_counts["mythic_paths"]} paths, {tier4_and_artemis_counts["mythic_feats"]} feats, {tier4_and_artemis_counts["mythic_spells"]} mythic spell entries, {tier4_and_artemis_counts["mythic_abilities"]} abilities).
 - `occult_and_kineticist_catalog.json` — Tier 4 Occult & Kineticist catalog ({tier4_and_artemis_counts["occult_classes"]} occult classes, {tier4_and_artemis_counts["occult_rituals"]} rituals, Psychic & Burn rules).
 - `class_pools_and_firearms_catalog.json` — Tier 4 Firearms & Class Pools catalog ({tier4_and_artemis_counts["firearms"]} firearms, {tier4_and_artemis_counts["class_resource_pools"]} class resource pools).
-- `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, and Lean 4 theorems.
+- `multibody_summon_tables.json` — Verbatim PSRD Multi-Body & Summon I-IX tables ({mb_tables_counts.get("summon_monster_entries", 0)} Summon Monster, {mb_tables_counts.get("summon_natures_ally_entries", 0)} Summon Nature's Ally).
+- `universal_monster_rules.json` — {len(UNIVERSAL_MONSTER_RULES_IR)} Universal Monster Rules IR definitions.
+- `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, Z3 axioms ({len(Z3_AXIOM_REGISTRY)}), and Lean 4 theorems (130).
+- `three_way_triangulation.json`, `rules_digest.json`, & `schema.json` — three-way provenance snapshot, core rules digest, and IR JSON schema.
 - `manifest.json` — Build provenance, counts, errata audit totals, and verifier log.
 """
     (DATASET_DIR / "README.md").write_text(readme, encoding="utf-8")
@@ -525,7 +571,7 @@ Backed by a two-layer formal verification core:
 
 if __name__ == "__main__":
     m = assemble_dataset()
-    print("DATASET MANIFEST v2.5.0:", json.dumps(m["counts"], indent=2))
+    print("DATASET MANIFEST v3.0.0:", json.dumps(m["counts"], indent=2))
     print("Source origins:", m["source_origins"])
     if m["rejected_details"]:
         print("Rejected sample:", m["rejected_details"][:5])

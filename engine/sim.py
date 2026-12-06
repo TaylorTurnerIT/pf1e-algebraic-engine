@@ -16,8 +16,9 @@ Executes full PF1e combat resolution with:
 """
 from __future__ import annotations
 
-from dataclasses import asdict, replace
-from typing import Any, Dict, List, Optional, Tuple
+import math
+from dataclasses import asdict, dataclass, replace
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -33,7 +34,35 @@ from engine.dependents import (
     validate_summon_placement,
 )
 from engine.maneuvers import resolve_umr_grab_and_constrict
+from engine.mythic_and_pools import (
+    FirearmSpec,
+    MYTHIC_POOL_OVERRIDE_ENGINE,
+    MythicProfile,
+    ResourcePoolState,
+    can_rage_cycle,
+    hard_to_kill_death_hp,
+    mythic_power_max,
+    resolve_firearm_attack,
+    resolve_mythic_turn,
+    surge_die_sides,
+)
+from engine.occult_kineticist import (
+    KineticistState,
+    OCCULT_OVERRIDE_ENGINE,
+    PsychicCastContext,
+    PsychicCastResolution,
+    resolve_arcane_cast,
+    resolve_kinetic_blast,
+    resolve_psychic_cast,
+)
 from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
+from engine.shadow_magic import (
+    SHADOW_SPELLS,
+    ShadowSpellSpec,
+    compute_shadow_dc,
+    effective_reality_fraction,
+    get_shadow_spell,
+)
 from engine.spatial import (
     BattleMap,
     IncrementalThreatGrid,
@@ -69,6 +98,1053 @@ SIZE_RANK: Dict[str, int] = {
     "Fine": -4, "Diminutive": -3, "Tiny": -2, "Small": -1,
     "Medium": 0, "Large": 1, "Huge": 2, "Gargantuan": 3, "Colossal": 4,
 }
+
+_MISSING = object()
+
+
+@dataclass
+class Tier4CombatConfig:
+    """Strictly opt-in Tier 4 combatant configuration (all capabilities off/None by default)."""
+
+    # 1. Shadow Disbelief Magic
+    shadow_spell_spec: Optional[Any] = None
+    # 2. Occult Psychic Casting
+    is_psychic_caster: bool = False
+    psychic_center_self: bool = True
+    psychic_has_thought_component: bool = True
+    psychic_has_emotion_component: bool = True
+    psychic_has_logical_spell: bool = False
+    psychic_has_emotion_immunity: bool = False
+    armor_asf_pct: float = 0.0
+    in_silence: bool = False
+    initial_conditions: Tuple[str, ...] = ()
+    # 3. Kineticist Burn & Live Kinetic Blast
+    kineticist_state: Optional[KineticistState] = None
+    kinetic_blast_config: Optional[Dict[str, Any]] = None
+    # 4. Mythic Tier 1-10
+    mythic_profile: Optional[MythicProfile] = None
+    # 5. Firearms & Rage Cycling
+    firearm_spec: Optional[FirearmSpec] = None
+    rage_cycling_immune: bool = False
+    rage_cycling_source: Optional[str] = None
+    resource_pool: Optional[ResourcePoolState] = None
+
+
+def _get_t4_attr(unit: UnitV2, name: str, default: Any = None) -> Any:
+    """Read an opt-in Tier 4 attribute from UnitV2, its attached Tier4CombatConfig, or CreatureV2 spec."""
+    val = unit.__dict__.get(name, _MISSING)
+    if val is not _MISSING:
+        return val
+    t4 = unit.__dict__.get("tier4", _MISSING)
+    if t4 is not _MISSING and t4 is not None:
+        t4_val = getattr(t4, name, _MISSING)
+        if t4_val is not _MISSING:
+            return t4_val
+    spec_val = unit.spec.__dict__.get(name, _MISSING)
+    if spec_val is not _MISSING:
+        return spec_val
+    return default
+
+
+def attach_tier4_config(unit: UnitV2, cfg: Optional[Tier4CombatConfig]) -> UnitV2:
+    """Attach opt-in Tier 4 config and initialize live mutable state trackers on a UnitV2."""
+    if cfg is None:
+        return unit
+    unit.tier4 = cfg
+    unit.shadow_spell_spec = cfg.shadow_spell_spec
+    unit.is_psychic_caster = cfg.is_psychic_caster
+    unit.psychic_center_self = cfg.psychic_center_self
+    unit.psychic_has_thought_component = cfg.psychic_has_thought_component
+    unit.psychic_has_emotion_component = cfg.psychic_has_emotion_component
+    unit.psychic_has_logical_spell = cfg.psychic_has_logical_spell
+    unit.psychic_has_emotion_immunity = cfg.psychic_has_emotion_immunity
+    unit.armor_asf_pct = cfg.armor_asf_pct
+    unit.in_silence = cfg.in_silence
+    for cond_name in cfg.initial_conditions:
+        unit.conditions.apply(cond_name, turns=99, is_magical=False)
+    unit.kineticist_state = cfg.kineticist_state
+    unit.kinetic_blast_config = dict(cfg.kinetic_blast_config) if cfg.kinetic_blast_config is not None else None
+    unit.mythic_profile = cfg.mythic_profile
+    unit.firearm_spec = cfg.firearm_spec
+    unit.rage_cycling_immune = cfg.rage_cycling_immune
+    unit.rage_cycling_source = cfg.rage_cycling_source
+    unit.resource_pool = cfg.resource_pool
+    _init_unit_tier4_state(unit)
+    return unit
+
+
+def _init_unit_tier4_state(unit: UnitV2) -> None:
+    """Lazily initialize live mutable Tier 4 state trackers on a UnitV2 if any Tier 4 feature is present."""
+    kstate: Optional[KineticistState] = _get_t4_attr(unit, "kineticist_state", None)
+    if kstate is not None and not unit.__dict__.get("_kineticist_initialized", False):
+        unit.kineticist_current_burn = int(kstate.current_burn)
+        unit.kineticist_unhealable_nl = int(kstate.level * kstate.current_burn)
+        unit.kineticist_unconscious = bool(unit.hp > 0 and unit.kineticist_unhealable_nl >= unit.hp)
+        unit._kineticist_initialized = True
+
+    mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
+    if mprof is not None and not unit.__dict__.get("_mythic_initialized", False):
+        unit.mythic_power_remaining = (
+            mythic_power_max(mprof.tier)
+            if mprof.mythic_power_remaining is None
+            else max(0, int(mprof.mythic_power_remaining))
+        )
+        unit.death_hp_threshold = hard_to_kill_death_hp(mprof.con_score, is_mythic=mprof.has_hard_to_kill)
+        unit.is_dead = False
+        unit.amazing_initiative_used_round = -1
+        unit._mythic_initialized = True
+
+    fspec: Optional[FirearmSpec] = _get_t4_attr(unit, "firearm_spec", None)
+    if fspec is not None and not unit.__dict__.get("_firearm_initialized", False):
+        unit.firearm_broken = bool(fspec.is_broken)
+        unit.firearm_destroyed = False
+        unit._firearm_initialized = True
+
+
+def _apply_kineticist_unconsciousness(
+    unit: UnitV2,
+    round_num: int,
+    boards: Optional[Dict[int, BeliefBoardV2]],
+    stats: Optional[Dict[str, Any]],
+) -> bool:
+    """Knock a Kineticist unconscious if unhealable nonlethal damage >= current HP (OA p. 10)."""
+    nl = int(unit.__dict__.get("kineticist_unhealable_nl", 0))
+    if unit.hp > 0 and nl >= unit.hp and not unit.__dict__.get("kineticist_unconscious", False):
+        unit.kineticist_unconscious = True
+        unit.prone = True
+        unit.conditions.apply("helpless", turns=999, is_magical=False)
+        if stats is not None:
+            stats["kineticist_unconscious_events"] = stats.get("kineticist_unconscious_events", 0) + 1
+        if boards:
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num,
+                    kind="condition",
+                    actor_uid=unit.uid,
+                    target_uid=unit.uid,
+                    detail="kineticist_unconscious_nonlethal",
+                ),
+                boards,
+            )
+        return True
+    return False
+
+
+def _sync_kineticist_consciousness_on_heal(unit: UnitV2) -> None:
+    """Wake a Kineticist if HP is healed above unhealable nonlethal burn damage."""
+    if unit.__dict__.get("kineticist_unconscious", False):
+        nl = int(unit.__dict__.get("kineticist_unhealable_nl", 0))
+        if unit.hp > nl:
+            unit.kineticist_unconscious = False
+            unit.conditions.durations.pop("helpless", None)
+
+
+def _normalize_shadow_spec(
+    caster: UnitV2,
+    shadow_spell_spec: Any,
+    caster_stat_mod: Optional[int] = None,
+    spell_focus_bonus: int = 0,
+    solid_shadows: bool = False,
+    extra_dc_bonus: int = 0,
+    dc_override: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Normalize a ShadowSpellSpec, spell key string, or dict into resolved parameters."""
+    if isinstance(shadow_spell_spec, ShadowSpellSpec):
+        spell_key = shadow_spell_spec.key
+        cfg: Dict[str, Any] = {}
+    elif isinstance(shadow_spell_spec, str):
+        norm = shadow_spell_spec.strip().lower().replace(" ", "_")
+        spell_key = norm
+        cfg = {}
+    elif isinstance(shadow_spell_spec, dict):
+        cfg = shadow_spell_spec
+        raw_key = cfg.get("spell_key") or cfg.get("key") or cfg.get("spell_name") or "shadow_evocation"
+        if isinstance(raw_key, ShadowSpellSpec):
+            spell_key = raw_key.key
+        else:
+            spell_key = str(raw_key).strip().lower().replace(" ", "_")
+    else:
+        raise TypeError(f"Unsupported shadow_spell_spec type: {type(shadow_spell_spec)!r}")
+
+    stat_mod = caster_stat_mod
+    if stat_mod is None:
+        stat_mod = cfg.get("caster_stat_mod")
+    if stat_mod is None:
+        best_mental = max(caster.spec.int_val or 10, caster.spec.wis_val or 10)
+        stat_mod = max(0, (best_mental - 10) // 2)
+
+    return {
+        "spell_key": spell_key,
+        "caster_stat_mod": int(stat_mod),
+        "spell_focus_bonus": int(cfg.get("spell_focus_bonus", spell_focus_bonus)),
+        "solid_shadows": bool(cfg.get("solid_shadows", solid_shadows)),
+        "extra_dc_bonus": int(cfg.get("extra_dc_bonus", extra_dc_bonus)),
+        "dc_override": cfg.get("dc_override", dc_override),
+        "ability_names": cfg.get("ability_names"),
+    }
+
+
+def _should_apply_shadow_magic(caster: UnitV2, ability_name: str) -> Optional[Any]:
+    """Return shadow_spell_spec if `ability_name` should resolve as Shadow Magic for `caster`."""
+    s_spec = _get_t4_attr(caster, "shadow_spell_spec", None)
+    if s_spec is None:
+        return None
+    if isinstance(s_spec, dict) and s_spec.get("ability_names"):
+        allowed = {str(n).lower() for n in s_spec["ability_names"]}
+        return s_spec if ability_name.lower() in allowed else None
+    if "shadow" in ability_name.lower():
+        return s_spec
+    # If the caster has no explicitly shadow-named AoE/Control/Attack, apply to all their offensive spells
+    has_named_shadow = any("shadow" in a.name.lower() for a in caster.spec.aoes) or any(
+        "shadow" in c.name.lower() for c in caster.spec.controls
+    ) or any("shadow" in r.name.lower() for r in caster.spec.ranged_full)
+    return None if has_named_shadow else s_spec
+
+
+def try_mythic_reactive_surge(
+    unit: UnitV2,
+    d20_roll: int,
+    total_before_surge: int,
+    target_dc_or_ac: int,
+    rng: np.random.Generator,
+    round_num: int = 1,
+    boards: Optional[Dict[int, BeliefBoardV2]] = None,
+    stats: Optional[Dict[str, Any]] = None,
+    context_label: str = "attack",
+) -> Tuple[bool, int, int]:
+    """Attempt Mythic Reactive Surge when a d20 roll misses by 1..surge_die_sides (MA p. 15).
+
+    Returns `(converted, surge_roll, new_total)`. Never triggers on a natural 1.
+    """
+    mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
+    if mprof is None or d20_roll == 1:
+        return False, 0, total_before_surge
+    _init_unit_tier4_state(unit)
+    mp_rem = int(unit.__dict__.get("mythic_power_remaining", 0))
+    if mp_rem < 1:
+        return False, 0, total_before_surge
+
+    miss_margin = target_dc_or_ac - total_before_surge
+    sides = surge_die_sides(mprof.tier)
+    if not (1 <= miss_margin <= sides):
+        return False, 0, total_before_surge
+
+    unit.mythic_power_remaining = mp_rem - 1
+    surge_roll = int(rng.integers(1, sides + 1))
+    new_total = total_before_surge + surge_roll
+    converted = new_total >= target_dc_or_ac
+
+    if stats is not None:
+        stats["mythic_surges_used"] = stats.get("mythic_surges_used", 0) + 1
+        stats["mythic_power_spent"] = stats.get("mythic_power_spent", 0) + 1
+        if converted:
+            stats["mythic_surges_converted"] = stats.get("mythic_surges_converted", 0) + 1
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="mythic_surge",
+                actor_uid=unit.uid,
+                roll_total=new_total,
+                dc=target_dc_or_ac,
+                passed=converted,
+                detail=f"surge_{context_label}:+{surge_roll}(d{sides})",
+            ),
+            boards,
+        )
+    return converted, surge_roll, new_total
+
+
+def resolve_live_shadow_cast(
+    caster: UnitV2,
+    target: UnitV2,
+    shadow_spell_spec: Any,
+    base_value: float,
+    rng: np.random.Generator,
+    round_num: int = 1,
+    boards: Optional[Dict[int, BeliefBoardV2]] = None,
+    stats: Optional[Dict[str, Any]] = None,
+    caster_stat_mod: Optional[int] = None,
+    spell_focus_bonus: int = 0,
+    solid_shadows: bool = False,
+    extra_dc_bonus: int = 0,
+    dc_override: Optional[int] = None,
+    secondary_save_passed: bool = False,
+    secondary_partial_mult: float = 0.5,
+) -> Dict[str, Any]:
+    """Resolve a live PF1e Shadow Magic Will disbelief save and reality scaling against `target`."""
+    params = _normalize_shadow_spec(
+        caster,
+        shadow_spell_spec,
+        caster_stat_mod=caster_stat_mod,
+        spell_focus_bonus=spell_focus_bonus,
+        solid_shadows=solid_shadows,
+        extra_dc_bonus=extra_dc_bonus,
+        dc_override=dc_override,
+    )
+    spell_key = params["spell_key"]
+    spec = get_shadow_spell(spell_key)
+    dc = compute_shadow_dc(
+        spell_key=spell_key,
+        caster_stat_mod=params["caster_stat_mod"],
+        spell_focus_bonus=params["spell_focus_bonus"],
+        extra_dc_bonus=params["extra_dc_bonus"],
+        dc_override=params["dc_override"],
+    )
+    eff_reality = effective_reality_fraction(spell_key, solid_shadows=params["solid_shadows"])
+
+    tgt_will = target.spec.will + target.conditions.combat_penalties()["saves"]
+    d20 = int(rng.integers(1, 21))
+    is_nat1 = d20 == 1
+    is_nat20 = d20 == 20
+    total = d20 + tgt_will
+    disbelieved = is_nat20 or ((not is_nat1) and (total >= dc))
+
+    if not disbelieved and not is_nat1:
+        converted, _, surged_total = try_mythic_reactive_surge(
+            target, d20, total, dc, rng, round_num, boards, stats, context_label="shadow_disbelief"
+        )
+        if converted:
+            disbelieved = True
+            total = surged_total
+
+    reality_mult = eff_reality if disbelieved else 1.0
+    sec_mult = float(secondary_partial_mult) if secondary_save_passed else 1.0
+    scaled_value = float(base_value) * reality_mult * sec_mult
+
+    if stats is not None:
+        stats["shadow_disbelief_rolls"] = stats.get("shadow_disbelief_rolls", 0) + 1
+        if disbelieved:
+            stats["shadow_disbelieved"] = stats.get("shadow_disbelieved", 0) + 1
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="save",
+                actor_uid=caster.uid,
+                target_uid=target.uid,
+                roll_total=total,
+                save_type="will",
+                dc=dc,
+                passed=disbelieved,
+                is_nat1=is_nat1,
+                is_nat20=is_nat20,
+                detail=f"shadow_disbelief:{spec.key}:{'disbelieved' if disbelieved else 'believed'}",
+            ),
+            boards,
+        )
+
+    return {
+        "spell_key": spec.key,
+        "spell_name": spec.name,
+        "dc": dc,
+        "d20": d20,
+        "roll_total": total,
+        "target_will_mod": tgt_will,
+        "is_nat1": is_nat1,
+        "is_nat20": is_nat20,
+        "disbelieved": disbelieved,
+        "solid_shadows": params["solid_shadows"],
+        "effective_reality": eff_reality,
+        "reality_multiplier": reality_mult,
+        "base_value": float(base_value),
+        "scaled_value": scaled_value,
+    }
+
+
+def resolve_live_psychic_cast(
+    caster: UnitV2,
+    spell_level: int,
+    rng: Optional[np.random.Generator] = None,
+    round_num: int = 1,
+    boards: Optional[Dict[int, BeliefBoardV2]] = None,
+    stats: Optional[Dict[str, Any]] = None,
+    *,
+    cast_defensively: bool = False,
+    moved_this_turn: bool = False,
+    disruption_damage: int = 0,
+    spell_name: str = "",
+) -> PsychicCastResolution:
+    """Resolve live Psychic spellcasting (ignores ASF/Silence, Emotion fear block, Thought +10/Center Self)."""
+    wants_center = bool(_get_t4_attr(caster, "psychic_center_self", True))
+    has_thought = bool(_get_t4_attr(caster, "psychic_has_thought_component", True))
+    has_emotion = bool(_get_t4_attr(caster, "psychic_has_emotion_component", True))
+    has_logical = bool(_get_t4_attr(caster, "psychic_has_logical_spell", False))
+    has_emotion_imm = bool(_get_t4_attr(caster, "psychic_has_emotion_immunity", False))
+    armor_asf_pct = float(_get_t4_attr(caster, "armor_asf_pct", 0.0) or 0.0)
+    in_silence = (
+        bool(_get_t4_attr(caster, "in_silence", False))
+        or ("silenced" in caster.conditions.active_set())
+        or ("silence" in caster.conditions.active_set())
+    )
+
+    centered = False
+    if has_thought and not has_logical and wants_center and not moved_this_turn:
+        if caster.action_budget.can_spend_move():
+            centered = caster.action_budget.spend_move()
+    caster._psychic_centered_this_turn = centered
+
+    conds = set(caster.conditions.active_set())
+    if _get_t4_attr(caster, "emotion_negative", False):
+        conds.add("emotion_negative")
+
+    cl = max(1, int(round(caster.spec.cr)))
+    stat_mod = max(0, (max(caster.spec.int_val or 10, caster.spec.wis_val or 10) - 10) // 2)
+    grappled = caster.grappled_turns > 0 or ("grappled" in conds)
+    disruption_dc = (10 + disruption_damage + max(1, spell_level)) if disruption_damage > 0 else None
+
+    ctx = PsychicCastContext(
+        spell_level=max(1, spell_level),
+        caster_level=cl,
+        casting_stat_mod=stat_mod,
+        centered=centered,
+        has_thought_component=has_thought,
+        has_emotion_component=has_emotion,
+        armor_asf_pct=armor_asf_pct,
+        in_silence=in_silence,
+        cast_defensively=cast_defensively,
+        grappled=grappled,
+        active_conditions=tuple(sorted(conds)),
+        disruption_dc_override=disruption_dc,
+        has_logical_spell=has_logical,
+        has_emotion_immunity=has_emotion_imm,
+    )
+    res = resolve_psychic_cast(ctx, override_engine=OCCULT_OVERRIDE_ENGINE)
+
+    if stats is not None:
+        if not res.can_cast:
+            stats["psychic_emotion_blocks"] = stats.get("psychic_emotion_blocks", 0) + 1
+        else:
+            if res.move_action_consumed:
+                stats["psychic_center_self_uses"] = stats.get("psychic_center_self_uses", 0) + 1
+            if res.thought_dc_penalty > 0:
+                stats["psychic_thought_penalties_applied"] = stats.get("psychic_thought_penalties_applied", 0) + 1
+
+    if not res.can_cast and boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="immune_resist",
+                actor_uid=caster.uid,
+                detail=res.blocked_reason or "psychic_emotion_blocked",
+            ),
+            boards,
+        )
+    return res
+
+
+def resolve_live_spell_cast_precheck(
+    caster: UnitV2,
+    spell_level: int,
+    rng: np.random.Generator,
+    round_num: int,
+    boards: Dict[int, BeliefBoardV2],
+    stats: Dict[str, Any],
+    *,
+    cast_defensively: bool = False,
+    moved_this_turn: bool = False,
+    disruption_damage: int = 0,
+    spell_name: str = "",
+) -> Tuple[bool, int, Optional[PsychicCastResolution]]:
+    """Pre-cast check for Psychic casting (and opt-in Silence/ASF for non-psychics).
+
+    Returns `(can_proceed, thought_dc_penalty, resolution)`.
+    """
+    is_psychic = bool(_get_t4_attr(caster, "is_psychic_caster", False))
+    armor_asf_pct = float(_get_t4_attr(caster, "armor_asf_pct", 0.0) or 0.0)
+    in_silence = (
+        bool(_get_t4_attr(caster, "in_silence", False))
+        or ("silenced" in caster.conditions.active_set())
+        or ("silence" in caster.conditions.active_set())
+    )
+    if not is_psychic and armor_asf_pct <= 0.0 and not in_silence:
+        return True, 0, None
+
+    if is_psychic:
+        res = resolve_live_psychic_cast(
+            caster,
+            spell_level,
+            rng=rng,
+            round_num=round_num,
+            boards=boards,
+            stats=stats,
+            cast_defensively=cast_defensively,
+            moved_this_turn=moved_this_turn,
+            disruption_damage=disruption_damage,
+            spell_name=spell_name,
+        )
+        if not res.can_cast:
+            return False, res.thought_dc_penalty, res
+        if res.concentration_check_needed:
+            d20 = int(rng.integers(1, 21))
+            total = d20 + res.concentration_bonus
+            if total < res.concentration_dc:
+                stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
+                stats["psychic_concentration_failures"] = stats.get("psychic_concentration_failures", 0) + 1
+                if boards:
+                    _broadcast_event(
+                        CombatEvent(
+                            round_num=round_num,
+                            kind="cast_spell",
+                            actor_uid=caster.uid,
+                            roll_total=total,
+                            dc=res.concentration_dc,
+                            passed=False,
+                            detail=f"psychic_conc_fail:{spell_name}",
+                        ),
+                        boards,
+                    )
+                return False, res.thought_dc_penalty, res
+        return True, res.thought_dc_penalty, res
+
+    # Standard Arcane / non-psychic opt-in Silence or ASF path
+    cl = max(1, int(round(caster.spec.cr)))
+    stat_mod = max(0, (max(caster.spec.int_val or 10, caster.spec.wis_val or 10) - 10) // 2)
+    arc_ctx = PsychicCastContext(
+        spell_level=max(1, spell_level),
+        caster_level=cl,
+        casting_stat_mod=stat_mod,
+        armor_asf_pct=armor_asf_pct,
+        in_silence=in_silence,
+        cast_defensively=cast_defensively,
+        grappled=caster.grappled_turns > 0,
+    )
+    arc_res = resolve_arcane_cast(arc_ctx, override_engine=OCCULT_OVERRIDE_ENGINE)
+    if not arc_res.can_cast:
+        stats["silence_spell_blocks"] = stats.get("silence_spell_blocks", 0) + 1
+        return False, 0, arc_res
+    if arc_res.effective_asf_pct > 0.0 and float(rng.random()) * 100.0 < arc_res.effective_asf_pct:
+        stats["asf_spell_failures"] = stats.get("asf_spell_failures", 0) + 1
+        return False, 0, arc_res
+    return True, 0, arc_res
+
+
+def resolve_live_kinetic_blast(
+    attacker: UnitV2,
+    target: UnitV2,
+    units: List[UnitV2],
+    bmap: BattleMap,
+    boards: Dict[int, BeliefBoardV2],
+    rng: np.random.Generator,
+    round_num: int,
+    stats: Dict[str, Any],
+    *,
+    moved_this_turn: bool = False,
+    cover: bool = False,
+    blast_config_override: Optional[Dict[str, Any]] = None,
+    allow_zero_burn_fallback: bool = True,
+) -> Dict[str, Any]:
+    """Execute a live PF1e Kineticist Kinetic Blast with Gather Power, Infusion Spec, Burn NL, and Elemental Overflow."""
+    kstate: Optional[KineticistState] = _get_t4_attr(attacker, "kineticist_state", None)
+    if kstate is None:
+        raise ValueError(f"Unit {attacker.spec.name!r} has no kineticist_state attached")
+    if not target.alive or not attacker.alive:
+        return {"fired": False, "damage": 0, "reason": "target_or_attacker_dead"}
+
+    _init_unit_tier4_state(attacker)
+    kcfg: Dict[str, Any] = dict(blast_config_override or _get_t4_attr(attacker, "kinetic_blast_config", None) or {})
+    current_burn = int(attacker.__dict__.get("kineticist_current_burn", kstate.current_burn))
+
+    desired_gather = str(kcfg.get("gather_mode", kstate.gather_mode))
+    eff_gather = "none"
+    if desired_gather == "move" and not moved_this_turn and attacker.action_budget.can_spend_move():
+        if attacker.action_budget.spend_move():
+            eff_gather = "move"
+    elif desired_gather in ("full_round", "full_plus_move") and not moved_this_turn and attacker.action_budget.can_spend_full_round():
+        eff_gather = desired_gather
+
+    eff_state = replace(
+        kstate,
+        current_burn=current_burn,
+        max_hp=float(attacker.spec.hp),
+        blast_kind=str(kcfg.get("blast_kind", kstate.blast_kind)),
+        is_composite=bool(kcfg.get("is_composite", kstate.is_composite)),
+        raw_infusion_burn=int(kcfg.get("raw_infusion_burn", kstate.raw_infusion_burn)),
+        raw_metakinesis_burn=int(kcfg.get("raw_metakinesis_burn", kstate.raw_metakinesis_burn)),
+        raw_composite_burn=kcfg.get("raw_composite_burn", kstate.raw_composite_burn),
+        gather_mode=eff_gather,
+        attack_misc_bonus=int(kcfg.get("attack_misc_bonus", kstate.attack_misc_bonus)),
+        sr_penetration_bonus=int(kcfg.get("sr_penetration_bonus", kstate.sr_penetration_bonus)),
+        damage_multiplier=float(kcfg.get("damage_multiplier", kstate.damage_multiplier)),
+    )
+
+    kres = resolve_kinetic_blast(
+        eff_state,
+        target_full_ac=target.spec.ac,
+        target_touch_ac=target.spec.touch_ac,
+        target_sr=target.spec.sr,
+    )
+    if not kres.can_use_blast and allow_zero_burn_fallback:
+        eff_state = replace(
+            eff_state,
+            is_composite=False,
+            raw_infusion_burn=0,
+            raw_metakinesis_burn=0,
+            raw_composite_burn=0,
+            damage_multiplier=1.0,
+        )
+        kres = resolve_kinetic_blast(
+            eff_state,
+            target_full_ac=target.spec.ac,
+            target_touch_ac=target.spec.touch_ac,
+            target_sr=target.spec.sr,
+        )
+
+    if not kres.can_use_blast:
+        stats["kinetic_burn_blocked"] = stats.get("kinetic_burn_blocked", 0) + 1
+        return {"fired": False, "damage": 0, "blocked_reason": kres.blocked_reason, "resolution": kres}
+
+    if eff_gather != "none":
+        stats["kinetic_gather_power_uses"] = stats.get("kinetic_gather_power_uses", 0) + 1
+
+    # Apply live burn and unhealable nonlethal damage
+    nl_added = eff_state.level * kres.net_burn
+    attacker.kineticist_current_burn = kres.total_burn_after
+    if nl_added > 0:
+        attacker.kineticist_unhealable_nl = int(attacker.__dict__.get("kineticist_unhealable_nl", 0)) + nl_added
+        stats["kinetic_burn_taken"] = stats.get("kinetic_burn_taken", 0) + kres.net_burn
+        stats["kinetic_nonlethal_taken"] = stats.get("kinetic_nonlethal_taken", 0) + nl_added
+
+    stats["kinetic_blasts_fired"] = stats.get("kinetic_blasts_fired", 0) + 1
+
+    # Energy blasts check Antimagic/Spell Immunity/SR; Physical blasts ignore SR!
+    if attacker.in_antimagic_field or target.in_antimagic_field or (kres.subject_to_sr and target.spec.spell_immune):
+        _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
+        return {"fired": True, "damage": 0, "sr_blocked": True, "resolution": kres}
+
+    if kres.subject_to_sr and target.spec.sr > 0:
+        sr_d20 = int(rng.integers(1, 21))
+        sr_total = sr_d20 + eff_state.level + eff_state.sr_penetration_bonus
+        if sr_total < target.spec.sr:
+            stats["sr_blocks"] = stats.get("sr_blocks", 0) + 1
+            if boards:
+                _broadcast_event(
+                    CombatEvent(
+                        round_num=round_num, kind="sr_block", actor_uid=attacker.uid,
+                        target_uid=target.uid, roll_total=sr_total, passed=False, detail="kinetic_energy_sr_block",
+                    ),
+                    boards,
+                )
+            _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
+            return {"fired": True, "damage": 0, "sr_blocked": True, "resolution": kres}
+
+    # Concealment & hidden check
+    atk_see_invis = ("see_invisibility" in attacker.active_wards) and not attacker.in_antimagic_field
+    tgt_see_invis = ("see_invisibility" in target.active_wards) and not target.in_antimagic_field
+    conc = total_concealment(bmap, attacker, target)
+    if target.hidden and not atk_see_invis:
+        conc = max(conc, 0.50)
+    if conc > 0.0 and float(rng.random()) < conc:
+        stats["concealment_misses"] = stats.get("concealment_misses", 0) + 1
+        _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
+        return {"fired": True, "damage": 0, "concealment_miss": True, "resolution": kres}
+
+    has_uncanny = ("uncanny_dodge" in target.spec.tags) or any("uncanny" in f.lower() for f in target.spec.feats)
+    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or (attacker.hidden and not tgt_see_invis)
+    if kres.targets_touch_ac:
+        base_ac = target.spec.touch_ac if not denied_dex else min(target.spec.touch_ac, target.spec.effective_flat_ac)
+        buff_ac = target.buff_touch_bonus()
+    else:
+        base_ac = target.spec.effective_flat_ac if denied_dex else target.spec.ac
+        buff_ac = target.buff_ac_bonus()
+    tgt_pfe_active = ("protection_from_evil" in target.active_wards) and not target.in_antimagic_field
+    pfe_ac_bonus = 2 if (tgt_pfe_active and attacker.spec.is_evil) else 0
+    prone_ac_mod = 4 if target.prone else 0
+    tgt_cond_pens = target.conditions.combat_penalties()
+    atk_cond_pens = attacker.conditions.combat_penalties()
+    eff_ac = base_ac + buff_ac + pfe_ac_bonus - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + tgt_cond_pens["ac"]
+
+    d20 = int(rng.integers(1, 21))
+    is_nat1 = d20 == 1
+    is_nat20 = d20 == 20
+    atk_bonus = kres.attack_bonus + attacker.buff_atk_bonus() + atk_cond_pens["attack"]
+    total = d20 + atk_bonus
+    hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
+    if not hit and not is_nat1:
+        converted, _, surged_total = try_mythic_reactive_surge(
+            attacker, d20, total, eff_ac, rng, round_num, boards, stats, context_label="kinetic_blast"
+        )
+        if converted:
+            hit = True
+            total = surged_total
+
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="attack",
+                actor_uid=attacker.uid,
+                target_uid=target.uid,
+                roll_total=total,
+                is_nat1=is_nat1,
+                is_nat20=is_nat20,
+                hit=hit,
+                is_touch=kres.targets_touch_ac,
+                detail=f"Kinetic Blast ({kres.blast_kind})",
+            ),
+            boards,
+        )
+
+    dealt = 0
+    if hit:
+        n_imgs = 0 if (target.hidden and not atk_see_invis) else target.mirror_images_count()
+        if n_imgs > 0 and float(rng.random()) >= (1.0 / (n_imgs + 1.0)):
+            target.pop_mirror_image()
+            stats["images_popped"] = stats.get("images_popped", 0) + 1
+            if boards:
+                _broadcast_event(
+                    CombatEvent(round_num=round_num, kind="image_pop", actor_uid=attacker.uid, target_uid=target.uid, detail="image_absorbed"),
+                    boards,
+                )
+        else:
+            dice_dmg = float(sum(int(rng.integers(1, 7)) for _ in range(kres.dice_count)))
+            base_dmg = max(1.0, dice_dmg + kres.flat_damage)
+            mults: List[int] = []
+            if d20 >= 20:
+                if int(rng.integers(1, 21)) + atk_bonus >= eff_ac:
+                    mults.append(2)
+            raw_dmg = base_dmg * eff_state.damage_multiplier + (base_dmg if mults else 0.0)
+            dmg_type = str(kcfg.get("dmg_type", "bludgeoning" if kres.blast_kind == "physical" else "fire"))
+            mats = frozenset(kcfg.get("materials", ("magic",) if kres.blast_kind == "physical" else ()))
+            dealt = _apply_damage_and_emit(
+                attacker, target, raw_dmg, dmg_type, mats, 0.0, round_num, boards, rng, stats, units=units
+            )
+    elif (not is_nat1) and (not target.hidden or atk_see_invis) and target.mirror_images_count() > 0 and total >= eff_ac - 5:
+        target.pop_mirror_image()
+        stats["images_popped"] = stats.get("images_popped", 0) + 1
+
+    knocked_out = _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
+    return {
+        "fired": True,
+        "hit": hit,
+        "damage": dealt,
+        "targets_touch_ac": kres.targets_touch_ac,
+        "subject_to_sr": kres.subject_to_sr,
+        "net_burn": kres.net_burn,
+        "unhealable_nl_total": attacker.__dict__.get("kineticist_unhealable_nl", 0),
+        "knocked_unconscious": knocked_out,
+        "resolution": kres,
+    }
+
+
+def _unit_grid_distance_ft(attacker: UnitV2, target: UnitV2) -> int:
+    """Compute exact 2D/3D Euclidean edge-to-edge grid distance in feet (5 ft per square)."""
+    dx = max(0, target.x - (attacker.x + attacker.spec.footprint - 1), attacker.x - (target.x + target.spec.footprint - 1))
+    dy = max(0, target.y - (attacker.y + attacker.spec.footprint - 1), attacker.y - (target.y + target.spec.footprint - 1))
+    dz = abs(attacker.z - target.z)
+    dist_sq = math.sqrt(dx * dx + dy * dy + dz * dz)
+    return int(round(dist_sq * 5.0))
+
+
+def resolve_live_firearm_attack(
+    attacker: UnitV2,
+    target: UnitV2,
+    units: List[UnitV2],
+    bmap: BattleMap,
+    boards: Dict[int, BeliefBoardV2],
+    rng: np.random.Generator,
+    round_num: int,
+    stats: Dict[str, Any],
+    *,
+    atk_spec: Optional[AttackSpec] = None,
+    cover: bool = False,
+    firearm_spec_override: Optional[FirearmSpec] = None,
+) -> int:
+    """Resolve a live PF1e Firearm shot: real BattleMap distance, Touch AC window, misfire, and explosion."""
+    if not attacker.alive or not target.alive:
+        return 0
+    _init_unit_tier4_state(attacker)
+    if attacker.__dict__.get("firearm_destroyed", False):
+        return 0
+
+    base_spec: Optional[FirearmSpec] = firearm_spec_override or _get_t4_attr(attacker, "firearm_spec", None)
+    if base_spec is None:
+        raise ValueError(f"Unit {attacker.spec.name!r} has no firearm_spec attached")
+
+    is_broken = bool(attacker.__dict__.get("firearm_broken", base_spec.is_broken))
+    cur_spec = replace(base_spec, is_broken=is_broken)
+    dist_ft = _unit_grid_distance_ft(attacker, target)
+
+    # Concealment & hidden check
+    atk_see_invis = ("see_invisibility" in attacker.active_wards) and not attacker.in_antimagic_field
+    tgt_see_invis = ("see_invisibility" in target.active_wards) and not target.in_antimagic_field
+    conc = total_concealment(bmap, attacker, target)
+    if target.hidden and not atk_see_invis:
+        conc = max(conc, 0.50)
+
+    # Pre-check Touch AC eligibility from firearm engine so we evaluate exact effective AC
+    probe_res = resolve_firearm_attack(
+        cur_spec,
+        attack_bonus=0,
+        target_full_ac=target.spec.ac,
+        target_touch_ac=target.spec.touch_ac,
+        distance_ft=dist_ft,
+    )
+    targets_touch = probe_res.targets_touch_ac
+    if targets_touch:
+        stats["firearm_touch_shots"] = stats.get("firearm_touch_shots", 0) + 1
+
+    if conc > 0.0 and float(rng.random()) < conc:
+        stats["concealment_misses"] = stats.get("concealment_misses", 0) + 1
+        return 0
+
+    has_uncanny = ("uncanny_dodge" in target.spec.tags) or any("uncanny" in f.lower() for f in target.spec.feats)
+    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or (attacker.hidden and not tgt_see_invis)
+    if targets_touch:
+        base_ac = target.spec.touch_ac if not denied_dex else min(target.spec.touch_ac, target.spec.effective_flat_ac)
+        buff_ac = target.buff_touch_bonus()
+    else:
+        base_ac = target.spec.effective_flat_ac if denied_dex else target.spec.ac
+        buff_ac = target.buff_ac_bonus()
+    tgt_pfe_active = ("protection_from_evil" in target.active_wards) and not target.in_antimagic_field
+    pfe_ac_bonus = 2 if (tgt_pfe_active and attacker.spec.is_evil) else 0
+    prone_ac_mod = 4 if target.prone else 0
+    tgt_cond_pens = target.conditions.combat_penalties()
+    atk_cond_pens = attacker.conditions.combat_penalties()
+    eff_ac = base_ac + buff_ac + pfe_ac_bonus - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + tgt_cond_pens["ac"]
+
+    base_atk = atk_spec.atk if atk_spec is not None else max(1, int(round(attacker.spec.cr)))
+    atk_bonus = base_atk + attacker.buff_atk_bonus() + atk_cond_pens["attack"]
+
+    d20 = int(rng.integers(1, 21))
+    fres = resolve_firearm_attack(
+        cur_spec,
+        attack_bonus=atk_bonus,
+        target_full_ac=eff_ac,
+        target_touch_ac=eff_ac,
+        distance_ft=dist_ft,
+        d20_roll=d20,
+    )
+    outcome = fres.roll_outcome or {}
+    misfired = bool(outcome.get("misfired", False))
+
+    if misfired:
+        stats["firearm_misfires"] = stats.get("firearm_misfires", 0) + 1
+        if outcome.get("explosion_triggered", False):
+            attacker.firearm_broken = True
+            attacker.firearm_destroyed = True
+            stats["firearm_explosions"] = stats.get("firearm_explosions", 0) + 1
+            splash_dmg = sum(int(rng.integers(1, cur_spec.damage_die_sides + 1)) for _ in range(cur_spec.damage_num_dice))
+            if boards:
+                _broadcast_event(
+                    CombatEvent(
+                        round_num=round_num,
+                        kind="firearm_explosion",
+                        actor_uid=attacker.uid,
+                        target_uid=attacker.uid,
+                        roll_total=d20,
+                        dmg_dealt=splash_dmg,
+                        is_touch=targets_touch,
+                        detail=f"{cur_spec.name}:exploded",
+                    ),
+                    boards,
+                )
+            _apply_damage_and_emit(
+                attacker, attacker, float(splash_dmg), "fire", frozenset(), 0.0, round_num, boards, rng, stats, units=units
+            )
+            return 0
+        attacker.firearm_broken = True
+        if boards:
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num,
+                    kind="firearm_misfire",
+                    actor_uid=attacker.uid,
+                    target_uid=target.uid,
+                    roll_total=d20,
+                    is_touch=targets_touch,
+                    detail=f"{cur_spec.name}:broken",
+                ),
+                boards,
+            )
+        return 0
+
+    eff_atk_total = d20 + atk_bonus + fres.range_penalty + (-2 if is_broken else 0) + cur_spec.enhancement_bonus
+    hit = bool(outcome.get("hit", False))
+    if not hit and d20 != 1 and fres.in_range:
+        converted, _, surged_total = try_mythic_reactive_surge(
+            attacker, d20, eff_atk_total, eff_ac, rng, round_num, boards, stats, context_label="firearm_attack"
+        )
+        if converted:
+            hit = True
+            eff_atk_total = surged_total
+
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="attack",
+                actor_uid=attacker.uid,
+                target_uid=target.uid,
+                roll_total=eff_atk_total,
+                is_nat1=(d20 == 1),
+                is_nat20=(d20 == 20),
+                hit=hit,
+                is_touch=targets_touch,
+                detail=cur_spec.name,
+            ),
+            boards,
+        )
+
+    if not hit:
+        if (d20 != 1) and (not target.hidden or atk_see_invis) and target.mirror_images_count() > 0 and eff_atk_total >= eff_ac - 5:
+            target.pop_mirror_image()
+            stats["images_popped"] = stats.get("images_popped", 0) + 1
+        return 0
+
+    n_imgs = 0 if (target.hidden and not atk_see_invis) else target.mirror_images_count()
+    if n_imgs > 0 and float(rng.random()) >= (1.0 / (n_imgs + 1.0)):
+        target.pop_mirror_image()
+        stats["images_popped"] = stats.get("images_popped", 0) + 1
+        return 0
+
+    dice_roll = sum(int(rng.integers(1, cur_spec.damage_die_sides + 1)) for _ in range(cur_spec.damage_num_dice))
+    broken_dmg_pen = -2 if is_broken else 0
+    base_roll = max(1.0, float(dice_roll + cur_spec.enhancement_bonus + cur_spec.dex_to_damage + broken_dmg_pen))
+    mults: List[int] = []
+    confirmed_crit = False
+    if d20 >= cur_spec.crit_min:
+        eff_atk_bonus = atk_bonus + fres.range_penalty + (-2 if is_broken else 0) + cur_spec.enhancement_bonus
+        if int(rng.integers(1, 21)) + eff_atk_bonus >= eff_ac:
+            confirmed_crit = True
+            mults.append(max(2, cur_spec.crit_mult))
+
+    bonus_dice = atk_spec.bonus_dice_dmg if atk_spec is not None else 0.0
+    prec_extra = atk_spec.precision_dmg if atk_spec is not None else 0.0
+    non_prec_dmg, prec_dmg = compute_hit_damage(base_roll, mults, precision_dmg=prec_extra, bonus_dice_dmg=bonus_dice)
+    mats = atk_spec.materials if atk_spec is not None else (frozenset({"magic"}) if cur_spec.enhancement_bonus > 0 else frozenset())
+    dealt = _apply_damage_and_emit(
+        attacker, target, non_prec_dmg, "piercing", mats, prec_dmg, round_num, boards, rng, stats, units=units
+    )
+
+    # Gunslinger Grit regain on confirmed crit or killing blow (UC p. 9)
+    pool: Optional[ResourcePoolState] = _get_t4_attr(attacker, "resource_pool", None)
+    if pool is not None and pool.class_name == "gunslinger" and (confirmed_crit or not target.alive):
+        if pool.current_points < pool.max_points:
+            attacker.resource_pool = replace(pool, current_points=min(pool.max_points, pool.current_points + 1))
+            stats["grit_points_regained"] = stats.get("grit_points_regained", 0) + 1
+    return dealt
+
+
+def resolve_live_amazing_initiative(
+    unit: UnitV2,
+    target: UnitV2,
+    units: List[UnitV2],
+    bmap: BattleMap,
+    boards: Dict[int, BeliefBoardV2],
+    rng: np.random.Generator,
+    round_num: int,
+    stats: Dict[str, Any],
+    *,
+    extra_action_type: str = "attack",
+    atk_spec: Optional[AttackSpec] = None,
+) -> int:
+    """Spend 1 Mythic Power once/round (tier >= 2) for an extra non-spell standard attack (MA p. 15)."""
+    mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
+    if mprof is None or not unit.alive or not target.alive:
+        return 0
+    _init_unit_tier4_state(unit)
+    if unit.__dict__.get("amazing_initiative_used_round", -1) == round_num:
+        return 0
+
+    norm_act = extra_action_type.lower().strip()
+    is_spell_action = norm_act in ("spell", "cast_spell", "spellcasting") or (atk_spec is not None and atk_spec.is_spell)
+    check_type = "spell" if is_spell_action else "attack"
+
+    mp_rem = int(unit.__dict__.get("mythic_power_remaining", 0))
+    m_res = resolve_mythic_turn(
+        replace(mprof, mythic_power_remaining=mp_rem),
+        use_amazing_initiative=True,
+        extra_action_type=check_type,
+        override_engine=MYTHIC_POOL_OVERRIDE_ENGINE,
+    )
+    if not m_res.extra_action_legal or not m_res.amazing_initiative_used:
+        if m_res.extra_action_blocked_reason == "amazing_initiative_forbids_casting_spells":
+            stats["amazing_initiative_spell_blocks"] = stats.get("amazing_initiative_spell_blocks", 0) + 1
+        return 0
+
+    # Pick martial melee or ranged/firearm attack if atk_spec not provided
+    chosen_atk = atk_spec
+    is_firearm = False
+    if chosen_atk is None:
+        if unit.spec.melee_single is not None and not unit.spec.melee_single.is_spell and can_melee_reach(unit, target, bmap):
+            chosen_atk = unit.spec.melee_single
+        elif (
+            _get_t4_attr(unit, "firearm_spec", None) is not None
+            and not unit.__dict__.get("firearm_destroyed", False)
+            and unit.spec.ranged_range_sq > 0
+            and unit_dist_3d(unit, target) <= unit.spec.ranged_range_sq
+        ):
+            chosen_atk = unit.spec.ranged_single
+            is_firearm = True
+        elif (
+            unit.spec.ranged_single is not None
+            and not unit.spec.ranged_single.is_spell
+            and unit.spec.ranged_range_sq > 0
+            and unit_dist_3d(unit, target) <= unit.spec.ranged_range_sq
+        ):
+            chosen_atk = unit.spec.ranged_single
+    else:
+        is_firearm = (
+            _get_t4_attr(unit, "firearm_spec", None) is not None
+            and not unit.__dict__.get("firearm_destroyed", False)
+            and unit_dist_3d(unit, target) > max(1, unit.spec.reach_sq)
+        )
+
+    if chosen_atk is None and not is_firearm:
+        return 0
+    if chosen_atk is not None and chosen_atk.is_spell:
+        stats["amazing_initiative_spell_blocks"] = stats.get("amazing_initiative_spell_blocks", 0) + 1
+        return 0
+
+    unit.mythic_power_remaining = m_res.mythic_power_after
+    unit.amazing_initiative_used_round = round_num
+    stats["amazing_initiative_uses"] = stats.get("amazing_initiative_uses", 0) + 1
+    stats["mythic_power_spent"] = stats.get("mythic_power_spent", 0) + 1
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="amazing_initiative",
+                actor_uid=unit.uid,
+                target_uid=target.uid,
+                detail="extra_standard_attack",
+            ),
+            boards,
+        )
+    if is_firearm:
+        cov = has_cover(bmap, unit.x, unit.y, unit.spec.footprint, target.x, target.y, target.spec.footprint, units, {unit.uid, target.uid})
+        return resolve_live_firearm_attack(unit, target, units, bmap, boards, rng, round_num, stats, atk_spec=chosen_atk, cover=cov)
+
+    flk = is_flanking_v2(unit, target, units, bmap) if can_melee_reach(unit, target, bmap) else False
+    cov = False if flk or can_melee_reach(unit, target, bmap) else has_cover(
+        bmap, unit.x, unit.y, unit.spec.footprint, target.x, target.y, target.spec.footprint, units, {unit.uid, target.uid}
+    )
+    return _resolve_single_attack(unit, chosen_atk, target, units, bmap, boards, rng, round_num, stats, flanking=flk, cover=cov)
+
+
+def resolve_live_rage_cycle(
+    unit: UnitV2,
+    rounds_raged: int,
+    stats: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Resolve ending/re-entering Rage for a combatant respecting `rage_cycling_immune` (CRB p. 32)."""
+    imm = bool(_get_t4_attr(unit, "rage_cycling_immune", False))
+    src = _get_t4_attr(unit, "rage_cycling_source", None)
+    res = can_rage_cycle(
+        rounds_raged=rounds_raged,
+        has_fatigue_immunity=imm,
+        immunity_source=src,
+        override_engine=MYTHIC_POOL_OVERRIDE_ENGINE,
+    )
+    if not res["can_reenter_immediately"] and res["fatigue_rounds_remaining"] > 0:
+        unit.conditions.apply("fatigued", turns=res["fatigue_rounds_remaining"], is_magical=False)
+        if stats is not None:
+            stats["rage_fatigue_events"] = stats.get("rage_fatigue_events", 0) + 1
+    elif rounds_raged > 0 and res["can_reenter_immediately"]:
+        if stats is not None:
+            stats["rage_cycles_succeeded"] = stats.get("rage_cycles_succeeded", 0) + 1
+    return res
 
 
 # ============================================================================
@@ -503,7 +1579,25 @@ def _apply_damage_and_emit(
     if hp_dmg > 0 and units is not None:
         hp_dmg = handle_life_link_damage(target, hp_dmg, units, stats)
 
-    target.hp = max(0, target.hp - hp_dmg)
+    mprof_tgt: Optional[MythicProfile] = _get_t4_attr(target, "mythic_profile", None)
+    if mprof_tgt is not None:
+        _init_unit_tier4_state(target)
+        death_hp = hard_to_kill_death_hp(mprof_tgt.con_score, is_mythic=mprof_tgt.has_hard_to_kill)
+        target.death_hp_threshold = death_hp
+        raw_hp = target.hp - hp_dmg
+        if raw_hp <= death_hp:
+            target.hp = death_hp
+            target.is_dead = True
+        else:
+            target.hp = raw_hp
+            target.is_dead = False
+            if mprof_tgt.has_hard_to_kill and hp_dmg > 0 and raw_hp <= -mprof_tgt.con_score:
+                stats["mythic_hard_to_kill_saves"] = stats.get("mythic_hard_to_kill_saves", 0) + 1
+    else:
+        target.hp = max(0, target.hp - hp_dmg)
+
+    if _get_t4_attr(target, "kineticist_state", None) is not None:
+        _apply_kineticist_unconsciousness(target, round_num, boards, stats)
 
     # Track damage taken during an active 1-round PendingCast for Concentration DC 10 + damage + spell_level!
     if dealt > 0 and target.pending_cast is not None:
@@ -697,6 +1791,13 @@ def _resolve_single_attack(
     bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + atk_cond_pens["attack"]
     total = d20 + bonus
     hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
+    if (not hit) and (not is_nat1) and (_get_t4_attr(attacker, "mythic_profile", None) is not None):
+        converted, _, surged_total = try_mythic_reactive_surge(
+            attacker, d20, total, eff_ac, rng, round_num, boards, stats, context_label="attack"
+        )
+        if converted:
+            hit = True
+            total = surged_total
 
     _broadcast_event(
         CombatEvent(
@@ -743,6 +1844,13 @@ def _resolve_single_attack(
     non_prec_dmg, prec_dmg = compute_hit_damage(
         base_roll, mults, precision_dmg=sneak_extra, bonus_dice_dmg=atk_spec.bonus_dice_dmg
     )
+    if atk_spec.is_spell:
+        s_spec = _should_apply_shadow_magic(attacker, atk_spec.name)
+        if s_spec is not None:
+            sh_res = resolve_live_shadow_cast(
+                attacker, target, s_spec, base_value=1.0, rng=rng, round_num=round_num, boards=boards, stats=stats
+            )
+            non_prec_dmg *= sh_res["reality_multiplier"]
     if confirmed_crit and outflank_crit_aoo:
         # Outflank (APG p. 165): confirmed crit grants linked flanking ally an immediate AoO!
         non_prec_dmg += base_roll * 0.65
@@ -801,8 +1909,15 @@ def _check_spell_interrupt(
             return True
         if dmg > 0:
             cl = max(1, int(round(caster.spec.cr)))
+            thought_pen = 0
+            if _get_t4_attr(caster, "is_psychic_caster", False):
+                has_thought = bool(_get_t4_attr(caster, "psychic_has_thought_component", True))
+                has_logical = bool(_get_t4_attr(caster, "psychic_has_logical_spell", False))
+                centered = bool(caster.__dict__.get("_psychic_centered_this_turn", False))
+                if has_thought and not has_logical and not centered:
+                    thought_pen = 10
             conc_roll = int(rng.integers(1, 21)) + cl + 4
-            if conc_roll < 10 + dmg + max(1, spell_level):
+            if conc_roll < 10 + dmg + max(1, spell_level) + thought_pen:
                 stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
                 return True
     return False
@@ -938,6 +2053,10 @@ def run_battle_v2(
     belief_mode1: str = "realistic",
     max_rounds: int = 16,
     record_receipts: bool = False,
+    team0_tier4: Optional[Sequence[Optional[Tier4CombatConfig]]] = None,
+    team1_tier4: Optional[Sequence[Optional[Tier4CombatConfig]]] = None,
+    tier4_by_name: Optional[Dict[str, Tier4CombatConfig]] = None,
+    tier4_by_uid: Optional[Dict[int, Tier4CombatConfig]] = None,
 ) -> Dict[str, Any]:
     rng = np.random.default_rng(seed)
     bm = bmap.copy() if bmap is not None else BattleMap(12, 12)
@@ -946,6 +2065,32 @@ def run_battle_v2(
     t1_units = _place_team(team1_specs, team=1, start_uid=100, bmap=bm)
     units = t0_units + t1_units
     u_by_id = {u.uid: u for u in units}
+
+    # Opt-in Tier 4 configuration attachment (strictly no-op when unconfigured)
+    for idx, u in enumerate(t0_units):
+        cfg = None
+        if team0_tier4 is not None and idx < len(team0_tier4) and team0_tier4[idx] is not None:
+            cfg = team0_tier4[idx]
+        elif tier4_by_uid is not None and u.uid in tier4_by_uid:
+            cfg = tier4_by_uid[u.uid]
+        elif tier4_by_name is not None and u.spec.name in tier4_by_name:
+            cfg = tier4_by_name[u.spec.name]
+        if cfg is not None:
+            attach_tier4_config(u, cfg)
+        else:
+            _init_unit_tier4_state(u)
+    for idx, u in enumerate(t1_units):
+        cfg = None
+        if team1_tier4 is not None and idx < len(team1_tier4) and team1_tier4[idx] is not None:
+            cfg = team1_tier4[idx]
+        elif tier4_by_uid is not None and u.uid in tier4_by_uid:
+            cfg = tier4_by_uid[u.uid]
+        elif tier4_by_name is not None and u.spec.name in tier4_by_name:
+            cfg = tier4_by_name[u.spec.name]
+        if cfg is not None:
+            attach_tier4_config(u, cfg)
+        else:
+            _init_unit_tier4_state(u)
 
     # Initialize independent Zero-Leak BeliefBoards
     boards = {
@@ -991,6 +2136,22 @@ def run_battle_v2(
         "summons_spawned": 0,
         "polymorphs_cast": 0,
         "images_popped": 0,
+        # Tier 4 opt-in telemetry counters
+        "shadow_disbelief_rolls": 0,
+        "shadow_disbelieved": 0,
+        "psychic_emotion_blocks": 0,
+        "psychic_center_self_uses": 0,
+        "psychic_thought_penalties_applied": 0,
+        "kinetic_burn_taken": 0,
+        "kinetic_blasts_fired": 0,
+        "kineticist_unconscious_events": 0,
+        "mythic_surges_used": 0,
+        "mythic_surges_converted": 0,
+        "amazing_initiative_uses": 0,
+        "mythic_hard_to_kill_saves": 0,
+        "firearm_touch_shots": 0,
+        "firearm_misfires": 0,
+        "firearm_explosions": 0,
         "turn_latencies_ms": [],
     }
     receipts: List[Dict[str, Any]] = []
@@ -1012,6 +2173,7 @@ def run_battle_v2(
             u.charge_ac_pen = 0
             u.total_def = 0
             u.ready_interrupt = False
+            u._psychic_centered_this_turn = False
             for i in range(len(u.aoe_cds)):
                 if u.aoe_cds[i] > 0:
                     u.aoe_cds[i] -= 1
@@ -1065,6 +2227,7 @@ def run_battle_v2(
                 else:
                     healed = min(u.spec.regen_amount, u.spec.hp - u.hp)
                     u.hp += healed
+                    _sync_kineticist_consciousness_on_heal(u)
                     _broadcast_event(
                         CombatEvent(
                             round_num=rnd, kind="regen", actor_uid=u.uid,
@@ -1074,6 +2237,7 @@ def run_battle_v2(
                     )
             elif u.spec.fast_heal > 0 and u.hp < u.spec.hp:
                 u.hp = min(u.spec.hp, u.hp + u.spec.fast_heal)
+                _sync_kineticist_consciousness_on_heal(u)
 
             threat_grid.update_unit(u)
 
@@ -1103,8 +2267,14 @@ def run_battle_v2(
                 interrupted = False
                 if pc.damage_taken > 0:
                     cl = max(1, int(round(u.spec.cr)))
+                    thought_pen = 0
+                    if _get_t4_attr(u, "is_psychic_caster", False):
+                        has_thought = bool(_get_t4_attr(u, "psychic_has_thought_component", True))
+                        has_logical = bool(_get_t4_attr(u, "psychic_has_logical_spell", False))
+                        if has_thought and not has_logical:
+                            thought_pen = 10
                     conc_roll = int(rng.integers(1, 21)) + cl + 4
-                    if conc_roll < 10 + pc.damage_taken + max(1, pc.spell_level):
+                    if conc_roll < 10 + pc.damage_taken + max(1, pc.spell_level) + thought_pen:
                         interrupted = True
                         stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
                 if (not interrupted) and pc.kind == "summon":
@@ -1168,6 +2338,11 @@ def run_battle_v2(
             prev_pos = (u.x, u.y)
             prev_z = u.z
             moved = (act.dest != prev_pos) or (act.dest_z != prev_z)
+            moved_action = moved and (
+                act.move_cost > 1
+                or max(abs(act.dest[0] - prev_pos[0]), abs(act.dest[1] - prev_pos[1])) > 1
+                or act.dest_z != prev_z
+            )
             if moved:
                 if act.path_aoos > 0:
                     _trigger_aoos(
@@ -1177,6 +2352,8 @@ def run_battle_v2(
                 if not u.alive:
                     continue
                 u.x, u.y, u.z = act.dest[0], act.dest[1], act.dest_z
+                if moved_action:
+                    u.action_budget.spend_move()
                 if u.z > 0:
                     _broadcast_event(CombatEvent(round_num=rnd, kind="fly", actor_uid=u.uid), boards)
                 threat_grid.update_unit(u)
@@ -1246,18 +2423,44 @@ def run_battle_v2(
                         _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
                     if u.alive:
                         cov = has_cover(bm, u.x, u.y, u.spec.footprint, tgt.x, tgt.y, tgt.spec.footprint, units, {u.uid, tgt.uid})
-                        if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
-                            routine = (u.spec.ranged_full[act.ability_idx],)
-                        elif not moved and len(u.spec.ranged_full) > 1 and not u.spec.ranged_full[0].is_spell:
-                            routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                        if _get_t4_attr(u, "kineticist_state", None) is not None:
+                            resolve_live_kinetic_blast(
+                                u, tgt, units, bm, boards, rng, rnd, stats,
+                                moved_this_turn=moved_action, cover=cov,
+                            )
+                        elif _get_t4_attr(u, "firearm_spec", None) is not None:
+                            if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
+                                routine = (u.spec.ranged_full[act.ability_idx],)
+                            elif not moved and len(u.spec.ranged_full) > 1 and not u.spec.ranged_full[0].is_spell:
+                                routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                            else:
+                                routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
+                            for a in routine:
+                                if not tgt.alive or u.__dict__.get("firearm_destroyed", False):
+                                    break
+                                resolve_live_firearm_attack(
+                                    u, tgt, units, bm, boards, rng, rnd, stats,
+                                    atk_spec=a, cover=cov,
+                                )
                         else:
-                            routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
-                        for a in routine:
-                            if not tgt.alive:
-                                break
-                            if a.is_spell:
-                                _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=a.name), boards)
-                            _resolve_single_attack(u, a, tgt, units, bm, boards, rng, rnd, stats, cover=cov)
+                            if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
+                                routine = (u.spec.ranged_full[act.ability_idx],)
+                            elif not moved and len(u.spec.ranged_full) > 1 and not u.spec.ranged_full[0].is_spell:
+                                routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                            else:
+                                routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
+                            for a in routine:
+                                if not tgt.alive:
+                                    break
+                                if a.is_spell:
+                                    can_cast, _, _ = resolve_live_spell_cast_precheck(
+                                        u, 1, rng, rnd, boards, stats,
+                                        cast_defensively=False, moved_this_turn=moved_action, spell_name=a.name,
+                                    )
+                                    if not can_cast:
+                                        break
+                                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=a.name), boards)
+                                _resolve_single_attack(u, a, tgt, units, bm, boards, rng, rnd, stats, cover=cov)
                         if not tgt.alive:
                             threat_grid.update_unit(tgt)
 
@@ -1272,17 +2475,26 @@ def run_battle_v2(
                     u.aoe_cds[act.ability_idx] = aspec.cooldown
                 fizzled = False
                 if aspec.is_spell:
-                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=aspec.name), boards)
-                    if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
-                        _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
-                    if u.alive:
-                        fizzled = _check_spell_interrupt(u, aspec.spell_level, units, bm, boards, rng, rnd, stats)
+                    threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                    can_cast, _, _ = resolve_live_spell_cast_precheck(
+                        u, aspec.spell_level, rng, rnd, boards, stats,
+                        cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=aspec.name,
+                    )
+                    if not can_cast:
+                        fizzled = True
+                    else:
+                        _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=aspec.name), boards)
+                        if threatened_now and not _get_t4_attr(u, "is_psychic_caster", False):
+                            _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
+                        if u.alive:
+                            fizzled = _check_spell_interrupt(u, aspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
                     stats["aoe_casts"] += 1
                     ox = u.x + u.spec.footprint // 2
                     oy = u.y + u.spec.footprint // 2
                     tiles = aoe_affected_tiles(bm, (ox, oy), act.aoe_center, aspec)
                     e_hits = 0
+                    shadow_spec = _should_apply_shadow_magic(u, aspec.name) if aspec.is_spell else None
                     for tgt in units:
                         if not tgt.alive or (tgt.uid == u.uid and aspec.shape in ("line", "cone")):
                             continue
@@ -1295,9 +2507,21 @@ def run_battle_v2(
                                 e_hits += 1
                             if not _check_spell_defenses(u, tgt, aspec.is_spell, aspec.subject_to_sr, rnd, boards, rng, stats):
                                 continue
+                            reality_mult = 1.0
+                            if shadow_spec is not None:
+                                sh_res = resolve_live_shadow_cast(
+                                    u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
+                                )
+                                reality_mult = sh_res["reality_multiplier"]
                             sv_mod = tgt.spec.ref if aspec.save_type == "ref" else (tgt.spec.fort if aspec.save_type == "fort" else tgt.spec.will)
                             d20 = int(rng.integers(1, 21))
                             passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= aspec.dc))
+                            if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
+                                converted, _, _ = try_mythic_reactive_surge(
+                                    tgt, d20, d20 + sv_mod, aspec.dc, rng, rnd, boards, stats, context_label="save"
+                                )
+                                if converted:
+                                    passed = True
                             _broadcast_event(
                                 CombatEvent(
                                     round_num=rnd, kind="save", actor_uid=u.uid, target_uid=tgt.uid,
@@ -1306,7 +2530,7 @@ def run_battle_v2(
                                 ),
                                 boards,
                             )
-                            dmg = aspec.dmg * float(rng.uniform(0.80, 1.20))
+                            dmg = aspec.dmg * float(rng.uniform(0.80, 1.20)) * reality_mult
                             if passed:
                                 dmg = dmg * 0.5 if aspec.half_on_save else 0.0
                             if dmg > 0.0:
@@ -1322,8 +2546,16 @@ def run_battle_v2(
                 tgt = u_by_id.get(act.target_uid)
                 fizzled = False
                 if cspec.is_spell:
-                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=cspec.name), boards)
-                    fizzled = _check_spell_interrupt(u, cspec.spell_level, units, bm, boards, rng, rnd, stats)
+                    threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                    can_cast, _, _ = resolve_live_spell_cast_precheck(
+                        u, cspec.spell_level, rng, rnd, boards, stats,
+                        cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=cspec.name,
+                    )
+                    if not can_cast:
+                        fizzled = True
+                    else:
+                        _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=cspec.name), boards)
+                        fizzled = _check_spell_interrupt(u, cspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled and tgt and tgt.alive:
                     if cspec.is_mind_affecting and tgt.spec.mind_immune:
                         _broadcast_event(
@@ -1331,29 +2563,46 @@ def run_battle_v2(
                             boards,
                         )
                     elif _check_spell_defenses(u, tgt, cspec.is_spell, cspec.subject_to_sr, rnd, boards, rng, stats):
-                        sv_mod = tgt.spec.will if cspec.save_type == "will" else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
-                        d20 = int(rng.integers(1, 21))
-                        passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= cspec.dc))
-                        _broadcast_event(
-                            CombatEvent(
-                                round_num=rnd, kind="save", actor_uid=u.uid, target_uid=tgt.uid,
-                                save_type=cspec.save_type, dc=cspec.dc, passed=passed,
-                                is_nat1=(d20 == 1), is_nat20=(d20 == 20), detail=cspec.name,
-                            ),
-                            boards,
-                        )
-                        if not passed:
-                            applied_c = tgt.conditions.apply(
-                                cspec.effect,
-                                turns=cspec.duration,
-                                immune_mind=tgt.spec.mind_immune,
-                                active_wards=tgt.active_wards,
-                                in_antimagic_field=tgt.in_antimagic_field,
-                                is_magical=cspec.is_spell,
-                                is_compulsion=cspec.is_mind_affecting,
+                        shadow_blocks = False
+                        if cspec.is_spell:
+                            shadow_spec = _should_apply_shadow_magic(u, cspec.name)
+                            if shadow_spec is not None:
+                                sh_res = resolve_live_shadow_cast(
+                                    u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
+                                )
+                                if sh_res["disbelieved"] and float(rng.random()) >= sh_res["effective_reality"]:
+                                    shadow_blocks = True
+                        if not shadow_blocks:
+                            sv_mod = tgt.spec.will if cspec.save_type == "will" else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
+                            d20 = int(rng.integers(1, 21))
+                            passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= cspec.dc))
+                            if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
+                                converted, _, _ = try_mythic_reactive_surge(
+                                    tgt, d20, d20 + sv_mod, cspec.dc, rng, rnd, boards, stats, context_label="save"
+                                )
+                                if converted:
+                                    passed = True
+                            _broadcast_event(
+                                CombatEvent(
+                                    round_num=rnd, kind="save", actor_uid=u.uid, target_uid=tgt.uid,
+                                    save_type=cspec.save_type, dc=cspec.dc, passed=passed,
+                                    is_nat1=(d20 == 1), is_nat20=(d20 == 20), detail=cspec.name,
+                                ),
+                                boards,
                             )
-                            if applied_c not in ("immune", "immune_fom", "suppressed_pfe", "suppressed_antimagic"):
-                                tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
+                            if not passed:
+                                applied_c = tgt.conditions.apply(
+                                    cspec.effect,
+                                    turns=cspec.duration,
+                                    immune_mind=tgt.spec.mind_immune,
+                                    active_wards=tgt.active_wards,
+                                    in_antimagic_field=tgt.in_antimagic_field,
+                                    is_magical=cspec.is_spell,
+                                    is_compulsion=cspec.is_mind_affecting,
+                                )
+                                if applied_c not in ("immune", "immune_fom", "suppressed_pfe", "suppressed_antimagic"):
+                                    if not (applied_c == "shaken" and _get_t4_attr(tgt, "is_psychic_caster", False)):
+                                        tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
 
             elif act.kind == "heal":
                 hspec = u.spec.heals[act.ability_idx]
@@ -1364,15 +2613,22 @@ def run_battle_v2(
                     for a in units:
                         if a.alive and a.team == u.team and unit_dist_3d(u, a) <= hspec.radius_sq:
                             a.hp = min(a.spec.hp, a.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                            _sync_kineticist_consciousness_on_heal(a)
                 else:
                     ally_t = u_by_id.get(act.target_uid)
                     if ally_t and ally_t.alive:
                         ally_t.hp = min(ally_t.spec.hp, ally_t.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                        _sync_kineticist_consciousness_on_heal(ally_t)
 
             elif act.kind == "buff":
                 bspec = u.spec.buffs[act.ability_idx]
                 u.buff_uses[act.ability_idx] -= 1
-                fizzled = _check_spell_interrupt(u, bspec.spell_level, units, bm, boards, rng, rnd, stats)
+                threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                can_cast, _, _ = resolve_live_spell_cast_precheck(
+                    u, bspec.spell_level, rng, rnd, boards, stats,
+                    cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=bspec.name,
+                )
+                fizzled = (not can_cast) or _check_spell_interrupt(u, bspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
                     stats["buffs_cast"] += 1
                     if bspec.target_scope == "allies":
@@ -1418,7 +2674,12 @@ def run_battle_v2(
             elif act.kind == "summon":
                 sspec = u.spec.summons[act.ability_idx]
                 u.summon_uses[act.ability_idx] -= 1
-                fizzled = _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
+                threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                can_cast, _, _ = resolve_live_spell_cast_precheck(
+                    u, sspec.spell_level, rng, rnd, boards, stats,
+                    cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=sspec.name,
+                )
+                fizzled = (not can_cast) or _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled and not u.in_antimagic_field:
                     anchor = act.aoe_center if act.aoe_center != (-1, -1) else (u.x, u.y)
                     # Tier 0 Override: 1-round baseline vs Summoner SLA / Sacred Summons / Acadamae Graduate standard action!
@@ -1451,35 +2712,46 @@ def run_battle_v2(
             elif act.kind == "polymorph":
                 pspec = u.spec.polymorphs[act.ability_idx]
                 u.poly_uses[act.ability_idx] -= 1
-                fizzled = _check_spell_interrupt(u, pspec.spell_level, units, bm, boards, rng, rnd, stats)
+                threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                can_cast, _, _ = resolve_live_spell_cast_precheck(
+                    u, pspec.spell_level, rng, rnd, boards, stats,
+                    cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=pspec.name,
+                )
+                fizzled = (not can_cast) or _check_spell_interrupt(u, pspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
                     apply_polymorph_to_unit(u, pspec, units, bm, boards, threat_grid, rnd, stats)
 
             elif act.kind == "terrain":
                 tspec = u.spec.terrains[act.ability_idx]
                 u.terrain_uses[act.ability_idx] -= 1
-                stats["terrains_cast"] += 1
-                _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=tspec.name), boards)
-                tres = find_best_terrain_v2(u, tspec, units, bm)
-                if tres is not None:
-                    _, tiles, _ = tres
-                    bm.add_modifier(
-                        tiles,
-                        TileModifier(
-                            kind=tspec.name.lower().replace(" ", "_"),
-                            difficult=tspec.difficult,
-                            concealment=tspec.concealment,
-                            blocks_move=tspec.blocks_move,
-                            blocks_los=tspec.blocks_los,
-                            turns_left=tspec.duration,
-                            owner_team=u.team,
-                        ),
-                    )
-                    # Re-sync threat grid if wall blocked LoS
-                    if tspec.blocks_los or tspec.blocks_move:
-                        for x in units:
-                            if x.alive:
-                                threat_grid.update_unit(x)
+                threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                can_cast, _, _ = resolve_live_spell_cast_precheck(
+                    u, tspec.spell_level, rng, rnd, boards, stats,
+                    cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=tspec.name,
+                )
+                if can_cast:
+                    stats["terrains_cast"] += 1
+                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=tspec.name), boards)
+                    tres = find_best_terrain_v2(u, tspec, units, bm)
+                    if tres is not None:
+                        _, tiles, _ = tres
+                        bm.add_modifier(
+                            tiles,
+                            TileModifier(
+                                kind=tspec.name.lower().replace(" ", "_"),
+                                difficult=tspec.difficult,
+                                concealment=tspec.concealment,
+                                blocks_move=tspec.blocks_move,
+                                blocks_los=tspec.blocks_los,
+                                turns_left=tspec.duration,
+                                owner_team=u.team,
+                            ),
+                        )
+                        # Re-sync threat grid if wall blocked LoS
+                        if tspec.blocks_los or tspec.blocks_move:
+                            for x in units:
+                                if x.alive:
+                                    threat_grid.update_unit(x)
 
             elif act.kind == "retreat":
                 stats["retreats"] += 1
@@ -1495,6 +2767,35 @@ def run_battle_v2(
 
             elif act.kind == "defend":
                 u.total_def = 4
+
+            # Tier 4 Amazing Initiative (tier >= 2): 1x/round extra martial standard attack for 1 MP (NEVER spells!)
+            if (
+                u.alive
+                and u.conditions.can_act()
+                and act.kind not in ("delay", "retreat")
+                and _get_t4_attr(u, "mythic_profile", None) is not None
+            ):
+                ai_tgt = u_by_id.get(act.target_uid)
+                if ai_tgt is None or not ai_tgt.alive or ai_tgt.team == u.team:
+                    ai_cands = [
+                        e for e in units
+                        if e.alive and e.team != u.team and (
+                            (u.spec.melee_single is not None and not u.spec.melee_single.is_spell and can_melee_reach(u, e, bm))
+                            or (
+                                (
+                                    _get_t4_attr(u, "firearm_spec", None) is not None
+                                    or (u.spec.ranged_single is not None and not u.spec.ranged_single.is_spell)
+                                )
+                                and u.spec.ranged_range_sq > 0
+                                and unit_dist_3d(u, e) <= u.spec.ranged_range_sq
+                            )
+                        )
+                    ]
+                    ai_tgt = min(ai_cands, key=lambda e: unit_dist_3d(u, e)) if ai_cands else None
+                if ai_tgt is not None and ai_tgt.alive:
+                    resolve_live_amazing_initiative(u, ai_tgt, units, bm, boards, rng, rnd, stats)
+                    if not ai_tgt.alive:
+                        threat_grid.update_unit(ai_tgt)
 
             # After a frontline ally acts (or no frontline allies remain in queue), wake delayed flankers!
             if delayed_waiting:
@@ -1534,6 +2835,30 @@ def run_battle_v2(
     stats["mean_turn_ms"] = round(float(np.mean(lats)), 4) if lats else 0.0
     stats["p95_turn_ms"] = round(float(np.percentile(lats, 95)), 4) if lats else 0.0
 
+    combatant_tier4_state: Dict[int, Dict[str, Any]] = {}
+    for u in units:
+        if any(
+            _get_t4_attr(u, k, None) is not None and _get_t4_attr(u, k, False) is not False
+            for k in (
+                "shadow_spell_spec", "is_psychic_caster", "kineticist_state",
+                "mythic_profile", "firearm_spec", "rage_cycling_immune",
+            )
+        ):
+            combatant_tier4_state[u.uid] = {
+                "name": u.spec.name,
+                "team": u.team,
+                "hp": u.hp,
+                "alive": u.alive,
+                "mythic_power_remaining": u.__dict__.get("mythic_power_remaining"),
+                "death_hp_threshold": u.__dict__.get("death_hp_threshold"),
+                "is_dead": u.__dict__.get("is_dead", False),
+                "kineticist_current_burn": u.__dict__.get("kineticist_current_burn"),
+                "kineticist_unhealable_nl": u.__dict__.get("kineticist_unhealable_nl"),
+                "kineticist_unconscious": u.__dict__.get("kineticist_unconscious", False),
+                "firearm_broken": u.__dict__.get("firearm_broken"),
+                "firearm_destroyed": u.__dict__.get("firearm_destroyed"),
+            }
+
     return {
         "winner": winner,
         "team0_alive": t0_alive,
@@ -1542,6 +2867,7 @@ def run_battle_v2(
         "team0_hp_pct": round(sum(u.hp for u in t0_core if u.alive) / max(1, sum(u.spec.hp for u in t0_core)), 3),
         "team1_hp_pct": round(sum(u.hp for u in t1_core if u.alive) / max(1, sum(u.spec.hp for u in t1_core)), 3),
         "stats": stats,
+        "combatant_tier4_state": combatant_tier4_state,
         "tms": {
             "team0_retractions": boards[0].total_retractions,
             "team0_epochs": boards[0].total_epoch_transitions,

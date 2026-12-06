@@ -1,0 +1,3278 @@
+{
+  "schema_version": "4.0.0",
+  "original_book_verified": false,
+  "simulator": "engine/sim.py (BattleMap 14x14, Tier 4 live mechanics)",
+  "composite_value_formula": "v(S) = win_rate + 0.25 * avg_hp_frac",
+  "paired_seeds": [
+    4101,
+    4102,
+    4103
+  ],
+  "strata": [
+    "high_ac_juggernaut",
+    "high_sr_demon",
+    "fear_aura_undead",
+    "high_will_archmage"
+  ],
+  "total_coalition_fights_executed": 540,
+  "total_grid_cells_evaluated": 576,
+  "max_efficiency_error": 2.220446049250313e-16,
+  "elapsed_seconds": 5.896,
+  "parties": {
+    "core_baseline_4pc": {
+      "slots": [
+        "Fighter_12",
+        "Wizard_12",
+        "Cleric_12",
+        "Rogue_12"
+      ],
+      "overall": {
+        "full_party_v": 0.6454375000000001,
+        "full_party_win_rate": 0.5833333333333333,
+        "full_party_avg_hp_frac": 0.24841666666666667,
+        "solo_sum_v": 0.0,
+        "synergy": 0.6454375000000001,
+        "efficiency_error": 0.0,
+        "shapley": {
+          "Fighter_12": {
+            "phi": 0.2916197916666667,
+            "share_pct": 45.18172428262483
+          },
+          "Wizard_12": {
+            "phi": 0.09242187500000003,
+            "share_pct": 14.319260191730418
+          },
+          "Cleric_12": {
+            "phi": 0.15076909722222226,
+            "share_pct": 23.35920940791668
+          },
+          "Rogue_12": {
+            "phi": 0.11062673611111112,
+            "share_pct": 17.139806117728067
+          }
+        },
+        "full_party_telemetry_totals": {
+          "shadow_disbelief_rolls": 0,
+          "shadow_disbelieved": 0,
+          "psychic_emotion_blocks": 0,
+          "kinetic_burn_taken": 0,
+          "mythic_surges_used": 0,
+          "mythic_surges_converted": 0,
+          "amazing_initiative_uses": 0,
+          "firearm_touch_shots": 0,
+          "firearm_misfires": 0,
+          "firearm_explosions": 0
+        },
+        "coalitions": {
+          "0": {
+            "mask": 0,
+            "members": [],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "1": {
+            "mask": 1,
+            "members": [
+              "Fighter_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "2": {
+            "mask": 2,
+            "members": [
+              "Wizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "3": {
+            "mask": 3,
+            "members": [
+              "Fighter_12",
+              "Wizard_12"
+            ],
+            "v": 0.09527083333333333,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.047749999999999994
+          },
+          "4": {
+            "mask": 4,
+            "members": [
+              "Cleric_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "5": {
+            "mask": 5,
+            "members": [
+              "Fighter_12",
+              "Cleric_12"
+            ],
+            "v": 0.17556249999999998,
+            "win_rate": 0.16666666666666666,
+            "avg_hp_frac": 0.035583333333333335
+          },
+          "6": {
+            "mask": 6,
+            "members": [
+              "Wizard_12",
+              "Cleric_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "7": {
+            "mask": 7,
+            "members": [
+              "Fighter_12",
+              "Wizard_12",
+              "Cleric_12"
+            ],
+            "v": 0.5414583333333334,
+            "win_rate": 0.5,
+            "avg_hp_frac": 0.16583333333333333
+          },
+          "8": {
+            "mask": 8,
+            "members": [
+              "Rogue_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "9": {
+            "mask": 9,
+            "members": [
+              "Fighter_12",
+              "Rogue_12"
+            ],
+            "v": 0.08595833333333333,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.0105
+          },
+          "10": {
+            "mask": 10,
+            "members": [
+              "Wizard_12",
+              "Rogue_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "11": {
+            "mask": 11,
+            "members": [
+              "Fighter_12",
+              "Wizard_12",
+              "Rogue_12"
+            ],
+            "v": 0.4658333333333333,
+            "win_rate": 0.41666666666666663,
+            "avg_hp_frac": 0.19666666666666666
+          },
+          "12": {
+            "mask": 12,
+            "members": [
+              "Cleric_12",
+              "Rogue_12"
+            ],
+            "v": 0.08995833333333333,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.0265
+          },
+          "13": {
+            "mask": 13,
+            "members": [
+              "Fighter_12",
+              "Cleric_12",
+              "Rogue_12"
+            ],
+            "v": 0.55575,
+            "win_rate": 0.5,
+            "avg_hp_frac": 0.22300000000000003
+          },
+          "14": {
+            "mask": 14,
+            "members": [
+              "Wizard_12",
+              "Cleric_12",
+              "Rogue_12"
+            ],
+            "v": 0.08891666666666666,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.022333333333333334
+          },
+          "15": {
+            "mask": 15,
+            "members": [
+              "Fighter_12",
+              "Wizard_12",
+              "Cleric_12",
+              "Rogue_12"
+            ],
+            "v": 0.6454375000000001,
+            "win_rate": 0.5833333333333333,
+            "avg_hp_frac": 0.24841666666666667
+          }
+        }
+      },
+      "per_stratum": {
+        "high_ac_juggernaut": {
+          "full_party_v": 0.0,
+          "full_party_win_rate": 0.0,
+          "full_party_avg_hp_frac": 0.0,
+          "solo_sum_v": 0.0,
+          "synergy": 0.0,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Fighter_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "Wizard_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "Cleric_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "Rogue_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 0,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 0,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 0,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Fighter_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Fighter_12",
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Fighter_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Fighter_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Fighter_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            }
+          }
+        },
+        "high_sr_demon": {
+          "full_party_v": 0.36941666666666667,
+          "full_party_win_rate": 0.3333333333333333,
+          "full_party_avg_hp_frac": 0.14433333333333334,
+          "solo_sum_v": 0.0,
+          "synergy": 0.36941666666666667,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Fighter_12": {
+              "phi": 0.12143055555555556,
+              "share_pct": 32.8708925483119
+            },
+            "Wizard_12": {
+              "phi": 0.0051250000000000046,
+              "share_pct": 1.3873223550642917
+            },
+            "Cleric_12": {
+              "phi": 0.12143055555555556,
+              "share_pct": 32.8708925483119
+            },
+            "Rogue_12": {
+              "phi": 0.12143055555555556,
+              "share_pct": 32.8708925483119
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 0,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 0,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 0,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Fighter_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Fighter_12",
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Fighter_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Fighter_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Fighter_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.34891666666666665,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.06233333333333333
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.36941666666666667,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.14433333333333334
+            }
+          }
+        },
+        "fear_aura_undead": {
+          "full_party_v": 1.0841666666666667,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.33666666666666667,
+          "solo_sum_v": 0.0,
+          "synergy": 1.0841666666666667,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Fighter_12": {
+              "phi": 0.487625,
+              "share_pct": 44.976940814757874
+            },
+            "Wizard_12": {
+              "phi": 0.23398611111111112,
+              "share_pct": 21.582116320778887
+            },
+            "Cleric_12": {
+              "phi": 0.23612500000000003,
+              "share_pct": 21.77940046118371
+            },
+            "Rogue_12": {
+              "phi": 0.12643055555555555,
+              "share_pct": 11.661542403279526
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 0,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 0,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 0,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Fighter_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Fighter_12",
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Fighter_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 1.0835833333333333,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.33433333333333337
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Fighter_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.7545,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.35133333333333333
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Fighter_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.7609166666666667,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.377
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 1.0841666666666667,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.33666666666666667
+            }
+          }
+        },
+        "high_will_archmage": {
+          "full_party_v": 1.1281666666666668,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.5126666666666667,
+          "solo_sum_v": 0.0,
+          "synergy": 1.1281666666666668,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Fighter_12": {
+              "phi": 0.5574236111111112,
+              "share_pct": 49.40968631506377
+            },
+            "Wizard_12": {
+              "phi": 0.13057638888888892,
+              "share_pct": 11.574210863249128
+            },
+            "Cleric_12": {
+              "phi": 0.2455208333333333,
+              "share_pct": 21.7628157778106
+            },
+            "Rogue_12": {
+              "phi": 0.19464583333333335,
+              "share_pct": 17.253287043876494
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 0,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 0,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 0,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Fighter_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Wizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Fighter_12",
+                "Wizard_12"
+              ],
+              "v": 0.38108333333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.19099999999999998
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Fighter_12",
+                "Cleric_12"
+              ],
+              "v": 0.7022499999999999,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.14233333333333334
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12"
+              ],
+              "v": 1.08225,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.329
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Fighter_12",
+                "Rogue_12"
+              ],
+              "v": 0.3438333333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.042
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Rogue_12"
+              ],
+              "v": 1.1088333333333333,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.43533333333333335
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.35983333333333334,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.106
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Fighter_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 1.1131666666666666,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.4526666666666667
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 0.35566666666666663,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.08933333333333333
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Fighter_12",
+                "Wizard_12",
+                "Cleric_12",
+                "Rogue_12"
+              ],
+              "v": 1.1281666666666668,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.5126666666666667
+            }
+          }
+        }
+      }
+    },
+    "tier4_specialist_4pc": {
+      "slots": [
+        "Gunslinger_12",
+        "Kineticist_12",
+        "Psychic_12",
+        "ShadowWizard_12"
+      ],
+      "overall": {
+        "full_party_v": 0.4565,
+        "full_party_win_rate": 0.41666666666666663,
+        "full_party_avg_hp_frac": 0.15933333333333333,
+        "solo_sum_v": 0.0,
+        "synergy": 0.4565,
+        "efficiency_error": 0.0,
+        "shapley": {
+          "Gunslinger_12": {
+            "phi": 0.114578125,
+            "share_pct": 25.099260679079958
+          },
+          "Kineticist_12": {
+            "phi": 0.11800173611111112,
+            "share_pct": 25.849230254350736
+          },
+          "Psychic_12": {
+            "phi": 0.0959670138888889,
+            "share_pct": 21.022346963612026
+          },
+          "ShadowWizard_12": {
+            "phi": 0.127953125,
+            "share_pct": 28.029162102957283
+          }
+        },
+        "full_party_telemetry_totals": {
+          "shadow_disbelief_rolls": 31,
+          "shadow_disbelieved": 12,
+          "psychic_emotion_blocks": 8,
+          "kinetic_burn_taken": 57,
+          "mythic_surges_used": 0,
+          "mythic_surges_converted": 0,
+          "amazing_initiative_uses": 0,
+          "firearm_touch_shots": 28,
+          "firearm_misfires": 5,
+          "firearm_explosions": 2
+        },
+        "coalitions": {
+          "0": {
+            "mask": 0,
+            "members": [],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "1": {
+            "mask": 1,
+            "members": [
+              "Gunslinger_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "2": {
+            "mask": 2,
+            "members": [
+              "Kineticist_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "3": {
+            "mask": 3,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12"
+            ],
+            "v": 0.09920833333333333,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.0635
+          },
+          "4": {
+            "mask": 4,
+            "members": [
+              "Psychic_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "5": {
+            "mask": 5,
+            "members": [
+              "Gunslinger_12",
+              "Psychic_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "6": {
+            "mask": 6,
+            "members": [
+              "Kineticist_12",
+              "Psychic_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "7": {
+            "mask": 7,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "Psychic_12"
+            ],
+            "v": 0.08997916666666667,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.026583333333333334
+          },
+          "8": {
+            "mask": 8,
+            "members": [
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "9": {
+            "mask": 9,
+            "members": [
+              "Gunslinger_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "10": {
+            "mask": 10,
+            "members": [
+              "Kineticist_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "11": {
+            "mask": 11,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.18593749999999998,
+            "win_rate": 0.16666666666666666,
+            "avg_hp_frac": 0.07708333333333334
+          },
+          "12": {
+            "mask": 12,
+            "members": [
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "13": {
+            "mask": 13,
+            "members": [
+              "Gunslinger_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.1694375,
+            "win_rate": 0.16666666666666666,
+            "avg_hp_frac": 0.011083333333333334
+          },
+          "14": {
+            "mask": 14,
+            "members": [
+              "Kineticist_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.17970833333333333,
+            "win_rate": 0.16666666666666666,
+            "avg_hp_frac": 0.05216666666666667
+          },
+          "15": {
+            "mask": 15,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.4565,
+            "win_rate": 0.41666666666666663,
+            "avg_hp_frac": 0.15933333333333333
+          }
+        }
+      },
+      "per_stratum": {
+        "high_ac_juggernaut": {
+          "full_party_v": 0.36383333333333334,
+          "full_party_win_rate": 0.3333333333333333,
+          "full_party_avg_hp_frac": 0.122,
+          "solo_sum_v": 0.0,
+          "synergy": 0.36383333333333334,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.09095833333333334,
+              "share_pct": 25.0
+            },
+            "Kineticist_12": {
+              "phi": 0.09095833333333334,
+              "share_pct": 25.0
+            },
+            "Psychic_12": {
+              "phi": 0.09095833333333334,
+              "share_pct": 25.0
+            },
+            "ShadowWizard_12": {
+              "phi": 0.09095833333333334,
+              "share_pct": 25.0
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 14,
+            "shadow_disbelieved": 7,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 13,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 3,
+            "firearm_misfires": 2,
+            "firearm_explosions": 1
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.36383333333333334,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.122
+            }
+          }
+        },
+        "high_sr_demon": {
+          "full_party_v": 0.0,
+          "full_party_win_rate": 0.0,
+          "full_party_avg_hp_frac": 0.0,
+          "solo_sum_v": 0.0,
+          "synergy": 0.0,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "Kineticist_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "Psychic_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            },
+            "ShadowWizard_12": {
+              "phi": 0.0,
+              "share_pct": 0.0
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 5,
+            "shadow_disbelieved": 2,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 13,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 2,
+            "firearm_misfires": 1,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            }
+          }
+        },
+        "fear_aura_undead": {
+          "full_party_v": 0.72175,
+          "full_party_win_rate": 0.6666666666666666,
+          "full_party_avg_hp_frac": 0.22033333333333335,
+          "solo_sum_v": 0.0,
+          "synergy": 0.72175,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.270625,
+              "share_pct": 37.49567024593003
+            },
+            "Kineticist_12": {
+              "phi": 0.15834722222222222,
+              "share_pct": 21.93934495631759
+            },
+            "Psychic_12": {
+              "phi": 0.142125,
+              "share_pct": 19.69172151021822
+            },
+            "ShadowWizard_12": {
+              "phi": 0.15065277777777777,
+              "share_pct": 20.873263287534158
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 7,
+            "shadow_disbelieved": 2,
+            "psychic_emotion_blocks": 8,
+            "kinetic_burn_taken": 21,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 17,
+            "firearm_misfires": 2,
+            "firearm_explosions": 1
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.35991666666666666,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.10633333333333334
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.38549999999999995,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.20866666666666667
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.3368333333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.014
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.72175,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.22033333333333335
+            }
+          }
+        },
+        "high_will_archmage": {
+          "full_party_v": 0.7404166666666666,
+          "full_party_win_rate": 0.6666666666666666,
+          "full_party_avg_hp_frac": 0.295,
+          "solo_sum_v": 0.0,
+          "synergy": 0.7404166666666666,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.09672916666666664,
+              "share_pct": 13.064153066966796
+            },
+            "Kineticist_12": {
+              "phi": 0.22270138888888888,
+              "share_pct": 30.07784655786907
+            },
+            "Psychic_12": {
+              "phi": 0.15078472222222222,
+              "share_pct": 20.36484712061527
+            },
+            "ShadowWizard_12": {
+              "phi": 0.2702013888888889,
+              "share_pct": 36.49315325454887
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 5,
+            "shadow_disbelieved": 1,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 10,
+            "mythic_surges_used": 0,
+            "mythic_surges_converted": 0,
+            "amazing_initiative_uses": 0,
+            "firearm_touch_shots": 6,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.3968333333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.254
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.35824999999999996,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.09966666666666667
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.34091666666666665,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.030333333333333334
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.7188333333333333,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.20866666666666667
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.7404166666666666,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.295
+            }
+          }
+        }
+      }
+    },
+    "tier4_mythic_t3_4pc": {
+      "slots": [
+        "Gunslinger_12",
+        "Kineticist_12",
+        "Psychic_12",
+        "ShadowWizard_12"
+      ],
+      "overall": {
+        "full_party_v": 1.1374166666666667,
+        "full_party_win_rate": 1.0,
+        "full_party_avg_hp_frac": 0.5496666666666666,
+        "solo_sum_v": 0.0,
+        "synergy": 1.1374166666666667,
+        "efficiency_error": 0.0,
+        "shapley": {
+          "Gunslinger_12": {
+            "phi": 0.26569444444444446,
+            "share_pct": 23.35946467384668
+          },
+          "Kineticist_12": {
+            "phi": 0.49373611111111115,
+            "share_pct": 43.408552519110074
+          },
+          "Psychic_12": {
+            "phi": 0.17942361111111116,
+            "share_pct": 15.774659926246125
+          },
+          "ShadowWizard_12": {
+            "phi": 0.19856250000000003,
+            "share_pct": 17.45732288079713
+          }
+        },
+        "full_party_telemetry_totals": {
+          "shadow_disbelief_rolls": 16,
+          "shadow_disbelieved": 6,
+          "psychic_emotion_blocks": 5,
+          "kinetic_burn_taken": 41,
+          "mythic_surges_used": 45,
+          "mythic_surges_converted": 25,
+          "amazing_initiative_uses": 91,
+          "firearm_touch_shots": 43,
+          "firearm_misfires": 2,
+          "firearm_explosions": 1
+        },
+        "coalitions": {
+          "0": {
+            "mask": 0,
+            "members": [],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "1": {
+            "mask": 1,
+            "members": [
+              "Gunslinger_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "2": {
+            "mask": 2,
+            "members": [
+              "Kineticist_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "3": {
+            "mask": 3,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12"
+            ],
+            "v": 0.4581666666666666,
+            "win_rate": 0.41666666666666663,
+            "avg_hp_frac": 0.166
+          },
+          "4": {
+            "mask": 4,
+            "members": [
+              "Psychic_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "5": {
+            "mask": 5,
+            "members": [
+              "Gunslinger_12",
+              "Psychic_12"
+            ],
+            "v": 0.08943749999999999,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.024416666666666666
+          },
+          "6": {
+            "mask": 6,
+            "members": [
+              "Kineticist_12",
+              "Psychic_12"
+            ],
+            "v": 0.0868125,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.013916666666666667
+          },
+          "7": {
+            "mask": 7,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "Psychic_12"
+            ],
+            "v": 0.7416458333333333,
+            "win_rate": 0.6666666666666666,
+            "avg_hp_frac": 0.29991666666666666
+          },
+          "8": {
+            "mask": 8,
+            "members": [
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "9": {
+            "mask": 9,
+            "members": [
+              "Gunslinger_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.08752083333333333,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.01675
+          },
+          "10": {
+            "mask": 10,
+            "members": [
+              "Kineticist_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.17502083333333335,
+            "win_rate": 0.16666666666666666,
+            "avg_hp_frac": 0.033416666666666664
+          },
+          "11": {
+            "mask": 11,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.7559166666666666,
+            "win_rate": 0.6666666666666666,
+            "avg_hp_frac": 0.357
+          },
+          "12": {
+            "mask": 12,
+            "members": [
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.0,
+            "win_rate": 0.0,
+            "avg_hp_frac": 0.0
+          },
+          "13": {
+            "mask": 13,
+            "members": [
+              "Gunslinger_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.08485416666666666,
+            "win_rate": 0.08333333333333333,
+            "avg_hp_frac": 0.006083333333333333
+          },
+          "14": {
+            "mask": 14,
+            "members": [
+              "Kineticist_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 0.7265416666666666,
+            "win_rate": 0.6666666666666666,
+            "avg_hp_frac": 0.2395
+          },
+          "15": {
+            "mask": 15,
+            "members": [
+              "Gunslinger_12",
+              "Kineticist_12",
+              "Psychic_12",
+              "ShadowWizard_12"
+            ],
+            "v": 1.1374166666666667,
+            "win_rate": 1.0,
+            "avg_hp_frac": 0.5496666666666666
+          }
+        }
+      },
+      "per_stratum": {
+        "high_ac_juggernaut": {
+          "full_party_v": 1.1146666666666667,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.4586666666666666,
+          "solo_sum_v": 0.0,
+          "synergy": 1.1146666666666667,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.12838194444444445,
+              "share_pct": 11.51751893939394
+            },
+            "Kineticist_12": {
+              "phi": 0.36940972222222224,
+              "share_pct": 33.140824362041464
+            },
+            "Psychic_12": {
+              "phi": 0.24746527777777777,
+              "share_pct": 22.200832336523128
+            },
+            "ShadowWizard_12": {
+              "phi": 0.36940972222222224,
+              "share_pct": 33.140824362041464
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 7,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 14,
+            "mythic_surges_used": 12,
+            "mythic_surges_converted": 7,
+            "amazing_initiative_uses": 32,
+            "firearm_touch_shots": 15,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.36583333333333334,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.13
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.7230833333333333,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.22566666666666668
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1146666666666667,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.4586666666666666
+            }
+          }
+        },
+        "high_sr_demon": {
+          "full_party_v": 1.1185833333333333,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.47433333333333333,
+          "solo_sum_v": 0.0,
+          "synergy": 1.1185833333333333,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.3403680555555555,
+              "share_pct": 30.428493382006003
+            },
+            "Kineticist_12": {
+              "phi": 0.4576180555555555,
+              "share_pct": 40.91050187489136
+            },
+            "Psychic_12": {
+              "phi": 0.28422916666666664,
+              "share_pct": 25.409744468449677
+            },
+            "ShadowWizard_12": {
+              "phi": 0.03636805555555554,
+              "share_pct": 3.251260274652958
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 1,
+            "shadow_disbelieved": 0,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 10,
+            "mythic_surges_used": 20,
+            "mythic_surges_converted": 8,
+            "amazing_initiative_uses": 31,
+            "firearm_touch_shots": 6,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.3458333333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.049999999999999996
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 1.0908333333333333,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.3633333333333333
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.34725,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.05566666666666667
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.35175,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.07366666666666667
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1185833333333333,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.47433333333333333
+            }
+          }
+        },
+        "fear_aura_undead": {
+          "full_party_v": 1.1779166666666667,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.7116666666666666,
+          "solo_sum_v": 0.0,
+          "synergy": 1.1779166666666667,
+          "efficiency_error": 0.0,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.3350277777777778,
+              "share_pct": 28.442400660299494
+            },
+            "Kineticist_12": {
+              "phi": 0.5197361111111112,
+              "share_pct": 44.12333451243958
+            },
+            "Psychic_12": {
+              "phi": 0.06315277777777781,
+              "share_pct": 5.361396061785169
+            },
+            "ShadowWizard_12": {
+              "phi": 0.26,
+              "share_pct": 22.072868765475768
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 6,
+            "shadow_disbelieved": 5,
+            "psychic_emotion_blocks": 5,
+            "kinetic_burn_taken": 10,
+            "mythic_surges_used": 4,
+            "mythic_surges_converted": 4,
+            "amazing_initiative_uses": 14,
+            "firearm_touch_shots": 12,
+            "firearm_misfires": 0,
+            "firearm_explosions": 0
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.74275,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.30433333333333334
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.74725,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.32233333333333336
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.34325,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.03966666666666666
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1661666666666666,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.6646666666666666
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.33941666666666664,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.024333333333333332
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.7219166666666667,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.221
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1779166666666667,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.7116666666666666
+            }
+          }
+        },
+        "high_will_archmage": {
+          "full_party_v": 1.1385,
+          "full_party_win_rate": 1.0,
+          "full_party_avg_hp_frac": 0.5539999999999999,
+          "solo_sum_v": 0.0,
+          "synergy": 1.1385,
+          "efficiency_error": 2.220446049250313e-16,
+          "shapley": {
+            "Gunslinger_12": {
+              "phi": 0.25899999999999995,
+              "share_pct": 22.749231444883613
+            },
+            "Kineticist_12": {
+              "phi": 0.6281805555555555,
+              "share_pct": 55.17615771238959
+            },
+            "Psychic_12": {
+              "phi": 0.12284722222222225,
+              "share_pct": 10.790269848240865
+            },
+            "ShadowWizard_12": {
+              "phi": 0.1284722222222222,
+              "share_pct": 11.284340994485921
+            }
+          },
+          "full_party_telemetry": {
+            "shadow_disbelief_rolls": 2,
+            "shadow_disbelieved": 1,
+            "psychic_emotion_blocks": 0,
+            "kinetic_burn_taken": 7,
+            "mythic_surges_used": 9,
+            "mythic_surges_converted": 6,
+            "amazing_initiative_uses": 14,
+            "firearm_touch_shots": 10,
+            "firearm_misfires": 2,
+            "firearm_explosions": 1
+          },
+          "coalitions": {
+            "0": {
+              "mask": 0,
+              "members": [],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "1": {
+              "mask": 1,
+              "members": [
+                "Gunslinger_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "2": {
+              "mask": 2,
+              "members": [
+                "Kineticist_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "3": {
+              "mask": 3,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12"
+              ],
+              "v": 0.7440833333333333,
+              "win_rate": 0.6666666666666666,
+              "avg_hp_frac": 0.3096666666666667
+            },
+            "4": {
+              "mask": 4,
+              "members": [
+                "Psychic_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "5": {
+              "mask": 5,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12"
+              ],
+              "v": 0.35774999999999996,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.09766666666666667
+            },
+            "6": {
+              "mask": 6,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 0.34725,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.05566666666666667
+            },
+            "7": {
+              "mask": 7,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12"
+              ],
+              "v": 1.1285,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.514
+            },
+            "8": {
+              "mask": 8,
+              "members": [
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "9": {
+              "mask": 9,
+              "members": [
+                "Gunslinger_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.3500833333333333,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.067
+            },
+            "10": {
+              "mask": 10,
+              "members": [
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.35683333333333334,
+              "win_rate": 0.3333333333333333,
+              "avg_hp_frac": 0.09399999999999999
+            },
+            "11": {
+              "mask": 11,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1444166666666666,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.5776666666666667
+            },
+            "12": {
+              "mask": 12,
+              "members": [
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "13": {
+              "mask": 13,
+              "members": [
+                "Gunslinger_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 0.0,
+              "win_rate": 0.0,
+              "avg_hp_frac": 0.0
+            },
+            "14": {
+              "mask": 14,
+              "members": [
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1094166666666667,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.43766666666666665
+            },
+            "15": {
+              "mask": 15,
+              "members": [
+                "Gunslinger_12",
+                "Kineticist_12",
+                "Psychic_12",
+                "ShadowWizard_12"
+              ],
+              "v": 1.1385,
+              "win_rate": 1.0,
+              "avg_hp_frac": 0.5539999999999999
+            }
+          }
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "tier4_specialist_vs_core_baseline": {
+      "overall": {
+        "v_delta": -0.1889375000000001,
+        "win_rate_lift": -0.16666666666666663,
+        "hp_remaining_lift": -0.08908333333333335,
+        "role_shapley_shift": {
+          "slot_0_Gunslinger_12_vs_Fighter_12": {
+            "phi_delta": -0.17704166666666668,
+            "share_pct_delta": -20.08246360354487
+          },
+          "slot_1_Kineticist_12_vs_Wizard_12": {
+            "phi_delta": 0.025579861111111088,
+            "share_pct_delta": 11.529970062620318
+          },
+          "slot_2_Psychic_12_vs_Cleric_12": {
+            "phi_delta": -0.05480208333333336,
+            "share_pct_delta": -2.3368624443046535
+          },
+          "slot_3_ShadowWizard_12_vs_Rogue_12": {
+            "phi_delta": 0.017326388888888877,
+            "share_pct_delta": 10.889355985229216
+          }
+        }
+      },
+      "per_stratum": {
+        "high_ac_juggernaut": {
+          "v_delta": 0.36383333333333334,
+          "win_rate_lift": 0.3333333333333333,
+          "hp_remaining_lift": 0.122,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Fighter_12": {
+              "phi_delta": 0.09095833333333334,
+              "share_pct_delta": 25.0
+            },
+            "slot_1_Kineticist_12_vs_Wizard_12": {
+              "phi_delta": 0.09095833333333334,
+              "share_pct_delta": 25.0
+            },
+            "slot_2_Psychic_12_vs_Cleric_12": {
+              "phi_delta": 0.09095833333333334,
+              "share_pct_delta": 25.0
+            },
+            "slot_3_ShadowWizard_12_vs_Rogue_12": {
+              "phi_delta": 0.09095833333333334,
+              "share_pct_delta": 25.0
+            }
+          }
+        },
+        "high_sr_demon": {
+          "v_delta": -0.36941666666666667,
+          "win_rate_lift": -0.3333333333333333,
+          "hp_remaining_lift": -0.14433333333333334,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Fighter_12": {
+              "phi_delta": -0.12143055555555556,
+              "share_pct_delta": -32.8708925483119
+            },
+            "slot_1_Kineticist_12_vs_Wizard_12": {
+              "phi_delta": -0.0051250000000000046,
+              "share_pct_delta": -1.3873223550642917
+            },
+            "slot_2_Psychic_12_vs_Cleric_12": {
+              "phi_delta": -0.12143055555555556,
+              "share_pct_delta": -32.8708925483119
+            },
+            "slot_3_ShadowWizard_12_vs_Rogue_12": {
+              "phi_delta": -0.12143055555555556,
+              "share_pct_delta": -32.8708925483119
+            }
+          }
+        },
+        "fear_aura_undead": {
+          "v_delta": -0.3624166666666667,
+          "win_rate_lift": -0.33333333333333337,
+          "hp_remaining_lift": -0.11633333333333332,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Fighter_12": {
+              "phi_delta": -0.21699999999999997,
+              "share_pct_delta": -7.481270568827846
+            },
+            "slot_1_Kineticist_12_vs_Wizard_12": {
+              "phi_delta": -0.0756388888888889,
+              "share_pct_delta": 0.35722863553870354
+            },
+            "slot_2_Psychic_12_vs_Cleric_12": {
+              "phi_delta": -0.09400000000000003,
+              "share_pct_delta": -2.08767895096549
+            },
+            "slot_3_ShadowWizard_12_vs_Rogue_12": {
+              "phi_delta": 0.02422222222222223,
+              "share_pct_delta": 9.211720884254632
+            }
+          }
+        },
+        "high_will_archmage": {
+          "v_delta": -0.38775000000000015,
+          "win_rate_lift": -0.33333333333333337,
+          "hp_remaining_lift": -0.21766666666666673,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Fighter_12": {
+              "phi_delta": -0.4606944444444445,
+              "share_pct_delta": -36.34553324809698
+            },
+            "slot_1_Kineticist_12_vs_Wizard_12": {
+              "phi_delta": 0.09212499999999996,
+              "share_pct_delta": 18.50363569461994
+            },
+            "slot_2_Psychic_12_vs_Cleric_12": {
+              "phi_delta": -0.09473611111111108,
+              "share_pct_delta": -1.3979686571953316
+            },
+            "slot_3_ShadowWizard_12_vs_Rogue_12": {
+              "phi_delta": 0.07555555555555554,
+              "share_pct_delta": 19.23986621067238
+            }
+          }
+        }
+      }
+    },
+    "tier4_mythic_t3_vs_tier4_specialist": {
+      "overall": {
+        "v_delta": 0.6809166666666667,
+        "win_rate_lift": 0.5833333333333334,
+        "hp_remaining_lift": 0.3903333333333333,
+        "role_shapley_shift": {
+          "slot_0_Gunslinger_12_vs_Gunslinger_12": {
+            "phi_delta": 0.15111631944444445,
+            "share_pct_delta": -1.739796005233277
+          },
+          "slot_1_Kineticist_12_vs_Kineticist_12": {
+            "phi_delta": 0.37573437500000006,
+            "share_pct_delta": 17.559322264759338
+          },
+          "slot_2_Psychic_12_vs_Psychic_12": {
+            "phi_delta": 0.08345659722222226,
+            "share_pct_delta": -5.2476870373659015
+          },
+          "slot_3_ShadowWizard_12_vs_ShadowWizard_12": {
+            "phi_delta": 0.07060937500000003,
+            "share_pct_delta": -10.571839222160154
+          }
+        }
+      },
+      "per_stratum": {
+        "high_ac_juggernaut": {
+          "v_delta": 0.7508333333333334,
+          "win_rate_lift": 0.6666666666666667,
+          "hp_remaining_lift": 0.3366666666666666,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Gunslinger_12": {
+              "phi_delta": 0.037423611111111116,
+              "share_pct_delta": -13.48248106060606
+            },
+            "slot_1_Kineticist_12_vs_Kineticist_12": {
+              "phi_delta": 0.2784513888888889,
+              "share_pct_delta": 8.140824362041464
+            },
+            "slot_2_Psychic_12_vs_Psychic_12": {
+              "phi_delta": 0.15650694444444443,
+              "share_pct_delta": -2.7991676634768723
+            },
+            "slot_3_ShadowWizard_12_vs_ShadowWizard_12": {
+              "phi_delta": 0.2784513888888889,
+              "share_pct_delta": 8.140824362041464
+            }
+          }
+        },
+        "high_sr_demon": {
+          "v_delta": 1.1185833333333333,
+          "win_rate_lift": 1.0,
+          "hp_remaining_lift": 0.47433333333333333,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Gunslinger_12": {
+              "phi_delta": 0.3403680555555555,
+              "share_pct_delta": 30.428493382006003
+            },
+            "slot_1_Kineticist_12_vs_Kineticist_12": {
+              "phi_delta": 0.4576180555555555,
+              "share_pct_delta": 40.91050187489136
+            },
+            "slot_2_Psychic_12_vs_Psychic_12": {
+              "phi_delta": 0.28422916666666664,
+              "share_pct_delta": 25.409744468449677
+            },
+            "slot_3_ShadowWizard_12_vs_ShadowWizard_12": {
+              "phi_delta": 0.03636805555555554,
+              "share_pct_delta": 3.251260274652958
+            }
+          }
+        },
+        "fear_aura_undead": {
+          "v_delta": 0.4561666666666667,
+          "win_rate_lift": 0.33333333333333337,
+          "hp_remaining_lift": 0.4913333333333332,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Gunslinger_12": {
+              "phi_delta": 0.06440277777777781,
+              "share_pct_delta": -9.053269585630535
+            },
+            "slot_1_Kineticist_12_vs_Kineticist_12": {
+              "phi_delta": 0.361388888888889,
+              "share_pct_delta": 22.183989556121986
+            },
+            "slot_2_Psychic_12_vs_Psychic_12": {
+              "phi_delta": -0.0789722222222222,
+              "share_pct_delta": -14.330325448433051
+            },
+            "slot_3_ShadowWizard_12_vs_ShadowWizard_12": {
+              "phi_delta": 0.10934722222222223,
+              "share_pct_delta": 1.1996054779416099
+            }
+          }
+        },
+        "high_will_archmage": {
+          "v_delta": 0.39808333333333346,
+          "win_rate_lift": 0.33333333333333337,
+          "hp_remaining_lift": 0.25899999999999995,
+          "role_shapley_shift": {
+            "slot_0_Gunslinger_12_vs_Gunslinger_12": {
+              "phi_delta": 0.1622708333333333,
+              "share_pct_delta": 9.685078377916817
+            },
+            "slot_1_Kineticist_12_vs_Kineticist_12": {
+              "phi_delta": 0.4054791666666666,
+              "share_pct_delta": 25.09831115452052
+            },
+            "slot_2_Psychic_12_vs_Psychic_12": {
+              "phi_delta": -0.027937499999999976,
+              "share_pct_delta": -9.574577272374405
+            },
+            "slot_3_ShadowWizard_12_vs_ShadowWizard_12": {
+              "phi_delta": -0.14172916666666668,
+              "share_pct_delta": -25.20881226006295
+            }
+          }
+        }
+      }
+    }
+  }
+}
