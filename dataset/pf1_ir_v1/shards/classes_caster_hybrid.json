@@ -139,7 +139,8 @@
       "errata_count": 1,
       "open_prd_errata_verified": true,
       "original_book_verified": false
-    }
+    },
+    "alignment_restriction": "Any (within one step of deity)"
   },
   {
     "entity_type": "class",
@@ -281,7 +282,8 @@
       "errata_count": 1,
       "open_prd_errata_verified": true,
       "original_book_verified": false
-    }
+    },
+    "alignment_restriction": "Any"
   },
   {
     "entity_type": "class",
@@ -523,7 +525,8 @@
       "errata_count": 3,
       "open_prd_errata_verified": true,
       "original_book_verified": false
-    }
+    },
+    "alignment_restriction": "Any"
   },
   {
     "entity_type": "class",
@@ -709,6 +712,16 @@
         "activation": "passive",
         "summary": "All simple weapons and bombs, light armor, no shields.",
         "bonuses": []
+      },
+      {
+        "id": "class_feature:alchemist:poison_immunity",
+        "name": "Poison Immunity",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "At 10th level, an alchemist becomes completely immune to poison.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player's Guide",
+        "applicable_errata": "APG p. 28; distinct from Poison Resistance (+2/+4/+6 at 2nd/5th/8th) so archetypes such as Grenadier and Beastmorph can replace it cleanly."
       }
     ],
     "interaction_hooks": [
@@ -721,7 +734,8 @@
       "extract_dc",
       "discovery_count",
       "poison_resistance",
-      "swift_alchemy"
+      "swift_alchemy",
+      "poison_immunity"
     ],
     "skill_ranks_per_level": 4,
     "applicable_errata": [
@@ -741,6 +755,7 @@
       "errata_count": 2,
       "open_prd_errata_verified": true,
       "original_book_verified": false
-    }
+    },
+    "alignment_restriction": "Any"
   }
 ]

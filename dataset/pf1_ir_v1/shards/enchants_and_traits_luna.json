@@ -1,0 +1,718 @@
+{
+  "enchantments": [
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:keen",
+      "name": "Keen",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [
+        "feat:improved_critical"
+      ],
+      "mechanics": "Doubles threat range for piercing or slashing weapon; does not stack with Improved Critical.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "Paizo FAQ: does not stack with Improved Critical.",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:furious",
+      "name": "Furious",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "While raging, weapon enhancement bonus increases by 2.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:courageous",
+      "name": "Courageous",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Increases morale bonuses on saving throws against fear by 2; no effect on rage Strength or Constitution.",
+      "source_book": "Ultimate Equipment",
+      "applicable_errata": "Paizo FAQ limits this ability to morale bonuses on saves against fear.",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:spell_storing",
+      "name": "Spell Storing",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Stores one targeted spell of 3rd level or lower for release on a hit.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:ghost_touch",
+      "name": "Ghost Touch",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals full damage to incorporeal creatures.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:holy",
+      "name": "Holy",
+      "applies_to": "weapon",
+      "plus_equivalent": 2,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +2d6 damage to evil creatures and bypasses DR/good.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:unholy",
+      "name": "Unholy",
+      "applies_to": "weapon",
+      "plus_equivalent": 2,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +2d6 damage to good creatures and bypasses DR/evil.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:axiomatic",
+      "name": "Axiomatic",
+      "applies_to": "weapon",
+      "plus_equivalent": 2,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +2d6 damage to chaotic creatures and bypasses DR/law.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:anarchic",
+      "name": "Anarchic",
+      "applies_to": "weapon",
+      "plus_equivalent": 2,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +2d6 damage to lawful creatures and bypasses DR/chaos.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:bane",
+      "name": "Bane",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Against designated creature type, gains +2 enhancement and deals +2d6 damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:agile",
+      "name": "Agile",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Adds Dexterity modifier to damage with a finessable weapon.",
+      "source_book": "Ultimate Equipment",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:dueling_psfg",
+      "name": "Dueling (PSFG)",
+      "applies_to": "weapon",
+      "plus_equivalent": 0,
+      "flat_gp_cost": 14000,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Grants +4 enhancement bonus to initiative and luck bonus on certain checks; distinct from APG Dueling.",
+      "source_book": "Pathfinder Society Field Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:flaming",
+      "name": "Flaming",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +1d6 fire damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:frost",
+      "name": "Frost",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +1d6 cold damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:shock",
+      "name": "Shock",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +1d6 electricity damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:corrosive",
+      "name": "Corrosive",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Deals +1d6 acid damage.",
+      "source_book": "Ultimate Equipment",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:conductive",
+      "name": "Conductive",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Channels a spell-like or supernatural ability through a hit once per round.",
+      "source_book": "Ultimate Equipment",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:cruel",
+      "name": "Cruel",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Sickens shaken foes hit by the weapon.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:menacing",
+      "name": "Menacing",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Grants +2 bonus on flanking attack rolls.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:training",
+      "name": "Training",
+      "applies_to": "weapon",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Grants one combat feat while wielded; wielder must meet its prerequisites.",
+      "source_book": "Weapon Master's Handbook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:fortification_light",
+      "name": "Fortification, Light",
+      "applies_to": "armor",
+      "plus_equivalent": 1,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "25% chance to negate critical hits and sneak attack damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:fortification_moderate",
+      "name": "Fortification, Moderate",
+      "applies_to": "armor",
+      "plus_equivalent": 3,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "50% chance to negate critical hits and sneak attack damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:fortification_heavy",
+      "name": "Fortification, Heavy",
+      "applies_to": "armor",
+      "plus_equivalent": 5,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "75% chance to negate critical hits and sneak attack damage.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:wild",
+      "name": "Wild",
+      "applies_to": "armor",
+      "plus_equivalent": 3,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Retains armor bonus while wearer is in Wild Shape; melded armor retains ACP, ASF, and speed penalties.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "Paizo FAQ: melded armor retains ACP, ASF, and speed penalties.",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "enchantment",
+      "id": "enchantment:animated",
+      "name": "Animated",
+      "applies_to": "shield",
+      "plus_equivalent": 2,
+      "flat_gp_cost": 0,
+      "requires_plus1_base": true,
+      "stacking_exclusions": [],
+      "mechanics": "Shield can protect wielder while floating, leaving hands free.",
+      "source_book": "Core Rulebook",
+      "applicable_errata": "",
+      "original_book_verified": false
+    }
+  ],
+  "iconic_traits": [
+    {
+      "entity_type": "trait",
+      "id": "trait:reactionary",
+      "name": "Reactionary",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "init",
+          "bonus_type": "trait",
+          "formula": "2",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+2 trait bonus to initiative.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:magical_lineage",
+      "name": "Magical Lineage",
+      "trait_category": "magic",
+      "bonuses": [],
+      "mechanics": "Reduce metamagic level adjustment by 1 for one chosen spell.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:wayang_spellhunter",
+      "name": "Wayang Spellhunter",
+      "trait_category": "regional",
+      "bonuses": [],
+      "mechanics": "Reduce metamagic level adjustment by 1 for a chosen spell of 3rd level or lower; stacks with Magical Lineage from a different trait category.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:fates_favored",
+      "name": "Fate's Favored",
+      "trait_category": "faith",
+      "bonuses": [],
+      "mechanics": "Whenever you are under the effect of a luck bonus of any kind, that bonus increases by 1. Does NOT grant a standalone +1 luck bonus when no luck bonus is active.",
+      "source_book": "Ultimate Campaign",
+      "applicable_errata": "",
+      "original_book_verified": false,
+      "luck_bonus_amplifier": 1
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:indomitable_faith",
+      "name": "Indomitable Faith",
+      "trait_category": "faith",
+      "bonuses": [
+        {
+          "target": "will",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 trait bonus on Will saves.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:defender_of_the_society",
+      "name": "Defender of the Society",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "ac",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": "while wearing medium or heavy armor"
+        }
+      ],
+      "mechanics": "+1 trait bonus to AC in medium or heavy armor.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:clever_wordplay",
+      "name": "Clever Wordplay",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Use Intelligence instead of Charisma for one chosen Charisma-based skill.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:pragmatic_activator",
+      "name": "Pragmatic Activator",
+      "trait_category": "magic",
+      "bonuses": [],
+      "mechanics": "Use Intelligence instead of Charisma for Use Magic Device.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:bred_for_war",
+      "name": "Bred for War",
+      "trait_category": "race/human",
+      "bonuses": [
+        {
+          "target": "cmb",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 trait bonus to CMB.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:heirloom_weapon",
+      "name": "Heirloom Weapon",
+      "trait_category": "equipment",
+      "bonuses": [],
+      "mechanics": "Post-errata: choose proficiency, +2 CMB, or +1 attack of opportunity with one specific mundane non-masterwork weapon.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "Post-errata selection is limited to one specific mundane non-masterwork weapon.",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:adopted",
+      "name": "Adopted",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Gain a race trait from another race, subject to its requirements.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:seeker",
+      "name": "Seeker",
+      "trait_category": "social",
+      "bonuses": [
+        {
+          "target": "perception",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 trait bonus to Perception; Perception is a class skill.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:blade_of_the_society",
+      "name": "Blade of the Society",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "sneak_dice",
+          "bonus_type": "untyped",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 damage per sneak attack die.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:rich_parents",
+      "name": "Rich Parents",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Gain 900 gp additional starting wealth.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:focused_mind",
+      "name": "Focused Mind",
+      "trait_category": "magic",
+      "bonuses": [
+        {
+          "target": "skills",
+          "bonus_type": "trait",
+          "formula": "2",
+          "condition": "concentration checks"
+        }
+      ],
+      "mechanics": "+2 trait bonus on concentration checks.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:desperate_focus",
+      "name": "Desperate Focus",
+      "trait_category": "magic",
+      "bonuses": [
+        {
+          "target": "skills",
+          "bonus_type": "trait",
+          "formula": "2",
+          "condition": "concentration checks"
+        }
+      ],
+      "mechanics": "+2 trait bonus on concentration checks.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:tactician",
+      "name": "Tactician",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "init",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 trait bonus to initiative and once per day +2 bonus on an attack of opportunity.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:suspicious",
+      "name": "Suspicious",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Gain a bonus on Sense Motive checks against Bluff.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:armor_expert",
+      "name": "Armor Expert",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "skills",
+          "bonus_type": "trait",
+          "formula": "-1",
+          "condition": "armor check penalty"
+        }
+      ],
+      "mechanics": "-1 armor check penalty.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:dangerously_curious",
+      "name": "Dangerously Curious",
+      "trait_category": "magic",
+      "bonuses": [
+        {
+          "target": "skills",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": "Use Magic Device"
+        }
+      ],
+      "mechanics": "+1 trait bonus to Use Magic Device; it is a class skill.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:bruising_intellect",
+      "name": "Bruising Intellect",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Use Intelligence instead of Charisma for Intimidate.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:student_of_philosophy",
+      "name": "Student of Philosophy",
+      "trait_category": "social",
+      "bonuses": [],
+      "mechanics": "Use Intelligence instead of Charisma for Diplomacy checks to persuade and Bluff checks to deceive.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:empathetic_diplomat",
+      "name": "Empathetic Diplomat",
+      "trait_category": "religion",
+      "bonuses": [],
+      "mechanics": "Use Wisdom instead of Charisma for Diplomacy.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:irrepressible",
+      "name": "Irrepressible",
+      "trait_category": "faith",
+      "bonuses": [],
+      "mechanics": "Use Charisma instead of Wisdom on Will saves against charm and compulsion.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    },
+    {
+      "entity_type": "trait",
+      "id": "trait:deft_dodger",
+      "name": "Deft Dodger",
+      "trait_category": "combat",
+      "bonuses": [
+        {
+          "target": "ref",
+          "bonus_type": "trait",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "mechanics": "+1 trait bonus on Reflex saves.",
+      "source_book": "Advanced Player's Guide",
+      "applicable_errata": "",
+      "original_book_verified": false
+    }
+  ]
+}

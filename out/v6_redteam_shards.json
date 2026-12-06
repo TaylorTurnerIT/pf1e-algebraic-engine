@@ -1,0 +1,344 @@
+{
+  "summary": {
+    "shards_audited": 9,
+    "total_defects": 29,
+    "critical": 0,
+    "major": 29,
+    "minor": 0
+  },
+  "defects": [
+    {
+      "id": "RT-001",
+      "severity": "major",
+      "shard": "classes_prestige_luna.json",
+      "record_id": "class:hellknight",
+      "field": "entry_prereqs.special",
+      "current_value": "Slay a devil in single combat.",
+      "correct_pf1e_value": "Slay a devil with Hit Dice greater than the character level; a Hellknight must witness the victory.",
+      "pf1e_source_citation": "Pathfinder RPG: The Inner Sea World Guide, Hellknight prestige class, Requirements; Archives of Nethys, https://www.aonprd.com/PrestigeClassesDisplay.aspx?ItemName=Hellknight",
+      "proof_impact": "The current rule can admit characters who kill a weaker devil or whose victory is unwitnessed, and can reject valid witnessed kills due to the invented single-combat requirement."
+    },
+    {
+      "id": "RT-002",
+      "severity": "major",
+      "shard": "classes_prestige_luna.json",
+      "record_id": "class:dragon_disciple",
+      "field": "entry_prereqs.special",
+      "current_value": "Nondragon; Draconic language.",
+      "correct_pf1e_value": "Include: A sorcerer entrant must have the draconic bloodline. A character taking sorcerer levels after entering Dragon Disciple must also select the draconic bloodline.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Dragon Disciple prestige class, Requirements; Archives of Nethys, https://www.aonprd.com/PrestigeClassesDisplay.aspx?ItemName=Dragon%20Disciple",
+      "proof_impact": "The missing prerequisite permits an ineligible non-draconic-bloodline sorcerer to enter and permits later incompatible sorcerer advancement."
+    },
+    {
+      "id": "RT-003",
+      "severity": "major",
+      "shard": "archetypes_caster_luna.json",
+      "record_id": "archetype:sorcerer:crossblooded",
+      "field": "mutually_exclusive_with",
+      "current_value": null,
+      "correct_pf1e_value": [
+        "archetype:sorcerer:wildblooded-sylvan",
+        "archetype:sorcerer:wildblooded-sage"
+      ],
+      "pf1e_source_citation": "Pathfinder RPG Ultimate Magic, Crossblooded and Wildblooded sorcerer archetypes; Archives of Nethys, https://www.aonprd.com/Archetypes.aspx?Class=Sorcerer",
+      "proof_impact": "Both archetypes alter the sorcerer bloodline. Omitting the incompatibility allows two mutually exclusive bloodline rewrites in one build."
+    },
+    {
+      "id": "RT-004",
+      "severity": "major",
+      "shard": "archetypes_caster_luna.json",
+      "record_id": "archetype:paladin:oath-of-vengeance",
+      "field": "mutually_exclusive_with",
+      "current_value": null,
+      "correct_pf1e_value": [
+        "archetype:paladin:hospitaler"
+      ],
+      "pf1e_source_citation": "Pathfinder RPG Advanced Class Guide, Oath of Vengeance; Pathfinder RPG Advanced Player’s Guide, Hospitaler; Archives of Nethys, https://www.aonprd.com/Archetypes.aspx?Class=Paladin",
+      "proof_impact": "Both archetypes alter smite evil and channel positive energy. The missing cross-reference can apply conflicting progressions to the same paladin features."
+    },
+    {
+      "id": "RT-005",
+      "severity": "major",
+      "shard": "archetypes_caster_luna.json",
+      "record_id": "archetype:inquisitor:sacred-huntsmaster",
+      "field": "mutually_exclusive_with",
+      "current_value": null,
+      "correct_pf1e_value": [
+        "archetype:inquisitor:sanctified-slayer"
+      ],
+      "pf1e_source_citation": "Pathfinder RPG Advanced Class Guide, Sacred Huntsmaster and Sanctified Slayer; Archives of Nethys, https://www.aonprd.com/Archetypes.aspx?Class=Inquisitor",
+      "proof_impact": "Both replace judgment. The missing exclusion can erase and then replace the same class feature twice."
+    },
+    {
+      "id": "RT-006",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:blinded",
+      "field": "bonuses[1]",
+      "current_value": "-4 penalty to all skills.",
+      "correct_pf1e_value": "-4 penalty only on most Strength- and Dexterity-based skill checks; separately, sight-dependent checks fail and opposed Perception checks take -4.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Blinded, p. 565; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "A blanket skills penalty incorrectly lowers Intelligence-, Wisdom-, and Charisma-based checks, changing skill tests and proof outcomes."
+    },
+    {
+      "id": "RT-007",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:dazzled",
+      "field": "bonuses[1]",
+      "current_value": "-1 penalty to Perception.",
+      "correct_pf1e_value": "-1 penalty only on sight-based Perception checks.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Dazzled, p. 566; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "A blanket Perception penalty affects hearing, smell, and other nonvisual checks that should not be penalized."
+    },
+    {
+      "id": "RT-008",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:deafened",
+      "field": "bonuses",
+      "current_value": "[]",
+      "correct_pf1e_value": "Include -4 initiative; automatic failure on hearing-based Perception checks; and 20% spell failure for spells with verbal components.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Deafened, p. 566; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "Omitting these effects overstates initiative and spell reliability and allows hearing-based checks that must fail."
+    },
+    {
+      "id": "RT-009",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:invisible",
+      "field": "denies_dex_to_ac",
+      "current_value": false,
+      "correct_pf1e_value": true,
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Invisible, p. 567; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "An invisible attacker treats its target as flat-footed for its attacks. Failing to deny Dexterity to AC can incorrectly prevent hits and sneak attacks."
+    },
+    {
+      "id": "RT-010",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:frightened",
+      "field": "bonuses",
+      "current_value": "No ability-check penalty entry.",
+      "correct_pf1e_value": "Add a -2 penalty to ability checks, in addition to attack rolls, saving throws, and skill checks.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Frightened, p. 567; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "Ability checks remain too high while frightened, affecting combat maneuvers and other checks."
+    },
+    {
+      "id": "RT-011",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:shaken",
+      "field": "bonuses",
+      "current_value": "No ability-check penalty entry.",
+      "correct_pf1e_value": "Add a -2 penalty to ability checks, in addition to attack rolls, saving throws, and skill checks.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Shaken, p. 568; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "Ability checks remain too high while shaken, affecting combat maneuvers and other checks."
+    },
+    {
+      "id": "RT-012",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:sickened",
+      "field": "bonuses",
+      "current_value": "No ability-check penalty entry.",
+      "correct_pf1e_value": "Add a -2 penalty to ability checks, in addition to attack rolls, damage rolls, saving throws, and skill checks.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Sickened, p. 568; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "Ability checks remain too high while sickened, changing combat maneuvers and other checks."
+    },
+    {
+      "id": "RT-013",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:prone",
+      "field": "bonuses[1:3]",
+      "current_value": "Melee attack penalty -4; AC -4 and +4 without target conditions.",
+      "correct_pf1e_value": "Melee attacks take -4; AC takes -4 against melee attacks and gains +4 against ranged attacks.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Prone, p. 568; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "The unconditional AC modifiers cancel each other, so the model applies no prone AC adjustment against either attack type."
+    },
+    {
+      "id": "RT-014",
+      "severity": "major",
+      "shard": "enchants_and_traits_luna.json",
+      "record_id": "trait:fates_favored",
+      "field": "bonuses",
+      "current_value": [
+        {
+          "target": "allSavingThrows",
+          "bonus_type": "luck",
+          "formula": "1",
+          "condition": ""
+        }
+      ],
+      "correct_pf1e_value": [],
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Faith Traits, Fate’s Favored; Archives of Nethys, https://www.aonprd.com/TraitDisplay.aspx?ItemName=Fate%27s%20Favored",
+      "proof_impact": "Fate’s Favored does not grant a standing +1 luck bonus. It increases luck bonuses the character already has by +1, so the current entry creates an unconditional saving-throw bonus."
+    },
+    {
+      "id": "RT-015",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:travel",
+      "field": "domain_spells[8]",
+      "current_value": "Summon monster IX",
+      "correct_pf1e_value": "Gate",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Cleric Domains, Travel domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Travel",
+      "proof_impact": "The incorrect 9th-level domain spell removes Gate and grants an unlisted spell, changing domain access and spell-selection proofs."
+    },
+    {
+      "id": "RT-016",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:travel",
+      "field": "domain_spells[8]",
+      "current_value": "Summon monster IX",
+      "correct_pf1e_value": "Astral projection",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Travel domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Travel",
+      "proof_impact": "The 9th-level spell is wrong and grants an unlisted spell in place of Astral projection."
+    },
+    {
+      "id": "RT-017",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:plant_growth",
+      "field": "domain_spells[2]",
+      "current_value": "Plant growth",
+      "correct_pf1e_value": "Tree shape",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Cleric Domains, Plant domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Plant",
+      "proof_impact": "The 3rd-level domain spell is wrong. Plant growth is not the Plant domain’s 3rd-level spell, so spell access is corrupted."
+    },
+    {
+      "id": "RT-018",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:destruction_rage",
+      "field": "domain_spells[1]",
+      "current_value": "Produce flame",
+      "correct_pf1e_value": "Inflict light wounds",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Cleric Domains, Destruction domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Destruction",
+      "proof_impact": "The 2nd-level spell is not on the Destruction domain list. This grants an incorrect spell and removes Inflict light wounds."
+    },
+    {
+      "id": "RT-019",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:destruction_rage",
+      "field": "domain_spells[1]",
+      "current_value": "Produce flame",
+      "correct_pf1e_value": "Shatter",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Destruction domain and Rage subdomain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Destruction",
+      "proof_impact": "The 2nd-level spell is wrong. This grants Produce flame and removes Shatter from the domain list."
+    },
+    {
+      "id": "RT-020",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:time",
+      "field": "domain_spells[3]",
+      "current_value": "Inflict serious wounds",
+      "correct_pf1e_value": "Inflict critical wounds",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Destruction domain and Rage subdomain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Destruction",
+      "proof_impact": "The 4th-level spell is wrong and changes which domain spell the character can select."
+    },
+    {
+      "id": "RT-021",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:travel",
+      "field": "domain_spells[7]",
+      "current_value": "Astral projection",
+      "correct_pf1e_value": "Phase door",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Travel domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Travel",
+      "proof_impact": "The 8th-level spell is wrong and removes Phase door from the domain list."
+    },
+    {
+      "id": "RT-022",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:liberation",
+      "field": "domain_spells[7]",
+      "current_value": "Refuge",
+      "correct_pf1e_value": "Mind blank",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Liberation domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Liberation",
+      "proof_impact": "The 8th-level spell is wrong. Refuge is repeated from the 7th-level slot and Mind blank is omitted."
+    },
+    {
+      "id": "RT-023",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "bloodline:aberrant",
+      "field": "bonus_spells",
+      "current_value": "[Enlarge person, See invisibility, aberrant, Black tentacles, Evard’s black tentacles, Feeblemind, Disintegrate, Insanity, Shapechange]",
+      "correct_pf1e_value": "[Enlarge person, See invisibility, Alter self, Black tentacles, Feeblemind, Disintegrate, Insanity, Polymorph any object, Shapechange]",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Sorcerer Bloodlines, Aberrant; Archives of Nethys, https://www.aonprd.com/SorcererBloodlines.aspx",
+      "proof_impact": "The list contains a nonexistent spell name, duplicates Black tentacles under two names, and shifts later spells. This corrupts bonus-spell grants and spell access."
+    },
+    {
+      "id": "RT-024",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:fascinated",
+      "field": "bonuses[0]",
+      "current_value": "-4 penalty to all skill checks.",
+      "correct_pf1e_value": "-4 penalty only on skill checks made as reactions.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Fascinated, p. 566; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "The blanket penalty incorrectly lowers ordinary skill checks that are not reactions."
+    },
+    {
+      "id": "RT-025",
+      "severity": "major",
+      "shard": "conditions_luna.json",
+      "record_id": "condition:paralyzed",
+      "field": "bonuses[0:2]",
+      "current_value": "Strength and Dexterity each receive a -5 penalty.",
+      "correct_pf1e_value": "Strength and Dexterity scores are reduced to 0.",
+      "pf1e_source_citation": "Pathfinder RPG Core Rulebook, Appendix 2, Paralyzed, p. 568; https://www.aonprd.com/Rules.aspx?Name=Conditions&Category=Combat",
+      "proof_impact": "Treating ability scores as penalties can produce incorrect score-dependent outcomes, including ability damage and ability-score thresholds."
+    },
+    {
+      "id": "RT-026",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:travel",
+      "field": "domain_spells[7]",
+      "current_value": "Astral projection",
+      "correct_pf1e_value": "Phase door",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Travel domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Travel",
+      "proof_impact": "The 8th-level spell is wrong and removes Phase door from the domain list."
+    },
+    {
+      "id": "RT-027",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:liberation",
+      "field": "domain_spells[7]",
+      "current_value": "Refuge",
+      "correct_pf1e_value": "Mind blank",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Liberation domain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Liberation",
+      "proof_impact": "The 8th-level spell is wrong. Refuge is repeated from the 7th-level slot and Mind blank is omitted."
+    },
+    {
+      "id": "RT-028",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "domain:destruction_rage",
+      "field": "domain_spells[4]",
+      "current_value": "Inflict critical wounds",
+      "correct_pf1e_value": "Shout",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Destruction domain and Rage subdomain; Archives of Nethys, https://www.aonprd.com/DomainDisplay.aspx?ItemName=Destruction",
+      "proof_impact": "The 5th-level spell is wrong and removes Shout from the domain list."
+    },
+    {
+      "id": "RT-029",
+      "severity": "major",
+      "shard": "subclasses_afflictions_luna.json",
+      "record_id": "bloodline:aberrant",
+      "field": "bonus_spells",
+      "current_value": "[Enlarge person, See invisibility, aberrant, Black tentacles, Evard’s black tentacles, Feeblemind, Disintegrate, Insanity, Shapechange]",
+      "correct_pf1e_value": "[Enlarge person, See invisibility, Alter self, Black tentacles, Feeblemind, Disintegrate, Insanity, Polymorph any object, Shapechange]",
+      "pf1e_source_citation": "Pathfinder RPG Advanced Player’s Guide, Sorcerer Bloodlines, Aberrant; Archives of Nethys, https://www.aonprd.com/SorcererBloodlines.aspx",
+      "proof_impact": "The list contains a nonexistent spell name, duplicates Black tentacles under two names, and shifts later spells. This corrupts bonus-spell grants and spell access."
+    }
+  ]
+}

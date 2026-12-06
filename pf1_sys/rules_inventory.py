@@ -2,13 +2,12 @@
 """
 Pathfinder 1st Edition Complete Rules & Corpus Coverage Inventory (`pf1_sys/rules_inventory.py`).
 
-Produces an exact, machine-audited inventory of EVERY Pathfinder 1e subsystem
-against `https://www.d20pfsrd.com/` canonical rules taxonomy:
-  - Raw structured corpora on disk (`pf1-core`, `pf1-content`, `pf1-statblock-library`,
-    `psrd-data`, and `pathfindercommunity`)
-  - Compiled & verified Rules-IR v1.1 (`dataset/pf1_ir_v1/`)
-  - Executable combat engine (`engine/`) and formal Build-Legality Proof Solver (`pf1_sys/build_legality_prover.py`)
-  - Remaining gaps with exact `d20pfsrd.com` reference URLs for future expansion waves.
+Audits all 14 PF1e subsystems across:
+- Raw upstream corpora on disk (`pf1-core`, `pf1-content`, `pf1-statblock-library`, `psrd-data`, `pathfindercommunity`)
+- Compiled Rules-IR v2.0.0 (`dataset/pf1_ir_v1/`)
+- Machine-checked Lean 4.31.0 formal kernel (`formal/PF1e/`, 42 theorems, 0 sorryAx)
+- Z3 5.5.0 SMT full-catalog legality prover (`pf1_sys/z3_legality_prover.py`, 26 tracked axioms)
+- Executable tactical combat engine (`engine/`).
 """
 from __future__ import annotations
 
@@ -41,7 +40,6 @@ def _count_jsonl(p: Path) -> int:
 
 
 def build_rules_inventory() -> Dict[str, Any]:
-    # Exact raw corpus counts on disk
     raw_counts = {
         "pf1_core_classes_yaml": _count_yaml(REPO / "pf1-core/packs/classes"),
         "pf1_core_class_abilities_yaml": _count_yaml(REPO / "pf1-core/packs/class-abilities"),
@@ -68,151 +66,148 @@ def build_rules_inventory() -> Dict[str, Any]:
         "pathfindercommunity_inner_sea_gods_html_mb": round((PC / "inner_sea_gods_dump.html").stat().st_size / 1e6, 2) if (PC / "inner_sea_gods_dump.html").exists() else 0.0,
     }
 
-    # Exact Rules-IR v1.1 compiled counts
     ir_counts = {
         "classes": _count_jsonl(DATASET / "classes.jsonl"),
+        "archetypes": _count_jsonl(DATASET / "archetypes.jsonl"),
+        "conditions": _count_jsonl(DATASET / "conditions.jsonl"),
+        "races": _count_jsonl(DATASET / "races.jsonl"),
+        "traits": _count_jsonl(DATASET / "traits.jsonl"),
+        "weapons": _count_jsonl(DATASET / "weapons.jsonl"),
+        "armors_shields": _count_jsonl(DATASET / "armors_shields.jsonl"),
+        "enchantments": _count_jsonl(DATASET / "enchantments.jsonl"),
+        "subclasses": _count_jsonl(DATASET / "subclasses.jsonl"),
+        "afflictions": _count_jsonl(DATASET / "afflictions.jsonl"),
+        "feats_dag": _count_jsonl(DATASET / "feats_dag.jsonl"),
+        "spells_catalog": _count_jsonl(DATASET / "spells_catalog.jsonl"),
         "items_standalone": _count_jsonl(DATASET / "items_standalone.jsonl"),
         "items_dependent": _count_jsonl(DATASET / "items_dependent.jsonl"),
         "items_deferred": _count_jsonl(DATASET / "items_deferred_queue.jsonl"),
-        "feats": _count_jsonl(DATASET / "feats.jsonl"),
-        "spells": _count_jsonl(DATASET / "spells.jsonl"),
+        "feats_prose": _count_jsonl(DATASET / "feats.jsonl"),
+        "spells_prose": _count_jsonl(DATASET / "spells.jsonl"),
         "buffs": _count_jsonl(DATASET / "buffs.jsonl"),
     }
 
     subsystems: List[Dict[str, Any]] = [
         {
-            "subsystem": "Core, Base, Hybrid & Kineticist Classes (26 Iconic Classes)",
-            "status": "complete_ir_and_prover",
-            "raw_corpus_coverage": f"{raw_counts['pf1_core_classes_yaml']} pf1-core classes + {raw_counts['psrd_sqlite_books']} PSRD SQLite books",
-            "ir_v1_1_coverage": f"{ir_counts['classes']} holistic classes (270+ canonical class_feature:* IDs, 3-way verified, all 45 errata rulings audited)",
-            "engine_and_prover": "22 playable in sandbox; all 26 in formal Build-Legality Proof Solver",
-            "remaining_gap": "Occult Adventures remaining 5 (Psychic, Mesmerist, Occultist, Spiritualist, Medium), Unchained 4 (Unchained Monk/Rogue/Barbarian/Summoner), Alternate 3 (Antipaladin, Ninja, Samurai), Vigilante, Shifter, Hunter, Investigator, Shaman, Skald",
+            "subsystem": "Official Classes (Core, Base, Hybrid, Unchained, Alternate, Occult & Late — 44 Classes)",
+            "status": "complete_ir_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['classes']} total classes in classes.jsonl (44 base/unchained/alternate/hybrid/occult + 10 prestige; 480 canonical class_feature:* IDs)",
+            "engine_and_prover": "All 54 classes verified in Z3 5.5.0 SMT + Lean 4.31.0 v0.2.0 kernel (mutual exclusion, alignment, spell lists, bonus feat pools)",
+            "remaining_gap": "NPC classes (Adept, Aristocrat, Commoner, Expert, Warrior), Vampire Hunter, Omdura; printed-book verification pending (`original_book_verified: false`)",
             "d20pfsrd_url": "https://www.d20pfsrd.com/classes/",
         },
         {
-            "subsystem": "Class Archetypes & Multiclass Archetypes",
-            "status": "raw_on_disk_not_ir",
-            "raw_corpus_coverage": "PSRD-Data SQLite books + pf1-core/class-abilities + pathfindercommunity/mcarchetypes_dump.html",
-            "ir_v1_1_coverage": "0 archetype diff-patches compiled as standalone ArchetypeIR yet",
-            "engine_and_prover": "Not yet applied as feature-replacement diffs in Build-Legality Prover",
-            "remaining_gap": "Compile ArchetypeIR (`replaces: [class_feature:*]`, `adds: [...]`) for top 50 iconic archetypes (Zen Archer, Scaled Fist, Vivisectionist, Kensai, Archeologist, Invulnerable Rager, Mutation Warrior, Exploiter Wizard, etc.)",
+            "subsystem": "Class Archetypes",
+            "status": "complete_core_ir_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['archetypes']} iconic martial, hybrid, caster, divine, and skill archetypes in archetypes.jsonl",
+            "engine_and_prover": "Disjoint replacement/alteration proofs, Qinggong explicit selectedSwaps, Unchained Monk compatibility, and replaced-feature item/feat invalidation in both Lean 4 and Z3",
+            "remaining_gap": "Long-tail Paizo splatbook archetypes (~1,200+ total in PF1e); printed-book verification pending",
             "d20pfsrd_url": "https://www.d20pfsrd.com/classes/core-classes/",
         },
         {
             "subsystem": "Prestige Classes",
-            "status": "executable_in_engine_partial_ir",
-            "raw_corpus_coverage": "PSRD-Data SQLite books + pf1-core/classes",
-            "ir_v1_1_coverage": "10 official Prestige Classes implemented in pf1_sys/feats_prestige.py (Eldritch Knight, Arcane Trickster, Dragon Disciple, Duelist, Mystic Theurge, Hellknight, Shadowdancer, Stalwart Defender, Assassin, Horizon Walker); not yet exported into classes.jsonl",
-            "engine_and_prover": "Fully executable in combat engine (+40 pp CR 13+ lift); Duelist Canny Defense CMD patched",
-            "remaining_gap": "Export all 10+ Prestige Classes as ClassIR with formal entry prerequisite proofs in Build-Legality Prover",
+            "status": "complete_core_ir_z3_and_lean",
+            "ir_v2_coverage": "10 iconic prestige classes in classes.jsonl (Eldritch Knight, Arcane Trickster, Dragon Disciple, Duelist, Mystic Theurge, Hellknight, Shadowdancer, Stalwart Defender, Assassin, Horizon Walker)",
+            "engine_and_prover": "Typed entry proofs in Lean 4 and Z3 (BAB, explicit skill ranks <= pre-entry HD, feats, 2015 SLA FAQ ban, Mage Hand, Draconic bloodline, exclusive single-class casting advancement)",
+            "remaining_gap": "Remaining ~100 splatbook prestige classes (Evangelist, Loremaster, Mammoth Rider, Winter Witch, etc.)",
             "d20pfsrd_url": "https://www.d20pfsrd.com/classes/prestige-classes/",
         },
         {
-            "subsystem": "Magic & Wondrous Items (Standalone + Class-Feature-Dependent)",
-            "status": "high_coverage_ir_and_prover",
-            "raw_corpus_coverage": f"{raw_counts['pf1_content_wondrous_yaml']} wondrous + {raw_counts['pf1_content_magic_items_yaml']} magic items + {raw_counts['pathfindercommunity_magic_items_csv']} PC magic_items.csv",
-            "ir_v1_1_coverage": f"{ir_counts['items_standalone']} standalone + {ir_counts['items_dependent']} class-dependent verified (100% of 416 class-dependent catalog unblocked across 26 classes; 0 deferred blockers)",
-            "engine_and_prover": "Wired into WBL Gear Pareto Optimizer, live combat runtime bridge, and Build-Legality Prover (slot cap, WBL, class deps, UE errata)",
-            "remaining_gap": "Remaining ~2,100 long-tail wondrous items (low-frequency/niche prose), Intelligent Items, Cursed Items, Artifacts, and Enchantment Special Abilities (+1..+5 weapon/armor properties like Furious, Keen, Spell Storing, Fortification, Wild)",
+            "subsystem": "Magic & Wondrous Items + Weapon/Armor Enchantments",
+            "status": "high_coverage_ir_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['items_standalone']} standalone + {ir_counts['items_dependent']} class-dependent (0 deferred) + {ir_counts['enchantments']} enchantments",
+            "engine_and_prover": "Slot caps, anti-slotless spoofing, nonnegative WBL, paid Belt/Headband backing, +1 base/+5 max/+10 total cap, Keen/Improved Critical & Courageous FAQ in Lean 4 + Z3",
+            "remaining_gap": "~2,100 long-tail wondrous items, Intelligent/Cursed items, Artifacts",
             "d20pfsrd_url": "https://www.d20pfsrd.com/magic-items/",
         },
         {
             "subsystem": "Feats & Prerequisite DAG",
-            "status": "partial_ir_full_raw_dag",
-            "raw_corpus_coverage": f"{raw_counts['pf1_content_feats_yaml']} pf1-content + {raw_counts['pf1_core_feats_yaml']} pf1-core + {raw_counts['pathfindercommunity_feats_csv']} PC feats.csv (structured prerequisite_feats!)",
-            "ir_v1_1_coverage": f"{ir_counts['feats']} verified feats (165 rich Luna prose feats + 16 Foundry direct) + 3,072-feat structured prerequisite DAG available from PC feats.csv",
-            "engine_and_prover": "34 tactical feats in combat engine; formal feat-level CSP scheduler + ACG/UC/UI errata exclusions in Build-Legality Prover",
-            "remaining_gap": "Compile next ~300 iconic feats (Teamwork, Critical, Item Creation, Weapon Mastery, Conduit, Divine Fighting Techniques, Familiar/Companion feats) into rich FeatIR",
+            "status": "complete_dag_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['feats_dag']} structured feat DAG nodes in feats_dag.jsonl + {ir_counts['feats_prose']} rich prose feats in feats.jsonl",
+            "engine_and_prover": "Z3 exact bipartite slot assignment (odd-level general + typed Fighter/Wizard/Monk bonus pools), acyclic strict acquisition order (Lean 4), first_level_only, skill ranks, shared level-4/8/12/16/20 ability bumps",
+            "remaining_gap": "Full combat-sim execution hooks for long-tail teamwork/conduit/item-creation feats",
             "d20pfsrd_url": "https://www.d20pfsrd.com/feats/",
         },
         {
-            "subsystem": "Spells & Spell Lists",
-            "status": "high_coverage_ir_and_4way_verified",
-            "raw_corpus_coverage": f"{raw_counts['pf1_core_spells_yaml']} pf1-core + {raw_counts['pathfindercommunity_spells_csv']} PC spells.csv (93 cols incl. all class levels & descriptors)",
-            "ir_v1_1_coverage": f"{ir_counts['spells']} verified spells (115 rich Luna complex/utility spells + 1,684 deterministic Foundry spells; 4-way SR & school triangulated)",
-            "engine_and_prover": "AoE, Ray, Heal, Buff, Terrain, Control, Live Summon Monster, Live Polymorph executable in engine/sim.py",
-            "remaining_gap": "Compile remaining ~1,100 non-core/utility spells from PC spells.csv + multi-round concentration/contingent/illusion/divination mechanics",
+            "subsystem": "Spells & 25-Class Spell Lists",
+            "status": "complete_catalog_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['spells_catalog']} 25-class spells in spells_catalog.jsonl + {ir_counts['spells_prose']} compiled prose spells in spells.jsonl",
+            "engine_and_prover": "4-way SR/school verified; Unchained Summoner, Investigator->Alchemist, Skald->Bard, Hunter->min(Druid,Ranger), 10+S stat minimum, alignment descriptors, and daily slot caps enforced in Z3 + Lean 4",
+            "remaining_gap": "Multi-round concentration, divination, and non-combat illusion runtime simulation",
             "d20pfsrd_url": "https://www.d20pfsrd.com/magic/all-spells/",
         },
         {
-            "subsystem": "Combat Buffs & Conditions",
-            "status": "partial_ir_partial_engine",
-            "raw_corpus_coverage": f"{raw_counts['pf1_core_buffs_yaml']} pf1-core + {raw_counts['pf1_content_buffs_yaml']} pf1-content buffs + {raw_counts['pf1_content_rules_yaml']} pf-rules",
-            "ir_v1_1_coverage": f"{ir_counts['buffs']} structured Foundry combat buffs exported to buffs.jsonl",
-            "engine_and_prover": "Prone, Grappled, Paralyzed, Blinded, Staggered, Hidden, Concealment, Mirror Image, Regeneration, Incorporeal in engine/sim.py",
-            "remaining_gap": "Full PF1e Condition state machine IR (Dazed, Stunned, Nauseated, Sickened, Shaken/Frightened/Panicked fear escalation, Entangled, Exhausted/Fatigued, Flat-Footed vs Denied Dexterity, Energy Drain / Negative Levels, Bleed, Ability Damage/Drain)",
+            "subsystem": "Combat Buffs & Condition State Machine",
+            "status": "complete_ir_engine_and_lean",
+            "ir_v2_coverage": f"{ir_counts['conditions']} PF1e conditions in conditions.jsonl + {ir_counts['buffs']} combat buffs in buffs.jsonl",
+            "engine_and_prover": "Lean 4 monotone fear/fatigue lattices + Uncanny Dodge flat-footed theorem mirrored in engine/conditions.py and wired into engine/sim.py",
+            "remaining_gap": "Energy drain / negative levels and ability damage/drain runtime tracking in engine/sim.py",
             "d20pfsrd_url": "https://www.d20pfsrd.com/gamemastering/conditions/",
         },
         {
-            "subsystem": "Core Combat, Stacking, DR, SR & Action Economy Axioms",
-            "status": "formalized_and_3way_triangulated",
-            "raw_corpus_coverage": f"{raw_counts['pf1_content_rules_yaml']} pf-rules + pf1-core/module/ JS logic + 152 verified official Paizo Errata/FAQ rulings",
-            "ir_v1_1_coverage": "26 quantified axioms in formal_rules_axioms.json + rules_digest.json + three_way_triangulation.json",
-            "engine_and_prover": "BonusLedger semilattice (CRB p.208 + same-ability FAQ), Barkskin, Mirror Image invisibility FAQ, Incorporeal 0%/50%/100%, DR +1/+3/+4/+5 & compound AND DR, Enlarge Person polymorph suppression",
-            "remaining_gap": "Flat-footed Round-1 state & Uncanny Dodge in engine/sim.py; full Hard vs Soft Cover + Firing-into-Melee -4 + multi-foe AoO Concentration loop; full Combat Maneuver suite (Bull Rush, Dirty Trick, Disarm, Sunder, Overrun, Steal, Reposition, Feint)",
+            "subsystem": "Core Combat, Bonus Algebra, DR, SR & Errata Axioms",
+            "status": "machine_checked_lean_and_z3",
+            "ir_v2_coverage": "42 machine-checked Lean 4.31.0 theorems (0 sorryAx) + 26 tracked Z3 SMT axioms + 152 Paizo Errata/FAQ rulings",
+            "engine_and_prover": "Target-scoped BonusAlgebra with commutativity, +5 inherent cap, same-ability untyped FAQ, additive penalties, natural-armor enhancement stacking, polymorph suppression",
+            "remaining_gap": "Full Combat Maneuver suite (Disarm, Sunder, Dirty Trick, Steal, Reposition, Feint) in combat sim",
             "d20pfsrd_url": "https://www.d20pfsrd.com/gamemastering/combat/",
         },
         {
-            "subsystem": "Races, Alternate Racial Traits & Favored Class Bonuses",
-            "status": "raw_on_disk_not_ir",
-            "raw_corpus_coverage": f"{raw_counts['pf1_core_races_yaml']} pf1-core races + PSRD-Data ARG (book-arg.db)",
-            "ir_v1_1_coverage": "Not yet compiled as RaceIR (prover accepts racial_mods & racial_bonus_feats manually)",
-            "engine_and_prover": "Manual racial modifiers supported in Build-Legality Prover",
-            "remaining_gap": "Compile Core 7 + Featured/Uncommon ARG races, Alternate Racial Traits, and Favored Class Bonuses into races.jsonl",
+            "subsystem": "Races",
+            "status": "complete_ir_and_prover",
+            "ir_v2_coverage": f"{ir_counts['races']} official PF1e races in races.jsonl (SKU-cited from pf1-core)",
+            "engine_and_prover": "Racial bonus feats & racial modifiers wired into Z3 prover",
+            "remaining_gap": "Alternate Racial Traits & Favored Class Bonus catalogs",
             "d20pfsrd_url": "https://www.d20pfsrd.com/races/",
         },
         {
-            "subsystem": "Character Traits & Drawbacks",
-            "status": "raw_on_disk_not_ir",
-            "raw_corpus_coverage": f"{raw_counts['pf1_content_traits_yaml']} pf1-content traits + PSRD-Data UC/APG/UCampaign",
-            "ir_v1_1_coverage": "0 TraitIR compiled yet (trait bonus type is in OFFICIAL_BONUS_TYPES)",
-            "engine_and_prover": "Trait bonus type non-stacking enforced by BonusLedger",
-            "remaining_gap": "Compile top 100 iconic combat/magic/faith/social traits (Reactionary, Magical Lineage, Fate's Favored, Wayang Spellhunter, Clever Wordplay, Pragmatic Activator, Indomitable Faith) with 1-per-category exclusivity axiom",
+            "subsystem": "Character Traits",
+            "status": "complete_ir_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['traits']} character traits in traits.jsonl (1,982 Foundry + 25 errata-verified iconic traits incl. Fate's Favored luck-amplifier fix)",
+            "engine_and_prover": "1-per-category exclusivity & duplicate rejection proven in Lean 4 and enforced in Z3",
+            "remaining_gap": "Drawbacks (Ultimate Campaign) allowing a 3rd trait",
             "d20pfsrd_url": "https://www.d20pfsrd.com/traits/",
         },
         {
             "subsystem": "Bestiary Monsters, NPCs & Craftable Constructs",
             "status": "complete_raw_and_engine_ingested",
-            "raw_corpus_coverage": f"{raw_counts['pf1_statblocks_yml']} pf1-statblock-library YAMLs + {raw_counts['pathfindercommunity_monsters_ods_rows']} PC monsters.ods + {raw_counts['pathfindercommunity_npcs_csv']} PC npcs.csv + {raw_counts['pathfindercommunity_constructs_csv']} constructs + PSRD Bestiaries 1-4",
-            "ir_v1_1_coverage": "Ingested dynamically into CreatureV2 via engine/pf1_ingest.py across CR 1-20",
-            "engine_and_prover": "Live combat engine & 8 published Paizo AP 5-chapter campaigns",
-            "remaining_gap": "Compile Bestiary Universal Monster Rules (Swallow Whole, Trample, Pounce, Energy Drain, Gaze, Breath Weapon, Aura, Fear, Engulf, Constrict) into canonical MonsterAbilityIR",
+            "ir_v2_coverage": f"{raw_counts['pf1_statblocks_yml']} statblocks + {raw_counts['pathfindercommunity_monsters_ods_rows']} monsters + {raw_counts['pathfindercommunity_npcs_csv']} NPCs + {raw_counts['pathfindercommunity_constructs_csv']} constructs",
+            "engine_and_prover": "Ingested dynamically into CreatureV2 across CR 1-20",
+            "remaining_gap": "Standalone Universal Monster Rules IR (Swallow Whole, Gaze, Trample, Engulf, Constrict)",
             "d20pfsrd_url": "https://www.d20pfsrd.com/bestiary/",
         },
         {
-            "subsystem": "Deities, Domains, Subdomains, Mysteries, Bloodlines, Patrons & Boons",
-            "status": "raw_on_disk_not_ir",
-            "raw_corpus_coverage": f"PSRD-Data CRB/APG/UM/ACG + pathfindercommunity/inner_sea_gods_dump.html ({raw_counts['pathfindercommunity_inner_sea_gods_html_mb']} MB)",
-            "ir_v1_1_coverage": "Class-level hooks exist (cleric:domains, oracle:mystery, sorcerer:bloodline, witch:patron_spells); individual domain/bloodline/mystery/obedience catalogs not yet compiled",
-            "engine_and_prover": "Hook-ready in classes.jsonl",
-            "remaining_gap": "Compile Domains, Subdomains, Sorcerer/Bloodrager Bloodlines, Oracle Mysteries/Revelations, Witch Patrons, and Deific Obediences/Boons from PSRD + Inner Sea Gods dump",
+            "subsystem": "Domains, Bloodlines, Mysteries & Patrons",
+            "status": "complete_core_psrd_verified",
+            "ir_v2_coverage": f"{ir_counts['subclasses']} subclasses in subclasses.jsonl (10 domains, 10 bloodlines, 8 mysteries, 6 patrons — 100% verbatim PSRD-Data/pf1-core spell lists)",
+            "engine_and_prover": "Draconic bloodline prerequisite wired into Z3 Dragon Disciple proof",
+            "remaining_gap": "Remaining ~150 splatbook domains/subdomains/bloodlines/mysteries and Deific Obediences",
             "d20pfsrd_url": "https://www.d20pfsrd.com/classes/core-classes/cleric/domains/",
         },
         {
-            "subsystem": "Equipment, Weapons, Armor, Special Materials & Alchemical Gear",
-            "status": "partial_engine_not_ir",
-            "raw_corpus_coverage": "PSRD-Data UE (book-ue.db) + pf1-core/packs/weapons-and-ammo & armors-and-shields",
-            "ir_v1_1_coverage": "Core martial/simple weapons & armor modeled in builder_optimizer.py; special materials (cold iron, silver, adamantine, mithral, darkwood) modeled in DR logic",
-            "engine_and_prover": "DR bypass & armor max-Dex/ACP partially modeled",
-            "remaining_gap": "Export full Weapons/Armor/Shields/Special Materials table with exact crit ranges (18-20/x2, x3, x4), reach, trip/disarm/brace qualities, ACP, ASF, and Mithral/Adamantine rules",
+            "subsystem": "Weapons, Armor, Shields & Special Materials",
+            "status": "complete_ir_z3_and_lean",
+            "ir_v2_coverage": f"{ir_counts['weapons']} weapons + {ir_counts['armors_shields']} armors, shields, and special materials in weapons.jsonl & armors_shields.jsonl",
+            "engine_and_prover": "Mithral Heavy Armor Proficiency FAQ & Wild Armor ACP/ASF/speed retention proven in Lean 4 and enforced in Z3",
+            "remaining_gap": "Alchemical/mundane gear catalog and encumbrance carrying-capacity rules",
             "d20pfsrd_url": "https://www.d20pfsrd.com/equipment/",
         },
         {
-            "subsystem": "Afflictions (Poisons, Diseases, Curses), Companions/Eidolons & Mythic/Unchained Optional Rules",
-            "status": "future_expansion",
-            "raw_corpus_coverage": "PSRD-Data book-gmg.db, book-ma.db (Mythic Adventures), book-tech.db (Technology Guide), book-ucampaign.db",
-            "ir_v1_1_coverage": "0 compiled IR yet",
-            "engine_and_prover": "Not yet implemented",
-            "remaining_gap": "Affliction onset/frequency/cure tracks, Animal Companion & Eidolon build-legality sub-provers, Mythic Tiers, Unchained Action Economy / Fractional BAB / Automatic Bonus Progression",
+            "subsystem": "Afflictions (Poisons, Diseases, Curses)",
+            "status": "core_ir_compiled",
+            "ir_v2_coverage": f"{ir_counts['afflictions']} iconic poisons, diseases, and curses in afflictions.jsonl",
+            "engine_and_prover": "Structured onset/frequency/save/cure tracks ready for engine integration",
+            "remaining_gap": "Animal Companion/Eidolon sub-provers, Mythic Tiers, Automatic Bonus Progression",
             "d20pfsrd_url": "https://www.d20pfsrd.com/gamemastering/afflictions/",
         },
     ]
 
     summary = {
-        "generated_for": "PF1e Algebraic Engine & Rules-IR v1.1",
+        "generated_for": "PF1e Algebraic Engine, Lean 4.31.0 Kernel, Z3 5.5.0 SMT Prover & Rules-IR v2.0.0",
         "reference_root": "https://www.d20pfsrd.com/",
         "raw_upstream_corpora_on_disk": raw_counts,
-        "compiled_ir_v1_1_counts": ir_counts,
+        "compiled_ir_v2_0_counts": ir_counts,
+        "total_active_ir_records": sum(v for k, v in ir_counts.items() if k != "items_deferred"),
         "subsystems_total": len(subsystems),
         "by_status": {},
         "subsystems": subsystems,
@@ -222,9 +217,9 @@ def build_rules_inventory() -> Dict[str, Any]:
         summary["by_status"][st] = summary["by_status"].get(st, 0) + 1
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    (DATASET / "rules_coverage_inventory.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"Wrote PF1e Rules Coverage Inventory ({len(subsystems)} subsystems) to {OUT_PATH}")
+    OUT_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (DATASET / "rules_coverage_inventory.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote PF1e Rules Coverage Inventory v2.0.0 ({len(subsystems)} subsystems, {summary['total_active_ir_records']:,} records) to {OUT_PATH}")
     print("Status breakdown:", summary["by_status"])
     return summary
 

@@ -1,0 +1,154 @@
+{
+  "summary": {
+    "total_findings": 16,
+    "critical_cracks": 4,
+    "major_gaps": 10,
+    "minor_improvements": 2
+  },
+  "findings": [
+    {
+      "id": "BONUS-01",
+      "severity": "critical",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "BonusEntry, resolveLedger",
+      "pf1e_rule_citation": "Core Rulebook, p. 208; p. 459-468 (bonus applies to a specified roll, statistic, or defense)",
+      "exploit_or_crack": "BonusEntry has no target/stat/roll key. resolveLedger combines every entry in one list, so same-type bonuses for unrelated outputs collapse into one max bucket. For example, an armor enhancement bonus and a weapon enhancement bonus can suppress each other if callers resolve them together. The reverse risk also exists: unrelated penalties from entries with one source are treated as one penalty bucket.",
+      "recommended_lean_fix": "Add a typed target identifier to BonusEntry and include it in every bucket key. Require each ledger resolution to name one target, then prove that entries for other targets cannot affect that result."
+    },
+    {
+      "id": "BONUS-02",
+      "severity": "critical",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "penaltyBuckets",
+      "pf1e_rule_citation": "Core Rulebook, p. 208: penalties stack, even when they have the same type",
+      "exploit_or_crack": "penaltyBuckets keys penalties only by source and takes the minimum value per source. Two penalties from the same source therefore do not stack. The same key also merges different penalty types from that source, and arbitrary source labels can either merge unrelated penalties or split one source into separate buckets.",
+      "recommended_lean_fix": "Preserve each penalty as an additive entry. If any narrowly defined exception exists, encode its rule and identity explicitly rather than taking one minimum per source."
+    },
+    {
+      "id": "BONUS-03",
+      "severity": "critical",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "symbol": "PrestigeEntryInput, prestigeEntryLegal",
+      "pf1e_rule_citation": "Core Rulebook, prestige class entry requirements; 2015 Paizo FAQ #v5748nruor1fm#v5748eaic9qow",
+      "exploit_or_crack": "alignmentOk, featsOk, and skillsOk are caller-supplied Booleans. A caller can set them true without supplying an alignment, feat schedule, skill ranks, or evidence that requirements hold at entry. prestigeEntryLegal then accepts the entry if BAB and spellcasting checks pass.",
+      "recommended_lean_fix": "Represent each prerequisite as typed data and compute it from the certificate's alignment, progression, feats, skills, and spellcasting records. Do not accept precomputed truth values as evidence."
+    },
+    {
+      "id": "CHAR-01",
+      "severity": "critical",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "symbol": "BuildCertificate, buildCertificateLegal",
+      "pf1e_rule_citation": "Core Rulebook, character advancement p. 30 and class descriptions; Advanced Player's Guide, archetypes p. 71",
+      "exploit_or_crack": "The certificate has class IDs but no class levels or level-by-level records. Class alignment requirements are a separate caller-provided list, and archetypes are not checked against selected classes. A certificate can omit a class restriction, attach an archetype for a class the character does not have, or claim features without proving the class grants them. FeatSchedule and spellcasting records are also not connected to the build predicate.",
+      "recommended_lean_fix": "Make the build certificate contain ordered class-level choices and derive class restrictions, class features, archetype applicability, feat slots, and spellcasting progression from those choices. Require all build legality checks to consume that shared progression."
+    },
+    {
+      "id": "ARCH-01",
+      "severity": "major",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "symbol": "mandatoryTouched, archetypePairLegal, hasActiveFeature",
+      "pf1e_rule_citation": "Advanced Player's Guide, p. 71; Qinggong Monk Paizo FAQ #v5748nruor1fn#v5748eaic9o4r",
+      "exploit_or_crack": "optionalReplacement erases every replacement and alteration from mandatoryTouched, and hasActiveFeature treats every optional replacement as inactive. The data model cannot say which Qinggong option the character selected. It therefore accepts a selected optional swap that conflicts with another archetype's replacement, and cannot mark a selected optional replacement as unavailable.",
+      "recommended_lean_fix": "Represent optional replacement choices individually, record the selected choice for each character, and run overlap and feature availability checks on selected choices. Keep unselected options out of the touched set."
+    },
+    {
+      "id": "BONUS-04",
+      "severity": "major",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "BonusType.inherent, resolveLedger",
+      "pf1e_rule_citation": "Core Rulebook, p. 15 and p. 537: inherent bonuses to an ability score are limited to +5",
+      "exploit_or_crack": "The generic inherent type uses ordinary same-type maximum stacking, but no entry-level or target-level +5 cap exists. A single +6 inherent entry is accepted by resolveLedger, despite being illegal for an ability score. The ledger also lacks a subject field to apply the cap to the relevant ability score.",
+      "recommended_lean_fix": "Model ability-score targets explicitly and reject inherent bonuses above +5 for each score. Add a theorem that any accepted inherent contribution to one ability score is at most +5."
+    },
+    {
+      "id": "BONUS-05",
+      "severity": "major",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "bonusBucketOf, BonusEntry.abilityTag",
+      "pf1e_rule_citation": "Paizo FAQ #v5748nruor1fm#v5748eaic9sgk: the same ability modifier is not added twice to one roll or statistic",
+      "exploit_or_crack": "abilityTag affects bucket identity only for untyped entries. An entry tagged with Charisma but marked dodge, enhancement, or another type ignores that tag and can stack beside another entry that applies the same Charisma modifier. The structure does not define whether the tag means the value is derived from that ability, so callers can bypass the stated duplicate-modifier rule by changing btype.",
+      "recommended_lean_fix": "Replace the free-form tag with a typed derivation field that distinguishes a value derived from an ability from a bonus merely associated with that ability. Enforce duplicate ability-modifier suppression for one target according to the FAQ rule, then prove typed bonuses that only use an ability for calculation remain correctly handled."
+    },
+    {
+      "id": "CHAR-02",
+      "severity": "major",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "symbol": "slotsLegal, BodySlot",
+      "pf1e_rule_citation": "Core Rulebook, p. 459; armor and shield proficiency rules, Core Rulebook equipment and combat chapters",
+      "exploit_or_crack": "slotsLegal checks only counts of caller-provided slot labels. It has no item identity, item-to-slot mapping, slot occupancy rules, armor/shield proficiency, armor category, hand occupancy, or incompatibility checks. A fabricated list can claim legal slots for arbitrary items, while real constraints such as armor proficiency are invisible. slotless and weapon are modeled as finite capacity 1,000,000 rather than unbounded.",
+      "recommended_lean_fix": "Represent equipped item records with legal slot mappings and item properties. Derive occupied slots and check proficiency, hands, armor/shield restrictions, and slot limits from those records. Use an unbounded representation for slotless items."
+    },
+    {
+      "id": "FEAT-01",
+      "severity": "major",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "symbol": "featScheduleLegal",
+      "pf1e_rule_citation": "Core Rulebook, p. 30 and p. 112: character feat progression and prerequisites",
+      "exploit_or_crack": "The predicate does not reject duplicate feat IDs despite its comment promising that behavior. It also has no slot source or slot budget, so it accepts arbitrarily many feats at any level, including multiple ordinary feats at even levels. Some feats are repeatable, but the model has no repeatability or choice data to distinguish those exceptions.",
+      "recommended_lean_fix": "Add feat definitions with repeatability and choice constraints, and model ordinary and class bonus feat slots at each level. Check each scheduled selection against one available slot and reject duplicate non-repeatable feats."
+    },
+    {
+      "id": "FEAT-02",
+      "severity": "major",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "symbol": "prereqsSatisfiedAtLevel, featLevelOf",
+      "pf1e_rule_citation": "Core Rulebook, p. 112: prerequisites must be met when a feat is selected",
+      "exploit_or_crack": "Prerequisite satisfaction allows pLvl = takenLevel and looks up the first matching feat ID without selection order. A feat can list itself as a prerequisite and pass if its own ID is in the schedule. Same-level cycles also pass, even when neither feat is available before the other is selected.",
+      "recommended_lean_fix": "Record a total selection order within each level and prerequisite provenance. Require each prerequisite to be acquired before the dependent selection, and reject self-dependencies and cycles."
+    },
+    {
+      "id": "FEAT-03",
+      "severity": "major",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "symbol": "WildArmorEffective, wildShapeArmorState",
+      "pf1e_rule_citation": "Paizo Wild Armor FAQ; Core Rulebook armor statistics",
+      "exploit_or_crack": "WildArmorEffective retains armor bonus, ACP, and ASF but omits armor speed reduction. wildShapeArmorState therefore cannot express or verify retention of the speed penalty while wild-shaped, despite the rule applying it.",
+      "recommended_lean_fix": "Add armor speed reduction to the state and retain it under wild shape. Add a theorem that the speed reduction remains equal to the armor's value when wild shape is active."
+    },
+    {
+      "id": "BONUS-06",
+      "severity": "major",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "penaltyBuckets, BonusEntry.abilityTag",
+      "pf1e_rule_citation": "Paizo FAQ #v5748nruor1fm#v5748eaic9sgk; Core Rulebook, p. 208",
+      "exploit_or_crack": "Negative ability-derived values are grouped only by source in penaltyBuckets. Two entries applying the same negative ability modifier from different sources stack, while two separate penalties from one source collapse under BONUS-02. The implementation therefore cannot distinguish a repeated ability modifier from ordinary stacking penalties.",
+      "recommended_lean_fix": "Separate ability-derived modifiers from penalties in the entry model. Apply duplicate-ability suppression to repeated ability modifiers and retain additive behavior for ordinary penalties."
+    },
+    {
+      "id": "ARCH-02",
+      "severity": "major",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "symbol": "hasActiveFeature",
+      "pf1e_rule_citation": "Advanced Player's Guide, p. 71: replaced class features are lost",
+      "exploit_or_crack": "hasActiveFeature removes features listed in replaces but ignores alters. The feature model cannot distinguish a feature that remains with altered function from one whose original function is no longer available to meet a prerequisite. It also permits feature IDs in baseFeatures without deriving them from class levels.",
+      "recommended_lean_fix": "Represent granted, replaced, and altered features as typed feature states with prerequisite eligibility. Derive those states from class progression and archetype choices, then make prerequisite checks request the required feature capability."
+    },
+    {
+      "id": "AUDIT-01",
+      "severity": "major",
+      "file": "formal/AxiomAudit.lean",
+      "symbol": "#print axioms coverage",
+      "pf1e_rule_citation": "Lean 4 kernel axiom audit practice; no PF1e source citation applies",
+      "exploit_or_crack": "The audit prints axioms for only 18 selected theorems and does not assert an expected axiom set. It omits typed_bonus_idempotent, dodge_different_sources_stack, racial_different_sources_stack, same_source_dodge_never_stacks, penalties_distinct_sources_stack, keen_improved_crit_no_stack, polymorph_suppresses_size_spell, paladin_antipaladin_alignment_impossible, monk_barbarian_alignment_impossible, unchained_monk_conflict, rogue_ninja_conflict, three_rings_illegal, two_belts_illegal, and both Main witness theorems. New theorems can also be added without entering this file.",
+      "recommended_lean_fix": "Audit every exported theorem and witness theorem, and make CI compare each theorem's axioms against an explicit allowed set. Add a maintenance check that fails when theorem coverage changes without updating the audit."
+    },
+    {
+      "id": "BONUS-07",
+      "severity": "minor",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "symbol": "resolveLedger",
+      "pf1e_rule_citation": "Core Rulebook, p. 208; p. 211",
+      "exploit_or_crack": "No theorem establishes that resolveLedger is invariant under permutation of entries. The recursive bucket insertion and sum are intended to be order-independent, but this important ledger property remains unproved, and source identity assumptions are not specified.",
+      "recommended_lean_fix": "Prove permutation invariance for resolveLedger, including duplicate sources, mixed positive and negative entries, and ability-derived entries. State the exact identity assumptions used for source labels."
+    },
+    {
+      "id": "FEAT-04",
+      "severity": "minor",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "symbol": "featScheduleLegal, spellCastableByStat",
+      "pf1e_rule_citation": "Core Rulebook, p. 11, p. 30, and p. 112",
+      "exploit_or_crack": "The schedule is not connected to class-level progression or spellcasting, and spellCastableByStat only checks one ability score threshold. The kernel has no theorem or certificate that the reported feat and spell choices correspond to actual level slots, known/prepared spells, or class casting progression.",
+      "recommended_lean_fix": "After wiring class progression into BuildCertificate, derive feat slots and spell access from that progression and add end-to-end theorems for level-by-level acquisition and casting eligibility."
+    }
+  ]
+}

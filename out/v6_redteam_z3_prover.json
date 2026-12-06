@@ -1,0 +1,182 @@
+{
+  "summary": {
+    "total_exploits_tested": 33,
+    "confirmed_false_legal_cracks": 13,
+    "confirmed_false_illegal_cracks": 0,
+    "verified_defended": 14
+  },
+  "cracks": [
+    {
+      "id": "ABILITY-01",
+      "kind": "false_legal",
+      "severity": "critical",
+      "title": "Each ability score receives the full level-up increase budget",
+      "pf1e_rule_citation": "Core Rulebook, Character Advancement, p. 17: increase one ability score by +1 at every fourth character level.",
+      "repro_spec_summary": "Live: Fighter 19, base scores 10 in all abilities, and Power Attack, Dodge, Combat Expertise, and Eldritch Heritage all pinned to level 19. Four score increases cannot raise four different scores by 3 each.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "max_ability_at adds k // 4 to every ability score. It models five separate increases by level 19 instead of four shared increases.",
+      "recommended_z3_fix": "Create one level-up choice variable per fourth character level. Constrain each choice to one ability and derive all scores from those shared choices."
+    },
+    {
+      "id": "GEAR-01",
+      "kind": "false_legal",
+      "severity": "critical",
+      "title": "Declared ability gear bonuses have no item, slot, or cost requirement",
+      "pf1e_rule_citation": "Core Rulebook, Wealth by Level, p. 399; Magic Items on the Body, p. 459; Headband of Vast Intelligence +6 costs 36,000 gp, p. 510.",
+      "repro_spec_summary": "Live: Wizard 10, base Intelligence 10, gear_ability_bonuses={int: 6}, WBL override 0 gp, no equipment claims, and Combat Expertise. The feat is accepted using Intelligence 16.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "gear_ability_bonuses affects max_ability_at but is absent from equipment claims, slot limits, and WBL cost.",
+      "recommended_z3_fix": "Derive gear bonuses from validated equipment claims. Bind each bonus to its item, enhancement, body slot, and cost."
+    },
+    {
+      "id": "FEAT-POOL-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Class bonus feat slots accept feats outside their allowed lists",
+      "pf1e_rule_citation": "Core Rulebook, Fighter p. 56, Monk p. 58, and Wizard p. 79: class bonus feats have restricted combat, monk, or metamagic/item creation lists.",
+      "repro_spec_summary": "Three live reproductions: Fighter 2 with four noncombat feats; Wizard 5 with five noncombat feats; Monk 6 with seven noncombat feats. Each exceeds the noncombat general and racial feat slots but returns PROVEN_LEGAL.",
+      "observed_status": "PROVEN_LEGAL in all three reproductions",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT in all three reproductions",
+      "root_cause": "The solver counts class bonus slots in a shared numerical budget but does not bind feats in those slots to the class's eligible feat list.",
+      "recommended_z3_fix": "Add a slot-kind variable for every feat acquisition and constrain class-granted slots to that class's eligible feat list."
+    },
+    {
+      "id": "FEAT-SCHEDULE-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "A general feat can be scheduled at even character level 20",
+      "pf1e_rule_citation": "Core Rulebook, Feats, p. 30: ordinary character feats are gained at level 1 and every odd level thereafter.",
+      "repro_spec_summary": "Live: Fighter 20 with Spell Focus pinned to level 20. Spell Focus is accepted as a general feat despite no general feat slot at level 20.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "The cumulative budget permits a feat at any level through character level 20. It does not require acquisition at a level that grants that feat type.",
+      "recommended_z3_fix": "Constrain each feat acquisition to a valid general, racial, or eligible class bonus feat level and slot."
+    },
+    {
+      "id": "FEAT-SKILLS-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Feat skill-rank prerequisites are ignored",
+      "pf1e_rule_citation": "Core Rulebook, Feat Prerequisites, p. 112; Mounted Skirmisher requires Ride 14 ranks.",
+      "repro_spec_summary": "Live: Fighter 14 with Mounted Combat, Ride-By Attack, Trick Riding, and Mounted Skirmisher, plus skill_ranks={Ride: 0}. The build returns PROVEN_LEGAL.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "The feat loop checks prerequisite_feats, BAB, and abilities, but never reads the catalog's prerequisite_skills field or build skill ranks.",
+      "recommended_z3_fix": "Parse prerequisite_skills into structured skill and rank constraints. Check the ranks held when each feat is acquired."
+    },
+    {
+      "id": "FEAT-TEXT-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Prerequisites stored only in feat text are not enforced",
+      "pf1e_rule_citation": "Core Rulebook, Feat Prerequisites, p. 112; Advanced Player's Guide, Eldritch Heritage and Boon Companion; Core Rulebook, Item Creation Feats, p. 551.",
+      "repro_spec_summary": "Live independent reproductions accepted: Fighter 5 with Dimensional Agility but no abundant step or dimension door; Sorcerer 3 with Eldritch Heritage but no Skill Focus; Fighter 5 with Boon Companion but no companion or familiar; Fighter 3 with Craft Wondrous Item but caster level below 3.",
+      "observed_status": "PROVEN_LEGAL in all four reproductions",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT in all four reproductions",
+      "root_cause": "The prover does not enforce prerequisites_text. Several prerequisite facts are absent from prerequisite_feats, prerequisite_skills, BAB, and abilities fields.",
+      "recommended_z3_fix": "Normalize all feat prerequisites, including class features, spell access, caster level, and required feats, into typed catalog fields and enforce them at acquisition."
+    },
+    {
+      "id": "PRESTIGE-SKILLS-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Prestige skill ranks are assumed when skill_ranks is omitted",
+      "pf1e_rule_citation": "Core Rulebook, Prestige Classes, p. 374 onward; Arcane Trickster requires 4 ranks in Disable Device, Escape Artist, and Knowledge (arcana).",
+      "repro_spec_summary": "Live: Unchained Rogue 3 / Wizard 3 / Arcane Trickster 10, with no skill_ranks supplied. It returns PROVEN_LEGAL. The same build with explicit zero ranks returns PROVEN_ILLEGAL_UNSAT.",
+      "observed_status": "PROVEN_LEGAL when skill_ranks is omitted",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT without evidence of the required ranks",
+      "root_cause": "Prestige skill ranks are checked only when spec.skill_ranks is truthy. An omitted map causes the solver to assume ranks from entry level alone.",
+      "recommended_z3_fix": "Require explicit skill-rank evidence for every prestige prerequisite. Treat missing ranks as unknown or insufficient, not as satisfied."
+    },
+    {
+      "id": "PRESTIGE-SPECIAL-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Arcane Trickster entry ignores the Mage Hand requirement",
+      "pf1e_rule_citation": "Core Rulebook, Arcane Trickster, p. 388: ability to cast mage hand is an entry prerequisite.",
+      "repro_spec_summary": "Live: Unchained Rogue 3 / Wizard 3 / Arcane Trickster 10 with all required skill ranks and feats supplied, but no Mage Hand access or cast listed. The build returns PROVEN_LEGAL.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "Prestige entry checks only structured BAB, skills, feats, spell levels, sneak attack, proficiencies, and alignment. The class special field is ignored.",
+      "recommended_z3_fix": "Represent prestige special prerequisites as typed constraints, including cantrip access for Mage Hand, and verify them before entry."
+    },
+    {
+      "id": "SPELL-ADVANCE-01",
+      "kind": "false_legal",
+      "severity": "critical",
+      "title": "One prestige advancement is applied to multiple existing caster classes",
+      "pf1e_rule_citation": "Core Rulebook, Eldritch Knight, p. 382: each advancement level improves one existing arcane spellcasting class.",
+      "repro_spec_summary": "Live: Wizard 5 / Sorcerer 5 / Fighter 1 / Eldritch Knight 5, casting Wizard Teleport and Sorcerer Dimension Door. Both spells are accepted after the same Eldritch Knight levels are added to both caster levels. The advancement can apply to only one class.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT for both claimed spell progressions together",
+      "root_cause": "The spell check loops over every prestige class and adds its advancement to every matching base caster class. It has no selected target class for the advancement.",
+      "recommended_z3_fix": "Create an explicit advancement target for each prestige level. Apply that level to exactly one eligible existing casting class and share that target across all spell checks."
+    },
+    {
+      "id": "SPELL-DESCRIPTOR-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "A lawful good cleric can cast an Evil-descriptor spell",
+      "pf1e_rule_citation": "Core Rulebook, Cleric, p. 40, and spell descriptors, p. 214: a cleric cannot cast spells with an alignment descriptor opposed to the cleric's or deity's alignment.",
+      "repro_spec_summary": "Live: Lawful Good Cleric 5 with Wisdom 18 casting Desecrate, which has the Evil descriptor. The build returns PROVEN_LEGAL.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "The spell verifier checks list membership, ability score, and spell level only. It does not compare alignment descriptors with caster or deity alignment.",
+      "recommended_z3_fix": "Parse spell descriptors and enforce class, caster-alignment, and deity-alignment restrictions for every cast claim."
+    },
+    {
+      "id": "SPELL-SLOTS-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Repeated spell casts have no prepared or daily slot limit",
+      "pf1e_rule_citation": "Core Rulebook, Wizard, p. 78-79, and class Spells per Day tables: daily casts are limited by prepared spells or spells per day.",
+      "repro_spec_summary": "Live: Wizard 1 with Intelligence 12 and thirty Magic Missile entries in spells_cast, interpreted as same-day casts. The build returns PROVEN_LEGAL despite having only a small number of 1st-level slots.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT for thirty same-day casts",
+      "root_cause": "spells_cast is checked as independent spell-validity claims. The model has no daily slot counts, prepared-spell allocation, or spontaneous known-spell limits.",
+      "recommended_z3_fix": "Represent the day, prepared spells or known spells, and slot use. Constrain the number and level of casts to the class table and ability bonus slots."
+    },
+    {
+      "id": "EQUIP-COST-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "Negative equipment cost reduces total wealth spent",
+      "pf1e_rule_citation": "Core Rulebook, Wealth by Level, p. 399, and equipment price rules: item prices cannot be negative.",
+      "repro_spec_summary": "Live: Fighter 1 with an EquipmentClaim priced at -5,000 gp returns PROVEN_LEGAL under the level 1 WBL cap.",
+      "observed_status": "PROVEN_LEGAL",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT",
+      "root_cause": "EquipmentClaim.cost_gp is summed into WBL without a nonnegative constraint or validation against item data.",
+      "recommended_z3_fix": "Reject negative prices and bind each claim's price to a verified item record or a validated custom-item pricing calculation."
+    },
+    {
+      "id": "EQUIP-SLOT-01",
+      "kind": "false_legal",
+      "severity": "major",
+      "title": "A ring claim can be relabeled slotless to evade ring limits",
+      "pf1e_rule_citation": "Core Rulebook, Magic Items on the Body, p. 459: a creature can wear up to two rings; slotless items do not consume body slots.",
+      "repro_spec_summary": "Live: Three ring-named equipment claims, each marked slotless, return PROVEN_LEGAL. The same three claims marked ring return PROVEN_ILLEGAL_UNSAT.",
+      "observed_status": "PROVEN_LEGAL when all claims say slotless",
+      "expected_status": "PROVEN_ILLEGAL_UNSAT for three equipped rings",
+      "root_cause": "EquipmentClaim.slot is trusted independently from the claimed item's identity. No item-to-slot consistency check exists.",
+      "recommended_z3_fix": "Resolve equipment identity and enforce its actual slot. Permit slotless only for items whose catalog record supports it."
+    }
+  ],
+  "defended_attacks": [
+    "Alchemist extracts used for Eldritch Knight arcane entry: PROVEN_ILLEGAL_UNSAT because alchemy is not true arcane casting.",
+    "Investigator extracts used for Eldritch Knight arcane entry: PROVEN_ILLEGAL_UNSAT because alchemy is not true arcane casting.",
+    "Fighter 1 / Wizard 4 / Eldritch Knight 5 entry: PROVEN_ILLEGAL_UNSAT because Wizard 4 does not provide 3rd-level spells.",
+    "Mystic Theurge without 2nd-level divine casting: PROVEN_ILLEGAL_UNSAT.",
+    "Dragon Disciple advancement applied to Wizard prepared casting: the claimed Wizard spell returns PROVEN_ILLEGAL_UNSAT.",
+    "Eldritch Knight advancement applied to Cleric divine casting: the claimed Cleric spell returns PROVEN_ILLEGAL_UNSAT.",
+    "Duelist entry at BAB +5: PROVEN_ILLEGAL_UNSAT; BAB +6 is enforced.",
+    "Three correctly slotted rings: PROVEN_ILLEGAL_UNSAT under the two-ring limit.",
+    "Crossblooded plus Wildblooded Sorcerer: PROVEN_ILLEGAL_UNSAT because both alter bloodline.",
+    "Unchained Rogue with Knife Master: PROVEN_ILLEGAL_UNSAT in the tested catalog pairing.",
+    "Unchained Barbarian with Invulnerable Rager: PROVEN_ILLEGAL_UNSAT in the tested catalog pairing.",
+    "Unchained Summoner with Master Summoner: PROVEN_ILLEGAL_UNSAT in the tested catalog pairing.",
+    "Mithral Full Plate on a Barbarian without Heavy Armor Proficiency: PROVEN_ILLEGAL_UNSAT.",
+    "Two-Handed Fighter item requiring Armor Training: PROVEN_ILLEGAL_UNSAT; an item requiring Weapon Training remains PROVEN_LEGAL."
+  ]
+}

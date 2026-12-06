@@ -1,0 +1,400 @@
+import PF1e.Citations
+import PF1e.FeatSchedule
+
+namespace PF1e
+
+/-- The nine PF1e character alignments (CRB p. 166). -/
+inductive Alignment where
+  | LG | NG | CG | LN | N | CN | LE | NE | CE
+  deriving Repr, DecidableEq, BEq
+
+/-- Class and prestige class alignment requirements (CRB p. 31-70; APG; UC; OA). -/
+inductive AlignmentReq where
+  | any
+  | anyLawful
+  | nonLawful
+  | anyNeutral
+  | lawfulGoodOnly
+  | chaoticEvilOnly
+  | anyEvil
+  | nonGood
+  | nonChaotic
+  deriving Repr, DecidableEq, BEq
+
+def satisfiesAlignment (a : Alignment) (req : AlignmentReq) : Bool :=
+  match req, a with
+  | .any, _ => true
+  | .anyLawful, .LG | .anyLawful, .LN | .anyLawful, .LE => true
+  | .anyLawful, _ => false
+  | .nonLawful, .LG | .nonLawful, .LN | .nonLawful, .LE => false
+  | .nonLawful, _ => true
+  | .anyNeutral, .NG | .anyNeutral, .LN | .anyNeutral, .N | .anyNeutral, .CN | .anyNeutral, .NE => true
+  | .anyNeutral, _ => false
+  | .lawfulGoodOnly, .LG => true
+  | .lawfulGoodOnly, _ => false
+  | .chaoticEvilOnly, .CE => true
+  | .chaoticEvilOnly, _ => false
+  | .anyEvil, .LE | .anyEvil, .NE | .anyEvil, .CE => true
+  | .anyEvil, _ => false
+  | .nonGood, .LG | .nonGood, .NG | .nonGood, .CG => false
+  | .nonGood, _ => true
+  | .nonChaotic, .CG | .nonChaotic, .CN | .nonChaotic, .CE => false
+  | .nonChaotic, _ => true
+
+def allAlignmentsValid (a : Alignment) (reqs : List AlignmentReq) : Bool :=
+  reqs.all (satisfiesAlignment a)
+
+/-- CHAR-01 fix: Structured class-level record linking class ID, levels, max cap, alignment req, and granted features. -/
+structure ClassLevelEntry where
+  classId : String
+  className : String
+  levels : Nat
+  maxLevel : Nat := 20
+  alignmentReq : AlignmentReq := .any
+  grantedFeatures : List String := []
+  deriving Repr, DecidableEq
+
+/-- ARCH-01 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
+    so chosen swaps DO participate in conflict detection and feature loss, while unselected options do not. -/
+structure ArchetypeSpec where
+  id : String
+  baseClass : String
+  baseClassId : String := ""
+  replaces : List String
+  alters : List String
+  optionalReplacement : Bool := false
+  selectedSwaps : List String := []
+  deriving Repr, DecidableEq
+
+def effectiveTouched (arch : ArchetypeSpec) : List String :=
+  if arch.optionalReplacement then arch.selectedSwaps else arch.replaces ++ arch.alters
+
+def effectiveReplaced (arch : ArchetypeSpec) : List String :=
+  if arch.optionalReplacement then arch.selectedSwaps else arch.replaces
+
+def listsDisjoint [DecidableEq α] (xs ys : List α) : Bool :=
+  xs.all (fun x => !ys.contains x)
+
+/-- APG p. 71 & Qinggong FAQ (ARCH-01 hardened): two archetypes on the same class stack iff
+    their effective touched feature sets (mandatory replaces/alters, or chosen optional swaps) are disjoint. -/
+def archetypePairLegal (a1 a2 : ArchetypeSpec) : Bool :=
+  if a1.baseClass != a2.baseClass then true
+  else if a1.id == a2.id then false
+  else listsDisjoint (effectiveTouched a1) (effectiveTouched a2)
+
+def archetypeListLegal : List ArchetypeSpec → Bool
+  | [] => true
+  | a :: rest => rest.all (archetypePairLegal a) && archetypeListLegal rest
+
+/-- CHAR-01 fix: Every selected archetype must correspond to a class with >0 levels in the build. -/
+def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
+  archs.all fun a =>
+    classes.any fun c =>
+      c.levels > 0 && (c.className == a.baseClass || (a.baseClassId != "" && c.classId == a.baseClassId))
+
+/-- APG p. 71 (ARCH-01 & CHAR-01 hardened): A feature is active iff granted by an active class
+    and NOT replaced by any mandatory archetype OR any chosen optional swap. -/
+def derivedBaseFeatures (classes : List ClassLevelEntry) : List String :=
+  classes.foldl (fun acc c => if c.levels > 0 then acc ++ c.grantedFeatures else acc) []
+
+def hasActiveFeature (baseFeatures : List String) (archs : List ArchetypeSpec) (fid : String) : Bool :=
+  baseFeatures.contains fid &&
+  archs.all (fun a => !(effectiveReplaced a).contains fid)
+
+/-- Mutual exclusion pairs (Pathfinder Unchained p. 8; APG p. 118; UC p. 13, 18). -/
+def mutuallyExclusiveClassPairs : List (String × String) :=
+  [ ("class:barbarian", "class:unchained_barbarian")
+  , ("class:monk", "class:unchained_monk")
+  , ("class:rogue", "class:unchained_rogue")
+  , ("class:summoner", "class:unchained_summoner")
+  , ("class:paladin", "class:antipaladin")
+  , ("class:rogue", "class:ninja")
+  , ("class:cavalier", "class:samurai")
+  ]
+
+def classesMutuallyExclusiveLegal (classIds : List String) : Bool :=
+  mutuallyExclusiveClassPairs.all (fun (c1, c2) => !(classIds.contains c1 && classIds.contains c2))
+
+/-- Character trait categories (APG p. 326; Ultimate Campaign p. 51). -/
+inductive TraitCategory where
+  | combat | magic | faith | social | regional | religion | race | campaign | equipment | exemplar
+  deriving Repr, DecidableEq, BEq
+
+structure TraitChoice where
+  id : String
+  category : TraitCategory
+  deriving Repr, DecidableEq
+
+def noDupList [DecidableEq α] : List α → Bool
+  | [] => true
+  | x :: xs => !xs.contains x && noDupList xs
+
+/-- APG p. 326: No duplicate traits, and at most one trait per trait category. -/
+def traitsLegal (traits : List TraitChoice) : Bool :=
+  noDupList (traits.map (·.id)) && noDupList (traits.map (·.category))
+
+/-- Weapon / armor enchantment specification (CRB p. 468). -/
+structure EnchantSpec where
+  baseEnhancement : Nat
+  specialEquiv : Nat
+  deriving Repr, DecidableEq
+
+/-- CRB p. 468: Base enhancement max +5; special abilities require base >= +1; total equivalent <= +10. -/
+def enchantSpecLegal (spec : EnchantSpec) : Bool :=
+  spec.baseEnhancement ≤ 5 &&
+  (spec.specialEquiv == 0 || spec.baseEnhancement ≥ 1) &&
+  spec.baseEnhancement + spec.specialEquiv ≤ 10
+
+/-- BONUS-03 fix: Prestige class entry data verified DIRECTLY from typed prerequisites (NO trust-me Booleans!). -/
+structure PrestigeEntryData where
+  requiredAlignment : AlignmentReq
+  requiredBab : Nat
+  preEntryBab : Nat
+  preEntryHitDice : Nat
+  requiredSkillRanks : List (String × Nat)
+  buildSkillRanks : List (String × Nat)
+  requiredFeats : List String
+  buildFeats : List String
+  requiresTrueSpellcasting : Bool
+  hasTrueSpellLevel : Bool
+  hasSlaOnly : Bool
+  deriving Repr, DecidableEq
+
+def lookupSkillRank (skills : List (String × Nat)) (name : String) : Nat :=
+  match skills.find? (fun p => p.1 == name) with
+  | some (_, r) => r
+  | none => 0
+
+/-- Computes every prestige prerequisite directly inside Lean 4 (CRB p. 86, p. 374; 2015 SLA FAQ). -/
+def prestigeEntryLegal (align : Alignment) (p : PrestigeEntryData) : Bool :=
+  satisfiesAlignment align p.requiredAlignment &&
+  p.preEntryBab ≥ p.requiredBab &&
+  p.requiredSkillRanks.all (fun (sk, reqR) => reqR ≤ p.preEntryHitDice && (p.buildSkillRanks.isEmpty || lookupSkillRank p.buildSkillRanks sk ≥ reqR)) &&
+  p.requiredFeats.all (fun rf => p.buildFeats.contains rf) &&
+  (!p.requiresTrueSpellcasting || p.hasTrueSpellLevel)
+
+/-- Magic item body slots (CRB p. 459). -/
+inductive BodySlot where
+  | head | headband | eyes | shoulders | neck | chest | body | armor | shield
+  | belt | wrists | hands | feet | ring | slotless | weapon
+  deriving Repr, DecidableEq, BEq
+
+def countSlot (s : BodySlot) (slots : List BodySlot) : Nat :=
+  slots.foldl (fun acc x => if x == s then acc + 1 else acc) 0
+
+/-- CHAR-02 fix: Unbounded capacity (`none`) for slotless/weapon items instead of magic finite cap. -/
+def slotCapacity : BodySlot → Option Nat
+  | .ring => some 2
+  | .slotless => none
+  | .weapon => none
+  | _ => some 1
+
+def slotsLegal (equipped : List BodySlot) : Bool :=
+  equipped.all fun s =>
+    match slotCapacity s with
+    | none => true
+    | some cap => countSlot s equipped ≤ cap
+
+/-- Spell cast verification record wired into BuildCertificate (FEAT-04 fix). -/
+structure SpellCastClaim where
+  spellId : String
+  spellLevel : Nat
+  castingStat : Nat
+  effectiveCasterLevel : Nat
+  requiredCasterLevel : Nat
+  deriving Repr, DecidableEq
+
+def spellCastClaimLegal (c : SpellCastClaim) : Bool :=
+  spellCastableByStat c.castingStat c.spellLevel &&
+  c.effectiveCasterLevel ≥ c.requiredCasterLevel
+
+/-- Condition escalation lattices (CRB p. 565-569). -/
+inductive FearLevel where
+  | none | shaken | frightened | panicked
+  deriving Repr, DecidableEq, BEq
+
+def fearRank : FearLevel → Nat
+  | .none => 0
+  | .shaken => 1
+  | .frightened => 2
+  | .panicked => 3
+
+def escalateFear : FearLevel → FearLevel → FearLevel
+  | .none, x => x
+  | x, .none => x
+  | .shaken, .shaken => .frightened
+  | .shaken, .frightened => .panicked
+  | .frightened, .shaken => .panicked
+  | _, _ => .panicked
+
+inductive FatigueLevel where
+  | none | fatigued | exhausted
+  deriving Repr, DecidableEq, BEq
+
+def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
+  | .none, x => x
+  | x, .none => x
+  | _, _ => .exhausted
+
+/-- CRB p. 566 & Uncanny Dodge: flat-footed alone does not deny Dex to AC with Uncanny Dodge. -/
+def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
+  blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
+
+/-- CHAR-01 + FEAT-04 hardened whole-build certificate verified directly by Lean 4's kernel. -/
+structure BuildCertificate where
+  alignment : Alignment
+  classLevels : List ClassLevelEntry
+  archetypes : List ArchetypeSpec
+  requiredFeatures : List String
+  scheduledFeats : List ScheduledFeat := []
+  traits : List TraitChoice
+  equippedSlots : List BodySlot
+  enchants : List EnchantSpec
+  prestigeEntries : List PrestigeEntryData
+  spellCasts : List SpellCastClaim := []
+  totalGoldSpent : Nat
+  wblCap : Nat
+  deriving Repr, DecidableEq
+
+def totalClassLevels (classes : List ClassLevelEntry) : Nat :=
+  classes.foldl (fun acc c => acc + c.levels) 0
+
+/-- Decidable whole-build legality predicate deriving class restrictions, base features,
+    archetype applicability, prestige entry proofs, feat DAG order, and spell casting inside Lean 4. -/
+def buildCertificateLegal (b : BuildCertificate) : Bool :=
+  let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
+  let totalLvl := totalClassLevels b.classLevels
+  let baseFeats := derivedBaseFeatures b.classLevels
+  (1 ≤ totalLvl && totalLvl ≤ 20) &&
+  b.classLevels.all (fun c => c.levels ≤ c.maxLevel) &&
+  activeClasses.all (fun c => satisfiesAlignment b.alignment c.alignmentReq) &&
+  classesMutuallyExclusiveLegal (activeClasses.map (·.classId)) &&
+  archetypesMatchSelectedClasses b.classLevels b.archetypes &&
+  archetypeListLegal b.archetypes &&
+  b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
+  noDuplicateNonRepeatable b.scheduledFeats &&
+  b.scheduledFeats.all (fun f => 1 ≤ f.takenLevel && f.takenLevel ≤ totalLvl && firstLevelConstraintOk f && prereqsSatisfiedAtLevel b.scheduledFeats f) &&
+  traitsLegal b.traits &&
+  slotsLegal b.equippedSlots &&
+  b.enchants.all enchantSpecLegal &&
+  b.prestigeEntries.all (prestigeEntryLegal b.alignment) &&
+  b.spellCasts.all spellCastClaimLegal &&
+  (b.totalGoldSpent ≤ b.wblCap)
+
+/-! ### Machine-Checked PF1e Character Legality Theorems (Zero `sorry`) -/
+
+/-- CRB p. 31 & p. 60: No character alignment can satisfy both Paladin (LG) and Barbarian (non-lawful). -/
+theorem paladin_barbarian_alignment_impossible :
+    ∀ a : Alignment, allAlignmentsValid a [.lawfulGoodOnly, .nonLawful] = false := by
+  intro a; cases a <;> rfl
+
+/-- CRB p. 60 & APG p. 118: No character alignment can satisfy both Paladin (LG) and Antipaladin (CE). -/
+theorem paladin_antipaladin_alignment_impossible :
+    ∀ a : Alignment, allAlignmentsValid a [.lawfulGoodOnly, .chaoticEvilOnly] = false := by
+  intro a; cases a <;> rfl
+
+/-- CRB p. 31 & p. 56: No character alignment can satisfy both Monk (any lawful) and Barbarian (non-lawful). -/
+theorem monk_barbarian_alignment_impossible :
+    ∀ a : Alignment, allAlignmentsValid a [.anyLawful, .nonLawful] = false := by
+  intro a; cases a <;> rfl
+
+/-- Pathfinder Unchained p. 8: Taking both Barbarian and Unchained Barbarian is provably illegal. -/
+theorem unchained_barbarian_conflict :
+    classesMutuallyExclusiveLegal ["class:barbarian", "class:unchained_barbarian"] = false := by
+  decide
+
+/-- Pathfinder Unchained p. 14: Taking both Monk and Unchained Monk is provably illegal. -/
+theorem unchained_monk_conflict :
+    classesMutuallyExclusiveLegal ["class:monk", "class:unchained_monk"] = false := by
+  decide
+
+/-- Ultimate Combat p. 13: Taking both Rogue and Ninja is provably illegal. -/
+theorem rogue_ninja_conflict :
+    classesMutuallyExclusiveLegal ["class:rogue", "class:ninja"] = false := by
+  decide
+
+/-- APG p. 71: If two archetypes of the same class touch feature `f` (mandatory or selected swap), they cannot stack. -/
+theorem archetype_overlap_rejected
+    (a1 a2 : ArchetypeSpec) (f : String)
+    (hsame : a1.baseClass = a2.baseClass)
+    (h1 : f ∈ effectiveTouched a1)
+    (h2 : f ∈ effectiveTouched a2) :
+    archetypePairLegal a1 a2 = false := by
+  unfold archetypePairLegal
+  simp only [hsame, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, beq_iff_eq]
+  by_cases hid : a1.id = a2.id
+  · simp [hid]
+  · simp only [hid, ↓reduceIte]
+    unfold listsDisjoint
+    simp only [List.all_eq_false]
+    refine ⟨f, h1, ?_⟩
+    simp [h2]
+
+/-- ARCH-01 fix: Qinggong Monk with empty `selectedSwaps` stacks with any distinct Monk archetype,
+    while selecting a conflicting swap IS rejected by `archetype_overlap_rejected`! -/
+theorem qinggong_unselected_compatible
+    (q other : ArchetypeSpec)
+    (hopt : q.optionalReplacement = true)
+    (hempty : q.selectedSwaps = [])
+    (hneq : q.id ≠ other.id) :
+    archetypePairLegal q other = true := by
+  unfold archetypePairLegal
+  by_cases hbc : q.baseClass = other.baseClass
+  · simp [hbc, hneq, effectiveTouched, hopt, hempty, listsDisjoint]
+  · simp [hbc]
+
+/-- ARCH-01 fix: Any feature replaced by a mandatory archetype OR a selected optional swap is unavailable. -/
+theorem replaced_feature_unavailable
+    (baseFeatures : List String) (a : ArchetypeSpec) (rest : List ArchetypeSpec) (f : String)
+    (hrep : f ∈ effectiveReplaced a) :
+    hasActiveFeature baseFeatures (a :: rest) f = false := by
+  simp [hasActiveFeature, hrep]
+
+/-- Paizo 2015 SLA FAQ (#v5748eaic9qow): SLAs NEVER satisfy true spellcasting prestige prerequisites. -/
+theorem sla_never_qualifies_prestige
+    (align : Alignment) (p : PrestigeEntryData)
+    (hreq : p.requiresTrueSpellcasting = true)
+    (hnotrue : p.hasTrueSpellLevel = false) :
+    prestigeEntryLegal align p = false := by
+  simp [prestigeEntryLegal, hreq, hnotrue]
+
+/-- CRB p. 468: A magic weapon with special abilities and +0 base enhancement is provably illegal. -/
+theorem special_ability_requires_plus_one (eqv : Nat) (heqv : eqv > 0) :
+    enchantSpecLegal { baseEnhancement := 0, specialEquiv := eqv } = false := by
+  unfold enchantSpecLegal
+  have hneq : (eqv == 0) = false := by simp [Nat.ne_of_gt heqv]
+  simp [hneq]
+
+/-- CRB p. 468: A magic weapon exceeding +10 total equivalent bonus is provably illegal. -/
+theorem weapon_enchant_cap_ten (base eqv : Nat) (hover : base + eqv > 10) :
+    enchantSpecLegal { baseEnhancement := base, specialEquiv := eqv } = false := by
+  unfold enchantSpecLegal
+  have hle : ¬ (base + eqv ≤ 10) := by omega
+  simp [hle]
+
+/-- APG p. 326: Two traits sharing the same category are provably illegal. -/
+theorem duplicate_trait_category_rejected (id1 id2 : String) (cat : TraitCategory) :
+    traitsLegal [{ id := id1, category := cat }, { id := id2, category := cat }] = false := by
+  simp [traitsLegal, noDupList]
+
+/-- CRB p. 565: Fear escalation is strictly monotone (never reduces fear severity). -/
+theorem fear_escalation_monotone (a b : FearLevel) :
+    fearRank a ≤ fearRank (escalateFear a b) ∧ fearRank b ≤ fearRank (escalateFear a b) := by
+  cases a <;> cases b <;> decide
+
+/-- CRB p. 566: Uncanny Dodge prevents losing Dex to AC solely from being flat-footed. -/
+theorem uncanny_dodge_prevents_flat_footed_dex_loss :
+    isDeniedDexToAC true false false false true = false := by
+  decide
+
+/-- CRB p. 459: Wearing three rings simultaneously violates the 2-ring body slot cap. -/
+theorem three_rings_illegal :
+    slotsLegal [.ring, .ring, .ring] = false := by
+  decide
+
+/-- CRB p. 459: Wearing two belts simultaneously violates the 1-belt body slot cap. -/
+theorem two_belts_illegal :
+    slotsLegal [.belt, .belt] = false := by
+  decide
+
+end PF1e

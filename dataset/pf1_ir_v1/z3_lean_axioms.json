@@ -1,0 +1,189 @@
+{
+  "version": "2.0.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 42 machine-checked theorems, 0 sorryAx)",
+  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
+  "axioms": {
+    "A_LEVEL_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 30",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Total character level must equal sum of class levels and lie within 1..20; prestige classes cap at max_level."
+    },
+    "A_ALIGN_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 31-70, p. 166",
+      "errata_url": null,
+      "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+      "rule": "Character alignment must simultaneously satisfy every chosen class, archetype override, and prestige class alignment restriction."
+    },
+    "A_CLASS_01": {
+      "source_book": "Pathfinder Unchained / APG / UC",
+      "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+      "errata_url": null,
+      "lean_theorem": "PF1e.unchained_barbarian_conflict",
+      "rule": "A character cannot take levels in both a base class and its Unchained or Alternate counterpart."
+    },
+    "A_ARCH_01": {
+      "source_book": "Advanced Player's Guide",
+      "page_ref": "p. 71 (FAQ)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+      "lean_theorem": "PF1e.archetype_overlap_rejected",
+      "rule": "Multiple archetypes of the same class stack only if their effective replaced/altered features (including chosen optional swaps) are pairwise disjoint."
+    },
+    "A_ARCH_02": {
+      "source_book": "Advanced Player's Guide",
+      "page_ref": "p. 71",
+      "errata_url": null,
+      "lean_theorem": "PF1e.replaced_feature_unavailable",
+      "rule": "A class feature replaced by an active archetype is unavailable to satisfy item, feat, or prestige prerequisites."
+    },
+    "A_ARCH_03": {
+      "source_book": "Pathfinder Unchained",
+      "page_ref": "p. 14 (FAQ)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1h3",
+      "lean_theorem": null,
+      "rule": "Core Monk archetypes altering/replacing Monk features redesigned in Unchained Monk do not apply to Unchained Monk unless explicitly compatible (e.g., Scaled Fist)."
+    },
+    "A_PRESTIGE_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 374 (2015 SLA FAQ)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+      "lean_theorem": "PF1e.sla_never_qualifies_prestige",
+      "rule": "Spell-like abilities NEVER qualify as generic Nth-level arcane or divine spellcasting for prestige classes or feats."
+    },
+    "A_PRESTIGE_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 374-390",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Prestige class prerequisites (BAB, explicit skill ranks <= pre-entry HD, feats, sneak attack, proficiencies, spell level, and special requirements like Mage Hand or Draconic bloodline) must be met before entry."
+    },
+    "A_FEAT_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 112",
+      "errata_url": null,
+      "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+      "rule": "Every prerequisite feat in the feat DAG must be acquired strictly before the dependent feat (acyclic total order)."
+    },
+    "A_FEAT_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+      "errata_url": null,
+      "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+      "rule": "Each feat must occupy a distinct eligible slot (odd-level general slot, racial bonus slot, or type-restricted class bonus feat slot) with no duplicate non-repeatable feats."
+    },
+    "A_FEAT_03": {
+      "source_book": "Inner Sea World Guide / Pathfinder Companion",
+      "page_ref": "Feat Prerequisites",
+      "errata_url": null,
+      "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+      "rule": "Feats marked `first_level_only` (e.g., Fey Foundling, Noble Scion, Hermean Blood) must be scheduled at character level 1."
+    },
+    "A_FEAT_04": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 17, p. 112",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "BAB, shared level-4/8/12/16/20 ability bumps, paid gear bonuses, skill ranks, and special feat prerequisites (caster level, class features) must be met at acquisition level."
+    },
+    "A_FEAT_05": {
+      "source_book": "Advanced Class Guide",
+      "page_ref": "p. 56 (Swashbuckler Finesse)",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Swashbuckler Finesse substitutes Charisma for Intelligence ONLY for combat feat prerequisites, never non-combat feats."
+    },
+    "A_TRAIT_01": {
+      "source_book": "Advanced Player's Guide",
+      "page_ref": "p. 326",
+      "errata_url": null,
+      "lean_theorem": "PF1e.duplicate_trait_category_rejected",
+      "rule": "Characters cannot take duplicate traits or more than one trait from the same trait category."
+    },
+    "A_SLOT_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 459",
+      "errata_url": null,
+      "lean_theorem": "PF1e.three_rings_illegal",
+      "rule": "Equipped magic items must use their canonical body slot (no slotless spoofing) and obey body slot caps (1 per body slot, 2 rings, unbounded slotless)."
+    },
+    "A_WBL_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 399 (Table 12-4), p. 510",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Item costs must be nonnegative, every ability enhancement gear bonus must be backed by a paid Belt/Headband item, and total spend cannot exceed WBL."
+    },
+    "A_ITEM_01": {
+      "source_book": "Core Rulebook / Ultimate Equipment",
+      "page_ref": "Item Requirements",
+      "errata_url": null,
+      "lean_theorem": "PF1e.replaced_feature_unavailable",
+      "rule": "Class-feature-dependent items require the character to possess that active, unreplaced class feature."
+    },
+    "A_EQUIP_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 127, p. 469",
+      "errata_url": null,
+      "lean_theorem": "PF1e.keen_improved_crit_no_stack",
+      "rule": "Keen weapon enchantment and Improved Critical feat do not stack; claiming stacked threat range is illegal."
+    },
+    "A_EQUIP_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 468",
+      "errata_url": null,
+      "lean_theorem": "PF1e.special_ability_requires_plus_one",
+      "rule": "Magic weapons/armor require at least +1 base enhancement before adding special abilities, max +5 base, max +10 total equivalent."
+    },
+    "A_EQUIP_03": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 154 (Mithral Heavy Armor FAQ)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9t7t",
+      "lean_theorem": "PF1e.mithral_heavy_still_requires_heavy_proficiency",
+      "rule": "Mithral heavy armor counts as medium for speed/class limits, NOT for armor proficiency; Heavy Armor Proficiency is still required."
+    },
+    "A_EQUIP_04": {
+      "source_book": "Ultimate Equipment",
+      "page_ref": "p. 139 (Courageous FAQ)",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1gg#v5748eaic9tf0",
+      "lean_theorem": "PF1e.courageous_never_boosts_non_fear",
+      "rule": "Courageous weapon property boosts morale bonuses ONLY on saving throws against fear, never attack/damage/ability morale bonuses."
+    },
+    "A_SPELL_01": {
+      "source_book": "Core Rulebook / Pathfinder Unchained",
+      "page_ref": "Class Spell Lists",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Every prepared or known spell must exist on the casting class's official spell list."
+    },
+    "A_SPELL_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 11",
+      "errata_url": null,
+      "lean_theorem": "PF1e.low_casting_stat_blocks_spell",
+      "rule": "Casting a spell of level S requires casting ability score >= 10 + S."
+    },
+    "A_SPELL_03": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 382 & Spells per Day Tables",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Effective caster level (with each single-track prestige class advancing AT MOST ONE existing casting class) must unlock the spell level."
+    },
+    "A_SPELL_04": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 40, p. 50, p. 214",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Clerics, Druids, Paladins, Antipaladins, Inquisitors, and Warpriests cannot cast spells with alignment descriptors opposed to their alignment."
+    },
+    "A_SPELL_05": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 17, p. 78-79 (Spells per Day)",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Daily non-cantrip spell casts at each spell level cannot exceed base class spells per day plus ability-modifier bonus spells."
+    }
+  }
+}

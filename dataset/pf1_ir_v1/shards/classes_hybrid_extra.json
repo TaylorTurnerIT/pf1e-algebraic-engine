@@ -1,0 +1,542 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:samurai",
+    "name": "Samurai",
+    "source_book": "Ultimate Combat",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive.",
+    "mutually_exclusive_with": [
+      "class:cavalier"
+    ],
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:samurai:challenge",
+        "name": "Challenge",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Challenge a foe; bonuses and uses scale by level and chosen order.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:mount",
+        "name": "Mount",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a mount as a cavalier of the same level; samurai levels stack with cavalier levels for this purpose.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:order",
+        "name": "Order",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose an order and gain its edicts, skills, and order abilities.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:resolve",
+        "name": "Resolve",
+        "min_level": 1,
+        "activation": "immediate",
+        "summary": "Use a daily pool to remain conscious, reroll a failed save, or remove conditions; later gains include determined, resolute, and unstoppable resolve.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:weapon_expertise",
+        "name": "Weapon Expertise",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain weapon expertise with katana, longbow, naginata, or wakizashi; benefits improve with level.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:banner",
+        "name": "Banner",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Carry a banner that grants morale bonuses to allies; bonuses increase with level.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:mounted_archer",
+        "name": "Mounted Archer",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Reduce penalties for ranged attacks while mounted and avoid mounted movement penalties as specified.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:greater_resolve",
+        "name": "Greater Resolve",
+        "min_level": 11,
+        "activation": "immediate",
+        "summary": "Use resolve to negate damage from an attack as the class feature permits.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      }
+    ],
+    "interaction_hooks": [
+      "samurai_challenge",
+      "samurai_mount",
+      "samurai_order",
+      "samurai_resolve",
+      "samurai_weapon_expertise",
+      "samurai_banner",
+      "samurai_mounted_archer",
+      "samurai_greater_resolve"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:hunter",
+    "name": "Hunter",
+    "source_book": "Advanced Class Guide",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level.",
+    "mutually_exclusive_with": [],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 6,
+    "alignment_restriction": "Any neutral alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:hunter:animal_companion",
+        "name": "Animal Companion",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain an animal companion using hunter level as full druid level.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      },
+      {
+        "id": "class_feature:hunter:animal_focus",
+        "name": "Animal Focus",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Apply an animal focus to yourself or companion; if companion is dead, focus duration becomes permanent on the hunter.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      },
+      {
+        "id": "class_feature:hunter:nature_training",
+        "name": "Nature Training",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain nature-oriented skill training and class abilities tied to wilderness expertise.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      },
+      {
+        "id": "class_feature:hunter:hunter_spellcasting",
+        "name": "Hunter Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Cast up to 6th-level Wisdom-based spontaneous spells from druid and ranger lists, using the lower listed level per FAQ.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      },
+      {
+        "id": "class_feature:hunter:precise_companion",
+        "name": "Precise Companion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Companion gains precise strike benefits when hunter and companion flank the same target.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      },
+      {
+        "id": "class_feature:hunter:teamwork_feats",
+        "name": "Teamwork Feats",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain bonus teamwork feats and automatically share them with the animal companion.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: if a hunter spell appears on druid and ranger lists at different levels, use the lower spell level."
+      }
+    ],
+    "interaction_hooks": [
+      "hunter_animal_companion",
+      "hunter_animal_focus",
+      "hunter_nature_training",
+      "hunter_hunter_spellcasting",
+      "hunter_precise_companion",
+      "hunter_teamwork_feats"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:investigator",
+    "name": "Investigator",
+    "source_book": "Advanced Class Guide",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions.",
+    "mutually_exclusive_with": [],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 6,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:investigator:alchemy",
+        "name": "Alchemy",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare Intelligence-based alchemical extracts, including extracts through 6th level.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:inspiration",
+        "name": "Inspiration",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Gain an inspiration pool of 1d6 uses equal to half investigator level plus Intelligence modifier; free use on Knowledge, Linguistics, or Spellcraft checks.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:trapfinding",
+        "name": "Trapfinding",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain trapfinding bonuses and can disable magical traps.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:keen_recollection",
+        "name": "Keen Recollection",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Treat all Knowledge skills as trained and make Knowledge checks untrained with a reduced bonus.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:investigator_talents",
+        "name": "Investigator Talents",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Choose investigator talents that grant specialized abilities.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:studied_combat",
+        "name": "Studied Combat",
+        "min_level": 4,
+        "activation": "move",
+        "summary": "Study a target as a move action for insight bonuses to attack and damage equal to half level.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:studied_strike",
+        "name": "Studied Strike",
+        "min_level": 4,
+        "activation": "free",
+        "summary": "Deal 1d6 precision damage per 2 investigator levels to a studied target.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:poison_lore",
+        "name": "Poison Lore",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Identify poisons and gain bonuses related to poison use.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      },
+      {
+        "id": "class_feature:investigator:poison_resistance",
+        "name": "Poison Resistance",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain bonuses on saves against poison; later gain poison immunity.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: Studied Combat insight bonuses do not stack with other insight bonuses. FAQ notes address Inspired Blade and Quick Study interactions."
+      }
+    ],
+    "interaction_hooks": [
+      "investigator_alchemy",
+      "investigator_inspiration",
+      "investigator_trapfinding",
+      "investigator_keen_recollection",
+      "investigator_investigator_talents",
+      "investigator_studied_combat",
+      "investigator_studied_strike",
+      "investigator_poison_lore",
+      "investigator_poison_resistance"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:shaman",
+    "name": "Shaman",
+    "source_book": "Advanced Class Guide",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation.",
+    "mutually_exclusive_with": [],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:shaman:spirit",
+        "name": "Spirit",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose a spirit that grants spirit abilities and bonus spells.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:spirit_magic",
+        "name": "Spirit Magic",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare additional spirit magic spells from the selected spirit list.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:spirit_animal",
+        "name": "Spirit Animal",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a spirit animal that serves as familiar and conduit for class abilities.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:hexes",
+        "name": "Hexes",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Gain witch-like hexes; hex save DC is 10 + half shaman level + Wisdom modifier.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:shaman_spellcasting",
+        "name": "Shaman Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Prepare and cast 9th-level divine spells using Wisdom.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:wandering_spirit",
+        "name": "Wandering Spirit",
+        "min_level": 4,
+        "activation": "standard",
+        "summary": "Temporarily gain abilities from a second spirit.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      },
+      {
+        "id": "class_feature:shaman:wandering_hex",
+        "name": "Wandering Hex",
+        "min_level": 6,
+        "activation": "standard",
+        "summary": "Temporarily gain a hex from the wandering spirit.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "No class-specific Paizo FAQ or errata identified for the listed Shaman features in this compilation."
+      }
+    ],
+    "interaction_hooks": [
+      "shaman_spirit",
+      "shaman_spirit_magic",
+      "shaman_spirit_animal",
+      "shaman_hexes",
+      "shaman_shaman_spellcasting",
+      "shaman_wandering_spirit",
+      "shaman_wandering_hex"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:skald",
+    "name": "Skald",
+    "source_book": "Advanced Class Guide",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses.",
+    "mutually_exclusive_with": [],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:skald:bardic_knowledge",
+        "name": "Bardic Knowledge",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a bonus on Knowledge checks and may make them untrained.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:raging_song",
+        "name": "Raging Song",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Begin a song that grants allies Inspired Rage benefits, including Strength and Constitution morale bonuses, Will saves, and rage powers; allies may accept or decline.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:skald_spellcasting",
+        "name": "Skald Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast arcane spells through 6th level using Charisma.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:scribe_scroll",
+        "name": "Scribe Scroll",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Scribe Scroll as a bonus feat.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Retain Dexterity bonus to AC when flat-footed and cannot be flanked except by a higher-level rogue.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:spell_kenning",
+        "name": "Spell Kenning",
+        "min_level": 5,
+        "activation": "standard",
+        "summary": "Once per day, cast a Bard, Cleric, Sorcerer, or Wizard spell as a skald spell.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:lore_master",
+        "name": "Lore Master",
+        "min_level": 7,
+        "activation": "standard",
+        "summary": "Take 10 on Knowledge checks and once per day take 20.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      },
+      {
+        "id": "class_feature:skald:damage_reduction",
+        "name": "Damage Reduction",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Gain damage reduction that increases at higher levels.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Class Guide",
+        "applicable_errata": "Advanced Class Guide FAQ: allies can accept or decline Inspired Rage. Inspired Rage morale bonuses do not stack with barbarian rage morale bonuses."
+      }
+    ],
+    "interaction_hooks": [
+      "skald_bardic_knowledge",
+      "skald_raging_song",
+      "skald_skald_spellcasting",
+      "skald_scribe_scroll",
+      "skald_uncanny_dodge",
+      "skald_spell_kenning",
+      "skald_lore_master",
+      "skald_damage_reduction"
+    ]
+  }
+]

@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
+from engine.conditions import ConditionTracker
+
 # ============================================================================
 # 1. Size, Footprints, Knowledge Skills, and Damage Metadata
 # ============================================================================
@@ -199,6 +201,14 @@ class CreatureV2:
     land_sq: int
     fly_sq: int
     reach_sq: int
+    flat_footed_ac: Optional[int] = None
+
+    @property
+    def effective_flat_ac(self) -> int:
+        if self.flat_footed_ac is not None:
+            return self.flat_footed_ac
+        dex_est = max(0, min(6, self.touch_ac - 10))
+        return max(10, self.ac - dex_est)
     # Exact parsed actions
     melee_full: Tuple[AttackSpec, ...] = ()
     melee_single: Optional[AttackSpec] = None
@@ -312,6 +322,7 @@ class UnitV2:
     polymorphed_turns: int = 0
     polymorph_form: str = ""
     original_spec: Optional[CreatureV2] = None
+    conditions: ConditionTracker = field(default_factory=ConditionTracker)
 
     def __post_init__(self):
         if not self.aoe_uses and self.spec.aoes:
@@ -392,6 +403,7 @@ class UnitV2:
             is_summon=self.is_summon, summon_turns_left=self.summon_turns_left,
             summoner_uid=self.summoner_uid, polymorphed_turns=self.polymorphed_turns,
             polymorph_form=self.polymorph_form, original_spec=self.original_spec,
+            conditions=self.conditions.copy(),
         )
         return u
 

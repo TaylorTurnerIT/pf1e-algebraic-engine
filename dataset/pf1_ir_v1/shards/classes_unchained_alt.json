@@ -1,0 +1,609 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:unchained_barbarian",
+    "name": "Unchained Barbarian",
+    "source_book": "Pathfinder Unchained",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified.",
+    "mutually_exclusive_with": [
+      "class:barbarian"
+    ],
+    "hd": 12,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "Any non-lawful alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:unchained_barbarian:rage",
+        "name": "Rage",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Gain untyped +2 melee attack, melee damage, and Will bonuses, increasing to +3 at 11th level and +4 at 20th. Rage grants temporary hit points, avoiding sudden death from Constitution loss.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:rage_powers",
+        "name": "Rage Powers",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Select rage powers as granted by class progression; some require other powers or minimum levels.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:stance_powers",
+        "name": "Stance Powers",
+        "min_level": 4,
+        "activation": "swift",
+        "summary": "Adopt a stance power while raging; each grants its listed benefit and generally replaces the previous stance.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:danger_sense",
+        "name": "Danger Sense",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain scaling Reflex save bonuses to avoid traps and dodge bonuses to AC against traps.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker, subject to feature rules.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:damage_reduction",
+        "name": "Damage Reduction",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Gain damage reduction that increases with barbarian level while raging.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      }
+    ],
+    "interaction_hooks": [
+      "unchained_barbarian_rage",
+      "unchained_barbarian_rage_powers",
+      "unchained_barbarian_stance_powers",
+      "unchained_barbarian_danger_sense",
+      "unchained_barbarian_uncanny_dodge",
+      "unchained_barbarian_damage_reduction"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:unchained_monk",
+    "name": "Unchained Monk",
+    "source_book": "Pathfinder Unchained",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance.",
+    "mutually_exclusive_with": [
+      "class:monk"
+    ],
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "Any lawful alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:unchained_monk:flurry_of_blows",
+        "name": "Flurry of Blows",
+        "min_level": 1,
+        "activation": "full_round",
+        "summary": "Make a flurry at full base attack bonus with no \u20132 penalty, following the unchained monk progression.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:unarmed_strike",
+        "name": "Unarmed Strike",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Improved Unarmed Strike and unarmed damage that increases with monk level.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:stunning_fist",
+        "name": "Stunning Fist",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Attempt Stunning Fist as part of an unarmed strike; uses and available effects scale with level.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:style_strikes",
+        "name": "Style Strikes",
+        "min_level": 5,
+        "activation": "full_round",
+        "summary": "Choose a style strike when making a flurry; the selected strike adds its listed effect to one attack.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:ki_pool",
+        "name": "Ki Pool",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Gain a ki pool based on monk level and Wisdom modifier; spend it on listed abilities and recover after rest.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:ki_powers",
+        "name": "Ki Powers",
+        "min_level": 4,
+        "activation": "swift",
+        "summary": "Select ki powers and spend ki to use their listed effects.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:ac_bonus",
+        "name": "AC Bonus",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add Wisdom bonus to AC and CMD while unarmored, unencumbered, and meeting feature conditions.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      }
+    ],
+    "interaction_hooks": [
+      "unchained_monk_flurry_of_blows",
+      "unchained_monk_unarmed_strike",
+      "unchained_monk_stunning_fist",
+      "unchained_monk_style_strikes",
+      "unchained_monk_ki_pool",
+      "unchained_monk_ki_powers",
+      "unchained_monk_ac_bonus"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:unchained_rogue",
+    "name": "Unchained Rogue",
+    "source_book": "Pathfinder Unchained",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified.",
+    "mutually_exclusive_with": [
+      "class:rogue"
+    ],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 8,
+    "alignment_restriction": "Any alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:unchained_rogue:weapon_finesse",
+        "name": "Weapon Finesse",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain Weapon Finesse as a bonus feat for qualifying weapons.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:sneak_attack",
+        "name": "Sneak Attack",
+        "min_level": 1,
+        "activation": "triggered",
+        "summary": "Deal precision damage when a target is denied its Dexterity bonus to AC or flanked, subject to restrictions.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:rogue_talents",
+        "name": "Rogue Talents",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Choose rogue talents as class progression grants them.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:finesse_training",
+        "name": "Finesse Training",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Choose a finesse weapon and use Dexterity instead of Strength for damage; gain further choices at 11th and 19th level.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:debilitating_injury",
+        "name": "Debilitating Injury",
+        "min_level": 4,
+        "activation": "triggered",
+        "summary": "When sneak attacking, impose an injury that penalizes the target\u2019s defenses or attacks.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:danger_sense",
+        "name": "Danger Sense",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain scaling bonuses on Reflex saves to avoid traps and AC against traps.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:rogues_edge",
+        "name": "Rogue\u2019s Edge",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Gain skill unlock benefits for selected skills when required ranks are met.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      }
+    ],
+    "interaction_hooks": [
+      "unchained_rogue_weapon_finesse",
+      "unchained_rogue_sneak_attack",
+      "unchained_rogue_rogue_talents",
+      "unchained_rogue_finesse_training",
+      "unchained_rogue_debilitating_injury",
+      "unchained_rogue_danger_sense",
+      "unchained_rogue_rogues_edge"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:unchained_summoner",
+    "name": "Unchained Summoner",
+    "source_book": "Pathfinder Unchained",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level.",
+    "mutually_exclusive_with": [
+      "class:summoner"
+    ],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "alignment_restriction": "Any alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:unchained_summoner:spellcasting",
+        "name": "Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast spells through 6th level from the revised Charisma-based list; Haste is 3rd level.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:eidolon",
+        "name": "Eidolon",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Call an eidolon companion with a mandatory subtype determining its base abilities and evolution options.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:summon_monster",
+        "name": "Summon Monster",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use the class summon monster spell-like ability; uses and available list scale by level.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:life_link",
+        "name": "Life Link",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Bond with the eidolon and transfer hit point loss under the feature\u2019s conditions.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:shield_ally",
+        "name": "Shield Ally",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Gain the listed defensive benefit while the eidolon is within the required distance.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:makers_call",
+        "name": "Maker\u2019s Call",
+        "min_level": 6,
+        "activation": "standard",
+        "summary": "Call the eidolon to the summoner\u2019s location, subject to range and use limits.",
+        "source_origin": "codex_luna",
+        "source_book": "Pathfinder Unchained",
+        "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      }
+    ],
+    "interaction_hooks": [
+      "unchained_summoner_spellcasting",
+      "unchained_summoner_eidolon",
+      "unchained_summoner_summon_monster",
+      "unchained_summoner_life_link",
+      "unchained_summoner_shield_ally",
+      "unchained_summoner_makers_call"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:antipaladin",
+    "name": "Antipaladin",
+    "source_book": "Advanced Player\u2019s Guide",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified.",
+    "mutually_exclusive_with": [
+      "class:paladin"
+    ],
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "alignment_restriction": "Chaotic evil only",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:antipaladin:smite_good",
+        "name": "Smite Good",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Choose a good-aligned target and gain the listed attack and damage benefits against it.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:unholy_resilience",
+        "name": "Unholy Resilience",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Add Charisma modifier as a bonus on saving throws.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:touch_of_corruption",
+        "name": "Touch of Corruption",
+        "min_level": 2,
+        "activation": "standard",
+        "summary": "Use a daily touch to harm living creatures or heal undead; uses scale with level.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:cruelties",
+        "name": "Cruelties",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Select cruelties that can apply associated conditions when Touch of Corruption damages a target.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_cowardice",
+        "name": "Aura of Cowardice",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Project a 10-foot aura that removes fear immunity as clarified by Paizo FAQ and penalizes saves against fear.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:plague_bringer",
+        "name": "Plague Bringer",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain disease immunity and transmit disease as specified by the class feature.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:fiendish_boon",
+        "name": "Fiendish Boon",
+        "min_level": 5,
+        "activation": "standard",
+        "summary": "Call an evil outsider or grant a weapon an evil-aligned enhancement.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:divine_spellcasting",
+        "name": "Divine Spellcasting",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Prepare and cast divine spells through 4th level from the antipaladin list using Charisma.",
+        "source_origin": "codex_luna",
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      }
+    ],
+    "interaction_hooks": [
+      "antipaladin_smite_good",
+      "antipaladin_unholy_resilience",
+      "antipaladin_touch_of_corruption",
+      "antipaladin_cruelties",
+      "antipaladin_aura_of_cowardice",
+      "antipaladin_plague_bringer",
+      "antipaladin_fiendish_boon",
+      "antipaladin_divine_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:ninja",
+    "name": "Ninja",
+    "source_book": "Ultimate Combat",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified.",
+    "mutually_exclusive_with": [
+      "class:rogue"
+    ],
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 8,
+    "alignment_restriction": "Any alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:ninja:poison_use",
+        "name": "Poison Use",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Apply poison to a weapon without risking accidental poisoning.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:sneak_attack",
+        "name": "Sneak Attack",
+        "min_level": 1,
+        "activation": "triggered",
+        "summary": "Deal precision damage when a target is denied its Dexterity bonus to AC or flanked, subject to restrictions.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:ki_pool",
+        "name": "Ki Pool",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain a Charisma-based ki pool; spend ki for abilities including an extra attack and Vanishing Trick.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:ninja_tricks",
+        "name": "Ninja Tricks",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Select ninja tricks as class progression grants them.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:no_trace",
+        "name": "No Trace",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain a bonus on Stealth checks and make tracking more difficult.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:light_steps",
+        "name": "Light Steps",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Move across specified difficult surfaces without the listed penalties or hazards.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:master_tricks",
+        "name": "Master Tricks",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Select advanced master tricks as class progression grants them.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Combat",
+        "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      }
+    ],
+    "interaction_hooks": [
+      "ninja_poison_use",
+      "ninja_sneak_attack",
+      "ninja_ki_pool",
+      "ninja_ninja_tricks",
+      "ninja_no_trace",
+      "ninja_light_steps",
+      "ninja_master_tricks"
+    ]
+  }
+]

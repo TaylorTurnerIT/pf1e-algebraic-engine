@@ -1,0 +1,525 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:psychic",
+    "name": "Psychic",
+    "source_book": "Occult Adventures",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "alignment_restriction": "None",
+    "resource_pools": [
+      {
+        "id": "phrenic_pool",
+        "name": "Phrenic Pool",
+        "formula": "psychic level-based pool; see class progression",
+        "recovery": "daily rest"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:psychic:psychic_discipline",
+        "name": "Psychic Discipline",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Select a psychic discipline that grants associated discipline spells and discipline powers.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:psychic:phrenic_pool",
+        "name": "Phrenic Pool",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a pool of phrenic points based on psychic level and Intelligence; recover it after daily rest.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:psychic:phrenic_amplifications",
+        "name": "Phrenic Amplifications",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Learn amplifications that spend phrenic points to modify psychic spells.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:psychic:psychic_spellcasting",
+        "name": "Psychic Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast psychic spells through 9th level using Intelligence; thought and emotion components replace verbal and somatic components, and psychic spells do not incur arcane spell failure.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "psychic_psychic_discipline",
+      "psychic_phrenic_pool",
+      "psychic_phrenic_amplifications",
+      "psychic_psychic_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:mesmerist",
+    "name": "Mesmerist",
+    "source_book": "Occult Adventures",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 6,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:mesmerist:hypnotic_stare",
+        "name": "Hypnotic Stare",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "As a swift action, impose a –2 penalty on the target's Will saves against mesmerist abilities and increase it to –3 at 8th level.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:mesmerist:painful_stare",
+        "name": "Painful Stare",
+        "min_level": 1,
+        "activation": "triggered",
+        "summary": "When an ally damages the stared target, deal additional precision damage; damage scales with mesmerist level.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:mesmerist:mesmerist_tricks",
+        "name": "Mesmerist Tricks",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Implant a magical trick in a willing creature, which can trigger when its stated condition occurs.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:mesmerist:bold_stare",
+        "name": "Bold Stare",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Gain a bold stare improvement that enhances Hypnotic Stare.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:mesmerist:psychic_spellcasting",
+        "name": "Psychic Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast psychic spells through 6th level using Charisma.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "mesmerist_hypnotic_stare",
+      "mesmerist_painful_stare",
+      "mesmerist_mesmerist_tricks",
+      "mesmerist_bold_stare",
+      "mesmerist_psychic_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:occultist",
+    "name": "Occultist",
+    "source_book": "Occult Adventures",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [
+      {
+        "id": "mental_focus",
+        "name": "Mental Focus",
+        "formula": "class level + Intelligence modifier",
+        "recovery": "daily rest; reallocate as class feature permits"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:occultist:implements",
+        "name": "Implements",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose implement schools; implements grant resonant powers and access to focus powers.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:occultist:mental_focus",
+        "name": "Mental Focus",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain mental focus points equal to occultist level plus Intelligence modifier and invest them in implements.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:occultist:focus_powers",
+        "name": "Focus Powers",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Spend mental focus to use powers associated with selected implement schools.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:occultist:magic_item_skill",
+        "name": "Magic Item Skill",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Use occultist level in place of caster level for qualifying checks to activate magic items.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:occultist:psychic_spellcasting",
+        "name": "Psychic Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast psychic spells through 6th level using Intelligence.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "occultist_implements",
+      "occultist_mental_focus",
+      "occultist_focus_powers",
+      "occultist_magic_item_skill",
+      "occultist_psychic_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:spiritualist",
+    "name": "Spiritualist",
+    "source_book": "Occult Adventures",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:spiritualist:phantom",
+        "name": "Phantom",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a phantom companion that can manifest physically or remain in the spiritualist's consciousness.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:spiritualist:shared_consciousness",
+        "name": "Shared Consciousness",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "While the phantom is within range, share defensive and sensory benefits as specified by the class feature.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:spiritualist:etheric_tether",
+        "name": "Etheric Tether",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Maintain a supernatural tether to the phantom, which limits its distance and protects its connection to the spiritualist.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:spiritualist:psychic_spellcasting",
+        "name": "Psychic Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Spontaneously cast psychic spells through 6th level using Wisdom.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "spiritualist_phantom",
+      "spiritualist_shared_consciousness",
+      "spiritualist_etheric_tether",
+      "spiritualist_psychic_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:medium",
+    "name": "Medium",
+    "source_book": "Occult Adventures",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "None",
+    "resource_pools": [
+      {
+        "id": "spirit_influence",
+        "name": "Spirit Influence",
+        "formula": "tracked influence score",
+        "recovery": "seance and class feature rules"
+      }
+    ],
+    "features": [
+      {
+        "id": "class_feature:medium:spirit_seance",
+        "name": "Spirit Seance",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Conduct a seance to invite a spirit and select its associated ability score and spirit bonus.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:medium:spirit_bonus",
+        "name": "Spirit Bonus",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a spirit-specific bonus that scales with medium level and applies to the spirit's listed checks.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:medium:spirit_surge",
+        "name": "Spirit Surge",
+        "min_level": 2,
+        "activation": "immediate",
+        "summary": "Expend influence to add a bonus to a failed check, with the risk of increased spirit influence.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:medium:influence_taboo",
+        "name": "Influence and Taboo",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Track spirit influence and observe its taboo; high influence can impose the spirit's personality penalty.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:medium:psychic_spellcasting",
+        "name": "Psychic Spellcasting",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Cast psychic spells through 4th level using Charisma.",
+        "source_origin": "codex_luna",
+        "source_book": "Occult Adventures",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "medium_spirit_seance",
+      "medium_spirit_bonus",
+      "medium_spirit_surge",
+      "medium_influence_taboo",
+      "medium_psychic_spellcasting"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:vigilante",
+    "name": "Vigilante",
+    "source_book": "Ultimate Intrigue",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 6,
+    "alignment_restriction": "None",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:vigilante:dual_identity",
+        "name": "Dual Identity",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Maintain separate social and vigilante identities, with distinct public recognition and alignment detection interactions.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Intrigue",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:vigilante:vigilante_specialization",
+        "name": "Vigilante Specialization",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Choose Avenger or Stalker specialization; Avenger uses high base attack progression, while Stalker gains its specialization benefits.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Intrigue",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:vigilante:social_talents",
+        "name": "Social Talents",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain social talents that improve access, influence, and activity in the social identity.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Intrigue",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:vigilante:vigilante_talents",
+        "name": "Vigilante Talents",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Select vigilante talents that grant special abilities and tactical options.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Intrigue",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "vigilante_dual_identity",
+      "vigilante_vigilante_specialization",
+      "vigilante_social_talents",
+      "vigilante_vigilante_talents"
+    ]
+  },
+  {
+    "entity_type": "class",
+    "id": "class:shifter",
+    "name": "Shifter",
+    "source_book": "Ultimate Wilderness",
+    "source_origin": "codex_luna",
+    "original_book_verified": false,
+    "applicable_errata": "Class-specific Paizo FAQ/errata applied where identified; source text verification remains pending.",
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "alignment_restriction": "Any non-neutral alignment",
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:shifter:shifter_claws",
+        "name": "Shifter Claws",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Grow claw attacks; damage scales with level and claws bypass damage reduction as the class feature specifies, including post-FAQ adjustments.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Wilderness",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:shifter:shifter_aspect",
+        "name": "Shifter Aspect",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Adopt an aspect that grants a limited set of animal-derived abilities.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Wilderness",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:shifter:wild_shape",
+        "name": "Wild Shape",
+        "min_level": 4,
+        "activation": "standard",
+        "summary": "Assume animal forms using the class feature's duration and form limits.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Wilderness",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      },
+      {
+        "id": "class_feature:shifter:defensive_instinct",
+        "name": "Defensive Instinct",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "While unarmored and unencumbered, add Wisdom modifier to AC and CMD, subject to the feature's limits.",
+        "source_origin": "codex_luna",
+        "source_book": "Ultimate Wilderness",
+        "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
+      }
+    ],
+    "interaction_hooks": [
+      "shifter_shifter_claws",
+      "shifter_shifter_aspect",
+      "shifter_wild_shape",
+      "shifter_defensive_instinct"
+    ]
+  }
+]

@@ -482,16 +482,23 @@ def _resolve_single_attack(
         return 0
 
     is_ranged_atk = atk_spec.is_spell or (unit_dist_3d(attacker, target) > max(1, attacker.spec.reach_sq))
-    base_ac = target.spec.touch_ac if atk_spec.is_touch else target.spec.ac
+    has_uncanny = ("uncanny_dodge" in target.spec.tags) or any("uncanny" in f.lower() for f in target.spec.feats)
+    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or attacker.hidden
+    if atk_spec.is_touch:
+        base_ac = target.spec.touch_ac if not denied_dex else min(target.spec.touch_ac, target.spec.effective_flat_ac)
+    else:
+        base_ac = target.spec.effective_flat_ac if denied_dex else target.spec.ac
     buff_ac = target.buff_touch_bonus() if atk_spec.is_touch else target.buff_ac_bonus()
     prone_ac_mod = (4 if is_ranged_atk else -4) if target.prone else 0
-    eff_ac = base_ac + buff_ac - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod
+    tgt_cond_pens = target.conditions.combat_penalties()
+    atk_cond_pens = attacker.conditions.combat_penalties()
+    eff_ac = base_ac + buff_ac - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + tgt_cond_pens["ac"]
 
     d20 = int(rng.integers(1, 21))
     is_nat1 = d20 == 1
     is_nat20 = d20 == 20
     prone_atk_pen = -4 if (attacker.prone and not is_ranged_atk) else 0
-    bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen
+    bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen + atk_cond_pens["attack"]
     total = d20 + bonus
     hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
 
@@ -765,10 +772,14 @@ def run_battle_v2(
         stats["rounds"] = rnd
         bm.tick_modifiers()
 
-        # Reset AoOs & tick buffs/cooldowns/regen/stealth at round start
+        # Reset AoOs & tick buffs/conditions/cooldowns/regen/stealth at round start
         for u in units:
             if not u.alive:
                 continue
+            if rnd == 1:
+                u.conditions.flat_footed = True
+            else:
+                u.conditions.tick()
             u.aoo_left = u.spec.aoos_per_round
             u.charge_ac_pen = 0
             u.total_def = 0
@@ -853,6 +864,7 @@ def run_battle_v2(
             u = u_by_id[uid]
             if not u.alive:
                 continue
+            u.conditions.clear_flat_footed()
 
             if u.debuff_turns > 0:
                 u.debuff_turns -= 1
@@ -1070,6 +1082,11 @@ def run_battle_v2(
                         )
                         if not passed:
                             tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
+                            tgt.conditions.apply(
+                                cspec.effect,
+                                turns=cspec.duration,
+                                immune_mind=tgt.spec.mind_immune,
+                            )
 
             elif act.kind == "heal":
                 hspec = u.spec.heals[act.ability_idx]

@@ -1,6 +1,6 @@
 {
   "version": "5.0-pilot",
-  "elapsed_s": 4.34,
+  "elapsed_s": 4.33,
   "compiler_model": "codex/gpt-6-luna",
   "foundry_audit_summary": {
     "item_bucket_counts": {
@@ -22,22 +22,34 @@
     }
   },
   "dataset_manifest": {
-    "classes_holistic": 26,
-    "canonical_class_features": 279,
-    "interaction_hooks": 173,
+    "classes_holistic_all": 54,
+    "canonical_class_features": 480,
+    "interaction_hooks": 287,
+    "archetypes": 40,
+    "conditions": 36,
+    "races": 80,
+    "traits": 1987,
+    "weapons": 499,
+    "armors_shields_materials": 76,
+    "enchantments": 25,
+    "subclasses_psrd_verified": 34,
+    "afflictions": 10,
+    "feats_dag_nodes": 2929,
+    "spells_25class_catalog": 2905,
     "items_standalone_verified": 1131,
     "items_dependent_unblocked": 218,
     "items_deferred_queue": 0,
-    "feats_verified": 181,
-    "spells_verified": 1763,
+    "feats_prose_verified": 181,
+    "spells_prose_verified": 1763,
     "buffs_verified": 189,
-    "total_active_ir_records": 3508,
+    "total_active_ir_records": 12157,
     "rejected_records": 0,
     "warnings": 24
   },
   "source_origins": {
-    "codex_luna": 1039,
-    "foundry_direct": 1983,
+    "codex_luna": 1243,
+    "foundry_direct": 4594,
+    "pathfindercommunity": 5834,
     "foundry_direct_actions": 486
   },
   "item_pareto": {
@@ -1104,15 +1116,15 @@
         "n_fights": 12,
         "avg_pc_kos": 1.0,
         "party_hp_rem_pct": 48.8,
-        "avg_rounds": 8.75
+        "avg_rounds": 8.67
       },
       "v5_rules_ir_party": {
-        "win_pct": 91.7,
-        "wins": 11,
+        "win_pct": 83.3,
+        "wins": 10,
         "n_fights": 12,
-        "avg_pc_kos": 0.5,
-        "party_hp_rem_pct": 67.2,
-        "avg_rounds": 8.83
+        "avg_pc_kos": 0.75,
+        "party_hp_rem_pct": 63.1,
+        "avg_rounds": 8.42
       }
     }
   }

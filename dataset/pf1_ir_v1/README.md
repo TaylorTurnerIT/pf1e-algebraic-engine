@@ -1,20 +1,25 @@
-# PF1e Rules-IR v1.1 Dataset
+# PF1e Rules-IR v2.0 Dataset
 
-Standalone, schema-validated, errata-reconciled, dependency-ordered Pathfinder 1st Edition rules dataset.
-Zero FoundryVTT runtime dependency. Every record passes `pf1_sys/ir_schema.py` algebraic verification,
-three-way triangulation (`foundryvtt-pathfinder1` vs official Paizo `PSRD-Data` + Paizo Errata/FAQ),
-and supports formal character build-legality proofs via `pf1_sys/build_legality_prover.py`.
+Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
+Backed by a two-layer formal verification core:
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`):** 42 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) plus decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification, minimal `unsat_core()` citations across 26 tracked axioms, and level 1-20 progression synthesis.
 
-## Files
+## Files (12,157 Total Active IR Records)
 
-- `schema.json` — Canonical JSON schema, official PF1e bonus types, stacking rules (CRB p.208), targets, and activations.
-- `formal_rules_axioms.json` — 26 quantified machine-checkable PF1e PRD + Errata axioms for build-legality proofs.
-- `classes.jsonl` — 26 holistic class IR graphs (279 canonical `class_feature:*` definitions, 173 interaction hooks).
-- `items_standalone.jsonl` — 1131 verified standalone magic/wondrous items (zero-token Foundry ports + Codex Luna high-fidelity prose).
-- `items_dependent.jsonl` — 218 verified class-feature-dependent items unblocked across all 26 holistic classes.
-- `items_deferred_queue.jsonl` — 0 remaining deferred items.
-- `feats.jsonl` — 181 verified feats (Codex Luna prose + Foundry direct structured changes).
-- `spells.jsonl` — 1763 verified spells (Codex Luna complex/utility spells + Foundry deterministic spells, three-way SR verified).
-- `buffs.jsonl` — 189 verified structured combat buffs.
-- `three_way_triangulation.json` — Automated three-way validation report (`pf1-core` vs `PSRD-Data` + Errata vs Rules-IR).
+- `classes.jsonl` — 54 official classes (base, hybrid, occult, unchained, alternate, and 10 prestige classes; 480 canonical `class_feature:*` definitions).
+- `archetypes.jsonl` — 40 iconic archetypes with canonical replacement/alteration diffs and optional swap semantics.
+- `conditions.jsonl` — 36 PF1e conditions with escalation lattices and CRB Appendix 2 penalties.
+- `races.jsonl` — 80 official PF1e races with SKU book citations.
+- `traits.jsonl` — 1987 character traits (including 25 errata-verified iconic traits) with category exclusivity tags.
+- `weapons.jsonl` — 499 weapons with crit ranges, handedness, damage types, and special qualities.
+- `armors_shields.jsonl` — 76 armors, shields, and special materials (Mithral, Adamantine, Cold Iron, Silver, Darkwood, Dragonhide).
+- `enchantments.jsonl` — 25 iconic weapon and armor special abilities with errata exclusions.
+- `subclasses.jsonl` — 34 PSRD-Data verbatim Cleric domains, Sorcerer bloodlines, Oracle mysteries, and Witch patrons.
+- `afflictions.jsonl` — 10 iconic poisons, diseases, and curses.
+- `feats_dag.jsonl` — 2929 structured feat prerequisite DAG nodes (`first_level_only`, BAB, ability, skill, and feat prerequisites).
+- `spells_catalog.jsonl` — 2905 spells across 25 class spell lists (including `summoner_unchained`), 25 descriptors, saves, and SR.
+- `items_standalone.jsonl` (1131) & `items_dependent.jsonl` (218) — 100% of class-dependent items unblocked (`0` deferred).
+- `feats.jsonl` (181), `spells.jsonl` (1763), `buffs.jsonl` (189) — rich prose & Foundry direct combat records.
+- `z3_lean_axioms.json` & `formal_rules_axioms.json` — formal axiom citations linked to source books, Paizo FAQs, and Lean 4 theorems.
 - `manifest.json` — Build provenance, counts, errata audit totals, and verifier log.

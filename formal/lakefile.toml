@@ -1,0 +1,10 @@
+name = "pf1e"
+version = "0.1.0"
+defaultTargets = ["PF1e", "pf1e-cert"]
+
+[[lean_lib]]
+name = "PF1e"
+
+[[lean_exe]]
+name = "pf1e-cert"
+root = "Main"

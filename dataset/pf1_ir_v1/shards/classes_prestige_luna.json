@@ -1,0 +1,1298 @@
+[
+  {
+    "entity_type": "class",
+    "id": "class:eldritch_knight",
+    "name": "Eldritch Knight",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "No weapon or armor proficiencies gained.",
+    "casting_advancement": {
+      "levels": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "type": "existing_arcane"
+    },
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {},
+      "feats": [],
+      "alignment": "any",
+      "arcane_spell_level": 3,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [
+        "all martial weapons"
+      ],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:eldritch_knight:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Bonus combat feat; diverse training",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:eldritch_knight:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Bonus combat feat",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:eldritch_knight:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Bonus combat feat",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:eldritch_knight:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Spell critical",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression",
+      "spellcasting_advancement"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:arcane_trickster",
+    "name": "Arcane Trickster",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 4,
+    "proficiencies": "No weapon or armor proficiencies gained.",
+    "casting_advancement": {
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "type": "existing_arcane"
+    },
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Disable Device": 4,
+        "Escape Artist": 4,
+        "Knowledge (arcana)": 4
+      },
+      "feats": [],
+      "alignment": "nonlawful",
+      "arcane_spell_level": 2,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 2,
+      "proficiencies": [],
+      "special": "Able to cast mage hand."
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:arcane_trickster:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Ranged legerdemain",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Sneak attack +1d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Impromptu sneak attack 1/day",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Sneak attack +2d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Tricky spells 3/day",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Sneak attack +3d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Impromptu sneak attack 2/day; tricky spells 4/day",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Sneak attack +4d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Invisible thief; tricky spells 5/day",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:arcane_trickster:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Sneak attack +5d6; surprise spells",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression",
+      "spellcasting_advancement"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "nonlawful"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:dragon_disciple",
+    "name": "Dragon Disciple",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 12,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "No weapon or armor proficiencies gained.",
+    "casting_advancement": {
+      "levels": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        10
+      ],
+      "type": "existing_spontaneous_arcane"
+    },
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Knowledge (arcana)": 5
+      },
+      "feats": [],
+      "alignment": "any",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 1,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": "Nondragon; Draconic language; if the character has levels in sorcerer, they must have the draconic bloodline (CRB p. 380)."
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:dragon_disciple:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Blood of dragons; natural armor +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Strength +2; bloodline feat; dragon bite",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Breath weapon",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Strength +2; natural armor +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Blindsense 30 ft.; bloodline feat",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Constitution +2",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Dragon form 1/day; natural armor +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Intelligence +2; bloodline feat",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Wings",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:dragon_disciple:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Blindsense 60 ft.; dragon form 2/day",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression",
+      "spellcasting_advancement"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:duelist",
+    "name": "Duelist",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "proficiencies": "All simple and martial weapons; light armor; no shields.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 6,
+      "skills": {
+        "Acrobatics": 2,
+        "Perform": 2
+      },
+      "feats": [
+        "Dodge",
+        "Mobility",
+        "Weapon Finesse"
+      ],
+      "alignment": "any",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:duelist:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Canny defense; precise strike",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Improved reaction +2; parry",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Enhanced mobility",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Combat Reflexes; grace",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Riposte",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Acrobatic charge",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Elaborate defense",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Improved reaction +4",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Deflect Arrows; no retreat",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:duelist:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Crippling critical",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [
+      {
+        "source_citation": "Core Rulebook 6th Printing, Duelist (Canny Defense)",
+        "url": "https://www.aonprd.com/ClassDisplay.aspx?ItemName=Duelist",
+        "ruling": "Canny Defense grants an Intelligence-based dodge bonus to AC; this dodge bonus also applies to CMD."
+      }
+    ],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:mystic_theurge",
+    "name": "Mystic Theurge",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 6,
+    "bab_rate": "low",
+    "saves": {
+      "fort": "low",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "No weapon or armor proficiencies gained.",
+    "casting_advancement": {
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "type": "existing_arcane_and_divine"
+    },
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Knowledge (arcana)": 3,
+        "Knowledge (religion)": 3
+      },
+      "feats": [],
+      "alignment": "any",
+      "arcane_spell_level": 2,
+      "divine_spell_level": 2,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:mystic_theurge:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Combined spells (1st)",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:mystic_theurge:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Combined spells (2nd)",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:mystic_theurge:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Combined spells (3rd)",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:mystic_theurge:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Combined spells (4th)",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:mystic_theurge:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Combined spells (5th)",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:mystic_theurge:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Spell synthesis",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression",
+      "spellcasting_advancement"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:hellknight",
+    "name": "Hellknight",
+    "source_book": "Pathfinder Campaign Setting: The Inner Sea World Guide",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "All simple and martial weapons; all armor; shields.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 5,
+      "skills": {
+        "Intimidate": 5,
+        "Knowledge (planes)": 2
+      },
+      "feats": [],
+      "alignment": "lawful",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [
+        "heavy armor"
+      ],
+      "special": "Slay a devil with Hit Dice greater than the character's current level; a Hellknight must witness the victory (Inner Sea World Guide p. 279)."
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:hellknight:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Order; detect chaos; smite chaos",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Discern lies; infernal armor",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Order ability",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Infernal armor improvement",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Order ability",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Infernal armor improvement",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Order ability",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Infernal armor improvement",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Order ability",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:hellknight:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Hell's knight",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Pathfinder Campaign Setting: The Inner Sea World Guide",
+      "original_book_verified": false,
+      "psrd_section_verified": false
+    },
+    "alignment_restriction": "lawful"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:shadowdancer",
+    "name": "Shadowdancer",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 6,
+    "proficiencies": "Club, hand/light/heavy crossbow, daggers, dart, mace, morningstar, quarterstaff, rapier, sap, shortbows, short sword; light armor; no shields.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Stealth": 5,
+        "Perform (dance)": 2
+      },
+      "feats": [
+        "Combat Reflexes",
+        "Dodge",
+        "Mobility"
+      ],
+      "alignment": "any",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:shadowdancer:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Hide in plain sight",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Evasion; darkvision; uncanny dodge",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Rogue talent; shadow illusion; summon shadow",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Shadow call; shadow jump 40 ft.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Defensive roll; improved uncanny dodge",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Rogue talent; shadow jump 80 ft.",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Slippery mind",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Shadow jump 160 ft.; shadow power",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Rogue talent",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:shadowdancer:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Improved evasion; shadow jump 320 ft.; shadow master",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:stalwart_defender",
+    "name": "Stalwart Defender",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 12,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "high"
+    },
+    "skill_ranks_per_level": 2,
+    "proficiencies": "All simple and martial weapons; all armor; shields including tower shields.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 7,
+      "skills": {},
+      "feats": [
+        "Dodge",
+        "Endurance",
+        "Toughness"
+      ],
+      "alignment": "any",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [
+        "light armor",
+        "medium armor"
+      ],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:stalwart_defender:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Defensive stance; AC bonus +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Defensive power; AC bonus +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Uncanny dodge; AC bonus +1",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Defensive power; AC bonus +2",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Damage reduction 1/\u2014; AC bonus +2",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Defensive power; AC bonus +2",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Damage reduction 3/\u2014; improved uncanny dodge; AC bonus +3",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Defensive power; AC bonus +3",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Mobile defense; AC bonus +3",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:stalwart_defender:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Damage reduction 5/\u2014; defensive power; last word; AC bonus +4",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:assassin",
+    "name": "Assassin",
+    "source_book": "Core Rulebook",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 8,
+    "bab_rate": "med",
+    "saves": {
+      "fort": "low",
+      "ref": "high",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 4,
+    "proficiencies": "Hand/light/heavy crossbow, daggers, dart, rapier, sap, shortbows, short sword; light armor; no shields.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Disguise": 2,
+        "Stealth": 5
+      },
+      "feats": [],
+      "alignment": "any_evil",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": "Kill someone for no other reason than to become an assassin."
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:assassin:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Sneak attack +1d6; death attack; poison use",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Poison save bonus +1; uncanny dodge",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Sneak attack +2d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Poison save bonus +2; hidden weapons; true death",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Improved uncanny dodge; sneak attack +3d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Poison save bonus +3; quiet death",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Sneak attack +4d6",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Poison save bonus +4; hide in plain sight",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Sneak attack +5d6; swift death",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:assassin:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Poison save bonus +5; angel of death",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Core Rulebook",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any_evil"
+  },
+  {
+    "entity_type": "class",
+    "id": "class:horizon_walker",
+    "name": "Horizon Walker",
+    "source_book": "Advanced Player's Guide",
+    "source_origin": "codex_luna",
+    "is_prestige": true,
+    "max_level": 10,
+    "original_book_verified": false,
+    "hd": 10,
+    "bab_rate": "high",
+    "saves": {
+      "fort": "high",
+      "ref": "low",
+      "will": "low"
+    },
+    "skill_ranks_per_level": 6,
+    "proficiencies": "No weapon or armor proficiencies gained.",
+    "casting_advancement": null,
+    "entry_prereqs": {
+      "bab": 0,
+      "skills": {
+        "Knowledge (geography)": 6
+      },
+      "feats": [
+        "Endurance"
+      ],
+      "alignment": "any",
+      "arcane_spell_level": 0,
+      "divine_spell_level": 0,
+      "spontaneous_arcane_level": 0,
+      "sla_qualifies": false,
+      "sneak_attack_dice": 0,
+      "proficiencies": [],
+      "special": ""
+    },
+    "resource_pools": [],
+    "features": [
+      {
+        "id": "class_feature:horizon_walker:01",
+        "name": "Level 1 features",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Favored terrain",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:02",
+        "name": "Level 2 features",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Favored terrain; terrain mastery",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:03",
+        "name": "Level 3 features",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Terrain dominance",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:04",
+        "name": "Level 4 features",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Favored terrain; terrain mastery",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:05",
+        "name": "Level 5 features",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "Favored terrain",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:06",
+        "name": "Level 6 features",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "Terrain dominance; terrain mastery",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:07",
+        "name": "Level 7 features",
+        "min_level": 7,
+        "activation": "passive",
+        "summary": "Favored terrain",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:08",
+        "name": "Level 8 features",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "Favored terrain; terrain mastery",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:09",
+        "name": "Level 9 features",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "Terrain dominance",
+        "bonuses": []
+      },
+      {
+        "id": "class_feature:horizon_walker:10",
+        "name": "Level 10 features",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Favored terrain; master of all lands",
+        "bonuses": []
+      }
+    ],
+    "interaction_hooks": [
+      "prestige_class_entry_prerequisites",
+      "prestige_class_level_progression"
+    ],
+    "applicable_errata": [],
+    "citation_provenance": {
+      "source_book": "Advanced Player's Guide",
+      "original_book_verified": false,
+      "psrd_section_verified": true
+    },
+    "alignment_restriction": "any"
+  }
+]
