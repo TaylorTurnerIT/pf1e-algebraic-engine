@@ -260,6 +260,24 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "errata_url": None, "lean_theorem": None,
         "rule": "Exploit-loop guards: Paragon Surge locked to <= 1 distinct feat/day, Blood Money bars permanent crafting, Simulacrum recursion depth == 0 and HD <= 2*CL, and Army Across Time + Coven CL bonus <= 4.",
     },
+    "A_OCCULT_01": {
+        "source_book": "Occult Adventures",
+        "page_ref": "OA p. 10-18, p. 144",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Psychic Emotion spells fail under fear/emotion effects and uncentered Thought spells incur >= +10 concentration DC; Kineticist Burn obeys round cap, 3 + max(0, Con mod) daily cap, and level * total_burn nonlethal damage.",
+    },
+    "A_MYTHIC_01": {
+        "source_book": "Mythic Adventures",
+        "page_ref": "MA p. 12-16, p. 59",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Mythic tier must be in 0..10; mythic feats require tier >= 1; mythic power <= 3 + 2*tier; surge die matches tier (d6/d8/d10/d12); mythic paths <= 2; Amazing Initiative requires tier >= 2 and cannot cast spells.",
+    },
+    "A_POOL_01": {
+        "source_book": "Ultimate Combat / Advanced Class Guide / Core Rulebook",
+        "page_ref": "UC p. 10, p. 134-137; ACG p. 56; CRB p. 32",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Early firearms target touch AC only within 1st range increment (5 increments for advanced); broken firearms explode on misfire; Grit/Panache max == max(1, Wis/Cha mod); immediate rage cycling requires fatigue immunity.",
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -830,6 +848,48 @@ class CombatRoutineClaim:
 
 
 @dataclass
+class OccultClaim:
+    is_psychic_caster: bool = False
+    casts_emotion_spell: bool = False
+    has_fear_or_emotion_effect: bool = False
+    casts_thought_spell: bool = False
+    thought_centered: bool = True
+    claimed_thought_dc_penalty: int = 0
+    is_kineticist: bool = False
+    kineticist_level: int = 0
+    con_mod: int = 0
+    burn_this_round: int = 0
+    total_burn_today: int = 0
+    claimed_nonlethal_burn: int = 0
+
+
+@dataclass
+class MythicClaim:
+    mythic_tier: int = 0
+    mythic_power_spent: int = 0
+    claimed_surge_die_sides: int = 0
+    amazing_initiative_casts_spell: bool = False
+    amazing_initiative_used: bool = False
+    mythic_paths_count: int = 1
+    takes_mythic_feat: bool = False
+
+
+@dataclass
+class PoolAndFirearmClaim:
+    firearm_type: str = ""  # "" | "early" | "advanced"
+    distance_ft: int = 0
+    range_increment_ft: int = 20
+    claims_touch_ac: bool = False
+    is_broken: bool = False
+    misfired_while_broken: bool = False
+    claims_weapon_survived: bool = True
+    claimed_grit_max: Optional[int] = None
+    claimed_panache_max: Optional[int] = None
+    rage_cycles_immediately: bool = False
+    has_fatigue_immunity: bool = False
+
+
+@dataclass
 class BuildSpec:
     name: str
     level: int
@@ -864,6 +924,10 @@ class BuildSpec:
     use_fractional_bonuses: bool = False
     sacred_summons_claim: Optional[SacredSummonsClaim] = None
     exploit_claim: Optional[ExploitClaim] = None
+    # Tier 4: Occult/Psychic/Kineticist, Mythic Adventures, Firearms & Class Pools/Rage Cycling
+    occult_claim: Optional[OccultClaim] = None
+    mythic_claim: Optional[MythicClaim] = None
+    pool_and_firearm_claim: Optional[PoolAndFirearmClaim] = None
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -2416,6 +2480,157 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             f"Army Across Time + Coven CL bonus (+{ex.army_across_time_coven_cl_bonus}) exceeds cap +{aat_max_bonus}.",
         )
 
+    # F. Tier 4 Occult / Psychic / Kineticist (A_OCCULT_01)
+    if spec.occult_claim is not None:
+        oc = spec.occult_claim
+        if oc.is_psychic_caster and oc.casts_emotion_spell:
+            track(
+                z3.Not(z3.BoolVal(oc.has_fear_or_emotion_effect)),
+                "A_OCCULT_01",
+                "Psychic caster cannot cast Emotion-component spells while under a fear or emotion effect (OA p. 144).",
+            )
+        if oc.casts_thought_spell and not oc.thought_centered:
+            track(
+                z3.IntVal(oc.claimed_thought_dc_penalty) >= 10,
+                "A_OCCULT_01",
+                f"Uncentered Thought-component spell requires >= +10 concentration DC penalty (claimed +{oc.claimed_thought_dc_penalty}; OA p. 144).",
+            )
+        if oc.is_kineticist and oc.kineticist_level >= 1:
+            klvl = oc.kineticist_level
+            if klvl <= 5:
+                max_round_burn = 1
+            elif klvl <= 8:
+                max_round_burn = 2
+            elif klvl <= 11:
+                max_round_burn = 3
+            elif klvl <= 14:
+                max_round_burn = 4
+            elif klvl <= 17:
+                max_round_burn = 5
+            elif klvl <= 19:
+                max_round_burn = 6
+            else:
+                max_round_burn = 7
+            daily_burn_cap = 3 + max(0, oc.con_mod)
+            expected_nonlethal = klvl * oc.total_burn_today
+            track(
+                z3.And(z3.IntVal(oc.burn_this_round) >= 0, z3.IntVal(oc.burn_this_round) <= max_round_burn),
+                "A_OCCULT_01",
+                f"Kineticist L{klvl} burn this round ({oc.burn_this_round}) exceeds round cap {max_round_burn} (OA p. 12).",
+            )
+            track(
+                z3.And(z3.IntVal(oc.total_burn_today) >= 0, z3.IntVal(oc.total_burn_today) <= daily_burn_cap),
+                "A_OCCULT_01",
+                f"Kineticist daily burn ({oc.total_burn_today}) exceeds 3 + max(0, Con mod) = {daily_burn_cap} (OA p. 12).",
+            )
+            track(
+                z3.IntVal(oc.burn_this_round) <= oc.total_burn_today,
+                "A_OCCULT_01",
+                f"Kineticist burn this round ({oc.burn_this_round}) cannot exceed total burn today ({oc.total_burn_today}).",
+            )
+            track(
+                z3.IntVal(oc.claimed_nonlethal_burn) == expected_nonlethal,
+                "A_OCCULT_01",
+                f"Kineticist nonlethal burn damage ({oc.claimed_nonlethal_burn}) must equal level ({klvl}) * total_burn ({oc.total_burn_today}) = {expected_nonlethal} (OA p. 12).",
+            )
+
+    # G. Tier 4 Mythic Adventures (A_MYTHIC_01)
+    if spec.mythic_claim is not None:
+        mc = spec.mythic_claim
+        track(
+            z3.And(z3.IntVal(mc.mythic_tier) >= 0, z3.IntVal(mc.mythic_tier) <= 10),
+            "A_MYTHIC_01",
+            f"Mythic tier ({mc.mythic_tier}) must be within 0..10 (MA p. 12).",
+        )
+        if mc.takes_mythic_feat:
+            track(
+                z3.IntVal(mc.mythic_tier) >= 1,
+                "A_MYTHIC_01",
+                f"Mythic feat requires mythic tier >= 1 (tier={mc.mythic_tier}; MA p. 59).",
+            )
+        if mc.mythic_tier >= 1:
+            max_power = 3 + 2 * mc.mythic_tier
+            track(
+                z3.And(z3.IntVal(mc.mythic_power_spent) >= 0, z3.IntVal(mc.mythic_power_spent) <= max_power),
+                "A_MYTHIC_01",
+                f"Mythic power spent ({mc.mythic_power_spent}) exceeds tier {mc.mythic_tier} pool 3 + 2*tier = {max_power} (MA p. 13).",
+            )
+            if mc.claimed_surge_die_sides > 0:
+                if mc.mythic_tier <= 3:
+                    exp_surge = 6
+                elif mc.mythic_tier <= 6:
+                    exp_surge = 8
+                elif mc.mythic_tier <= 9:
+                    exp_surge = 10
+                else:
+                    exp_surge = 12
+                track(
+                    z3.IntVal(mc.claimed_surge_die_sides) == exp_surge,
+                    "A_MYTHIC_01",
+                    f"Mythic Tier {mc.mythic_tier} surge die (d{mc.claimed_surge_die_sides}) must equal d{exp_surge} (MA p. 14).",
+                )
+            track(
+                z3.IntVal(mc.mythic_paths_count) <= 2,
+                "A_MYTHIC_01",
+                f"Mythic paths count ({mc.mythic_paths_count}) cannot exceed 2 (Dual Path limit; MA p. 14).",
+            )
+        if mc.amazing_initiative_used:
+            track(
+                z3.IntVal(mc.mythic_tier) >= 2,
+                "A_MYTHIC_01",
+                f"Amazing Initiative requires mythic tier >= 2 (tier={mc.mythic_tier}; MA p. 15).",
+            )
+            track(
+                z3.Not(z3.BoolVal(mc.amazing_initiative_casts_spell)),
+                "A_MYTHIC_01",
+                "Amazing Initiative extra standard action cannot be used to cast a spell (MA p. 15).",
+            )
+
+    # H. Tier 4 Firearms, Grit/Panache Pools & Rage Cycling (A_POOL_01)
+    if spec.pool_and_firearm_claim is not None:
+        pf = spec.pool_and_firearm_claim
+        ftype = (pf.firearm_type or "").strip().lower()
+        if ftype == "early" and pf.claims_touch_ac:
+            track(
+                z3.IntVal(pf.distance_ft) <= pf.range_increment_ft,
+                "A_POOL_01",
+                f"Early firearm resolves against touch AC only within 1st range increment ({pf.distance_ft} ft > {pf.range_increment_ft} ft; UC p. 136).",
+            )
+        elif ftype == "advanced" and pf.claims_touch_ac:
+            track(
+                z3.IntVal(pf.distance_ft) <= 5 * pf.range_increment_ft,
+                "A_POOL_01",
+                f"Advanced firearm resolves against touch AC only within first 5 range increments ({pf.distance_ft} ft > {5 * pf.range_increment_ft} ft; UC p. 136).",
+            )
+        if pf.is_broken and pf.misfired_while_broken:
+            track(
+                z3.Not(z3.BoolVal(pf.claims_weapon_survived)),
+                "A_POOL_01",
+                "Broken firearm misfire causes weapon explosion (cannot claim weapon survived; UC p. 136).",
+            )
+        if pf.claimed_grit_max is not None:
+            wis_mod = (ability_expr_at("wis", spec.level) - 10) / 2
+            expected_grit = z3.If(wis_mod > 1, wis_mod, z3.IntVal(1))
+            track(
+                z3.IntVal(pf.claimed_grit_max) == expected_grit,
+                "A_POOL_01",
+                f"Grit pool max ({pf.claimed_grit_max}) must equal max(1, Wis mod) (UC p. 10).",
+            )
+        if pf.claimed_panache_max is not None:
+            cha_mod = (ability_expr_at("cha", spec.level) - 10) / 2
+            expected_panache = z3.If(cha_mod > 1, cha_mod, z3.IntVal(1))
+            track(
+                z3.IntVal(pf.claimed_panache_max) == expected_panache,
+                "A_POOL_01",
+                f"Panache pool max ({pf.claimed_panache_max}) must equal max(1, Cha mod) (ACG p. 56).",
+            )
+        if pf.rage_cycles_immediately:
+            track(
+                z3.BoolVal(pf.has_fatigue_immunity),
+                "A_POOL_01",
+                "Immediate Barbarian rage cycling requires fatigue immunity (CRB p. 32).",
+            )
+
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!
     # ------------------------------------------------------------------
@@ -2822,6 +3037,43 @@ def run_benchmark_suite() -> Dict[str, Any]:
                 claims_standard_action=True,
             ),
         ),
+        BuildSpec(
+            name="Legal_16_Kineticist10_MythicT3_Valid",
+            level=10,
+            class_levels={"class:kineticist": 10},
+            base_abilities={"str": 10, "dex": 16, "con": 20, "int": 10, "wis": 12, "cha": 10},
+            occult_claim=OccultClaim(
+                is_kineticist=True,
+                kineticist_level=10,
+                con_mod=5,
+                burn_this_round=3,
+                total_burn_today=5,
+                claimed_nonlethal_burn=50,
+            ),
+            mythic_claim=MythicClaim(
+                mythic_tier=3,
+                mythic_power_spent=7,
+                claimed_surge_die_sides=6,
+                amazing_initiative_used=True,
+                amazing_initiative_casts_spell=False,
+                takes_mythic_feat=True,
+            ),
+        ),
+        BuildSpec(
+            name="Legal_17_Gunslinger8_EarlyPistol_And_RageCycleImmune",
+            level=8,
+            class_levels={"class:gunslinger": 8},
+            base_abilities={"str": 12, "dex": 18, "con": 14, "int": 10, "wis": 16, "cha": 10},
+            pool_and_firearm_claim=PoolAndFirearmClaim(
+                firearm_type="early",
+                distance_ft=20,
+                range_increment_ft=20,
+                claims_touch_ac=True,
+                claimed_grit_max=3,
+                rage_cycles_immediately=True,
+                has_fatigue_immunity=True,
+            ),
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -2899,6 +3151,17 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_66_EVO01_SacredSummons_CelestialDog_Mismatch", "A_EVOLUTION_01", BuildSpec("T66", 5, {"class:cleric": 5}, alignment="LG", sacred_summons_claim=SacredSummonsClaim(caster_aura_subtypes=["lawful", "good"], creature_alignment_subtypes=[], claims_standard_action=True))),
         ("Trap_67_EXP01_ParagonSurge_Cycling_3_Feats", "A_EXPLOIT_01", BuildSpec("T67", 7, {"class:sorcerer": 7}, race="Half-Elf", exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=3))),
         ("Trap_68_EXP01_BloodMoney_Simulacrum_Coven_Exploit", "A_EXPLOIT_01", BuildSpec("T68", 17, {"class:wizard": 17}, exploit_claim=ExploitClaim(blood_money_permanent_crafting=True, simulacrum_recursion_depth=2, simulacrum_claimed_hd=20, simulacrum_caster_level=17, army_across_time_coven_cl_bonus=12))),
+        # --- 10 TIER-4 ADVERSARIAL TRAPS (OCCULT/PSYCHIC/KINETICIST, MYTHIC, FIREARMS & CLASS POOLS/RAGE) ---
+        ("Trap_69_OCCULT01_Psychic_EmotionSpell_While_Shaken", "A_OCCULT_01", BuildSpec("T69", 5, {"class:psychic": 5}, occult_claim=OccultClaim(is_psychic_caster=True, casts_emotion_spell=True, has_fear_or_emotion_effect=True))),
+        ("Trap_70_OCCULT01_Psychic_Uncentered_ThoughtSpell_ZeroPenalty", "A_OCCULT_01", BuildSpec("T70", 5, {"class:psychic": 5}, occult_claim=OccultClaim(is_psychic_caster=True, casts_thought_spell=True, thought_centered=False, claimed_thought_dc_penalty=0))),
+        ("Trap_71_OCCULT01_Kineticist5_RoundBurn_ExceedsCap", "A_OCCULT_01", BuildSpec("T71", 5, {"class:kineticist": 5}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 12, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=5, con_mod=4, burn_this_round=2, total_burn_today=2, claimed_nonlethal_burn=10))),
+        ("Trap_72_OCCULT01_Kineticist10_DailyBurn_And_NonlethalUnderreport", "A_OCCULT_01", BuildSpec("T72", 10, {"class:kineticist": 10}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 12, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=10, con_mod=4, burn_this_round=2, total_burn_today=9, claimed_nonlethal_burn=20))),
+        ("Trap_73_MYTHIC01_AmazingInitiative_CastsSpell", "A_MYTHIC_01", BuildSpec("T73", 10, {"class:wizard": 10}, mythic_claim=MythicClaim(mythic_tier=3, mythic_power_spent=5, claimed_surge_die_sides=6, amazing_initiative_used=True, amazing_initiative_casts_spell=True))),
+        ("Trap_74_MYTHIC01_Tier2_PowerOverflow_And_WrongSurgeDie", "A_MYTHIC_01", BuildSpec("T74", 10, {"class:fighter": 10}, mythic_claim=MythicClaim(mythic_tier=2, mythic_power_spent=10, claimed_surge_die_sides=10))),
+        ("Trap_75_MYTHIC01_NonMythic_Tier0_TakesMythicFeat", "A_MYTHIC_01", BuildSpec("T75", 10, {"class:fighter": 10}, mythic_claim=MythicClaim(mythic_tier=0, takes_mythic_feat=True))),
+        ("Trap_76_POOL01_EarlyFirearm_TouchAC_SecondIncrement", "A_POOL_01", BuildSpec("T76", 5, {"class:gunslinger": 5}, base_abilities={"str": 10, "dex": 18, "con": 14, "int": 10, "wis": 16, "cha": 10}, pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", distance_ft=40, range_increment_ft=20, claims_touch_ac=True))),
+        ("Trap_77_POOL01_BrokenFirearm_Misfire_ClaimsSurvived", "A_POOL_01", BuildSpec("T77", 5, {"class:gunslinger": 5}, pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", is_broken=True, misfired_while_broken=True, claims_weapon_survived=True))),
+        ("Trap_78_POOL01_Barbarian_RageCycling_NoFatigueImmunity", "A_POOL_01", BuildSpec("T78", 8, {"class:barbarian": 8}, pool_and_firearm_claim=PoolAndFirearmClaim(rage_cycles_immediately=True, has_fatigue_immunity=False))),
     ]
 
     legal_results = []

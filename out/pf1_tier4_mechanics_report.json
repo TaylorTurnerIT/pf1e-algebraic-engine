@@ -1,0 +1,2866 @@
+{
+  "schema_version": "pf1_tier4_mechanics_report_v1",
+  "original_book_verified": false,
+  "bestiary_empirical_ac_gap": {
+    "directories": [
+      "sb-bestiaries1-3",
+      "sb-bestiaries4-6"
+    ],
+    "total_files_scanned": 1750,
+    "total_parsed": 1750,
+    "unparsed_count": 0,
+    "overall_mean_full_ac": 21.94,
+    "overall_mean_touch_ac": 13.01,
+    "overall_mean_ac_touch_gap": 8.93,
+    "overall_sr_count": 519,
+    "overall_sr_prevalence": 0.2966,
+    "cr_bands": [
+      {
+        "cr_band": "CR <1",
+        "statblock_count": 131,
+        "representative_pc_level": 1,
+        "full_ac": {
+          "mean": 14.04,
+          "median": 14,
+          "p25": 13.0,
+          "p75": 15.0
+        },
+        "touch_ac": {
+          "mean": 12.91,
+          "median": 13,
+          "p25": 12.0,
+          "p75": 14.0
+        },
+        "ac_touch_gap": {
+          "mean": 1.13,
+          "median": 1,
+          "p25": 0.0,
+          "p75": 2.0,
+          "p90": 3.0,
+          "max": 8
+        },
+        "sr_prevalence": 0.0305,
+        "sr_count": 4,
+        "sr_mean_when_present": 9,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 6,
+          "firearm_mean_full_ac_hit_prob": 0.6481,
+          "firearm_mean_touch_ac_hit_prob": 0.7046,
+          "firearm_hit_prob_lift_pp": 5.65,
+          "kineticist_attack_bonus": 5,
+          "kineticist_phys_full_ac_hit_prob": 0.5981,
+          "kineticist_energy_touch_x_sr_prob": 0.6474,
+          "kineticist_energy_net_hit_lift_pp": 4.93
+        }
+      },
+      {
+        "cr_band": "CR 1-4",
+        "statblock_count": 506,
+        "representative_pc_level": 3,
+        "full_ac": {
+          "mean": 15.49,
+          "median": 15.0,
+          "p25": 14.0,
+          "p75": 17.0
+        },
+        "touch_ac": {
+          "mean": 12.32,
+          "median": 12.0,
+          "p25": 11.0,
+          "p75": 14.0
+        },
+        "ac_touch_gap": {
+          "mean": 3.17,
+          "median": 3.0,
+          "p25": 1.0,
+          "p75": 5.0,
+          "p90": 7.0,
+          "max": 12
+        },
+        "sr_prevalence": 0.0949,
+        "sr_count": 48,
+        "sr_mean_when_present": 13.48,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 8,
+          "firearm_mean_full_ac_hit_prob": 0.673,
+          "firearm_mean_touch_ac_hit_prob": 0.8249,
+          "firearm_hit_prob_lift_pp": 15.19,
+          "kineticist_attack_bonus": 7,
+          "kineticist_phys_full_ac_hit_prob": 0.6237,
+          "kineticist_energy_touch_x_sr_prob": 0.7471,
+          "kineticist_energy_net_hit_lift_pp": 12.33
+        }
+      },
+      {
+        "cr_band": "CR 5-8",
+        "statblock_count": 413,
+        "representative_pc_level": 7,
+        "full_ac": {
+          "mean": 19.24,
+          "median": 19,
+          "p25": 18.0,
+          "p75": 21.0
+        },
+        "touch_ac": {
+          "mean": 12.43,
+          "median": 12,
+          "p25": 10.0,
+          "p75": 15.0
+        },
+        "ac_touch_gap": {
+          "mean": 6.81,
+          "median": 7,
+          "p25": 5.0,
+          "p75": 9.0,
+          "p90": 11.0,
+          "max": 25
+        },
+        "sr_prevalence": 0.2252,
+        "sr_count": 93,
+        "sr_mean_when_present": 17.89,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 14,
+          "firearm_mean_full_ac_hit_prob": 0.7777,
+          "firearm_mean_touch_ac_hit_prob": 0.9312,
+          "firearm_hit_prob_lift_pp": 15.35,
+          "kineticist_attack_bonus": 12,
+          "kineticist_phys_full_ac_hit_prob": 0.681,
+          "kineticist_energy_touch_x_sr_prob": 0.8097,
+          "kineticist_energy_net_hit_lift_pp": 12.87
+        }
+      },
+      {
+        "cr_band": "CR 9-12",
+        "statblock_count": 295,
+        "representative_pc_level": 11,
+        "full_ac": {
+          "mean": 24.19,
+          "median": 24,
+          "p25": 23.0,
+          "p75": 26.0
+        },
+        "touch_ac": {
+          "mean": 12.79,
+          "median": 12,
+          "p25": 10.0,
+          "p75": 16.0
+        },
+        "ac_touch_gap": {
+          "mean": 11.4,
+          "median": 12,
+          "p25": 9.0,
+          "p75": 15.0,
+          "p90": 18.0,
+          "max": 25
+        },
+        "sr_prevalence": 0.3356,
+        "sr_count": 99,
+        "sr_mean_when_present": 21.63,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 20,
+          "firearm_mean_full_ac_hit_prob": 0.8261,
+          "firearm_mean_touch_ac_hit_prob": 0.9451,
+          "firearm_hit_prob_lift_pp": 11.9,
+          "kineticist_attack_bonus": 17,
+          "kineticist_phys_full_ac_hit_prob": 0.6841,
+          "kineticist_energy_touch_x_sr_prob": 0.7857,
+          "kineticist_energy_net_hit_lift_pp": 10.16
+        }
+      },
+      {
+        "cr_band": "CR 13-16",
+        "statblock_count": 193,
+        "representative_pc_level": 15,
+        "full_ac": {
+          "mean": 29.18,
+          "median": 29,
+          "p25": 28.0,
+          "p75": 31.0
+        },
+        "touch_ac": {
+          "mean": 12.83,
+          "median": 12,
+          "p25": 8.0,
+          "p75": 17.0
+        },
+        "ac_touch_gap": {
+          "mean": 16.34,
+          "median": 17,
+          "p25": 12.0,
+          "p75": 20.0,
+          "p90": 24.0,
+          "max": 32
+        },
+        "sr_prevalence": 0.5648,
+        "sr_count": 109,
+        "sr_mean_when_present": 25.66,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 26,
+          "firearm_mean_full_ac_hit_prob": 0.8575,
+          "firearm_mean_touch_ac_hit_prob": 0.9474,
+          "firearm_hit_prob_lift_pp": 8.99,
+          "kineticist_attack_bonus": 22,
+          "kineticist_phys_full_ac_hit_prob": 0.6744,
+          "kineticist_energy_touch_x_sr_prob": 0.6831,
+          "kineticist_energy_net_hit_lift_pp": 0.88
+        }
+      },
+      {
+        "cr_band": "CR 17+",
+        "statblock_count": 212,
+        "representative_pc_level": 19,
+        "full_ac": {
+          "mean": 37.74,
+          "median": 37.0,
+          "p25": 34.0,
+          "p75": 41.0
+        },
+        "touch_ac": {
+          "mean": 16.28,
+          "median": 14.0,
+          "p25": 7.0,
+          "p75": 23.0
+        },
+        "ac_touch_gap": {
+          "mean": 21.46,
+          "median": 21.0,
+          "p25": 14.0,
+          "p75": 30.0,
+          "p90": 34.0,
+          "max": 40
+        },
+        "sr_prevalence": 0.783,
+        "sr_count": 166,
+        "sr_mean_when_present": 32.14,
+        "empirical_touch_advantage": {
+          "firearm_attack_bonus": 32,
+          "firearm_mean_full_ac_hit_prob": 0.7394,
+          "firearm_mean_touch_ac_hit_prob": 0.9335,
+          "firearm_hit_prob_lift_pp": 19.41,
+          "kineticist_attack_bonus": 26,
+          "kineticist_phys_full_ac_hit_prob": 0.4693,
+          "kineticist_energy_touch_x_sr_prob": 0.4906,
+          "kineticist_energy_net_hit_lift_pp": 2.13
+        }
+      }
+    ]
+  },
+  "kineticist_burn_and_blast_benchmark": {
+    "level_comparisons": [
+      {
+        "level": 5,
+        "cr_band": "CR 5-8",
+        "target_full_ac": 19,
+        "target_touch_ac": 12,
+        "target_sr_applied": 0,
+        "max_burn_per_round": 1,
+        "daily_burn_cap": 7,
+        "safe_overflow_burn": 1,
+        "blast_matrix": [
+          {
+            "config": "simple_physical_0burn",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "none",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 0,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 0,
+            "unhealable_nonlethal_damage": 0,
+            "remaining_effective_hp": 46.0,
+            "effective_hp_ratio": 1.0,
+            "hit_prob": 0.55,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 10.1062,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 10.1062
+          },
+          {
+            "config": "simple_physical_overflow",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 1,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 5,
+            "remaining_effective_hp": 41.0,
+            "effective_hp_ratio": 0.8913,
+            "hit_prob": 0.6,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 12.285,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 12.285
+          },
+          {
+            "config": "simple_energy_overflow",
+            "blast_kind": "energy",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 1,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 5,
+            "remaining_effective_hp": 41.0,
+            "effective_hp_ratio": 0.8913,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 14.4637,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 14.4637
+          },
+          {
+            "config": "composite_physical_move_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 1,
+            "total_burn_after": 2,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 10,
+            "remaining_effective_hp": 36.0,
+            "effective_hp_ratio": 0.7826,
+            "hit_prob": 0.6,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 20.79,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 20.79
+          },
+          {
+            "config": "composite_physical_full_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 1,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 5,
+            "remaining_effective_hp": 41.0,
+            "effective_hp_ratio": 0.8913,
+            "hit_prob": 0.6,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 20.79,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 10.395
+          },
+          {
+            "config": "composite_energy_full_gp",
+            "blast_kind": "energy",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 1,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 5,
+            "remaining_effective_hp": 41.0,
+            "effective_hp_ratio": 0.8913,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 24.9375,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 12.4688
+          },
+          {
+            "config": "composite_physical_empowered_full_plus_move",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_plus_move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 1,
+            "infusion_spec_reduction": 1,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 3,
+            "unhealable_nonlethal_damage": 5,
+            "remaining_effective_hp": 41.0,
+            "effective_hp_ratio": 0.8913,
+            "hit_prob": 0.6,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 30.69,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 15.345
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "cr_band": "CR 9-12",
+        "target_full_ac": 24,
+        "target_touch_ac": 13,
+        "target_sr_applied": 22,
+        "max_burn_per_round": 3,
+        "daily_burn_cap": 8,
+        "safe_overflow_burn": 3,
+        "blast_matrix": [
+          {
+            "config": "simple_physical_0burn",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "none",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 0,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 0,
+            "unhealable_nonlethal_damage": 0,
+            "remaining_effective_hp": 98.5,
+            "effective_hp_ratio": 1.0,
+            "hit_prob": 0.6,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 17.325,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 17.325
+          },
+          {
+            "config": "simple_physical_overflow",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 3,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 30,
+            "remaining_effective_hp": 78.5,
+            "effective_hp_ratio": 0.7235,
+            "hit_prob": 0.75,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 27.1687,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 27.1687
+          },
+          {
+            "config": "simple_energy_overflow",
+            "blast_kind": "energy",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 3,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 30,
+            "remaining_effective_hp": 78.5,
+            "effective_hp_ratio": 0.7235,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.45,
+            "expected_single_blast_damage": 11.8952,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 11.8952
+          },
+          {
+            "config": "composite_physical_move_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 1,
+            "total_burn_after": 4,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 40,
+            "remaining_effective_hp": 68.5,
+            "effective_hp_ratio": 0.6313,
+            "hit_prob": 0.75,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 44.8875,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 44.8875
+          },
+          {
+            "config": "composite_physical_full_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 3,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 30,
+            "remaining_effective_hp": 78.5,
+            "effective_hp_ratio": 0.7235,
+            "hit_prob": 0.75,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 44.8875,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 22.4438
+          },
+          {
+            "config": "composite_energy_full_gp",
+            "blast_kind": "energy",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 3,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 30,
+            "remaining_effective_hp": 78.5,
+            "effective_hp_ratio": 0.7235,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.45,
+            "expected_single_blast_damage": 19.7505,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 9.8753
+          },
+          {
+            "config": "composite_physical_empowered_full_plus_move",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_plus_move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 3,
+            "infusion_spec_reduction": 2,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 3,
+            "unhealable_nonlethal_damage": 30,
+            "remaining_effective_hp": 78.5,
+            "effective_hp_ratio": 0.7235,
+            "hit_prob": 0.75,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 66.2625,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 33.1313
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "cr_band": "CR 13-16",
+        "target_full_ac": 29,
+        "target_touch_ac": 13,
+        "target_sr_applied": 26,
+        "max_burn_per_round": 5,
+        "daily_burn_cap": 9,
+        "safe_overflow_burn": 5,
+        "blast_matrix": [
+          {
+            "config": "simple_physical_0burn",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "none",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 0,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 0,
+            "unhealable_nonlethal_damage": 0,
+            "remaining_effective_hp": 161.0,
+            "effective_hp_ratio": 1.0,
+            "hit_prob": 0.65,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 28.665,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 28.665
+          },
+          {
+            "config": "simple_physical_overflow",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 5,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 75,
+            "remaining_effective_hp": 116.0,
+            "effective_hp_ratio": 0.6073,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 53.865,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 53.865
+          },
+          {
+            "config": "simple_energy_overflow",
+            "blast_kind": "energy",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 5,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 75,
+            "remaining_effective_hp": 116.0,
+            "effective_hp_ratio": 0.6073,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.5,
+            "expected_single_blast_damage": 20.9475,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 20.9475
+          },
+          {
+            "config": "composite_physical_move_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 1,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 90,
+            "remaining_effective_hp": 101.0,
+            "effective_hp_ratio": 0.5288,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 89.775,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 89.775
+          },
+          {
+            "config": "composite_physical_full_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 5,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 75,
+            "remaining_effective_hp": 116.0,
+            "effective_hp_ratio": 0.6073,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 89.775,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 44.8875
+          },
+          {
+            "config": "composite_energy_full_gp",
+            "blast_kind": "energy",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 5,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 75,
+            "remaining_effective_hp": 116.0,
+            "effective_hp_ratio": 0.6073,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.5,
+            "expected_single_blast_damage": 34.9125,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 17.4563
+          },
+          {
+            "config": "composite_physical_empowered_full_plus_move",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_plus_move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 5,
+            "infusion_spec_reduction": 4,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 3,
+            "unhealable_nonlethal_damage": 75,
+            "remaining_effective_hp": 116.0,
+            "effective_hp_ratio": 0.6073,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 132.525,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 66.2625
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "cr_band": "CR 17+",
+        "target_full_ac": 38,
+        "target_touch_ac": 16,
+        "target_sr_applied": 32,
+        "max_burn_per_round": 7,
+        "daily_burn_cap": 10,
+        "safe_overflow_burn": 6,
+        "blast_matrix": [
+          {
+            "config": "simple_physical_0burn",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "none",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 0,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 0,
+            "unhealable_nonlethal_damage": 0,
+            "remaining_effective_hp": 233.5,
+            "effective_hp_ratio": 1.0,
+            "hit_prob": 0.5,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 27.3,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 27.3
+          },
+          {
+            "config": "simple_physical_overflow",
+            "blast_kind": "physical",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.85,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 58.905,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 58.905
+          },
+          {
+            "config": "simple_energy_overflow",
+            "blast_kind": "energy",
+            "is_composite": false,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 0,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.45,
+            "expected_single_blast_damage": 22.8926,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 22.8926
+          },
+          {
+            "config": "composite_physical_move_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 1,
+            "gather_power_reduction": 1,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.85,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 99.0675,
+            "blasts_per_round": 1.0,
+            "expected_dpr": 99.0675
+          },
+          {
+            "config": "composite_physical_full_gp",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 1,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.85,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 99.0675,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 49.5337
+          },
+          {
+            "config": "composite_energy_full_gp",
+            "blast_kind": "energy",
+            "is_composite": true,
+            "gather_mode": "full_round",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 1,
+            "gather_power_reduction": 2,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.95,
+            "sr_pass_prob": 0.45,
+            "expected_single_blast_damage": 38.6033,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 19.3016
+          },
+          {
+            "config": "composite_physical_empowered_full_plus_move",
+            "blast_kind": "physical",
+            "is_composite": true,
+            "gather_mode": "full_plus_move",
+            "can_use_blast": true,
+            "blocked_reason": null,
+            "net_burn": 0,
+            "total_burn_after": 6,
+            "infusion_spec_reduction": 6,
+            "composite_spec_reduction": 1,
+            "gather_power_reduction": 3,
+            "unhealable_nonlethal_damage": 120,
+            "remaining_effective_hp": 153.5,
+            "effective_hp_ratio": 0.5612,
+            "hit_prob": 0.85,
+            "sr_pass_prob": 1.0,
+            "expected_single_blast_damage": 146.2425,
+            "blasts_per_round": 0.5,
+            "expected_dpr": 73.1213
+          }
+        ]
+      }
+    ],
+    "safe_operating_burn_curves": {
+      "L5": [
+        {
+          "current_burn": 0,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 0,
+          "overflow_damage_bonus": 0,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 0,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 46.0,
+          "effective_hp_ratio": 1.0,
+          "hit_prob": 0.45,
+          "expected_dpr": 8.2688
+        },
+        {
+          "current_burn": 1,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 5,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 41.0,
+          "effective_hp_ratio": 0.8913,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 2,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 10,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 36.0,
+          "effective_hp_ratio": 0.7826,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 3,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 15,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 31.0,
+          "effective_hp_ratio": 0.6739,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 4,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 20,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 26.0,
+          "effective_hp_ratio": 0.5652,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 5,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 25,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 21.0,
+          "effective_hp_ratio": 0.4565,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 6,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 30,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 16.0,
+          "effective_hp_ratio": 0.3478,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        },
+        {
+          "current_burn": 7,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 35,
+          "max_hp": 46.0,
+          "remaining_effective_hp": 11.0,
+          "effective_hp_ratio": 0.2391,
+          "hit_prob": 0.5,
+          "expected_dpr": 10.2375
+        }
+      ],
+      "L10": [
+        {
+          "current_burn": 0,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 0,
+          "overflow_damage_bonus": 0,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 0,
+          "max_hp": 98.5,
+          "remaining_effective_hp": 98.5,
+          "effective_hp_ratio": 1.0,
+          "hit_prob": 0.45,
+          "expected_dpr": 12.9938
+        },
+        {
+          "current_burn": 1,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 10,
+          "max_hp": 98.5,
+          "remaining_effective_hp": 88.5,
+          "effective_hp_ratio": 0.8985,
+          "hit_prob": 0.5,
+          "expected_dpr": 15.4875
+        },
+        {
+          "current_burn": 2,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 2,
+          "overflow_damage_bonus": 4,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 20,
+          "max_hp": 98.5,
+          "remaining_effective_hp": 78.5,
+          "effective_hp_ratio": 0.797,
+          "hit_prob": 0.55,
+          "expected_dpr": 18.1913
+        },
+        {
+          "current_burn": 3,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 30,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 78.5,
+          "effective_hp_ratio": 0.7235,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        },
+        {
+          "current_burn": 4,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 40,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 68.5,
+          "effective_hp_ratio": 0.6313,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        },
+        {
+          "current_burn": 5,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 50,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 58.5,
+          "effective_hp_ratio": 0.5392,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        },
+        {
+          "current_burn": 6,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 60,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 48.5,
+          "effective_hp_ratio": 0.447,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        },
+        {
+          "current_burn": 7,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 70,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 38.5,
+          "effective_hp_ratio": 0.3548,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        },
+        {
+          "current_burn": 8,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 80,
+          "max_hp": 108.5,
+          "remaining_effective_hp": 28.5,
+          "effective_hp_ratio": 0.2627,
+          "hit_prob": 0.6,
+          "expected_dpr": 21.735
+        }
+      ],
+      "L15": [
+        {
+          "current_burn": 0,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 0,
+          "overflow_damage_bonus": 0,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 0,
+          "max_hp": 161.0,
+          "remaining_effective_hp": 161.0,
+          "effective_hp_ratio": 1.0,
+          "hit_prob": 0.45,
+          "expected_dpr": 19.845
+        },
+        {
+          "current_burn": 1,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 15,
+          "max_hp": 161.0,
+          "remaining_effective_hp": 146.0,
+          "effective_hp_ratio": 0.9068,
+          "hit_prob": 0.5,
+          "expected_dpr": 23.1
+        },
+        {
+          "current_burn": 2,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 2,
+          "overflow_damage_bonus": 4,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 30,
+          "max_hp": 161.0,
+          "remaining_effective_hp": 131.0,
+          "effective_hp_ratio": 0.8137,
+          "hit_prob": 0.55,
+          "expected_dpr": 26.565
+        },
+        {
+          "current_burn": 3,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 45,
+          "max_hp": 176.0,
+          "remaining_effective_hp": 131.0,
+          "effective_hp_ratio": 0.7443,
+          "hit_prob": 0.6,
+          "expected_dpr": 30.87
+        },
+        {
+          "current_burn": 4,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 4,
+          "overflow_damage_bonus": 8,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 60,
+          "max_hp": 176.0,
+          "remaining_effective_hp": 116.0,
+          "effective_hp_ratio": 0.6591,
+          "hit_prob": 0.65,
+          "expected_dpr": 34.8075
+        },
+        {
+          "current_burn": 5,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 75,
+          "max_hp": 191.0,
+          "remaining_effective_hp": 116.0,
+          "effective_hp_ratio": 0.6073,
+          "hit_prob": 0.75,
+          "expected_dpr": 42.525
+        },
+        {
+          "current_burn": 6,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 90,
+          "max_hp": 191.0,
+          "remaining_effective_hp": 101.0,
+          "effective_hp_ratio": 0.5288,
+          "hit_prob": 0.75,
+          "expected_dpr": 42.525
+        },
+        {
+          "current_burn": 7,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 105,
+          "max_hp": 191.0,
+          "remaining_effective_hp": 86.0,
+          "effective_hp_ratio": 0.4503,
+          "hit_prob": 0.75,
+          "expected_dpr": 42.525
+        },
+        {
+          "current_burn": 8,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 120,
+          "max_hp": 191.0,
+          "remaining_effective_hp": 71.0,
+          "effective_hp_ratio": 0.3717,
+          "hit_prob": 0.75,
+          "expected_dpr": 42.525
+        },
+        {
+          "current_burn": 9,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 135,
+          "max_hp": 191.0,
+          "remaining_effective_hp": 56.0,
+          "effective_hp_ratio": 0.2932,
+          "hit_prob": 0.75,
+          "expected_dpr": 42.525
+        }
+      ],
+      "L20": [
+        {
+          "current_burn": 0,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 0,
+          "overflow_damage_bonus": 0,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 0,
+          "max_hp": 233.5,
+          "remaining_effective_hp": 233.5,
+          "effective_hp_ratio": 1.0,
+          "hit_prob": 0.25,
+          "expected_dpr": 13.65
+        },
+        {
+          "current_burn": 1,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 1,
+          "overflow_damage_bonus": 2,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 20,
+          "max_hp": 233.5,
+          "remaining_effective_hp": 213.5,
+          "effective_hp_ratio": 0.9143,
+          "hit_prob": 0.3,
+          "expected_dpr": 17.01
+        },
+        {
+          "current_burn": 2,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 2,
+          "overflow_damage_bonus": 4,
+          "overflow_stat_bonuses": [],
+          "unhealable_nonlethal_damage": 40,
+          "max_hp": 233.5,
+          "remaining_effective_hp": 193.5,
+          "effective_hp_ratio": 0.8287,
+          "hit_prob": 0.35,
+          "expected_dpr": 20.58
+        },
+        {
+          "current_burn": 3,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 3,
+          "overflow_damage_bonus": 6,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 60,
+          "max_hp": 253.5,
+          "remaining_effective_hp": 193.5,
+          "effective_hp_ratio": 0.7633,
+          "hit_prob": 0.4,
+          "expected_dpr": 24.78
+        },
+        {
+          "current_burn": 4,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 4,
+          "overflow_damage_bonus": 8,
+          "overflow_stat_bonuses": [
+            2
+          ],
+          "unhealable_nonlethal_damage": 80,
+          "max_hp": 253.5,
+          "remaining_effective_hp": 173.5,
+          "effective_hp_ratio": 0.6844,
+          "hit_prob": 0.45,
+          "expected_dpr": 28.8225
+        },
+        {
+          "current_burn": 5,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 5,
+          "overflow_damage_bonus": 10,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 100,
+          "max_hp": 273.5,
+          "remaining_effective_hp": 173.5,
+          "effective_hp_ratio": 0.6344,
+          "hit_prob": 0.55,
+          "expected_dpr": 36.96
+        },
+        {
+          "current_burn": 6,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 6,
+          "overflow_damage_bonus": 12,
+          "overflow_stat_bonuses": [
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 120,
+          "max_hp": 273.5,
+          "remaining_effective_hp": 153.5,
+          "effective_hp_ratio": 0.5612,
+          "hit_prob": 0.6,
+          "expected_dpr": 41.58
+        },
+        {
+          "current_burn": 7,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 6,
+          "overflow_damage_bonus": 12,
+          "overflow_stat_bonuses": [
+            6,
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 140,
+          "max_hp": 293.5,
+          "remaining_effective_hp": 153.5,
+          "effective_hp_ratio": 0.523,
+          "hit_prob": 0.65,
+          "expected_dpr": 45.7275
+        },
+        {
+          "current_burn": 8,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 6,
+          "overflow_damage_bonus": 12,
+          "overflow_stat_bonuses": [
+            6,
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 160,
+          "max_hp": 293.5,
+          "remaining_effective_hp": 133.5,
+          "effective_hp_ratio": 0.4549,
+          "hit_prob": 0.65,
+          "expected_dpr": 45.7275
+        },
+        {
+          "current_burn": 9,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 6,
+          "overflow_damage_bonus": 12,
+          "overflow_stat_bonuses": [
+            6,
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 180,
+          "max_hp": 293.5,
+          "remaining_effective_hp": 113.5,
+          "effective_hp_ratio": 0.3867,
+          "hit_prob": 0.65,
+          "expected_dpr": 45.7275
+        },
+        {
+          "current_burn": 10,
+          "net_burn_per_blast": 0,
+          "can_use_blast": true,
+          "overflow_attack_bonus": 6,
+          "overflow_damage_bonus": 12,
+          "overflow_stat_bonuses": [
+            6,
+            4,
+            2
+          ],
+          "unhealable_nonlethal_damage": 200,
+          "max_hp": 293.5,
+          "remaining_effective_hp": 93.5,
+          "effective_hp_ratio": 0.3186,
+          "hit_prob": 0.65,
+          "expected_dpr": 45.7275
+        }
+      ]
+    }
+  },
+  "psychic_vs_arcane_reliability_matrix": {
+    "reference_l7_sl3": {
+      "caster_level": 7,
+      "casting_stat_mod": 5,
+      "spell_level": 3,
+      "grappler_cmd": 14,
+      "armor_asf_pct": 35.0,
+      "matrix": [
+        {
+          "state": "Normal",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": 0.0
+        },
+        {
+          "state": "Cast Defensively",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 21,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.6
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 31,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.1
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 21,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.6,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": -0.5
+        },
+        {
+          "state": "Grappled",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 27,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.3
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 37,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 27,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.3,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": -0.3
+        },
+        {
+          "state": "Silenced",
+          "arcane": {
+            "can_cast": false,
+            "blocked_reason": "silence_blocks_verbal_component",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 1.0,
+          "delta_uncentered_vs_arcane": 1.0
+        },
+        {
+          "state": "Shaken",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_uncentered": {
+            "can_cast": false,
+            "blocked_reason": "emotion_component_blocked:shaken",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_centered": {
+            "can_cast": false,
+            "blocked_reason": "emotion_component_blocked:shaken",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": -1.0,
+          "delta_uncentered_vs_arcane": -1.0
+        },
+        {
+          "state": "Heavy Armor (35% ASF)",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 35.0,
+            "success_prob": 0.65
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.35,
+          "delta_uncentered_vs_arcane": 0.35
+        }
+      ]
+    },
+    "high_level_l12_sl6": {
+      "caster_level": 12,
+      "casting_stat_mod": 6,
+      "spell_level": 6,
+      "grappler_cmd": 20,
+      "armor_asf_pct": 35.0,
+      "matrix": [
+        {
+          "state": "Normal",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": 0.0
+        },
+        {
+          "state": "Cast Defensively",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 27,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.6
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 37,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.1
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 27,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.6,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": -0.5
+        },
+        {
+          "state": "Grappled",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 36,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.15
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 46,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 36,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.15,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.0,
+          "delta_uncentered_vs_arcane": -0.15
+        },
+        {
+          "state": "Silenced",
+          "arcane": {
+            "can_cast": false,
+            "blocked_reason": "silence_blocks_verbal_component",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 1.0,
+          "delta_uncentered_vs_arcane": 1.0
+        },
+        {
+          "state": "Shaken",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_uncentered": {
+            "can_cast": false,
+            "blocked_reason": "emotion_component_blocked:shaken",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0
+          },
+          "psychic_centered": {
+            "can_cast": false,
+            "blocked_reason": "emotion_component_blocked:shaken",
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 0.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": -1.0,
+          "delta_uncentered_vs_arcane": -1.0
+        },
+        {
+          "state": "Heavy Armor (35% ASF)",
+          "arcane": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 35.0,
+            "success_prob": 0.65
+          },
+          "psychic_uncentered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0
+          },
+          "psychic_centered": {
+            "can_cast": true,
+            "blocked_reason": null,
+            "concentration_dc": 0,
+            "effective_asf_pct": 0.0,
+            "success_prob": 1.0,
+            "move_action_consumed": true
+          },
+          "delta_centered_vs_arcane": 0.35,
+          "delta_uncentered_vs_arcane": 0.35
+        }
+      ]
+    }
+  },
+  "firearms_and_resource_pools_benchmark": {
+    "cr_band_firearm_performance": [
+      {
+        "cr_band": "CR 1-4",
+        "rep_level": 3,
+        "mean_full_ac": 15,
+        "mean_touch_ac": 12,
+        "ac_touch_gap": 3,
+        "full_ac_baseline_dpr": 4.537,
+        "full_attack_routine": {
+          "num_shots": 2,
+          "deadly_aim_penalty": -1,
+          "deadly_aim_damage_bonus": 2,
+          "full_ac_routine_dpr": 9.9,
+          "early_20ft_touch_routine_dpr": 12.938,
+          "early_20ft_routine_lift_ratio": 1.307,
+          "advanced_40ft_touch_routine_dpr": 11.213,
+          "advanced_40ft_routine_lift_ratio": 1.133
+        },
+        "early_20ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.9,
+          "misfire_prob": 0.05,
+          "expected_dpr": 5.6925,
+          "dpr_lift_ratio_vs_full_ac": 1.255
+        },
+        "early_40ft_past_first_increment": {
+          "targets_touch_ac": false,
+          "hit_prob": 0.65,
+          "expected_dpr": 4.1113
+        },
+        "early_broken_20ft": {
+          "effective_misfire_max": 5,
+          "misfire_prob": 0.25,
+          "explosion_prob": 0.25,
+          "expected_dpr": 3.0187,
+          "roll_3_outcome": {
+            "d20_roll": 3,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        },
+        "advanced_40ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.8,
+          "expected_dpr": 5.06,
+          "dpr_lift_ratio_vs_full_ac": 1.115
+        },
+        "advanced_100ft_5x_increment_touch": {
+          "targets_touch_ac": true,
+          "range_penalty": -8,
+          "hit_prob": 0.5,
+          "expected_dpr": 3.1625
+        },
+        "advanced_broken_40ft": {
+          "effective_misfire_max": 5,
+          "explosion_prob": 0.25,
+          "expected_dpr": 2.8175,
+          "roll_5_outcome": {
+            "d20_roll": 5,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        }
+      },
+      {
+        "cr_band": "CR 5-8",
+        "rep_level": 7,
+        "mean_full_ac": 19,
+        "mean_touch_ac": 12,
+        "ac_touch_gap": 7,
+        "full_ac_baseline_dpr": 11.385,
+        "full_attack_routine": {
+          "num_shots": 3,
+          "deadly_aim_penalty": -2,
+          "deadly_aim_damage_bonus": 4,
+          "full_ac_routine_dpr": 31.542,
+          "early_20ft_touch_routine_dpr": 48.127,
+          "early_20ft_routine_lift_ratio": 1.526,
+          "advanced_40ft_touch_routine_dpr": 46.345,
+          "advanced_40ft_routine_lift_ratio": 1.469
+        },
+        "early_20ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "misfire_prob": 0.05,
+          "expected_dpr": 12.5637,
+          "dpr_lift_ratio_vs_full_ac": 1.104
+        },
+        "early_40ft_past_first_increment": {
+          "targets_touch_ac": false,
+          "hit_prob": 0.8,
+          "expected_dpr": 10.58
+        },
+        "early_broken_20ft": {
+          "effective_misfire_max": 5,
+          "misfire_prob": 0.25,
+          "explosion_prob": 0.25,
+          "expected_dpr": 8.1937,
+          "roll_3_outcome": {
+            "d20_roll": 3,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        },
+        "advanced_40ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "expected_dpr": 12.5637,
+          "dpr_lift_ratio_vs_full_ac": 1.104
+        },
+        "advanced_100ft_5x_increment_touch": {
+          "targets_touch_ac": true,
+          "range_penalty": -8,
+          "hit_prob": 0.85,
+          "expected_dpr": 11.2413
+        },
+        "advanced_broken_40ft": {
+          "effective_misfire_max": 5,
+          "explosion_prob": 0.25,
+          "expected_dpr": 8.1937,
+          "roll_5_outcome": {
+            "d20_roll": 5,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        }
+      },
+      {
+        "cr_band": "CR 9-12",
+        "rep_level": 11,
+        "mean_full_ac": 24,
+        "mean_touch_ac": 13,
+        "ac_touch_gap": 11,
+        "full_ac_baseline_dpr": 14.107,
+        "full_attack_routine": {
+          "num_shots": 4,
+          "deadly_aim_penalty": -3,
+          "deadly_aim_damage_bonus": 6,
+          "full_ac_routine_dpr": 48.262,
+          "early_20ft_touch_routine_dpr": 81.851,
+          "early_20ft_routine_lift_ratio": 1.696,
+          "advanced_40ft_touch_routine_dpr": 79.609,
+          "advanced_40ft_routine_lift_ratio": 1.649
+        },
+        "early_20ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "misfire_prob": 0.05,
+          "expected_dpr": 14.7487,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "early_40ft_past_first_increment": {
+          "targets_touch_ac": false,
+          "hit_prob": 0.9,
+          "expected_dpr": 13.9725
+        },
+        "early_broken_20ft": {
+          "effective_misfire_max": 5,
+          "misfire_prob": 0.25,
+          "explosion_prob": 0.25,
+          "expected_dpr": 9.9187,
+          "roll_3_outcome": {
+            "d20_roll": 3,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        },
+        "advanced_40ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "expected_dpr": 14.7487,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "advanced_100ft_5x_increment_touch": {
+          "targets_touch_ac": true,
+          "range_penalty": -8,
+          "hit_prob": 0.95,
+          "expected_dpr": 14.7487
+        },
+        "advanced_broken_40ft": {
+          "effective_misfire_max": 5,
+          "explosion_prob": 0.25,
+          "expected_dpr": 9.9187,
+          "roll_5_outcome": {
+            "d20_roll": 5,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        }
+      },
+      {
+        "cr_band": "CR 13-16",
+        "rep_level": 15,
+        "mean_full_ac": 29,
+        "mean_touch_ac": 13,
+        "ac_touch_gap": 16,
+        "full_ac_baseline_dpr": 16.197,
+        "full_attack_routine": {
+          "num_shots": 4,
+          "deadly_aim_penalty": -4,
+          "deadly_aim_damage_bonus": 8,
+          "full_ac_routine_dpr": 63.333,
+          "early_20ft_touch_routine_dpr": 102.695,
+          "early_20ft_routine_lift_ratio": 1.622,
+          "advanced_40ft_touch_routine_dpr": 102.695,
+          "advanced_40ft_routine_lift_ratio": 1.622
+        },
+        "early_20ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "misfire_prob": 0.05,
+          "expected_dpr": 16.9337,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "early_40ft_past_first_increment": {
+          "targets_touch_ac": false,
+          "hit_prob": 0.95,
+          "expected_dpr": 16.9337
+        },
+        "early_broken_20ft": {
+          "effective_misfire_max": 5,
+          "misfire_prob": 0.25,
+          "explosion_prob": 0.25,
+          "expected_dpr": 11.6438,
+          "roll_3_outcome": {
+            "d20_roll": 3,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        },
+        "advanced_40ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "expected_dpr": 16.9337,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "advanced_100ft_5x_increment_touch": {
+          "targets_touch_ac": true,
+          "range_penalty": -8,
+          "hit_prob": 0.95,
+          "expected_dpr": 16.9337
+        },
+        "advanced_broken_40ft": {
+          "effective_misfire_max": 5,
+          "explosion_prob": 0.25,
+          "expected_dpr": 11.6438,
+          "roll_5_outcome": {
+            "d20_roll": 5,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        }
+      },
+      {
+        "cr_band": "CR 17+",
+        "rep_level": 19,
+        "mean_full_ac": 38,
+        "mean_touch_ac": 16,
+        "ac_touch_gap": 22,
+        "full_ac_baseline_dpr": 17.242,
+        "full_attack_routine": {
+          "num_shots": 5,
+          "deadly_aim_penalty": -5,
+          "deadly_aim_damage_bonus": 10,
+          "full_ac_routine_dpr": 49.555,
+          "early_20ft_touch_routine_dpr": 144.756,
+          "early_20ft_routine_lift_ratio": 2.921,
+          "advanced_40ft_touch_routine_dpr": 141.709,
+          "advanced_40ft_routine_lift_ratio": 2.86
+        },
+        "early_20ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "misfire_prob": 0.05,
+          "expected_dpr": 18.0262,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "early_40ft_past_first_increment": {
+          "targets_touch_ac": false,
+          "hit_prob": 0.85,
+          "expected_dpr": 16.1288
+        },
+        "early_broken_20ft": {
+          "effective_misfire_max": 5,
+          "misfire_prob": 0.25,
+          "explosion_prob": 0.25,
+          "expected_dpr": 12.5062,
+          "roll_3_outcome": {
+            "d20_roll": 3,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        },
+        "advanced_40ft_touch": {
+          "targets_touch_ac": true,
+          "hit_prob": 0.95,
+          "expected_dpr": 18.0262,
+          "dpr_lift_ratio_vs_full_ac": 1.045
+        },
+        "advanced_100ft_5x_increment_touch": {
+          "targets_touch_ac": true,
+          "range_penalty": -8,
+          "hit_prob": 0.95,
+          "expected_dpr": 18.0262
+        },
+        "advanced_broken_40ft": {
+          "effective_misfire_max": 5,
+          "explosion_prob": 0.25,
+          "expected_dpr": 12.5062,
+          "roll_5_outcome": {
+            "d20_roll": 5,
+            "hit": false,
+            "misfired": true,
+            "new_is_broken": true,
+            "weapon_destroyed": true,
+            "explosion_triggered": true,
+            "explosion_splash_avg_damage": 4.5
+          }
+        }
+      }
+    ],
+    "class_resource_pools": [
+      {
+        "class_name": "gunslinger",
+        "pool_name": "Grit",
+        "level": 10,
+        "ability_mod": 4,
+        "max_points": 4,
+        "current_points": 4,
+        "original_book_verified": false
+      },
+      {
+        "class_name": "swashbuckler",
+        "pool_name": "Panache",
+        "level": 10,
+        "ability_mod": 5,
+        "max_points": 5,
+        "current_points": 5,
+        "original_book_verified": false
+      },
+      {
+        "class_name": "monk",
+        "pool_name": "Ki Pool",
+        "level": 10,
+        "ability_mod": 4,
+        "max_points": 9,
+        "current_points": 9,
+        "original_book_verified": false
+      },
+      {
+        "class_name": "magus",
+        "pool_name": "Arcane Pool",
+        "level": 10,
+        "ability_mod": 5,
+        "max_points": 10,
+        "current_points": 10,
+        "original_book_verified": false
+      }
+    ],
+    "rage_cycling_validation": [
+      {
+        "rounds_raged": 4,
+        "has_fatigue_immunity": false,
+        "immunity_source": null,
+        "fatigue_rounds_remaining": 8,
+        "can_reenter_immediately": false,
+        "citations": [
+          "CRB p. 32 (Barbarian Rage)"
+        ],
+        "original_book_verified": false
+      },
+      {
+        "rounds_raged": 4,
+        "has_fatigue_immunity": true,
+        "immunity_source": "oracle_lame_curse_5",
+        "fatigue_rounds_remaining": 0,
+        "can_reenter_immediately": true,
+        "citations": [
+          "CRB p. 33 (Tireless Rage) / APG / UC"
+        ],
+        "original_book_verified": false
+      },
+      {
+        "rounds_raged": 8,
+        "has_fatigue_immunity": true,
+        "immunity_source": "tireless_rage",
+        "fatigue_rounds_remaining": 0,
+        "can_reenter_immediately": true,
+        "citations": [
+          "CRB p. 33 (Tireless Rage) / APG / UC"
+        ],
+        "original_book_verified": false
+      }
+    ]
+  },
+  "mythic_tiers_1_to_10_benchmark": {
+    "tiers_1_to_10": [
+      {
+        "tier": 1,
+        "mythic_power_max": 5,
+        "surge_die_sides": 6,
+        "expected_surge_roll": 3.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": false,
+        "amazing_initiative_spell_blocked": null,
+        "amazing_initiative_martial_dpr_multiplier": 1.0,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.0,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 1,
+            "surge_die_sides": 6,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 35.0,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_13": {
+            "tier": 1,
+            "surge_die_sides": 6,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 43.75,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_15": {
+            "tier": 1,
+            "surge_die_sides": 6,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 58.33,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_17": {
+            "tier": 1,
+            "surge_die_sides": 6,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.375,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 87.5,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          }
+        }
+      },
+      {
+        "tier": 2,
+        "mythic_power_max": 7,
+        "surge_die_sides": 6,
+        "expected_surge_roll": 3.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 2,
+            "surge_die_sides": 6,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 35.0,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_13": {
+            "tier": 2,
+            "surge_die_sides": 6,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 43.75,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_15": {
+            "tier": 2,
+            "surge_die_sides": 6,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 58.33,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_17": {
+            "tier": 2,
+            "surge_die_sides": 6,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.375,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 87.5,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          }
+        }
+      },
+      {
+        "tier": 3,
+        "mythic_power_max": 9,
+        "surge_die_sides": 6,
+        "expected_surge_roll": 3.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 3,
+            "surge_die_sides": 6,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 35.0,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_13": {
+            "tier": 3,
+            "surge_die_sides": 6,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 43.75,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_15": {
+            "tier": 3,
+            "surge_die_sides": 6,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 58.33,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_17": {
+            "tier": 3,
+            "surge_die_sides": 6,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.375,
+            "hit_rate_lift": 0.175,
+            "relative_lift_pct": 87.5,
+            "surge_trigger_prob": 0.3,
+            "expected_lift_per_mythic_power": 0.583333
+          }
+        }
+      },
+      {
+        "tier": 4,
+        "mythic_power_max": 11,
+        "surge_die_sides": 8,
+        "expected_surge_roll": 4.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 4,
+            "surge_die_sides": 8,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.725,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 45.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_13": {
+            "tier": 4,
+            "surge_die_sides": 8,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.625,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 56.25,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_15": {
+            "tier": 4,
+            "surge_die_sides": 8,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.525,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 75.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_17": {
+            "tier": 4,
+            "surge_die_sides": 8,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.425,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 112.5,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          }
+        }
+      },
+      {
+        "tier": 5,
+        "mythic_power_max": 13,
+        "surge_die_sides": 8,
+        "expected_surge_roll": 4.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 5,
+            "surge_die_sides": 8,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.725,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 45.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_13": {
+            "tier": 5,
+            "surge_die_sides": 8,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.625,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 56.25,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_15": {
+            "tier": 5,
+            "surge_die_sides": 8,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.525,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 75.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_17": {
+            "tier": 5,
+            "surge_die_sides": 8,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.425,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 112.5,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          }
+        }
+      },
+      {
+        "tier": 6,
+        "mythic_power_max": 15,
+        "surge_die_sides": 8,
+        "expected_surge_roll": 4.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 6,
+            "surge_die_sides": 8,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.725,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 45.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_13": {
+            "tier": 6,
+            "surge_die_sides": 8,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.625,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 56.25,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_15": {
+            "tier": 6,
+            "surge_die_sides": 8,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.525,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 75.0,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          },
+          "need_17": {
+            "tier": 6,
+            "surge_die_sides": 8,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.425,
+            "hit_rate_lift": 0.225,
+            "relative_lift_pct": 112.5,
+            "surge_trigger_prob": 0.4,
+            "expected_lift_per_mythic_power": 0.5625
+          }
+        }
+      },
+      {
+        "tier": 7,
+        "mythic_power_max": 17,
+        "surge_die_sides": 10,
+        "expected_surge_roll": 5.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 7,
+            "surge_die_sides": 10,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.77,
+            "hit_rate_lift": 0.27,
+            "relative_lift_pct": 54.0,
+            "surge_trigger_prob": 0.45,
+            "expected_lift_per_mythic_power": 0.6
+          },
+          "need_13": {
+            "tier": 7,
+            "surge_die_sides": 10,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 68.75,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_15": {
+            "tier": 7,
+            "surge_die_sides": 10,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 91.67,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_17": {
+            "tier": 7,
+            "surge_die_sides": 10,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 137.5,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          }
+        }
+      },
+      {
+        "tier": 8,
+        "mythic_power_max": 19,
+        "surge_die_sides": 10,
+        "expected_surge_roll": 5.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 8,
+            "surge_die_sides": 10,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.77,
+            "hit_rate_lift": 0.27,
+            "relative_lift_pct": 54.0,
+            "surge_trigger_prob": 0.45,
+            "expected_lift_per_mythic_power": 0.6
+          },
+          "need_13": {
+            "tier": 8,
+            "surge_die_sides": 10,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 68.75,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_15": {
+            "tier": 8,
+            "surge_die_sides": 10,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 91.67,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_17": {
+            "tier": 8,
+            "surge_die_sides": 10,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 137.5,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          }
+        }
+      },
+      {
+        "tier": 9,
+        "mythic_power_max": 21,
+        "surge_die_sides": 10,
+        "expected_surge_roll": 5.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 9,
+            "surge_die_sides": 10,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.77,
+            "hit_rate_lift": 0.27,
+            "relative_lift_pct": 54.0,
+            "surge_trigger_prob": 0.45,
+            "expected_lift_per_mythic_power": 0.6
+          },
+          "need_13": {
+            "tier": 9,
+            "surge_die_sides": 10,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.675,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 68.75,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_15": {
+            "tier": 9,
+            "surge_die_sides": 10,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.575,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 91.67,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          },
+          "need_17": {
+            "tier": 9,
+            "surge_die_sides": 10,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.475,
+            "hit_rate_lift": 0.275,
+            "relative_lift_pct": 137.5,
+            "surge_trigger_prob": 0.5,
+            "expected_lift_per_mythic_power": 0.55
+          }
+        }
+      },
+      {
+        "tier": 10,
+        "mythic_power_max": 23,
+        "surge_die_sides": 12,
+        "expected_surge_roll": 6.5,
+        "hard_to_kill_death_hp_at_con18": -36,
+        "non_mythic_death_hp_at_con18": -18,
+        "negative_hp_survivability_multiplier": 2.0,
+        "amazing_initiative_available": true,
+        "amazing_initiative_spell_blocked": true,
+        "amazing_initiative_martial_dpr_multiplier": 1.5714,
+        "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+        "surge_hit_lifts": {
+          "need_11": {
+            "tier": 10,
+            "surge_die_sides": 12,
+            "needed_d20": 11,
+            "base_hit_prob": 0.5,
+            "surged_hit_prob": 0.8,
+            "hit_rate_lift": 0.3,
+            "relative_lift_pct": 60.0,
+            "surge_trigger_prob": 0.45,
+            "expected_lift_per_mythic_power": 0.666667
+          },
+          "need_13": {
+            "tier": 10,
+            "surge_die_sides": 12,
+            "needed_d20": 13,
+            "base_hit_prob": 0.4,
+            "surged_hit_prob": 0.720833,
+            "hit_rate_lift": 0.320833,
+            "relative_lift_pct": 80.21,
+            "surge_trigger_prob": 0.55,
+            "expected_lift_per_mythic_power": 0.583333
+          },
+          "need_15": {
+            "tier": 10,
+            "surge_die_sides": 12,
+            "needed_d20": 15,
+            "base_hit_prob": 0.3,
+            "surged_hit_prob": 0.625,
+            "hit_rate_lift": 0.325,
+            "relative_lift_pct": 108.33,
+            "surge_trigger_prob": 0.6,
+            "expected_lift_per_mythic_power": 0.541667
+          },
+          "need_17": {
+            "tier": 10,
+            "surge_die_sides": 12,
+            "needed_d20": 17,
+            "base_hit_prob": 0.2,
+            "surged_hit_prob": 0.525,
+            "hit_rate_lift": 0.325,
+            "relative_lift_pct": 162.5,
+            "surge_trigger_prob": 0.6,
+            "expected_lift_per_mythic_power": 0.541667
+          }
+        }
+      }
+    ],
+    "summary_highlights": {
+      "t1_surge_lift_need13_pp": 17.5,
+      "t5_surge_lift_need13_pp": 22.5,
+      "t10_surge_lift_need13_pp": 32.08,
+      "t10_surge_lift_need17_pp": 32.5,
+      "amazing_initiative_martial_dpr_multiplier": 1.5714,
+      "amazing_initiative_vital_strike_dpr_multiplier": 1.9429,
+      "hard_to_kill_negative_hp_multiplier": 2.0
+    }
+  }
+}

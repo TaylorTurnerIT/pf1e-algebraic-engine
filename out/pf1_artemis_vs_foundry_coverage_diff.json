@@ -1,0 +1,3870 @@
+{
+  "source_origin": "artemis_tabletop_api",
+  "original_book_verified": false,
+  "fetch_status": {
+    "spells": {
+      "url": "https://www.artemis-tabletop.com/api/spells",
+      "path": "data/artemis_api/spells.json",
+      "status": "cached",
+      "bytes": 6379150
+    },
+    "bestiary": {
+      "url": "https://www.artemis-tabletop.com/api/bestiary",
+      "path": "data/artemis_api/bestiary.json",
+      "status": "cached",
+      "bytes": 20037584
+    },
+    "items": {
+      "url": "https://www.artemis-tabletop.com/api/items",
+      "path": "data/artemis_api/items.json",
+      "status": "cached",
+      "bytes": 9493268
+    },
+    "polymorph": {
+      "url": "https://www.artemis-tabletop.com/api/bestiary/polymorph",
+      "path": "data/artemis_api/polymorph.json",
+      "status": "cached",
+      "bytes": 3805
+    }
+  },
+  "artemis_schemas": {
+    "spells": {
+      "top_level_type": "list",
+      "record_count": 3040,
+      "all_keys_sorted": [
+        "_targetsGroup",
+        "allerseelenRating",
+        "area",
+        "augmented",
+        "bloodline",
+        "castingTime",
+        "componentCosts",
+        "components",
+        "deity",
+        "description",
+        "descriptors",
+        "domain",
+        "duration",
+        "effect",
+        "exclusiveCount",
+        "hauntStatistics",
+        "id",
+        "inheritedFields",
+        "isDiscrepant",
+        "isDismissible",
+        "isMissingFromSpellDB",
+        "isShapeable",
+        "mythicText",
+        "name",
+        "noteRefs",
+        "patron",
+        "permanency",
+        "permanencyCL",
+        "permanencyCost",
+        "poCount",
+        "race",
+        "range",
+        "savingThrow",
+        "school",
+        "short_description",
+        "source",
+        "spellLikeLevel",
+        "spellLists",
+        "spellResistance",
+        "subschool",
+        "tags",
+        "targets",
+        "url"
+      ],
+      "key_presence_counts": {
+        "_targetsGroup": 167,
+        "allerseelenRating": 903,
+        "area": 398,
+        "augmented": 105,
+        "bloodline": 249,
+        "castingTime": 3040,
+        "componentCosts": 323,
+        "components": 3040,
+        "deity": 96,
+        "description": 3040,
+        "descriptors": 1243,
+        "domain": 452,
+        "duration": 3037,
+        "effect": 461,
+        "exclusiveCount": 3040,
+        "hauntStatistics": 9,
+        "id": 3040,
+        "inheritedFields": 35,
+        "isDiscrepant": 194,
+        "isDismissible": 868,
+        "isMissingFromSpellDB": 135,
+        "isShapeable": 35,
+        "mythicText": 228,
+        "name": 3040,
+        "noteRefs": 808,
+        "patron": 280,
+        "permanency": 91,
+        "permanencyCL": 81,
+        "permanencyCost": 89,
+        "poCount": 3040,
+        "race": 125,
+        "range": 3018,
+        "savingThrow": 2598,
+        "school": 3040,
+        "short_description": 3038,
+        "source": 3040,
+        "spellLikeLevel": 2862,
+        "spellLists": 3034,
+        "spellResistance": 2598,
+        "subschool": 1084,
+        "tags": 2745,
+        "targets": 2190,
+        "url": 3039
+      }
+    },
+    "bestiary": {
+      "top_level_type": "list",
+      "record_count": 3658,
+      "all_keys_sorted": [
+        "advancement",
+        "alignment",
+        "auras",
+        "boon",
+        "castingSections",
+        "cr",
+        "defensiveAbilities",
+        "description",
+        "dr",
+        "ecology",
+        "environment",
+        "favoredClass",
+        "feats",
+        "gear",
+        "groups",
+        "healthAbilities",
+        "id",
+        "immunities",
+        "languages",
+        "levelAdjustment",
+        "links",
+        "magicDetailLines",
+        "meleeAttacks",
+        "movementAbilities",
+        "mr",
+        "name",
+        "organization",
+        "physicalDescription",
+        "psychicMagic",
+        "race_class",
+        "racialModifiers",
+        "rangedAttacks",
+        "resistances",
+        "senses",
+        "size",
+        "sources",
+        "specialAbilities",
+        "specialAttacks",
+        "specialQualities",
+        "statNotes",
+        "stats",
+        "tactics",
+        "treasure",
+        "type",
+        "weaknesses",
+        "xp"
+      ],
+      "key_presence_counts": {
+        "advancement": 57,
+        "alignment": 3658,
+        "auras": 656,
+        "boon": 81,
+        "castingSections": 1763,
+        "cr": 3658,
+        "defensiveAbilities": 1462,
+        "description": 3405,
+        "dr": 1417,
+        "ecology": 135,
+        "environment": 3030,
+        "favoredClass": 4,
+        "feats": 3396,
+        "gear": 735,
+        "groups": 1760,
+        "healthAbilities": 498,
+        "id": 3658,
+        "immunities": 2186,
+        "languages": 2743,
+        "levelAdjustment": 5,
+        "links": 3658,
+        "magicDetailLines": 239,
+        "meleeAttacks": 3637,
+        "movementAbilities": 131,
+        "mr": 87,
+        "name": 3658,
+        "organization": 2758,
+        "physicalDescription": 2803,
+        "psychicMagic": 66,
+        "race_class": 900,
+        "racialModifiers": 1081,
+        "rangedAttacks": 1136,
+        "resistances": 891,
+        "senses": 3658,
+        "size": 3658,
+        "sources": 3658,
+        "specialAbilities": 2417,
+        "specialAttacks": 2973,
+        "specialQualities": 2401,
+        "statNotes": 3658,
+        "stats": 3658,
+        "tactics": 443,
+        "treasure": 2752,
+        "type": 3658,
+        "weaknesses": 645,
+        "xp": 3658
+      }
+    },
+    "items": {
+      "top_level_type": "list",
+      "record_count": 7104,
+      "all_keys_sorted": [
+        "acp",
+        "aim",
+        "armorBonus",
+        "armorProficiency",
+        "armorSpeed",
+        "asf",
+        "capacity",
+        "casterLevel",
+        "constructModType",
+        "cost",
+        "craftDC",
+        "crew",
+        "crit",
+        "deity",
+        "dmg",
+        "dmgType",
+        "effect",
+        "engineSize",
+        "engineSpeed",
+        "engineType",
+        "era",
+        "id",
+        "itemCategory",
+        "itemSlot",
+        "load",
+        "magicPriceModifier",
+        "maxDexBonus",
+        "md",
+        "misfireRange",
+        "name",
+        "noteRefs",
+        "range",
+        "rodType",
+        "shape",
+        "sources",
+        "special",
+        "strength",
+        "tags",
+        "transportCostPerMile",
+        "url",
+        "vehicleSize",
+        "vehicleType",
+        "weaponCategory",
+        "weaponProficiency",
+        "weight"
+      ],
+      "key_presence_counts": {
+        "acp": 64,
+        "aim": 21,
+        "armorBonus": 65,
+        "armorProficiency": 65,
+        "armorSpeed": 50,
+        "asf": 63,
+        "capacity": 31,
+        "casterLevel": 13,
+        "constructModType": 28,
+        "cost": 6205,
+        "craftDC": 354,
+        "crew": 45,
+        "crit": 376,
+        "deity": 18,
+        "dmg": 431,
+        "dmgType": 435,
+        "effect": 143,
+        "engineSize": 19,
+        "engineSpeed": 43,
+        "engineType": 45,
+        "era": 41,
+        "id": 7104,
+        "itemCategory": 7104,
+        "itemSlot": 1471,
+        "load": 21,
+        "magicPriceModifier": 439,
+        "maxDexBonus": 48,
+        "md": 7098,
+        "misfireRange": 36,
+        "name": 7104,
+        "noteRefs": 160,
+        "range": 223,
+        "rodType": 243,
+        "shape": 143,
+        "sources": 7098,
+        "special": 315,
+        "strength": 142,
+        "tags": 5439,
+        "transportCostPerMile": 24,
+        "url": 7104,
+        "vehicleSize": 19,
+        "vehicleType": 46,
+        "weaponCategory": 423,
+        "weaponProficiency": 416,
+        "weight": 1583
+      }
+    },
+    "polymorph": {
+      "top_level_type": "dict",
+      "record_count": 16,
+      "keys": [
+        "Improved Shifting Companion (Chameleon Adept)",
+        "Wild Shape (Sky Druid)",
+        "Wild Shape (Ape Shaman)",
+        "Wild Shape (Bear Shaman)",
+        "Wild Shape (Boar Shaman)",
+        "Wild Shape (Bat Shaman)",
+        "Wild Shape (Eagle Shaman)",
+        "Wild Shape (Lion Shaman)",
+        "Wild Shape (Saurian Shaman)",
+        "Wild Shape (Serpent Shaman)",
+        "Wild Shape (Shark Shaman)",
+        "Wild Shape (Wolf Shaman)",
+        "Wild Shape (Aquatic Druid)",
+        "Wild Shape (Grasping Vine)",
+        "Wild Shape (Mountain Druid)",
+        "Wild Shape ()"
+      ],
+      "value_types": [
+        "str"
+      ]
+    }
+  },
+  "spells_coverage": {
+    "counts": {
+      "artemis_api_spells": 3040,
+      "spells_catalog_jsonl": 2905,
+      "spells_jsonl_compiled": 1763,
+      "pf1_core_packs_spells": 3028
+    },
+    "vs_spells_catalog_jsonl": {
+      "left_total_records": 3040,
+      "left_unique_exact_names": 3040,
+      "right_total_records": 2905,
+      "right_unique_exact_names": 2905,
+      "exact_normalized": {
+        "left_records_matched": 2876,
+        "right_records_matched": 2876,
+        "unique_names_overlap": 2876
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 2876,
+        "right_records_matched": 2876,
+        "left_unique_names_matched": 2876,
+        "right_unique_names_matched": 2876,
+        "comma_rescued_count": 0,
+        "comma_rescued_samples": []
+      },
+      "only_in_artemis_count": 164,
+      "only_in_local_count": 29,
+      "only_in_local_samples": [
+        "Summon Monster I",
+        "Summon Monster II",
+        "Summon Monster III",
+        "Summon Monster IV",
+        "Summon Monster V",
+        "Summon Monster VI",
+        "Summon Monster VIII",
+        "Summon Monster VII",
+        "Summon Monster IX",
+        "Summon Nature's Ally I",
+        "Summon Nature's Ally II",
+        "Summon Nature's Ally III",
+        "Summon Nature's Ally IV",
+        "Summon Nature's Ally V",
+        "Summon Nature's Ally VI",
+        "Summon Nature's Ally VII",
+        "Summon Nature's Ally VIII",
+        "Summon Nature's Ally IX",
+        "Adjuring Step",
+        "Winter's Grasp",
+        "Corpse Hammer",
+        "Dead Eye's Arrow",
+        "Shield Companion",
+        "Unshakable Zeal",
+        "Fool's Gold",
+        "Grand Curse",
+        "Mage's Evasion",
+        "Cone Of Slime",
+        "Chant"
+      ],
+      "only_in_artemis_by_source_top30": [
+        [
+          "Core Rulebook",
+          19
+        ],
+        [
+          "Elemental Master's Handbook",
+          11
+        ],
+        [
+          "Pathfinder Campaign Setting",
+          10
+        ],
+        [
+          "Disciple's Doctrine",
+          10
+        ],
+        [
+          "People of the Wastes",
+          9
+        ],
+        [
+          "Potions and Poisons",
+          8
+        ],
+        [
+          "Blood of the Ancients",
+          8
+        ],
+        [
+          "Ultimate Wilderness",
+          8
+        ],
+        [
+          "Taldor, Echoes of Glory",
+          7
+        ],
+        [
+          "Dwarves of Golarion",
+          7
+        ],
+        [
+          "Wilderness Origins",
+          6
+        ],
+        [
+          "Blood of the Coven",
+          5
+        ],
+        [
+          "AP 24",
+          5
+        ],
+        [
+          "Heroes from the Fringe",
+          5
+        ],
+        [
+          "Blood of the Sea",
+          4
+        ],
+        [
+          "Pathfinder Comics #10",
+          4
+        ],
+        [
+          "Dark Markets: A Guide to Katapesh",
+          4
+        ],
+        [
+          "Chronicle of Legends",
+          4
+        ],
+        [
+          "Monster Hunter's Handbook",
+          4
+        ],
+        [
+          "AP 119",
+          2
+        ],
+        [
+          "Second Darkness Player's Guide",
+          2
+        ],
+        [
+          "Ultimate Combat",
+          1
+        ],
+        [
+          "Guardians of Dragonfall",
+          1
+        ],
+        [
+          "Inner Sea Races",
+          1
+        ],
+        [
+          "Humans of Golarion",
+          1
+        ],
+        [
+          "Inner Sea Gods",
+          1
+        ],
+        [
+          "Advanced Class Origins",
+          1
+        ],
+        [
+          "AP 14",
+          1
+        ],
+        [
+          "Dungeon Denizens Revisited",
+          1
+        ],
+        [
+          "Arcane Anthology",
+          1
+        ]
+      ],
+      "only_in_artemis_by_class_list": [
+        [
+          "Arcanist",
+          93
+        ],
+        [
+          "Wizard",
+          93
+        ],
+        [
+          "Sorcerer",
+          93
+        ],
+        [
+          "Cleric",
+          76
+        ],
+        [
+          "Oracle",
+          66
+        ],
+        [
+          "Warpriest",
+          62
+        ],
+        [
+          "Druid",
+          61
+        ],
+        [
+          "Hunter",
+          60
+        ],
+        [
+          "Witch",
+          47
+        ],
+        [
+          "Shaman",
+          44
+        ],
+        [
+          "Bard",
+          43
+        ],
+        [
+          "Skald",
+          43
+        ],
+        [
+          "Ranger",
+          29
+        ],
+        [
+          "Psychic",
+          28
+        ],
+        [
+          "Summoner",
+          25
+        ],
+        [
+          "Paladin",
+          24
+        ],
+        [
+          "Magus",
+          22
+        ],
+        [
+          "UnSummoner",
+          21
+        ],
+        [
+          "Inquisitor",
+          21
+        ],
+        [
+          "Investigator",
+          17
+        ],
+        [
+          "Alchemist",
+          16
+        ],
+        [
+          "Occultist",
+          16
+        ],
+        [
+          "Antipaladin",
+          14
+        ],
+        [
+          "Bloodrager",
+          13
+        ],
+        [
+          "Spiritualist",
+          13
+        ],
+        [
+          "Mesmerist",
+          12
+        ],
+        [
+          "Medium",
+          8
+        ]
+      ],
+      "only_in_artemis_by_pfs_status": {
+        "legal": 105,
+        "untagged_or_not_legal": 32,
+        "3.5_material": 27
+      },
+      "top_40_notable_missing_from_catalog": [
+        {
+          "name": "Mighty Strength",
+          "source": "Dwarves of Golarion",
+          "school": "transmutation",
+          "spell_lists": {
+            "Cleric": 4,
+            "Oracle": 4,
+            "Warpriest": 4,
+            "Paladin": 4
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 4,
+          "po_count": 0,
+          "class_count": 4,
+          "short_description": "As bull's strength, except it grants a +8 enhancement bonus to Strength.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Mighty%20Strength"
+        },
+        {
+          "name": "Unflappable Mien",
+          "source": "Disciple's Doctrine",
+          "school": "evocation",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Psychic": 3,
+            "Mesmerist": 3,
+            "Occultist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 3,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "Protective barrier of force knocks creatures and deals force damage",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Unflappable%20Mien"
+        },
+        {
+          "name": "Mark of Buoyancy",
+          "source": "Blood of the Ancients",
+          "school": "transmutation",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Magus": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Cleric": 3,
+            "Oracle": 3,
+            "Warpriest": 3,
+            "Psychic": 3,
+            "Occultist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 13,
+          "class_count": 13,
+          "short_description": "Make a touched object weightless",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Mark%20of%20Buoyancy"
+        },
+        {
+          "name": "Fastidiousness",
+          "source": "Disciple's Doctrine",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1,
+            "Paladin": 1,
+            "Psychic": 1,
+            "Mesmerist": 1,
+            "Occultist": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 12,
+          "class_count": 12,
+          "short_description": "Keep yourself and your equipment clean and dry",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Fastidiousness"
+        },
+        {
+          "name": "Abjuring Step",
+          "source": "Ultimate Combat",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Magus": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Alchemist": 1,
+            "Investigator": 1,
+            "Psychic": 1,
+            "Occultist": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 10,
+          "class_count": 10,
+          "short_description": "You can move slowly and safely and still cast spells, until you move quickly, make an attack, or cast a harmful spell.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Abjuring%20Step"
+        },
+        {
+          "name": "Knell of The Depths",
+          "source": "Blood of the Coven",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Witch": 2,
+            "Magus": 2,
+            "Summoner": 3,
+            "Shaman": 3,
+            "Druid": 3,
+            "Hunter": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "Imbue someone with a curse that causes them to sink quickly in water and suffer a -10 penalty to Swim checks.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Knell%20of%20the%20Depths"
+        },
+        {
+          "name": "Rising Water",
+          "source": "Elemental Master's Handbook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 4,
+            "Wizard": 4,
+            "Sorcerer": 4,
+            "Magus": 4,
+            "Summoner": 4,
+            "UnSummoner": 4,
+            "Bloodrager": 3,
+            "Shaman": 4,
+            "Druid": 4,
+            "Hunter": 3,
+            "Ranger": 3,
+            "Psychic": 4,
+            "Occultist": 4
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 3,
+          "class_count": 13,
+          "short_description": "Create a pillar of water",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Rising%20Water"
+        },
+        {
+          "name": "Mnemonic Siphon",
+          "source": "Blood of the Ancients",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 4,
+            "Wizard": 4,
+            "Sorcerer": 4,
+            "Witch": 4,
+            "Magus": 3,
+            "Occultist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 2,
+          "class_count": 6,
+          "short_description": "Steal the spells of a creature carrying the affected object",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Mnemonic%20Siphon"
+        },
+        {
+          "name": "Rope Tornado",
+          "source": "Wilderness Origins",
+          "school": "evocation",
+          "spell_lists": {
+            "Arcanist": 4,
+            "Wizard": 4,
+            "Sorcerer": 4,
+            "Witch": 4,
+            "Magus": 4,
+            "Shaman": 4,
+            "Druid": 4,
+            "Hunter": 4,
+            "Occultist": 4
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 2,
+          "po_count": 0,
+          "class_count": 9,
+          "short_description": "Tornado-force winds knock creatures prone or from the air",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Rope%20Tornado"
+        },
+        {
+          "name": "Skim",
+          "source": "Blood of the Ancients",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Witch": 1,
+            "Magus": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Shaman": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1,
+            "Inquisitor": 1,
+            "Alchemist": 1,
+            "Investigator": 1,
+            "Psychic": 1,
+            "Occultist": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 16,
+          "class_count": 16,
+          "short_description": "Read four times faster than normal",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Skim"
+        },
+        {
+          "name": "Identifier's Eye",
+          "source": "Potions and Poisons",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Bard": 2,
+            "Skald": 2,
+            "Summoner": 2,
+            "UnSummoner": 2,
+            "Alchemist": 2,
+            "Investigator": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "As per detect magic, except affecting a creature you touch",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Identifier%27s%20Eye"
+        },
+        {
+          "name": "Seed Spies",
+          "source": "Ultimate Wilderness",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Witch": 3,
+            "Shaman": 3,
+            "Druid": 2,
+            "Hunter": 2,
+            "Ranger": 2,
+            "Occultist": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "Create a group of wafting seeds with magical intellect that can spy for you.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Seed%20Spies"
+        },
+        {
+          "name": "Sign of The Dawnflower",
+          "source": "Taldor, Echoes of Glory",
+          "school": "transmutation",
+          "spell_lists": {
+            "Druid": 0,
+            "Hunter": 0,
+            "Ranger": 1,
+            "Cleric": 0,
+            "Oracle": 0,
+            "Warpriest": 0,
+            "Paladin": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 7,
+          "class_count": 7,
+          "short_description": "Transmit a hidden message that you are a worshipper of Sarenrae to the target.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Sign%20of%20the%20Dawnflower"
+        },
+        {
+          "name": "Summon Ship",
+          "source": "Blood of the Ancients",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 4,
+            "Wizard": 4,
+            "Sorcerer": 4,
+            "Bard": 4,
+            "Skald": 4,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Cleric": 4,
+            "Oracle": 4,
+            "Warpriest": 4,
+            "Psychic": 4,
+            "Occultist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 3,
+          "class_count": 12,
+          "short_description": "Conjure a ship out of extradimensional materials",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Summon%20Ship"
+        },
+        {
+          "name": "Pernicious Pranksters",
+          "source": "Heroes from the Fringe",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 5,
+            "Wizard": 5,
+            "Sorcerer": 5,
+            "Witch": 5,
+            "Bard": 3,
+            "Skald": 3,
+            "Shaman": 5,
+            "Druid": 5,
+            "Hunter": 5,
+            "Occultist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 3,
+          "class_count": 10,
+          "short_description": "Fey forces target enemies with random combat maneuvers",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Pernicious%20Pranksters"
+        },
+        {
+          "name": "Waft",
+          "source": "Ultimate Wilderness",
+          "school": "transmutation",
+          "spell_lists": {
+            "Arcanist": 5,
+            "Wizard": 5,
+            "Sorcerer": 5,
+            "Magus": 5,
+            "Shaman": 5,
+            "Druid": 5,
+            "Hunter": 5,
+            "Cleric": 5,
+            "Oracle": 5,
+            "Warpriest": 5,
+            "Occultist": 5,
+            "Spiritualist": 5
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 0,
+          "class_count": 12,
+          "short_description": "Alter the targets so they are light enough to be carried by the wind.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Waft"
+        },
+        {
+          "name": "Telepathic Silence",
+          "source": "Monster Hunter's Handbook",
+          "school": "illusion",
+          "spell_lists": {
+            "Psychic": 4,
+            "Mesmerist": 4,
+            "Occultist": 4,
+            "Spiritualist": 4,
+            "Medium": 4
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 1,
+          "po_count": 0,
+          "class_count": 5,
+          "short_description": "Prevent all forms of telepathy in the area",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Telepathic%20Silence"
+        },
+        {
+          "name": "Waterproof",
+          "source": "Elemental Master's Handbook",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Witch": 1,
+            "Magus": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Bloodrager": 1,
+            "Shaman": 1,
+            "Druid": 1,
+            "Hunter": 1,
+            "Ranger": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1,
+            "Alchemist": 1,
+            "Investigator": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 17,
+          "class_count": 17,
+          "short_description": "Target becomes waterproof for the spells duration",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Waterproof"
+        },
+        {
+          "name": "Summon Monster 1",
+          "source": "Core Rulebook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Witch": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Summoner": 1,
+            "UnSummoner": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1,
+            "Antipaladin": 1,
+            "Psychic": 1,
+            "Spiritualist": 1,
+            "Medium": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 15,
+          "class_count": 15,
+          "short_description": "Summons extraplanar creature to fight for you.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Summon%20Monster%201"
+        },
+        {
+          "name": "Summon Monster 2",
+          "source": "Core Rulebook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Witch": 2,
+            "Bard": 2,
+            "Skald": 2,
+            "Summoner": 2,
+            "UnSummoner": 2,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2,
+            "Antipaladin": 2,
+            "Psychic": 2,
+            "Spiritualist": 2,
+            "Medium": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 15,
+          "class_count": 15,
+          "short_description": "Summons extraplanar creature to fight for you.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Summon%20Monster%202"
+        },
+        {
+          "name": "Toxic Blood",
+          "source": "Potions and Poisons",
+          "school": "transmutation",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Witch": 3,
+            "Magus": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Bloodrager": 3,
+            "Druid": 3,
+            "Hunter": 3,
+            "Ranger": 3,
+            "Cleric": 3,
+            "Oracle": 3,
+            "Alchemist": 3,
+            "Investigator": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 15,
+          "class_count": 15,
+          "short_description": "Turn your blood into venom, poisoning creatures that wound you",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Toxic%20Blood"
+        },
+        {
+          "name": "Summon Monster 3",
+          "source": "Core Rulebook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Witch": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Cleric": 3,
+            "Oracle": 3,
+            "Warpriest": 3,
+            "Antipaladin": 3,
+            "Psychic": 3,
+            "Spiritualist": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 12,
+          "class_count": 12,
+          "short_description": "Summons extraplanar creature to fight for you.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Summon%20Monster%203"
+        },
+        {
+          "name": "Phase Step",
+          "source": "Potions and Poisons",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Witch": 3,
+            "Magus": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Alchemist": 3,
+            "Investigator": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 11,
+          "class_count": 11,
+          "short_description": "As per dimension door, but with more restrictions and affecting a creature you touch",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Phase%20Step"
+        },
+        {
+          "name": "Revealing Light",
+          "source": "Monster Hunter's Handbook",
+          "school": "evocation",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Bard": 1,
+            "Skald": 1,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2,
+            "Inquisitor": 2,
+            "Psychic": 2,
+            "Medium": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 11,
+          "class_count": 11,
+          "short_description": "As light, but hampers Stealth checks",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Revealing%20Light"
+        },
+        {
+          "name": "Silverlight",
+          "source": "Guide to the River Kingdoms",
+          "school": "evocation",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Druid": 3,
+            "Hunter": 3,
+            "Cleric": 3,
+            "Oracle": 3,
+            "Warpriest": 3,
+            "Paladin": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 11,
+          "class_count": 11,
+          "short_description": "Create a bright silver light that is harmful to those vulnerable to silver.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Silverlight"
+        },
+        {
+          "name": "Undeath Sense",
+          "source": "Potions and Poisons",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Shaman": 2,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2,
+            "Inquisitor": 2,
+            "Paladin": 2,
+            "Alchemist": 2,
+            "Investigator": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 11,
+          "class_count": 11,
+          "short_description": "As per detect undead, but affecting a creature you touch",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Undeath%20Sense"
+        },
+        {
+          "name": "Clay Skin",
+          "source": "Potions and Poisons",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Magus": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Bloodrager": 3,
+            "Inquisitor": 3,
+            "Alchemist": 3,
+            "Investigator": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 10,
+          "class_count": 10,
+          "short_description": "Grants DR 5/Adamantine",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Clay%20Skin"
+        },
+        {
+          "name": "Deadeye's Arrow",
+          "source": "Inner Sea Gods",
+          "school": "evocation",
+          "spell_lists": {
+            "Magus": 1,
+            "Bloodrager": 1,
+            "Druid": 1,
+            "Hunter": 1,
+            "Ranger": 1,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2,
+            "Inquisitor": 1,
+            "Paladin": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 10,
+          "class_count": 10,
+          "short_description": "Create an arrow of crackling electricity to harm your enemies or alert your allies.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Deadeye%27s%20Arrow"
+        },
+        {
+          "name": "Shield Speech",
+          "source": "Taldor, Echoes of Glory",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Druid": 1,
+            "Hunter": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 10,
+          "class_count": 10,
+          "short_description": "Speak freely to one creature within 10 feet without being overheard.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Shield%20Speech"
+        },
+        {
+          "name": "Spindrift Spritz",
+          "source": "Elemental Master's Handbook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Shaman": 2,
+            "Druid": 2,
+            "Hunter": 1,
+            "Ranger": 1,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2,
+            "Inquisitor": 2,
+            "Paladin": 1,
+            "Spiritualist": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 10,
+          "class_count": 10,
+          "short_description": "Target can roll twice and take the better result when making a saving throw against gaining minor conditions",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Spindrift%20Spritz"
+        },
+        {
+          "name": "False Age",
+          "source": "Heroes from the Fringe",
+          "school": "transmutation",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Witch": 2,
+            "Bard": 2,
+            "Skald": 2,
+            "Alchemist": 2,
+            "Investigator": 2,
+            "Psychic": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "Change to become one age category younger or older",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=False%20Age"
+        },
+        {
+          "name": "Shield Companion (AA)",
+          "source": "Animal Archive",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Witch": 1,
+            "Druid": 1,
+            "Hunter": 1,
+            "Ranger": 1,
+            "Antipaladin": 1,
+            "Paladin": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "As shield other, but affects the caster's animal companion or familiar.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Shield%20Companion%20(AA)"
+        },
+        {
+          "name": "Shield Companion (ACG)",
+          "source": "Advanced Class Guide",
+          "school": "abjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Shaman": 2,
+            "Hunter": 2,
+            "Ranger": 2,
+            "Paladin": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "As shield other, but affecting your companion creature.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Shield%20Companion%20(ACG)"
+        },
+        {
+          "name": "Solidify Earth",
+          "source": "Monster Hunter's Handbook",
+          "school": "transmutation",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Shaman": 2,
+            "Druid": 2,
+            "Hunter": 2,
+            "Cleric": 2,
+            "Oracle": 2,
+            "Warpriest": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 9,
+          "class_count": 9,
+          "short_description": "Harden earth and stone, impeding burrowing creatures",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Solidify%20Earth"
+        },
+        {
+          "name": "Wing Thorns",
+          "source": "Ultimate Wilderness",
+          "school": "transmutation",
+          "spell_lists": {
+            "Witch": 3,
+            "Magus": 4,
+            "Bloodrager": 3,
+            "Shaman": 3,
+            "Druid": 3,
+            "Hunter": 3,
+            "Antipaladin": 3,
+            "Alchemist": 3,
+            "Investigator": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 9,
+          "short_description": "Sprout poisonous thorns from your wings.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Wing%20Thorns"
+        },
+        {
+          "name": "Cultural Adaptation (Taldan)",
+          "source": "Humans of Golarion",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 1,
+            "Wizard": 1,
+            "Sorcerer": 1,
+            "Bard": 1,
+            "Skald": 1,
+            "Cleric": 1,
+            "Oracle": 1,
+            "Warpriest": 1
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "Better impersonate the member of a specific culture.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Cultural%20Adaptation%20(Taldan)"
+        },
+        {
+          "name": "Glimpse The Hidden",
+          "source": "Potions and Poisons",
+          "school": "divination",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Summoner": 3,
+            "UnSummoner": 3,
+            "Inquisitor": 3,
+            "Alchemist": 3,
+            "Investigator": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "As per see invisibility, except affecting a creature you touch",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Glimpse%20the%20Hidden"
+        },
+        {
+          "name": "Leshy Swarm",
+          "source": "Ultimate Wilderness",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 3,
+            "Wizard": 3,
+            "Sorcerer": 3,
+            "Bard": 3,
+            "Skald": 3,
+            "Summoner": 3,
+            "Druid": 3,
+            "Hunter": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "Call for a leshy swarm to aid you.",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Leshy%20Swarm"
+        },
+        {
+          "name": "Second Wind",
+          "source": "Elemental Master's Handbook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Hunter": 3,
+            "Ranger": 3,
+            "Cleric": 3,
+            "Oracle": 3,
+            "Warpriest": 3,
+            "Inquisitor": 3,
+            "Antipaladin": 3,
+            "Paladin": 3
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "Heal a small amount of hit points, only usable at less than 1/4 hp",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Second%20Wind"
+        },
+        {
+          "name": "Slick Walls",
+          "source": "Monster Hunter's Handbook",
+          "school": "conjuration",
+          "spell_lists": {
+            "Arcanist": 2,
+            "Wizard": 2,
+            "Sorcerer": 2,
+            "Magus": 2,
+            "Bard": 2,
+            "Skald": 2,
+            "Summoner": 2,
+            "UnSummoner": 2
+          },
+          "pfs_status": "legal",
+          "allerseelen_rating": 0,
+          "po_count": 8,
+          "class_count": 8,
+          "short_description": "Increase the DC of Climb checks in the area",
+          "url": "https://aonprd.com/SpellDisplay.aspx?ItemName=Slick%20Walls"
+        }
+      ]
+    },
+    "vs_spells_jsonl_compiled": {
+      "left_total_records": 3040,
+      "left_unique_exact_names": 3040,
+      "right_total_records": 1763,
+      "right_unique_exact_names": 1763,
+      "exact_normalized": {
+        "left_records_matched": 1743,
+        "right_records_matched": 1743,
+        "unique_names_overlap": 1743
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 1743,
+        "right_records_matched": 1743,
+        "left_unique_names_matched": 1743,
+        "right_unique_names_matched": 1743,
+        "comma_rescued_count": 0,
+        "comma_rescued_samples": []
+      },
+      "only_in_artemis_count": 1297,
+      "only_in_local_count": 20,
+      "only_in_local_samples": [
+        "Unshakable Zeal",
+        "Malediction (APG)",
+        "Summon Monster VI",
+        "Summon Monster VIII",
+        "Summon Nature's Ally I",
+        "Summon Nature's Ally IV",
+        "Summon Monster II",
+        "Summon Monster V",
+        "Summon Monster IV",
+        "Summon Nature's Ally VII",
+        "Summon Monster VII",
+        "Summon Monster IX",
+        "Summon Nature's Ally V",
+        "Summon Nature's Ally II",
+        "Summon Nature's Ally VI",
+        "Summon Monster I",
+        "Summon Nature's Ally III",
+        "Summon Nature's Ally VIII",
+        "Summon Monster III",
+        "Summon Nature's Ally IX"
+      ]
+    },
+    "vs_pf1_core_packs_spells": {
+      "left_total_records": 3040,
+      "left_unique_exact_names": 3040,
+      "right_total_records": 3028,
+      "right_unique_exact_names": 3028,
+      "exact_normalized": {
+        "left_records_matched": 3008,
+        "right_records_matched": 3008,
+        "unique_names_overlap": 3008
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 3008,
+        "right_records_matched": 3008,
+        "left_unique_names_matched": 3008,
+        "right_unique_names_matched": 3008,
+        "comma_rescued_count": 0,
+        "comma_rescued_samples": []
+      },
+      "only_in_artemis_count": 32,
+      "only_in_local_count": 20,
+      "only_in_local_samples": [
+        "Summon Monster I",
+        "Summon Monster II",
+        "Summon Monster III",
+        "Summon Monster IV",
+        "Summon Monster IX",
+        "Summon Monster V",
+        "Summon Monster VI",
+        "Summon Monster VII",
+        "Summon Monster VIII",
+        "Summon Nature's Ally I",
+        "Summon Nature's Ally II",
+        "Summon Nature's Ally III",
+        "Summon Nature's Ally IV",
+        "Summon Nature's Ally IX",
+        "Summon Nature's Ally V",
+        "Summon Nature's Ally VI",
+        "Summon Nature's Ally VII",
+        "Summon Nature's Ally VIII",
+        "Unshakable Zeal",
+        "Malediction (APG)"
+      ],
+      "only_in_artemis_by_source_top20": [
+        [
+          "Core Rulebook",
+          18
+        ],
+        [
+          "Pathfinder Campaign Setting",
+          5
+        ],
+        [
+          "Dark Markets: A Guide to Katapesh",
+          4
+        ],
+        [
+          "Advanced Player's Guide",
+          1
+        ],
+        [
+          "Second Darkness Player's Guide",
+          1
+        ],
+        [
+          "PFS S3-09",
+          1
+        ],
+        [
+          "Conquest of Bloodsworn Vale",
+          1
+        ],
+        [
+          "Occult Adventures",
+          1
+        ]
+      ]
+    },
+    "occult_and_unchained_summoner_vs_catalog": {
+      "Psychic": {
+        "artemis_key": "Psychic",
+        "catalog_key": "psychic",
+        "artemis_count": 1101,
+        "spells_catalog_count": 1100,
+        "artemis_matched_on_catalog_class_list": 1072,
+        "artemis_missing_from_catalog_class_list": 29,
+        "missing_spell_entirely_count": 28,
+        "present_in_catalog_but_missing_class_tag_count": 1,
+        "missing_spell_samples": [
+          "Abjuring Step",
+          "False Age",
+          "Fastidiousness",
+          "Fool's Gold (AA)",
+          "Fool's Gold (VC)",
+          "Hallucinatory Decor",
+          "Mark of Buoyancy",
+          "Mark of Spite",
+          "Revealing Light",
+          "Rising Water",
+          "Shared Training",
+          "Skim",
+          "Song of Discord, Greater",
+          "Summon Monster 1",
+          "Summon Monster 2"
+        ],
+        "missing_class_tag_samples": [
+          "Sonic Form"
+        ]
+      },
+      "Mesmerist": {
+        "artemis_key": "Mesmerist",
+        "catalog_key": "mesmerist",
+        "artemis_count": 554,
+        "spells_catalog_count": 563,
+        "artemis_matched_on_catalog_class_list": 542,
+        "artemis_missing_from_catalog_class_list": 12,
+        "missing_spell_entirely_count": 12,
+        "present_in_catalog_but_missing_class_tag_count": 0,
+        "missing_spell_samples": [
+          "Calamitous Flailing",
+          "Fastidiousness",
+          "Fool's Gold (AA)",
+          "Fool's Gold (VC)",
+          "Hallucinatory Decor",
+          "Influence Wild Magic",
+          "Mark of Spite",
+          "Song of Discord, Greater",
+          "Telepathic Silence",
+          "Uncanny Reminder",
+          "Unflappable Mien",
+          "Untold Wonder"
+        ],
+        "missing_class_tag_samples": []
+      },
+      "Occultist": {
+        "artemis_key": "Occultist",
+        "catalog_key": "occultist",
+        "artemis_count": 670,
+        "spells_catalog_count": 655,
+        "artemis_matched_on_catalog_class_list": 645,
+        "artemis_missing_from_catalog_class_list": 25,
+        "missing_spell_entirely_count": 16,
+        "present_in_catalog_but_missing_class_tag_count": 9,
+        "missing_spell_samples": [
+          "Abjuring Step",
+          "Fastidiousness",
+          "Fool's Gold (AA)",
+          "Forced Mutation",
+          "Grasping Vine",
+          "Mark of Buoyancy",
+          "Mnemonic Siphon",
+          "Pernicious Pranksters",
+          "Rising Water",
+          "Rope Tornado",
+          "Seed Spies",
+          "Skim",
+          "Summon Ship",
+          "Telepathic Silence",
+          "Unflappable Mien"
+        ],
+        "missing_class_tag_samples": [
+          "Alleviate Corruption",
+          "Disguise Weapon",
+          "Find Quarry",
+          "Heart of The Metal",
+          "Planeslayer's Call",
+          "Roaming Pit",
+          "Stoneskin, Communal",
+          "Symbol of Striking",
+          "Talisman of Reprieve"
+        ]
+      },
+      "Spiritualist": {
+        "artemis_key": "Spiritualist",
+        "catalog_key": "spiritualist",
+        "artemis_count": 408,
+        "spells_catalog_count": 407,
+        "artemis_matched_on_catalog_class_list": 395,
+        "artemis_missing_from_catalog_class_list": 13,
+        "missing_spell_entirely_count": 13,
+        "present_in_catalog_but_missing_class_tag_count": 0,
+        "missing_spell_samples": [
+          "Calamitous Flailing",
+          "Fair is Foul",
+          "Spindrift Spritz",
+          "Spindrift Spritz, Mass",
+          "Summon Monster 1",
+          "Summon Monster 2",
+          "Summon Monster 3",
+          "Summon Monster 4",
+          "Summon Monster 5",
+          "Summon Monster 6",
+          "Telepathic Silence",
+          "Unshakeable Zeal",
+          "Waft"
+        ],
+        "missing_class_tag_samples": []
+      },
+      "Medium": {
+        "artemis_key": "Medium",
+        "catalog_key": "medium",
+        "artemis_count": 381,
+        "spells_catalog_count": 384,
+        "artemis_matched_on_catalog_class_list": 373,
+        "artemis_missing_from_catalog_class_list": 8,
+        "missing_spell_entirely_count": 8,
+        "present_in_catalog_but_missing_class_tag_count": 0,
+        "missing_spell_samples": [
+          "Fool's Gold (VC)",
+          "Influence Wild Magic",
+          "Revealing Light",
+          "Summon Monster 1",
+          "Summon Monster 2",
+          "Summon Monster 4",
+          "Summon Monster 5",
+          "Telepathic Silence"
+        ],
+        "missing_class_tag_samples": []
+      },
+      "Unchained Summoner": {
+        "artemis_key": "UnSummoner",
+        "catalog_key": "summoner_unchained",
+        "artemis_count": 363,
+        "spells_catalog_count": 394,
+        "artemis_matched_on_catalog_class_list": 331,
+        "artemis_missing_from_catalog_class_list": 32,
+        "missing_spell_entirely_count": 21,
+        "present_in_catalog_but_missing_class_tag_count": 11,
+        "missing_spell_samples": [
+          "Absorbing Barrier",
+          "Clay Skin",
+          "Expel Blood",
+          "Glimpse The Hidden",
+          "Identifier's Eye",
+          "Influence Wild Magic",
+          "Mark of Buoyancy",
+          "Phase Step",
+          "Poisonous Cloud",
+          "Rising Water",
+          "Shield Companion (ACG)",
+          "Slick Walls",
+          "Summon Monster 1",
+          "Summon Monster 2",
+          "Summon Monster 4"
+        ],
+        "missing_class_tag_samples": [
+          "Anywhere But Here",
+          "Bestow Planar Infusion I",
+          "Bestow Planar Infusion II",
+          "Celestial Companion",
+          "Commune With Plane",
+          "Fiendish Wrath",
+          "Planar Aegis",
+          "Positive Pulse",
+          "Positive Pulse, Greater",
+          "Shadow Invasion",
+          "Speak With Plane"
+        ]
+      }
+    },
+    "delta_shard_exported": {
+      "path": "dataset/pf1_ir_v1/shards/artemis_delta_spells.json",
+      "count": 164
+    }
+  },
+  "bestiary_coverage": {
+    "counts": {
+      "artemis_api_bestiary": 3658,
+      "artemis_unique_exact_names": 3654,
+      "sbl_bestiaries_1_6": 1750,
+      "sbl_all_48_packs": 10387,
+      "sbl_pack_count": 48
+    },
+    "vs_sbl_bestiaries_1_6": {
+      "exact_normalized": {
+        "left_records_matched": 1623,
+        "right_records_matched": 1622,
+        "unique_names_overlap": 1622
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 1626,
+        "right_records_matched": 1625,
+        "left_unique_names_matched": 1625,
+        "right_unique_names_matched": 1625,
+        "comma_rescued_count": 3,
+        "comma_rescued_samples": [
+          "Giant Amoeba",
+          "Dire Badger",
+          "Eidolon, Unfettered"
+        ]
+      },
+      "only_in_artemis_count": 2032,
+      "only_in_sbl_b1_6_count": 125,
+      "only_in_artemis_by_base_type_top15": [
+        [
+          "humanoid",
+          755
+        ],
+        [
+          "outsider",
+          356
+        ],
+        [
+          "undead",
+          154
+        ],
+        [
+          "magical beast",
+          128
+        ],
+        [
+          "construct",
+          125
+        ],
+        [
+          "animal",
+          116
+        ],
+        [
+          "aberration",
+          87
+        ],
+        [
+          "monstrous humanoid",
+          74
+        ],
+        [
+          "fey",
+          62
+        ],
+        [
+          "vermin",
+          54
+        ],
+        [
+          "plant",
+          52
+        ],
+        [
+          "dragon",
+          43
+        ],
+        [
+          "ooze",
+          26
+        ]
+      ],
+      "only_in_artemis_by_cr_band": {
+        "CR 5-8": 530,
+        "CR 13-16": 267,
+        "CR 1-4": 516,
+        "CR 21+": 77,
+        "CR < 1": 133,
+        "CR 9-12": 378,
+        "CR 17-20": 129,
+        "Unknown": 2
+      },
+      "only_in_sbl_b1_6_samples": [
+        "12-Headed Pyrohydra (CR 13)",
+        "Accuser (CR 3)",
+        "Air Mephit (CR 3)",
+        "Augur Kyton (CR 2)",
+        "Awakened Demilich (necromancer 11)",
+        "Barbed Devil (CR 11)",
+        "Belier Devil (CR 16)",
+        "Black Bear (CR 3)",
+        "Bone Devil (CR 9)",
+        "Bralani Azata (CR 6)",
+        "Contract Devil (CR 10)",
+        "Devil, Handmaiden (CR 14)",
+        "Dire Ape (CR 3)",
+        "Dire Bear (CR 7)",
+        "Dire Boar (CR 4)",
+        "Dire Hyena (CR 3)",
+        "Dire Lion (CR 5)",
+        "Dire Tiger (CR 8)",
+        "Dracolisk (CR 7)",
+        "Dust Mephit (CR 3)",
+        "Earth Mephit (CR 3)",
+        "Elysian Titan (CR 21)",
+        "Eremite Kyton (CR 20)",
+        "Erinyes Devil (CR 8)",
+        "Fire Mephit (CR 3)"
+      ]
+    },
+    "vs_sbl_all_48_packs": {
+      "exact_normalized": {
+        "left_records_matched": 3180,
+        "right_records_matched": 3648,
+        "unique_names_overlap": 3176
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 3184,
+        "right_records_matched": 3653,
+        "left_unique_names_matched": 3180,
+        "right_unique_names_matched": 3181,
+        "comma_rescued_count": 4,
+        "comma_rescued_samples": [
+          "Giant Amoeba",
+          "Chuul, Lesser",
+          "Eidolon, Unfettered",
+          "Psychic Lich"
+        ]
+      },
+      "only_in_artemis_count": 474,
+      "only_in_sbl_all_count": 6734,
+      "only_in_artemis_by_base_type": [
+        [
+          "humanoid",
+          142
+        ],
+        [
+          "outsider",
+          121
+        ],
+        [
+          "construct",
+          50
+        ],
+        [
+          "undead",
+          34
+        ],
+        [
+          "magical beast",
+          34
+        ],
+        [
+          "fey",
+          19
+        ],
+        [
+          "aberration",
+          18
+        ],
+        [
+          "animal",
+          16
+        ],
+        [
+          "vermin",
+          12
+        ],
+        [
+          "dragon",
+          10
+        ],
+        [
+          "monstrous humanoid",
+          8
+        ],
+        [
+          "plant",
+          7
+        ],
+        [
+          "ooze",
+          3
+        ]
+      ],
+      "only_in_artemis_by_cr_band": {
+        "CR 1-4": 137,
+        "CR 21+": 32,
+        "CR 13-16": 48,
+        "CR 9-12": 79,
+        "CR 5-8": 118,
+        "CR 17-20": 40,
+        "CR < 1": 19,
+        "Unknown": 1
+      },
+      "only_in_artemis_by_source_top20": [
+        [
+          "Pathfinder #93: Forge of the Giant God pg. 84",
+          2
+        ],
+        [
+          "Familiar Folio pg. 29",
+          2
+        ],
+        [
+          "Pathfinder #13: Shadow in the Sky pg. 84",
+          2
+        ],
+        [
+          "Book of the Damned - Volume 1: Princes of Darkness pg. 58",
+          2
+        ],
+        [
+          "Bestiary 6 pg. 117",
+          2
+        ],
+        [
+          "Bestiary 6 pg. 118",
+          2
+        ],
+        [
+          "Bestiary 6 pg. 119",
+          2
+        ],
+        [
+          "Pathfinder #82: Secrets of the Sphinx pg. 86",
+          2
+        ],
+        [
+          "Bestiary 6 pg. 124",
+          2
+        ],
+        [
+          "Pathfinder #91: Battle of Bloodmarch Hills pg. 84",
+          2
+        ],
+        [
+          "Horror Adventures pg. 236",
+          2
+        ],
+        [
+          "Gallows of Madness pg. 60",
+          2
+        ],
+        [
+          "Pathfinder #27: What Lies in Dust pg. 82",
+          2
+        ],
+        [
+          "Pathfinder #27: What Lies in Dust pg. 84",
+          2
+        ],
+        [
+          "Pathfinder #83: The Slave Trenches of Hakotep pg. 86",
+          2
+        ],
+        [
+          "Andoran, Birthplace of Freedom pg. 60",
+          2
+        ],
+        [
+          "Bestiary 4 pg. 188",
+          2
+        ],
+        [
+          "Pathfinder #45: Broken Moon pg. 88",
+          2
+        ],
+        [
+          "Bestiary 2 pg. 181",
+          2
+        ],
+        [
+          "Bestiary 2 pg. 182",
+          2
+        ]
+      ],
+      "only_in_artemis_top_30_samples": [
+        {
+          "name": "Abandoned One",
+          "cr": "4",
+          "type": "undead",
+          "size": "Medium",
+          "sources": [
+            "Tears at Bitter Manor pg. 56"
+          ]
+        },
+        {
+          "name": "Achaekek, the Mantis God",
+          "cr": "30",
+          "type": "outsider (lawful, evil, extraplanar)",
+          "size": "Colossal",
+          "sources": [
+            "Pathfinder #9: Escape from Old Korvosa pg. 80"
+          ]
+        },
+        {
+          "name": "Agnoia",
+          "cr": "14",
+          "type": "outsider (aeon, extraplanar)",
+          "size": "Large",
+          "sources": [
+            "Concordance of Rivals pg. 52"
+          ]
+        },
+        {
+          "name": "Bishop Agathion",
+          "cr": "4",
+          "type": "outsider (aquatic, extraplanar, good)",
+          "size": "Medium",
+          "sources": [
+            "Pathfinder #61: Shards of Sin pg. 80"
+          ]
+        },
+        {
+          "name": "Ahriman, Lord of All Divs",
+          "cr": "26",
+          "type": "outsider (div, evil, extraplanar)",
+          "size": "Huge",
+          "sources": [
+            "Mythic Realms pg. 48",
+            "Pathfinder #24: The Final Wish pg. 76"
+          ]
+        },
+        {
+          "name": "Angazhani (High Girallon)",
+          "cr": "9",
+          "type": "magical beast",
+          "size": "Large",
+          "sources": [
+            "Heart of the Jungle pg. 58"
+          ]
+        },
+        {
+          "name": "Dire Ape (Gigantopithecus)",
+          "cr": "3",
+          "type": "animal",
+          "size": "Large",
+          "sources": [
+            "Pathfinder RPG Bestiary pg. 17"
+          ]
+        },
+        {
+          "name": "Apocalypse Horse",
+          "cr": "25",
+          "type": "outsider (evil, extraplanar)",
+          "size": "Large",
+          "sources": [
+            "Bestiary 6 pg. 12"
+          ]
+        },
+        {
+          "name": "Arcanaton",
+          "cr": "9",
+          "type": "outsider",
+          "size": "Medium",
+          "sources": [
+            "Guardians of Dragonfall pg. 29"
+          ]
+        },
+        {
+          "name": "Codex Archon",
+          "cr": "5",
+          "type": "outsider (archon, extraplanar, good, lawful)",
+          "size": "Medium",
+          "sources": [
+            "Monster Summoner's Handbook pg. 24"
+          ]
+        },
+        {
+          "name": "Exscinder",
+          "cr": "12",
+          "type": "outsider (archon, extraplanar, good, lawful)",
+          "size": "Huge",
+          "sources": [
+            "Bestiary 5 pg. 34"
+          ]
+        },
+        {
+          "name": "Argorth",
+          "cr": "11",
+          "type": "aberration",
+          "size": "Huge",
+          "sources": [
+            "Pathfinder #3: The Hook Mountain Massacre pg. 86"
+          ]
+        },
+        {
+          "name": "Champion Automaton",
+          "cr": "10",
+          "type": "construct (automaton, extraplanar)",
+          "size": "Large",
+          "sources": [
+            "Construct Handbook pg. 22"
+          ]
+        },
+        {
+          "name": "Familiar Automaton",
+          "cr": "2",
+          "type": "construct (automaton, extraplanar)",
+          "size": "Tiny",
+          "sources": [
+            "Construct Handbook pg. 24"
+          ]
+        },
+        {
+          "name": "Master Automaton",
+          "cr": "20",
+          "type": "construct (automaton, extraplanar)",
+          "size": "Huge",
+          "sources": [
+            "Construct Handbook pg. 26"
+          ]
+        },
+        {
+          "name": "Sharpshooter Automaton",
+          "cr": "15",
+          "type": "construct (automaton, extraplanar)",
+          "size": "Medium",
+          "sources": [
+            "Construct Handbook pg. 28"
+          ]
+        },
+        {
+          "name": "Stalker Automaton",
+          "cr": "5",
+          "type": "construct (automaton, extraplanar)",
+          "size": "Medium",
+          "sources": [
+            "Construct Handbook pg. 30"
+          ]
+        },
+        {
+          "name": "Ayandamahla, the Crimson Lotus",
+          "cr": "24",
+          "type": "outsider (chaotic, demon, evil, extraplanar)",
+          "size": "Medium",
+          "sources": [
+            "Demons Revisited pg. 56"
+          ]
+        },
+        {
+          "name": "Bralani",
+          "cr": "6",
+          "type": "outsider (azata, chaotic, extraplanar, good, shapechanger)",
+          "size": "Medium",
+          "sources": [
+            "Pathfinder RPG Bestiary pg. 24"
+          ]
+        },
+        {
+          "name": "Ghaele",
+          "cr": "13",
+          "type": "outsider (azata, chaotic, extraplanar, good, shapechanger)",
+          "size": "Medium",
+          "sources": [
+            "Pathfinder RPG Bestiary pg. 25"
+          ]
+        },
+        {
+          "name": "Gandareva",
+          "cr": "16",
+          "type": "dragon (aquatic)",
+          "size": "Gargantuan",
+          "sources": [
+            "Pathfinder #24: The Final Wish pg. 78"
+          ]
+        },
+        {
+          "name": "Sruvara",
+          "cr": "15",
+          "type": "dragon",
+          "size": "Huge",
+          "sources": [
+            "Pathfinder #24: The Final Wish pg. 80"
+          ]
+        },
+        {
+          "name": "Zahhak",
+          "cr": "19",
+          "type": "dragon",
+          "size": "Gargantuan",
+          "sources": [
+            "Pathfinder #24: The Final Wish pg. 82"
+          ]
+        },
+        {
+          "name": "Azlanti Chariot Beetle",
+          "cr": "5",
+          "type": "vermin",
+          "size": "Huge",
+          "sources": [
+            "Revenge of the Kobold King pg. 15"
+          ]
+        },
+        {
+          "name": "Balravnus, Lord of the Deep Pools",
+          "cr": "18",
+          "type": "outsider (aquatic, chaotic, demon, evil, extraplanar)",
+          "size": "Large",
+          "sources": [
+            "Demons Revisited pg. 26"
+          ]
+        },
+        {
+          "name": "Barrow Hound",
+          "cr": "6",
+          "type": "fey",
+          "size": "Large",
+          "sources": [
+            "Fangwood Keep pg. 29"
+          ]
+        },
+        {
+          "name": "Dire Bear (Cave Bear)",
+          "cr": "7",
+          "type": "animal",
+          "size": "Large",
+          "sources": [
+            "Pathfinder RPG Bestiary pg. 31"
+          ]
+        },
+        {
+          "name": "Beatific One",
+          "cr": "9",
+          "type": "outsider (asura, evil)",
+          "size": "Medium",
+          "sources": [
+            "Pathfinder #9: Escape from Old Korvosa pg. 82"
+          ]
+        },
+        {
+          "name": "Ravener",
+          "cr": "18",
+          "type": "magical beast",
+          "size": "Colossal",
+          "sources": [
+            "Pathfinder #30: The Twice-Damned Prince pg. 78"
+          ]
+        },
+        {
+          "name": "Benaioh (Clay Vessel)",
+          "cr": "7",
+          "type": "construct",
+          "size": "Large",
+          "sources": [
+            "Pathfinder #93: Forge of the Giant God pg. 84"
+          ]
+        }
+      ],
+      "only_in_sbl_by_pack_top25": [
+        [
+          "sb-pfs",
+          1648
+        ],
+        [
+          "sb-tome-of-horrors",
+          861
+        ],
+        [
+          "sb-rappan-athuk",
+          479
+        ],
+        [
+          "sb-npcs-and-villians",
+          442
+        ],
+        [
+          "sb-sword-of-air",
+          224
+        ],
+        [
+          "sb-campaign-settings",
+          183
+        ],
+        [
+          "sb-monsters-dragons",
+          164
+        ],
+        [
+          "sb-lost-city-barakus",
+          139
+        ],
+        [
+          "sb-serpents-skull",
+          138
+        ],
+        [
+          "sb-skull-shackles",
+          126
+        ],
+        [
+          "sb-hells-vengeance",
+          119
+        ],
+        [
+          "sb-hells-rebels",
+          117
+        ],
+        [
+          "sb-tyrants-grasp",
+          115
+        ],
+        [
+          "sb-ironfang-invasion",
+          114
+        ],
+        [
+          "sb-reign-of-winter",
+          110
+        ],
+        [
+          "sb-strange-aeons",
+          109
+        ],
+        [
+          "sb-giantslayer",
+          105
+        ],
+        [
+          "sb-mummys-mask",
+          105
+        ],
+        [
+          "sb-ruins-of-azlant",
+          104
+        ],
+        [
+          "sb-curse-crimson-throne",
+          101
+        ],
+        [
+          "sb-kingmaker",
+          101
+        ],
+        [
+          "sb-iron-gods",
+          97
+        ],
+        [
+          "sb-jade-regent",
+          97
+        ],
+        [
+          "sb-return-of-runelords",
+          97
+        ],
+        [
+          "sb-wrath-righteous",
+          92
+        ]
+      ],
+      "only_in_sbl_samples": [
+        {
+          "name": "Chyvvom, Exchequer of Contracts",
+          "raw_name": "Chyvvom, Exchequer of Contracts (CR 15)",
+          "pack": "sb-academy-of-secrets"
+        },
+        {
+          "name": "Illia Ean",
+          "raw_name": "Illia Ean (rogue 13)",
+          "pack": "sb-academy-of-secrets"
+        },
+        {
+          "name": "Terentius",
+          "raw_name": "Terentius (conjurer 14)",
+          "pack": "sb-academy-of-secrets"
+        },
+        {
+          "name": "Toff Ornelos",
+          "raw_name": "Toff Ornelos (aristocrat 1/wizard 16)",
+          "pack": "sb-academy-of-secrets"
+        },
+        {
+          "name": "Warmonger Devil",
+          "raw_name": "Warmonger Devil (CR 7)",
+          "pack": "sb-academy-of-secrets"
+        },
+        {
+          "name": "12-Headed Pyrohydra",
+          "raw_name": "12-Headed Pyrohydra (CR 13)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Accuser",
+          "raw_name": "Accuser (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Air Mephit",
+          "raw_name": "Air Mephit (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Augur Kyton",
+          "raw_name": "Augur Kyton (CR 2)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Awakened Demilich",
+          "raw_name": "Awakened Demilich (necromancer 11)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Barbed Devil",
+          "raw_name": "Barbed Devil (CR 11)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Belier Devil",
+          "raw_name": "Belier Devil (CR 16)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Black Bear",
+          "raw_name": "Black Bear (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Bone Devil",
+          "raw_name": "Bone Devil (CR 9)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Bralani Azata",
+          "raw_name": "Bralani Azata (CR 6)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Contract Devil",
+          "raw_name": "Contract Devil (CR 10)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Devil, Handmaiden",
+          "raw_name": "Devil, Handmaiden (CR 14)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Ape",
+          "raw_name": "Dire Ape (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Bear",
+          "raw_name": "Dire Bear (CR 7)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Boar",
+          "raw_name": "Dire Boar (CR 4)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Hyena",
+          "raw_name": "Dire Hyena (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Lion",
+          "raw_name": "Dire Lion (CR 5)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dire Tiger",
+          "raw_name": "Dire Tiger (CR 8)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dracolisk",
+          "raw_name": "Dracolisk (CR 7)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Dust Mephit",
+          "raw_name": "Dust Mephit (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Earth Mephit",
+          "raw_name": "Earth Mephit (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Elysian Titan",
+          "raw_name": "Elysian Titan (CR 21)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Eremite Kyton",
+          "raw_name": "Eremite Kyton (CR 20)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Erinyes Devil",
+          "raw_name": "Erinyes Devil (CR 8)",
+          "pack": "sb-bestiaries1-3"
+        },
+        {
+          "name": "Fire Mephit",
+          "raw_name": "Fire Mephit (CR 3)",
+          "pack": "sb-bestiaries1-3"
+        }
+      ]
+    },
+    "artemis_structured_combat_fields": {
+      "top_level_fields": {
+        "cr": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "xp": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "type": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "size": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "alignment": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "meleeAttacks": {
+          "count": 3637,
+          "pct": 99.43
+        },
+        "rangedAttacks": {
+          "count": 1136,
+          "pct": 31.06
+        },
+        "specialAttacks": {
+          "count": 2973,
+          "pct": 81.27
+        },
+        "specialAbilities": {
+          "count": 2417,
+          "pct": 66.07
+        },
+        "specialQualities": {
+          "count": 2401,
+          "pct": 65.64
+        },
+        "defensiveAbilities": {
+          "count": 1462,
+          "pct": 39.97
+        },
+        "dr": {
+          "count": 1417,
+          "pct": 38.74
+        },
+        "immunities": {
+          "count": 2186,
+          "pct": 59.76
+        },
+        "resistances": {
+          "count": 891,
+          "pct": 24.36
+        },
+        "weaknesses": {
+          "count": 645,
+          "pct": 17.63
+        },
+        "auras": {
+          "count": 656,
+          "pct": 17.93
+        },
+        "castingSections": {
+          "count": 1763,
+          "pct": 48.2
+        },
+        "psychicMagic": {
+          "count": 66,
+          "pct": 1.8
+        },
+        "feats": {
+          "count": 3396,
+          "pct": 92.84
+        },
+        "senses": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "movementAbilities": {
+          "count": 131,
+          "pct": 3.58
+        },
+        "healthAbilities": {
+          "count": 498,
+          "pct": 13.61
+        }
+      },
+      "nested_stats_fields": {
+        "ac": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "ac_touch": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "ac_flat": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "hp": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "fort": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "ref": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "will": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "sr": {
+          "count": 934,
+          "pct": 25.53
+        },
+        "speeds": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "init": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "bab": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "cmb": {
+          "count": 3527,
+          "pct": 96.42
+        },
+        "cmd": {
+          "count": 3527,
+          "pct": 96.42
+        },
+        "str": {
+          "count": 3571,
+          "pct": 97.62
+        },
+        "dex": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "con": {
+          "count": 3187,
+          "pct": 87.12
+        },
+        "int": {
+          "count": 3298,
+          "pct": 90.16
+        },
+        "wis": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "cha": {
+          "count": 3658,
+          "pct": 100.0
+        },
+        "skills": {
+          "count": 3503,
+          "pct": 95.76
+        },
+        "space": {
+          "count": 1844,
+          "pct": 50.41
+        },
+        "reach": {
+          "count": 1844,
+          "pct": 50.41
+        }
+      }
+    }
+  },
+  "items_coverage": {
+    "counts": {
+      "artemis_api_items": 7104,
+      "artemis_unique_exact_names": 6851,
+      "ir_items_total": 1924,
+      "ir_breakdown": {
+        "items_standalone": 1131,
+        "items_dependent": 218,
+        "weapons": 499,
+        "armors_shields": 76
+      },
+      "foundry_pf_content_total": 4599,
+      "foundry_breakdown": {
+        "pf-wondrous": 2851,
+        "pf-magic-items": 761,
+        "pf-items": 987
+      },
+      "combined_local_total": 6523
+    },
+    "vs_ir_items": {
+      "exact_normalized": {
+        "left_records_matched": 1469,
+        "right_records_matched": 1478,
+        "unique_names_overlap": 1464
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 1530,
+        "right_records_matched": 1537,
+        "left_unique_names_matched": 1523,
+        "right_unique_names_matched": 1523,
+        "comma_rescued_count": 61,
+        "comma_rescued_samples": [
+          "Masterwork Silver Dagger",
+          "Kumade, collapsible",
+          "Katar, tri-bladed",
+          "Tailblade, ratfolk",
+          "Combat scabbard, sharpened",
+          "Terbutje, steel",
+          "Axe-gauntlet, dwarven light",
+          "Helmet, dwarven boulder",
+          "Katar, tri-bladed",
+          "Razor, drow",
+          "War-shield, dwarven",
+          "Axe-gauntlet, dwarven heavy",
+          "Ram hammer, dwarven",
+          "Battle ladder, gnome",
+          "Dorn-dergar, dwarven"
+        ]
+      },
+      "only_in_artemis_count": 5574,
+      "only_in_ir_count": 387
+    },
+    "vs_foundry_pf_content": {
+      "exact_normalized": {
+        "left_records_matched": 3721,
+        "right_records_matched": 3719,
+        "unique_names_overlap": 3712
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 3779,
+        "right_records_matched": 3778,
+        "left_unique_names_matched": 3769,
+        "right_unique_names_matched": 3771,
+        "comma_rescued_count": 58,
+        "comma_rescued_samples": [
+          "Masterwork Silver Dagger",
+          "Lesser Horn of the Tritons",
+          "Autosniper trap",
+          "Balloon trap",
+          "Bell tripwire trap",
+          "Contracting rope",
+          "Cooler chest",
+          "Filter mask",
+          "Folding pole",
+          "Folding table",
+          "Grooming kit",
+          "Portable bolt trap",
+          "Portable ram",
+          "Serrated caltrops",
+          "Shrapnel caltrops"
+        ]
+      },
+      "only_in_artemis_count": 3325,
+      "only_in_foundry_count": 821
+    },
+    "vs_combined_local": {
+      "exact_normalized": {
+        "left_records_matched": 4203,
+        "right_records_matched": 5197,
+        "unique_names_overlap": 4192
+      },
+      "canonicalized_comma": {
+        "left_records_matched": 4321,
+        "right_records_matched": 5315,
+        "left_unique_names_matched": 4307,
+        "right_unique_names_matched": 4309,
+        "comma_rescued_count": 118,
+        "comma_rescued_samples": [
+          "Masterwork Silver Dagger",
+          "Lesser Horn of the Tritons",
+          "Autosniper trap",
+          "Balloon trap",
+          "Bell tripwire trap",
+          "Contracting rope",
+          "Cooler chest",
+          "Filter mask",
+          "Folding pole",
+          "Folding table",
+          "Grooming kit",
+          "Portable bolt trap",
+          "Portable ram",
+          "Serrated caltrops",
+          "Shrapnel caltrops"
+        ]
+      },
+      "only_in_artemis_count": 2783,
+      "only_in_combined_local_count": 1208
+    },
+    "by_item_category": [
+      {
+        "itemCategory": "Wondrous Items",
+        "artemis_count": 2780,
+        "matched_combined_local": 2227,
+        "missing_from_combined_local": 553,
+        "matched_ir_only": 663,
+        "coverage_pct_combined": 80.11,
+        "missing_samples": [
+          "Infernal Cord (Normal)",
+          "Belt of Physical Might (+2)",
+          "Belt of Impossible Action (Vudrani)",
+          "Belt of Physical Might (+4)",
+          "Belt of Physical Might (+6)"
+        ]
+      },
+      {
+        "itemCategory": "Unique Weapon",
+        "artemis_count": 477,
+        "matched_combined_local": 380,
+        "missing_from_combined_local": 97,
+        "matched_ir_only": 336,
+        "coverage_pct_combined": 79.66,
+        "missing_samples": [
+          "Blade of Life's Defense",
+          "Mephit-Head Arrow",
+          "Dispelling Bullet",
+          "Cold Iron Masterwork Longsword",
+          "Secure Sheath"
+        ]
+      },
+      {
+        "itemCategory": "Adventuring Gear",
+        "artemis_count": 447,
+        "matched_combined_local": 248,
+        "missing_from_combined_local": 199,
+        "matched_ir_only": 4,
+        "coverage_pct_combined": 55.48,
+        "missing_samples": [
+          "Air bladder",
+          "Animal glue",
+          "Artist's poster",
+          "Astrolabe",
+          "Aura goggles"
+        ]
+      },
+      {
+        "itemCategory": "Weapons",
+        "artemis_count": 306,
+        "matched_combined_local": 289,
+        "missing_from_combined_local": 17,
+        "matched_ir_only": 289,
+        "coverage_pct_combined": 94.44,
+        "missing_samples": [
+          "Underwater heavy crossbow",
+          "Underwater light crossbow",
+          "Light shield",
+          "Short sword",
+          "Spiked armor"
+        ]
+      },
+      {
+        "itemCategory": "Rods",
+        "artemis_count": 243,
+        "matched_combined_local": 85,
+        "missing_from_combined_local": 158,
+        "matched_ir_only": 20,
+        "coverage_pct_combined": 34.98,
+        "missing_samples": [
+          "Wracking Rod",
+          "Rod of the Thriceborn (normal)",
+          "Rod of Writhing",
+          "Rod of Giant Summoning (normal)",
+          "Rod of the Uraeus"
+        ]
+      },
+      {
+        "itemCategory": "Alchemical Tools",
+        "artemis_count": 216,
+        "matched_combined_local": 170,
+        "missing_from_combined_local": 46,
+        "matched_ir_only": 1,
+        "coverage_pct_combined": 78.7,
+        "missing_samples": [
+          "Alchemical cement",
+          "Alchemical glue",
+          "Alchemical glue accelerant",
+          "Alchemical solvent",
+          "Alkali salt"
+        ]
+      },
+      {
+        "itemCategory": "Unique Armor",
+        "artemis_count": 174,
+        "matched_combined_local": 153,
+        "missing_from_combined_local": 21,
+        "matched_ir_only": 20,
+        "coverage_pct_combined": 87.93,
+        "missing_samples": [
+          "Iadaran Dress Uniform",
+          "Thanatotic Visage",
+          "Stalking",
+          "Spelunker's Mail",
+          "Gnome Scrap Armor (Gnome)"
+        ]
+      },
+      {
+        "itemCategory": "Tools",
+        "artemis_count": 168,
+        "matched_combined_local": 104,
+        "missing_from_combined_local": 64,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 61.9,
+        "missing_samples": [
+          "Abacus",
+          "Acrobat's pillar",
+          "Alchemist's lab",
+          "Alchemy crafting kit",
+          "Antidote kit"
+        ]
+      },
+      {
+        "itemCategory": "Minor Artifact",
+        "artemis_count": 164,
+        "matched_combined_local": 2,
+        "missing_from_combined_local": 162,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 1.22,
+        "missing_samples": [
+          "Abyssal Runestone",
+          "Aiger's Kiss",
+          "Amatatsu Seal",
+          "Amethyst Crescent Ioun Stone",
+          "Argental Font"
+        ]
+      },
+      {
+        "itemCategory": "Melee Weapon Qualities",
+        "artemis_count": 163,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 163,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Shrinking",
+          "Agile",
+          "Allying",
+          "Answering",
+          "Bane"
+        ]
+      },
+      {
+        "itemCategory": "Major Artifact",
+        "artemis_count": 160,
+        "matched_combined_local": 1,
+        "missing_from_combined_local": 159,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.62,
+        "missing_samples": [
+          "Agrimmosh",
+          "Alaznist's Hateful Ranseur",
+          "Anathema Archive",
+          "Anima Focus",
+          "Apocalypse Box"
+        ]
+      },
+      {
+        "itemCategory": "Ioun Stones",
+        "artemis_count": 143,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 143,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Dull Gray",
+          "Dull Gray",
+          "Dull Gray",
+          "Amethyst",
+          "Gold"
+        ]
+      },
+      {
+        "itemCategory": "Kits",
+        "artemis_count": 122,
+        "matched_combined_local": 21,
+        "missing_from_combined_local": 101,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 17.21,
+        "missing_samples": [
+          "Alchemist's kit",
+          "Arcane adept package",
+          "Arcanist's kit",
+          "Barbarian's kit",
+          "Bard's kit"
+        ]
+      },
+      {
+        "itemCategory": "Ranged Weapon Qualities",
+        "artemis_count": 116,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 116,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Adaptive",
+          "Dry Load",
+          "Sniping (normal)",
+          "Allying",
+          "Ambushing"
+        ]
+      },
+      {
+        "itemCategory": "Armor Qualities",
+        "artemis_count": 109,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 109,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Advancing",
+          "Balanced",
+          "Benevolent",
+          "Billowing",
+          "Bitter"
+        ]
+      },
+      {
+        "itemCategory": "Staves",
+        "artemis_count": 106,
+        "matched_combined_local": 103,
+        "missing_from_combined_local": 3,
+        "matched_ir_only": 10,
+        "coverage_pct_combined": 97.17,
+        "missing_samples": [
+          "Staff of the Master (Necromancy)",
+          "Crook of Cidhureen",
+          "Drazmorg's Staff of All-Sight"
+        ]
+      },
+      {
+        "itemCategory": "Clothing",
+        "artemis_count": 101,
+        "matched_combined_local": 39,
+        "missing_from_combined_local": 62,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 38.61,
+        "missing_samples": [
+          "Artisan's outfit",
+          "Battle mask",
+          "Brooch",
+          "Burglar's outfit",
+          "Caul"
+        ]
+      },
+      {
+        "itemCategory": "Alchemical Weapons",
+        "artemis_count": 97,
+        "matched_combined_local": 59,
+        "missing_from_combined_local": 38,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 60.82,
+        "missing_samples": [
+          "Acid",
+          "Alchemical coal (blinding cinders)",
+          "Alchemical coal (choking smoke)",
+          "Alchemist's fire",
+          "Alkali flask"
+        ]
+      },
+      {
+        "itemCategory": "Cursed Items",
+        "artemis_count": 87,
+        "matched_combined_local": 4,
+        "missing_from_combined_local": 83,
+        "matched_ir_only": 1,
+        "coverage_pct_combined": 4.6,
+        "missing_samples": [
+          "-2 Cursed Sword",
+          "Amulet of Inescapable Location",
+          "Armor of Arrow Attraction",
+          "Armor of Rage",
+          "Arrowbreak Bow"
+        ]
+      },
+      {
+        "itemCategory": "Food/Drink",
+        "artemis_count": 84,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 84,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Absinthe (bottle)",
+          "Absinthe (glass)",
+          "Ale (gallon)",
+          "Ale (mug)",
+          "Anulite paprika"
+        ]
+      },
+      {
+        "itemCategory": "Alchemical Remedies",
+        "artemis_count": 79,
+        "matched_combined_local": 64,
+        "missing_from_combined_local": 15,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 81.01,
+        "missing_samples": [
+          "Air crystals",
+          "Alchemical grease",
+          "Alchemical preserves",
+          "Alchemist's kindness",
+          "Ambrosia (vial)"
+        ]
+      },
+      {
+        "itemCategory": "Unique Shields",
+        "artemis_count": 62,
+        "matched_combined_local": 53,
+        "missing_from_combined_local": 9,
+        "matched_ir_only": 1,
+        "coverage_pct_combined": 85.48,
+        "missing_samples": [
+          "Living Steel Heavy Shield",
+          "Breach Barrier",
+          "Bulette Bulwark",
+          "Brilliant Bulwark",
+          "Stalker's Fang (Shoanti)"
+        ]
+      },
+      {
+        "itemCategory": "Animal Gear",
+        "artemis_count": 57,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 57,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Animal call",
+          "Animal harness",
+          "Animal repellent",
+          "Aquarium ball",
+          "Aquatic pinger"
+        ]
+      },
+      {
+        "itemCategory": "Shield Qualities",
+        "artemis_count": 51,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 51,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Arrow Catching",
+          "Assiduous",
+          "Bashing",
+          "Blinding",
+          "Clangorous"
+        ]
+      },
+      {
+        "itemCategory": "Armor",
+        "artemis_count": 50,
+        "matched_combined_local": 38,
+        "missing_from_combined_local": 12,
+        "matched_ir_only": 38,
+        "coverage_pct_combined": 76.0,
+        "missing_samples": [
+          "Martial arts training gear",
+          "Padded",
+          "Leather",
+          "Parade",
+          "Studded leather"
+        ]
+      },
+      {
+        "itemCategory": "Vehicles",
+        "artemis_count": 46,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 46,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Airship",
+          "Alchemical Dragon",
+          "Carriage",
+          "Cart",
+          "Chariot, Heavy"
+        ]
+      },
+      {
+        "itemCategory": "Siege Weapons",
+        "artemis_count": 43,
+        "matched_combined_local": 43,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 43,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Black Market",
+        "artemis_count": 37,
+        "matched_combined_local": 8,
+        "missing_from_combined_local": 29,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 21.62,
+        "missing_samples": [
+          "Allnight",
+          "Bachelor snuff",
+          "Bamboo palace",
+          "Belladonna",
+          "Clear ear"
+        ]
+      },
+      {
+        "itemCategory": "Firearms",
+        "artemis_count": 35,
+        "matched_combined_local": 35,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 35,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Inteligent Item",
+        "artemis_count": 32,
+        "matched_combined_local": 29,
+        "missing_from_combined_local": 3,
+        "matched_ir_only": 12,
+        "coverage_pct_combined": 90.62,
+        "missing_samples": [
+          "Crusader's Scabbard",
+          "Balgorrah",
+          "Abat-Ne, the Blackstone Mace"
+        ]
+      },
+      {
+        "itemCategory": "Ammunition",
+        "artemis_count": 32,
+        "matched_combined_local": 10,
+        "missing_from_combined_local": 22,
+        "matched_ir_only": 10,
+        "coverage_pct_combined": 31.25,
+        "missing_samples": [
+          "Arrow, bamboo shaft (10)",
+          "Arrow, iron-tipped distance (20)",
+          "Arrows (20)",
+          "Blowgun darts (10)",
+          "Blunt arrows (20)"
+        ]
+      },
+      {
+        "itemCategory": "Entertainment",
+        "artemis_count": 30,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 30,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Ball (10 in.)",
+          "Ball (2 in.)",
+          "Ball (5 in.)",
+          "Billiards gear",
+          "Board game"
+        ]
+      },
+      {
+        "itemCategory": "Construct Modifications",
+        "artemis_count": 28,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 28,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Armor Modification",
+          "Hit Dice Modification",
+          "Movement Modification",
+          "Resistances",
+          "Sense Modifications"
+        ]
+      },
+      {
+        "itemCategory": "Firearms Ammunition",
+        "artemis_count": 26,
+        "matched_combined_local": 19,
+        "missing_from_combined_local": 7,
+        "matched_ir_only": 19,
+        "coverage_pct_combined": 73.08,
+        "missing_samples": [
+          "Alchemical cartridge (smoke cartridge)",
+          "Black powder (dose)",
+          "Black powder (keg)",
+          "Firearm bullet (1)",
+          "Firearm bullet (30)"
+        ]
+      },
+      {
+        "itemCategory": "Altars",
+        "artemis_count": 22,
+        "matched_combined_local": 22,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 2,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Herbs",
+        "artemis_count": 20,
+        "matched_combined_local": 2,
+        "missing_from_combined_local": 18,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 10.0,
+        "missing_samples": [
+          "Angelstep",
+          "Black Amaranth",
+          "Bloody Mandrake",
+          "Bone Reed",
+          "Cloud Puff"
+        ]
+      },
+      {
+        "itemCategory": "Channel Foci",
+        "artemis_count": 18,
+        "matched_combined_local": 18,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Magical Tattoo",
+        "artemis_count": 17,
+        "matched_combined_local": 16,
+        "missing_from_combined_local": 1,
+        "matched_ir_only": 2,
+        "coverage_pct_combined": 94.12,
+        "missing_samples": [
+          "Caster's Tattoo (Normal)"
+        ]
+      },
+      {
+        "itemCategory": "Tinctures",
+        "artemis_count": 16,
+        "matched_combined_local": 16,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Shadow Piercing",
+        "artemis_count": 15,
+        "matched_combined_local": 15,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Shields",
+        "artemis_count": 15,
+        "matched_combined_local": 6,
+        "missing_from_combined_local": 9,
+        "matched_ir_only": 6,
+        "coverage_pct_combined": 40.0,
+        "missing_samples": [
+          "Light steel",
+          "Light steel quickdraw",
+          "Light wooden",
+          "Light wooden quickdraw",
+          "Madu (leather)"
+        ]
+      },
+      {
+        "itemCategory": "Alchemical Ammunition",
+        "artemis_count": 14,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 14,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Arrow (bleeding)",
+          "Arrow (durable)",
+          "Arrow (dye)",
+          "Arrow (lodestone)",
+          "Arrow (pheromone)"
+        ]
+      },
+      {
+        "itemCategory": "Siege Ammunition",
+        "artemis_count": 14,
+        "matched_combined_local": 10,
+        "missing_from_combined_local": 4,
+        "matched_ir_only": 10,
+        "coverage_pct_combined": 71.43,
+        "missing_samples": [
+          "Alchemist's fire",
+          "Bomb",
+          "Liquid ice",
+          "Plague bundle"
+        ]
+      },
+      {
+        "itemCategory": "Relic",
+        "artemis_count": 13,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 13,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Band of the Crusader's Alliance",
+          "Belt of the Last Wall",
+          "Dignity's Barb",
+          "Envoy Ring",
+          "Grace of the Last Azlanti"
+        ]
+      },
+      {
+        "itemCategory": "Armor Mods",
+        "artemis_count": 12,
+        "matched_combined_local": 2,
+        "missing_from_combined_local": 10,
+        "matched_ir_only": 2,
+        "coverage_pct_combined": 16.67,
+        "missing_samples": [
+          "Burnished",
+          "Deflecting",
+          "Double-plated",
+          "Jarring",
+          "Nimble"
+        ]
+      },
+      {
+        "itemCategory": "Potions/Oils",
+        "artemis_count": 10,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 10,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Waybread",
+          "Cheya Dumplings",
+          "Leap Cake",
+          "Snowberry Fire Peppers",
+          "Buttered Sparrowfish Fillet"
+        ]
+      },
+      {
+        "itemCategory": "Torture Implements",
+        "artemis_count": 9,
+        "matched_combined_local": 4,
+        "missing_from_combined_local": 5,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 44.44,
+        "missing_samples": [
+          "Branding iron (common)",
+          "Iron maiden",
+          "Rack",
+          "Rat cage",
+          "Thumbscrews (common)"
+        ]
+      },
+      {
+        "itemCategory": "Concoctions",
+        "artemis_count": 8,
+        "matched_combined_local": 8,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Weapon Mods",
+        "artemis_count": 7,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 7,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Brutally weighted",
+          "Dual-balanced",
+          "Jagged hooks",
+          "Razor-sharp",
+          "Serrated edge"
+        ]
+      },
+      {
+        "itemCategory": "Dragoncraft",
+        "artemis_count": 6,
+        "matched_combined_local": 6,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Favours",
+        "artemis_count": 5,
+        "matched_combined_local": 5,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Metagame Artifact",
+        "artemis_count": 4,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 4,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Figurine of the Concealed Companion",
+          "Hourglass of Transfiguration",
+          "Scar of Destiny",
+          "Sliver of the Amalgam Mind"
+        ]
+      },
+      {
+        "itemCategory": "Explosives",
+        "artemis_count": 4,
+        "matched_combined_local": 4,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 4,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Siege Firearms",
+        "artemis_count": 2,
+        "matched_combined_local": 2,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 2,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      },
+      {
+        "itemCategory": "Transendent Artifact",
+        "artemis_count": 1,
+        "matched_combined_local": 0,
+        "missing_from_combined_local": 1,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 0.0,
+        "missing_samples": [
+          "Bracers of the Immortal Hunt"
+        ]
+      },
+      {
+        "itemCategory": "Firearms Gear",
+        "artemis_count": 1,
+        "matched_combined_local": 1,
+        "missing_from_combined_local": 0,
+        "matched_ir_only": 0,
+        "coverage_pct_combined": 100.0,
+        "missing_samples": []
+      }
+    ]
+  },
+  "polymorph_summary": {
+    "available": true,
+    "fetch_info": {
+      "url": "https://www.artemis-tabletop.com/api/bestiary/polymorph",
+      "path": "data/artemis_api/polymorph.json",
+      "status": "cached",
+      "bytes": 3805
+    },
+    "schema": {
+      "top_level_type": "dict",
+      "record_count": 16,
+      "keys": [
+        "Improved Shifting Companion (Chameleon Adept)",
+        "Wild Shape (Sky Druid)",
+        "Wild Shape (Ape Shaman)",
+        "Wild Shape (Bear Shaman)",
+        "Wild Shape (Boar Shaman)",
+        "Wild Shape (Bat Shaman)",
+        "Wild Shape (Eagle Shaman)",
+        "Wild Shape (Lion Shaman)",
+        "Wild Shape (Saurian Shaman)",
+        "Wild Shape (Serpent Shaman)",
+        "Wild Shape (Shark Shaman)",
+        "Wild Shape (Wolf Shaman)",
+        "Wild Shape (Aquatic Druid)",
+        "Wild Shape (Grasping Vine)",
+        "Wild Shape (Mountain Druid)",
+        "Wild Shape ()"
+      ],
+      "value_types": [
+        "str"
+      ]
+    },
+    "entries": [
+      {
+        "key": "Improved Shifting Companion (Chameleon Adept)",
+        "text_length": 302,
+        "preview": "At 10th level, a chameleon adept’s animal companion improves its ability to change shape. It can use wild shape, as a druid of half the hunter’s level, to gain "
+      },
+      {
+        "key": "Wild Shape (Sky Druid)",
+        "text_length": 337,
+        "preview": "At 6th level, a sky druid gains the ability to use wild shape. When a sky druid takes the form of a creature with a fly speed, this ability functions at her cla"
+      },
+      {
+        "key": "Wild Shape (Ape Shaman)",
+        "text_length": 154,
+        "preview": "At 6th level, an ape shaman’s wild shape ability functions at her druid level –2. If she takes on the form of an ape, she instead uses her druid level +2."
+      },
+      {
+        "key": "Wild Shape (Bear Shaman)",
+        "text_length": 156,
+        "preview": "At 6th level, a bear shaman’s wild shape ability functions at her druid level – 2. If she takes on the form of a bear, she instead uses her druid level + 2."
+      },
+      {
+        "key": "Wild Shape (Boar Shaman)",
+        "text_length": 154,
+        "preview": "At 6th level, a boar shaman’s wild shape ability functions at her druid level –2. If she takes on the form of a boar, she instead uses her druid level +2."
+      },
+      {
+        "key": "Wild Shape (Bat Shaman)",
+        "text_length": 153,
+        "preview": "At 6th level, a bat shaman’s wild shape ability functions at her druid level –2. If she takes on the form of a bat, she instead uses her druid level + 2."
+      },
+      {
+        "key": "Wild Shape (Eagle Shaman)",
+        "text_length": 167,
+        "preview": "At 6th level, an eagle shaman’s wild shape ability functions at her druid level – 2. If she takes on the form of an eagle or roc, she instead uses her druid lev"
+      },
+      {
+        "key": "Wild Shape (Lion Shaman)",
+        "text_length": 158,
+        "preview": "At 6th level, a lion shaman’s wild shape ability functions at her druid level – 2. If she takes on the form of a feline, she instead uses her druid level + 2."
+      },
+      {
+        "key": "Wild Shape (Saurian Shaman)",
+        "text_length": 174,
+        "preview": "At 6th level, a saurian shaman’s wild shape ability functions at her druid level –2. If she takes on the form of a reptile or a dinosaur, she instead uses her d"
+      },
+      {
+        "key": "Wild Shape (Serpent Shaman)",
+        "text_length": 159,
+        "preview": "At 6th level, a serpent shaman’s wild shape ability functions at her druid level –2. If she takes on the form of a snake, she instead uses her druid level + 2."
+      },
+      {
+        "key": "Wild Shape (Shark Shaman)",
+        "text_length": 156,
+        "preview": "At 6th level, a shark shaman’s wild shape ability functions at her druid level –2. If she takes on the form of a shark, she instead uses her druid level +2."
+      },
+      {
+        "key": "Wild Shape (Wolf Shaman)",
+        "text_length": 158,
+        "preview": "At 6th level, a wolf shaman’s wild shape ability functions at her druid level – 2. If she takes on the form of a canine, she instead uses her druid level + 2."
+      },
+      {
+        "key": "Wild Shape (Aquatic Druid)",
+        "text_length": 136,
+        "preview": "An aquatic druid gains this ability at 6th level, except that her effective druid level for the ability is equal to her druid level – 2."
+      },
+      {
+        "key": "Wild Shape (Grasping Vine)",
+        "text_length": 422,
+        "preview": "At 8th level, as a standard action, a grasping vine can assume the form of a Small or Medium plant creature, as per plant shape I. At 12th level, this ability f"
+      },
+      {
+        "key": "Wild Shape (Mountain Druid)",
+        "text_length": 370,
+        "preview": "A mountain druid gains this ability at 6th level, except that her effective druid level for the ability is equal to her druid level – 2. A mountain druid cannot"
+      },
+      {
+        "key": "Wild Shape ()",
+        "text_length": 0,
+        "preview": ""
+      }
+    ]
+  }
+}

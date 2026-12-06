@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 10 PF1e modules + Main witnesses (108 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 11 PF1e modules + Main witnesses (120 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -115,6 +115,19 @@ import Main
 #print axioms PF1e.paragon_surge_locks_daily_feat
 #print axioms PF1e.exploit_loop_bounds_enforced
 #print axioms PF1e.shadow_disbelief_ev_bounds_and_monotone
+-- Tier4Systems.lean (12)
+#print axioms PF1e.psychic_emotion_component_blocked_by_fear
+#print axioms PF1e.psychic_thought_component_adds_10_dc_unless_centered
+#print axioms PF1e.kineticist_burn_round_and_daily_caps
+#print axioms PF1e.kineticist_burn_nonlethal_scales_linearly
+#print axioms PF1e.kineticist_gather_power_infusion_net_burn_floor
+#print axioms PF1e.mythic_power_pool_exact_scaling
+#print axioms PF1e.mythic_surge_die_monotone
+#print axioms PF1e.amazing_initiative_forbids_spellcasting
+#print axioms PF1e.mythic_hard_to_kill_doubles_death_threshold
+#print axioms PF1e.early_firearm_touch_ac_within_first_increment
+#print axioms PF1e.broken_firearm_misfire_expands_by_4_and_explodes
+#print axioms PF1e.rage_cycling_requires_fatigue_immunity
 -- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal

@@ -9,3 +9,4 @@ import PF1e.CombatRules
 import PF1e.PowerAlgebra
 import PF1e.Tier2Systems
 import PF1e.Tier3Systems
+import PF1e.Tier4Systems

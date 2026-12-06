@@ -1,6 +1,6 @@
 {
-  "version": "2.4.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.6.0, 108 machine-checked theorems, 0 sorryAx)",
+  "version": "2.5.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.7.0, 120 machine-checked theorems, 0 sorryAx)",
   "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
   "axioms": {
     "A_LEVEL_01": {
@@ -268,6 +268,27 @@
       "errata_url": null,
       "lean_theorem": null,
       "rule": "Exploit-loop guards: Paragon Surge locked to <= 1 distinct feat/day, Blood Money bars permanent crafting, Simulacrum recursion depth == 0 and HD <= 2*CL, and Army Across Time + Coven CL bonus <= 4."
+    },
+    "A_OCCULT_01": {
+      "source_book": "Occult Adventures",
+      "page_ref": "OA p. 10-18, p. 144",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Psychic Emotion spells fail under fear/emotion effects and uncentered Thought spells incur >= +10 concentration DC; Kineticist Burn obeys round cap, 3 + max(0, Con mod) daily cap, and level * total_burn nonlethal damage."
+    },
+    "A_MYTHIC_01": {
+      "source_book": "Mythic Adventures",
+      "page_ref": "MA p. 12-16, p. 59",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Mythic tier must be in 0..10; mythic feats require tier >= 1; mythic power <= 3 + 2*tier; surge die matches tier (d6/d8/d10/d12); mythic paths <= 2; Amazing Initiative requires tier >= 2 and cannot cast spells."
+    },
+    "A_POOL_01": {
+      "source_book": "Ultimate Combat / Advanced Class Guide / Core Rulebook",
+      "page_ref": "UC p. 10, p. 134-137; ACG p. 56; CRB p. 32",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Early firearms target touch AC only within 1st range increment (5 increments for advanced); broken firearms explode on misfire; Grit/Panache max == max(1, Wis/Cha mod); immediate rage cycling requires fatigue immunity."
     }
   }
 }

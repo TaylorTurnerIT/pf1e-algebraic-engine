@@ -1,0 +1,1356 @@
+{
+  "schema_version": "tier4.class_pools_and_firearms.v1",
+  "source_origin": "local_foundry_pf1_core_weapons_classes_and_abilities",
+  "original_book_verified": false,
+  "summary": {
+    "total_firearms": 35,
+    "early_firearms": 22,
+    "advanced_firearms": 8,
+    "modern_firearms": 5,
+    "total_class_resource_pools": 7
+  },
+  "firearms_rules": {
+    "source_book": "Pathfinder RPG Ultimate Combat",
+    "original_book_verified": false,
+    "early_touch_ac_increments": 1,
+    "advanced_touch_ac_increments": 5,
+    "early_max_range_increments": 5,
+    "advanced_max_range_increments": 10,
+    "broken_misfire_increase": 4,
+    "broken_misfire_increase_with_gun_training": 2,
+    "nonproficient_load_misfire_increase": 4,
+    "broken_misfire_explodes": true,
+    "touch_ac_counts_as_touch_attack_for_deadly_aim": false
+  },
+  "firearms": [
+    {
+      "id": "firearm:air_repeater",
+      "slug": "air_repeater",
+      "name": "Air Repeater",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 50,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 0,
+      "capacity": 6,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 600.0,
+      "weight": 6.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9495",
+      "source_book": "Paizo PZO9495, p. 18",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:axe_musket",
+      "slug": "axe_musket",
+      "name": "Axe Musket",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 30,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1600.0,
+      "weight": 6.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:blunderbuss",
+      "slug": "blunderbuss",
+      "name": "Blunderbuss",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 10,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 2,
+      "crit_range": 20,
+      "price_gp": 2000.0,
+      "weight": 8.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:breech_loader",
+      "slug": "breech_loader",
+      "name": "Breech-Loader",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "1d6",
+      "damage_formula_raw": "sizeRoll(1, 6, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 3000.0,
+      "weight": 4.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO9495",
+      "source_book": "Paizo PZO9495, p. 18",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:buckler_gun",
+      "slug": "buckler_gun",
+      "name": "Buckler Gun",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "1d6",
+      "damage_formula_raw": "sizeRoll(1, 6, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 750.0,
+      "weight": 6.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:coat_pistol",
+      "slug": "coat_pistol",
+      "name": "Coat Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d4",
+      "damage_formula_raw": "sizeRoll(1, 4, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 750.0,
+      "weight": 1.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:culverin",
+      "slug": "culverin",
+      "name": "Culverin",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 30,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 10,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "2d8",
+      "damage_formula_raw": "sizeRoll(2, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 4000.0,
+      "weight": 40.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:cylinder_rifle",
+      "slug": "cylinder_rifle",
+      "name": "Cylinder Rifle",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 40,
+      "range_units": "ft",
+      "misfire": 3,
+      "explode": 10,
+      "capacity": 8,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 6000.0,
+      "weight": 12.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9486",
+      "source_book": "Paizo PZO9486, p. 15",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:dagger_pistol",
+      "slug": "dagger_pistol",
+      "name": "Dagger Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "melee",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d4",
+      "damage_formula_raw": "sizeRoll(1, 4, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing",
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 740.0,
+      "weight": 1.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:double_barreled_musket",
+      "slug": "double_barreled_musket",
+      "name": "Double-Barreled Musket",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": 3,
+      "explode": 5,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "-4",
+      "damage_formula_raw": "-4",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 2500.0,
+      "weight": 11.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:double_barreled_pistol",
+      "slug": "double_barreled_pistol",
+      "name": "Double-Barreled Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "-4",
+      "damage_formula_raw": "-4",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1750.0,
+      "weight": 5.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:double_barreled_shotgun",
+      "slug": "double_barreled_shotgun",
+      "name": "Double-Barreled Shotgun",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": null,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "-4",
+      "damage_formula_raw": "-4",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 2,
+      "crit_range": 20,
+      "price_gp": 7000.0,
+      "weight": 15.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:double_hackbut",
+      "slug": "double_hackbut",
+      "name": "Double Hackbut",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 50,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 2,
+      "ammo_type": "gunBullet",
+      "damage": "-4",
+      "damage_formula_raw": "-4",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 4000.0,
+      "weight": 18.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:dragon_pistol",
+      "slug": "dragon_pistol",
+      "name": "Dragon Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d6",
+      "damage_formula_raw": "sizeRoll(1, 6, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1000.0,
+      "weight": 3.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:dragoon_musket",
+      "slug": "dragoon_musket",
+      "name": "Dragoon Musket",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 60,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 3,
+      "ammo_type": "dragoonBullet",
+      "damage": "1d12",
+      "damage_formula_raw": "sizeRoll(1, 12, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 2000.0,
+      "weight": 12.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1136",
+      "source_book": "Pathfinder RPG Villain Codex, p. 57",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:dragoon_pistol",
+      "slug": "dragoon_pistol",
+      "name": "Dragoon Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 30,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 3,
+      "ammo_type": "dragoonBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 1500.0,
+      "weight": 5.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1136",
+      "source_book": "Pathfinder RPG Villain Codex, p. 57",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:fire_lance",
+      "slug": "fire_lance",
+      "name": "Fire Lance",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": null,
+      "explode": null,
+      "capacity": 1,
+      "ammo_type": null,
+      "damage": "1d6",
+      "damage_formula_raw": "sizeRoll(1, 6, @size)",
+      "damage_types": [
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 25.0,
+      "weight": 4.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:lawrence_1917_flamethrower",
+      "slug": "lawrence_1917_flamethrower",
+      "name": "Lawrence 1917 Flamethrower",
+      "firearm_era": "modern",
+      "tags": [
+        "Modern Firearm"
+      ],
+      "range_increment": 60,
+      "range_units": "ft",
+      "misfire": null,
+      "explode": null,
+      "capacity": 6,
+      "ammo_type": null,
+      "damage": "4d6",
+      "damage_formula_raw": "sizeRoll(4, 6, @size)",
+      "damage_types": [
+        "fire"
+      ],
+      "crit_mult": 2,
+      "crit_range": 20,
+      "price_gp": 800.0,
+      "weight": 20.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9071",
+      "source_book": "Pathfinder Adventure Path #71: Rasputin Must Die!, p. 64",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:madsen_light_machine_gun",
+      "slug": "madsen_light_machine_gun",
+      "name": "Madsen Light Machine Gun",
+      "firearm_era": "modern",
+      "tags": [],
+      "range_increment": 100,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": null,
+      "capacity": 40,
+      "ammo_type": "gunBullet",
+      "damage": "2d6",
+      "damage_formula_raw": "sizeRoll(2, 6, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1000.0,
+      "weight": 20.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9071",
+      "source_book": "Pathfinder Adventure Path #71: Rasputin Must Die!, p. 64",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:maxim_m1910_machine_gun",
+      "slug": "maxim_m1910_machine_gun",
+      "name": "Maxim M1910 Machine Gun",
+      "firearm_era": "modern",
+      "tags": [
+        "Modern Firearm"
+      ],
+      "range_increment": 120,
+      "range_units": "ft",
+      "misfire": null,
+      "explode": null,
+      "capacity": null,
+      "ammo_type": "gunBullet",
+      "damage": "2d8",
+      "damage_formula_raw": "sizeRoll(2, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1500.0,
+      "weight": 140.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9071",
+      "source_book": "Pathfinder Adventure Path #71: Rasputin Must Die!, p. 64",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:mosin_nagant_m1891_rifle",
+      "slug": "mosin_nagant_m1891_rifle",
+      "name": "Mosin-Nagant M1891 Rifle",
+      "firearm_era": "modern",
+      "tags": [
+        "Modern Firearm"
+      ],
+      "range_increment": 80,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 5,
+      "ammo_type": "gunBullet",
+      "damage": "1d10",
+      "damage_formula_raw": "sizeRoll(1, 10, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 500.0,
+      "weight": 9.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO9071",
+      "source_book": "Pathfinder Adventure Path #71: Rasputin Must Die!, p. 64",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:musket",
+      "slug": "musket",
+      "name": "Musket",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 40,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d12",
+      "damage_formula_raw": "sizeRoll(1, 12, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1500.0,
+      "weight": 9.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:nagant_m1895_revolver",
+      "slug": "nagant_m1895_revolver",
+      "name": "Nagant M1895 Revolver",
+      "firearm_era": "modern",
+      "tags": [
+        "Modern Firearm"
+      ],
+      "range_increment": 80,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 7,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 400.0,
+      "weight": 4.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO9071",
+      "source_book": "Pathfinder Adventure Path #71: Rasputin Must Die!, p. 64",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:paddle_foot_pistol",
+      "slug": "paddle_foot_pistol",
+      "name": "Paddle-Foot Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 4,
+      "ammo_type": "gunBullet",
+      "damage": "1d6",
+      "damage_formula_raw": "sizeRoll(1, 6, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 2500.0,
+      "weight": 5.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO9486",
+      "source_book": "Paizo PZO9486, p. 15",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:pepperbox_rifle",
+      "slug": "pepperbox_rifle",
+      "name": "Pepperbox Rifle",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 80,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": null,
+      "capacity": 4,
+      "ammo_type": "gunBullet",
+      "damage": "1d10",
+      "damage_formula_raw": "sizeRoll(1, 10, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 7000.0,
+      "weight": 15.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:pepperbox",
+      "slug": "pepperbox",
+      "name": "Pepperbox",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 6,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 3000.0,
+      "weight": 5.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:pistol",
+      "slug": "pistol",
+      "name": "Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1000.0,
+      "weight": 4.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:radium_pistol",
+      "slug": "radium_pistol",
+      "name": "Radium Pistol",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 30,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 6,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 4500.0,
+      "weight": 3.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "DYN0032-E",
+      "source_book": "Paizo DYN0032-E, p. 26",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:radium_rifle",
+      "slug": "radium_rifle",
+      "name": "Radium Rifle",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 100,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d10",
+      "damage_formula_raw": "sizeRoll(1, 10, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 5500.0,
+      "weight": 10.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "DYN0032-E",
+      "source_book": "Paizo DYN0032-E, p. 27",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:revolver",
+      "slug": "revolver",
+      "name": "Revolver",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 6,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 4000.0,
+      "weight": 4.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:rifle",
+      "slug": "rifle",
+      "name": "Rifle",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 80,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": null,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d10",
+      "damage_formula_raw": "sizeRoll(1, 10, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 5000.0,
+      "weight": 12.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:shotgun",
+      "slug": "shotgun",
+      "name": "Shotgun",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 20,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": null,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 2,
+      "crit_range": 20,
+      "price_gp": 5000.0,
+      "weight": 12.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:sword_cane_pistol",
+      "slug": "sword_cane_pistol",
+      "name": "Sword Cane Pistol",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 10,
+      "range_units": "ft",
+      "misfire": 1,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d4",
+      "damage_formula_raw": "sizeRoll(1, 4, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 3,
+      "crit_range": 20,
+      "price_gp": 775.0,
+      "weight": 1.0,
+      "held": "1h",
+      "hands": 1,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:thark_rifle",
+      "slug": "thark_rifle",
+      "name": "Thark Rifle",
+      "firearm_era": "advanced",
+      "tags": [
+        "Advanced Firearm"
+      ],
+      "range_increment": 1,
+      "range_units": "mi",
+      "misfire": 2,
+      "explode": null,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d10",
+      "damage_formula_raw": "sizeRoll(1, 10, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 6500.0,
+      "weight": 12.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "DYN0032-E",
+      "source_book": "Paizo DYN0032-E, p. 27",
+      "original_book_verified": false
+    },
+    {
+      "id": "firearm:warhammer_musket",
+      "slug": "warhammer_musket",
+      "name": "Warhammer Musket",
+      "firearm_era": "early",
+      "tags": [
+        "Early Firearm"
+      ],
+      "range_increment": 30,
+      "range_units": "ft",
+      "misfire": 2,
+      "explode": 5,
+      "capacity": 1,
+      "ammo_type": "gunBullet",
+      "damage": "1d8",
+      "damage_formula_raw": "sizeRoll(1, 8, @size)",
+      "damage_types": [
+        "bludgeoning",
+        "piercing"
+      ],
+      "crit_mult": 4,
+      "crit_range": 20,
+      "price_gp": 1600.0,
+      "weight": 6.0,
+      "held": "2h",
+      "hands": 2,
+      "source_sku": "PZO1123",
+      "source_book": "Pathfinder RPG Ultimate Equipment, p. 43",
+      "original_book_verified": false
+    }
+  ],
+  "class_resource_pools": {
+    "gunslinger_grit": {
+      "id": "pool:gunslinger_grit",
+      "class_slug": "gunslinger",
+      "class_hd": 10,
+      "class_bab": "high",
+      "pool_name": "Grit",
+      "resource_stat": "wis",
+      "daily_start_formula": "max(1, wis_mod)",
+      "max_pool_formula": "max(1, wis_mod)",
+      "min_daily_points": 1,
+      "foundry_ability": {
+        "ability_id": "Rh4www7gtV7wvUzg",
+        "name": "Grit",
+        "foundry_max_formula": "@abilities.wis.mod",
+        "uses_per": "day",
+        "source_book": "Pathfinder RPG Ultimate Combat, p. 9"
+      },
+      "recovery_triggers": [
+        "critical_hit_with_firearm_against_valid_target",
+        "killing_blow_with_firearm_against_valid_target"
+      ],
+      "invalid_target_exclusions": [
+        "helpless_or_unaware_creature",
+        "creature_with_fewer_hd_than_half_character_level"
+      ],
+      "source_book": "Pathfinder RPG Ultimate Combat, p. 9",
+      "original_book_verified": false
+    },
+    "swashbuckler_panache": {
+      "id": "pool:swashbuckler_panache",
+      "class_slug": "swashbuckler",
+      "class_hd": 10,
+      "class_bab": "high",
+      "pool_name": "Panache",
+      "resource_stat": "cha",
+      "daily_start_formula": "max(1, cha_mod)",
+      "max_pool_formula": "max(1, cha_mod)",
+      "min_daily_points": 1,
+      "foundry_ability": {
+        "ability_id": "LPAbzynGlOwYcGx7",
+        "name": "Panache",
+        "foundry_max_formula": "@abilities.cha.mod",
+        "uses_per": "day",
+        "source_book": "Pathfinder RPG Advanced Class Guide, p. 56"
+      },
+      "recovery_triggers": [
+        "critical_hit_with_light_or_one_handed_piercing_melee_weapon",
+        "killing_blow_with_light_or_one_handed_piercing_melee_weapon"
+      ],
+      "stacks_with_grit_under_amateur_or_multiclass": true,
+      "source_book": "Pathfinder RPG Advanced Class Guide, p. 56",
+      "original_book_verified": false
+    },
+    "monk_ki_pool": {
+      "id": "pool:monk_ki_pool",
+      "class_slug": "monk",
+      "unchained_class_slug": "monk-unchained",
+      "class_hd": 8,
+      "unchained_class_hd": 10,
+      "unlock_level": 4,
+      "unchained_unlock_level": 3,
+      "pool_name": "Ki Pool",
+      "resource_stat": "wis",
+      "daily_max_formula": "floor(monk_level / 2) + wis_mod",
+      "foundry_abilities": {
+        "chained": {
+          "ability_id": "2Og23i3rRXu5QQlg",
+          "name": "Ki Pool",
+          "foundry_max_formula": "floor(@class.unlevel / 2) + @abilities.wis.mod",
+          "uses_per": "day",
+          "source_book": "Pathfinder RPG Core Rulebook, p. 59"
+        },
+        "unchained": {
+          "ability_id": "7BfYNNkYjjBevun8",
+          "name": "Ki Pool (UC)",
+          "foundry_max_formula": "floor(@class.unlevel / 2) + @abilities.wis.mod",
+          "uses_per": "day",
+          "source_book": "Pathfinder Unchained, p. 15"
+        }
+      },
+      "recovery_triggers": [
+        "daily_rest_and_meditation"
+      ],
+      "notes": "Unchained Monk grants Ki Pool at 3rd level instead of 4th level.",
+      "source_book": "Pathfinder RPG Core Rulebook, p. 59 / Pathfinder Unchained, p. 15",
+      "original_book_verified": false
+    },
+    "magus_arcane_pool": {
+      "id": "pool:magus_arcane_pool",
+      "class_slug": "magus",
+      "class_hd": 8,
+      "class_bab": "med",
+      "unlock_level": 1,
+      "pool_name": "Arcane Pool",
+      "resource_stat": "int",
+      "daily_max_formula": "max(1, floor(magus_level / 2)) + int_mod",
+      "weapon_enhancement_progression": {
+        "unlock_level": 1,
+        "formula": "min(5, 1 + floor((magus_level - 1) / 4))",
+        "action": "swift",
+        "duration_minutes": 1
+      },
+      "foundry_ability": {
+        "ability_id": "mpe3JHJMINddqLWr",
+        "name": "Arcane Pool",
+        "foundry_max_formula": "max(1, floor(@class.unlevel / 2)) + @abilities.int.mod",
+        "uses_per": "day",
+        "source_book": "Pathfinder RPG Ultimate Magic, p. 9"
+      },
+      "recovery_triggers": [
+        "daily_spell_preparation"
+      ],
+      "source_book": "Pathfinder RPG Ultimate Magic, p. 9",
+      "original_book_verified": false
+    },
+    "paladin_lay_on_hands_and_smite": {
+      "id": "pool:paladin_lay_on_hands_and_smite",
+      "class_slug": "paladin",
+      "class_hd": 10,
+      "class_bab": "high",
+      "lay_on_hands": {
+        "unlock_level": 2,
+        "daily_max_formula": "floor(paladin_level / 2) + cha_mod",
+        "healing_dice_formula": "floor(paladin_level / 2)d6",
+        "self_use_action": "swift",
+        "other_use_action": "standard",
+        "foundry_ability": {
+          "ability_id": "WhE4j0Jc82npdMCP",
+          "name": "Lay on Hands",
+          "foundry_max_formula": "floor(@class.unlevel / 2) + @abilities.cha.mod",
+          "uses_per": "day",
+          "source_book": "Pathfinder RPG Core Rulebook, p. 61"
+        }
+      },
+      "smite_evil": {
+        "unlock_level": 1,
+        "daily_max_formula": "1 + floor((paladin_level - 1) / 3)",
+        "attack_bonus_stat": "cha",
+        "deflection_ac_bonus_stat": "cha",
+        "damage_bonus_formula": "paladin_level",
+        "first_hit_double_damage_types": [
+          "outsider_evil_subtype",
+          "evil_dragon",
+          "undead"
+        ],
+        "bypasses_all_dr": true,
+        "foundry_ability": {
+          "ability_id": "2TsDfK0SKC8IGVx4",
+          "name": "Smite Evil",
+          "foundry_max_formula": "floor((@attributes.hd.total - 1) / 3) + 1",
+          "uses_per": "day",
+          "source_book": "Pathfinder RPG Core Rulebook, p. 60-61"
+        }
+      },
+      "recovery_triggers": [
+        "daily_rest_and_prayer"
+      ],
+      "source_book": "Pathfinder RPG Core Rulebook, pp. 60-61",
+      "original_book_verified": false
+    },
+    "alchemist_mutagen_and_infusion": {
+      "id": "pool:alchemist_mutagen_and_infusion",
+      "class_slug": "alchemist",
+      "class_hd": 8,
+      "class_bab": "med",
+      "mutagen": {
+        "unlock_level": 1,
+        "active_doses_max": 1,
+        "brew_time_minutes": 60,
+        "duration_formula": "10 * alchemist_level minutes",
+        "physical_alchemical_bonus": 4,
+        "natural_armor_bonus": 2,
+        "mental_penalty": -2,
+        "persistent_mutagen_level": 14,
+        "foundry_ability": {
+          "ability_id": "zrTVb83VhkFnEv6G",
+          "name": "Mutagen",
+          "foundry_max_formula": "1",
+          "uses_per": "charges",
+          "source_book": "Pathfinder RPG Advanced Player's Guide, p. 28"
+        }
+      },
+      "infusion_discovery": {
+        "unlock_min_level": 2,
+        "occupies_daily_extract_slot_until_used": true,
+        "usable_by_non_alchemist": true,
+        "foundry_ability": {
+          "ability_id": "01lGus1TU5hTsrO3",
+          "name": "Infusion (Discovery)",
+          "foundry_max_formula": null,
+          "uses_per": null,
+          "source_book": "Pathfinder RPG Advanced Player's Guide, p. 31"
+        }
+      },
+      "alchemy_extracts": {
+        "foundry_ability": {
+          "ability_id": "7GNdI4zKfTcxNCk4",
+          "name": "Alchemy",
+          "foundry_max_formula": null,
+          "uses_per": null,
+          "source_book": "Pathfinder RPG Advanced Player's Guide, p. 26"
+        }
+      },
+      "source_book": "Pathfinder RPG Advanced Player's Guide, pp. 26-31",
+      "original_book_verified": false
+    },
+    "barbarian_rage_and_fatigue_cycling": {
+      "id": "pool:barbarian_rage_and_fatigue_cycling",
+      "class_slug": "barbarian",
+      "unchained_class_slug": "barbarian-unchained",
+      "class_hd": 12,
+      "class_bab": "high",
+      "rage": {
+        "unlock_level": 1,
+        "daily_rounds_formula": "4 + con_mod + 2 * (barbarian_level - 1)",
+        "post_rage_fatigue_rounds_formula": "2 * rounds_raged",
+        "cannot_enter_rage_while_fatigued_or_exhausted": true,
+        "foundry_abilities": {
+          "chained": {
+            "ability_id": "WSqWT9ZIshtC5vlV",
+            "name": "Rage",
+            "foundry_max_formula": "4 + @abilities.con.mod + (2 * (@class.unlevel - 1))",
+            "uses_per": "day",
+            "source_book": "Pathfinder RPG Core Rulebook, p. 32"
+          },
+          "unchained": {
+            "ability_id": "2Az38ZPYwjYBKZd2",
+            "name": "Rage (UC)",
+            "foundry_max_formula": "4 + @abilities.con.mod + (@class.unlevel - 1)*2",
+            "uses_per": "day",
+            "source_book": "Pathfinder Unchained, p. 8"
+          }
+        }
+      },
+      "rage_cycling_fatigue_immunity_requirements": [
+        {
+          "name": "Tireless Rage",
+          "kind": "class_feature",
+          "class": "barbarian",
+          "min_level": 17,
+          "foundry_ability": {
+            "ability_id": "aYdjgDZJCNvKpLQP",
+            "name": "Tireless Rage",
+            "foundry_max_formula": null,
+            "uses_per": null,
+            "source_book": "Pathfinder RPG Core Rulebook, p. 34"
+          },
+          "effect": "Barbarian is no longer fatigued at the end of her rage."
+        },
+        {
+          "name": "Lame Curse",
+          "kind": "oracle_curse",
+          "class": "oracle",
+          "min_effective_curse_level": 5,
+          "foundry_ability": {
+            "ability_id": "u9KUlA4J4xUm8Wj8",
+            "name": "Lame Curse",
+            "foundry_max_formula": null,
+            "uses_per": null,
+            "source_book": "Pathfinder RPG Advanced Player's Guide, p. 44"
+          },
+          "effect": "Immune to the fatigued condition at effective curse level 5+."
+        },
+        {
+          "name": "Allnight",
+          "kind": "alchemical_drug",
+          "price_gp": 75,
+          "duration_hours": 8,
+          "effect": "Suppresses fatigue for 8 hours (user becomes exhausted when it ends; -2 skill checks)."
+        },
+        {
+          "name": "Scarlet and Green Cabochon",
+          "kind": "ioun_stone",
+          "effect": "Converts fatigued condition when afflicted; flawed version converts exhausted to fatigued or suppresses fatigue loops."
+        }
+      ],
+      "source_book": "Pathfinder RPG Core Rulebook, pp. 31-34",
+      "original_book_verified": false
+    }
+  }
+}
