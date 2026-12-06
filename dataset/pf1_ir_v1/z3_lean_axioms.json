@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0, 77 machine-checked theorems, 0 sorryAx)",
+  "version": "2.2.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.4.0, 86 machine-checked theorems, 0 sorryAx)",
   "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0)",
   "axioms": {
     "A_LEVEL_01": {
@@ -240,6 +240,13 @@
       "errata_url": null,
       "lean_theorem": "PF1e.immediate_action_consumes_next_turn_swift",
       "rule": "One swift action per round (off-turn immediate consumes next turn's swift); Magus Spell Combat requires a free hand; Spellstrike spell crit is always x2."
+    },
+    "A_CHRONO_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "CRB pp. 30, 374 (Multiclassing & Prestige Advancement)",
+      "errata_url": null,
+      "lean_theorem": "PF1e.spoofed_granted_feature_rejected",
+      "rule": "In a chronological level 1-20 class sequence, BAB, class bonus feat unlocks, spell access, and prestige class entry prerequisites must hold at the exact character level acquired."
     }
   }
 }

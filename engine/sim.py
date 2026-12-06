@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from engine.belief import BeliefBoardV2
+from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
 from engine.spatial import (
     BattleMap,
     IncrementalThreatGrid,
@@ -46,11 +47,119 @@ from engine.types import (
     CombatEvent,
     CreatureV2,
     DecisionReceipt,
+    PendingCastSpec,
     PolymorphSpec,
     SummonSpec,
     TileModifier,
     UnitV2,
 )
+
+SIZE_RANK: Dict[str, int] = {
+    "Fine": -4, "Diminutive": -3, "Tiny": -2, "Small": -1,
+    "Medium": 0, "Large": 1, "Huge": 2, "Gargantuan": 3, "Colossal": 4,
+}
+
+
+# ============================================================================
+# Tier 1.3 Pure Combat Rules Helpers (Exact Mirror of Lean `CombatRules.lean`)
+# ============================================================================
+
+def resolve_additive_multiplier(multipliers: List[int]) -> int:
+    """CRB p. 12: PF1e multipliers combine additively (x2 + x2 = x3, x3 + x3 = x5)."""
+    valid = [m for m in multipliers if m >= 2]
+    if not valid:
+        return 1
+    return 1 + sum(m - 1 for m in valid)
+
+
+def compute_hit_damage(
+    base_weapon_dmg: float,
+    multipliers: List[int],
+    precision_dmg: float = 0.0,
+    bonus_dice_dmg: float = 0.0,
+) -> Tuple[float, float]:
+    """CRB p. 184 & Lean `precision_and_bonus_dice_never_multiply`:
+    Only base weapon/Str damage multiplies; bonus dice & precision dice NEVER multiply.
+    Returns `(non_precision_dmg, precision_dmg)` so precision stays subject to DR/incorporeal."""
+    mult = resolve_additive_multiplier(multipliers)
+    return (max(1.0, base_weapon_dmg) * mult + max(0.0, bonus_dice_dmg), max(0.0, precision_dmg))
+
+
+def is_vital_strike_legal(action_kind: str) -> bool:
+    """Paizo Vital Strike FAQ & Lean `vital_strike_action_restrictions`:
+    Legal ONLY as a standard single attack action; forbidden on charge, full attack, AoO, Cleave, Spring Attack."""
+    return action_kind in ("attack", "standard_attack", "move_melee")
+
+
+def magus_spell_combat_check(free_hand: bool, weapon_crit_mult: int = 2) -> Tuple[bool, int, int]:
+    """UM p. 10 & Lean `magus_spell_combat_and_spellstrike_crit`:
+    Spell Combat requires a free hand (-2 attack penalty); Spellstrike spell crit is capped at x2."""
+    if not free_hand:
+        return (False, 0, 2)
+    return (True, -2, 2)
+
+
+def normalize_attack_routine(
+    attacker: UnitV2,
+    routine: Tuple[AttackSpec, ...],
+    is_full_attack: bool = True,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> Tuple[AttackSpec, ...]:
+    """Enforces PF1e Bestiary p. 301 & Lean `CombatRules.lean` natural/manufactured attack laws:
+    1. Occupied weapon/shield limbs cannot also make natural attacks (`occupied_limbs`).
+    2. Mixing manufactured weapons with natural attacks demotes ALL natural attacks to secondary
+       (-5 attack, or -2 with Multiattack; 0.5x Str damage when `str_mod > 0`).
+    3. A sole primary natural attack gets 1.5x Str damage (`str_mod > 0`).
+    4. Haste appends 1 extra attack ONLY for manufactured or primary natural attacks (NEVER secondary!)."""
+    occupied = set(attacker.spec.occupied_limbs)
+    for a in routine:
+        if a.attack_kind == "manufactured" and a.limb_id:
+            occupied.add(a.limb_id)
+
+    filtered: List[AttackSpec] = []
+    for a in routine:
+        if a.attack_kind == "natural" and a.limb_id and a.limb_id in occupied:
+            continue  # Blocked: limb already holds a weapon or shield!
+        filtered.append(a)
+
+    has_manufactured = any(a.attack_kind == "manufactured" for a in filtered)
+    has_natural = any(a.attack_kind == "natural" for a in filtered)
+    normalized: List[AttackSpec] = []
+
+    for a in filtered:
+        if a.attack_kind == "natural":
+            demoted = has_manufactured and a.is_primary
+            eff_primary = a.is_primary and not has_manufactured
+            atk_adj = 0
+            dmg_adj = 0.0
+            if demoted:
+                atk_adj = -2 if attacker.spec.has_multiattack else -5
+                if a.str_mod > 0:
+                    dmg_adj = -(a.str_mod - (a.str_mod // 2))
+            elif eff_primary and len(filtered) == 1 and not has_manufactured and a.str_mod > 0:
+                # Sole natural attack gets 1.5x Str bonus!
+                dmg_adj = float((a.str_mod * 3) // 2 - a.str_mod)
+            normalized.append(replace(a, is_primary=eff_primary, atk=a.atk + atk_adj, dmg=max(1.0, a.dmg + dmg_adj)))
+        else:
+            normalized.append(a)
+
+    # Tier 0 Override: Haste adds 1 extra primary/manufactured attack on a full attack, NEVER a secondary natural!
+    if is_full_attack and attacker.has_haste() and normalized:
+        for cand in normalized:
+            haste_res = override_engine.resolve(
+                "haste_extra_attack_allowed",
+                {
+                    "is_full_attack": True,
+                    "has_haste": True,
+                    "attack_kind": cand.attack_kind,
+                    "is_primary": cand.is_primary,
+                },
+            )
+            if haste_res.status == "RESOLVED" and haste_res.value:
+                normalized.append(cand)
+                break
+
+    return tuple(normalized)
 
 _SUMMON_BESTIARY_CACHE: Optional[Dict[str, CreatureV2]] = None
 _SUMMON_INDEX_CACHE: Optional[Any] = None
@@ -195,9 +304,17 @@ def apply_polymorph_to_unit(
     stats: Dict[str, Any],
 ) -> bool:
     """Transforms `caster` mid-combat into `pspec` form with dynamic footprint, reach, fly, natural attacks & breath."""
-    # Official Paizo FAQ #v5748eaic9t5u: non-polymorph size spells (Enlarge Person) are suppressed while polymorphed!
-    if pspec.is_size_only and caster.polymorphed_turns > 0 and caster.polymorph_form != "Enlarged Form":
-        return False
+    # Official Paizo FAQ #v5748eaic9t5u & Lean `CombatRules.lean`:
+    # Non-polymorph actual size spells are suppressed while polymorphed; polymorph replaces actual size
+    # while preserving effective weapon-size increases (Lead Blades / Impact / Strong Jaw)!
+    base_rank = SIZE_RANK.get((caster.original_spec or caster.spec).size, 0)
+    tgt_rank = SIZE_RANK.get(pspec.target_size, base_rank)
+    step_delta = tgt_rank - base_rank
+    if pspec.is_size_only:
+        if not caster.size_ledger.apply_actual_size(step_delta):
+            return False
+    else:
+        caster.size_ledger.apply_polymorph(step_delta)
     if caster.original_spec is None:
         caster.original_spec = caster.spec
     base = caster.original_spec
@@ -295,13 +412,29 @@ def _apply_damage_and_emit(
     boards: Dict[int, BeliefBoardV2],
     rng: np.random.Generator,
     stats: Dict[str, Any],
+    is_aoe: bool = False,
 ) -> int:
-    """Applies exact PF1e DR, energy immunity/resistance, precision immunity, and regen suppression."""
+    """Applies exact PF1e Swarm immunity, DR, energy immunity/resistance, precision-before-DR, and regen suppression."""
     if not target.alive:
         return 0
     raw_i = max(1, int(round(raw_dmg)))
     blocked = 0
     dealt = raw_i
+
+    # Bestiary Swarm Traits: immune to weapon damage; AoE spells deal +50% damage!
+    if target.spec.is_swarm:
+        if dmg_type in PHYSICAL_TYPES and not is_aoe and "force" not in materials:
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num, kind="immune_resist", actor_uid=attacker.uid,
+                    target_uid=target.uid, dmg_dealt=0, dmg_blocked=raw_i,
+                    dmg_type=dmg_type, detail="swarm_weapon_immune",
+                ),
+                boards,
+            )
+            return 0
+        if is_aoe:
+            dealt = int(round(dealt * 1.5))
 
     # Energy immunity & resistance
     if dmg_type in ENERGY_TYPES:
@@ -368,6 +501,10 @@ def _apply_damage_and_emit(
 
     target.hp = max(0, target.hp - dealt)
 
+    # Track damage taken during an active 1-round PendingCast for Concentration DC 10 + damage + spell_level!
+    if dealt > 0 and target.pending_cast is not None:
+        target.pending_cast.damage_taken += dealt
+
     # Check Regeneration Suppression!
     if dealt > 0 and target.spec.regen_amount > 0 and (dmg_type in target.spec.regen_suppress or (materials & target.spec.regen_suppress)):
         target.regen_suppressed_turns = 2
@@ -413,9 +550,25 @@ def _check_spell_defenses(
     rng: np.random.Generator,
     stats: Dict[str, Any],
 ) -> bool:
-    """Returns True if spell penetrates Spell Immunity and SR; emits CombatEvents on block/pass."""
+    """Returns True if spell penetrates Antimagic Field, Spell Immunity, and SR; emits CombatEvents."""
     if not is_spell:
         return True
+    # Tier 0 Override: Antimagic Field suppresses spells cast from or into an AMF (CRB p. 244)
+    if caster.in_antimagic_field or target.in_antimagic_field:
+        amf_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+            "magic_effect_active",
+            {"in_antimagic_field": True, "is_magical": True, "is_artifact_or_deity": False},
+        )
+        if amf_res.status == "RESOLVED" and not amf_res.value:
+            stats["antimagic_blocks"] = stats.get("antimagic_blocks", 0) + 1
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num, kind="immune_resist", actor_uid=caster.uid,
+                    target_uid=target.uid, detail="antimagic_field",
+                ),
+                boards,
+            )
+            return False
     if target.spec.spell_immune:
         stats["spell_immune_blocks"] += 1
         _broadcast_event(
@@ -465,6 +618,7 @@ def _resolve_single_attack(
     flanking: bool = False,
     charge: bool = False,
     cover: bool = False,
+    extra_multipliers: Optional[List[int]] = None,
 ) -> int:
     if not target.alive:
         return 0
@@ -472,26 +626,57 @@ def _resolve_single_attack(
         if not _check_spell_defenses(attacker, target, True, True, round_num, boards, rng, stats):
             return 0
 
-    # Concealment & hidden-target miss roll
+    is_ranged_atk = atk_spec.is_spell or (unit_dist_3d(attacker, target) > max(1, attacker.spec.reach_sq))
+    tgt_pfe_active = ("protection_from_evil" in target.active_wards) and not target.in_antimagic_field
+    # Tier 0 Override: Protection from Evil hedges summoned melee (CRB p. 327), EXCEPT Eidolons (PZO1131 p. 25)!
+    if tgt_pfe_active and attacker.is_summon and not is_ranged_atk:
+        sr_beat = False
+        if attacker.spec.sr > 0:
+            tgt_cl = max(1, int(round(target.spec.cr)))
+            atk_cl = max(1, int(round(attacker.spec.cr)))
+            sr_beat = (int(rng.integers(1, 21)) + atk_cl) >= (tgt_cl + 11)
+        hedge_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+            "pfe_hedges_melee",
+            {
+                "target_has_pfe": True,
+                "attacker_is_summon": True,
+                "attacker_beat_sr": sr_beat,
+                "attacker_is_eidolon": attacker.is_eidolon or attacker.spec.is_eidolon,
+            },
+        )
+        if hedge_res.status == "RESOLVED" and hedge_res.value:
+            stats["pfe_blocks"] = stats.get("pfe_blocks", 0) + 1
+            _broadcast_event(
+                CombatEvent(
+                    round_num=round_num, kind="immune_resist", actor_uid=attacker.uid,
+                    target_uid=target.uid, detail="pfe_hedged_summon",
+                ),
+                boards,
+            )
+            return 0
+
+    # Concealment & hidden-target miss roll (negated by active See Invisibility ward!)
+    atk_see_invis = ("see_invisibility" in attacker.active_wards) and not attacker.in_antimagic_field
+    tgt_see_invis = ("see_invisibility" in target.active_wards) and not target.in_antimagic_field
     conc = total_concealment(bmap, attacker, target)
-    if target.hidden:
+    if target.hidden and not atk_see_invis:
         conc = max(conc, 0.50)
     if conc > 0.0 and float(rng.random()) < conc:
         stats["concealment_misses"] += 1
         return 0
 
-    is_ranged_atk = atk_spec.is_spell or (unit_dist_3d(attacker, target) > max(1, attacker.spec.reach_sq))
     has_uncanny = ("uncanny_dodge" in target.spec.tags) or any("uncanny" in f.lower() for f in target.spec.feats)
-    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or attacker.hidden
+    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or (attacker.hidden and not tgt_see_invis)
     if atk_spec.is_touch:
         base_ac = target.spec.touch_ac if not denied_dex else min(target.spec.touch_ac, target.spec.effective_flat_ac)
     else:
         base_ac = target.spec.effective_flat_ac if denied_dex else target.spec.ac
     buff_ac = target.buff_touch_bonus() if atk_spec.is_touch else target.buff_ac_bonus()
+    pfe_ac_bonus = 2 if (tgt_pfe_active and attacker.spec.is_evil) else 0
     prone_ac_mod = (4 if is_ranged_atk else -4) if target.prone else 0
     tgt_cond_pens = target.conditions.combat_penalties()
     atk_cond_pens = attacker.conditions.combat_penalties()
-    eff_ac = base_ac + buff_ac - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + tgt_cond_pens["ac"]
+    eff_ac = base_ac + buff_ac + pfe_ac_bonus - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + tgt_cond_pens["ac"]
 
     d20 = int(rng.integers(1, 21))
     is_nat1 = d20 == 1
@@ -510,8 +695,7 @@ def _resolve_single_attack(
         boards,
     )
     if not hit:
-        # PF1e Mirror Image FAQ: near-miss within 5 of AC pops a figment ONLY when attacker can see target (not invisible/hidden)!
-        if (not is_nat1) and (not target.hidden) and target.mirror_images_count() > 0 and total >= eff_ac - 5:
+        if (not is_nat1) and (not target.hidden or atk_see_invis) and target.mirror_images_count() > 0 and total >= eff_ac - 5:
             target.pop_mirror_image()
             stats["images_popped"] = stats.get("images_popped", 0) + 1
             _broadcast_event(
@@ -520,8 +704,7 @@ def _resolve_single_attack(
             )
         return 0
 
-    # Exact PF1e Mirror Image hit distribution: 1/(N+1) real target vs N/(N+1) figment popped (ignored if target is invisible/hidden!)
-    n_imgs = 0 if target.hidden else target.mirror_images_count()
+    n_imgs = 0 if (target.hidden and not atk_see_invis) else target.mirror_images_count()
     if n_imgs > 0 and float(rng.random()) >= (1.0 / (n_imgs + 1.0)):
         target.pop_mirror_image()
         stats["images_popped"] = stats.get("images_popped", 0) + 1
@@ -531,24 +714,34 @@ def _resolve_single_attack(
         )
         return 0
 
-    # Roll variance around average damage (~0.75..1.25 uniform) + crit check on nat 20
-    dmg = max(1.0, atk_spec.dmg * float(rng.uniform(0.78, 1.22)))
-    if is_nat20:
+    # Tier 1.3 Additive Multiplier & Non-Multiplied Bonus/Precision Dice (CRB pp. 12, 184, 562)
+    base_roll = max(1.0, atk_spec.dmg * float(rng.uniform(0.78, 1.22)))
+    mults: List[int] = list(extra_multipliers) if extra_multipliers else []
+    if d20 >= atk_spec.crit_range_min:
         confirm = int(rng.integers(1, 21)) + bonus >= eff_ac
         if confirm:
-            dmg *= atk_spec.crit_mult
+            mults.append(max(2, int(round(atk_spec.crit_mult))))
 
-    sneak_extra = 0.0
-    if flanking and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0:
-        sneak_extra = float(sum(int(rng.integers(1, 7)) for _ in range(attacker.spec.sneak_dice)))
+    sneak_extra = atk_spec.precision_dmg
+    if (flanking or denied_dex) and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0:
+        sneak_extra += float(sum(int(rng.integers(1, 7)) for _ in range(attacker.spec.sneak_dice)))
+
+    non_prec_dmg, prec_dmg = compute_hit_damage(
+        base_roll, mults, precision_dmg=sneak_extra, bonus_dice_dmg=atk_spec.bonus_dice_dmg
+    )
 
     dealt = _apply_damage_and_emit(
-        attacker, target, dmg, atk_spec.dmg_type, atk_spec.materials,
-        sneak_extra, round_num, boards, rng, stats
+        attacker, target, non_prec_dmg, atk_spec.dmg_type, atk_spec.materials,
+        prec_dmg, round_num, boards, rng, stats
     )
     if dealt > 0 and atk_spec.has_grab and target.alive and target.grappled_turns == 0:
         if int(rng.integers(1, 21)) + atk_spec.atk >= target.spec.cmd:
-            target.grappled_turns = 1
+            res_g = target.conditions.apply(
+                "grappled", turns=1, active_wards=target.active_wards,
+                in_antimagic_field=target.in_antimagic_field, is_magical=False,
+            )
+            if res_g in ("grappled", "pinned"):
+                target.grappled_turns = 1
     if dealt > 0 and atk_spec.has_trip and target.alive and not target.prone and target.z == 0:
         if int(rng.integers(1, 21)) + atk_spec.atk >= target.spec.cmd:
             target.prone = True
@@ -803,6 +996,7 @@ def run_battle_v2(
                     u.hp = min(u.hp, u.spec.hp)
                     u.polymorph_form = ""
                     u.original_spec = None
+                    u.size_ledger.clear_polymorph()
             # Expire invisibility hidden flag if buff expired; otherwise Perception check or stealth drift
             if u.hidden:
                 still_invis = any("invisibility" in ab.name.lower() for ab in u.active_buffs)
@@ -864,6 +1058,34 @@ def run_battle_v2(
             if not u.alive:
                 continue
             u.conditions.clear_flat_footed()
+            u.action_budget.start_turn()
+
+            # Tier 1.1: Resolve pending 1-round cast (e.g., Summon Monster) at start of caster's NEXT turn!
+            if u.pending_cast is not None:
+                pc = u.pending_cast
+                u.pending_cast = None
+                interrupted = False
+                if pc.damage_taken > 0:
+                    cl = max(1, int(round(u.spec.cr)))
+                    conc_roll = int(rng.integers(1, 21)) + cl + 4
+                    if conc_roll < 10 + pc.damage_taken + max(1, pc.spell_level):
+                        interrupted = True
+                        stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
+                if (not interrupted) and pc.kind == "summon":
+                    sspec = u.spec.summons[pc.ability_idx]
+                    team_list = t0_units if u.team == 0 else t1_units
+                    spawned = spawn_summon_units(u, sspec, pc.anchor, units, u_by_id, team_list, bm, boards, threat_grid, rng, rnd, stats)
+                    for su in spawned:
+                        base_order.append(su.uid)
+                        queue.insert(0, (su.uid, False))
+
+            # Tier 1.2: Tick active poisons/diseases/curses & check negative-level death threshold (CRB p. 562)
+            if u.conditions.afflictions:
+                u.conditions.tick_afflictions({"fort": u.spec.fort, "ref": u.spec.ref, "will": u.spec.will}, rng)
+            if u.conditions.is_dead_from_negative_levels(u.effective_hit_dice()):
+                u.hp = 0
+                threat_grid.update_unit(u)
+                continue
 
             if u.debuff_turns > 0:
                 u.debuff_turns -= 1
@@ -952,13 +1174,16 @@ def run_battle_v2(
                     flk = is_flanking_v2(u, tgt, units, bm)
                     if act.kind == "charge":
                         u.charge_ac_pen = 2
-                    routine = (
-                        u.spec.melee_full
-                        if (u.conditions.can_full_attack() and (act.kind == "full_melee" or (act.kind == "charge" and u.spec.has_pounce)))
-                        else (u.spec.melee_single,)
+                    # Tier 0 Override: Charge single attack vs Pounce full attack; Tier 1.3 Routine Normalization + Haste check!
+                    charge_mode_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+                        "charge_attack_mode", {"has_pounce": u.spec.has_pounce}
                     )
-                    if u.has_haste() and act.kind == "full_melee" and u.spec.melee_full:
-                        routine = routine + (u.spec.melee_full[0],)
+                    is_full_atk = (
+                        u.conditions.can_full_attack()
+                        and (act.kind == "full_melee" or (act.kind == "charge" and charge_mode_res.value == "full_attack"))
+                    )
+                    raw_routine = u.spec.melee_full if is_full_atk else ((u.spec.melee_single,) if u.spec.melee_single else ())
+                    routine = normalize_attack_routine(u, raw_routine, is_full_attack=is_full_atk)
                     for a in routine:
                         if not tgt.alive:
                             break
@@ -1049,7 +1274,7 @@ def run_battle_v2(
                             if passed:
                                 dmg = dmg * 0.5 if aspec.half_on_save else 0.0
                             if dmg > 0.0:
-                                _apply_damage_and_emit(u, tgt, dmg, aspec.dmg_type, frozenset(), 0.0, rnd, boards, rng, stats)
+                                _apply_damage_and_emit(u, tgt, dmg, aspec.dmg_type, frozenset(), 0.0, rnd, boards, rng, stats, is_aoe=True)
                                 if not tgt.alive:
                                     threat_grid.update_unit(tgt)
                     if e_hits >= 2:
@@ -1082,12 +1307,17 @@ def run_battle_v2(
                             boards,
                         )
                         if not passed:
-                            tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
-                            tgt.conditions.apply(
+                            applied_c = tgt.conditions.apply(
                                 cspec.effect,
                                 turns=cspec.duration,
                                 immune_mind=tgt.spec.mind_immune,
+                                active_wards=tgt.active_wards,
+                                in_antimagic_field=tgt.in_antimagic_field,
+                                is_magical=cspec.is_spell,
+                                is_compulsion=cspec.is_mind_affecting,
                             )
+                            if applied_c not in ("immune", "immune_fom", "suppressed_pfe", "suppressed_antimagic"):
+                                tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
 
             elif act.kind == "heal":
                 hspec = u.spec.heals[act.ability_idx]
@@ -1123,7 +1353,18 @@ def run_battle_v2(
                             CombatEvent(round_num=rnd, kind="cast_buff", actor_uid=a.uid, detail=bspec.name),
                             boards,
                         )
-                        if "invisibility" in bspec.name.lower():
+                        bn = bspec.name.lower()
+                        if "protection from evil" in bn:
+                            a.active_wards.add("protection_from_evil")
+                        if "freedom of movement" in bn:
+                            a.active_wards.add("freedom_of_movement")
+                        if "death ward" in bn:
+                            a.active_wards.add("death_ward")
+                        if "see invisibility" in bn:
+                            a.active_wards.add("see_invisibility")
+                        if "antimagic field" in bn:
+                            a.in_antimagic_field = True
+                        if "invisibility" in bn and "see invisibility" not in bn:
                             a.hidden = True
                             stats["stealth_hides"] = stats.get("stealth_hides", 0) + 1
                             _broadcast_event(
@@ -1135,13 +1376,34 @@ def run_battle_v2(
                 sspec = u.spec.summons[act.ability_idx]
                 u.summon_uses[act.ability_idx] -= 1
                 fizzled = _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
-                if u.alive and not fizzled:
-                    team_list = t0_units if u.team == 0 else t1_units
+                if u.alive and not fizzled and not u.in_antimagic_field:
                     anchor = act.aoe_center if act.aoe_center != (-1, -1) else (u.x, u.y)
-                    spawned = spawn_summon_units(u, sspec, anchor, units, u_by_id, team_list, bm, boards, threat_grid, rng, rnd, stats)
-                    for su in spawned:
-                        base_order.append(su.uid)
-                        queue.insert(0, (su.uid, False))  # Summons act immediately on caster's turn!
+                    # Tier 0 Override: 1-round baseline vs Summoner SLA / Sacred Summons / Acadamae Graduate standard action!
+                    cast_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+                        "summon_casting_time",
+                        {
+                            "is_summoner_sla": sspec.is_summoner_sla,
+                            "has_sacred_summons": u.spec.has_sacred_summons,
+                            "alignment_subtype_match": sspec.alignment_subtype_match,
+                            "has_acadamae_graduate": u.spec.has_acadamae_graduate,
+                            "is_summon_monster_spell": "summon monster" in sspec.name.lower(),
+                        },
+                    )
+                    if cast_res.value == "1_round":
+                        u.pending_cast = PendingCastSpec(
+                            kind="summon",
+                            ability_idx=act.ability_idx,
+                            spell_level=sspec.spell_level,
+                            anchor=anchor,
+                            damage_taken=0,
+                            casting_time="1_round",
+                        )
+                    else:
+                        team_list = t0_units if u.team == 0 else t1_units
+                        spawned = spawn_summon_units(u, sspec, anchor, units, u_by_id, team_list, bm, boards, threat_grid, rng, rnd, stats)
+                        for su in spawned:
+                            base_order.append(su.uid)
+                            queue.insert(0, (su.uid, False))
 
             elif act.kind == "polymorph":
                 pspec = u.spec.polymorphs[act.ability_idx]

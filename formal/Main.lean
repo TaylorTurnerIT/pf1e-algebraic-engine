@@ -70,9 +70,34 @@ theorem witness_qinggong_conflicting_swap_illegal :
     buildCertificateLegal sampleIllegalQinggongConflictSwap = false := by
   decide
 
+def sampleSpoofedWizardSmite : BuildCertificate :=
+  { alignment := .LG
+    classLevels :=
+      [ { classId := "class:wizard"
+          className := "Wizard"
+          levels := 10
+          babRate := .full
+          alignmentReq := .any
+          grantedFeatures := ["class_feature:paladin:smite_evil"]
+        } ]
+    archetypes := []
+    requiredFeatures := ["class_feature:paladin:smite_evil"]
+    traits := []
+    equippedSlots := [.headband]
+    enchants := []
+    prestigeEntries := []
+    totalGoldSpent := 4000
+    wblCap := 62000
+  }
+
+theorem witness_spoofed_wizard_smite_illegal :
+    buildCertificateLegal sampleSpoofedWizardSmite = false := by
+  decide
+
 def main : IO Unit := do
-  IO.println s!"PF1e Lean 4 Formal Kernel v0.3.0 (77 Machine-Checked Theorems, 0 sorryAx)"
+  IO.println s!"PF1e Lean 4 Formal Kernel v0.4.0 (86 Machine-Checked Theorems, 0 sorryAx)"
   IO.println s!"Cited core axioms: {allCitations.length}"
   IO.println s!"Witness Qinggong+ZenArcher (disjoint swap) legal: {buildCertificateLegal sampleLegalQinggongZenArcher}"
   IO.println s!"Witness Vivisectionist+Bombchucker legal: {buildCertificateLegal sampleIllegalVivisectionistBombchucker}"
   IO.println s!"Witness Qinggong+ZenArcher (conflicting swap) legal: {buildCertificateLegal sampleIllegalQinggongConflictSwap}"
+  IO.println s!"Witness Spoofed Wizard Smite Evil legal: {buildCertificateLegal sampleSpoofedWizardSmite}"

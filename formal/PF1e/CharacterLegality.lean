@@ -1,5 +1,6 @@
 import PF1e.Citations
 import PF1e.FeatSchedule
+import PF1e.GeneratedClassFeatures
 
 namespace PF1e
 
@@ -44,18 +45,15 @@ def satisfiesAlignment (a : Alignment) (req : AlignmentReq) : Bool :=
 def allAlignmentsValid (a : Alignment) (reqs : List AlignmentReq) : Bool :=
   reqs.all (satisfiesAlignment a)
 
-inductive BabRate where
-  | full | med | low
-  deriving Repr, DecidableEq
-
 def babForLevels (rate : BabRate) (lvls : Nat) : Nat :=
   match rate with
   | .full => lvls
   | .med => (lvls * 3) / 4
   | .low => lvls / 2
 
-/-- CHAR-01 & LEAN-CERTIFICATE-PRESTIGE-SPOOF fix: Structured class-level record with BAB rate & prestige flag
-    so pre-entry BAB and pre-entry Hit Dice are DERIVED inside Lean 4 rather than trusted from caller fields. -/
+/-- CHAR-01, LEAN-CERTIFICATE-PRESTIGE-SPOOF & LEAN-CERTIFICATE-FEATURE-SPOOF fix:
+    Class metadata (features, BAB rate, prestige flag, max level) is derived directly from
+    the embedded `PF1e.lookupClassCatalog` table inside Lean 4 rather than trusting caller fields. -/
 structure ClassLevelEntry where
   classId : String
   className : String
@@ -67,11 +65,26 @@ structure ClassLevelEntry where
   grantedFeatures : List String := []
   deriving Repr, DecidableEq
 
+def resolvedIsPrestige (c : ClassLevelEntry) : Bool :=
+  match lookupClassCatalog c.classId with
+  | some cat => cat.isPrestige
+  | none => c.isPrestige
+
+def resolvedBabRate (c : ClassLevelEntry) : BabRate :=
+  match lookupClassCatalog c.classId with
+  | some cat => cat.babRate
+  | none => c.babRate
+
+def resolvedMaxLevel (c : ClassLevelEntry) : Nat :=
+  match lookupClassCatalog c.classId with
+  | some cat => cat.maxLevel
+  | none => c.maxLevel
+
 def derivedNonPrestigeHitDice (classes : List ClassLevelEntry) : Nat :=
-  classes.foldl (fun acc c => if !c.isPrestige then acc + c.levels else acc) 0
+  classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + c.levels else acc) 0
 
 def derivedNonPrestigeBab (classes : List ClassLevelEntry) : Nat :=
-  classes.foldl (fun acc c => if !c.isPrestige then acc + babForLevels c.babRate c.levels else acc) 0
+  classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + babForLevels (resolvedBabRate c) c.levels else acc) 0
 
 /-- ARCH-01 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
     so chosen swaps DO participate in conflict detection and feature loss, while unselected options do not. -/
@@ -111,10 +124,11 @@ def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : Lis
     classes.any fun c =>
       c.levels > 0 && (c.className == a.baseClass || (a.baseClassId != "" && c.classId == a.baseClassId))
 
-/-- APG p. 71 (ARCH-01 & CHAR-01 hardened): A feature is active iff granted by an active class
-    and NOT replaced by any mandatory archetype OR any chosen optional swap. -/
+/-- APG p. 71 (LEAN-CERTIFICATE-FEATURE-SPOOF closed): Base features are derived strictly from
+    `catalogFeaturesForClass c.classId c.levels` inside the Lean kernel, NEVER trusting caller-supplied
+    `c.grantedFeatures` strings! Unknown classes grant empty features. -/
 def derivedBaseFeatures (classes : List ClassLevelEntry) : List String :=
-  classes.foldl (fun acc c => if c.levels > 0 then acc ++ c.grantedFeatures else acc) []
+  classes.foldl (fun acc c => if c.levels > 0 then acc ++ catalogFeaturesForClass c.classId c.levels else acc) []
 
 def hasActiveFeature (baseFeatures : List String) (archs : List ArchetypeSpec) (fid : String) : Bool :=
   baseFeatures.contains fid &&
@@ -288,7 +302,7 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   let preBab := derivedNonPrestigeBab b.classLevels
   let preHd := derivedNonPrestigeHitDice b.classLevels
   (1 ≤ totalLvl && totalLvl ≤ 20) &&
-  b.classLevels.all (fun c => c.levels ≤ c.maxLevel) &&
+  b.classLevels.all (fun c => c.levels ≤ resolvedMaxLevel c) &&
   activeClasses.all (fun c => satisfiesAlignment b.alignment c.alignmentReq) &&
   classesMutuallyExclusiveLegal (activeClasses.map (·.classId)) &&
   archetypesMatchSelectedClasses b.classLevels b.archetypes &&
@@ -417,6 +431,27 @@ theorem three_rings_illegal :
 /-- CRB p. 459: Wearing two belts simultaneously violates the 1-belt body slot cap. -/
 theorem two_belts_illegal :
     slotsLegal [.belt, .belt] = false := by
+  decide
+
+/-- LEAN-CERTIFICATE-FEATURE-SPOOF closed: Caller-injected `grantedFeatures` strings on a Wizard
+    cannot forge Paladin Smite Evil inside `buildCertificateLegal`. -/
+theorem spoofed_granted_feature_rejected :
+    buildCertificateLegal
+      { alignment := .LG
+        classLevels :=
+          [ { classId := "class:wizard"
+              className := "Wizard"
+              levels := 5
+              alignmentReq := .any
+              grantedFeatures := ["class_feature:paladin:smite_evil"] } ]
+        archetypes := []
+        requiredFeatures := ["class_feature:paladin:smite_evil"]
+        traits := []
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 10500 } = false := by
   decide
 
 end PF1e

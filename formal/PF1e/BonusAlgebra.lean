@@ -279,6 +279,186 @@ theorem resolveLedger_comm_pair (tgt : StatTarget) (e1 e2 : BonusEntry) :
     )
   all_goals omega
 
+/-! ### Full Arbitrary-List Permutation Invariance (`List.Perm`) -/
+
+private def keysUnique {α : Type} : List (α × Int) → Prop
+  | [] => True
+  | (k, _) :: rest => (∀ kv ∈ rest, kv.1 ≠ k) ∧ keysUnique rest
+
+private theorem mem_insertMax_key [DecidableEq α] (k : α) (v : Int) (acc : List (α × Int))
+    (kv : α × Int) (h : kv ∈ insertMax k v acc) :
+    kv.1 = k ∨ ∃ kv' ∈ acc, kv'.1 = kv.1 := by
+  induction acc with
+  | nil =>
+      simp [insertMax] at h
+      left; rw [h]
+  | cons hd tl ih =>
+      rcases hd with ⟨k', v'⟩
+      simp only [insertMax] at h
+      split at h
+      · rename_i heq
+        simp only [List.mem_cons] at h
+        rcases h with rfl | htl
+        · left; exact heq.symm
+        · right; exact ⟨kv, List.mem_cons_of_mem _ htl, rfl⟩
+      · simp only [List.mem_cons] at h
+        rcases h with rfl | htl
+        · right; exact ⟨(k', v'), List.mem_cons_self, rfl⟩
+        · rcases ih htl with hk | ⟨kv', hmem, hkeq⟩
+          · left; exact hk
+          · right; exact ⟨kv', List.mem_cons_of_mem _ hmem, hkeq⟩
+
+private theorem insertMax_preserves_keysUnique [DecidableEq α] (k : α) (v : Int)
+    (acc : List (α × Int)) (hu : keysUnique acc) :
+    keysUnique (insertMax k v acc) := by
+  induction acc with
+  | nil => simp [insertMax, keysUnique]
+  | cons hd tl ih =>
+      rcases hd with ⟨k', v'⟩
+      rcases hu with ⟨hfresh, hutl⟩
+      simp only [insertMax]
+      split
+      · exact ⟨hfresh, hutl⟩
+      · rename_i hne
+        refine ⟨?_, ih hutl⟩
+        intro kv hmem
+        rcases mem_insertMax_key k v tl kv hmem with hk | ⟨kv', htl, hkeq⟩
+        · rw [hk]; exact hne
+        · rw [← hkeq]; exact hfresh kv' htl
+
+private theorem positiveBucketsFor_keysUnique (tgt : StatTarget) (l : List BonusEntry) :
+    keysUnique (positiveBucketsFor tgt l) := by
+  induction l with
+  | nil => simp [positiveBucketsFor, keysUnique]
+  | cons e tl ih =>
+      simp only [positiveBucketsFor]
+      split
+      · exact insertMax_preserves_keysUnique _ _ _ ih
+      · exact ih
+
+private theorem insertMax_swap_perm [DecidableEq α] (k1 k2 : α) (v1 v2 : Int)
+    (acc : List (α × Int)) :
+    (insertMax k1 v1 (insertMax k2 v2 acc)).Perm (insertMax k2 v2 (insertMax k1 v1 acc)) := by
+  induction acc with
+  | nil =>
+      simp only [insertMax]
+      by_cases h : k1 = k2
+      · subst h
+        have hmax : max v2 v1 = max v1 v2 := by omega
+        simp [hmax]
+      · have hne2 : k2 ≠ k1 := Ne.symm h
+        simp only [h, hne2, ↓reduceIte]
+        exact List.Perm.swap (k1, v1) (k2, v2) []
+  | cons hd tl ih =>
+      rcases hd with ⟨k', v'⟩
+      by_cases h1 : k1 = k' <;> by_cases h2 : k2 = k'
+      · subst h1; subst h2
+        have hmax : max (max v' v2) v1 = max (max v' v1) v2 := by omega
+        simp [insertMax, hmax]
+      · subst h1
+        simp [insertMax, h2]
+      · subst h2
+        simp [insertMax, h1]
+      · simp only [insertMax, h1, h2, ↓reduceIte]
+        exact List.Perm.cons (k', v') ih
+
+private theorem keysUnique_perm [DecidableEq α] {l1 l2 : List (α × Int)} (hp : l1.Perm l2) :
+    keysUnique l1 → keysUnique l2 := by
+  induction hp with
+  | nil => exact id
+  | cons hd hp ih =>
+      rcases hd with ⟨k, v⟩
+      rintro ⟨hfresh, hu⟩
+      refine ⟨?_, ih hu⟩
+      intro kv hmem
+      exact hfresh kv (hp.symm.subset hmem)
+  | swap a b tl =>
+      rcases a with ⟨ka, va⟩
+      rcases b with ⟨kb, vb⟩
+      rintro ⟨hfb, hfa, hu⟩
+      refine ⟨?_, ?_, hu⟩
+      · intro kv hmem
+        simp only [List.mem_cons] at hmem
+        rcases hmem with rfl | htl
+        · exact Ne.symm (hfb (ka, va) List.mem_cons_self)
+        · exact hfa kv htl
+      · intro kv hmem
+        exact hfb kv (List.mem_cons_of_mem _ hmem)
+  | trans _ _ ih1 ih2 => exact fun hu => ih2 (ih1 hu)
+
+private theorem insertMax_perm_nodup [DecidableEq α] {l1 l2 : List (α × Int)}
+    (hp : l1.Perm l2) (hu : keysUnique l1) (k : α) (v : Int) :
+    (insertMax k v l1).Perm (insertMax k v l2) := by
+  induction hp with
+  | nil => exact List.Perm.refl _
+  | cons hd hp ih =>
+      rcases hd with ⟨k', v'⟩
+      rcases hu with ⟨_, hutl⟩
+      simp only [insertMax]
+      split
+      · exact List.Perm.cons _ hp
+      · exact List.Perm.cons _ (ih hutl)
+  | swap a b tl =>
+      rcases a with ⟨ka, va⟩
+      rcases b with ⟨kb, vb⟩
+      rcases hu with ⟨hfb, _, _⟩
+      have hkab : ka ≠ kb := hfb (ka, va) List.mem_cons_self
+      by_cases hkb : k = kb <;> by_cases hka : k = ka
+      · exact absurd (hka.symm.trans hkb) hkab
+      · subst hkb
+        simp only [insertMax, hka, ↓reduceIte]
+        exact List.Perm.swap _ _ _
+      · subst hka
+        simp only [insertMax, hkb, ↓reduceIte]
+        exact List.Perm.swap _ _ _
+      · simp only [insertMax, hka, hkb, ↓reduceIte]
+        exact List.Perm.swap _ _ _
+  | trans hp1 hp2 ih1 ih2 =>
+      exact List.Perm.trans (ih1 hu) (ih2 (keysUnique_perm hp1 hu))
+
+private theorem positiveBucketsFor_perm (tgt : StatTarget) {l1 l2 : List BonusEntry}
+    (hp : l1.Perm l2) :
+    (positiveBucketsFor tgt l1).Perm (positiveBucketsFor tgt l2) := by
+  induction hp with
+  | nil => exact List.Perm.refl _
+  | cons e hp ih =>
+      simp only [positiveBucketsFor]
+      split
+      · exact insertMax_perm_nodup ih (positiveBucketsFor_keysUnique tgt _) _ _
+      · exact ih
+  | swap e1 e2 tl =>
+      simp only [positiveBucketsFor]
+      split <;> split
+      · exact insertMax_swap_perm _ _ _ _ _
+      · exact List.Perm.refl _
+      · exact List.Perm.refl _
+      · exact List.Perm.refl _
+  | trans _ _ ih1 ih2 => exact List.Perm.trans ih1 ih2
+
+private theorem sumValues_perm {α : Type} {l1 l2 : List (α × Int)} (hp : l1.Perm l2) :
+    sumValues l1 = sumValues l2 := by
+  induction hp with
+  | nil => rfl
+  | cons hd _ ih => rcases hd with ⟨_, v⟩; simp [sumValues, ih]
+  | swap a b _ => rcases a with ⟨_, va⟩; rcases b with ⟨_, vb⟩; simp [sumValues]; omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+private theorem sumPenaltiesFor_perm (tgt : StatTarget) {l1 l2 : List BonusEntry}
+    (hp : l1.Perm l2) :
+    sumPenaltiesFor tgt l1 = sumPenaltiesFor tgt l2 := by
+  induction hp with
+  | nil => rfl
+  | cons e _ ih => simp only [sumPenaltiesFor]; split <;> omega
+  | swap e1 e2 _ => simp only [sumPenaltiesFor]; split <;> split <;> omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- Full arbitrary-list permutation invariance (closes ExtremeRT-3 BonusAlgebra gap):
+    resolving any permutation of a finite PF1e bonus ledger yields the exact same integer total. -/
+theorem resolveLedger_perm (tgt : StatTarget) {l1 l2 : List BonusEntry} (hp : l1.Perm l2) :
+    resolveLedger tgt l1 = resolveLedger tgt l2 := by
+  unfold resolveLedger
+  rw [sumValues_perm (positiveBucketsFor_perm tgt hp), sumPenaltiesFor_perm tgt hp]
+
 /-- CRB p. 127 & p. 469: Combining Keen and Improved Critical gives the exact same range as either alone. -/
 theorem keen_improved_crit_no_stack (baseRange : Nat) :
     effectiveThreatRange baseRange true true = effectiveThreatRange baseRange true false ∧

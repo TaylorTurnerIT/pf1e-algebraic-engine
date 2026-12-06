@@ -237,6 +237,11 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "errata_url": None, "lean_theorem": "PF1e.immediate_action_consumes_next_turn_swift",
         "rule": "One swift action per round (off-turn immediate consumes next turn's swift); Magus Spell Combat requires a free hand; Spellstrike spell crit is always x2.",
     },
+    "A_CHRONO_01": {
+        "source_book": "Core Rulebook", "page_ref": "CRB pp. 30, 374 (Multiclassing & Prestige Advancement)",
+        "errata_url": None, "lean_theorem": "PF1e.spoofed_granted_feature_rejected",
+        "rule": "In a chronological level 1-20 class sequence, BAB, class bonus feat unlocks, spell access, and prestige class entry prerequisites must hold at the exact character level acquired.",
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -700,6 +705,9 @@ class BuildSpec:
     companion: Optional[CompanionClaim] = None
     summon_claims: List[SummonClaim] = field(default_factory=list)
     combat_routine: Optional[CombatRoutineClaim] = None
+    # Tier 1.4: Explicit chronological level 1..N class sequence & spell acquisition timing
+    class_progression: Optional[List[str]] = None
+    spell_acquisition_levels: Dict[str, int] = field(default_factory=dict)
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -727,55 +735,70 @@ def _build_feat_slots(
     total_level: int,
     race_bonus_feats: int,
     active_archetype_ids: Set[str] = frozenset(),
+    norm_progression: Optional[List[str]] = None,
 ) -> List[Tuple[int, str]]:
-    """Build exact typed feat slots [(level, kind)] accounting for archetype bonus-feat replacements (ExtremeRT-3)."""
+    """Build exact typed feat slots [(level, kind)] accounting for archetype bonus-feat replacements
+    AND exact chronological character-level unlocks when `norm_progression` is provided (Tier 1.4)."""
     slots: List[Tuple[int, str]] = []
     for k in range(1, total_level + 1, 2):
         slots.append((k, "general"))
     for _ in range(race_bonus_feats):
         slots.append((1, "general"))
+
+    def _char_lvl_for(cid: str, class_lvl_milestone: int) -> int:
+        if norm_progression is not None:
+            seen = 0
+            for ch_lvl, c_taken in enumerate(norm_progression, 1):
+                if c_taken == cid:
+                    seen += 1
+                    if seen == class_lvl_milestone:
+                        return ch_lvl
+            return 99
+        return min(total_level, class_lvl_milestone)
+
     for cid, clvl in norm_levels.items():
         if clvl <= 0:
             continue
         if cid == "class:fighter":
-            slots.append((1, "combat"))
+            slots.append((_char_lvl_for(cid, 1), "combat"))
             for lv in range(2, clvl + 1, 2):
-                slots.append((min(total_level, lv), "combat"))
+                slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid in ("class:monk", "class:unchained_monk"):
             monk_kind = "zen_archer_bonus" if "archetype:monk:zen-archer" in active_archetype_ids else "monk_bonus"
             for lv in (1, 2, 6, 10, 14, 18):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), monk_kind))
+                    slots.append((_char_lvl_for(cid, lv), monk_kind))
         elif cid == "class:wizard":
             if "archetype:wizard:pact-wizard-haunted-heroes" not in active_archetype_ids:
                 for lv in (5, 10, 15, 20):
                     if clvl >= lv:
-                        slots.append((min(total_level, lv), "wizard_bonus"))
+                        slots.append((_char_lvl_for(cid, lv), "wizard_bonus"))
         elif cid == "class:ranger":
             for lv in (2, 6, 10, 14, 18):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), "combat"))
+                    slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid == "class:warpriest":
             for lv in (3, 6, 9, 12, 15, 18):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), "combat"))
+                    slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid in ("class:swashbuckler", "class:gunslinger"):
             for lv in (4, 8, 12, 16, 20):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), "combat"))
+                    slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid == "class:brawler":
             for lv in (2, 5, 8, 11, 14, 17, 20):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), "combat"))
+                    slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid == "class:magus":
             for lv in (5, 11, 17):
                 if clvl >= lv:
-                    slots.append((min(total_level, lv), "combat"))
+                    slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid == "class:eldritch_knight":
             base_pre = max(1, total_level - clvl)
             for lv in (1, 5, 9):
                 if clvl >= lv:
-                    slots.append((min(total_level, base_pre + lv), "combat"))
+                    cl_exact = _char_lvl_for(cid, lv) if norm_progression is not None else min(total_level, base_pre + lv)
+                    slots.append((cl_exact, "combat"))
     return slots
 
 
@@ -859,6 +882,29 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     total_lvl_var = z3.Sum(list(lvl_vars.values())) if lvl_vars else z3.IntVal(0)
     track(total_lvl_var == spec.level, "A_LEVEL_01", f"Sum of class levels must equal target level {spec.level}")
     track(z3.And(total_lvl_var >= 1, total_lvl_var <= 20), "A_LEVEL_01", "Character level must be within 1..20")
+
+    # Tier 1.4: Chronological level 1..N class sequence validation & per-level prefix map (A_CHRONO_01)
+    norm_progression: Optional[List[str]] = None
+    prefix_cls: Dict[int, Dict[str, int]] = {}
+    if spec.class_progression is not None:
+        norm_progression = []
+        prog_counts: Dict[str, int] = {}
+        for idx_lv, raw_c in enumerate(spec.class_progression, 1):
+            crec = catalog.resolve_class(raw_c)
+            if not crec:
+                track(z3.BoolVal(False), "A_CHRONO_01", f"Unknown class '{raw_c}' at chronological level {idx_lv}.")
+                continue
+            cid = crec["id"]
+            resolved_classes.setdefault(cid, crec)
+            norm_progression.append(cid)
+            prog_counts[cid] = prog_counts.get(cid, 0) + 1
+            prefix_cls[idx_lv] = dict(prog_counts)
+        track(
+            z3.BoolVal(len(norm_progression) == spec.level and prog_counts == {k: v for k, v in norm_levels.items() if v > 0}),
+            "A_CHRONO_01",
+            f"Chronological class_progression length ({len(norm_progression)}) and per-class counts ({prog_counts}) must match level={spec.level} and class_levels={norm_levels}.",
+        )
+        prefix_cls[0] = {}
 
     # ------------------------------------------------------------------
     # 2. Unchained & Alternate Class Mutual Exclusion (A_CLASS_01)
@@ -1161,16 +1207,61 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         plvl = norm_levels[cid]
         entry_v = z3.Int(f"entry_{_slug(cid)}")
         prestige_entry_vars[cid] = entry_v
+
+        # Tier 1.4: When chronological progression is supplied, evaluate EVERY prestige entry prerequisite
+        # against the exact classes held strictly BEFORE the first level of this prestige class!
+        chrono_pre_counts: Optional[Dict[str, int]] = None
+        first_entry_lvl: Optional[int] = None
+        if norm_progression is not None and cid in norm_progression:
+            first_entry_lvl = norm_progression.index(cid) + 1
+            chrono_pre_counts = prefix_cls.get(first_entry_lvl - 1, {})
+            track(
+                entry_v == first_entry_lvl,
+                "A_CHRONO_01",
+                f"Prestige {crec['name']} first taken at chronological level {first_entry_lvl}.",
+            )
+            eff_pre_bab = sum(_bab_int(resolved_classes[c].get("bab_rate", "med"), l) for c, l in chrono_pre_counts.items() if l > 0)
+            eff_pre_hd = first_entry_lvl - 1
+            eff_arc_max = max(
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("arcane")),
+                default=0,
+            )
+            eff_div_max = max(
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("divine")),
+                default=0,
+            )
+            eff_spont_max = max(
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2] == "arcane_spontaneous"),
+                default=0,
+            )
+            eff_sa = 0
+            for c, l in chrono_pre_counts.items():
+                if c in SNEAK_ATTACK_CLASSES and l > 0:
+                    st, step = SNEAK_ATTACK_CLASSES[c]
+                    if l >= st:
+                        eff_sa += (l - st) // step + 1
+            eff_all_martial = any(c in MARTIAL_ALL_CLASSES and l > 0 for c, l in chrono_pre_counts.items()) or ("martial weapon proficiency" in spec_feat_lowers)
+            chrono_ax = "A_CHRONO_01"
+        else:
+            eff_pre_bab = pre_bab_total
+            eff_pre_hd = pre_level_total
+            eff_arc_max = true_arcane_max
+            eff_div_max = true_divine_max
+            eff_spont_max = true_spont_arcane_max
+            eff_sa = pre_sneak_dice
+            eff_all_martial = has_all_martial
+            chrono_ax = "A_PRESTIGE_02"
+
         track(
-            z3.And(entry_v >= 2, entry_v <= spec.level - plvl + 1, entry_v - 1 <= pre_level_total),
-            "A_PRESTIGE_02",
+            z3.And(entry_v >= 2, entry_v <= spec.level - plvl + 1, entry_v - 1 <= eff_pre_hd),
+            chrono_ax,
             f"Prestige {crec['name']} requires pre-entry class levels before entering.",
         )
         req_bab = int(pr.get("bab") or 0)
         track(
-            z3.IntVal(pre_bab_total) >= req_bab,
-            "A_PRESTIGE_02",
-            f"Prestige {crec['name']} requires BAB +{req_bab} before entry (non-prestige BAB={pre_bab_total}).",
+            z3.IntVal(eff_pre_bab) >= req_bab,
+            chrono_ax,
+            f"Prestige {crec['name']} requires BAB +{req_bab} before entry (pre-entry BAB={eff_pre_bab}).",
         )
         # PRESTIGE-SKILLS-01 fix: ALWAYS require explicit skill_ranks evidence (NEVER assume when omitted!)
         req_skills = pr.get("skills") or {}
@@ -1180,7 +1271,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             req_skill_pairs.append((sk_name, req_r_i))
             track(
                 entry_v - 1 >= req_r_i,
-                "A_PRESTIGE_02",
+                chrono_ax,
                 f"Prestige {crec['name']} requires {sk_name} {req_r_i} ranks (needs >= {req_r_i} pre-entry HD).",
             )
             actual_r = int(spec.skill_ranks.get(sk_name, 0))
@@ -1200,50 +1291,62 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         req_div = int(pr.get("divine_spell_level") or 0)
         req_spont = int(pr.get("spontaneous_arcane_level") or 0)
         if req_arc > 0:
-            ax_id = "A_PRESTIGE_01" if (true_arcane_max < req_arc and spec.sla_only_spell_level >= req_arc) else "A_PRESTIGE_02"
+            ax_id = "A_PRESTIGE_01" if (eff_arc_max < req_arc and spec.sla_only_spell_level >= req_arc) else chrono_ax
             track(
-                z3.IntVal(true_arcane_max) >= req_arc,
+                z3.IntVal(eff_arc_max) >= req_arc,
                 ax_id,
-                f"Prestige {crec['name']} requires true {req_arc}-level arcane spellcasting (true={true_arcane_max}, sla={spec.sla_only_spell_level}).",
+                f"Prestige {crec['name']} requires true {req_arc}-level arcane spellcasting before entry (pre-entry={eff_arc_max}, sla={spec.sla_only_spell_level}).",
             )
         if req_div > 0:
-            ax_id = "A_PRESTIGE_01" if (true_divine_max < req_div and spec.sla_only_spell_level >= req_div) else "A_PRESTIGE_02"
+            ax_id = "A_PRESTIGE_01" if (eff_div_max < req_div and spec.sla_only_spell_level >= req_div) else chrono_ax
             track(
-                z3.IntVal(true_divine_max) >= req_div,
+                z3.IntVal(eff_div_max) >= req_div,
                 ax_id,
-                f"Prestige {crec['name']} requires true {req_div}-level divine spellcasting (true={true_divine_max}, sla={spec.sla_only_spell_level}).",
+                f"Prestige {crec['name']} requires true {req_div}-level divine spellcasting before entry (pre-entry={eff_div_max}, sla={spec.sla_only_spell_level}).",
             )
         if req_spont > 0:
-            ax_id = "A_PRESTIGE_01" if (true_spont_arcane_max < req_spont and spec.sla_only_spell_level >= req_spont) else "A_PRESTIGE_02"
+            ax_id = "A_PRESTIGE_01" if (eff_spont_max < req_spont and spec.sla_only_spell_level >= req_spont) else chrono_ax
             track(
-                z3.IntVal(true_spont_arcane_max) >= req_spont,
+                z3.IntVal(eff_spont_max) >= req_spont,
                 ax_id,
-                f"Prestige {crec['name']} requires true {req_spont}-level spontaneous arcane casting (true={true_spont_arcane_max}).",
+                f"Prestige {crec['name']} requires true {req_spont}-level spontaneous arcane casting before entry (pre-entry={eff_spont_max}).",
             )
         req_sa = int(pr.get("sneak_attack_dice") or 0)
         if req_sa > 0:
             track(
-                z3.IntVal(pre_sneak_dice) >= req_sa,
-                "A_PRESTIGE_02",
-                f"Prestige {crec['name']} requires +{req_sa}d6 sneak attack (build has +{pre_sneak_dice}d6).",
+                z3.IntVal(eff_sa) >= req_sa,
+                chrono_ax,
+                f"Prestige {crec['name']} requires +{req_sa}d6 sneak attack before entry (pre-entry=+{eff_sa}d6).",
             )
         for prof_req in pr.get("proficiencies") or []:
             if "all martial" in prof_req.lower():
-                track(z3.BoolVal(has_all_martial), "A_PRESTIGE_02", f"Prestige {crec['name']} requires all martial weapons proficiency.")
+                track(z3.BoolVal(eff_all_martial), chrono_ax, f"Prestige {crec['name']} requires all martial weapons proficiency before entry.")
 
-        # PRESTIGE-SPECIAL-01 & PRESTIGE-02-SPECIAL-EVIDENCE fix: ALL catalogued special prerequisites require typed evidence!
+        # PRESTIGE-SPECIAL-01 & PRESTIGE-02-SPECIAL-EVIDENCE & CHRONOLOGICAL SPELL ACQUISITION TIMING
         special_txt = str(pr.get("special") or "").lower()
         ev_set = {e.strip().lower() for e in spec.special_prereq_evidence}
         if "mage hand" in special_txt:
+            pre_map = chrono_pre_counts if chrono_pre_counts is not None else non_prestige_levels
             has_mh_class = any(
                 CLASS_CASTING_PROFILE.get(bc, ("", "", "", {}))[0] in mage_hand_cols
-                for bc, bl in non_prestige_levels.items() if bl > 0
+                for bc, bl in pre_map.items() if bl > 0
             )
             track(
                 z3.BoolVal(has_mh_class and has_mage_hand_cast),
-                "A_PRESTIGE_02",
-                f"Prestige {crec['name']} requires explicit Mage Hand casting evidence (CRB p. 388).",
+                chrono_ax if chrono_pre_counts is not None else "A_PRESTIGE_02",
+                f"Prestige {crec['name']} requires explicit Mage Hand casting evidence before entry (CRB p. 388).",
             )
+            # Check explicit spell acquisition timing if declared (closes ExtremeRT-3 Arcane Trickster L16 Mage Hand probe!)
+            mh_acq = None
+            for sp_k, acq_l in (spec.spell_acquisition_levels or {}).items():
+                if sp_k.strip().lower() == "mage hand":
+                    mh_acq = int(acq_l)
+            if mh_acq is not None:
+                track(
+                    z3.IntVal(mh_acq) < entry_v,
+                    "A_CHRONO_01",
+                    f"Prestige {crec['name']} prerequisite spell 'Mage Hand' acquired at level {mh_acq} must precede entry level.",
+                )
         if "draconic bloodline" in special_txt and non_prestige_levels.get("class:sorcerer", 0) > 0:
             track(
                 z3.BoolVal((spec.bloodline or "").strip().lower() == "draconic"),
@@ -1287,26 +1390,31 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # 8. Exact Z3 Bipartite Feat Slot Assignment, DAG Order, Skills & Text Prereqs
     #    (FEAT-POOL-01, FEAT-SCHEDULE-01, FEAT-SKILLS-01, FEAT-TEXT-01, ABILITY-01)
     # ------------------------------------------------------------------
-    class_rates_sorted = sorted(
-        [(cid, lvl, resolved_classes[cid].get("bab_rate", "med")) for cid, lvl in norm_levels.items()],
-        key=lambda x: (1 if resolved_classes[x[0]].get("is_prestige") else 0, {"full": 0, "med": 1, "low": 2}.get(x[2], 1)),
-    )
     bab_at: Dict[int, int] = {}
-    for k in range(1, 21):
-        rem = k
-        b = 0
-        for _, clvl, rate in class_rates_sorted:
-            take = min(rem, clvl)
-            b += _bab_int(rate, take)
-            rem -= take
-            if rem <= 0:
-                break
-        bab_at[k] = b
+    if norm_progression is not None:
+        for k in range(1, 21):
+            pmap = prefix_cls.get(min(k, len(norm_progression)), {})
+            bab_at[k] = sum(_bab_int(resolved_classes[c].get("bab_rate", "med"), l) for c, l in pmap.items() if l > 0)
+    else:
+        class_rates_sorted = sorted(
+            [(cid, lvl, resolved_classes[cid].get("bab_rate", "med")) for cid, lvl in norm_levels.items()],
+            key=lambda x: (1 if resolved_classes[x[0]].get("is_prestige") else 0, {"full": 0, "med": 1, "low": 2}.get(x[2], 1)),
+        )
+        for k in range(1, 21):
+            rem = k
+            b = 0
+            for _, clvl, rate in class_rates_sorted:
+                take = min(rem, clvl)
+                b += _bab_int(rate, take)
+                rem -= take
+                if rem <= 0:
+                    break
+            bab_at[k] = b
 
     race_rec = catalog.races.get(spec.race.lower()) or catalog.races.get(f"race:{_slug(spec.race)}") or {}
     race_bonus_feats = int(race_rec.get("bonus_feats", 1 if spec.race.lower() == "human" else 0))
     active_arch_ids = {a["id"] for a in resolved_archs}
-    all_slots = _build_feat_slots(norm_levels, spec.level, race_bonus_feats, active_arch_ids)
+    all_slots = _build_feat_slots(norm_levels, spec.level, race_bonus_feats, active_arch_ids, norm_progression=norm_progression)
 
     has_swash_finesse = norm_levels.get("class:swashbuckler", 0) >= 1
     max_caster_lvl = max((lvl for cid, lvl in norm_levels.items() if cid in CLASS_CASTING_PROFILE), default=0)
@@ -2107,8 +2215,8 @@ theorem exported_cert_kernel_legal : buildCertificateLegal exportedCert = true :
             timeout=30,
         )
         if proc.returncode == 0:
-            return True, "Lean 4.31.0 v0.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
-        return False, f"Lean 4 v0.2.0 kernel rejected certificate: {(proc.stderr or proc.stdout).strip()[:400]}"
+            return True, "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
+        return False, f"Lean 4 v0.4.0 kernel rejected certificate: {(proc.stderr or proc.stdout).strip()[:400]}"
     finally:
         try:
             os.unlink(tf_path)
@@ -2237,6 +2345,18 @@ def run_benchmark_suite() -> Dict[str, Any]:
                 items=[EquipmentClaim("Belt of Giant Strength +2", slot="belt", cost_gp=4000)],
             ),
         ),
+        BuildSpec(
+            name="Legal_Chronological_Wiz3_URog3_AT10",
+            level=16,
+            class_levels={"class:wizard": 3, "class:unchained_rogue": 3, "class:arcane_trickster": 10},
+            class_progression=["class:wizard"] * 3 + ["class:unchained_rogue"] * 3 + ["class:arcane_trickster"] * 10,
+            spell_acquisition_levels={"Mage Hand": 1},
+            alignment="CG",
+            feats=["Point-Blank Shot", "Precise Shot", "Improved Initiative"],
+            skill_ranks={"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4},
+            base_abilities={"str": 10, "dex": 16, "con": 14, "int": 18, "wis": 10, "cha": 10},
+            spells_cast=[("class:wizard", "Mage Hand"), ("class:wizard", "Fireball"), ("class:wizard", "Scorching Ray")],
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -2299,6 +2419,10 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_53_CMB02_WeaponPlusClaw_SameLimb_Primary", "A_COMBAT_02", BuildSpec("T53", 10, {"class:barbarian": 10}, combat_routine=CombatRoutineClaim(has_manufactured=True, claimed_primary_natural_attacks=1, occupied_limbs=["right_hand"], natural_attack_limbs=["right_hand"]))),
         ("Trap_54_CMB03_LanceSpiritedCharge_x9_And_VitalStrikeCharge", "A_COMBAT_03", BuildSpec("T54", 10, {"class:cavalier": 10}, combat_routine=CombatRoutineClaim(action_kind="charge", uses_vital_strike=True, mult1=3, mult2=3, claimed_combined_mult=9))),
         ("Trap_55_CMB04_ImmediatePlusSwift_And_MagusTwoHanded_x3", "A_COMBAT_04", BuildSpec("T55", 10, {"class:magus": 10}, combat_routine=CombatRoutineClaim(used_immediate_off_turn=True, swifts_requested=1, uses_spell_combat=True, has_free_hand=False, claimed_spellstrike_crit_mult=3))),
+        # --- 3 TIER-1.4 CHRONOLOGICAL LEVEL 1-20 PROGRESSION TRAPS ---
+        ("Trap_56_CHRONO01_DelayedFighter_Level1CombatBonus", "A_FEAT_02", BuildSpec("T56", 4, {"class:wizard": 2, "class:fighter": 2}, class_progression=["class:wizard", "class:wizard", "class:fighter", "class:fighter"], race="Elf", feats=["Point-Blank Shot", "Precise Shot"], pinned_feat_levels={"Point-Blank Shot": 1, "Precise Shot": 1})),
+        ("Trap_57_CHRONO01_EarlyPrestige_BeforePrereqClasses", "A_CHRONO_01", BuildSpec("T57", 7, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 1}, class_progression=["class:wizard", "class:eldritch_knight", "class:fighter", "class:wizard", "class:wizard", "class:wizard", "class:wizard"], base_abilities={"str": 14, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 10})),
+        ("Trap_58_CHRONO01_ArcaneTrickster_LateMageHand_L16", "A_CHRONO_01", BuildSpec("T58", 16, {"class:unchained_rogue": 3, "class:wizard": 3, "class:arcane_trickster": 10}, class_progression=["class:unchained_rogue"] * 3 + ["class:wizard"] * 3 + ["class:arcane_trickster"] * 10, spell_acquisition_levels={"Mage Hand": 16}, alignment="CG", skill_ranks={"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4}, base_abilities={"str": 10, "dex": 16, "con": 14, "int": 18, "wis": 10, "cha": 10}, spells_cast=[("class:wizard", "Mage Hand")])),
     ]
 
     legal_results = []
@@ -2319,7 +2443,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
         print(f"  [{'CATCH' if ok else 'MISS '}] {tname:55s} -> {r['status']} | core={sorted(core_axioms)}")
 
     summary = {
-        "solver": f"z3-{z3.get_version_string()} + lean-4.31.0-v0.2.0",
+        "solver": f"z3-{z3.get_version_string()} + lean-4.31.0-v0.4.0",
         "catalog_summary": cat.summary(),
         "legal_total": len(legal_results),
         "legal_passed_z3_and_lean": sum(1 for r in legal_results if r["status"] == "PROVEN_LEGAL" and r["lean_kernel_verified"]),
@@ -2331,7 +2455,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
     out_path = ROOT / "out" / "pf1_z3_lean_proof_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\nSUMMARY: Legal Z3+Lean_v2={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} -> {out_path}")
+    print(f"\nSUMMARY: Legal Z3+Lean_v0.4={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} -> {out_path}")
     return summary
 
 

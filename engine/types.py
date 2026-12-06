@@ -58,6 +58,14 @@ class AttackSpec:
     has_grab: bool = False
     has_trip: bool = False              # free trip CMB check on hit (Wolf, Dire Wolf)
     crit_mult: float = 2.0
+    # Tier 1.3 structured routine & multiplier algebra fields (backward-compatible defaults)
+    attack_kind: str = "manufactured"   # "manufactured" | "natural" | "spell"
+    limb_id: str = ""                   # e.g. "right_hand", "left_hand", "mouth", "wings"
+    is_primary: bool = True             # natural attack primary vs secondary
+    bonus_dice_dmg: float = 0.0         # elemental/bonus dice (e.g., Flaming +3.5) — NEVER multiplied on crit!
+    precision_dmg: float = 0.0          # precision dice — NEVER multiplied on crit, IS reduced by DR!
+    str_mod: int = 0                    # optional Str mod for 0.5x secondary / 1.5x sole-primary natural adjustment
+    crit_range_min: int = 20            # natural roll threshold for crit threat (e.g., 18 for 18-20)
 
 
 @dataclass(frozen=True)
@@ -131,6 +139,9 @@ class SummonSpec:
     uses: int = 1
     augment_summoning: bool = False     # +4 Str / +4 Con via BonusLedger!
     superior_summoning: bool = False    # +1 creature when count >= 2
+    actual_hd: int = 0                  # Actual Bestiary HD for Augment Summoning (+2 HP/HD)
+    is_summoner_sla: bool = False       # Standard-action SLA override (APG p. 57)
+    alignment_subtype_match: bool = False  # Enables Sacred Summons standard-action override (UM p. 155)
 
 
 @dataclass(frozen=True)
@@ -259,6 +270,150 @@ class CreatureV2:
     appearance: VisibleAppearance = field(default_factory=lambda: VisibleAppearance("Medium", 1, "humanoid", "none", "natural_claws", False))
     feats: Tuple[str, ...] = ()
     tags: FrozenSet[str] = frozenset()
+    # Tier 1.1-1.3 combat/multi-body/ward capabilities (backward-compatible defaults)
+    is_swarm: bool = False
+    is_evil: bool = False
+    is_eidolon: bool = False
+    has_multiattack: bool = False
+    has_vital_strike: bool = False
+    has_sacred_summons: bool = False
+    has_acadamae_graduate: bool = False
+    is_spontaneous_caster: bool = False
+    occupied_limbs: FrozenSet[str] = frozenset()  # Limbs holding manufactured weapons or shields
+    hit_dice: int = 0                   # Actual HD (for negative-level death & Augment Summoning)
+
+
+# ============================================================================
+# 1b. Tier 1.1 Action Economy & Tier 1.3 Size-Stacking State Machines
+# ============================================================================
+
+@dataclass
+class PendingCastSpec:
+    """Tracks a 1-round spell (e.g., Summon Monster) exposed to interruption until caster's next turn."""
+    kind: str                           # "summon"
+    ability_idx: int
+    spell_level: int
+    anchor: Tuple[int, int]
+    damage_taken: int = 0
+    casting_time: str = "1_round"
+
+
+@dataclass
+class TurnActionBudget:
+    """Exact PF1e per-turn action economy mirror of Lean `CombatRules.lean` (CRB pp. 181-188)."""
+    standard_left: int = 1
+    move_left: int = 1
+    swift_left: int = 1
+    immediate_debt_next_turn: bool = False
+    free_hand_available: bool = True
+
+    def start_turn(self) -> None:
+        self.standard_left = 1
+        self.move_left = 1
+        self.swift_left = 0 if self.immediate_debt_next_turn else 1
+        self.immediate_debt_next_turn = False
+
+    def can_spend_standard(self) -> bool:
+        return self.standard_left >= 1
+
+    def can_spend_move(self) -> bool:
+        return self.move_left >= 1 or self.standard_left >= 1
+
+    def can_spend_full_round(self) -> bool:
+        return self.standard_left >= 1 and self.move_left >= 1
+
+    def can_spend_swift(self) -> bool:
+        return self.swift_left >= 1
+
+    def spend_standard(self) -> bool:
+        if self.standard_left < 1:
+            return False
+        self.standard_left -= 1
+        return True
+
+    def spend_move(self) -> bool:
+        if self.move_left >= 1:
+            self.move_left -= 1
+            return True
+        if self.standard_left >= 1:
+            self.standard_left -= 1
+            return True
+        return False
+
+    def spend_full_round(self) -> bool:
+        if not self.can_spend_full_round():
+            return False
+        self.standard_left -= 1
+        self.move_left -= 1
+        return True
+
+    def spend_swift(self) -> bool:
+        if self.swift_left < 1:
+            return False
+        self.swift_left -= 1
+        return True
+
+    def spend_off_turn_immediate(self) -> bool:
+        """CRB p. 188: Off-turn immediate action consumes next turn's swift action."""
+        if self.immediate_debt_next_turn:
+            return False
+        self.immediate_debt_next_turn = True
+        return True
+
+    def copy(self) -> "TurnActionBudget":
+        return TurnActionBudget(
+            standard_left=self.standard_left,
+            move_left=self.move_left,
+            swift_left=self.swift_left,
+            immediate_debt_next_turn=self.immediate_debt_next_turn,
+            free_hand_available=self.free_hand_available,
+        )
+
+
+@dataclass
+class SizeStackingLedger:
+    """Exact mirror of Paizo Size Stacking FAQ #v5748eaic9t5u & Lean `CombatRules.lean`.
+    At most 1 actual size increase + 1 effective size increase stack; polymorph suppresses
+    non-polymorph actual size changes while preserving effective weapon-size increases."""
+    actual_size_delta: int = 0
+    effective_size_delta: int = 0
+    polymorph_active: bool = False
+    polymorph_size_delta: int = 0
+
+    def apply_actual_size(self, delta: int) -> bool:
+        """Non-polymorph actual size spell (Enlarge Person, Righteous Might): takes max, suppressed if polymorphed."""
+        if self.polymorph_active:
+            return False
+        self.actual_size_delta = max(self.actual_size_delta, delta)
+        return True
+
+    def apply_effective_size(self, delta: int) -> None:
+        """Effective weapon/natural size increase (Lead Blades, Impact, Strong Jaw): takes max, stacks with actual."""
+        self.effective_size_delta = max(self.effective_size_delta, delta)
+
+    def apply_polymorph(self, poly_delta: int) -> None:
+        """CRB p. 212 & FAQ: Polymorph replaces active actual size change while keeping effective increases."""
+        self.polymorph_active = True
+        self.polymorph_size_delta = poly_delta
+        self.actual_size_delta = 0
+
+    def clear_polymorph(self) -> None:
+        self.polymorph_active = False
+        self.polymorph_size_delta = 0
+
+    def active_actual_steps(self) -> int:
+        return self.polymorph_size_delta if self.polymorph_active else self.actual_size_delta
+
+    def effective_total_steps(self) -> int:
+        return self.active_actual_steps() + self.effective_size_delta
+
+    def copy(self) -> "SizeStackingLedger":
+        return SizeStackingLedger(
+            actual_size_delta=self.actual_size_delta,
+            effective_size_delta=self.effective_size_delta,
+            polymorph_active=self.polymorph_active,
+            polymorph_size_delta=self.polymorph_size_delta,
+        )
 
 
 # ============================================================================
@@ -323,6 +478,12 @@ class UnitV2:
     polymorph_form: str = ""
     original_spec: Optional[CreatureV2] = None
     conditions: ConditionTracker = field(default_factory=ConditionTracker)
+    action_budget: TurnActionBudget = field(default_factory=TurnActionBudget)
+    pending_cast: Optional[PendingCastSpec] = None
+    size_ledger: SizeStackingLedger = field(default_factory=SizeStackingLedger)
+    active_wards: Set[str] = field(default_factory=set)
+    in_antimagic_field: bool = False
+    is_eidolon: bool = False
 
     def __post_init__(self):
         if not self.aoe_uses and self.spec.aoes:
@@ -362,21 +523,33 @@ class UnitV2:
         return [(bx + dx, by + dy) for dx in range(fp) for dy in range(fp)]
 
     def buff_ac_bonus(self) -> int:
+        if self.in_antimagic_field:
+            return 0
         return sum(b.ac_bonus for b in self.active_buffs)
 
     def buff_touch_bonus(self) -> int:
+        if self.in_antimagic_field:
+            return 0
         return sum(b.touch_ac_bonus for b in self.active_buffs)
 
     def buff_atk_bonus(self) -> int:
+        if self.in_antimagic_field:
+            return 0
         return sum(b.atk_bonus for b in self.active_buffs)
 
     def has_haste(self) -> bool:
+        if self.in_antimagic_field:
+            return False
         return any(b.extra_attack for b in self.active_buffs)
 
     def buff_concealment(self) -> float:
+        if self.in_antimagic_field:
+            return 0.0
         return max((b.concealment for b in self.active_buffs), default=0.0)
 
     def mirror_images_count(self) -> int:
+        if self.in_antimagic_field:
+            return 0
         return sum(max(0, b.mirror_images) for b in self.active_buffs)
 
     def pop_mirror_image(self) -> bool:
@@ -385,6 +558,11 @@ class UnitV2:
                 b.mirror_images -= 1
                 return True
         return False
+
+    def effective_hit_dice(self) -> int:
+        if self.spec.hit_dice > 0:
+            return self.spec.hit_dice
+        return max(1, int(round(self.spec.cr)))
 
     def copy(self) -> "UnitV2":
         u = UnitV2(
@@ -404,6 +582,12 @@ class UnitV2:
             summoner_uid=self.summoner_uid, polymorphed_turns=self.polymorphed_turns,
             polymorph_form=self.polymorph_form, original_spec=self.original_spec,
             conditions=self.conditions.copy(),
+            action_budget=self.action_budget.copy(),
+            pending_cast=PendingCastSpec(**vars(self.pending_cast)) if self.pending_cast else None,
+            size_ledger=self.size_ledger.copy(),
+            active_wards=set(self.active_wards),
+            in_antimagic_field=self.in_antimagic_field,
+            is_eidolon=self.is_eidolon,
         )
         return u
 

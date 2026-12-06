@@ -1,8 +1,15 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 7 PF1e modules + Main witnesses.
--- BonusAlgebra.lean (14)
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 9 PF1e modules + Main witnesses (86 total).
+-- RuleOverride.lean (6)
+#print axioms PF1e.specific_overrides_general
+#print axioms PF1e.scoped_override_leaves_unrelated_general_intact
+#print axioms PF1e.same_tier_conflict_flags_ambiguity
+#print axioms PF1e.same_tier_agreement_resolves_cleanly
+#print axioms PF1e.explicit_prohibition_beats_lower_tiers
+#print axioms PF1e.pf1e_specific_overrides_witnesses
+-- BonusAlgebra.lean (15)
 #print axioms PF1e.other_target_entry_irrelevant
 #print axioms PF1e.typed_bonus_takes_max
 #print axioms PF1e.typed_bonus_idempotent
@@ -15,6 +22,7 @@ import Main
 #print axioms PF1e.deflection_cha_and_untyped_cha_stack
 #print axioms PF1e.penalties_always_stack
 #print axioms PF1e.resolveLedger_comm_pair
+#print axioms PF1e.resolveLedger_perm
 #print axioms PF1e.keen_improved_crit_no_stack
 #print axioms PF1e.polymorph_suppresses_size_spell
 -- FeatSchedule.lean (8)
@@ -44,6 +52,7 @@ import Main
 #print axioms PF1e.uncanny_dodge_prevents_flat_footed_dex_loss
 #print axioms PF1e.three_rings_illegal
 #print axioms PF1e.two_belts_illegal
+#print axioms PF1e.spoofed_granted_feature_rejected
 -- MultiBody.lean (12)
 #print axioms PF1e.multibody_wbl_cannot_double_budget
 #print axioms PF1e.summoner_eidolon_two_belts_illegal
@@ -82,7 +91,8 @@ import Main
 #print axioms PF1e.situational_spell_mode_inversion
 #print axioms PF1e.situational_spell_rescues_worst_case_tail
 #print axioms PF1e.situational_ev_monotone_in_prevalence
--- Main.lean (3)
+-- Main.lean (4)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
 #print axioms witness_qinggong_conflicting_swap_illegal
+#print axioms witness_spoofed_wizard_smite_illegal
