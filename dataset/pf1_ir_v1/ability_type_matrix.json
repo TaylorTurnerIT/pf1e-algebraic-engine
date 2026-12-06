@@ -1,0 +1,523 @@
+{
+  "schema_version": "pf1_ir_v1.ability_type_matrix.1.0",
+  "original_book_verified": false,
+  "sources": [
+    "Core Rulebook pp. 206-221 (Table: Special Ability Types, Ch. 8/9 Special Abilities)",
+    "Core Rulebook pp. 554-555 (Special Abilities: Sp, Su, Ex, Na)",
+    "Paizo 2015 Spell-Like Ability Prerequisite FAQ",
+    "Occult Adventures pp. 12, 144-145 (Psychic Magic & Kineticist Blasts)",
+    "Advanced Player's Guide p. 57 (Summoner Summon Monster SLA)",
+    "Ultimate Magic pp. 10-11 (Magus Spell Combat & Broad Study)",
+    "Mythic Adventures p. 15 (Amazing Initiative)"
+  ],
+  "policies": [
+    "block_spells_and_sla",
+    "raw_spells_only"
+  ],
+  "ability_kinds": [
+    "spell_arcane",
+    "spell_divine",
+    "spell_psychic",
+    "sp",
+    "su",
+    "ex",
+    "na"
+  ],
+  "interaction_fields": [
+    "is_magical",
+    "provokes_aoo",
+    "requires_concentration",
+    "subject_to_sr",
+    "subject_to_dispel",
+    "suppressed_by_amf",
+    "counterspellable",
+    "can_counterspell",
+    "has_verbal_somatic_components",
+    "has_thought_emotion_components",
+    "subject_to_asf",
+    "blocked_by_silence",
+    "blocked_by_fear_or_emotion",
+    "accepts_standard_metamagic",
+    "accepts_effect_feats",
+    "satisfies_named_spell_prereq",
+    "satisfies_category_spell_prereq",
+    "legal_for_spell_combat",
+    "amazing_initiative"
+  ],
+  "profiles": {
+    "spell_arcane": {
+      "kind": "spell_arcane",
+      "is_magical": true,
+      "provokes_aoo": true,
+      "requires_concentration": true,
+      "subject_to_sr": true,
+      "subject_to_dispel": true,
+      "suppressed_by_amf": true,
+      "counterspellable": true,
+      "can_counterspell": true,
+      "has_verbal_somatic_components": true,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": true,
+      "blocked_by_silence": true,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": true,
+      "accepts_effect_feats": true,
+      "satisfies_named_spell_prereq": true,
+      "satisfies_category_spell_prereq": true,
+      "legal_for_spell_combat": true,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "CRB pp. 206-221 (Arcane Spells & Table: Special Ability Types)"
+    },
+    "spell_divine": {
+      "kind": "spell_divine",
+      "is_magical": true,
+      "provokes_aoo": true,
+      "requires_concentration": true,
+      "subject_to_sr": true,
+      "subject_to_dispel": true,
+      "suppressed_by_amf": true,
+      "counterspellable": true,
+      "can_counterspell": true,
+      "has_verbal_somatic_components": true,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": false,
+      "blocked_by_silence": true,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": true,
+      "accepts_effect_feats": true,
+      "satisfies_named_spell_prereq": true,
+      "satisfies_category_spell_prereq": true,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "CRB pp. 206-221 (Divine Spells & Table: Special Ability Types)"
+    },
+    "spell_psychic": {
+      "kind": "spell_psychic",
+      "is_magical": true,
+      "provokes_aoo": true,
+      "requires_concentration": true,
+      "subject_to_sr": true,
+      "subject_to_dispel": true,
+      "suppressed_by_amf": true,
+      "counterspellable": true,
+      "can_counterspell": true,
+      "has_verbal_somatic_components": false,
+      "has_thought_emotion_components": true,
+      "subject_to_asf": false,
+      "blocked_by_silence": false,
+      "blocked_by_fear_or_emotion": true,
+      "accepts_standard_metamagic": true,
+      "accepts_effect_feats": true,
+      "satisfies_named_spell_prereq": true,
+      "satisfies_category_spell_prereq": true,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "Occult Adventures pp. 144-145 (Psychic Magic)"
+    },
+    "sp": {
+      "kind": "sp",
+      "is_magical": true,
+      "provokes_aoo": true,
+      "requires_concentration": true,
+      "subject_to_sr": true,
+      "subject_to_dispel": true,
+      "suppressed_by_amf": true,
+      "counterspellable": false,
+      "can_counterspell": false,
+      "has_verbal_somatic_components": false,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": false,
+      "blocked_by_silence": false,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": false,
+      "accepts_effect_feats": true,
+      "satisfies_named_spell_prereq": true,
+      "satisfies_category_spell_prereq": false,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": false,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": true,
+          "status": "AMBIGUOUS_GM_RULING",
+          "raw_vs_rai_ambiguous": true
+        }
+      },
+      "citation": "CRB pp. 221, 554-555; Paizo 2015 SLA Prerequisite FAQ"
+    },
+    "su": {
+      "kind": "su",
+      "is_magical": true,
+      "provokes_aoo": false,
+      "requires_concentration": false,
+      "subject_to_sr": false,
+      "subject_to_dispel": false,
+      "suppressed_by_amf": true,
+      "counterspellable": false,
+      "can_counterspell": false,
+      "has_verbal_somatic_components": false,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": false,
+      "blocked_by_silence": false,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": false,
+      "accepts_effect_feats": false,
+      "satisfies_named_spell_prereq": false,
+      "satisfies_category_spell_prereq": false,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "CRB pp. 221, 554-555 (Supernatural Abilities)"
+    },
+    "ex": {
+      "kind": "ex",
+      "is_magical": false,
+      "provokes_aoo": false,
+      "requires_concentration": false,
+      "subject_to_sr": false,
+      "subject_to_dispel": false,
+      "suppressed_by_amf": false,
+      "counterspellable": false,
+      "can_counterspell": false,
+      "has_verbal_somatic_components": false,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": false,
+      "blocked_by_silence": false,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": false,
+      "accepts_effect_feats": false,
+      "satisfies_named_spell_prereq": false,
+      "satisfies_category_spell_prereq": false,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "CRB pp. 221, 554 (Extraordinary Abilities)"
+    },
+    "na": {
+      "kind": "na",
+      "is_magical": false,
+      "provokes_aoo": false,
+      "requires_concentration": false,
+      "subject_to_sr": false,
+      "subject_to_dispel": false,
+      "suppressed_by_amf": false,
+      "counterspellable": false,
+      "can_counterspell": false,
+      "has_verbal_somatic_components": false,
+      "has_thought_emotion_components": false,
+      "subject_to_asf": false,
+      "blocked_by_silence": false,
+      "blocked_by_fear_or_emotion": false,
+      "accepts_standard_metamagic": false,
+      "accepts_effect_feats": false,
+      "satisfies_named_spell_prereq": false,
+      "satisfies_category_spell_prereq": false,
+      "legal_for_spell_combat": false,
+      "amazing_initiative": {
+        "block_spells_and_sla": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        },
+        "raw_spells_only": {
+          "value": true,
+          "status": "RESOLVED",
+          "raw_vs_rai_ambiguous": false
+        }
+      },
+      "citation": "CRB p. 221 (Natural Abilities)"
+    }
+  },
+  "canonical_exceptions": {
+    "physical_kinetic_blast": {
+      "base_kind": "sp",
+      "tags": [
+        "physical_kinetic_blast"
+      ],
+      "resolved_interactions": {
+        "accepts_effect_feats": true,
+        "accepts_standard_metamagic": false,
+        "amazing_initiative": false,
+        "blocked_by_fear_or_emotion": false,
+        "blocked_by_silence": false,
+        "can_counterspell": false,
+        "counterspellable": false,
+        "has_thought_emotion_components": false,
+        "has_verbal_somatic_components": false,
+        "is_magical": true,
+        "legal_for_spell_combat": false,
+        "provokes_aoo": true,
+        "requires_concentration": true,
+        "satisfies_category_spell_prereq": false,
+        "satisfies_named_spell_prereq": true,
+        "subject_to_asf": false,
+        "subject_to_dispel": true,
+        "subject_to_sr": false,
+        "suppressed_by_amf": true
+      },
+      "tier0_overrides": {
+        "amazing_initiative": {
+          "kind": "sp",
+          "interaction": "amazing_initiative",
+          "value": false,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+          "winning_tier_rank": 6,
+          "winning_rule_ids": [
+            "PF1_POLICY_AMAZING_INITIATIVE_BLOCKS_SLA"
+          ],
+          "overridden_rule_ids": [
+            "CRB_ABILITY_SPELL_LIKE_AMAZING_INITIATIVE"
+          ],
+          "citations": [
+            "Mythic Adventures p. 15 + CRB p. 221 (Tightened SLA=Spell policy)"
+          ],
+          "note": "",
+          "original_book_verified": false
+        },
+        "subject_to_sr": {
+          "kind": "sp",
+          "interaction": "subject_to_sr",
+          "value": false,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "CLASS_FEATURE",
+          "winning_tier_rank": 2,
+          "winning_rule_ids": [
+            "OA_PHYSICAL_KINETIC_BLAST_NO_SR"
+          ],
+          "overridden_rule_ids": [
+            "BASE_SPELL_LIKE_SUBJECT_TO_SR"
+          ],
+          "citations": [
+            "Occult Adventures p. 12 (Kinetic Blast: Physical blasts ignore SR)"
+          ],
+          "note": "",
+          "original_book_verified": false
+        }
+      }
+    },
+    "energy_kinetic_blast": {
+      "base_kind": "sp",
+      "tags": [
+        "energy_kinetic_blast"
+      ],
+      "resolved_interactions": {
+        "accepts_effect_feats": true,
+        "accepts_standard_metamagic": false,
+        "amazing_initiative": false,
+        "blocked_by_fear_or_emotion": false,
+        "blocked_by_silence": false,
+        "can_counterspell": false,
+        "counterspellable": false,
+        "has_thought_emotion_components": false,
+        "has_verbal_somatic_components": false,
+        "is_magical": true,
+        "legal_for_spell_combat": false,
+        "provokes_aoo": true,
+        "requires_concentration": true,
+        "satisfies_category_spell_prereq": false,
+        "satisfies_named_spell_prereq": true,
+        "subject_to_asf": false,
+        "subject_to_dispel": true,
+        "subject_to_sr": true,
+        "suppressed_by_amf": true
+      },
+      "tier0_overrides": {
+        "amazing_initiative": {
+          "kind": "sp",
+          "interaction": "amazing_initiative",
+          "value": false,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+          "winning_tier_rank": 6,
+          "winning_rule_ids": [
+            "PF1_POLICY_AMAZING_INITIATIVE_BLOCKS_SLA"
+          ],
+          "overridden_rule_ids": [
+            "CRB_ABILITY_SPELL_LIKE_AMAZING_INITIATIVE"
+          ],
+          "citations": [
+            "Mythic Adventures p. 15 + CRB p. 221 (Tightened SLA=Spell policy)"
+          ],
+          "note": "",
+          "original_book_verified": false
+        },
+        "subject_to_sr": {
+          "kind": "sp",
+          "interaction": "subject_to_sr",
+          "value": true,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "CLASS_FEATURE",
+          "winning_tier_rank": 2,
+          "winning_rule_ids": [
+            "OA_ENERGY_KINETIC_BLAST_ALLOWS_SR"
+          ],
+          "overridden_rule_ids": [
+            "BASE_SPELL_LIKE_SUBJECT_TO_SR"
+          ],
+          "citations": [
+            "Occult Adventures p. 12 (Kinetic Blast: Energy blasts allow SR)"
+          ],
+          "note": "",
+          "original_book_verified": false
+        }
+      }
+    },
+    "summoner_summon_monster_sla": {
+      "base_kind": "sp",
+      "tags": [
+        "summoner_summon_monster_sla"
+      ],
+      "resolved_interactions": {
+        "accepts_effect_feats": true,
+        "accepts_standard_metamagic": false,
+        "amazing_initiative": false,
+        "blocked_by_fear_or_emotion": false,
+        "blocked_by_silence": false,
+        "can_counterspell": false,
+        "counterspellable": false,
+        "has_thought_emotion_components": false,
+        "has_verbal_somatic_components": false,
+        "is_magical": true,
+        "legal_for_spell_combat": false,
+        "provokes_aoo": true,
+        "requires_concentration": true,
+        "satisfies_category_spell_prereq": false,
+        "satisfies_named_spell_prereq": true,
+        "subject_to_asf": false,
+        "subject_to_dispel": true,
+        "subject_to_sr": true,
+        "suppressed_by_amf": true
+      },
+      "tier0_overrides": {
+        "accepts_effect_feats": {
+          "kind": "sp",
+          "interaction": "accepts_effect_feats",
+          "value": true,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "CLASS_FEATURE",
+          "winning_tier_rank": 2,
+          "winning_rule_ids": [
+            "APG_SUMMONER_SLA_ACCEPTS_AUGMENT_SUMMONING"
+          ],
+          "overridden_rule_ids": [
+            "BASE_SPELL_LIKE_ACCEPTS_EFFECT_FEATS"
+          ],
+          "citations": [
+            "APG p. 57 + Paizo Summoner/Augment Summoning FAQ"
+          ],
+          "note": "",
+          "original_book_verified": false
+        },
+        "amazing_initiative": {
+          "kind": "sp",
+          "interaction": "amazing_initiative",
+          "value": false,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+          "winning_tier_rank": 6,
+          "winning_rule_ids": [
+            "PF1_POLICY_AMAZING_INITIATIVE_BLOCKS_SLA"
+          ],
+          "overridden_rule_ids": [
+            "CRB_ABILITY_SPELL_LIKE_AMAZING_INITIATIVE"
+          ],
+          "citations": [
+            "Mythic Adventures p. 15 + CRB p. 221 (Tightened SLA=Spell policy)"
+          ],
+          "note": "",
+          "original_book_verified": false
+        },
+        "satisfies_category_spell_prereq": {
+          "kind": "sp",
+          "interaction": "satisfies_category_spell_prereq",
+          "value": false,
+          "status": "RESOLVED",
+          "policy": "block_spells_and_sla",
+          "raw_vs_rai_ambiguous": false,
+          "winning_tier": "EXPLICIT_PROHIBITION_OR_ERRATA",
+          "winning_tier_rank": 6,
+          "winning_rule_ids": [
+            "FAQ_SUMMONER_SLA_NO_CATEGORY_PREREQ"
+          ],
+          "overridden_rule_ids": [
+            "BASE_SPELL_LIKE_SATISFIES_CATEGORY_SPELL_PREREQ"
+          ],
+          "citations": [
+            "Paizo 2015 SLA Prerequisite FAQ"
+          ],
+          "note": "",
+          "original_book_verified": false
+        }
+      }
+    }
+  }
+}

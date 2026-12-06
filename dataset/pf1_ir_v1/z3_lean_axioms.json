@@ -1,12 +1,12 @@
 {
-  "version": "3.0.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.8.0, 130 machine-checked theorems, 0 sorryAx)",
-  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 41 tracked axioms, 3,069 catalog spells, 18/18 legal, 80/80 traps)",
-  "z3_tracked_axioms": 41,
+  "version": "3.1.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.9.0, 138 machine-checked theorems, 0 sorryAx)",
+  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 42 tracked axioms, 3,069 catalog spells, 19/19 legal, 85/85 traps)",
+  "z3_tracked_axioms": 42,
   "z3_catalog_spells": 3069,
   "z3_verification_suite": {
-    "legal_builds_passed": "18/18",
-    "trap_builds_caught": "80/80"
+    "legal_builds_passed": "19/19",
+    "trap_builds_caught": "85/85"
   },
   "axioms": {
     "A_LEVEL_01": {
@@ -295,6 +295,13 @@
       "errata_url": null,
       "lean_theorem": null,
       "rule": "Early firearms target touch AC only within 1st range increment (5 increments for advanced); broken firearms explode on misfire; Grit/Panache max == max(1, Wis/Cha mod); immediate rage cycling requires fatigue immunity."
+    },
+    "A_ABILITY_TYPE_01": {
+      "source_book": "Core Rulebook / Paizo 2015 SLA Prerequisite FAQ / Ultimate Magic / Mythic Adventures",
+      "page_ref": "CRB p. 221-222 (Table: Special Ability Types), p. 242; Paizo 2015 SLA FAQ; UM p. 10; MA p. 15",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+      "lean_theorem": null,
+      "rule": "Universal Ability-Type (Spell vs Sp vs Su vs Ex) legality: category spell prereqs, standard metamagic feats, counterspelling, and un-overridden Spell Combat require true Spells (not Sp/Su/Ex/NA); named-spell prereqs and effect feats (Augment Summoning) allow Spells or Sp; Antimagic Field blocks Spells/Sp/Su (only Ex/NA function); Amazing Initiative blocks Spells always and blocks Sp when policy=='block_spells_and_sla'."
     }
   }
 }

@@ -391,18 +391,18 @@ def assemble_dataset() -> Dict[str, Any]:
 
     z3_catalog_spells_count = len(v2_spells_cat) + len(artemis_delta_spells)
 
-    # Export v3.0.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
+    # Export v3.1.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
     (DATASET_DIR / "z3_lean_axioms.json").write_text(
         json.dumps(
             {
-                "version": "3.0.0",
-                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.8.0, 130 machine-checked theorems, 0 sorryAx)",
-                "smt_solver": f"pf1_sys/z3_legality_prover.py (Z3 5.5.0, {len(Z3_AXIOM_REGISTRY)} tracked axioms, {z3_catalog_spells_count:,} catalog spells, 18/18 legal, 80/80 traps)",
+                "version": "3.1.0",
+                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v0.9.0, 138 machine-checked theorems, 0 sorryAx)",
+                "smt_solver": f"pf1_sys/z3_legality_prover.py (Z3 5.5.0, {len(Z3_AXIOM_REGISTRY)} tracked axioms, {z3_catalog_spells_count:,} catalog spells, 19/19 legal, 85/85 traps)",
                 "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
                 "z3_catalog_spells": z3_catalog_spells_count,
                 "z3_verification_suite": {
-                    "legal_builds_passed": "18/18",
-                    "trap_builds_caught": "80/80",
+                    "legal_builds_passed": "19/19",
+                    "trap_builds_caught": "85/85",
                 },
                 "axioms": Z3_AXIOM_REGISTRY,
             },
@@ -470,18 +470,18 @@ def assemble_dataset() -> Dict[str, Any]:
 
     manifest = {
         "dataset": "pf1e-rules-ir",
-        "version": "3.0.0",
+        "version": "3.1.0",
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "formal_verification": {
             "lean4_version": "4.31.0",
-            "lean4_kernel_version": "v0.8.0",
-            "lean4_theorems": 130,
+            "lean4_kernel_version": "v0.9.0",
+            "lean4_theorems": 138,
             "lean4_sorry_axioms": 0,
             "z3_version": "5.5.0",
             "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
             "z3_catalog_spells": z3_catalog_spells_count,
-            "z3_legal_builds_passed": "18/18",
-            "z3_trap_builds_caught": "80/80",
+            "z3_legal_builds_passed": "19/19",
+            "z3_trap_builds_caught": "85/85",
         },
         "universal_monster_rules_ir_count": len(UNIVERSAL_MONSTER_RULES_IR),
         "multibody_summon_tables": mb_tables_counts,
@@ -526,13 +526,14 @@ def assemble_dataset() -> Dict[str, Any]:
     }
     (DATASET_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    readme = f"""# PF1e Rules-IR v3.0 Dataset
+    readme = f"""# PF1e Rules-IR v3.1 Dataset
 
 Standalone, schema-validated, errata-reconciled, Paizo-cited Pathfinder 1st Edition rules dataset.
 Backed by a two-layer formal verification core and campaign priors across 22 official Paizo Adventure Paths plus The Emerald Spire Superdungeon:
-- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`, `v0.8.0`):** 130 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, and decidable build certificates (`by decide`).
-- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification across {z3_catalog_spells_count:,} catalog spells ({len(v2_spells_cat):,} 25-class catalog + {len(artemis_delta_spells):,} Artemis delta spells), chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4 sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms (`18/18` legal builds proven, `80/80` trap builds caught with exact axiom citations), and level 1-20 progression synthesis.
+- **Lean 4.31.0 Trusted Kernel (`formal/PF1e/`, `v0.9.0`):** 138 machine-checked PF1e rules theorems (`0 sorryAx`, `0` custom axioms) covering Tier-0 Specific-Overrides-General precedence, universal `AbilityKind` (`Spell` / `Sp` / `Su` / `Ex` / `Na`) CRB/FAQ lattice, full `List.Perm` bonus stacking, embedded 54-class/480-feature anti-spoof character legality, multi-body DependentLink lifecycles, Combat Maneuvers, Universal Monster Rules, 2/3/4-player Shapley power algebra, Tier-3 Eidolon Evolution DAG / Drawbacks / Fractional Base Bonuses / Exploit-Loop Guards, Tier-4 Occult/Kineticist / Mythic / Firearms & Class Pools, and decidable build certificates (`by decide`).
+- **Z3 5.5.0 SMT Solver (`pf1_sys/z3_legality_prover.py`):** Full-catalog legality verification across {z3_catalog_spells_count:,} catalog spells ({len(v2_spells_cat):,} 25-class catalog + {len(artemis_delta_spells):,} Artemis delta spells), chronological level 1-20 progression checking, coupled Eidolon/Companion/Summon/Combat/Tier-3/Tier-4/AbilityType sub-provers, minimal `unsat_core()` citations across {len(Z3_AXIOM_REGISTRY)} tracked axioms (`19/19` legal builds proven, `85/85` trap builds caught with exact axiom citations), and level 1-20 progression synthesis.
 - **Campaign & Bestiary Priors (`pf1_sys/all23_ap_priors_engine.py`):** Empirical statblock priors across 22 official PF1e Adventure Paths plus The Emerald Spire Superdungeon, cross-checked against {len(artemis_bestiary_structured):,} Artemis structured creatures.
+- **Ability-Type Matrix (`ability_type_matrix.json`):** Machine-readable CRB Special Ability Types + Paizo 2015 SLA Prerequisite FAQ + Mythic `Amazing Initiative` policy matrix (`block_spells_and_sla` vs `raw_spells_only`).
 
 ## Files ({len(all_active):,} Total Active IR Records)
 

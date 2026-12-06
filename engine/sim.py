@@ -18,9 +18,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass, replace
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from enum import Enum
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
+
+from engine.ability_types import AbilityKind, resolve_ability_interaction
 
 from engine.belief import BeliefBoardV2
 from engine.dependents import (
@@ -101,6 +104,14 @@ SIZE_RANK: Dict[str, int] = {
 
 _MISSING = object()
 
+SPELL_ABILITY_KINDS = frozenset(
+    {"spell", "spell_arcane", "spell_divine", "spell_psychic"}
+)
+
+AMF_SUPPRESSED_ABILITY_KINDS = frozenset(
+    {"spell", "spell_arcane", "spell_divine", "spell_psychic", "sp", "su"}
+)
+
 
 @dataclass
 class Tier4CombatConfig:
@@ -117,12 +128,14 @@ class Tier4CombatConfig:
     psychic_has_emotion_immunity: bool = False
     armor_asf_pct: float = 0.0
     in_silence: bool = False
+    in_antimagic_field: bool = False
     initial_conditions: Tuple[str, ...] = ()
     # 3. Kineticist Burn & Live Kinetic Blast
     kineticist_state: Optional[KineticistState] = None
     kinetic_blast_config: Optional[Dict[str, Any]] = None
     # 4. Mythic Tier 1-10
     mythic_profile: Optional[MythicProfile] = None
+    amazing_initiative_allow_sla: bool = False
     # 5. Firearms & Rage Cycling
     firearm_spec: Optional[FirearmSpec] = None
     rage_cycling_immune: bool = False
@@ -146,6 +159,95 @@ def _get_t4_attr(unit: UnitV2, name: str, default: Any = None) -> Any:
     return default
 
 
+def normalize_ability_kind(ability_kind: Optional[Union[AbilityKind, str]]) -> str:
+    """Normalize an AbilityKind enum or string to lowercase canonical form."""
+    if ability_kind is None:
+        return "na"
+    raw = ability_kind.value if isinstance(ability_kind, Enum) else ability_kind
+    norm = str(raw).lower().strip()
+    return norm if norm else "na"
+
+
+def _to_ability_kind_enum(ability_kind: Optional[Union[AbilityKind, str]]) -> AbilityKind:
+    """Coerce an ability_kind string or Enum into canonical `AbilityKind` for lattice lookup."""
+    if isinstance(ability_kind, AbilityKind):
+        return ability_kind
+    norm = normalize_ability_kind(ability_kind)
+    if norm == "spell":
+        return AbilityKind.SPELL_ARCANE
+    return AbilityKind(norm)
+
+
+def can_counterspell_ability(ability_kind: Union[AbilityKind, str]) -> bool:
+    """Return True only for spells; Sp/Su/Ex/NA cannot be counterspelled or used to counterspell (CRB p. 221)."""
+    norm = normalize_ability_kind(ability_kind)
+    if norm not in SPELL_ABILITY_KINDS and norm not in ("sp", "su", "ex", "na"):
+        return False
+    return bool(resolve_ability_interaction(_to_ability_kind_enum(norm), "counterspellable").value)
+
+
+def is_antimagic_suppressed(
+    ability_kind: Union[AbilityKind, str],
+    actor: Optional[UnitV2] = None,
+    target: Optional[UnitV2] = None,
+) -> bool:
+    """Return True if an ability of `ability_kind` is suppressed by an Antimagic Field (CRB p. 244)."""
+    kind = normalize_ability_kind(ability_kind)
+    if kind in SPELL_ABILITY_KINDS or kind in ("sp", "su", "ex", "na"):
+        suppressed_by_amf = bool(
+            resolve_ability_interaction(_to_ability_kind_enum(kind), "suppressed_by_amf").value
+        )
+    else:
+        suppressed_by_amf = kind in AMF_SUPPRESSED_ABILITY_KINDS
+    if not suppressed_by_amf:
+        return False
+    actor_amf = (
+        bool(actor.in_antimagic_field or _get_t4_attr(actor, "in_antimagic_field", False))
+        if actor is not None
+        else False
+    )
+    target_amf = (
+        bool(target.in_antimagic_field or _get_t4_attr(target, "in_antimagic_field", False))
+        if target is not None
+        else False
+    )
+    if not (actor_amf or target_amf):
+        return False
+    amf_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+        "magic_effect_active",
+        {"in_antimagic_field": True, "is_magical": True, "is_artifact_or_deity": False},
+    )
+    return amf_res.status == "RESOLVED" and not amf_res.value
+
+
+def resolve_ability_amf_check(
+    ability_kind: str,
+    actor: UnitV2,
+    target: Optional[UnitV2] = None,
+    stats: Optional[Dict[str, Any]] = None,
+    boards: Optional[Dict[int, BeliefBoardV2]] = None,
+    round_num: int = 1,
+) -> bool:
+    """Return True if `ability_kind` functions; return False and record `amf_ability_blocks` if suppressed."""
+    if not is_antimagic_suppressed(ability_kind, actor, target):
+        return True
+    if stats is not None:
+        stats["amf_ability_blocks"] = stats.get("amf_ability_blocks", 0) + 1
+        stats["antimagic_blocks"] = stats.get("antimagic_blocks", 0) + 1
+    if boards:
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num,
+                kind="immune_resist",
+                actor_uid=actor.uid,
+                target_uid=target.uid if target is not None else -1,
+                detail="antimagic_field",
+            ),
+            boards,
+        )
+    return False
+
+
 def attach_tier4_config(unit: UnitV2, cfg: Optional[Tier4CombatConfig]) -> UnitV2:
     """Attach opt-in Tier 4 config and initialize live mutable state trackers on a UnitV2."""
     if cfg is None:
@@ -160,11 +262,14 @@ def attach_tier4_config(unit: UnitV2, cfg: Optional[Tier4CombatConfig]) -> UnitV
     unit.psychic_has_emotion_immunity = cfg.psychic_has_emotion_immunity
     unit.armor_asf_pct = cfg.armor_asf_pct
     unit.in_silence = cfg.in_silence
+    if cfg.in_antimagic_field:
+        unit.in_antimagic_field = True
     for cond_name in cfg.initial_conditions:
         unit.conditions.apply(cond_name, turns=99, is_magical=False)
     unit.kineticist_state = cfg.kineticist_state
     unit.kinetic_blast_config = dict(cfg.kinetic_blast_config) if cfg.kinetic_blast_config is not None else None
     unit.mythic_profile = cfg.mythic_profile
+    unit.amazing_initiative_allow_sla = bool(cfg.amazing_initiative_allow_sla)
     unit.firearm_spec = cfg.firearm_spec
     unit.rage_cycling_immune = cfg.rage_cycling_immune
     unit.rage_cycling_source = cfg.rage_cycling_source
@@ -318,6 +423,8 @@ def try_mythic_reactive_surge(
     """
     mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
     if mprof is None or d20_roll == 1:
+        return False, 0, total_before_surge
+    if not resolve_ability_amf_check("su", unit, None, stats=stats, boards=boards, round_num=round_num):
         return False, 0, total_before_surge
     _init_unit_tier4_state(unit)
     mp_rem = int(unit.__dict__.get("mythic_power_remaining", 0))
@@ -551,6 +658,9 @@ def resolve_live_spell_cast_precheck(
     Returns `(can_proceed, thought_dc_penalty, resolution)`.
     """
     is_psychic = bool(_get_t4_attr(caster, "is_psychic_caster", False))
+    spell_kind: str = "spell_psychic" if is_psychic else "spell"
+    if not resolve_ability_amf_check(spell_kind, caster, None, stats=stats, boards=boards, round_num=round_num):
+        return False, 0, None
     armor_asf_pct = float(_get_t4_attr(caster, "armor_asf_pct", 0.0) or 0.0)
     in_silence = (
         bool(_get_t4_attr(caster, "in_silence", False))
@@ -640,6 +750,9 @@ def resolve_live_kinetic_blast(
         raise ValueError(f"Unit {attacker.spec.name!r} has no kineticist_state attached")
     if not target.alive or not attacker.alive:
         return {"fired": False, "damage": 0, "reason": "target_or_attacker_dead"}
+    # Kinetic Blast is (Sp): cannot be activated inside an Antimagic Field (CRB p. 244)
+    if not resolve_ability_amf_check("sp", attacker, None, stats=stats, boards=boards, round_num=round_num):
+        return {"fired": False, "damage": 0, "amf_blocked": True, "blocked_reason": "antimagic_field"}
 
     _init_unit_tier4_state(attacker)
     kcfg: Dict[str, Any] = dict(blast_config_override or _get_t4_attr(attacker, "kinetic_blast_config", None) or {})
@@ -707,8 +820,11 @@ def resolve_live_kinetic_blast(
 
     stats["kinetic_blasts_fired"] = stats.get("kinetic_blasts_fired", 0) + 1
 
-    # Energy blasts check Antimagic/Spell Immunity/SR; Physical blasts ignore SR!
-    if attacker.in_antimagic_field or target.in_antimagic_field or (kres.subject_to_sr and target.spec.spell_immune):
+    # All Kinetic Blasts (Sp) are suppressed inside target's AMF; Energy blasts also check Spell Immunity/SR!
+    if not resolve_ability_amf_check("sp", attacker, target, stats=stats, boards=boards, round_num=round_num):
+        _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
+        return {"fired": True, "damage": 0, "amf_blocked": True, "sr_blocked": True, "resolution": kres}
+    if kres.subject_to_sr and target.spec.spell_immune:
         _apply_kineticist_unconsciousness(attacker, round_num, boards, stats)
         return {"fired": True, "damage": 0, "sr_blocked": True, "resolution": kres}
 
@@ -1038,8 +1154,10 @@ def resolve_live_amazing_initiative(
     *,
     extra_action_type: str = "attack",
     atk_spec: Optional[AttackSpec] = None,
+    ability_kind: str = "ex",
+    allow_sla: Optional[bool] = None,
 ) -> int:
-    """Spend 1 Mythic Power once/round (tier >= 2) for an extra non-spell standard attack (MA p. 15)."""
+    """Spend 1 Mythic Power once/round (tier >= 2) for an extra non-spell/non-SLA standard attack (MA p. 15)."""
     mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
     if mprof is None or not unit.alive or not target.alive:
         return 0
@@ -1047,8 +1165,18 @@ def resolve_live_amazing_initiative(
     if unit.__dict__.get("amazing_initiative_used_round", -1) == round_num:
         return 0
 
+    eff_allow_sla = (
+        bool(_get_t4_attr(unit, "amazing_initiative_allow_sla", False))
+        if allow_sla is None
+        else bool(allow_sla)
+    )
     norm_act = extra_action_type.lower().strip()
-    is_spell_action = norm_act in ("spell", "cast_spell", "spellcasting") or (atk_spec is not None and atk_spec.is_spell)
+    norm_kind = normalize_ability_kind(ability_kind)
+    is_spell_action = (
+        norm_act in ("spell", "cast_spell", "spellcasting")
+        or (norm_kind in SPELL_ABILITY_KINDS)
+        or (atk_spec is not None and atk_spec.is_spell)
+    )
     check_type = "spell" if is_spell_action else "attack"
 
     mp_rem = int(unit.__dict__.get("mythic_power_remaining", 0))
@@ -1063,12 +1191,20 @@ def resolve_live_amazing_initiative(
             stats["amazing_initiative_spell_blocks"] = stats.get("amazing_initiative_spell_blocks", 0) + 1
         return 0
 
+    if norm_kind == "sp" and not eff_allow_sla:
+        stats["amazing_initiative_sla_blocks"] = stats.get("amazing_initiative_sla_blocks", 0) + 1
+        return 0
+
     # Pick martial melee or ranged/firearm attack if atk_spec not provided
     chosen_atk = atk_spec
     is_firearm = False
+    is_kinetic_blast = False
+    has_kinetic = _get_t4_attr(unit, "kineticist_state", None) is not None
     if chosen_atk is None:
         if unit.spec.melee_single is not None and not unit.spec.melee_single.is_spell and can_melee_reach(unit, target, bmap):
             chosen_atk = unit.spec.melee_single
+            if has_kinetic and ("blast" in chosen_atk.name.lower() or "kinetic" in chosen_atk.name.lower()):
+                is_kinetic_blast = True
         elif (
             _get_t4_attr(unit, "firearm_spec", None) is not None
             and not unit.__dict__.get("firearm_destroyed", False)
@@ -1084,17 +1220,38 @@ def resolve_live_amazing_initiative(
             and unit_dist_3d(unit, target) <= unit.spec.ranged_range_sq
         ):
             chosen_atk = unit.spec.ranged_single
+            if has_kinetic:
+                is_kinetic_blast = True
     else:
         is_firearm = (
             _get_t4_attr(unit, "firearm_spec", None) is not None
             and not unit.__dict__.get("firearm_destroyed", False)
             and unit_dist_3d(unit, target) > max(1, unit.spec.reach_sq)
         )
+        if has_kinetic and not is_firearm and ("blast" in chosen_atk.name.lower() or "kinetic" in chosen_atk.name.lower()):
+            is_kinetic_blast = True
 
     if chosen_atk is None and not is_firearm:
         return 0
     if chosen_atk is not None and chosen_atk.is_spell:
         stats["amazing_initiative_spell_blocks"] = stats.get("amazing_initiative_spell_blocks", 0) + 1
+        return 0
+
+    effective_kind = "sp" if is_kinetic_blast else norm_kind
+    ai_policy = "raw_spells_only" if eff_allow_sla else "block_spells_and_sla"
+    ai_allowed = (
+        bool(resolve_ability_interaction(_to_ability_kind_enum(effective_kind), "amazing_initiative", policy=ai_policy).value)
+        if effective_kind in SPELL_ABILITY_KINDS or effective_kind in ("sp", "su", "ex", "na")
+        else (effective_kind != "sp" or eff_allow_sla)
+    )
+    if not ai_allowed:
+        if effective_kind == "sp":
+            stats["amazing_initiative_sla_blocks"] = stats.get("amazing_initiative_sla_blocks", 0) + 1
+        else:
+            stats["amazing_initiative_spell_blocks"] = stats.get("amazing_initiative_spell_blocks", 0) + 1
+        return 0
+
+    if not resolve_ability_amf_check(effective_kind, unit, target, stats=stats, boards=boards, round_num=round_num):
         return 0
 
     unit.mythic_power_remaining = m_res.mythic_power_after
@@ -1656,21 +1813,8 @@ def _check_spell_defenses(
     if not is_spell:
         return True
     # Tier 0 Override: Antimagic Field suppresses spells cast from or into an AMF (CRB p. 244)
-    if caster.in_antimagic_field or target.in_antimagic_field:
-        amf_res = DEFAULT_OVERRIDE_ENGINE.resolve(
-            "magic_effect_active",
-            {"in_antimagic_field": True, "is_magical": True, "is_artifact_or_deity": False},
-        )
-        if amf_res.status == "RESOLVED" and not amf_res.value:
-            stats["antimagic_blocks"] = stats.get("antimagic_blocks", 0) + 1
-            _broadcast_event(
-                CombatEvent(
-                    round_num=round_num, kind="immune_resist", actor_uid=caster.uid,
-                    target_uid=target.uid, detail="antimagic_field",
-                ),
-                boards,
-            )
-            return False
+    if not resolve_ability_amf_check("spell", caster, target, stats=stats, boards=boards, round_num=round_num):
+        return False
     if target.spec.spell_immune:
         stats["spell_immune_blocks"] += 1
         _broadcast_event(
@@ -2148,6 +2292,9 @@ def run_battle_v2(
         "mythic_surges_used": 0,
         "mythic_surges_converted": 0,
         "amazing_initiative_uses": 0,
+        "amazing_initiative_spell_blocks": 0,
+        "amazing_initiative_sla_blocks": 0,
+        "amf_ability_blocks": 0,
         "mythic_hard_to_kill_saves": 0,
         "firearm_touch_shots": 0,
         "firearm_misfires": 0,
@@ -2474,7 +2621,10 @@ def run_battle_v2(
                 if aspec.cooldown > 0:
                     u.aoe_cds[act.ability_idx] = aspec.cooldown
                 fizzled = False
-                if aspec.is_spell:
+                is_su_aoe = (not aspec.is_spell) and ("breath" in aspec.name.lower() or "whirlwind" in aspec.name.lower())
+                if is_su_aoe and not resolve_ability_amf_check("su", u, None, stats=stats, boards=boards, round_num=rnd):
+                    fizzled = True
+                elif aspec.is_spell:
                     threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                         u, aspec.spell_level, rng, rnd, boards, stats,
@@ -2505,6 +2655,8 @@ def run_battle_v2(
                                 stats["aoe_ff_hits"] += 1
                             else:
                                 e_hits += 1
+                            if is_su_aoe and not resolve_ability_amf_check("su", u, tgt, stats=stats, boards=boards, round_num=rnd):
+                                continue
                             if not _check_spell_defenses(u, tgt, aspec.is_spell, aspec.subject_to_sr, rnd, boards, rng, stats):
                                 continue
                             reality_mult = 1.0
@@ -2545,7 +2697,12 @@ def run_battle_v2(
                 u.ctrl_uses[act.ability_idx] -= 1
                 tgt = u_by_id.get(act.target_uid)
                 fizzled = False
-                if cspec.is_spell:
+                is_su_ctrl = (not cspec.is_spell) and (
+                    "aura" in cspec.name.lower() or "gaze" in cspec.name.lower() or "fear" in cspec.name.lower()
+                )
+                if is_su_ctrl and not resolve_ability_amf_check("su", u, None, stats=stats, boards=boards, round_num=rnd):
+                    fizzled = True
+                elif cspec.is_spell:
                     threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                         u, cspec.spell_level, rng, rnd, boards, stats,
@@ -2562,6 +2719,8 @@ def run_battle_v2(
                             CombatEvent(round_num=rnd, kind="immune_resist", actor_uid=u.uid, target_uid=tgt.uid, detail="mind_immune"),
                             boards,
                         )
+                    elif is_su_ctrl and not resolve_ability_amf_check("su", u, tgt, stats=stats, boards=boards, round_num=rnd):
+                        pass
                     elif _check_spell_defenses(u, tgt, cspec.is_spell, cspec.subject_to_sr, rnd, boards, rng, stats):
                         shadow_blocks = False
                         if cspec.is_spell:
@@ -2607,18 +2766,22 @@ def run_battle_v2(
             elif act.kind == "heal":
                 hspec = u.spec.heals[act.ability_idx]
                 u.heal_uses[act.ability_idx] -= 1
-                stats["heals_cast"] += 1
-                _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=hspec.name), boards)
-                if hspec.is_aoe_allies:
-                    for a in units:
-                        if a.alive and a.team == u.team and unit_dist_3d(u, a) <= hspec.radius_sq:
-                            a.hp = min(a.spec.hp, a.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
-                            _sync_kineticist_consciousness_on_heal(a)
-                else:
-                    ally_t = u_by_id.get(act.target_uid)
-                    if ally_t and ally_t.alive:
-                        ally_t.hp = min(ally_t.spec.hp, ally_t.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
-                        _sync_kineticist_consciousness_on_heal(ally_t)
+                heal_kind = "su" if "channel" in hspec.name.lower() else "spell"
+                if resolve_ability_amf_check(heal_kind, u, None, stats=stats, boards=boards, round_num=rnd):
+                    stats["heals_cast"] += 1
+                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=hspec.name), boards)
+                    if hspec.is_aoe_allies:
+                        for a in units:
+                            if a.alive and a.team == u.team and unit_dist_3d(u, a) <= hspec.radius_sq:
+                                if resolve_ability_amf_check(heal_kind, u, a, stats=stats, boards=boards, round_num=rnd):
+                                    a.hp = min(a.spec.hp, a.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                                    _sync_kineticist_consciousness_on_heal(a)
+                    else:
+                        ally_t = u_by_id.get(act.target_uid)
+                        if ally_t and ally_t.alive:
+                            if resolve_ability_amf_check(heal_kind, u, ally_t, stats=stats, boards=boards, round_num=rnd):
+                                ally_t.hp = min(ally_t.spec.hp, ally_t.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                                _sync_kineticist_consciousness_on_heal(ally_t)
 
             elif act.kind == "buff":
                 bspec = u.spec.buffs[act.ability_idx]

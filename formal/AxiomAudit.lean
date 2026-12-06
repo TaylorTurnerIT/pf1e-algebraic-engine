@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 12 PF1e modules + Main witnesses (130 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 13 PF1e modules + Main witnesses (138 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -9,6 +9,15 @@ import Main
 #print axioms PF1e.same_tier_agreement_resolves_cleanly
 #print axioms PF1e.explicit_prohibition_beats_lower_tiers
 #print axioms PF1e.pf1e_specific_overrides_witnesses
+-- AbilityTypes.lean (8)
+#print axioms PF1e.crb_special_ability_table_verified
+#print axioms PF1e.sla_not_counterspellable_and_no_standard_metamagic
+#print axioms PF1e.sla_ignores_silence_and_asf_unlike_arcane_spell
+#print axioms PF1e.sla_satisfies_named_prereq_only_not_category_prereq
+#print axioms PF1e.ex_survives_antimagic_while_magical_types_suppressed
+#print axioms PF1e.physical_kinetic_blast_specific_overrides_general_sla_sr
+#print axioms PF1e.amazing_initiative_policy_blocks_sla_under_strict_rai
+#print axioms PF1e.supernatural_bypasses_sr_aoo_and_dispel
 -- BonusAlgebra.lean (15)
 #print axioms PF1e.other_target_entry_irrelevant
 #print axioms PF1e.typed_bonus_takes_max

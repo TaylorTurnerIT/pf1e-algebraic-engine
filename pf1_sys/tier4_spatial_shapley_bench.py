@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Live Tier 4 4-PC Spatial Party Shapley Benchmark (`pf1_sys/tier4_spatial_shapley_bench.py`).
 
-Evaluates 3 contrasting Level-12 4-PC Parties across 4 CR 12-14 Boss Strata
+Evaluates 4 contrasting Level-12 4-PC Parties across 4 CR 12-14 Boss Strata
 directly inside the 2D/3D spatial combat engine (`engine/sim.py`, BattleMap 14x14)
 with exact 16-coalition 4-player Shapley attribution (`2^4 = 16`):
   1. `core_baseline_4pc`: Fighter 12, Wizard 12, Cleric 12, Rogue 12
   2. `tier4_specialist_4pc`: Gunslinger 12, Kineticist 12, Psychic 12, ShadowWizard 12
-  3. `tier4_mythic_t3_4pc`: Same 4 Tier 4 specialists EACH upgraded with MythicProfile(tier=3)
+  3. `tier4_mythic_t3_4pc`: Same 4 Tier 4 specialists EACH upgraded with MythicProfile(tier=3),
+     using tightened RAI Amazing Initiative policy (`amazing_initiative_allow_sla=False`)
+  4. `tier4_mythic_t3_raw_sla_4pc`: Same 4 Tier 4 Mythic Tier 3 specialists under literal RAW
+     (`amazing_initiative_allow_sla=True`, permitting `(Sp)` Kinetic Blast on Amazing Initiative)
 
 Boss Strata (CR 12-14):
   - `high_ac_juggernaut`: High Full AC (34), Low Touch AC (12), SR 0, strong melee
@@ -56,6 +59,9 @@ TELEMETRY_KEYS: Tuple[str, ...] = (
     "mythic_surges_used",
     "mythic_surges_converted",
     "amazing_initiative_uses",
+    "amazing_initiative_spell_blocks",
+    "amazing_initiative_sla_blocks",
+    "amf_ability_blocks",
     "firearm_touch_shots",
     "firearm_misfires",
     "firearm_explosions",
@@ -211,7 +217,10 @@ def _make_core_baseline_slots() -> List[Tuple[str, CreatureV2, Optional[Tier4Com
     ]
 
 
-def _make_tier4_specialist_slots(mythic_tier: Optional[int] = None) -> List[Tuple[str, CreatureV2, Tier4CombatConfig]]:
+def _make_tier4_specialist_slots(
+    mythic_tier: Optional[int] = None,
+    amazing_initiative_allow_sla: bool = False,
+) -> List[Tuple[str, CreatureV2, Tier4CombatConfig]]:
     def _mprof(con_score: int) -> Optional[MythicProfile]:
         if mythic_tier is None:
             return None
@@ -261,6 +270,7 @@ def _make_tier4_specialist_slots(mythic_tier: Optional[int] = None) -> List[Tupl
         ),
         resource_pool=compute_resource_pool("gunslinger", level=12, ability_mod=3, current_points=1),
         mythic_profile=_mprof(16),
+        amazing_initiative_allow_sla=amazing_initiative_allow_sla,
     )
 
     # 2. Kineticist 12: Physical Composite Blast + Move Gather Power + Extended Range (1 raw infusion burn - 3 Infusion Spec = 0)
@@ -302,6 +312,7 @@ def _make_tier4_specialist_slots(mythic_tier: Optional[int] = None) -> List[Tupl
         ),
         kinetic_blast_config={"dmg_type": "bludgeoning", "materials": ("magic",)},
         mythic_profile=_mprof(20),
+        amazing_initiative_allow_sla=amazing_initiative_allow_sla,
     )
 
     # 3. Psychic 12: Thought+Emotion casting + Center Self + non-spell crossbow backup under fear disruption
@@ -347,6 +358,7 @@ def _make_tier4_specialist_slots(mythic_tier: Optional[int] = None) -> List[Tupl
         psychic_has_thought_component=True,
         psychic_has_emotion_component=True,
         mythic_profile=_mprof(14),
+        amazing_initiative_allow_sla=amazing_initiative_allow_sla,
     )
 
     # 4. ShadowWizard 12: Greater Shadow Evocation + Solid Shadows (80% reality live Will disbelief)
@@ -393,6 +405,7 @@ def _make_tier4_specialist_slots(mythic_tier: Optional[int] = None) -> List[Tupl
             "solid_shadows": True,
         },
         mythic_profile=_mprof(14),
+        amazing_initiative_allow_sla=amazing_initiative_allow_sla,
     )
 
     return [
@@ -796,7 +809,12 @@ def run_tier4_spatial_shapley_benchmark(seeds: Optional[List[int]] = None) -> Di
     parties: Dict[str, List[Tuple[str, CreatureV2, Optional[Tier4CombatConfig]]]] = {
         "core_baseline_4pc": _make_core_baseline_slots(),
         "tier4_specialist_4pc": _make_tier4_specialist_slots(mythic_tier=None),
-        "tier4_mythic_t3_4pc": _make_tier4_specialist_slots(mythic_tier=3),
+        "tier4_mythic_t3_4pc": _make_tier4_specialist_slots(
+            mythic_tier=3, amazing_initiative_allow_sla=False
+        ),
+        "tier4_mythic_t3_raw_sla_4pc": _make_tier4_specialist_slots(
+            mythic_tier=3, amazing_initiative_allow_sla=True
+        ),
     }
 
     bmap = BattleMap(14, 14)
@@ -950,6 +968,7 @@ def run_tier4_spatial_shapley_benchmark(seeds: Optional[List[int]] = None) -> Di
     comparisons = {
         "tier4_specialist_vs_core_baseline": _build_delta("tier4_specialist_4pc", "core_baseline_4pc"),
         "tier4_mythic_t3_vs_tier4_specialist": _build_delta("tier4_mythic_t3_4pc", "tier4_specialist_4pc"),
+        "tier4_mythic_t3_rai_vs_raw_sla": _build_delta("tier4_mythic_t3_4pc", "tier4_mythic_t3_raw_sla_4pc"),
     }
 
     elapsed = round(time.perf_counter() - t0, 3)

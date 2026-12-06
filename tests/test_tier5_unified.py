@@ -63,24 +63,24 @@ def test_rules_ir_v30_manifest_and_exports() -> None:
     manifest = json.loads((IR_DIR / "manifest.json").read_text(encoding="utf-8"))
     axioms_doc = json.loads((IR_DIR / "z3_lean_axioms.json").read_text(encoding="utf-8"))
 
-    assert manifest["version"] == "3.0.0"
+    assert manifest["version"] == "3.1.0"
     counts = manifest["counts"]
     assert counts["total_active_ir_records"] == 20484
     assert counts["rejected_records"] == 0
     assert counts["items_deferred_queue"] == 0
 
     fv = manifest["formal_verification"]
-    assert fv["lean4_theorems"] == 130
+    assert fv["lean4_theorems"] == 138
     assert fv["lean4_sorry_axioms"] == 0
-    assert fv["z3_tracked_axioms"] == 41
+    assert fv["z3_tracked_axioms"] == 42
     assert fv["z3_catalog_spells"] == 3069
 
-    assert axioms_doc["version"] == "3.0.0"
-    assert axioms_doc["z3_tracked_axioms"] == 41
-    assert len(axioms_doc["axioms"]) == 41
+    assert axioms_doc["version"] == "3.1.0"
+    assert axioms_doc["z3_tracked_axioms"] == 42
+    assert len(axioms_doc["axioms"]) == 42
     assert axioms_doc["z3_catalog_spells"] == 3069
-    assert axioms_doc["z3_verification_suite"]["legal_builds_passed"] == "18/18"
-    assert axioms_doc["z3_verification_suite"]["trap_builds_caught"] == "80/80"
+    assert axioms_doc["z3_verification_suite"]["legal_builds_passed"] == "19/19"
+    assert axioms_doc["z3_verification_suite"]["trap_builds_caught"] == "85/85"
 
     expected_jsonl = [
         ("artemis_bestiary_structured.jsonl", 3658),
@@ -228,12 +228,12 @@ def test_z3_3069_spells_and_80_traps() -> None:
     assert res_t80["status"] == "PROVEN_ILLEGAL_UNSAT"
     assert "A_MYTHIC_01" in core_t80, f"Expected A_MYTHIC_01 in {core_t80}"
 
-    # Verify full 18/18 legal + 80/80 trap report from prover suite
+    # Verify full 19/19 legal + 85/85 trap report from prover suite
     proof_report = json.loads((OUT_DIR / "pf1_z3_lean_proof_report.json").read_text(encoding="utf-8"))
-    assert proof_report["legal_total"] == 18
-    assert proof_report["legal_passed_z3_and_lean"] == 18
-    assert proof_report["traps_total"] == 80
-    assert proof_report["traps_caught_with_exact_axiom"] == 80
+    assert proof_report["legal_total"] == 19
+    assert proof_report["legal_passed_z3_and_lean"] == 19
+    assert proof_report["traps_total"] == 85
+    assert proof_report["traps_caught_with_exact_axiom"] == 85
 
 
 def test_live_sim_tier4_combat_hooks() -> None:
@@ -690,6 +690,53 @@ def test_live_sim_tier4_combat_hooks() -> None:
     assert "fatigued" not in rage_imm.conditions.active_set()
 
 
+def test_ability_type_lattice_and_amazing_initiative_sla_policy() -> None:
+    from engine.ability_types import AbilityKind, resolve_ability_interaction
+    from engine.sim import can_counterspell_ability, is_antimagic_suppressed
+
+    matrix = json.loads((IR_DIR / "ability_type_matrix.json").read_text(encoding="utf-8"))
+    assert matrix["original_book_verified"] is False
+    assert len(matrix["profiles"]) == 7
+
+    # CRB Table: Special Ability Types & Paizo 2015 SLA Prerequisite FAQ
+    assert resolve_ability_interaction(AbilityKind.SPELL_LIKE, "counterspellable").allowed is False
+    assert resolve_ability_interaction(AbilityKind.SPELL_LIKE, "accepts_standard_metamagic").allowed is False
+    assert resolve_ability_interaction(AbilityKind.SPELL_LIKE, "satisfies_named_spell_prereq").allowed is True
+    assert resolve_ability_interaction(AbilityKind.SPELL_LIKE, "satisfies_category_spell_prereq").allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_LIKE, "subject_to_sr", specific_overrides=["physical_kinetic_blast"]
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_LIKE, "amazing_initiative", policy="block_spells_and_sla"
+    ).allowed is False
+    raw_res = resolve_ability_interaction(
+        AbilityKind.SPELL_LIKE, "amazing_initiative", policy="raw_spells_only"
+    )
+    assert raw_res.allowed is True
+    assert raw_res.raw_vs_rai_ambiguous is True
+
+    # Live sim.py counterspell and AMF helpers (tested both inside and outside AMF)
+    assert can_counterspell_ability("spell_arcane") is True
+    assert can_counterspell_ability("sp") is False
+    amf_spec = CreatureV2(name="AMFUnit", cr=10.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=18, touch_ac=12, fort=6, ref=5, will=6, cmd=18, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1)
+    amf_unit = attach_tier4_config(UnitV2(uid=99, team=0, spec=amf_spec, x=0, y=0, hp=80), Tier4CombatConfig(in_antimagic_field=True))
+    non_amf_unit = UnitV2(uid=98, team=0, spec=amf_spec, x=1, y=0, hp=80)
+    assert is_antimagic_suppressed("sp", actor=amf_unit) is True
+    assert is_antimagic_suppressed("su", actor=amf_unit) is True
+    assert is_antimagic_suppressed("ex", actor=amf_unit) is False
+    assert is_antimagic_suppressed("sp", actor=non_amf_unit) is False
+
+    # Verify tightened RAI vs literal RAW Mythic Tier 3 Shapley comparison report
+    shap = json.loads((OUT_DIR / "pf1_tier4_spatial_shapley_report.json").read_text(encoding="utf-8"))
+    assert shap["original_book_verified"] is False
+    assert shap["max_efficiency_error"] < 1e-9
+    rai = shap["parties"]["tier4_mythic_t3_4pc"]
+    raw_sla = shap["parties"]["tier4_mythic_t3_raw_sla_4pc"]
+    assert rai["overall"]["full_party_telemetry_totals"]["amazing_initiative_sla_blocks"] > 0
+    assert raw_sla["overall"]["full_party_telemetry_totals"]["amazing_initiative_sla_blocks"] == 0
+    assert rai["overall"]["shapley"]["Kineticist_12"]["phi"] < raw_sla["overall"]["shapley"]["Kineticist_12"]["phi"]
+
+
 if __name__ == "__main__":
     tests = [
         ("test_rules_ir_v30_manifest_and_exports", test_rules_ir_v30_manifest_and_exports),
@@ -698,6 +745,7 @@ if __name__ == "__main__":
         ("test_all22_official_aps_plus_emerald_spire", test_all22_official_aps_plus_emerald_spire),
         ("test_z3_3069_spells_and_80_traps", test_z3_3069_spells_and_80_traps),
         ("test_live_sim_tier4_combat_hooks", test_live_sim_tier4_combat_hooks),
+        ("test_ability_type_lattice_and_amazing_initiative_sla_policy", test_ability_type_lattice_and_amazing_initiative_sla_policy),
     ]
     for name, fn in tests:
         fn()

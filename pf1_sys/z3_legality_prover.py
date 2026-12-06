@@ -278,6 +278,13 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "errata_url": None, "lean_theorem": None,
         "rule": "Early firearms target touch AC only within 1st range increment (5 increments for advanced); broken firearms explode on misfire; Grit/Panache max == max(1, Wis/Cha mod); immediate rage cycling requires fatigue immunity.",
     },
+    "A_ABILITY_TYPE_01": {
+        "source_book": "Core Rulebook / Paizo 2015 SLA Prerequisite FAQ / Ultimate Magic / Mythic Adventures",
+        "page_ref": "CRB p. 221-222 (Table: Special Ability Types), p. 242; Paizo 2015 SLA FAQ; UM p. 10; MA p. 15",
+        "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+        "lean_theorem": None,
+        "rule": "Universal Ability-Type (Spell vs Sp vs Su vs Ex) legality: category spell prereqs, standard metamagic feats, counterspelling, and un-overridden Spell Combat require true Spells (not Sp/Su/Ex/NA); named-spell prereqs and effect feats (Augment Summoning) allow Spells or Sp; Antimagic Field blocks Spells/Sp/Su (only Ex/NA function); Amazing Initiative blocks Spells always and blocks Sp when policy=='block_spells_and_sla'.",
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -901,8 +908,24 @@ class MythicClaim:
     claimed_surge_die_sides: int = 0
     amazing_initiative_casts_spell: bool = False
     amazing_initiative_used: bool = False
+    amazing_initiative_uses_sla: bool = False
+    amazing_initiative_policy: str = "block_spells_and_sla"  # "block_spells_and_sla" | "raw_spells_only"
     mythic_paths_count: int = 1
     takes_mythic_feat: bool = False
+
+
+@dataclass
+class AbilityTypeClaim:
+    ability_kind: str = "sp"  # "spell_arcane" | "spell_divine" | "spell_psychic" | "sp" | "su" | "ex" | "na"
+    uses_for_category_spell_prereq: bool = False
+    uses_for_named_spell_prereq: bool = False
+    applies_standard_metamagic_feat: bool = False
+    attempts_counterspell: bool = False
+    uses_inside_antimagic_field: bool = False
+    uses_with_spell_combat_without_override: bool = False
+    uses_with_amazing_initiative: bool = False
+    amazing_initiative_policy: str = "block_spells_and_sla"  # "block_spells_and_sla" | "raw_spells_only"
+    claims_effect_feat_like_augment_summoning: bool = False
 
 
 @dataclass
@@ -955,10 +978,12 @@ class BuildSpec:
     use_fractional_bonuses: bool = False
     sacred_summons_claim: Optional[SacredSummonsClaim] = None
     exploit_claim: Optional[ExploitClaim] = None
-    # Tier 4: Occult/Psychic/Kineticist, Mythic Adventures, Firearms & Class Pools/Rage Cycling
+    # Tier 4: Occult/Psychic/Kineticist, Mythic Adventures, Firearms & Class Pools/Rage Cycling, Universal Ability Types
     occult_claim: Optional[OccultClaim] = None
     mythic_claim: Optional[MythicClaim] = None
     pool_and_firearm_claim: Optional[PoolAndFirearmClaim] = None
+    ability_type_claim: Optional[AbilityTypeClaim] = None
+    ability_type_claims: List[AbilityTypeClaim] = field(default_factory=list)
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -1727,12 +1752,25 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     active_arch_ids = {a["id"] for a in resolved_archs}
     all_slots = _build_feat_slots(norm_levels, spec.level, race_bonus_feats, active_arch_ids, norm_progression=norm_progression)
 
+    all_ability_type_claims: List[AbilityTypeClaim] = []
+    if spec.ability_type_claim is not None:
+        all_ability_type_claims.append(spec.ability_type_claim)
+    if spec.ability_type_claims:
+        all_ability_type_claims.extend(spec.ability_type_claims)
+
+    has_sla_named_spell_prereq = any(
+        (atc.ability_kind or "").strip().lower() in ("spell_arcane", "spell_divine", "spell_psychic", "sp")
+        and atc.uses_for_named_spell_prereq
+        for atc in all_ability_type_claims
+    )
+
     has_swash_finesse = norm_levels.get("class:swashbuckler", 0) >= 1
     max_caster_lvl = max((lvl for cid, lvl in norm_levels.items() if cid in CLASS_CASTING_PROFILE), default=0)
     has_abundant_or_dd = (
         norm_levels.get("class:monk", 0) >= 12
         or norm_levels.get("class:unchained_monk", 0) >= 12
         or any(sp.strip().lower() == "dimension door" for _, sp in spec.spells_cast)
+        or has_sla_named_spell_prereq
     )
     has_companion_or_familiar = any(norm_levels.get(cid, 0) > 0 for cid in COMPANION_OR_FAMILIAR_CLASSES)
 
@@ -2616,6 +2654,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_MYTHIC_01",
                 "Amazing Initiative extra standard action cannot be used to cast a spell (MA p. 15).",
             )
+            mc_ai_policy = (mc.amazing_initiative_policy or "block_spells_and_sla").strip().lower()
+            if mc_ai_policy == "block_spells_and_sla":
+                track(
+                    z3.Not(z3.BoolVal(mc.amazing_initiative_uses_sla)),
+                    "A_MYTHIC_01",
+                    "Amazing Initiative extra standard action cannot be used for a spell-like ability under block_spells_and_sla policy (MA p. 15).",
+                )
 
     # H. Tier 4 Firearms, Grit/Panache Pools & Rage Cycling (A_POOL_01)
     if spec.pool_and_firearm_claim is not None:
@@ -2661,6 +2706,76 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_POOL_01",
                 "Immediate Barbarian rage cycling requires fatigue immunity (CRB p. 32).",
             )
+
+    # I. Tier 4 Universal Ability-Type Legality: Spell vs Sp vs Su vs Ex vs NA (A_ABILITY_TYPE_01)
+    if all_ability_type_claims:
+        valid_ability_kinds = {"spell_arcane", "spell_divine", "spell_psychic", "sp", "su", "ex", "na"}
+        valid_ai_policies = {"block_spells_and_sla", "raw_spells_only"}
+        for atc in all_ability_type_claims:
+            kind = (atc.ability_kind or "sp").strip().lower()
+            ai_policy = (atc.amazing_initiative_policy or "block_spells_and_sla").strip().lower()
+            track(
+                z3.BoolVal(kind in valid_ability_kinds),
+                "A_ABILITY_TYPE_01",
+                f"Ability kind '{atc.ability_kind}' must be one of {sorted(valid_ability_kinds)} (CRB p. 221-222).",
+            )
+            track(
+                z3.BoolVal(ai_policy in valid_ai_policies),
+                "A_ABILITY_TYPE_01",
+                f"Amazing Initiative policy '{atc.amazing_initiative_policy}' must be one of {sorted(valid_ai_policies)}.",
+            )
+            is_spell = kind in ("spell_arcane", "spell_divine", "spell_psychic")
+            is_sp = kind == "sp"
+            is_nonmagical = kind in ("ex", "na")
+            if atc.uses_for_category_spell_prereq:
+                track(
+                    z3.BoolVal(is_spell),
+                    "A_ABILITY_TYPE_01",
+                    f"Ability kind '{kind}' cannot satisfy category spell prerequisites ('cast Nth-level spells'); only true spells qualify (Paizo 2015 SLA FAQ).",
+                )
+            if atc.uses_for_named_spell_prereq:
+                track(
+                    z3.BoolVal(is_spell or is_sp),
+                    "A_ABILITY_TYPE_01",
+                    f"Ability kind '{kind}' cannot satisfy a named-spell prerequisite; only true spells or SLAs qualify (Paizo 2015 SLA FAQ).",
+                )
+            if atc.applies_standard_metamagic_feat:
+                track(
+                    z3.BoolVal(is_spell),
+                    "A_ABILITY_TYPE_01",
+                    f"Standard metamagic feats apply only to true spells, not '{kind}' (CRB p. 221-222; use Empower/Quicken SLA instead).",
+                )
+            if atc.attempts_counterspell:
+                track(
+                    z3.BoolVal(is_spell),
+                    "A_ABILITY_TYPE_01",
+                    f"Counterspelling applies only to true spells; '{kind}' cannot counterspell or be counterspelled (CRB p. 221-222).",
+                )
+            if atc.uses_inside_antimagic_field:
+                track(
+                    z3.BoolVal(is_nonmagical),
+                    "A_ABILITY_TYPE_01",
+                    f"Ability kind '{kind}' is suppressed inside an Antimagic Field; only Extraordinary (ex) and Natural (na) abilities function (CRB p. 221-222, p. 242).",
+                )
+            if atc.uses_with_spell_combat_without_override:
+                track(
+                    z3.BoolVal(is_spell),
+                    "A_ABILITY_TYPE_01",
+                    f"Magus Spell Combat without an explicit override applies only to true spells, not '{kind}' (UM p. 10).",
+                )
+            if atc.uses_with_amazing_initiative:
+                ai_allowed = (not is_spell) and (not (is_sp and ai_policy == "block_spells_and_sla"))
+                track(
+                    z3.BoolVal(ai_allowed),
+                    "A_ABILITY_TYPE_01",
+                    f"Amazing Initiative extra standard action cannot be used with '{kind}' under policy '{ai_policy}' (MA p. 15).",
+                )
+            if atc.claims_effect_feat_like_augment_summoning:
+                track(
+                    z3.BoolVal(is_spell or is_sp),
+                    "A_ABILITY_TYPE_01",
+                    f"Effect-modifying feats such as Augment Summoning apply only to spells or SLAs, not '{kind}' (Paizo FAQ).",
+                )
 
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!
@@ -3116,6 +3231,24 @@ def run_benchmark_suite() -> Dict[str, Any]:
                 ("class:psychic", "Abjuring Step"),
             ],
         ),
+        BuildSpec(
+            name="Legal_19_SLA_NamedPrereq_AugmentSummoning_And_ExInAMF",
+            level=7,
+            class_levels={"class:summoner": 7},
+            base_abilities={"str": 10, "dex": 14, "con": 14, "int": 12, "wis": 10, "cha": 18},
+            feats=["Spell Focus", "Augment Summoning", "Dimensional Agility"],
+            ability_type_claim=AbilityTypeClaim(
+                ability_kind="sp",
+                uses_for_named_spell_prereq=True,
+                claims_effect_feat_like_augment_summoning=True,
+            ),
+            ability_type_claims=[
+                AbilityTypeClaim(
+                    ability_kind="ex",
+                    uses_inside_antimagic_field=True,
+                ),
+            ],
+        ),
     ]
 
     # 35 Adversarial Traps = original 22 + ALL 13 RedTeam-2 confirmed cracks!
@@ -3206,6 +3339,12 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_78_POOL01_Barbarian_RageCycling_NoFatigueImmunity", "A_POOL_01", BuildSpec("T78", 8, {"class:barbarian": 8}, pool_and_firearm_claim=PoolAndFirearmClaim(rage_cycles_immediately=True, has_fatigue_immunity=False))),
         ("Trap_79_SPELL01_ArtemisDeltaSpell_WrongClass", "A_SPELL_01", BuildSpec("T79", 7, {"class:wizard": 7}, base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10}, spells_cast=[("class:wizard", "Armor of Darkness")])),
         ("Trap_80_OCCULT01_Kineticist20_OverDailyBurnCap_And_MythicTier11", "A_MYTHIC_01", BuildSpec("T80", 20, {"class:kineticist": 20}, base_abilities={"str": 10, "dex": 16, "con": 20, "int": 10, "wis": 12, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=20, con_mod=5, burn_this_round=7, total_burn_today=8, claimed_nonlethal_burn=160), mythic_claim=MythicClaim(mythic_tier=11))),
+        # --- 5 UNIVERSAL ABILITY-TYPE (SPELL vs Sp vs Su vs Ex) ADVERSARIAL TRAPS ---
+        ("Trap_81_ABTYPE01_SLA_EarlyEntry_CategoryPrereq_MysticTheurge", "A_ABILITY_TYPE_01", BuildSpec("T81", 4, {"class:wizard": 1, "class:cleric": 3}, race="Aasimar", ability_type_claim=AbilityTypeClaim(ability_kind="sp", uses_for_category_spell_prereq=True))),
+        ("Trap_82_ABTYPE01_StandardMetamagic_On_SLA", "A_ABILITY_TYPE_01", BuildSpec("T82", 7, {"class:wizard": 7}, feats=["Empower Spell"], ability_type_claim=AbilityTypeClaim(ability_kind="sp", applies_standard_metamagic_feat=True))),
+        ("Trap_83_ABTYPE01_Counterspell_Against_Or_With_SLA", "A_ABILITY_TYPE_01", BuildSpec("T83", 7, {"class:wizard": 7}, ability_type_claim=AbilityTypeClaim(ability_kind="sp", attempts_counterspell=True))),
+        ("Trap_84_ABTYPE01_AmazingInitiative_KineticBlast_SLA_Blocked", "A_MYTHIC_01", BuildSpec("T84", 10, {"class:kineticist": 10}, base_abilities={"str": 10, "dex": 16, "con": 20, "int": 10, "wis": 12, "cha": 10}, mythic_claim=MythicClaim(mythic_tier=3, mythic_power_spent=5, claimed_surge_die_sides=6, amazing_initiative_used=True, amazing_initiative_casts_spell=False, amazing_initiative_uses_sla=True, amazing_initiative_policy="block_spells_and_sla"), ability_type_claim=AbilityTypeClaim(ability_kind="sp", uses_with_amazing_initiative=True, amazing_initiative_policy="block_spells_and_sla"))),
+        ("Trap_85_ABTYPE01_Supernatural_Or_SLA_Inside_AntimagicField", "A_ABILITY_TYPE_01", BuildSpec("T85", 10, {"class:paladin": 10}, ability_type_claim=AbilityTypeClaim(ability_kind="su", uses_inside_antimagic_field=True))),
     ]
 
     legal_results = []
