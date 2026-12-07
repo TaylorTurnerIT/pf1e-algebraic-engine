@@ -615,6 +615,10 @@ class UnitBeliefV2:
     last_known_z: int = 0
     pos_uncertainty_radius: int = 0
     believed_hidden: bool = False
+    # Strictly zero-leak observed combat threat & active buffs (populated ONLY from CombatEvents)
+    observed_damage_dealt: float = 0.0
+    observed_buffs: Set[str] = field(default_factory=set)
+    observed_kills: int = 0
     # Populated ONLY in "omniscient" mode by _unlock_all_exact
     known_spec_override: Optional[CreatureV2] = None
 
@@ -686,6 +690,9 @@ class UnitBeliefV2:
             last_known_z=self.last_known_z,
             pos_uncertainty_radius=self.pos_uncertainty_radius,
             believed_hidden=self.believed_hidden,
+            observed_damage_dealt=self.observed_damage_dealt,
+            observed_buffs=set(self.observed_buffs),
+            observed_kills=self.observed_kills,
             known_spec_override=self.known_spec_override,
         )
 
@@ -973,6 +980,8 @@ class BeliefBoardV2:
             self._handle_save(ev)
         elif kind == "cast_buff":
             self._handle_cast_buff(ev)
+        elif kind == "dispel":
+            self._handle_dispel(ev)
         elif kind == "cast_spell":
             self._handle_cast_spell(ev)
         elif kind == "regen":
@@ -1126,6 +1135,7 @@ class BeliefBoardV2:
             b = self.beliefs[ev.actor_uid]
             raw = float(max(0, int(ev.dmg_dealt) + int(ev.dmg_blocked)))
             if raw > 0.0:
+                b.observed_damage_dealt += float(max(0, int(ev.dmg_dealt)))
                 if any(tok in det for tok in ("aoe", "breath", "burst", "cone", "line")):
                     b.observed_aoe_dmg = (
                         raw if b.observed_aoe_dmg is None else (0.5 * b.observed_aoe_dmg + 0.5 * raw)
@@ -1244,6 +1254,7 @@ class BeliefBoardV2:
         b = self.beliefs[tgt_uid]
         raw_name = ev.detail.strip() or "buff"
         det = raw_name.lower()
+        b.observed_buffs.add(raw_name)
 
         if "blur" in det:
             b.observed_concealment = max(b.observed_concealment, 0.20)
@@ -1311,6 +1322,20 @@ class BeliefBoardV2:
             b.fort.widen_on_epoch(shift=save_shift)
             b.ref.widen_on_epoch(shift=save_shift)
             b.will.widen_on_epoch(shift=save_shift)
+
+    def _handle_dispel(self, ev: CombatEvent) -> None:
+        if ev.target_uid not in self.beliefs:
+            return
+        b = self.beliefs[ev.target_uid]
+        raw_name = ev.detail.strip()
+        if raw_name:
+            b.observed_buffs = {bn for bn in b.observed_buffs if bn.lower() != raw_name.lower()}
+            det = raw_name.lower()
+            if "blur" in det or "displacement" in det:
+                b.observed_concealment = 0.0
+        msg = b.ac.start_new_epoch(f"dispel:{raw_name or 'magic'}", delta_hint=-2)
+        self.total_epoch_transitions += 1
+        self.tms_log.append(f"R{ev.round_num} [{b.name}] {msg}")
 
     def _handle_cast_spell(self, ev: CombatEvent) -> None:
         if ev.actor_uid not in self.beliefs:

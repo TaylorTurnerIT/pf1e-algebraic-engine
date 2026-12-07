@@ -37,7 +37,12 @@ from engine.dependents import (
     validate_summon_placement,
     validate_summoner_eidolon_sla_concurrency,
 )
-from engine.maneuvers import resolve_combat_maneuver, resolve_umr_grab_and_constrict
+from engine.maneuvers import (
+    MANEUVER_ACTION_ORDER,
+    attacker_has_improved_maneuver,
+    resolve_combat_maneuver,
+    resolve_umr_grab_and_constrict,
+)
 from engine.mythic_and_pools import (
     FirearmSpec,
     MYTHIC_POOL_OVERRIDE_ENGINE,
@@ -97,6 +102,7 @@ from engine.types import (
     SummonSpec,
     TileModifier,
     UnitV2,
+    infer_buff_duration_minutes,
     is_personal_range_buff,
 )
 
@@ -2607,6 +2613,7 @@ def _apply_damage_and_emit(
     """Applies exact PF1e Swarm immunity, DR, energy immunity/resistance/vulnerability, undead polarity, precision-before-DR, and regen suppression."""
     if not target.alive:
         return 0
+    was_alive = True
     raw_i = max(1, int(round(raw_dmg)))
     blocked = 0
     dealt = raw_i
@@ -2796,6 +2803,25 @@ def _apply_damage_and_emit(
         ),
         boards,
     )
+    per_u = stats.get("_per_unit")
+    if isinstance(per_u, dict):
+        if attacker.uid in per_u:
+            per_u[attacker.uid]["damage_dealt"] += dealt
+        if target.uid in per_u:
+            per_u[target.uid]["damage_taken"] += dealt
+        if was_alive and not target.alive:
+            if attacker.uid in per_u and attacker.uid != target.uid:
+                per_u[attacker.uid]["kills"] += 1
+            if target.uid in per_u:
+                per_u[target.uid]["ko_count"] += 1
+    if was_alive and not target.alive and units is not None:
+        # Release any unit grappled by the KO'd grappler!
+        for other in units:
+            if other.grappler_uid == target.uid:
+                other.grappler_uid = -1
+                other.grappled_turns = 0
+                other.conditions.durations.pop("grappled", None)
+                other.conditions.durations.pop("pinned", None)
     return dealt
 
 
@@ -2998,11 +3024,13 @@ def _resolve_single_attack(
     is_nat1 = d20 == 1
     is_nat20 = d20 == 20
     prone_atk_pen = -4 if (attacker.prone and not is_ranged_atk) else 0
+    grap_atk_pen = -2 if (attacker.grappled_turns > 0 and "grappled" not in attacker.conditions.active_set()) else 0
+    disarm_atk_pen = -4 if (attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured") else 0
     # Tier 2.1: Hunter Tactics / Teamwork Feats (Pack Flanking + Outflank + Precise Strike)
     flank_bonus, outflank_crit_aoo, precise_strike_dmg = resolve_teamwork_flank_bonus(
         attacker, target, units, bmap, flanking
     )
-    bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + uw_atk_pen + eitr_atk_pen + atk_cond_pens["attack"]
+    bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + grap_atk_pen + disarm_atk_pen + uw_atk_pen + eitr_atk_pen + atk_cond_pens["attack"]
     total = d20 + bonus
     hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
     if (not hit) and (not is_nat1) and (_get_t4_attr(attacker, "mythic_profile", None) is not None):
@@ -3053,6 +3081,8 @@ def _resolve_single_attack(
             dmg_spec = base_bomb_part
     dmg_cond_pen = atk_cond_pens.get("damage", 0) if not atk_spec.is_spell else 0
     base_roll = max(1.0, (dmg_spec + dmg_cond_pen) * float(rng.uniform(0.78, 1.22)) + eitr_dmg_bonus)
+    if attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured":
+        base_roll = max(1.0, base_roll * 0.45)
     if uw_slashing_bludgeon:
         base_roll = max(1.0, base_roll * 0.5)
     mults: List[int] = [] if manyshot_secondary else (list(extra_multipliers) if extra_multipliers else [])
@@ -3135,6 +3165,8 @@ def _resolve_single_attack(
                 handle_owner_ko_dependents(target, units, None, stats)
     if dealt > 0 and atk_spec.has_grab and not shadow_disbelieved_atk and target.alive and target.grappled_turns == 0:
         g_out, c_dealt = resolve_umr_grab_and_constrict(attacker, target, rng, constrict_dmg=attacker.spec.constrict_dmg)
+        if g_out.success:
+            target.grappler_uid = attacker.uid
         if c_dealt > 0:
             stats["constrict_dmg_dealt"] = stats.get("constrict_dmg_dealt", 0) + c_dealt
     if dealt > 0 and atk_spec.has_trip and not shadow_disbelieved_atk and target.alive and not target.prone and target.z == 0:
@@ -3256,15 +3288,57 @@ def _place_team(
     team: int,
     start_uid: int,
     bmap: BattleMap,
+    existing_units: Optional[List[UnitV2]] = None,
 ) -> List[UnitV2]:
-    """Deterministic clean multi-square placement on left (team 0) or right (team 1) of map."""
+    """Deterministic clean multi-square placement on left (team 0) or right (team 1) of map.
+
+    Supports 1..12+ units (including 3-8 PC parties + companions) and optional persistent
+    `existing_units` whose HP, spell slots, active buffs, conditions, wards, and consumables
+    are preserved verbatim without overwriting `spec.hp`.
+    """
     units: List[UnitV2] = []
     occ: set = set()
-    x_cols = (1, 2, 0, 3) if team == 0 else (bmap.width - 2, bmap.width - 3, bmap.width - 1, bmap.width - 4)
+    if team == 0:
+        x_cols = tuple(c for c in (1, 2, 0, 3, 4) if c < bmap.width)
+    else:
+        x_cols = tuple(c for c in (bmap.width - 2, bmap.width - 3, bmap.width - 1, bmap.width - 4, bmap.width - 5) if c >= 0)
     y_center = bmap.height // 2
-    y_offsets = [0, -2, 2, -4, 4, -1, 1, -3, 3]
+    y_offsets: List[int] = [0, -2, 2, -4, 4, -1, 1, -3, 3]
+    for step in range(5, bmap.height):
+        for sgn in (-1, 1):
+            cand = sgn * step
+            if 0 <= y_center + cand < bmap.height:
+                y_offsets.append(cand)
 
-    for idx, sp in enumerate(specs):
+    src_items: List[Tuple[CreatureV2, Optional[UnitV2]]] = (
+        [(eu.spec, eu) for eu in existing_units]
+        if existing_units is not None
+        else [(sp, None) for sp in specs]
+    )
+
+    def _make_placed(idx: int, sp: CreatureV2, old: Optional[UnitV2], ax: int, ay: int) -> UnitV2:
+        if old is not None:
+            u = old.copy()
+            u.uid = start_uid + idx
+            u.team = team
+            u.x = ax
+            u.y = ay
+            u.z = 0
+            u.aoo_left = effective_aoos_per_round(u.spec)
+            u.fled = False
+            u.charge_ac_pen = 0
+            u.total_def = 0
+            u.ready_interrupt = False
+            u.pending_cast = None
+            u.grappler_uid = -1
+            u.grappled_turns = 0
+            return u
+        return UnitV2(
+            uid=start_uid + idx, team=team, spec=sp,
+            x=ax, y=ay, z=0, hp=sp.hp, aoo_left=effective_aoos_per_round(sp),
+        )
+
+    for idx, (sp, old) in enumerate(src_items):
         fp = sp.footprint
         placed = False
         for xc in x_cols:
@@ -3274,12 +3348,7 @@ def _place_team(
                 tiles = {(ax + dx, ay + dy) for dx in range(fp) for dy in range(fp)}
                 if not bmap.footprint_blocked(ax, ay, fp) and not (tiles & occ):
                     occ |= tiles
-                    units.append(
-                        UnitV2(
-                            uid=start_uid + idx, team=team, spec=sp,
-                            x=ax, y=ay, z=0, hp=sp.hp, aoo_left=effective_aoos_per_round(sp),
-                        )
-                    )
+                    units.append(_make_placed(idx, sp, old, ax, ay))
                     placed = True
                     break
             if placed:
@@ -3291,12 +3360,7 @@ def _place_team(
                     tiles = {(ax + dx, ay + dy) for dx in range(fp) for dy in range(fp)}
                     if not bmap.footprint_blocked(ax, ay, fp) and not (tiles & occ):
                         occ |= tiles
-                        units.append(
-                            UnitV2(
-                                uid=start_uid + idx, team=team, spec=sp,
-                                x=ax, y=ay, z=0, hp=sp.hp, aoo_left=effective_aoos_per_round(sp),
-                            )
-                        )
+                        units.append(_make_placed(idx, sp, old, ax, ay))
                         placed = True
                         break
                 if placed:
@@ -3336,12 +3400,14 @@ def run_battle_v2(
     team1_tier4: Optional[Sequence[Optional[Tier4CombatConfig]]] = None,
     tier4_by_name: Optional[Dict[str, Tier4CombatConfig]] = None,
     tier4_by_uid: Optional[Dict[int, Tier4CombatConfig]] = None,
+    initial_team0_units: Optional[List[UnitV2]] = None,
+    initial_team1_units: Optional[List[UnitV2]] = None,
 ) -> Dict[str, Any]:
     rng = np.random.default_rng(seed)
     bm = bmap.copy() if bmap is not None else BattleMap(12, 12)
 
-    t0_units = _place_team(team0_specs, team=0, start_uid=0, bmap=bm)
-    t1_units = _place_team(team1_specs, team=1, start_uid=100, bmap=bm)
+    t0_units = _place_team(team0_specs, team=0, start_uid=0, bmap=bm, existing_units=initial_team0_units)
+    t1_units = _place_team(team1_specs, team=1, start_uid=100, bmap=bm, existing_units=initial_team1_units)
     units = t0_units + t1_units
     u_by_id = {u.uid: u for u in units}
 
@@ -3415,6 +3481,13 @@ def run_battle_v2(
         "summons_spawned": 0,
         "polymorphs_cast": 0,
         "images_popped": 0,
+        "maneuvers_attempted": 0,
+        "maneuvers_landed": 0,
+        "grapple_escapes": 0,
+        "dispels_cast": 0,
+        "dispels_landed": 0,
+        "spring_attacks": 0,
+        "consumables_used": 0,
         # Tier 4 opt-in telemetry counters
         "shadow_disbelief_rolls": 0,
         "shadow_disbelieved": 0,
@@ -3436,6 +3509,25 @@ def run_battle_v2(
         "firearm_explosions": 0,
         "turn_latencies_ms": [],
     }
+    per_unit_stats: Dict[int, Dict[str, Any]] = {
+        u.uid: {
+            "uid": u.uid,
+            "name": u.spec.name,
+            "team": u.team,
+            "damage_dealt": 0,
+            "damage_taken": 0,
+            "kills": 0,
+            "healing_done": 0,
+            "turns_acted": 0,
+            "ko_count": 0,
+            "maneuvers_landed": 0,
+            "dispels_landed": 0,
+            "spring_attacks": 0,
+            "consumables_used": 0,
+        }
+        for u in units
+    }
+    stats["_per_unit"] = per_unit_stats
     receipts: List[Dict[str, Any]] = []
     turn_snapshots: List[Dict[str, Any]] = []
 
@@ -3456,11 +3548,22 @@ def run_battle_v2(
             u.total_def = 0
             u.ready_interrupt = False
             u._psychic_centered_this_turn = False
+            if u.disarmed_turns > 0:
+                u.disarmed_turns -= 1
+            if u.grappled_turns > 0 and u.grappler_uid >= 0:
+                gr = u_by_id.get(u.grappler_uid)
+                if gr is None or not gr.alive or not can_melee_reach(gr, u, bm):
+                    u.grappled_turns = 0
+                    u.grappler_uid = -1
+                    u.conditions.durations.pop("grappled", None)
+                    u.conditions.durations.pop("pinned", None)
             for i in range(len(u.aoe_cds)):
                 if u.aoe_cds[i] > 0:
                     u.aoe_cds[i] -= 1
             for ab in u.active_buffs:
                 ab.turns_left -= 1
+                if ab.duration_minutes_left > 0.0:
+                    ab.duration_minutes_left = max(0.0, round(ab.duration_minutes_left - 0.1, 2))
             u.active_buffs = [ab for ab in u.active_buffs if ab.turns_left > 0 and (ab.mirror_images > 0 or "mirror image" not in ab.name.lower())]
             # Tick Summon duration & Polymorph duration cleanly
             if u.is_summon and u.summon_turns_left > 0:
@@ -3639,9 +3742,9 @@ def run_battle_v2(
             )
             if (not u.conditions.can_act()) and (not is_psychic_paralyzed):
                 continue
-            if u.grappled_turns > 0:
-                u.grappled_turns -= 1
-                continue
+            was_grappled_turn = (u.grappled_turns > 0) or ("grappled" in u.conditions.active_set())
+            if u.uid in per_unit_stats:
+                per_unit_stats[u.uid]["turns_acted"] += 1
 
             ctrl = controllers[u.team]
             # Exact set of same-team allies who have NOT acted yet this round (prevents useless delays!)
@@ -3690,7 +3793,7 @@ def run_battle_v2(
 
             prev_pos = (u.x, u.y)
             prev_z = u.z
-            moved = (act.dest != prev_pos) or (act.dest_z != prev_z)
+            moved = ((act.dest != prev_pos) or (act.dest_z != prev_z)) and (act.kind != "spring_attack")
             moved_action = False
             eff_aoos = 0
             charge_diff_blocked = False
@@ -3796,6 +3899,186 @@ def run_battle_v2(
             elif act.kind == "ready_interrupt" and not physical_blocked:
                 u.action_budget.spend_standard()
                 u.ready_interrupt = True
+
+            elif act.kind == "spring_attack" and not physical_blocked and not was_grappled_turn:
+                # Exact PF1e Spring Attack (CRB p. 134) & Spring-Heeled Reaping (up to 2 targets along path).
+                # Zero AoOs from struck targets; 1PP blocks Vital Strike, EitR 2021 permits Vital Strike!
+                spd_raw = u.spec.land_sq if u.spec.land_sq > 0 else u.spec.fly_sq
+                speed_mult = u.conditions.speed_multiplier()
+                max_spd = min(spd_raw, 14) if speed_mult >= 1.0 else max(1, int(min(spd_raw, 14) * speed_mult))
+                strike_pos = act.aoe_center if act.aoe_center != (-1, -1) else prev_pos
+                end_pos = act.dest
+                d_in = max(abs(strike_pos[0] - prev_pos[0]), abs(strike_pos[1] - prev_pos[1]))
+                d_out = max(abs(end_pos[0] - strike_pos[0]), abs(end_pos[1] - strike_pos[1]))
+                if (
+                    u.action_budget.can_spend_full_round()
+                    and not is_staggered
+                    and (d_in + d_out) <= max_spd
+                    and not bm.footprint_blocked(strike_pos[0], strike_pos[1], u.spec.footprint)
+                    and not bm.footprint_blocked(end_pos[0], end_pos[1], u.spec.footprint)
+                ):
+                    u.action_budget.spend_full_round()
+                    if u.hidden and not any("greater invisibility" in ab.name.lower() for ab in u.active_buffs):
+                        u.hidden = False
+                        _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=u.uid, detail=f"{u.x},{u.y},{u.z}"), boards)
+                    u.x, u.y = strike_pos[0], strike_pos[1]
+                    threat_grid.update_unit(u)
+                    targets_to_hit: List[UnitV2] = []
+                    t1 = u_by_id.get(act.target_uid)
+                    if t1 and t1.alive and can_melee_reach(u, t1, bm):
+                        targets_to_hit.append(t1)
+                    if act.ability_idx > 0:
+                        t2 = u_by_id.get(act.ability_idx - 1)
+                        if t2 and t2.alive and t2.uid != act.target_uid and can_melee_reach(u, t2, bm):
+                            targets_to_hit.append(t2)
+                    if targets_to_hit and u.spec.melee_single is not None:
+                        stats["spring_attacks"] += 1
+                        if u.uid in per_unit_stats:
+                            per_unit_stats[u.uid]["spring_attacks"] += 1
+                        vs_mult = _resolve_eitr_vital_strike_mult(u, "spring_attack")
+                        vs_extra = [vs_mult] if vs_mult is not None else None
+                        for t_hit in targets_to_hit:
+                            flk = is_flanking_v2(u, t_hit, units, bm)
+                            stats["total_melee_attacks"] += 1
+                            if flk:
+                                stats["flank_attacks"] += 1
+                            _resolve_single_attack(
+                                u, u.spec.melee_single, t_hit, units, bm, boards, rng, rnd, stats,
+                                flanking=flk, extra_multipliers=vs_extra,
+                            )
+                            if not t_hit.alive:
+                                threat_grid.update_unit(t_hit)
+                                for _dep in units:
+                                    if not _dep.alive:
+                                        threat_grid.update_unit(_dep)
+                    # Complete retreat half of Spring Attack (non-struck enemies may provoke if path_aoos > 0)
+                    if u.alive and end_pos != (u.x, u.y):
+                        occ_end = any(
+                            o.alive and o.uid != u.uid and o.z == u.z
+                            and (set(o.footprint_tiles()) & set(u.footprint_tiles(end_pos[0], end_pos[1])))
+                            for o in units
+                        )
+                        if not occ_end:
+                            if act.path_aoos > 0:
+                                _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=act.path_aoos)
+                            if u.alive:
+                                u.x, u.y = end_pos[0], end_pos[1]
+                                threat_grid.update_unit(u)
+
+            elif act.kind == "maneuver" and not physical_blocked:
+                m_idx = int(act.ability_idx)
+                if 0 <= m_idx < len(MANEUVER_ACTION_ORDER):
+                    m_name = MANEUVER_ACTION_ORDER[m_idx]
+                    eitr_u = bool(_get_t4_attr(u, "use_elephant_in_the_room", False))
+                    u.action_budget.spend_standard()
+                    stats["maneuvers_attempted"] += 1
+                    if m_name == "escape_grapple":
+                        gr_tgt = u_by_id.get(u.grappler_uid)
+                        if gr_tgt is None or not gr_tgt.alive:
+                            enemies_adj = [e for e in units if e.alive and e.team != u.team and can_melee_reach(e, u, bm)]
+                            gr_tgt = enemies_adj[0] if enemies_adj else None
+                        if gr_tgt is None:
+                            u.grappled_turns = 0
+                            u.grappler_uid = -1
+                            u.conditions.durations.pop("grappled", None)
+                            u.conditions.durations.pop("pinned", None)
+                            stats["grapple_escapes"] += 1
+                        else:
+                            m_out = resolve_combat_maneuver(u, gr_tgt, "escape_grapple", rng, bmap=bm, units=units, use_elephant_in_the_room=eitr_u)
+                            if m_out.success:
+                                u.grappler_uid = -1
+                                stats["maneuvers_landed"] += 1
+                                stats["grapple_escapes"] += 1
+                                if u.uid in per_unit_stats:
+                                    per_unit_stats[u.uid]["maneuvers_landed"] += 1
+                    else:
+                        tgt = u_by_id.get(act.target_uid)
+                        if tgt and tgt.alive and can_melee_reach(u, tgt, bm):
+                            aoo_pen = 0
+                            if not attacker_has_improved_maneuver(u, m_name, free_rider=False, use_elephant_in_the_room=eitr_u):
+                                if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
+                                    aoo_pen = _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
+                            if u.alive:
+                                m_out = resolve_combat_maneuver(
+                                    u, tgt, m_name, rng, bmap=bm, units=units,
+                                    cmb_bonus=u.buff_atk_bonus() - aoo_pen,
+                                    use_elephant_in_the_room=eitr_u,
+                                )
+                                if m_out.success:
+                                    stats["maneuvers_landed"] += 1
+                                    if u.uid in per_unit_stats:
+                                        per_unit_stats[u.uid]["maneuvers_landed"] += 1
+                                    if m_name == "trip":
+                                        stats["trips_landed"] += 1
+                                    elif m_name == "grapple":
+                                        tgt.grappler_uid = u.uid
+                                        if u.spec.constrict_dmg > 0.0 and tgt.alive:
+                                            c_dmg = _apply_damage_and_emit(
+                                                u, tgt, u.spec.constrict_dmg, "bludgeoning", frozenset(), 0.0,
+                                                rnd, boards, rng, stats, units=units, threat_grid=threat_grid,
+                                            )
+                                            stats["constrict_dmg_dealt"] = stats.get("constrict_dmg_dealt", 0) + c_dmg
+                                    elif m_name == "disarm":
+                                        tgt.disarmed_turns = max(tgt.disarmed_turns, 2)
+                                    elif m_name == "bull_rush":
+                                        threat_grid.update_unit(tgt)
+                                    if not tgt.alive:
+                                        threat_grid.update_unit(tgt)
+
+            elif act.kind == "consumable" and not is_nauseated and not is_panicked and not is_psychic_paralyzed:
+                c_idx = int(act.ability_idx)
+                if 0 <= c_idx < len(u.combat_consumables):
+                    c_item = u.combat_consumables[c_idx]
+                    if int(c_item.get("qty", 0)) > 0:
+                        is_actual_potion = bool(c_item.get("is_potion", True)) and not bool(c_item.get("is_extract", False))
+                        has_accel = any("accelerated drinker" in str(t).lower() for t in (list(u.spec.tags) + list(u.spec.feats)))
+                        spent_ok = False
+                        if is_actual_potion and has_accel and u.action_budget.can_spend_move():
+                            spent_ok = u.action_budget.spend_move()
+                        elif u.action_budget.can_spend_standard():
+                            spent_ok = u.action_budget.spend_standard()
+                        if spent_ok:
+                            if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
+                                _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
+                            if u.alive:
+                                c_item["qty"] = int(c_item["qty"]) - 1
+                                stats["consumables_used"] += 1
+                                if u.uid in per_unit_stats:
+                                    per_unit_stats[u.uid]["consumables_used"] += 1
+                                c_kind = str(c_item.get("kind", "heal")).lower()
+                                if c_kind == "heal":
+                                    h_avg = float(c_item.get("heal_avg", 10.0))
+                                    amt = max(1, int(round(h_avg * float(rng.uniform(0.82, 1.18)))))
+                                    before_h = u.hp
+                                    u.hp = min(u.spec.hp, u.hp + amt)
+                                    _sync_kineticist_consciousness_on_heal(u)
+                                    if u.uid in per_unit_stats:
+                                        per_unit_stats[u.uid]["healing_done"] += (u.hp - before_h)
+                                elif c_kind == "buff":
+                                    b_name = str(c_item.get("name", "Potion Buff"))
+                                    cl_p = int(c_item.get("cl", 5))
+                                    dur_r = int(c_item.get("duration", 10))
+                                    dur_m = float(c_item.get("duration_minutes", 0.0)) or infer_buff_duration_minutes(b_name, cl_p, dur_r)
+                                    u.active_buffs.append(
+                                        ActiveBuff(
+                                            name=b_name,
+                                            ac_bonus=int(c_item.get("ac_bonus", 0)),
+                                            touch_ac_bonus=int(c_item.get("touch_ac_bonus", 0)),
+                                            atk_bonus=int(c_item.get("atk_bonus", 0)),
+                                            extra_attack=bool(c_item.get("extra_attack", False)),
+                                            concealment=float(c_item.get("concealment", 0.0)),
+                                            turns_left=dur_r,
+                                            bonus_type=str(c_item.get("bonus_type", "")),
+                                            duration_minutes_left=dur_m,
+                                            caster_level=cl_p,
+                                        )
+                                    )
+                                    _broadcast_event(CombatEvent(round_num=rnd, kind="cast_buff", actor_uid=u.uid, target_uid=u.uid, detail=b_name), boards)
+                                elif c_kind == "restore":
+                                    u.conditions.durations.pop("fatigued", None)
+                                    u.conditions.durations.pop("exhausted", None)
+                                    if u.conditions.negative_levels > 0:
+                                        u.conditions.negative_levels = max(0, u.conditions.negative_levels - 1)
 
             elif act.kind in ("full_melee", "move_melee", "charge") and not physical_blocked:
                 if act.kind == "charge" and (charge_blocked_conds or charge_diff_blocked):
@@ -4134,71 +4417,115 @@ def run_battle_v2(
                         _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=cspec.name), boards)
                         fizzled = _check_spell_interrupt(u, cspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled and tgt and tgt.alive:
-                    shadow_spec = _should_apply_shadow_magic(u, cspec.name) if cspec.is_spell else None
-                    eff_mind_imm = _is_mind_affecting_immune(tgt)
-                    eff_sr = cspec.subject_to_sr or (shadow_spec is not None)
-                    if cspec.is_mind_affecting and eff_mind_imm:
-                        _broadcast_event(
-                            CombatEvent(round_num=rnd, kind="immune_resist", actor_uid=u.uid, target_uid=tgt.uid, detail="mind_immune"),
-                            boards,
+                    if cspec.effect == "dispel":
+                        # Targeted Dispel Magic / Greater Dispel Magic (CRB p. 272: 1d20 + CL >= 11 + buff CL, no SR)
+                        stats["dispels_cast"] += 1
+                        caster_cl = max(1, int(round(u.spec.cr)))
+                        max_strip = max(1, caster_cl // 4) if "greater" in cspec.name.lower() else 1
+                        # Prioritize stripping highest-impact active buffs first!
+                        ordered_buffs = sorted(
+                            list(tgt.active_buffs),
+                            key=lambda ab: (
+                                (3 if ab.extra_attack else 0)
+                                + (3 if ab.concealment >= 0.4 else (1 if ab.concealment > 0 else 0))
+                                + (2 if ab.mirror_images > 0 else 0)
+                                + ab.ac_bonus
+                                + ab.atk_bonus
+                            ),
+                            reverse=True,
                         )
-                    elif _is_fort_non_object_immune(tgt, cspec.save_type, getattr(cspec, "affects_objects", False)):
-                        _broadcast_event(
-                            CombatEvent(round_num=rnd, kind="immune_resist", actor_uid=u.uid, target_uid=tgt.uid, detail="fort_immune"),
-                            boards,
-                        )
-                    elif (ab_kind in ("su", "sp")) and (not cspec.is_spell) and not resolve_ability_amf_check(ab_kind, u, tgt, stats=stats, boards=boards, round_num=rnd):
-                        pass
-                    elif _check_spell_defenses(u, tgt, is_spell_or_sla, eff_sr, rnd, boards, rng, stats, ability_kind=ab_kind):
-                        shadow_blocks = False
-                        if shadow_spec is not None:
-                            sh_res = resolve_live_shadow_cast(
-                                u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
-                            )
-                            if sh_res["disbelieved"]:
-                                sk = str(getattr(shadow_spec, "spell_key", "") or getattr(shadow_spec, "school", "")).lower().strip()
-                                if "conjuration" in sk or sk == "shades":
-                                    eff_real = float(sh_res["reality_multiplier"])
-                                    if eff_real <= 0.0 or float(rng.random()) >= eff_real:
-                                        shadow_blocks = True
-                                else:
-                                    # CRB pp. 340-341: Disbelieved nondamaging Shadow Evocation / illusion has 0% effect
-                                    shadow_blocks = True
-                        if not shadow_blocks:
-                            sv_mod = (
-                                tgt.spec.will if cspec.save_type == "will"
-                                else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
-                            ) + tgt.conditions.combat_penalties()["saves"]
-                            d20 = int(rng.integers(1, 21))
-                            passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= cspec.dc))
-                            if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
-                                converted, _, _ = try_mythic_reactive_surge(
-                                    tgt, d20, d20 + sv_mod, cspec.dc, rng, rnd, boards, stats,
-                                    context_label="save", active_actor_uid=u.uid,
-                                )
-                                if converted:
-                                    passed = True
+                        stripped_names: List[str] = []
+                        kept_buffs: List[ActiveBuff] = []
+                        for ab in ordered_buffs:
+                            if len(stripped_names) < max_strip:
+                                dc_disp = 11 + max(1, int(ab.caster_level))
+                                roll_disp = int(rng.integers(1, 21)) + caster_cl
+                                if roll_disp >= dc_disp:
+                                    stripped_names.append(ab.name)
+                                    stats["dispels_landed"] += 1
+                                    if u.uid in per_unit_stats:
+                                        per_unit_stats[u.uid]["dispels_landed"] += 1
+                                    _broadcast_event(
+                                        CombatEvent(
+                                            round_num=rnd, kind="dispel", actor_uid=u.uid,
+                                            target_uid=tgt.uid, roll_total=roll_disp, dc=dc_disp,
+                                            passed=True, detail=ab.name,
+                                        ),
+                                        boards,
+                                    )
+                                    continue
+                            kept_buffs.append(ab)
+                        tgt.active_buffs = kept_buffs
+                        if stripped_names and not any("invisibility" in ab.name.lower() for ab in tgt.active_buffs):
+                            if tgt.hidden:
+                                tgt.hidden = False
+                                _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=tgt.uid, detail=f"{tgt.x},{tgt.y},{tgt.z}"), boards)
+                    else:
+                        shadow_spec = _should_apply_shadow_magic(u, cspec.name) if cspec.is_spell else None
+                        eff_mind_imm = _is_mind_affecting_immune(tgt)
+                        eff_sr = cspec.subject_to_sr or (shadow_spec is not None)
+                        if cspec.is_mind_affecting and eff_mind_imm:
                             _broadcast_event(
-                                CombatEvent(
-                                    round_num=rnd, kind="save", actor_uid=u.uid, target_uid=tgt.uid,
-                                    save_type=cspec.save_type, dc=cspec.dc, passed=passed,
-                                    is_nat1=(d20 == 1), is_nat20=(d20 == 20), detail=cspec.name,
-                                ),
+                                CombatEvent(round_num=rnd, kind="immune_resist", actor_uid=u.uid, target_uid=tgt.uid, detail="mind_immune"),
                                 boards,
                             )
-                            if not passed:
-                                applied_c = tgt.conditions.apply(
-                                    cspec.effect,
-                                    turns=cspec.duration,
-                                    immune_mind=eff_mind_imm,
-                                    active_wards=tgt.active_wards,
-                                    in_antimagic_field=tgt.in_antimagic_field,
-                                    is_magical=is_spell_or_sla,
-                                    is_compulsion=_is_mental_control_spec(cspec),
+                        elif _is_fort_non_object_immune(tgt, cspec.save_type, getattr(cspec, "affects_objects", False)):
+                            _broadcast_event(
+                                CombatEvent(round_num=rnd, kind="immune_resist", actor_uid=u.uid, target_uid=tgt.uid, detail="fort_immune"),
+                                boards,
+                            )
+                        elif (ab_kind in ("su", "sp")) and (not cspec.is_spell) and not resolve_ability_amf_check(ab_kind, u, tgt, stats=stats, boards=boards, round_num=rnd):
+                            pass
+                        elif _check_spell_defenses(u, tgt, is_spell_or_sla, eff_sr, rnd, boards, rng, stats, ability_kind=ab_kind):
+                            shadow_blocks = False
+                            if shadow_spec is not None:
+                                sh_res = resolve_live_shadow_cast(
+                                    u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
                                 )
-                                if applied_c not in ("immune", "immune_fom", "suppressed_pfe", "suppressed_antimagic"):
-                                    if not (applied_c == "shaken" and _get_t4_attr(tgt, "is_psychic_caster", False)):
-                                        tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
+                                if sh_res["disbelieved"]:
+                                    sk = str(getattr(shadow_spec, "spell_key", "") or getattr(shadow_spec, "school", "")).lower().strip()
+                                    if "conjuration" in sk or sk == "shades":
+                                        eff_real = float(sh_res["reality_multiplier"])
+                                        if eff_real <= 0.0 or float(rng.random()) >= eff_real:
+                                            shadow_blocks = True
+                                    else:
+                                        # CRB pp. 340-341: Disbelieved nondamaging Shadow Evocation / illusion has 0% effect
+                                        shadow_blocks = True
+                            if not shadow_blocks:
+                                sv_mod = (
+                                    tgt.spec.will if cspec.save_type == "will"
+                                    else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
+                                ) + tgt.conditions.combat_penalties()["saves"]
+                                d20 = int(rng.integers(1, 21))
+                                passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= cspec.dc))
+                                if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
+                                    converted, _, _ = try_mythic_reactive_surge(
+                                        tgt, d20, d20 + sv_mod, cspec.dc, rng, rnd, boards, stats,
+                                        context_label="save", active_actor_uid=u.uid,
+                                    )
+                                    if converted:
+                                        passed = True
+                                _broadcast_event(
+                                    CombatEvent(
+                                        round_num=rnd, kind="save", actor_uid=u.uid, target_uid=tgt.uid,
+                                        save_type=cspec.save_type, dc=cspec.dc, passed=passed,
+                                        is_nat1=(d20 == 1), is_nat20=(d20 == 20), detail=cspec.name,
+                                    ),
+                                    boards,
+                                )
+                                if not passed:
+                                    applied_c = tgt.conditions.apply(
+                                        cspec.effect,
+                                        turns=cspec.duration,
+                                        immune_mind=eff_mind_imm,
+                                        active_wards=tgt.active_wards,
+                                        in_antimagic_field=tgt.in_antimagic_field,
+                                        is_magical=is_spell_or_sla,
+                                        is_compulsion=_is_mental_control_spec(cspec),
+                                    )
+                                    if applied_c not in ("immune", "immune_fom", "suppressed_pfe", "suppressed_antimagic"):
+                                        if not (applied_c == "shaken" and _get_t4_attr(tgt, "is_psychic_caster", False)):
+                                            tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
 
             elif act.kind == "heal" and not standard_blocked:
                 u.action_budget.spend_standard()
@@ -4215,7 +4542,10 @@ def run_battle_v2(
                                 if is_pos_heal and a.spec.ctype.strip().lower() == "undead":
                                     continue  # Positive-energy healing never heals undead allies
                                 if resolve_ability_amf_check(heal_kind, u, a, stats=stats, boards=boards, round_num=rnd):
+                                    before_hp_a = a.hp
                                     a.hp = min(a.spec.hp, a.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                                    if u.uid in per_unit_stats:
+                                        per_unit_stats[u.uid]["healing_done"] += (a.hp - before_hp_a)
                                     _sync_kineticist_consciousness_on_heal(a)
                                     healed_any = True
                         if healed_any:
@@ -4238,7 +4568,10 @@ def run_battle_v2(
                                         threat_grid.update_unit(ally_t)
                                 else:
                                     stats["heals_cast"] += 1
+                                    before_hp_t = ally_t.hp
                                     ally_t.hp = min(ally_t.spec.hp, ally_t.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
+                                    if u.uid in per_unit_stats:
+                                        per_unit_stats[u.uid]["healing_done"] += (ally_t.hp - before_hp_t)
                                     _sync_kineticist_consciousness_on_heal(ally_t)
 
             elif act.kind == "buff" and not standard_blocked:
@@ -4262,12 +4595,19 @@ def run_battle_v2(
                             if a.alive and a.team == u.team and a.uid != u.uid and can_share_self_spell(u, a, bm)
                         ]
                     for a in targets:
+                        caster_cl_b = max(1, int(round(u.spec.cr)))
+                        dur_m_b = (
+                            float(bspec.duration_minutes)
+                            if getattr(bspec, "duration_minutes", 0.0) > 0.0
+                            else infer_buff_duration_minutes(bspec.name, caster_cl_b, bspec.duration)
+                        )
                         a.active_buffs.append(
                             ActiveBuff(
                                 name=bspec.name, ac_bonus=bspec.ac_bonus, touch_ac_bonus=bspec.touch_ac_bonus,
                                 atk_bonus=bspec.atk_bonus, extra_attack=bspec.extra_attack,
                                 concealment=bspec.concealment, mirror_images=bspec.mirror_images,
                                 turns_left=bspec.duration, bonus_type=getattr(bspec, "bonus_type", ""),
+                                duration_minutes_left=dur_m_b, caster_level=caster_cl_b,
                             )
                         )
                         _broadcast_event(
@@ -4433,6 +4773,12 @@ def run_battle_v2(
                     if not ai_tgt.alive:
                         threat_grid.update_unit(ai_tgt)
 
+            # Decay grapple timer at end of grappled turn if still grappled
+            if was_grappled_turn and u.grappled_turns > 0:
+                u.grappled_turns = max(0, u.grappled_turns - 1)
+                if u.grappled_turns == 0:
+                    u.grappler_uid = -1
+
             # After a frontline ally acts (or no frontline allies remain in queue), wake delayed flankers!
             if delayed_waiting:
                 is_frontline_actor = (u.spec.melee_single is not None) and (not u.spec.heals) and (not u.spec.aoes)
@@ -4470,6 +4816,7 @@ def run_battle_v2(
         winner = 0 if r0 >= r1 else 1
 
     lats = stats.pop("turn_latencies_ms")
+    stats.pop("_per_unit", None)
     stats["mean_turn_ms"] = round(float(np.mean(lats)), 4) if lats else 0.0
     stats["p95_turn_ms"] = round(float(np.percentile(lats, 95)), 4) if lats else 0.0
 
@@ -4515,6 +4862,9 @@ def run_battle_v2(
         },
         "receipts": receipts if record_receipts else [],
         "snapshots": turn_snapshots if record_receipts else [],
+        "team0_final_units": [u.copy() for u in t0_core],
+        "team1_final_units": [u.copy() for u in t1_core],
+        "per_unit_stats": per_unit_stats,
     }
 
 

@@ -24,6 +24,7 @@ from scipy.optimize import linear_sum_assignment
 
 from engine.belief import BeliefBoardV2
 from engine.dependents import validate_summoner_eidolon_sla_concurrency
+from engine.maneuvers import MANEUVER_ACTION_ORDER, attacker_has_improved_maneuver
 from engine.overrides import DEFAULT_OVERRIDE_ENGINE
 from engine.spatial import (
     BattleMap,
@@ -99,6 +100,42 @@ def _hit_prob(atk: int, ac: float) -> float:
     return float(np.clip((21.0 - (ac - atk)) / 20.0, 0.05, 0.95))
 
 
+def _ai_vital_strike_mult(unit: UnitV2, action_kind: str) -> int:
+    """Return Vital Strike damage-dice multiplier (1 if inapplicable) matching sim.py RAW / EitR rules."""
+    feats_l = [str(f).lower() for f in unit.spec.feats]
+    has_vs = bool(unit.spec.has_vital_strike) or any("vital strike" in f for f in feats_l)
+    if not has_vs:
+        return 1
+    eitr = bool(unit.spec.use_elephant_in_the_room)
+    if action_kind == "move_melee":
+        legal = True
+    elif action_kind == "spring_attack":
+        legal = eitr
+    elif action_kind == "charge":
+        legal = eitr and bool(unit.spec.has_savage_charge)
+    else:
+        legal = False
+    if not legal:
+        return 1
+    if any("greater vital strike" in f for f in feats_l):
+        return 4
+    if any("improved vital strike" in f for f in feats_l):
+        return 3
+    return 2
+
+
+def _has_spring_attack(unit: UnitV2) -> bool:
+    feats_l = [str(f).lower() for f in unit.spec.feats]
+    tags_l = {str(t).lower() for t in unit.spec.tags}
+    return ("spring_attack" in tags_l) or any("spring attack" in f or "spring-heeled" in f for f in feats_l)
+
+
+def _has_spring_heeled_reaping(unit: UnitV2) -> bool:
+    feats_l = [str(f).lower() for f in unit.spec.feats]
+    tags_l = {str(t).lower() for t in unit.spec.tags}
+    return ("spring_heeled_reaping" in tags_l) or any("spring-heeled reaping" in f for f in feats_l)
+
+
 def expected_attack_dmg_belief(
     attacker: UnitV2,
     atk_spec: AttackSpec,
@@ -109,6 +146,7 @@ def expected_attack_dmg_belief(
     flanking: bool = False,
     charge: bool = False,
     cover: bool = False,
+    vital_strike_mult: int = 1,
 ) -> float:
     """Expected damage of a single AttackSpec evaluated strictly through BeliefBoardV2."""
     if target_shadow.uid in board.beliefs:
@@ -139,7 +177,9 @@ def expected_attack_dmg_belief(
         eff_ac += target_shadow.buff_touch_bonus() if atk_spec.is_touch else target_shadow.buff_ac_bonus()
 
     prone_atk_pen = -4 if (attacker.prone and not is_ranged_atk) else 0
-    atk_bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen
+    grap_atk_pen = -2 if (attacker.grappled_turns > 0) else 0
+    disarm_atk_pen = -4 if (attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured") else 0
+    atk_bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen + grap_atk_pen + disarm_atk_pen
     p_hit = _hit_prob(atk_bonus, eff_ac)
     # Concealment & hidden-position uncertainty discount (including blinded 50% miss)
     conc = total_concealment(bmap, attacker, target_shadow)
@@ -151,17 +191,24 @@ def expected_attack_dmg_belief(
         conc = max(conc, 0.50)
     p_hit *= (1.0 - conc)
 
-    base_dmg = max(0.0, atk_spec.dmg - flat_red)
-    # Sneak attack precision damage (every flanking hit unless target is believed precision-immune!)
+    vs_scale = 1.0 + 0.60 * max(0, vital_strike_mult - 1) if vital_strike_mult > 1 else 1.0
+    raw_base = atk_spec.dmg * vs_scale * (0.45 if (attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured") else 1.0)
+    base_dmg = max(0.0, raw_base - flat_red)
+    # Sneak attack & precision damage (unmultiplied on crit; blocked by precision immunity)
     sneak_dmg = 0.0
-    if flanking and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0 and not prec_imm:
-        sneak_dmg = attacker.spec.sneak_dice * 3.5
-    # Free trip bonus on hit (Wolf / Dire Wolf knocking standing target prone!)
+    if not prec_imm:
+        sneak_dmg += atk_spec.precision_dmg
+        if flanking and attacker.spec.has_sneak and attacker.spec.sneak_dice > 0:
+            sneak_dmg += attacker.spec.sneak_dice * 3.5
+    # Free riders: Trip, Grab + Constrict, and Energy Drain
     trip_bonus = 3.5 if (atk_spec.has_trip and not target_shadow.prone and target_shadow.z == 0) else 0.0
+    grab_bonus = (3.0 + 0.55 * attacker.spec.constrict_dmg) if (atk_spec.has_grab and target_shadow.grappled_turns == 0) else 0.0
+    drain_bonus = 7.0 * atk_spec.energy_drain_levels if atk_spec.energy_drain_levels > 0 else 0.0
 
-    # Crit multiplier uplift (~5% threat range)
-    crit_up = 1.0 + 0.05 * (atk_spec.crit_mult - 1.0)
-    return p_hit * b_mult * (base_dmg * crit_up + sneak_dmg + trip_bonus)
+    # Exact weapon threat range crit uplift (15-20 keen fauchards/falchions matter!)
+    threat_w = max(1, 21 - max(15, min(20, int(atk_spec.crit_range_min)))) / 20.0
+    crit_up = 1.0 + threat_w * p_hit * max(0.0, atk_spec.crit_mult - 1.0)
+    return p_hit * b_mult * (base_dmg * crit_up + atk_spec.bonus_dice_dmg + sneak_dmg + trip_bonus + grab_bonus + drain_bonus)
 
 
 def expected_routine_dmg_belief(
@@ -271,6 +318,17 @@ def _describe_action(unit: UnitV2, act: ActionV2, units_by_id: Dict[int, UnitV2]
         return f"Morale Retreat -> {act.dest}{z_tag}"
     if act.kind == "disengage":
         return f"Disengage -> {act.dest}{z_tag}"
+    if act.kind == "maneuver":
+        mn = MANEUVER_ACTION_ORDER[act.ability_idx] if 0 <= act.ability_idx < len(MANEUVER_ACTION_ORDER) else "maneuver"
+        return f"Maneuver ({mn}) -> {tgt_name or 'self'} @ {act.dest}"
+    if act.kind == "spring_attack":
+        t2_s = ""
+        if act.ability_idx > 0 and (act.ability_idx - 1) in units_by_id:
+            t2_s = f" + {units_by_id[act.ability_idx - 1].spec.name}"
+        return f"Spring Attack -> {tgt_name}{t2_s} via {act.aoe_center} -> {act.dest}"
+    if act.kind == "consumable":
+        cn = unit.combat_consumables[act.ability_idx].get("name", "Potion") if 0 <= act.ability_idx < len(unit.combat_consumables) else "Potion"
+        return f"Consumable ({cn}) @ {act.dest}"
     return f"Total Defense @ {act.dest}"
 
 
@@ -1037,6 +1095,149 @@ class V2TacticalController:
                     if has_los(bmap, unit.x, unit.y, unit.spec.footprint, e.x, e.y, e.spec.footprint):
                         cands.append(ActionV2("ready_interrupt", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), 0, 0))
 
+        # 9c. Grapple Escape, Active Combat Maneuvers, Spring Attack, and Combat Consumables
+        is_grappled_now = (unit.grappled_turns > 0) or ("grappled" in active_conds)
+        if is_grappled_now and not is_paralyzed_psychic:
+            # 5 = escape_grapple in MANEUVER_ACTION_ORDER
+            cands.append(ActionV2("maneuver", (unit.x, unit.y), unit.z, unit.grappler_uid, 5, (-1, -1), 0, 0))
+
+        if (
+            (not is_paralyzed_psychic)
+            and (not is_grappled_now)
+            and unit.spec.melee_single is not None
+            and unit.spec.int_tier >= 2
+        ):
+            eitr_u = bool(unit.spec.use_elephant_in_the_room)
+            feats_l = [str(f).lower() for f in unit.spec.feats]
+            trained_maneuvers: List[Tuple[int, str]] = []
+            for m_idx, m_name in enumerate(MANEUVER_ACTION_ORDER):
+                if m_name == "escape_grapple":
+                    continue
+                if m_name == "hamstring" and not eitr_u:
+                    continue
+                is_imp = attacker_has_improved_maneuver(unit, m_name, free_rider=False, use_elephant_in_the_room=eitr_u)
+                if (
+                    is_imp
+                    or (m_name == "grapple" and (unit.spec.has_grab or unit.spec.constrict_dmg > 0))
+                    or (m_name == "trip" and unit.spec.has_trip)
+                    or (m_name == "dirty_trick" and any("dirty trick" in f for f in feats_l))
+                ):
+                    trained_maneuvers.append((m_idx, m_name))
+            if trained_maneuvers:
+                for e in shadow_enemies:
+                    if e.z > max(1, unit.spec.reach_sq):
+                        continue
+                    # Pick best tile in melee reach for this maneuver (prefer current tile / 0 AoO)
+                    m_pos = None
+                    m_mc, m_aoo = 0, 0
+                    if can_melee_reach(unit, e, bmap):
+                        m_pos = (unit.x, unit.y)
+                    elif not is_staggered:
+                        r_u = max(1, unit.spec.reach_sq)
+                        ufp = unit.spec.footprint
+                        best_t = None
+                        for px in range(max(0, e.x - r_u - ufp + 1), min(bmap.width - ufp, e.x + e.spec.footprint - 1 + r_u) + 1):
+                            for py in range(max(0, e.y - r_u - ufp + 1), min(bmap.height - ufp, e.y + e.spec.footprint - 1 + r_u) + 1):
+                                dm = dmap_ground.get((px, py))
+                                if dm is not None and can_melee_reach(unit, e, bmap, ax=px, ay=py, az=0):
+                                    cand_t = (dm[1], dm[0], (px, py))
+                                    if best_t is None or cand_t < best_t:
+                                        best_t = cand_t
+                        if best_t is not None:
+                            m_aoo, m_mc, m_pos = best_t
+                    if m_pos is None:
+                        continue
+                    for m_idx, m_name in trained_maneuvers:
+                        if m_name == "trip" and (e.prone or e.z > 0 or e.spec.appearance.ctype_silhouette == "ooze"):
+                            continue
+                        if m_name == "grapple" and e.grappled_turns > 0:
+                            continue
+                        if m_name == "disarm" and (e.disarmed_turns > 0 or e.spec.appearance.weapon_visual not in ("two_handed_melee", "shield_melee", "dual_light", "bow_ranged")):
+                            continue
+                        prov_aoo = 0 if attacker_has_improved_maneuver(unit, m_name, free_rider=False, use_elephant_in_the_room=eitr_u) else 1
+                        cands.append(ActionV2("maneuver", m_pos, 0, e.uid, m_idx, (-1, -1), m_aoo + prov_aoo, m_mc))
+
+        # 9d. Spring Attack & Spring-Heeled Reaping hit-and-run candidates
+        if (
+            (not is_paralyzed_psychic)
+            and (not is_grappled_now)
+            and (not is_staggered)
+            and unit.z == 0
+            and unit.spec.melee_single is not None
+            and _has_spring_attack(unit)
+            and dmap_ground
+        ):
+            spd_g = min(unit.spec.land_sq if unit.spec.land_sq > 0 else unit.spec.fly_sq, 14)
+            r_u = max(1, unit.spec.reach_sq)
+            ufp = unit.spec.footprint
+            can_reap2 = _has_spring_heeled_reaping(unit)
+            for e in shadow_enemies:
+                if e.z > r_u:
+                    continue
+                strike_cands: List[Tuple[int, Tuple[int, int]]] = []
+                for px in range(max(0, e.x - r_u - ufp + 1), min(bmap.width - ufp, e.x + e.spec.footprint - 1 + r_u) + 1):
+                    for py in range(max(0, e.y - r_u - ufp + 1), min(bmap.height - ufp, e.y + e.spec.footprint - 1 + r_u) + 1):
+                        dm = dmap_ground.get((px, py))
+                        if dm is None or dm[0] >= spd_g:
+                            continue
+                        if can_melee_reach(unit, e, bmap, ax=px, ay=py, az=0):
+                            strike_cands.append((dm[0], (px, py)))
+                if not strike_cands:
+                    continue
+                strike_cands.sort(key=lambda x: x[0])
+                d_in, spos = strike_cands[0]
+                rem_mv = spd_g - d_in
+                if rem_mv < 1:
+                    continue
+                # Check optional 2nd target reachable from strike tile for Spring-Heeled Reaping!
+                second_uid_tag = 0
+                if can_reap2:
+                    for e2 in shadow_enemies:
+                        if e2.uid != e.uid and e2.z <= r_u and can_melee_reach(unit, e2, bmap, ax=spos[0], ay=spos[1], az=0):
+                            second_uid_tag = e2.uid + 1
+                            break
+                # Pick best safe retreat tile within remaining movement budget!
+                best_end = None
+                best_end_sc = -1e9
+                for ex in range(max(0, spos[0] - rem_mv), min(bmap.width - ufp, spos[0] + rem_mv) + 1):
+                    for ey in range(max(0, spos[1] - rem_mv), min(bmap.height - ufp, spos[1] + rem_mv) + 1):
+                        if (ex, ey) == spos or bmap.footprint_blocked(ex, ey, ufp):
+                            continue
+                        if any(o.alive and o.uid != unit.uid and o.z == 0 and (set(o.footprint_tiles()) & set(unit.footprint_tiles(ex, ey))) for o in shadow_units):
+                            continue
+                        d_out = max(abs(ex - spos[0]), abs(ey - spos[1]))
+                        if d_in + d_out > spd_g:
+                            continue
+                        min_d = min(unit_dist_2d(unit, oe, ax=ex, ay=ey) for oe in shadow_enemies)
+                        thr = 1 if threat_grid.is_threatened(enemy_team, ex, ey, ufp, 0) else 0
+                        sc = min_d * 2.0 - thr * 6.0
+                        if sc > best_end_sc:
+                            best_end_sc = sc
+                            best_end = ((ex, ey), d_out)
+                if best_end is not None:
+                    cands.append(ActionV2("spring_attack", best_end[0], 0, e.uid, second_uid_tag, spos, 0, d_in + best_end[1]))
+
+        # 9e. Combat Consumables (Healing / Buff / Restoration Potions)
+        if unit.combat_consumables and not is_paralyzed_psychic:
+            for cidx, citem in enumerate(unit.combat_consumables):
+                if int(citem.get("qty", 0)) <= 0:
+                    continue
+                ckind = str(citem.get("kind", "heal")).lower()
+                if ckind == "heal" and unit.hp >= unit.spec.hp * 0.65:
+                    continue
+                if ckind == "buff" and any(ab.name.lower() == str(citem.get("name", "")).lower() for ab in unit.active_buffs):
+                    continue
+                if ckind == "restore" and not ({"fatigued", "exhausted"} & active_conds) and unit.conditions.negative_levels <= 0:
+                    continue
+                c_aoo = 1 if threat_grid.is_threatened(enemy_team, unit.x, unit.y, unit.spec.footprint, unit.z, require_aoo_ready=True) else 0
+                cpos, cmc = (unit.x, unit.y), 0
+                if c_aoo > 0 and not is_grappled_now:
+                    for pos, (mc, aoos) in dmap_ground.items():
+                        if mc <= 1 and aoos == 0 and not threat_grid.is_threatened(enemy_team, pos[0], pos[1], unit.spec.footprint, 0, require_aoo_ready=True):
+                            cpos, cmc, c_aoo = pos, mc, 0
+                            break
+                cands.append(ActionV2("consumable", cpos, unit.z if cpos == (unit.x, unit.y) else 0, unit.uid, cidx, (-1, -1), c_aoo, cmc))
+
         # 10. Advance / Disengage (if unable to reach melee/ranged cleanly)
         if (not is_paralyzed_psychic) and not any(c.kind in ("full_melee", "move_melee", "charge", "ranged", "aoe") for c in cands):
             if dmap_ground:
@@ -1103,6 +1304,22 @@ class V2TacticalController:
 
         exp_rounds_left = max(1.5, 4.5 - 0.5 * max(0, round_num - 1))
 
+        # Zero-leak Observed Threat Priority (strictly from BeliefBoardV2 public CombatEvents!)
+        obs_threat_bonus: Dict[int, float] = {}
+        if unit.spec.int_tier >= 3 and shadow_enemies:
+            tot_obs_dmg = sum(
+                (board.beliefs[e.uid].observed_damage_dealt if e.uid in board.beliefs else 0.0)
+                for e in shadow_enemies
+            )
+            if tot_obs_dmg >= 25.0:
+                for e in shadow_enemies:
+                    b_e = board.beliefs.get(e.uid)
+                    if b_e is None:
+                        continue
+                    share = b_e.observed_damage_dealt / tot_obs_dmg
+                    if share >= 0.45:
+                        obs_threat_bonus[e.uid] = min(14.0, 6.0 + 10.0 * (share - 0.40))
+
         if act.kind in ("full_melee", "move_melee", "charge"):
             tgt = shadow_by_id.get(act.target_uid)
             if tgt is None:
@@ -1114,12 +1331,14 @@ class V2TacticalController:
                     flanking=flk, charge=(act.kind == "charge")
                 )
             else:
+                vs_m = _ai_vital_strike_mult(unit, act.kind)
                 edmg = expected_attack_dmg_belief(
                     unit, unit.spec.melee_single, tgt, board, bmap, shadow_units,
-                    flanking=flk, charge=(act.kind == "charge")
+                    flanking=flk, charge=(act.kind == "charge"), vital_strike_mult=vs_m
                 )
             kill_prob = min(1.0, edmg / max(1.0, float(tgt.hp)))
             hp_swing = edmg * dmg_w + (12.0 * kill_prob * kill_w if edmg >= tgt.hp * 0.7 else 0.0)
+            coord_bonus += obs_threat_bonus.get(tgt.uid, 0.0)
             if flk:
                 coord_bonus += 2.2 * flank_w
             elif has_open_opposite_lane(unit, tgt, shadow_units, bmap, ax=act.dest[0], ay=act.dest[1]):
@@ -1208,25 +1427,37 @@ class V2TacticalController:
             tgt = shadow_by_id.get(act.target_uid)
             if tgt is None:
                 return -10.0, 0.0, 0.0
-            # PF1e: Hold Person / Charm Person / Dominate Person only affect humanoid silhouettes!
-            if "person" in cspec.name.lower() and tgt.spec.appearance.ctype_silhouette != "humanoid":
-                return -15.0, 0.0, 0.0
             b = board.beliefs.get(tgt.uid)
-            if b is not None:
-                if (cspec.is_spell and b.spell_immune is True) or (cspec.is_mind_affecting and b.mind_immune is True):
-                    return -8.0, 0.0, 0.0
-                b_mult, _ = board.expected_damage_multiplier(
-                    tgt.uid, "force", frozenset(), is_spell=cspec.is_spell,
-                    subject_to_sr=cspec.subject_to_sr, caster_cl=max(1, int(round(unit.spec.cr)))
-                )
-                p_fail = 1.0 - board.save_pass_prob(tgt.uid, cspec.save_type, cspec.dc)
+            if cspec.effect == "dispel":
+                # Zero-leak Dispel Magic valuation strictly from observed active buffs!
+                obs_b = len(b.observed_buffs) if b is not None else len(tgt.active_buffs)
+                obs_conc = b.observed_concealment if b is not None else tgt.buff_concealment()
+                if obs_b <= 0 and obs_conc <= 0.0:
+                    return -12.0, 0.0, 0.0
+                # High value against buffed carries (Haste/Displacement/Barkskin/Mirror Image)
+                strip_val = (14.0 * min(3, obs_b) + (14.0 if obs_conc >= 0.4 else 0.0)) * (1.25 if "greater" in cspec.name.lower() else 1.0)
+                hp_swing = strip_val * ctrl_w
+                coord_bonus += obs_threat_bonus.get(tgt.uid, 0.0) * 1.2
             else:
-                b_mult = 1.0
-                p_fail = 0.55
-            # Value = denied enemy DPR over duration * severity (paralyzed=1.0, blinded/frightened=0.75, staggered=0.55)
-            sev = 1.0 if cspec.effect == "paralyzed" else (0.75 if cspec.effect in ("blinded", "frightened") else 0.55)
-            denied_hp = _unit_dpr_proxy(tgt) * cspec.duration * sev * p_fail * b_mult
-            hp_swing = denied_hp * ctrl_w
+                # PF1e: Hold Person / Charm Person / Dominate Person only affect humanoid silhouettes!
+                if "person" in cspec.name.lower() and tgt.spec.appearance.ctype_silhouette != "humanoid":
+                    return -15.0, 0.0, 0.0
+                if b is not None:
+                    if (cspec.is_spell and b.spell_immune is True) or (cspec.is_mind_affecting and b.mind_immune is True):
+                        return -8.0, 0.0, 0.0
+                    b_mult, _ = board.expected_damage_multiplier(
+                        tgt.uid, "force", frozenset(), is_spell=cspec.is_spell,
+                        subject_to_sr=cspec.subject_to_sr, caster_cl=max(1, int(round(unit.spec.cr)))
+                    )
+                    p_fail = 1.0 - board.save_pass_prob(tgt.uid, cspec.save_type, cspec.dc)
+                else:
+                    b_mult = 1.0
+                    p_fail = 0.55
+                # Value = denied enemy DPR over duration * severity (paralyzed=1.0, blinded/frightened=0.75, staggered=0.55)
+                sev = 1.0 if cspec.effect == "paralyzed" else (0.75 if cspec.effect in ("blinded", "frightened") else 0.55)
+                denied_hp = _unit_dpr_proxy(tgt) * cspec.duration * sev * p_fail * b_mult
+                hp_swing = denied_hp * ctrl_w
+                coord_bonus += obs_threat_bonus.get(tgt.uid, 0.0)
             if act.target_uid == focus_uid:
                 coord_bonus += 10.0
 
@@ -1377,6 +1608,80 @@ class V2TacticalController:
             d_before = unit_dist_3d(unit, nearest_e)
             d_after = unit_dist_3d(unit, nearest_e, ax=act.dest[0], ay=act.dest[1], az=act.dest_z)
             hp_swing = (d_before - d_after) * 2.5
+
+        elif act.kind == "spring_attack":
+            tgt = shadow_by_id.get(act.target_uid)
+            if tgt is None or unit.spec.melee_single is None:
+                return -10.0, 0.0, 0.0
+            spos = act.aoe_center if act.aoe_center != (-1, -1) else (unit.x, unit.y)
+            vs_m = _ai_vital_strike_mult(unit, "spring_attack")
+            flk1 = is_flanking_v2(unit, tgt, shadow_units, bmap, ax=spos[0], ay=spos[1], az=0)
+            edmg = expected_attack_dmg_belief(
+                unit, unit.spec.melee_single, tgt, board, bmap, shadow_units,
+                flanking=flk1, vital_strike_mult=vs_m,
+            )
+            if act.ability_idx > 0:
+                t2 = shadow_by_id.get(act.ability_idx - 1)
+                if t2 is not None and t2.uid != tgt.uid:
+                    flk2 = is_flanking_v2(unit, t2, shadow_units, bmap, ax=spos[0], ay=spos[1], az=0)
+                    edmg += expected_attack_dmg_belief(
+                        unit, unit.spec.melee_single, t2, board, bmap, shadow_units,
+                        flanking=flk2, vital_strike_mult=vs_m,
+                    )
+            kill_prob = min(1.0, edmg / max(1.0, float(tgt.hp)))
+            hp_swing = edmg * dmg_w + (12.0 * kill_prob * kill_w if edmg >= tgt.hp * 0.7 else 0.0)
+            coord_bonus += obs_threat_bonus.get(tgt.uid, 0.0) + 3.5
+
+        elif act.kind == "maneuver":
+            m_name = MANEUVER_ACTION_ORDER[act.ability_idx] if 0 <= act.ability_idx < len(MANEUVER_ACTION_ORDER) else "trip"
+            if m_name == "escape_grapple":
+                is_caster_or_ranged = bool(unit.spec.aoes or unit.spec.controls or unit.spec.heals or unit.spec.ranged_single)
+                low_hp = unit.hp < unit.spec.hp * 0.65
+                hp_swing = (26.0 if (is_caster_or_ranged or low_hp) else 14.0) + 0.35 * _unit_dpr_proxy(unit)
+            else:
+                tgt = shadow_by_id.get(act.target_uid)
+                if tgt is None:
+                    return -10.0, 0.0, 0.0
+                my_cmb = (unit.spec.melee_single.atk if unit.spec.melee_single else int(round(unit.spec.cr))) + unit.buff_atk_bonus() + 2
+                est_cmd = float(tgt.spec.cmd)
+                p_ok = _hit_prob(my_cmb, est_cmd)
+                t_dpr = _unit_dpr_proxy(tgt)
+                b_t = board.beliefs.get(tgt.uid)
+                is_caster_t = bool(b_t.inferred_caster) if b_t is not None else bool(tgt.spec.aoes or tgt.spec.controls)
+                if m_name == "grapple":
+                    val = (t_dpr * (1.35 if is_caster_t else 0.85) + unit.spec.constrict_dmg * 1.1)
+                elif m_name == "trip":
+                    # Prone denies full-attack, gives allies +4 melee attack, and provokes AoO on stand!
+                    melee_allies_n = sum(1 for a in allies if a.alive and a.spec.melee_single is not None)
+                    val = t_dpr * 0.75 + 6.0 * min(3, melee_allies_n)
+                elif m_name == "disarm":
+                    val = t_dpr * 1.10
+                elif m_name == "dirty_trick":
+                    val = t_dpr * 0.95 + 6.0
+                elif m_name == "hamstring":
+                    val = t_dpr * 0.70 + 5.0
+                else:  # bull_rush
+                    val = t_dpr * 0.55 + 4.0
+                maneuver_w = max(0.85, ctrl_w, 0.85 * dmg_w)
+                hp_swing = p_ok * val * maneuver_w
+                coord_bonus += obs_threat_bonus.get(tgt.uid, 0.0)
+
+        elif act.kind == "consumable":
+            if 0 <= act.ability_idx < len(unit.combat_consumables):
+                citem = unit.combat_consumables[act.ability_idx]
+                ckind = str(citem.get("kind", "heal")).lower()
+                if ckind == "heal":
+                    missing = max(0, unit.spec.hp - unit.hp)
+                    eff = min(float(missing), float(citem.get("heal_avg", 10.0)))
+                    ko_save = 20.0 if unit.hp <= unit.spec.hp * 0.35 else (7.0 if unit.hp <= unit.spec.hp * 0.55 else 0.0)
+                    hp_swing = (eff * 1.10 + ko_save) * heal_w
+                elif ckind == "buff":
+                    base_dpr = _unit_dpr_proxy(unit)
+                    d_dpr = (base_dpr * 0.28 if citem.get("extra_attack") else 0.0) + base_dpr * 0.07 * int(citem.get("atk_bonus", 0))
+                    d_def = 15.0 * (0.05 * int(citem.get("ac_bonus", 0)) + float(citem.get("concealment", 0.0)))
+                    hp_swing = (d_dpr + d_def) * min(exp_rounds_left, float(citem.get("duration", 6))) * buff_w
+                else:  # restore
+                    hp_swing = 18.0 * heal_w
 
         elif act.kind == "defend":
             hp_swing = 2.0

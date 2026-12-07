@@ -20,6 +20,16 @@ from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
 from engine.spatial import BattleMap
 
 
+MANEUVER_ACTION_ORDER: Tuple[str, ...] = (
+    "trip",
+    "grapple",
+    "bull_rush",
+    "disarm",
+    "dirty_trick",
+    "escape_grapple",
+    "hamstring",
+)
+
 MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
     "grapple": "improved grapple",
     "trip": "improved trip",

@@ -26,6 +26,7 @@ from engine.types import (
     HealSpec,
     TerrainSpec,
     VisibleAppearance,
+    infer_buff_duration_minutes,
 )
 
 
@@ -433,6 +434,23 @@ def parse_spell_catalog(
                     is_mind_affecting=mind_aff, uses=uses, spell_level=slv,
                 )
             )
+    # Dispel Magic / Greater Dispel Magic (CRB p. 272: CL check 1d20 + CL >= 11 + buff CL, no SR)
+    if has_sp("greater dispel magic"):
+        ctrls.append(
+            ControlSpec(
+                name="Greater Dispel Magic", range_sq=20, dc=0, save_type="none",
+                effect="dispel", duration=0, is_spell=True, subject_to_sr=False,
+                is_mind_affecting=False, uses=1, spell_level=6,
+            )
+        )
+    elif has_sp("dispel magic"):
+        ctrls.append(
+            ControlSpec(
+                name="Dispel Magic", range_sq=20, dc=0, save_type="none",
+                effect="dispel", duration=0, is_spell=True, subject_to_sr=False,
+                is_mind_affecting=False, uses=1, spell_level=3,
+            )
+        )
 
     # --- Heal Spells ---
     heal_defs = [
@@ -477,6 +495,7 @@ def parse_spell_catalog(
                     name=label, target_scope=scope, ac_bonus=acb, touch_ac_bonus=tacb,
                     atk_bonus=atkb, extra_attack=ext, concealment=eff_conc,
                     mirror_images=m_imgs, duration=dur, uses=uses, spell_level=slv,
+                    duration_minutes=infer_buff_duration_minutes(label, cl, dur),
                 )
             )
 
@@ -888,6 +907,12 @@ def load_bestiary_v2(
         has_pounce = "pounce" in sa_text.lower() or "pounce" in sabi_text.lower()
         has_grab = any(a.has_grab for a in melee_full) or "grab" in sa_text.lower()
         has_trip = any(a.has_trip for a in melee_full) or ("trip" in sa_text.lower())
+        constrict_dmg = 0.0
+        m_constrict = re.search(r"constrict\s*\(([^)]+)\)", sa_text, re.IGNORECASE)
+        if m_constrict:
+            constrict_dmg = round(avg_dice(m_constrict.group(1)), 2)
+        elif "constrict" in sa_text.lower() and melee_single is not None:
+            constrict_dmg = round(melee_single.dmg, 2)
         skills_str = str(row.get("Skills") or "")
         def _skill_mod(sname: str, fallback: int) -> int:
             m_sk = re.search(rf"\b{sname}\s*([+-]?\d+)", skills_str, re.IGNORECASE)
@@ -953,6 +978,8 @@ def load_bestiary_v2(
         extra_creature_kwargs: Dict[str, Any] = {}
         if "condition_immunities" in CreatureV2.__dataclass_fields__:
             extra_creature_kwargs["condition_immunities"] = defs["condition_immunities"]
+        if constrict_dmg > 0.0 and "constrict_dmg" in CreatureV2.__dataclass_fields__:
+            extra_creature_kwargs["constrict_dmg"] = constrict_dmg
 
         out[name] = CreatureV2(
             name=name,

@@ -124,6 +124,102 @@ def infer_buff_bonus_type(name: str, bonus_type: str = "") -> str:
     return ""
 
 
+def infer_buff_duration_minutes(name: str, caster_level: int = 6, duration_rounds: int = 6) -> float:
+    """Infer PF1e CRB duration in minutes (0.1 min = 1 round) for cross-room buff persistence."""
+    cl = max(1, int(caster_level))
+    bn = (name or "").strip().lower()
+    # Hour/level (60 min/CL)
+    if any(
+        k in bn
+        for k in (
+            "mage armor",
+            "overland flight",
+            "longstrider",
+            "wild shape",
+            "greater magic fang",
+            "greater magic weapon",
+            "endure elements",
+            "false life",
+            "life bubble",
+            "mind blank",
+            "phantom steed",
+        )
+    ):
+        return float(60 * cl)
+    # 10 min/level (10 min/CL)
+    if any(
+        k in bn
+        for k in (
+            "barkskin",
+            "heroism",
+            "mutagen",
+            "stoneskin",
+            "see invisibility",
+            "air walk",
+            "resinous skin",
+            "ironskin",
+            "protection from energy",
+            "resist energy",
+            "freedom of movement",
+            "greater false life",
+            "alchemical allocation",
+        )
+    ):
+        return float(10 * cl)
+    # 1 min/level (1 min/CL)
+    if any(
+        k in bn
+        for k in (
+            "shield of faith",
+            "shield",
+            "blur",
+            "mirror image",
+            "bless",
+            "invisibility",
+            "fly",
+            "enlarge person",
+            "lead blades",
+            "gravity bow",
+            "strong jaw",
+            "protection from ",
+            "magic circle",
+            "bull's strength",
+            "cat's grace",
+            "bear's endurance",
+            "owl's wisdom",
+            "fox's cunning",
+            "eagle's splendor",
+            "good hope",
+            "aid",
+            "death ward",
+            "beast shape",
+            "form of the dragon",
+        )
+    ):
+        if "greater invisibility" in bn:
+            return round(0.1 * cl, 2)
+        return float(cl)
+    # Round/level (0.1 min/round)
+    if any(
+        k in bn
+        for k in (
+            "haste",
+            "displacement",
+            "greater invisibility",
+            "divine favor",
+            "divine power",
+            "prayer",
+            "blink",
+            "rage",
+            "smite",
+            "bane",
+            "true strike",
+        )
+    ):
+        return round(0.1 * max(1, duration_rounds, cl), 2)
+    return round(0.1 * max(1, duration_rounds), 2)
+
+
 def is_personal_range_buff(bspec: "BuffSpec") -> bool:
     """Return True if a buff is Personal-range (CRB pp. 272, 314, 342) and cannot target unrelated allies."""
     if bspec.target_scope == "self" or bspec.mirror_images > 0:
@@ -242,6 +338,7 @@ class BuffSpec:
     uses: int = 1
     spell_level: int = 2
     bonus_type: str = ""                # e.g. "armor", "shield", "deflection", "natural_armor", "morale", "dodge"
+    duration_minutes: float = 0.0       # Cross-room duration clock (0.0 -> inferred from spell name / rounds)
 
 
 @dataclass(frozen=True)
@@ -606,6 +703,8 @@ class ActiveBuff:
     mirror_images: int = 0              # exact remaining Mirror Images (popped on miss!)
     turns_left: int = 5
     bonus_type: str = ""                # e.g. "armor", "shield", "deflection", "natural_armor", "morale", "dodge"
+    duration_minutes_left: float = 0.0  # Cross-room clock in minutes (0.0 = round-scale only)
+    caster_level: int = 6               # Caster level for Dispel Magic DC (11 + CL, CRB p. 272)
 
 
 @dataclass
@@ -654,6 +753,9 @@ class UnitV2:
     temp_hp: int = 0
     unfused_spec: Optional[CreatureV2] = None
     bomb_charges_left: int = -1
+    grappler_uid: int = -1              # Active grappler holding this unit (cleared on escape or grappler KO)
+    combat_consumables: List[Dict[str, Any]] = field(default_factory=list)  # Potions / elixirs usable in combat
+    disarmed_turns: int = 0             # Temporary penalty if disarmed in combat
 
     def __post_init__(self):
         if not self.aoe_uses and self.spec.aoes:
@@ -790,6 +892,67 @@ class UnitV2:
             return self.spec.hit_dice
         return max(1, int(round(self.spec.cr)))
 
+    def advance_dungeon_minutes(self, minutes: float) -> Dict[str, Any]:
+        """Advance out-of-combat dungeon clock in minutes across rooms.
+
+        Round-scale buffs expire immediately when `minutes >= 1.0`. Minute/10-min/hour buffs
+        decrement accurately and retain full combat `turns_left` while remaining minutes > 0.
+        Short combat conditions clear while persistent afflictions, fatigue, and negative levels stay.
+        """
+        mins = max(0.0, float(minutes))
+        expired_buffs: List[str] = []
+        kept_buffs: List[ActiveBuff] = []
+        for ab in self.active_buffs:
+            rem = ab.duration_minutes_left
+            if rem <= 0.0:
+                rem = infer_buff_duration_minutes(ab.name, ab.caster_level, ab.turns_left)
+            rem -= mins
+            if rem > 0.05:
+                ab.duration_minutes_left = round(rem, 2)
+                ab.turns_left = max(1, min(100, int(round(rem * 10.0))))
+                kept_buffs.append(ab)
+            else:
+                expired_buffs.append(ab.name)
+        self.active_buffs = kept_buffs
+
+        # Clear short combat-only flags; keep long afflictions, negative levels, fatigue, exhausted
+        if mins >= 0.5:
+            self.debuff_turns = 0
+            self.grappled_turns = 0
+            self.grappler_uid = -1
+            self.prone = False
+            self.disarmed_turns = 0
+            self.charge_ac_pen = 0
+            self.total_def = 0
+            self.ready_interrupt = False
+            self.pending_cast = None
+            for short_c in ("staggered", "dazed", "stunned", "paralyzed", "grappled", "pinned", "prone", "entangled", "frightened", "panicked", "shaken", "nauseated", "cowering"):
+                self.conditions.durations.pop(short_c, None)
+            if not any("invisibility" in ab.name.lower() for ab in self.active_buffs):
+                self.hidden = False
+
+        # Tick timed polymorph duration (if not permanent/hour-scale Wild Shape)
+        if self.polymorphed_turns > 0 and self.original_spec is not None:
+            poly_rem_min = self.polymorphed_turns * 0.1 - mins
+            if poly_rem_min <= 0.0:
+                self.spec = self.original_spec
+                self.hp = min(self.hp, self.spec.hp)
+                n_orig_aoe = len(self.original_spec.aoes)
+                self.aoe_uses = self.aoe_uses[:n_orig_aoe]
+                self.aoe_cds = self.aoe_cds[:n_orig_aoe]
+                self.polymorphed_turns = 0
+                self.polymorph_form = ""
+                self.original_spec = None
+                self.size_ledger.clear_polymorph()
+            else:
+                self.polymorphed_turns = max(1, int(round(poly_rem_min * 10.0)))
+
+        return {
+            "minutes_advanced": mins,
+            "expired_buffs": expired_buffs,
+            "active_buffs_remaining": [b.name for b in self.active_buffs],
+        }
+
     def copy(self) -> "UnitV2":
         u = UnitV2(
             uid=self.uid, team=self.team, spec=self.spec,
@@ -818,6 +981,9 @@ class UnitV2:
             temp_hp=self.temp_hp,
             unfused_spec=self.unfused_spec,
             bomb_charges_left=self.bomb_charges_left,
+            grappler_uid=self.grappler_uid,
+            combat_consumables=[dict(c) for c in self.combat_consumables],
+            disarmed_turns=self.disarmed_turns,
         )
         return u
 
