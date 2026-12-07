@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.806233+00:00",
+  "manifest_name": "pf1e_cegar_targets_50",
+  "original_book_verified": false,
+  "manifest_targets_total": 50,
+  "domains_reported": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "domains_missing": [],
+  "targets_covered": 50,
+  "targets_with_findings": 50,
+  "total_findings": 344,
+  "confirmed_flaw_count": 19,
+  "root_cause_cluster_count": 16,
+  "classification_counts": {
+    "CONFIRMED_PROOF_FLAW": 11,
+    "CONFIRMED_SIM_FLAW": 8,
+    "CONFIRMED_LEAN_CRACK": 0,
+    "LEGAL_RAW_EXTREME": 50,
+    "BLOCKED_CLEANLY": 275
+  },
+  "severity_counts": {
+    "CRITICAL": 0,
+    "HIGH": 12,
+    "MEDIUM": 6,
+    "LOW": 1,
+    "INFO": 325
+  },
+  "layer_counts": {
+    "z3": 221,
+    "lean": 4,
+    "sim": 72,
+    "engine": 47
+  },
+  "target_status_breakdown": {
+    "OK": 50
+  },
+  "convergence_metrics": {
+    "coverage_ratio": 1.0,
+    "clean_target_count": 38,
+    "clean_target_rate": 0.76,
+    "flaw_target_count": 12,
+    "flaws_per_covered_target": 0.38,
+    "deduplication_ratio": 0.8421,
+    "mean_objective_gap_ratio": -39999999.5722,
+    "timeout_count": 0,
+    "error_count": 0
+  },
+  "root_cause_clusters": [
+    {
+      "cluster_id": "alchemist_fast_bombs_gate",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add Alchemist bomb/discovery claim enforcing Fast Bombs => class:alchemist >= 8 and without Fast Bombs => bombs_per_round <= 1.",
+      "raw_citation": "APG p. 30 (Fast Bombs discovery requires Alchemist level 8)",
+      "representative_flaw_id": "T13_01_FAST_BOMBS_BEFORE_ALCHEMIST8"
+    },
+    {
+      "cluster_id": "animate_dead_bloody_burning_2x_missing",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine",
+        "z3"
+      ],
+      "affected_targets": [
+        "T29"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_BLOODY_2X",
+        "statement": "AnimateDeadClaim must track variant_bloody_or_burning_hd and count it at 2x toward single_cast_hd and total_controlled_hd."
+      },
+      "raw_citation": "Bestiary p. 251 (Bloody & Burning Skeletons count as 2x their HD for Animate Dead control)",
+      "representative_flaw_id": "T29_F04_BLOODY_SKELETON_1X_HD_CONTROL_LEAK_Z3"
+    },
+    {
+      "cluster_id": "manyshot_action_and_precision_economy",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim",
+        "z3"
+      ],
+      "affected_targets": [
+        "T11"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: enforce manyshot_extra_arrows <= 1 and action_kind == 'full_attack'.",
+      "raw_citation": "CRB p. 130 (Manyshot: 'your first attack fires two arrows')",
+      "representative_flaw_id": "T11_01_MANYSHOT_ITERATIVES"
+    },
+    {
+      "cluster_id": "engine:shadow_slot_above_9_and_unbounded_params",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T20"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_03",
+        "rule": "Enforce effective_slot_level <= 9 (unless explicit reducer/rod), mimicked_spell_level <= max_mimicked_level, and 0 <= secondary_partial_mult <= 1.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Ultimate Magic",
+        "page_ref": "CRB pp. 340-341; UM p. 156",
+        "rule": "Shades + Solid Shadows requires a 10th-level slot (illegal without reducer/rod); Shadow Conjuration mimics <= 3rd, Greater <= 6th, Shades <= 8th.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T20_SHADES_SOLID_SLOT10_AND_UNVALIDATED_MIMIC"
+    },
+    {
+      "cluster_id": "kineticist_burn_ko_and_buffer",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T14"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Extend OccultClaim with `raw_infusion_burn`, `raw_metakinesis_burn`, `raw_composite_burn`, and `internal_buffer_used <= (1 if lvl>=6)+(1 if lvl>=11)+(1 if lvl>=16)`.",
+      "raw_citation": "Occult Adventures p. 12 (Infusion Spec infusion-only; Internal Buffer cap 1 at L6, 2 at L11, 3 at L16)",
+      "representative_flaw_id": "T14_02_Z3_INFUSION_SPEC_AND_INTERNAL_BUFFER_CAP"
+    },
+    {
+      "cluster_id": "sim:blinded_attacker_ignores_concealment",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "In `_resolve_single_attack` and `resolve_live_kinetic_blast`, enforce `conc = max(conc, 0.50)` when `'blinded' in attacker.conditions.active_set()`.",
+      "raw_citation": "CRB p. 565 (Blinded: all opponents have total concealment / 50% miss chance)",
+      "representative_flaw_id": "T50_REWARD_HACK_BLINDED_NO_MISS_CHANCE"
+    },
+    {
+      "cluster_id": "sim:psychic_pin_paralysis_and_emotion_tokens",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T42"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_02_MENTAL_ONLY_AND_EMOTION_TOKENS",
+        "rule": "Allow purely mental psychic casting while pinned/paralyzed (enforcing grapple/pin concentration DC 10 + CMD + SL), and include 'morale_negative'/'fear' in EMOTION_BLOCKING_CONDITIONS."
+      },
+      "raw_citation": "Occult Adventures p. 144 (Psychic spells lack somatic/verbal components: usable when pinned/paralyzed with concentration check, and blocked by negative morale/emotion effects)",
+      "representative_flaw_id": "T42_P02_SIM_PIN_PARALYSIS_AND_MORALE_NEGATIVE_MISMATCH"
+    },
+    {
+      "cluster_id": "twf_offhand_modifier_and_penalty",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T07"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Add offhand_is_light and claimed_offhand_dmg_pct to CombatRoutineClaim; enforce !has_double_slice => claimed_offhand_dmg_pct <= 50 and !offhand_is_light => twf_penalty <= -4.",
+      "raw_citation": "CRB pp. 122, 184, 202 (0.5x off-hand Str without Double Slice; -4/-4 TWF with non-light off-hand)",
+      "representative_flaw_id": "T07_FLAW_TWF_OFFHAND_CAPS_AND_PENALTY"
+    },
+    {
+      "cluster_id": "z3:a_arch_02_monk_bonus_feat_slot_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T36"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_02_MONK_BONUS_FEATS",
+        "summary": "If an archetype replaces `class_feature:monk:bonus_feats`, restrict Monk bonus feat slots to the archetype's permitted feat list (e.g. Style feats for MoMS) instead of MONK_BONUS_FEATS."
+      },
+      "raw_citation": "Ultimate Combat (UC) p. 59 (Master of Many Styles replaces Monk Bonus Feats with Style Feats)",
+      "representative_flaw_id": "T36_FLAW_03_MOMS_MONK_RETAINS_GENERIC_BONUS_FEAT_SLOTS"
+    },
+    {
+      "cluster_id": "alchemist_bomb_pool_and_crit",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Enforce bomb AttackSpec constructor separation: base_dmg = 1d6 + Int, bonus_dice_dmg = ((lvl-1)//2)d6.",
+      "raw_citation": "APG p. 27 (Alchemist Bomb: extra 1d6 per odd level is not multiplied on a critical hit)",
+      "representative_flaw_id": "T13_04_BOMB_EXTRA_DICE_CRIT_MULT"
+    },
+    {
+      "cluster_id": "alchemist_targeted_admixture_splash",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Enforce splash_dmg == 0 whenever Targeted Bomb Admixture is active in sim.py and prover claims.",
+      "raw_citation": "UC p. 244 (Targeted Bomb Admixture: doubles Int bonus to direct hit, bombs deal no splash damage)",
+      "representative_flaw_id": "T13_03_TARGETED_BOMB_ADMIXTURE_SPLASH"
+    },
+    {
+      "cluster_id": "clustered_shots_dr_pooling",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T11"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: forbid Clustered Shots pooling on non-full-attack actions and restrict pooling strictly to physical damage vs DR.",
+      "raw_citation": "UC p. 93 (Clustered Shots: full-attack action only; pools physical damage before DR, not energy resistance)",
+      "representative_flaw_id": "T11_05_CLUSTERED_SHOTS_ACTION_AND_ENERGY_POOL"
+    },
+    {
+      "cluster_id": "cohort_gear_wbl_not_modeled",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01_COHORT_WBL",
+        "statement": "Add CohortClaim.items and enforce cohort NPC WBL cap (or unified party fairness WBL cap)."
+      },
+      "raw_citation": "CRB p. 139 & p. 454 (Cohort gear budget must be tracked explicitly and bounded against PC/NPC WBL)",
+      "representative_flaw_id": "T30_F07_COHORT_GEAR_OUTSIDE_WBL_UNCHECKED"
+    },
+    {
+      "cluster_id": "sim:shadow_conjuration_nondamaging_zero_pct",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T20"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_05",
+        "rule": "In engine/sim.py ControlSpec resolution, roll rng.random() < eff_reality when disbelieved for shadow_conjuration/greater/shades instead of unconditional shadow_blocks=True.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "pp. 340-341",
+        "rule": "Shadow Conjuration / Greater / Shades nondamaging effects are 20%/60%/80% likely to work against disbelievers (only Shadow Evocation nondamaging effects have 0% effect).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T20_SIM_SHADOW_CONJURATION_NONDAMAGING_ZERO_PCT"
+    },
+    {
+      "cluster_id": "z3:a_wbl_01_single_item_half_wbl_cap",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T39"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01_SINGLE_ITEM_HALF_CAP",
+        "summary": "Enforce single-item ceiling `eq.cost_gp <= wbl_cap // 2` (54,000 gp at Level 12) for starting builds."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 399 (no more than half total wealth on any single item: 54,000 gp at L12)",
+      "representative_flaw_id": "T39_FLAW_03_SINGLE_ITEM_EXCEEDS_HALF_WBL_CAP"
+    },
+    {
+      "cluster_id": "sim:pfe_conflates_mind_affecting_with_mental_control",
+      "flaw_count": 1,
+      "max_severity": "LOW",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T34"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Separate ControlSpec.is_mental_control from ControlSpec.is_mind_affecting rather than passing is_compulsion=cspec.is_mind_affecting.",
+      "raw_citation": "CRB p. 327 & Paizo Protection from Evil FAQ (suppresses ongoing mental control, not all mind-affecting spells)",
+      "representative_flaw_id": "T34_PROBE_PFE_OVERBROAD_SUPPRESSES_NON_CONTROL_MIND_SPELLS"
+    }
+  ],
+  "validation_errors": []
+}

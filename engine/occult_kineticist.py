@@ -34,8 +34,10 @@ EMOTION_BLOCKING_CONDITIONS = frozenset(
         "shaken",
         "frightened",
         "panicked",
+        "fear",
         "crushing_despair",
         "emotion_negative",
+        "morale_negative",
     }
 )
 
@@ -704,6 +706,10 @@ def resolve_kinetic_blast(
     max_hp_with_ov = base_max_hp + state.level * ov_con_mod
     rem_hp = max_hp_with_ov - unhealable_nl
     hp_ratio = round(rem_hp / max(1.0, max_hp_with_ov), 4)
+    if rem_hp <= 0:
+        can_use = False
+        if blocked_reason is None:
+            blocked_reason = f"burn_nonlethal_ko:{unhealable_nl}>={max_hp_with_ov}"
 
     # Base blast dice & flat bonus
     base_dice = (state.level + 1) // 2

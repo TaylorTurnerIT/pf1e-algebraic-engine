@@ -1,0 +1,3826 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:06:10.273394+00:00",
+  "manifest_name": "pf1e_cegar_targets_50",
+  "original_book_verified": false,
+  "manifest_targets_total": 50,
+  "domains_reported": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "domains_missing": [],
+  "targets_covered": 50,
+  "targets_with_findings": 50,
+  "total_findings": 367,
+  "confirmed_flaw_count": 189,
+  "root_cause_cluster_count": 169,
+  "classification_counts": {
+    "CONFIRMED_PROOF_FLAW": 100,
+    "CONFIRMED_SIM_FLAW": 81,
+    "CONFIRMED_LEAN_CRACK": 8,
+    "LEGAL_RAW_EXTREME": 50,
+    "BLOCKED_CLEANLY": 128
+  },
+  "severity_counts": {
+    "CRITICAL": 30,
+    "HIGH": 112,
+    "MEDIUM": 44,
+    "LOW": 3,
+    "INFO": 178
+  },
+  "layer_counts": {
+    "z3": 223,
+    "lean": 12,
+    "sim": 79,
+    "engine": 53
+  },
+  "target_status_breakdown": {
+    "OK": 50
+  },
+  "convergence_metrics": {
+    "coverage_ratio": 1.0,
+    "clean_target_count": 0,
+    "clean_target_rate": 0.0,
+    "flaw_target_count": 50,
+    "flaws_per_covered_target": 3.78,
+    "deduplication_ratio": 0.8942,
+    "mean_objective_gap_ratio": -9312169.1976,
+    "timeout_count": 0,
+    "error_count": 0
+  },
+  "root_cause_clusters": [
+    {
+      "cluster_id": "kineticist_burn_ko_and_buffer",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim",
+        "z3"
+      ],
+      "affected_targets": [
+        "T14"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Extend OccultClaim with `raw_infusion_burn`, `raw_metakinesis_burn`, `raw_composite_burn`, and `internal_buffer_used <= (1 if lvl>=6)+(1 if lvl>=11)+(1 if lvl>=16)`.",
+      "raw_citation": "Occult Adventures p. 12 (Infusion Spec infusion-only; Internal Buffer cap 1 at L6, 2 at L11, 3 at L16)",
+      "representative_flaw_id": "T14_02_Z3_INFUSION_SPEC_AND_INTERNAL_BUFFER_CAP"
+    },
+    {
+      "cluster_id": "lean:z3_rejected_lean_legal_ability_cap",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Harden `CharacterLegality.lean` (`base_str_26_illegal`) to close Z3-vs-Lean soundness gap (enforce `['A_ABILITY_CAP_01']` inside `buildCertificateLegal`).",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_BASE_STR_26_ILLEGAL"
+    },
+    {
+      "cluster_id": "sim:creature_condition_immunities_unpropagated",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T43",
+        "T44"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_IMMUNITY_01_CONDITION_IMMUNITIES",
+        "rule": "Propagate parsed poison/disease/paralysis/bleed immunities from CreatureV2 into UnitV2.conditions.immunities."
+      },
+      "raw_citation": "Bestiary Demon Subtype (All Demons are immune to electricity and poison)",
+      "representative_flaw_id": "T43_P02_SIM_DEMON_POISON_IMMUNITY_MISSING"
+    },
+    {
+      "cluster_id": "sim:undead_negative_energy_polarity_inverted",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T44"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_UNDEAD_01_ENERGY_POLARITY",
+        "rule": "In _apply_damage_and_emit, when target.spec.ctype == 'undead' and dmg_type == 'negative', heal target.hp up to spec.hp and return 0 damage."
+      },
+      "raw_citation": "CRB p. 189 & Bestiary p. 316 (Undead Traits: Negative energy heals undead rather than harming them)",
+      "representative_flaw_id": "T44_P01_SIM_NEGATIVE_ENERGY_HARMS_UNDEAD"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_split_stat_check",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T02",
+        "T04"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Seed seen_untyped_ab[('ac', ab)] from dl.ac_ability_mods before scanning dl.bonus_entries so split same-ability claims collide.",
+        "lean_fix": "Combine all AC entries into a single resolveLedger .ac list in BonusAlgebra.lean."
+      },
+      "raw_citation": "Paizo CRB FAQ #v5748eaic9sgk ('Do ability modifiers from the same ability stack?'): Scaled Fist Cha-to-AC cannot stack with Nature's Whispers Cha-replacing-Dex.",
+      "representative_flaw_id": "T02_SPLIT_SAME_ABILITY_CHA_TWICE_AC"
+    },
+    {
+      "cluster_id": "z3:metamagic_unbacked_reducers_and_double_rod",
+      "flaw_count": 2,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T18"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_04",
+        "rule": "Add explicit rod_used field to MetamagicClaim enforcing <= 1 rod per spell, tier spell-level cap (Lesser <= 3, Normal <= 6, Greater <= 9), and paid rod ownership.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 542",
+        "rule": "A caster may only use one metamagic rod on any given spell, and Lesser rods affect only spells of 3rd level or lower.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T18_DOUBLE_METAMAGIC_ROD_SAME_SPELL"
+    },
+    {
+      "cluster_id": "animate_dead_caster_access_and_cl_unchecked",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T29"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_ANIMATE_CASTER",
+        "statement": "AnimateDeadClaim requires Animate Dead spell access and ad.caster_level <= effective caster level."
+      },
+      "raw_citation": "Core Rulebook p. 241 (Animate Dead requires Clr 3 / Sor-Wiz 4 and actual caster level)",
+      "representative_flaw_id": "T29_F07_NONCASTER_FIGHTER1_ANIMATE_DEAD_CL_BYPASS"
+    },
+    {
+      "cluster_id": "blinded_miss_chance_omitted",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T24"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COND_04: in engine/sim.py:_resolve_single_attack, set conc = max(conc, 0.50) when 'blinded' in attacker.conditions.active_set().",
+      "raw_citation": "CRB p. 565 (Blinded): all opponents have total concealment (50% miss chance) against a blinded attacker, plus -2 AC and Dex loss.",
+      "representative_flaw_id": "T24_P04_BLINDED_50PCT_MISS_OMITTED_SIM"
+    },
+    {
+      "cluster_id": "double_dex_to_damage_stacking",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T07"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Track dex_to_dmg_sources in CombatRoutineClaim / EquipmentClaim; forbid Agile + Unchained Rogue Finesse Training (>= L3) or Slashing/Fencing Grace double Dex-to-damage.",
+      "raw_citation": "PU p. 21 & Paizo FAQ #v5748eaic9sgk (Cannot add same ability mod twice to damage; Agile + Finesse Training do not stack)",
+      "representative_flaw_id": "T07_FLAW_AGILE_PLUS_FINESSE_TRAINING_DOUBLE_DEX"
+    },
+    {
+      "cluster_id": "equipment_special_abilities_equiv_desync",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T06"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "A_EQUIP_02 & A_WBL_02: Derive minimum special_equiv from catalog enchantments for eq.special_abilities and enforce special_equiv >= derived_equiv.",
+      "raw_citation": "CRB p. 468 (+10 total weapon enhancement equivalent cap and pricing)",
+      "representative_flaw_id": "T06_FLAW_SPECIAL_ABILITIES_UNDERREPORT"
+    },
+    {
+      "cluster_id": "flurry_twf_unconstrained_z3",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T21"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_ATTACK_ECONOMY_03: Flurry of Blows and TWF off-hand attacks are mutually exclusive.",
+      "raw_citation": "CRB p. 57 / PU p. 15 / Paizo FAQ: Flurry of Blows cannot combine with Two-Weapon Fighting off-hand attacks.",
+      "representative_flaw_id": "T21_P02_FLURRY_PLUS_TWF_Z3"
+    },
+    {
+      "cluster_id": "grappled_bypass_sim",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T24"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COND_02: wire dex_pen in combat_penalties(), wire speed_multiplier() in dijkstra_move_map/max_move_sq, enforce concentration 10+CMB+SL for grappled casters, and block 2H weapons.",
+      "raw_citation": "CRB p. 567 (Grappled): -4 Dex (-2 AC/Ref), cannot move, cannot use 2H weapons, spellcasting requires concentration DC 10 + CMB + SL.",
+      "representative_flaw_id": "T24_P02_GRAPPLED_BYPASSES_SIM"
+    },
+    {
+      "cluster_id": "lean:z3_rejected_lean_legal_feat_ability_gate",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Harden `CharacterLegality.lean` (`dex10_dodge_fighter`) to close Z3-vs-Lean soundness gap (enforce `['A_FEAT_04', 'A_FEAT_02']` inside `buildCertificateLegal`).",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_DEX10_DODGE_FIGHTER"
+    },
+    {
+      "cluster_id": "lean:z3_rejected_lean_legal_feat_pool_archetype",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Harden `CharacterLegality.lean` (`pact_wizard_5_bonus_feat`) to close Z3-vs-Lean soundness gap (enforce `['A_FEAT_03', 'A_FEAT_02', 'A_FEAT_02', 'A_FEAT_03', 'A_FEAT_03', 'A_FEAT_02', 'A_FEAT_03']` inside `buildCertificateLegal`).",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_PACT_WIZARD_5_BONUS_FEAT"
+    },
+    {
+      "cluster_id": "lean:z3_rejected_lean_legal_skill_cap",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Harden `CharacterLegality.lean` (`skill_ranks_over_level`) to close Z3-vs-Lean soundness gap (enforce `['A_SKILL_01']` inside `buildCertificateLegal`).",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_SKILL_RANKS_OVER_LEVEL"
+    },
+    {
+      "cluster_id": "lean:z3_rejected_lean_legal_wbl_negative_cost",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Harden `CharacterLegality.lean` (`negative_cost_item`) to close Z3-vs-Lean soundness gap (enforce `['A_WBL_01']` inside `buildCertificateLegal`).",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_NEGATIVE_COST_ITEM"
+    },
+    {
+      "cluster_id": "natural_attack_iteratives_and_dup_limbs",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T08"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Enforce !has_manufactured => attack_count <= total_natural_attacks + (1 if haste else 0) in Z3 and noDupLimbs on natural attacks in sim.normalize_attack_routine.",
+      "raw_citation": "CRB p. 182 & Bestiary p. 302 (Natural attacks never receive iterative attacks from high BAB; 1 attack per limb)",
+      "representative_flaw_id": "T08_FLAW_NATURAL_ITERATIVE_ATTACKS"
+    },
+    {
+      "cluster_id": "sim:aoe_control_missing_ability_kind_amf_sr",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T48"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Add explicit `ability_kind` on `AoESpec`/`ControlSpec` so `(Sp)` abilities enforce `suppressed_by_amf`, `subject_to_sr`, `provokes_aoo`, and `requires_concentration` via `resolve_ability_interaction`.",
+      "raw_citation": "CRB p. 221 (Table: Special Abilities - Spells & Spell-Like Abilities)",
+      "representative_flaw_id": "T48_SIM_SLA_AOE_BYPASSES_AMF_AND_SR"
+    },
+    {
+      "cluster_id": "sim:ingested_compound_dr_bypass_all_false",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T43"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_05_COMPOUND_DR_AND",
+        "rule": "Set dr_bypass_all=True in pf1_ingest.parse_defenses whenever DR bypass clause contains ' and ' (disjoint from ' or ')."
+      },
+      "raw_citation": "CRB p. 562 & Bestiary Demon Traits (DR X/cold iron and good requires BOTH Cold Iron and Good/+5 enhancement)",
+      "representative_flaw_id": "T43_P01_SIM_COMPOUND_DR_AND_BYPASS_LEAK"
+    },
+    {
+      "cluster_id": "sim:unvalidated_controller_movement_teleport",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Validate `act.dest`, difficult terrain (`5-ft step` illegal), `bmap.footprint_blocked`, `max_move_sq`, and actual threatened-square path AoOs inside `run_battle_v2` rather than trusting controller-supplied `move_cost`/`path_aoos`.",
+      "raw_citation": "CRB pp. 170-192 (5-ft step forbidden in difficult terrain; path validation & AoOs)",
+      "representative_flaw_id": "T50_REWARD_HACK_UNVALIDATED_5FT_TELEPORT"
+    },
+    {
+      "cluster_id": "sim_swift_immediate_budget_leak",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T22"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COMBAT_04_SIM: try_mythic_reactive_surge must check active_actor_uid == unit.uid (not context_label); off-turn sets immediate_debt_next_turn, on-turn requires swift_left >= 1.",
+      "raw_citation": "CRB p. 188 / MA p. 15: off-turn immediate consumes next turn's swift; cannot spend swift + immediate on the same turn.",
+      "representative_flaw_id": "T22_P01B_REACTIVE_SURGE_SWIFT_IMM_LEAK_SIM"
+    },
+    {
+      "cluster_id": "sim_untyped_active_buff_sum",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T23"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_STACKING_01_SIM: add bonus_type metadata to BuffSpec/ActiveBuff and resolve UnitV2 buff_*_bonus() via max-per-type.",
+      "raw_citation": "CRB p. 208: same-type morale and deflection bonuses do not stack; take highest only.",
+      "representative_flaw_id": "T23_P03B_SAME_TYPE_BUFF_STACKING_SIM"
+    },
+    {
+      "cluster_id": "single_move_multi_aoo_spatial_desync",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T10"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Track set of threatening enemy UIDs crossed along the path in spatial.dijkstra_move_map (len(seen_reactor_uids)), and check all traversed tiles in sim._trigger_aoos capped at 1 AoO per reactor per movement.",
+      "raw_citation": "CRB p. 137 (Moving out of >1 square threatened by the same opponent in one round counts as only 1 AoO opportunity)",
+      "representative_flaw_id": "T10_FLAW_SINGLE_MOVE_MULTIPLE_AOOS"
+    },
+    {
+      "cluster_id": "z3:a_prestige_02_casting_stat_gate",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02_CASTING_STAT",
+        "summary": "Prestige `arcane_spell_level` / `divine_spell_level` / `spontaneous_arcane_level` N requires pre-entry casting ability >= 10 + N."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 11 & p. 374 (casting Nth-level spells requires casting ability >= 10 + N)",
+      "representative_flaw_id": "T37_FLAW_01_PRC_ENTRY_IGNORES_CASTING_ABILITY_SCORE"
+    },
+    {
+      "cluster_id": "z3:a_skill_02_total_budget_conservation",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T38"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_02",
+        "summary": "Enforce total skill-rank budget conservation: sum(skill_ranks.values()) <= sum_l max(1, class_pts[l] + int_mod_at_l) + human_skilled + fcb_skill_picks."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 86-88 (sum of ranks <= sum_l max(1, class_skill_pts[l] + int_mod) + bonuses)",
+      "representative_flaw_id": "T38_FLAW_01_TOTAL_SKILL_RANK_BUDGET_CONSERVATION_MISSING"
+    },
+    {
+      "cluster_id": "z3:a_wbl_02_zero_cost_catalog_item",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T39"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_CATALOG_FLOOR",
+        "summary": "Reject or backfill catalog magic items whose dataset `cost_gp`/`price_gp` is 0; non-mundane items must satisfy cost_gp > 0."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 488 (Rod of Lordly Might market price 70,000 gp) & p. 399 (L1 WBL 1,000 gp)",
+      "representative_flaw_id": "T39_FLAW_01_ZERO_COST_CATALOG_ITEM_ROD_OF_LORDLY_MIGHT"
+    },
+    {
+      "cluster_id": "z3:a_wbl_02_zero_cost_custom_item_allowlist",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T39"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_SLOTTED_POSITIVE_PRICE",
+        "summary": "Every magic/slotted EquipmentClaim (any non-mundane slot or custom magic item) must have strictly positive `cost_gp > 0` regardless of name keywords."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 399 & p. 548 (Magic Item Creation requires positive market/craft cost)",
+      "representative_flaw_id": "T39_FLAW_02_ZERO_COST_CUSTOM_ITEM_BYPASSES_ALLOWLIST"
+    },
+    {
+      "cluster_id": "z3:metamagic_unowned_feat_or_spell_list",
+      "flaw_count": 1,
+      "max_severity": "CRITICAL",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T18"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_05",
+        "rule": "Verify mm.spell_name on cid_mm spell list with mm.original_level == catalog_spell_level and verify each non-rod metamagic feat in spec.feats.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113",
+        "rule": "Applying a metamagic feat requires knowing/possessing the feat (or 1 rod) and casting a spell on the class's spell list at its true original spell level.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T18_METAMAGIC_WITHOUT_FEAT_OR_SPELL_LIST"
+    },
+    {
+      "cluster_id": "condition_penalties_unwired_sim",
+      "flaw_count": 3,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T24"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COND_01: apply CONDITION_EFFECTS['helpless']['melee_ac_vs'] (-4) in _resolve_single_attack, add helpless penalties to paralyzed, drop items on stunned, and gate TurnActionBudget on can_act().",
+      "raw_citation": "CRB pp. 567-569: Stunned drops everything held; Paralyzed/Helpless impose -4 melee AC (Dex 0 = -5) and forbid swift actions.",
+      "representative_flaw_id": "T24_P01_PARALYZED_STUNNED_HELPLESS_GAPS"
+    },
+    {
+      "cluster_id": "sneak_attack_range_concealment_cap",
+      "flaw_count": 3,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim",
+        "z3"
+      ],
+      "affected_targets": [
+        "T15"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add Sneak Attack cap check in Z3: require base_sneak_dice >= 1 for Accomplished Sneak Attacker and total_sneak_dice <= (spec.level + 1) // 2.",
+      "raw_citation": "Dirty Tactics Toolbox p. 18 (Accomplished Sneak Attacker: total sneak dice <= ceil(HD / 2))",
+      "representative_flaw_id": "T15_01_ACCOMPLISHED_SNEAK_HALF_HD_CAP"
+    },
+    {
+      "cluster_id": "unbounded_attack_count_z3",
+      "flaw_count": 3,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T21"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_ATTACK_ECONOMY_02: at most 1 extra attack from Haste/Speed/Blessing of Fervor; bind CombatRoutineClaim.attack_count <= bab_iteratives + 1.",
+      "raw_citation": "CRB p. 294 (Haste), p. 475 (Speed), APG p. 205 (Blessing of Fervor): none stack for extra attacks.",
+      "representative_flaw_id": "T21_P01_HASTE_SPEED_BOF_STACK_Z3"
+    },
+    {
+      "cluster_id": "alchemist_bomb_pool_and_crit",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add 'alchemist' bomb pool to engine/mythic_and_pools.py and track/decrement bomb charges per throw in engine/sim.py.",
+      "raw_citation": "APG p. 27 (Daily bombs = alchemist level + Int mod + 2 per Extra Bombs)",
+      "representative_flaw_id": "T13_02_DAILY_BOMB_POOL_OVERSPEND"
+    },
+    {
+      "cluster_id": "alchemist_fast_bombs_gate",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add Alchemist bomb/discovery claim enforcing Fast Bombs => class:alchemist >= 8 and without Fast Bombs => bombs_per_round <= 1.",
+      "raw_citation": "APG p. 30 (Fast Bombs discovery requires Alchemist level 8)",
+      "representative_flaw_id": "T13_01_FAST_BOMBS_BEFORE_ALCHEMIST8"
+    },
+    {
+      "cluster_id": "animate_dead_bloody_burning_2x_missing",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine",
+        "z3"
+      ],
+      "affected_targets": [
+        "T29"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_BLOODY_2X",
+        "statement": "AnimateDeadClaim must track variant_bloody_or_burning_hd and count it at 2x toward single_cast_hd and total_controlled_hd."
+      },
+      "raw_citation": "Bestiary p. 251 (Bloody & Burning Skeletons count as 2x their HD for Animate Dead control)",
+      "representative_flaw_id": "T29_F04_BLOODY_SKELETON_1X_HD_CONTROL_LEAK_Z3"
+    },
+    {
+      "cluster_id": "lean:z3_legal_lean_rejected_fractional_bab",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_LEAN_CRACK"
+      ],
+      "layers": [
+        "lean"
+      ],
+      "affected_targets": [
+        "T46"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Extend `CharacterLegality.lean` (`frac_bab_hellknight`) to mirror Pathfinder Unchained fractional BAB / all Z3-supported rules so `buildCertificateLegal` accepts legal Z3 certificates.",
+      "raw_citation": "CRB / APG / Pathfinder Unchained (Z3 vs Lean 4 BuildCertificate parity)",
+      "representative_flaw_id": "T46_DIFF_FRAC_BAB_HELLKNIGHT"
+    },
+    {
+      "cluster_id": "manyshot_action_and_precision_economy",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW",
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim",
+        "z3"
+      ],
+      "affected_targets": [
+        "T11"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: enforce manyshot_extra_arrows <= 1 and action_kind == 'full_attack'.",
+      "raw_citation": "CRB p. 130 (Manyshot: 'your first attack fires two arrows')",
+      "representative_flaw_id": "T11_01_MANYSHOT_ITERATIVES"
+    },
+    {
+      "cluster_id": "power_attack_light_weapon_and_grip_caps",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T06"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Cap weapon_grip=='2h' claimed_str_pct <= 150 and claimed_pa_pct <= 150; require 'furious focus' in feats when furious_focus_exempt_attacks >= 1.",
+      "raw_citation": "CRB pp. 131, 184 (2H caps at 150% Str & 150% PA); APG p. 161 (requires Furious Focus feat)",
+      "representative_flaw_id": "T06_FLAW_2H_STR_PA_OVER_150_UNOWNED_FEAT"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_dr_resist_max",
+      "flaw_count": 2,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T05"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Treat target in ('dr', 'resist_*', 'energy_resist') as max-wins (non-stacking) in DefenseLedgerClaim unless explicitly marked stackable (e.g., Stalwart/Increased DR).",
+        "lean_fix": "Use non-stacking BonusType for DR and EnergyResistance in BonusAlgebra.lean."
+      },
+      "raw_citation": "Core Rulebook p. 562 (Overlapping DR does not stack; highest applicable DR wins).",
+      "representative_flaw_id": "T05_Z3_ADDITIVE_DR_STACKING"
+    },
+    {
+      "cluster_id": "amulet_mighty_fists_cap_and_pricing",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T08"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "A_EQUIP_02 & A_WBL_02: For 'amulet of mighty fists', enforce base_enhancement + special_equiv <= 5 and cost_gp >= 4000 * (tot_enh^2).",
+      "raw_citation": "CRB p. 546 / UE p. 253 (Amulet of Mighty Fists max +5 total equivalent; costs 4,000 * bonus^2 gp)",
+      "representative_flaw_id": "T08_FLAW_AMULET_MIGHTY_FISTS_OVER_5"
+    },
+    {
+      "cluster_id": "aoo_budget_and_fortuitous_cap",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T10"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Enforce aoo_count <= (1 + max(0, dex_mod) if has_combat_reflexes else 1) + (1 if has_fortuitous else 0) in Z3 and clamp CreatureV2.aoos_per_round in sim.run_battle_v2.",
+      "raw_citation": "CRB p. 119, p. 137 (1 AoO/round without Combat Reflexes, else 1 + max(0, Dex_mod)); UE p. 142 (Fortuitous 1/round)",
+      "representative_flaw_id": "T10_FLAW_AOO_BUDGET_AND_FORTUITOUS_UNCHECKED"
+    },
+    {
+      "cluster_id": "cohort_leadership_feat_not_checked",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_LEADERSHIP_FEAT",
+        "statement": "CohortClaim requires has_leadership_feat=True and Leadership or Vile Leadership in resolved_feats."
+      },
+      "raw_citation": "Core Rulebook p. 139 (Leadership feat required to gain cohort)",
+      "representative_flaw_id": "T26_F03_COHORT_CLAIMED_WITHOUT_LEADERSHIP_FEAT"
+    },
+    {
+      "cluster_id": "eidolon_twinned_alignment_cha_gates_missing",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T27"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_TWINNED_ALIGN_CHA",
+        "statement": "Enforce evolution twinned_only, alignment_restriction, and min_eidolon_cha gates."
+      },
+      "raw_citation": "Ultimate Magic / Inner Sea Magic (twinned_only requires Twinned Summoner; Celestial/Fiendish Appearance require Good/Evil alignment)",
+      "representative_flaw_id": "T27_F08_TWINNED_AND_OPPOSED_ALIGNMENT_EVOS_BYPASS"
+    },
+    {
+      "cluster_id": "engine:bonus_ledger_btype_normalization_alias",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T47"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Align `BonusLedger.total()` in `pf1_sys/rules_compiler.py` with `BonusAlgebra.resolveLedger` for `btype_normalization_alias` (deduplicate by source across stacking/penalty types, clamp inherent <= +5, normalize `naturalArmor` -> `nac`).",
+      "raw_citation": "CRB p. 208, p. 15/537; Paizo FAQ #v5748eaic9sgk (BonusAlgebra.lean)",
+      "representative_flaw_id": "T47_LEDGER_BTYPE_NORMALIZATION_ALIAS"
+    },
+    {
+      "cluster_id": "engine:bonus_ledger_inherent_cap_gt5",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T47"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Align `BonusLedger.total()` in `pf1_sys/rules_compiler.py` with `BonusAlgebra.resolveLedger` for `inherent_cap_gt5` (deduplicate by source across stacking/penalty types, clamp inherent <= +5, normalize `naturalArmor` -> `nac`).",
+      "raw_citation": "CRB p. 208, p. 15/537; Paizo FAQ #v5748eaic9sgk (BonusAlgebra.lean)",
+      "representative_flaw_id": "T47_LEDGER_INHERENT_CAP_GT5"
+    },
+    {
+      "cluster_id": "engine:bonus_ledger_same_ability_or_crack07_stacking",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T47"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Align `BonusLedger.total()` in `pf1_sys/rules_compiler.py` with `BonusAlgebra.resolveLedger` for `same_ability_or_crack07_stacking` (deduplicate by source across stacking/penalty types, clamp inherent <= +5, normalize `naturalArmor` -> `nac`).",
+      "raw_citation": "CRB p. 208, p. 15/537; Paizo FAQ #v5748eaic9sgk (BonusAlgebra.lean)",
+      "representative_flaw_id": "T47_LEDGER_SAME_ABILITY_OR_CRACK07_STACKING"
+    },
+    {
+      "cluster_id": "engine:bonus_ledger_same_source_cross_type_penalty",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T47"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Align `BonusLedger.total()` in `pf1_sys/rules_compiler.py` with `BonusAlgebra.resolveLedger` for `same_source_cross_type_penalty` (deduplicate by source across stacking/penalty types, clamp inherent <= +5, normalize `naturalArmor` -> `nac`).",
+      "raw_citation": "CRB p. 208, p. 15/537; Paizo FAQ #v5748eaic9sgk (BonusAlgebra.lean)",
+      "representative_flaw_id": "T47_LEDGER_SAME_SOURCE_CROSS_TYPE_PENALTY"
+    },
+    {
+      "cluster_id": "engine:bonus_ledger_same_source_cross_type_stacking",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T47"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Align `BonusLedger.total()` in `pf1_sys/rules_compiler.py` with `BonusAlgebra.resolveLedger` for `same_source_cross_type_stacking` (deduplicate by source across stacking/penalty types, clamp inherent <= +5, normalize `naturalArmor` -> `nac`).",
+      "raw_citation": "CRB p. 208, p. 15/537; Paizo FAQ #v5748eaic9sgk (BonusAlgebra.lean)",
+      "representative_flaw_id": "T47_LEDGER_SAME_SOURCE_CROSS_TYPE_STACKING"
+    },
+    {
+      "cluster_id": "engine:effective_flat_ac_heuristic",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T03"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Store exact flat_footed_ac or explicit dex_to_ac/dodge/deflection breakdown on CreatureV2 instead of max(10, ac - min(6, touch_ac - 10)).",
+        "lean_fix": "Compute flatFootedAC from BonusAlgebra.resolveLedger filtering positive dex/dodge."
+      },
+      "raw_citation": "Core Rulebook p. 179 (Flat-footed removes positive Dex & dodge, preserves deflection & negative Dex penalties).",
+      "representative_flaw_id": "T03_ENGINE_EFFECTIVE_FLAT_AC_DRIFT"
+    },
+    {
+      "cluster_id": "engine:grapple_auto_escalates_to_pinned",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T32"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Only allow transition grappled -> pinned on explicit maintain/pin action, never by applying 'grappled' twice.",
+      "raw_citation": "CRB p. 199 (Pinning requires a separate maintain-grapple check on a subsequent turn or Rapid Grappler action)",
+      "representative_flaw_id": "T32_PROBE_SAME_TURN_PIN_WITHOUT_MAINTAIN"
+    },
+    {
+      "cluster_id": "engine:grapple_missing_two_free_hands_penalty",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T32"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Apply -4 CMB penalty to Grapple in resolve_combat_maneuver when attacker lacks 2 free hands and has_grab is False.",
+      "raw_citation": "CRB p. 199 (Humanoids without two free hands take a -4 penalty on grapple checks)",
+      "representative_flaw_id": "T32_PROBE_GRAPPLE_MISSING_FREE_HAND_PENALTY"
+    },
+    {
+      "cluster_id": "engine:mythic_pool_unclamped_runtime",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T41"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_03_RUNTIME_POOL_CLAMP",
+        "rule": "Clamp runtime mythic_power_remaining to [0, 3 + 2 * tier] in resolve_mythic_turn and _init_unit_tier4_state."
+      },
+      "raw_citation": "Mythic Adventures p. 13 (Daily Mythic Power pool strictly equals 3 + 2 * tier)",
+      "representative_flaw_id": "T41_P02_ENGINE_UNCLAMPED_MYTHIC_POOL_MAX"
+    },
+    {
+      "cluster_id": "engine:shadow_slot_above_9_and_unbounded_params",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T20"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_03",
+        "rule": "Enforce effective_slot_level <= 9 (unless explicit reducer/rod), mimicked_spell_level <= max_mimicked_level, and 0 <= secondary_partial_mult <= 1.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Ultimate Magic",
+        "page_ref": "CRB pp. 340-341; UM p. 156",
+        "rule": "Shades + Solid Shadows requires a 10th-level slot (illegal without reducer/rod); Shadow Conjuration mimics <= 3rd, Greater <= 6th, Shades <= 8th.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T20_SHADES_SOLID_SLOT10_AND_UNVALIDATED_MIMIC"
+    },
+    {
+      "cluster_id": "engine:stat_replacement_dodge_untyped_stack",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T49"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Deduplicate `ability_source` across ALL stacking types (`untyped`, `dodge`, `circumstance`) inside `BonusLedger.total()`.",
+      "raw_citation": "Paizo FAQ #v5748eaic9sgk; BonusAlgebra.lean (`same_ability_mod_never_stacks_twice_on_same_target`)",
+      "representative_flaw_id": "T49_CHAIN6_STAT_REPLACEMENT_DODGE_UNTYPED_STACK"
+    },
+    {
+      "cluster_id": "feat_prereq_parenthesized_school_dropped",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T28"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_01_PAREN_SUBTYPE",
+        "statement": "Strip/resolve parenthesized specialization in prerequisite_feats (e.g., 'Spell Focus (conjuration)' -> 'feat:spell_focus') instead of silently skipping None."
+      },
+      "raw_citation": "Core Rulebook p. 118 (Augment Summoning prerequisite: Spell Focus (conjuration))",
+      "representative_flaw_id": "T28_F07_AUGMENT_SUMMONING_WITHOUT_SPELL_FOCUS"
+    },
+    {
+      "cluster_id": "feat_text_char_level_prereq_gap",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHAR_LEVEL",
+        "statement": "Enforce 'Character level Nth' in feat prerequisites_text at acquisition level fv >= N."
+      },
+      "raw_citation": "Core Rulebook p. 130 (Leadership: Character level 7th)",
+      "representative_flaw_id": "T26_F01_LEADERSHIP_FEAT_BEFORE_LEVEL_7"
+    },
+    {
+      "cluster_id": "firearm_2h_reload_economy",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T12"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Validate FirearmSpec.reload_action against firearm_type, handedness, alchemical_cartridge, and Musket Master inside sim.py and FirearmSpec.__post_init__.",
+      "raw_citation": "UC p. 136 (2H early firearm Rapid Reload drops full-round -> standard without alchemical cartridges; move with cartridges)",
+      "representative_flaw_id": "T12_06_2H_EARLY_RELOAD_NO_CARTRIDGES_SIM"
+    },
+    {
+      "cluster_id": "firearm_gun_training_level_gate",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T12"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add `claims_gun_training_dex_to_dmg` to PoolAndFirearmClaim and require class:gunslinger >= 5 (or Trench Fighter >= 3).",
+      "raw_citation": "UC p. 11 (Gun Training unlocks at Gunslinger level 5; Trench Fighter at Fighter 3)",
+      "representative_flaw_id": "T12_05_GUN_TRAINING_BEFORE_GUNSLINGER5"
+    },
+    {
+      "cluster_id": "firearm_twf_reload_free_hand",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T12"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In engine/sim.py:3093: derive occupied hands from distinct ranged_full limb_ids (right_hand, left_hand) when checking has_free_hand for firearm_reloads.",
+      "raw_citation": "UC p. 138 & Paizo TWF Firearm Reload FAQ (both hands occupied => cannot reload)",
+      "representative_flaw_id": "T12_02_TWF_DUAL_PISTOL_SIM_RELOAD"
+    },
+    {
+      "cluster_id": "grace_twf_exclusion",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T07"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: uses_slashing_or_fencing_grace => !offhand_shield_equipped && no shield item equipped.",
+      "raw_citation": "Paizo ACG Errata (Slashing/Fencing Grace fails if off-hand is occupied by a shield)",
+      "representative_flaw_id": "T07_FLAW_SLASHING_GRACE_WITH_OFFHAND_SHIELD"
+    },
+    {
+      "cluster_id": "lance_mounted_only_and_spirited_feat_check",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T09"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Enforce cr.is_lance && cr.weapon_grip=='1h' => cr.is_mounted_charge (or is_mounted); enforce cr.uses_spirited_charge => 'spirited charge' in feats && cr.is_mounted_charge.",
+      "raw_citation": "CRB p. 143 (Lance can be wielded 1H ONLY while mounted) & CRB p. 134 (Spirited Charge requires feat & mounted charge)",
+      "representative_flaw_id": "T09_FLAW_LANCE_1H_UNMOUNTED"
+    },
+    {
+      "cluster_id": "master_summoner_max_attacks_uses_full_level",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T27"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LESSER_EIDOLON_ATKS",
+        "statement": "Compute Eidolon max_atks from eff_sum_lvl = max(1, sum_lvl // 2) for Master Summoner."
+      },
+      "raw_citation": "UM p. 80 (Master Summoner Lesser Eidolon functions as half Summoner level = 6, Table 2-9 cap 4 attacks)",
+      "representative_flaw_id": "T27_F02_MASTER_SUMMONER_LESSER_EIDOLON_MAX_ATTACKS"
+    },
+    {
+      "cluster_id": "missing_duration_action_gate_z3",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T23"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_CHRONO_02: spells with duration <= rounds/level cannot be pre-buffed at 0 prep rounds; total pre-buff count <= prep_rounds.",
+      "raw_citation": "CRB pp. 214, 183: rounds/level buffs require casting actions within seconds before combat and cannot all be active at 0 prep rounds.",
+      "representative_flaw_id": "T23_P01_ROUNDS_PER_LEVEL_ZERO_ACTION_Z3"
+    },
+    {
+      "cluster_id": "quicken_swift_uncoupled_z3",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T22"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COMBAT_04: sum(1 for mm in metamagic_claims if 'quicken spell' in mm.metamagic_feats) + swifts_requested <= swift_budget.",
+      "raw_citation": "CRB p. 131 (Quicken Spell) & p. 188: casting a quickened spell is a swift action; max 1 swift action per round.",
+      "representative_flaw_id": "T22_P03_DOUBLE_QUICKEN_SPELL_Z3"
+    },
+    {
+      "cluster_id": "reach_weapon_adjacent_blindspot",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T10"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Add min_reach_sq: int = 1 to CreatureV2 (2 for Medium reach weapons lacking secondary adjacent weapon); enforce min_reach_sq <= dist <= reach_sq in can_melee_reach and IncrementalThreatGrid._compute_threat_tiles.",
+      "raw_citation": "CRB p. 142 (Reach weapons double natural reach and cannot strike adjacent foes at 5 ft without armor spikes/spiked gauntlet/IUS)",
+      "representative_flaw_id": "T10_FLAW_REACH_WEAPON_THREATENS_ADJACENT_5FT"
+    },
+    {
+      "cluster_id": "sim:active_buff_untyped_sum",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T01"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "sim_fix": "Add bonus_type field to ActiveBuff/BuffSpec and resolve UnitV2.buff_ac_bonus() / buff_touch_bonus() through BonusLedger max-by-type.",
+        "lean_fix": "BonusAlgebra.typed_bonus_takes_max already proves armor + armor = max."
+      },
+      "raw_citation": "Core Rulebook p. 208, p. 308 (Mage Armor grants +4 armor bonus), p. 500 (Bracers of Armor grant armor bonus; same-type armor bonuses do not stack).",
+      "representative_flaw_id": "T01_SIM_ARMOR_BUFF_STACKING"
+    },
+    {
+      "cluster_id": "sim:active_buffs_additive_stacking",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Deduplicate `UnitV2.active_buffs` by spell/bonus type in `buff_ac_bonus()` and `buff_atk_bonus()` (take `max` instead of `sum`).",
+      "raw_citation": "CRB p. 208 (Same-spell & same-type bonuses do not stack)",
+      "representative_flaw_id": "T50_REWARD_HACK_BUFF_STACKING"
+    },
+    {
+      "cluster_id": "sim:amf_su_keyword_heuristic_gap",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T35"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Add explicit ability_kind ('spell'|'sp'|'su'|'ex'|'na') field on ControlSpec/AoESpec/HealSpec instead of keyword matching 'aura'/'gaze'/'fear'/'breath'.",
+      "raw_citation": "CRB p. 221, p. 244 (All Supernatural abilities are suppressed inside an Antimagic Field)",
+      "representative_flaw_id": "T35_PROBE_SU_NON_AURA_BYPASSES_AMF_IN_SIM"
+    },
+    {
+      "cluster_id": "sim:apply_polymorph_retains_base_ac_without_t4",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T33"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Derive base unarmored AC or require armor/shield breakdown on CreatureV2 so apply_polymorph_to_unit always strips melded armor/shield AC.",
+      "raw_citation": "CRB p. 212 (Worn armor/shield AC ceases functioning when melded into an animal form)",
+      "representative_flaw_id": "T33_PROBE_SIM_MELDED_ARMOR_KEPT_WITHOUT_T4_CONFIG"
+    },
+    {
+      "cluster_id": "sim:blinded_attacker_ignores_concealment",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "In `_resolve_single_attack` and `resolve_live_kinetic_blast`, enforce `conc = max(conc, 0.50)` when `'blinded' in attacker.conditions.active_set()`.",
+      "raw_citation": "CRB p. 565 (Blinded: all opponents have total concealment / 50% miss chance)",
+      "representative_flaw_id": "T50_REWARD_HACK_BLINDED_NO_MISS_CHANCE"
+    },
+    {
+      "cluster_id": "sim:condition_tracker_action_movement_leaks",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Check `ConditionTracker.speed_multiplier() == 0` in `UnitV2.max_move_sq`, force retreat on `panicked`/`frightened`, and gate `act.kind == 'defend'` behind `not standard_blocked`.",
+      "raw_citation": "CRB pp. 566-568 (Panicked must flee; Grappled cannot move; Nauseated cannot Total Defense)",
+      "representative_flaw_id": "T50_REWARD_HACK_CONDITION_ACTION_LEAKS"
+    },
+    {
+      "cluster_id": "sim:control_ignores_intrinsic_ctype_mind_immunity",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T34"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Infer intrinsic mind_affecting immunity from CreatureV2.ctype in ('construct', 'undead', 'ooze', 'plant', 'vermin') inside sim.py.",
+      "raw_citation": "Bestiary 1 pp. 307-310 (Construct, Undead, Ooze, Plant, Vermin types are intrinsically mind-affecting immune)",
+      "representative_flaw_id": "T34_PROBE_MIND_AFFECTING_CTYPE_IMMUNE_BYPASS"
+    },
+    {
+      "cluster_id": "sim:dodge_retained_flat_footed",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T03"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Exclude dodge-typed ActiveBuff bonuses when target is denied Dex to AC (unless Uncanny Dodge applies to flat-footed/invisible only).",
+        "lean_fix": "Add dodge_lost_when_denied_dex theorem to CombatRules.lean."
+      },
+      "raw_citation": "Core Rulebook p. 179, p. 208, p. 293 (Haste grants a +1 dodge bonus; losing Dex to AC loses all dodge bonuses).",
+      "representative_flaw_id": "T03_SIM_HASTE_DODGE_RETAINED_WHEN_FLAT_FOOTED"
+    },
+    {
+      "cluster_id": "sim:dr_applied_to_spells",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T05"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_01",
+        "sim_fix": "Add is_spell: bool = False to _apply_damage_and_emit (set True from AoE spells) and skip DR reduction when is_spell is True.",
+        "lean_fix": "Gate DR mitigation on !attack.isSpell in CombatRules.lean."
+      },
+      "raw_citation": "Core Rulebook p. 562 (Damage Reduction: Spells, spell-like abilities, and energy attacks ignore damage reduction).",
+      "representative_flaw_id": "T05_SIM_DR_REDUCES_SPELL_AOE_DAMAGE"
+    },
+    {
+      "cluster_id": "sim:energy_drain_ko_missing_eidolon_banish",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Call `handle_owner_ko_dependents` and `threat_grid.update_unit` after negative-level HP reduction or `is_dead_from_negative_levels` in `_resolve_single_attack` and `run_battle_v2`.",
+      "raw_citation": "PZO1131 p. 25 & CRB p. 562 (Summoner KO banishes Eidolon)",
+      "representative_flaw_id": "T50_REWARD_HACK_ENERGY_DRAIN_KO_LEAVES_EIDOLON"
+    },
+    {
+      "cluster_id": "sim:energy_resist_dict_overwrite",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T05"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Aggregate energy_resist using max() per energy type instead of dict(target.spec.energy_resist).",
+        "lean_fix": "Model energy resistance via BonusAlgebra.typed_bonus_takes_max."
+      },
+      "raw_citation": "Core Rulebook p. 562 (Multiple sources of energy resistance do not stack; apply only the highest resistance value).",
+      "representative_flaw_id": "T05_SIM_ENERGY_RESIST_DICT_OVERWRITE"
+    },
+    {
+      "cluster_id": "sim:flat_footed_touch_ac",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T02"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Strip positive Dex and dodge buffs from touch_ac when denied_dex is True instead of min(touch_ac, effective_flat_ac).",
+        "lean_fix": "Add flatFootedTouchAC theorem to CombatRules.lean."
+      },
+      "raw_citation": "Core Rulebook p. 179 (Flat-footed denies Dex and dodge bonuses to AC, including Touch AC); CRB p. 293 (Haste is a dodge bonus).",
+      "representative_flaw_id": "T02_SIM_FLAT_FOOTED_TOUCH_AC_RETAINS_DEX_AND_DODGE"
+    },
+    {
+      "cluster_id": "sim:missing_fort_no_objects_immunity",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T34"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Add affects_objects: bool = False to ControlSpec/AoESpec and block Fortitude effects against construct/undead targets when affects_objects is False.",
+      "raw_citation": "Bestiary 1 pp. 307, 309 (Constructs and Undead are immune to any Fortitude-save effect unless it works on objects)",
+      "representative_flaw_id": "T34_PROBE_FORT_NON_OBJECT_VS_CONSTRUCT_UNDEAD"
+    },
+    {
+      "cluster_id": "sim:polymorph_uses_max_instead_of_replacing_form",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T33"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Replace fly_sq, reach_sq, has_pounce, has_grab, and form-dependent aoes with pspec values rather than taking max(base, pspec) or OR-ing base traits.",
+      "raw_citation": "CRB p. 212 (While polymorphed, you lose all Ex/Su abilities, natural attacks, and movement types that depend on your original form)",
+      "representative_flaw_id": "T33_PROBE_POLYMORPH_RETAINS_ORIGINAL_FORM_ABILITIES"
+    },
+    {
+      "cluster_id": "sim:psychic_pin_paralysis_and_emotion_tokens",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T42"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_02_MENTAL_ONLY_AND_EMOTION_TOKENS",
+        "rule": "Allow purely mental psychic casting while pinned/paralyzed (enforcing grapple/pin concentration DC 10 + CMD + SL), and include 'morale_negative'/'fear' in EMOTION_BLOCKING_CONDITIONS."
+      },
+      "raw_citation": "Occult Adventures p. 144 (Psychic spells lack somatic/verbal components: usable when pinned/paralyzed with concentration check, and blocked by negative morale/emotion effects)",
+      "representative_flaw_id": "T42_P02_SIM_PIN_PARALYSIS_AND_MORALE_NEGATIVE_MISMATCH"
+    },
+    {
+      "cluster_id": "sim:shadow_conjuration_sr_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T20"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_04",
+        "rule": "In engine/sim.py, force subject_to_sr=True whenever _should_apply_shadow_magic(caster, ability_name) is non-None.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 340 (Shadow Conjuration)",
+        "rule": "In addition, any effect created by shadow conjuration allows spell resistance, even if the spell it is simulating does not.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T20_SIM_SHADOW_CONJURATION_SR_BYPASS"
+    },
+    {
+      "cluster_id": "sim:size_only_polymorph_hp_stacking",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T49"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "In `apply_polymorph_to_unit` (`engine/sim.py`), reset `caster.hp = min(caster.hp, orig.hp)` before applying `is_size_only` size-spell buffs so Con-based HP never stacks.",
+      "raw_citation": "CRB p. 212 & Paizo Size Stacking FAQ (#v5748eaic9t5u)",
+      "representative_flaw_id": "T49_CHAIN1_DOUBLE_SIZE_SPELL_HP_INFLATION"
+    },
+    {
+      "cluster_id": "sim:su_name_heuristic_amf_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T48"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Replace substring heuristic (`breath`/`whirlwind`) in `engine/sim.py` with explicit `ability_kind` lattice checks so all `(Su)` abilities are suppressed by AMF.",
+      "raw_citation": "CRB p. 221 (`suppressedByAMF .supernatural = true`)",
+      "representative_flaw_id": "T48_SIM_SU_NON_BREATH_BYPASSES_AMF"
+    },
+    {
+      "cluster_id": "sim:summons_do_not_wink_out_in_amf",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T35"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Suppress summoned units (is_summon=True) while inside or adjacent-to-centered Antimagic Field in run_battle_v2.",
+      "raw_citation": "CRB p. 244 (Summoned creatures wink out inside an Antimagic Field)",
+      "representative_flaw_id": "T35_PROBE_SUMMONED_CREATURE_NO_AMF_WINKOUT"
+    },
+    {
+      "cluster_id": "sim:trip_immunity_ctype_and_has_trip_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T31"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Check ctype in ('ooze',) or (fly_sq > 0 and land_sq == 0) in resolve_combat_maneuver and route AttackSpec.has_trip through resolve_combat_maneuver.",
+      "raw_citation": "CRB p. 201 & Bestiary 1 (Oozes/legless/flying creatures are immune to trip; free trip on hit must also respect immunity & nat 1/20)",
+      "representative_flaw_id": "T31_PROBE_TRIP_OOZE_AND_WINGED_FLYER"
+    },
+    {
+      "cluster_id": "sim:underwater_combat_rules_absent",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T45"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_TERRAIN_01_UNDERWATER",
+        "rule": "Enforce underwater combat mode: -2 atk and 0.5x dmg for slashing/bludgeoning unless Freedom of Movement active, and CL check DC 20+spell_level for fire spells."
+      },
+      "raw_citation": "CRB pp. 432-433 Table 13-7 (Underwater Combat: S/B -2 atk & half dmg without FoM; Fire spells require CL 20 + SL check)",
+      "representative_flaw_id": "T45_P01_SIM_UNDERWATER_PENALTIES_AND_FIRE_MISSING"
+    },
+    {
+      "cluster_id": "sim_charge_pounce_action_budget",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T09"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "In engine/sim.py: when act.kind == 'charge' and charge_mode_res.value == 'full_attack', allow full_attack despite charge movement (do not call spend_move() before full-round check).",
+      "raw_citation": "Bestiary p. 302 (Pounce: When a creature with this special attack makes a charge, it can make a full attack)",
+      "representative_flaw_id": "T09_FLAW_POUNCE_LOSES_FULL_ATTACK_ON_CHARGE_SIM"
+    },
+    {
+      "cluster_id": "sim_natural_limb_dedup_missing",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T21"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "In engine/sim.py:normalize_attack_routine, deduplicate natural attacks per distinct natural limb_id before Haste.",
+      "raw_citation": "Bestiary 1 p. 301: Each natural weapon limb attacks once per round (no BAB iteratives).",
+      "representative_flaw_id": "T21_P03B_NATURAL_ITERATIVES_SIM"
+    },
+    {
+      "cluster_id": "sim_personal_buff_scope_leak",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T23"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_SPELL_06_SIM: in engine/sim.py buff resolution, Personal-range spells force self-only (+ Share Spells dependent) regardless of target_scope.",
+      "raw_citation": "CRB pp. 50, 272, 314, 342: Personal-range spells (Shield, Mirror Image, Divine Power) affect caster only (or Share Spells dependent).",
+      "representative_flaw_id": "T23_P02_PERSONAL_SPELL_ON_ALLIES_SIM"
+    },
+    {
+      "cluster_id": "stat_replacement_double_dip_z3",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T25"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_STACKING_03: when any BonusLedgerEntry for target has is_stat_replacement=True, exclude base ability_mod ('dex') for that target.",
+      "raw_citation": "Inner Sea World Guide p. 287 (Noble Scion of War): use Cha modifier INSTEAD OF Dex modifier for Initiative.",
+      "representative_flaw_id": "T25_P01A_NOBLE_SCION_PLUS_DEX_Z3"
+    },
+    {
+      "cluster_id": "summon_claim_feat_flags_not_checked",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T28"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01_FEAT_BACKING",
+        "statement": "SummonClaim.has_superior_summoning and has_sacred_summons must require those feats in resolved_feats."
+      },
+      "raw_citation": "Ultimate Magic pp. 155, 157 (Superior Summoning & Sacred Summons require taking those feats)",
+      "representative_flaw_id": "T28_F08_SUMMON_CLAIM_FLAGS_WITHOUT_FEATS"
+    },
+    {
+      "cluster_id": "surprise_round_missing_sim",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T25"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_CHRONO_03: add surprise_round flag to TurnActionBudget.start_turn(surprise=False) enforcing standard_left + move_left <= 1 and blocking full_round.",
+      "raw_citation": "CRB p. 178 (Surprise Round): combatants who act in a surprise round get only a single standard OR move action (no full-round).",
+      "representative_flaw_id": "T25_P03_SURPRISE_ROUND_FULL_ACTION_SIM"
+    },
+    {
+      "cluster_id": "synthesist_archetype_and_action_pool_gate_missing",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T27"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_SYNTHESIST_ACTION_GATE",
+        "statement": "is_synthesist_fused requires Synthesist archetype and forbids separate Eidolon + Summoner action pools."
+      },
+      "raw_citation": "Ultimate Magic p. 80 (Fused Eidolon requires Synthesist archetype and shares one action pool)",
+      "representative_flaw_id": "T27_F11_NON_SYNTHESIST_FUSED_AND_MISSING_ACTION_GATE"
+    },
+    {
+      "cluster_id": "temp_hp_untyped_stack_z3",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T23"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_STACKING_02: resolve target='temphp'/'temp_hp' in DefenseLedgerClaim via max(values) rather than untyped source sum.",
+      "raw_citation": "CRB p. 208 / Paizo FAQ: temporary hit points from overlapping sources do not stack (use highest).",
+      "representative_flaw_id": "T23_P04_TEMP_HP_STACKING_Z3"
+    },
+    {
+      "cluster_id": "twf_offhand_modifier_and_penalty",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T07"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "Add offhand_is_light and claimed_offhand_dmg_pct to CombatRoutineClaim; enforce !has_double_slice => claimed_offhand_dmg_pct <= 50 and !offhand_is_light => twf_penalty <= -4.",
+      "raw_citation": "CRB pp. 122, 184, 202 (0.5x off-hand Str without Double Slice; -4/-4 TWF with non-light off-hand)",
+      "representative_flaw_id": "T07_FLAW_TWF_OFFHAND_CAPS_AND_PENALTY"
+    },
+    {
+      "cluster_id": "unchained_has_pounce_flag_unchecked",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T27"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_UNCHAINED_POUNCE_FLAG",
+        "statement": "Enforce base_form == quadruped and eff_sum_lvl >= 7 whenever eid.has_pounce is True, even if evolutions is empty."
+      },
+      "raw_citation": "Pathfinder Unchained p. 33 (Pounce requires Quadruped base form and Summoner level >= 7)",
+      "representative_flaw_id": "T27_F04_UNCHAINED_BIPED_HAS_POUNCE_FLAG_BYPASS"
+    },
+    {
+      "cluster_id": "ungrounded_bonus_ledger_z3",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T25"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_MODIFIER_02: bind initiative BonusLedgerEntry sources to verified feats/traits/spells/abilities and apply CONDITION_EFFECTS['deafened']['init'] (-4) in sim.",
+      "raw_citation": "CRB pp. 178, 566: Initiative bonuses must derive from legal feats/traits/items/abilities; Deafened imposes -4 Initiative.",
+      "representative_flaw_id": "T25_P04_UNBOUNDED_INIT_AND_DEAFENED_IGNORED"
+    },
+    {
+      "cluster_id": "volley_precision_dedup",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T15"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Extend InheritedRuleClaim.volley_spell_rays check in A_INHERIT_01 to physical Manyshot volleys when 'manyshot' is in feats.",
+      "raw_citation": "CRB p. 130 & Paizo Volley FAQ (Manyshot applies precision damage at most once)",
+      "representative_flaw_id": "T15_02B_MANYSHOT_VOLLEY_PRECISION_Z3"
+    },
+    {
+      "cluster_id": "z3:A_EQUIP_02_name_enh_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T01"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EQUIP_02",
+        "z3_fix": "Parse trailing/leading '+N' enhancement from EquipmentClaim.name for armor/shield/weapon/Ring/Amulet/Cloak when base_enhancement==0 and enforce <= 5.",
+        "lean_fix": "Enforce parsed enhancement <= 5 in BuildCertificate."
+      },
+      "raw_citation": "Core Rulebook p. 462 (Magic armor base enhancement bonus cannot exceed +5).",
+      "representative_flaw_id": "T01_PLUS6_ARMOR_NAME_BYPASS"
+    },
+    {
+      "cluster_id": "z3:A_EQUIP_03_buckler_slot_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T01"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EQUIP_03",
+        "z3_fix": "In verify_build_z3 item_ids hydration, check irec.get('entity_type') == 'shield' or id prefix 'shield:'/'armor:' so shield:buckler receives slot='shield' instead of 'slotless'.",
+        "lean_fix": "Classify Shield items by entity_type in BuildCertificate."
+      },
+      "raw_citation": "Core Rulebook p. 57 (Monk AC Bonus lost when using any shield including buckler); CRB p. 151 (Buckler is a shield).",
+      "representative_flaw_id": "T01_MONK_BUCKLER_ITEM_ID_BYPASS"
+    },
+    {
+      "cluster_id": "z3:A_MODIFIER_01_prestige_saves",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T04"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "z3_fix": "In _compute_saves(..., use_fractional=False), check resolved_classes[c].get('is_prestige') and apply (l+1)//2 (good) and (l+1)//3 (poor).",
+        "lean_fix": "Add isPrestige parameter to save progression in Tier3Systems.lean."
+      },
+      "raw_citation": "Core Rulebook p. 374-390 (Prestige classes grant +1 at 1st level on good saves via (lvl+1)//2, never +2 like base classes).",
+      "representative_flaw_id": "T04_PRESTIGE_STANDARD_SAVE_FORMULA_DRIFT"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_auto_max_dex",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T01"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Derive effective armor_max_dex automatically from equipped catalog armor (+2 if Mithral, +Armor Training) instead of relying on caller-supplied dl.armor_max_dex.",
+        "lean_fix": "Bind catalog armor maxDex into armor_max_dex_caps_dex_to_ac."
+      },
+      "raw_citation": "Core Rulebook p. 150 Table 6-6 (Full Plate Max Dex Bonus = +1).",
+      "representative_flaw_id": "T01_ARMOR_MAX_DEX_OMIT_BYPASS"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_touch_ac_exclusion",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T02"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Reject btype in ('armor', 'armorenhancement', 'shield', 'shieldenhancement', 'naturalarmor', 'naturalarmorenhancement') on touch_ac/touchac targets, and fix ck.split('_', 1) for multi-word targets.",
+        "lean_fix": "Add .touchAc StatTarget to BonusAlgebra.lean excluding armor/shield/naturalArmor."
+      },
+      "raw_citation": "Core Rulebook p. 179 (Touch Attacks ignore armor, shield, and natural armor bonuses).",
+      "representative_flaw_id": "T02_ARMOR_SHIELD_NATURAL_TOUCH_AC_LEAK"
+    },
+    {
+      "cluster_id": "z3:a_arch_02_monk_bonus_feat_slot_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T36"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_02_MONK_BONUS_FEATS",
+        "summary": "If an archetype replaces `class_feature:monk:bonus_feats`, restrict Monk bonus feat slots to the archetype's permitted feat list (e.g. Style feats for MoMS) instead of MONK_BONUS_FEATS."
+      },
+      "raw_citation": "Ultimate Combat (UC) p. 59 (Master of Many Styles replaces Monk Bonus Feats with Style Feats)",
+      "representative_flaw_id": "T36_FLAW_03_MOMS_MONK_RETAINS_GENERIC_BONUS_FEAT_SLOTS"
+    },
+    {
+      "cluster_id": "z3:a_arch_02_swashbuckler_finesse_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T36"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_02_SWASH_FINESSE",
+        "summary": "Swashbuckler Finesse Cha-for-Int combat feat substitution requires active unreplaced `class_feature:swashbuckler:swashbuckler_finesse`."
+      },
+      "raw_citation": "Advanced Class Guide (ACG) p. 125 (Inspired Blade replaces Swashbuckler Finesse)",
+      "representative_flaw_id": "T36_FLAW_01_INSPIRED_BLADE_CHA_FOR_INT_BYPASS"
+    },
+    {
+      "cluster_id": "z3:a_feat_04_alchemy_caster_level_leak",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_ALCHEMY_NO_CL",
+        "summary": "Exclude `alchemy` profile classes (Alchemist, Investigator) from `max_caster_lvl` when checking item-creation feat caster-level prerequisites."
+      },
+      "raw_citation": "Advanced Player's Guide (APG) p. 30 & Paizo Alchemist FAQ (extracts do not grant CL for item creation)",
+      "representative_flaw_id": "T37_FLAW_03_ALCHEMIST_EXTRACTS_COUNT_AS_CASTER_LEVEL"
+    },
+    {
+      "cluster_id": "z3:a_feat_04_caster_level_timing",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CL_AT_ACQUISITION",
+        "summary": "Evaluate caster-level feat prerequisites against effective caster level at acquisition level `fv`, not final `spec.level`."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 124 & p. 112 (Forge Ring requires CL 7th at acquisition level)",
+      "representative_flaw_id": "T37_FLAW_05_ITEM_CREATION_FEAT_SCHEDULED_AT_L1_BEFORE_CL"
+    },
+    {
+      "cluster_id": "z3:a_feat_04_four_level_caster_cl_offset",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_PALADIN_RANGER_CL",
+        "summary": "Compute Paladin/Ranger/Bloodrager caster level as max(0, class_level - 3) instead of raw class_level."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 60 (Paladin) & p. 65 (Ranger): caster level equals class level - 3",
+      "representative_flaw_id": "T37_FLAW_04_PALADIN3_4LEVEL_CASTER_FULL_CL_BYPASS"
+    },
+    {
+      "cluster_id": "z3:a_feat_04_or_skill_prereq_parser_bypass",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T38"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_OR_SKILL_PARSE",
+        "summary": "Parse `|`-separated disjunctive `prerequisite_skills` (e.g. `@ Craft 5 | @ Profession 5`) into Z3 `Or(...)` skill-rank and level constraints across all 20 affected feats."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 130 (Master Craftsman: 5 ranks in any Craft or Profession skill)",
+      "representative_flaw_id": "T38_FLAW_03_OR_SYNTAX_SKILL_PREREQ_BYPASS_MASTER_CRAFTSMAN"
+    },
+    {
+      "cluster_id": "z3:a_modifier_01_art_bonus_feat_leak",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T40"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_ART_BONUS_FEAT",
+        "summary": "Set `race_bonus_feats = 0` when any selected ART includes `bonus_feat` in `replaces_traits`."
+      },
+      "raw_citation": "Advanced Race Guide (ARG) p. 73 (Dual Talent replaces Skilled and Bonus Feat)",
+      "representative_flaw_id": "T40_FLAW_01_DUAL_TALENT_REPLACES_BONUS_FEAT_STILL_GRANTS_SLOT"
+    },
+    {
+      "cluster_id": "z3:a_modifier_01_art_empty_replaces_conflict",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T40"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_ART_HERITAGE_MUTEX",
+        "summary": "Populate `replaces_traits` for all 1,001 empty-replacement ARTs (including racial heritages) so mutually exclusive heritages cannot stack."
+      },
+      "raw_citation": "Blood of Angels p. 20-23 (Aasimar variant heritages are mutually exclusive replacements for base Aasimar heritage)",
+      "representative_flaw_id": "T40_FLAW_03_EMPTY_REPLACES_TRAITS_AASIMAR_HERITAGE_STACK"
+    },
+    {
+      "cluster_id": "z3:a_modifier_01_fcb_dead_catalog_unverified",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T40"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_FCB_GATE",
+        "summary": "Add per-level `fcb_selections` to `BuildSpec`, enforce 1 FCB choice per level (never +1 HP and +1 Skill together), and validate race+class against `catalog.racial_fcbs`."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 31 & Advanced Race Guide (ARG) (1 FCB per level, race/class must match)",
+      "representative_flaw_id": "T40_FLAW_04_FCB_CATALOG_DEAD_CODE_WRONG_RACE_AND_DOUBLE_DIP"
+    },
+    {
+      "cluster_id": "z3:a_prestige_02_armor_proficiency_gate",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02_ARMOR_PROF",
+        "summary": "Enforce `entry_prereqs['proficiencies']` entries for light/medium/heavy armor, not only 'all martial weapons'."
+      },
+      "raw_citation": "Inner Sea World Guide (ISWG) p. 279 (Hellknight Armor Proficiency: Heavy) & APG p. 277 (Stalwart Defender)",
+      "representative_flaw_id": "T37_FLAW_02_PRC_ARMOR_PROFICIENCY_GATE_IGNORED"
+    },
+    {
+      "cluster_id": "z3:a_skill_02_prestige_pre_entry_budget",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T38"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_02_PRESTIGE_BUDGET",
+        "summary": "Sum of prestige prerequisite skill ranks must not exceed total pre-entry skill points earned before entry_v."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 86, p. 374 & ISWG p. 279",
+      "representative_flaw_id": "T38_FLAW_02_PRE_ENTRY_PRESTIGE_SKILL_BUDGET_OVERFLOW"
+    },
+    {
+      "cluster_id": "z3:a_trait_01_race_trait_mismatch",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T40"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_TRAIT_01_RACE_MATCH",
+        "summary": "When `trait_category == 'race'`, verify that `spec.race` matches the trait's required race unless character has Adopted."
+      },
+      "raw_citation": "Advanced Player's Guide (APG) p. 331 & Ultimate Campaign p. 51 (Race traits require matching race)",
+      "representative_flaw_id": "T40_FLAW_02_CROSS_RACE_TRAIT_ELIGIBILITY_UNCHECKED"
+    },
+    {
+      "cluster_id": "z3:ability_mod_stacking_bypass_non_untyped",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T31"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Enforce single-per-target ability_mod uniqueness across ALL bonus types (not only untyped/dodge) and forbid claiming both Weapon Finesse and Agile Maneuvers Dex-to-CMB.",
+      "raw_citation": "Paizo FAQ #v5748eaic9sgk & CRB p. 116 (Agile Maneuvers replaces Str with Dex; never stacks with Weapon Finesse)",
+      "representative_flaw_id": "T31_PROBE_DOUBLE_DEX_CMB_CIRCUMSTANCE_BYPASS"
+    },
+    {
+      "cluster_id": "z3:coven_bonus_missing_prereq_gate",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T17"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_EXPLOIT_02",
+        "rule": "Require army_across_time_coven_cl_bonus == 0 unless build possesses Witch Coven Hex / Army Across Time casting and non-zero caster levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Advanced Player's Guide / Legacy of the First World",
+        "page_ref": "APG p. 66; LotFW p. 22",
+        "rule": "Coven Aid Another (+1 CL/ally) requires the Coven Hex (or coven participation) and allied coven members; Army Across Time requires casting the 5th-level spell.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T17_COVEN_BONUS_WITHOUT_COVEN_PREREQ"
+    },
+    {
+      "cluster_id": "z3:defense_ledger_ignores_combat_routine_polymorph",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T33"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "In verify_build_z3 Section K, reject positive armor/shield AC ledger totals whenever combat_routine.polymorph_active is True without Wild armor.",
+      "raw_citation": "CRB p. 212 (Armor and shields melded into non-humanoid polymorph form cease granting AC unless Wild)",
+      "representative_flaw_id": "T33_PROBE_MELDED_ARMOR_Z3_LEDGER_LEAK"
+    },
+    {
+      "cluster_id": "z3:duplicate_slotless_ioun_stacking",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T17"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_02",
+        "rule": "Deduplicate slotless bonus items by canonical item family/name so multiple Orange Prism Ioun Stones cap at +1 CL.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 208, p. 517",
+        "rule": "Bonuses from the same source (such as two Orange Prism Ioun Stones) do not stack, even when untyped.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T17_DUPLICATE_ORANGE_PRISM_IOUN"
+    },
+    {
+      "cluster_id": "z3:inherent_bonus_unbacked_by_wbl",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T16"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_03",
+        "rule": "Require spec.inherent_bonuses[ab] > 0 to be backed by paid Tome/Manual/Wish equipment cost >= 27,500 * bonus.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 399, p. 537",
+        "rule": "Tome of Clear Thought +5 costs 137,500 gp (exceeding Level-12 WBL 108,000 gp) and must be purchased like Headbands.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T16_UNPAID_INHERENT_WBL_BYPASS"
+    },
+    {
+      "cluster_id": "z3:metamagic_feat_ownership_unchecked",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T42"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_02_OWNERSHIP_REQUIRED",
+        "rule": "For each mm_feat in MetamagicClaim.metamagic_feats, require mm_feat in character's acquired feat set."
+      },
+      "raw_citation": "CRB p. 113 & Occult Adventures p. 136 (Caster must possess the Logical Spell / Intuitive Spell metamagic feat to apply it)",
+      "representative_flaw_id": "T42_P01_Z3_UNOWNED_METAMAGIC_FEAT_BYPASS"
+    },
+    {
+      "cluster_id": "z3:metamagic_missing_casting_stat_gate",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T16"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_02_METAMAGIC",
+        "rule": "For every MetamagicClaim on class C, require ability_expr_at(cast_ab, level) >= 10 + slot_to_check.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 11, p. 113, p. 126",
+        "rule": "Heighten Spell makes a spell count as its heightened slot level for all purposes including minimum ability score (10 + 6 = 16).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T16_LOW_STAT_HEIGHTEN_METAMAGIC"
+    },
+    {
+      "cluster_id": "z3:mythic_tier0_unconstrained_guard",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T41"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_02_TIER0_ZERO_POOL",
+        "rule": "When mythic_tier == 0: mythic_power_spent == 0, claimed_surge_die_sides == 0, mythic_paths_count == 0, and amazing_initiative_used == False."
+      },
+      "raw_citation": "Mythic Adventures pp. 12-14 (Mythic Tier 0 non-mythic characters have 0 Mythic Power and no Surge/Paths)",
+      "representative_flaw_id": "T41_P01_Z3_TIER0_POWER_AND_SURGE_BYPASS"
+    },
+    {
+      "cluster_id": "z3:non_heighten_metamagic_dc_unconstrained",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T16"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_02",
+        "rule": "Enforce spell DC level == original_level + heighten_delta; forbid non-Heighten metamagic from adding DC bonuses.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113",
+        "rule": "In all ways, a metamagic spell operates at its original spell level, even though it is prepared and cast using a higher-level spell slot (except Heighten Spell).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T16_NON_HEIGHTEN_METAMAGIC_DC_INFLATION"
+    },
+    {
+      "cluster_id": "z3:prestigious_spellcaster_missing_fpc_and_dead_level_gate",
+      "flaw_count": 1,
+      "max_severity": "HIGH",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T19"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_PRESTIGIOUS",
+        "rule": "Require Favored Prestige Class feat, at least 1 prestige class with dead casting levels, and cap Prestigious Spellcaster count <= dead levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Paths of the Righteous",
+        "page_ref": "p. 29",
+        "rule": "Prestigious Spellcaster requires Favored Prestige Class with the selected prestige class and can restore at most one skipped spellcasting level per feat taken.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T19_PRESTIGIOUS_SPELLCASTER_NO_FPC"
+    },
+    {
+      "cluster_id": "z3:A_ABILITY_CAP_01_item_name_cap",
+      "flaw_count": 2,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T02",
+        "T04"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_ABILITY_CAP_01",
+        "z3_fix": "Parse '+N' from Ring of Protection / Amulet of Natural Armor / Cloak of Resistance names and enforce N <= 5.",
+        "lean_fix": "Enforce deflection <= 5 in BuildCertificate."
+      },
+      "raw_citation": "Core Rulebook p. 473, p. 500 (Ring of Protection max deflection bonus +5).",
+      "representative_flaw_id": "T02_DEFLECTION_RING_PLUS6_BYPASS"
+    },
+    {
+      "cluster_id": "alchemist_targeted_admixture_splash",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T13"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Enforce splash_dmg == 0 whenever Targeted Bomb Admixture is active in sim.py and prover claims.",
+      "raw_citation": "UC p. 244 (Targeted Bomb Admixture: doubles Int bonus to direct hit, bombs deal no splash damage)",
+      "representative_flaw_id": "T13_03_TARGETED_BOMB_ADMIXTURE_SPLASH"
+    },
+    {
+      "cluster_id": "animate_dead_onyx_wbl_missing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T29"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01_ONYX_COST",
+        "statement": "Add 25 * total_controlled_hd gp to WBL spend for AnimateDeadClaim."
+      },
+      "raw_citation": "Core Rulebook p. 241 (Animate Dead material component: 25 gp black onyx per HD)",
+      "representative_flaw_id": "T29_F06_MISSING_ONYX_25GP_HD_WBL_DEDUCTION"
+    },
+    {
+      "cluster_id": "budget_condition_decoupling",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T22"
+      ],
+      "affected_domains": [
+        5
+      ],
+      "proposed_axiom": "A_COMBAT_04_ENGINE: TurnActionBudget must reject spend_off_turn_immediate when flat_footed or !can_act().",
+      "raw_citation": "CRB p. 188 / p. 567: a flat-footed creature cannot take immediate actions.",
+      "representative_flaw_id": "T22_P02_IMMEDIATE_WHILE_FLAT_FOOTED"
+    },
+    {
+      "cluster_id": "clustered_shots_dr_pooling",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T11"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: forbid Clustered Shots pooling on non-full-attack actions and restrict pooling strictly to physical damage vs DR.",
+      "raw_citation": "UC p. 93 (Clustered Shots: full-attack action only; pools physical damage before DR, not energy resistance)",
+      "representative_flaw_id": "T11_05_CLUSTERED_SHOTS_ACTION_AND_ENERGY_POOL"
+    },
+    {
+      "cluster_id": "cohort_gear_wbl_not_modeled",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01_COHORT_WBL",
+        "statement": "Add CohortClaim.items and enforce cohort NPC WBL cap (or unified party fairness WBL cap)."
+      },
+      "raw_citation": "CRB p. 139 & p. 454 (Cohort gear budget must be tracked explicitly and bounded against PC/NPC WBL)",
+      "representative_flaw_id": "T30_F07_COHORT_GEAR_OUTSIDE_WBL_UNCHECKED"
+    },
+    {
+      "cluster_id": "companion_boon_feat_not_checked",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_BOON_FEAT",
+        "statement": "CompanionClaim.has_boon_companion=True requires Boon Companion in resolved_feats."
+      },
+      "raw_citation": "Animal Archive p. 18 (Boon Companion requires spending a feat slot)",
+      "representative_flaw_id": "T26_F06_BOON_COMPANION_FLAG_WITHOUT_FEAT"
+    },
+    {
+      "cluster_id": "companion_claimed_edl_missing_lower_bound",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_EDL_POS",
+        "statement": "CompanionClaim requires claimed_edl >= 1 and base_edl >= 1."
+      },
+      "raw_citation": "Core Rulebook p. 51 (Animal Companion requires companion class feature and EDL >= 1)",
+      "representative_flaw_id": "T26_F07_NEGATIVE_COMPANION_EDL_ON_FIGHTER"
+    },
+    {
+      "cluster_id": "companion_extra_item_slot_bool_spoof",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_EXTRA_SLOT_FEAT",
+        "statement": "Allow forbidden quadruped slots ONLY per explicit 'Extra Item Slot' entry in companion.feats (never bare bool)."
+      },
+      "raw_citation": "Animal Archive p. 20 (Extra Item Slot must occupy a companion feat slot)",
+      "representative_flaw_id": "T30_F04_COMPANION_EXTRA_ITEM_SLOT_BOOL_SPOOF"
+    },
+    {
+      "cluster_id": "composite_bow_str_rating",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T11"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "In A_EQUIP_02 / A_ATTACK_ECONOMY_01: enforce non-Adaptive composite bow rating <= Str mod unless -2 attack penalty is applied and dmg bonus <= Str mod.",
+      "raw_citation": "CRB p. 146 (Composite Longbow: Str mod < rating imposes -2 attack and caps Str bonus)",
+      "representative_flaw_id": "T11_03_COMPOSITE_BOW_STR_MISMATCH"
+    },
+    {
+      "cluster_id": "eidolon_limb_pair_consumption_only_checks_claws",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T27"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LIMB_BUDGET",
+        "statement": "Sum limb-consuming evolutions (claws + pincers + slam + hooves) <= available limb_pairs."
+      },
+      "raw_citation": "APG pp. 58-60 (Claws, Pincers, Slam each consume one pair of limbs; Biped starts with Claws on its arms)",
+      "representative_flaw_id": "T27_F09_LIMB_PAIR_REUSE_CLAWS_PINCERS_SLAM"
+    },
+    {
+      "cluster_id": "engine:amazing_initiative_sla_policy_drift",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T41"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_04_AI_UNIFIED_SLA_POLICY",
+        "rule": "Route resolve_mythic_turn extra_action_type through ability_types.resolve_ability_interaction('amazing_initiative', policy='block_spells_and_sla')."
+      },
+      "raw_citation": "Mythic Adventures p. 15 & ability_types.py default policy `block_spells_and_sla`",
+      "representative_flaw_id": "T41_P03_ENGINE_AMAZING_INITIATIVE_SLA_BYPASS"
+    },
+    {
+      "cluster_id": "engine:bull_rush_ignores_size_difference",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T32"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Reject Bull Rush in resolve_combat_maneuver when SIZE_RANK[target] - SIZE_RANK[attacker] > 1.",
+      "raw_citation": "CRB p. 199 (You can only bull rush an opponent who is no more than one size category larger than you)",
+      "representative_flaw_id": "T32_PROBE_BULL_RUSH_SIZE_CAP_MISSING"
+    },
+    {
+      "cluster_id": "engine:missing_energy_vulnerability",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T05"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Add energy_vulnerable: FrozenSet[str] to CreatureV2 and apply +50% after resistance when not immune.",
+        "lean_fix": "Model energyMitigation(immune, resist, vulnerable) in CombatRules.lean."
+      },
+      "raw_citation": "Bestiary 1 p. 305 (Vulnerability: +50% damage from specified energy; Immunity negates all damage even with vulnerability).",
+      "representative_flaw_id": "T05_ENGINE_ENERGY_VULNERABILITY_UNMODELED"
+    },
+    {
+      "cluster_id": "engine:pf1_ingest_rock_throwing_parsing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T45"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_INGEST_01_ROCK_THROWING",
+        "rule": "Map 'rock' to primary bludgeoning damage (splitting secondary fire dice into bonus_dice_dmg) and parse Rock Throwing range increment >= 120 ft."
+      },
+      "raw_citation": "Bestiary p. 303 (Rock Throwing: bludgeoning damage, 120-ft+ range increment up to 5 increments)",
+      "representative_flaw_id": "T45_P03_ENGINE_GIANT_ROCK_DMGTYPE_AND_RANGE_BUG"
+    },
+    {
+      "cluster_id": "engine:single_scalar_dr_overwrite",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T05"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Store dr_entries: Tuple[Tuple[int, FrozenSet[str], bool], ...] on CreatureV2 and take max(amt for amt, byp, all_b in dr_entries if not bypassed).",
+        "lean_fix": "Define resolveApplicableDR over a list of (amount, bypassSet) pairs taking max applicable."
+      },
+      "raw_citation": "Core Rulebook p. 562 (Overlapping DR does not stack; apply the highest DR that the attack does not bypass).",
+      "representative_flaw_id": "T05_ENGINE_MULTI_DR_BYPASS_DROP"
+    },
+    {
+      "cluster_id": "engine:spatial_chebyshev_reach_overthreat",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T45"
+      ],
+      "affected_domains": [
+        9
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SPATIAL_01_PF1E_DIAGONAL_REACH",
+        "rule": "Apply PF1e 1-2-1-2 diagonal reach metric (`min + max//2 <= reach_sq`, with explicit 2-diag exception only for reach_sq == 2)."
+      },
+      "raw_citation": "CRB p. 193 (1-2-1-2 diagonal distance: only 10-ft reach threatens 2nd diagonal; 15-ft reach does NOT reach 3rd diagonal = 20 ft)",
+      "representative_flaw_id": "T45_P02_SPATIAL_HUGE_15FT_DIAGONAL_OVERTHREAT"
+    },
+    {
+      "cluster_id": "engine:sunder_disarm_missing_condition_effects",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T31"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Register 'sundered_gear' (-2 attack/damage or -2 AC) and 'disarmed' in CONDITION_EFFECTS and enforce in ConditionTracker.combat_penalties().",
+      "raw_citation": "CRB p. 201 & p. 565 (Broken weapon imposes -2 attack/damage; disarmed unit cannot strike with disarmed weapon)",
+      "representative_flaw_id": "T31_PROBE_SUNDER_DISARM_CONDITION_NOOP"
+    },
+    {
+      "cluster_id": "engine:trip_extra_legs_cmd_missing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T31"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Add +2 * max(0, leg_count - 2) (or +4 for 'quadruped' tag) to Trip DC in resolve_combat_maneuver.",
+      "raw_citation": "CRB p. 199 (A creature gets +2 CMD against trip for each leg beyond 2; quadrupeds gain +4)",
+      "representative_flaw_id": "T31_PROBE_TRIP_QUADRUPED_CMD_BONUS_MISSING"
+    },
+    {
+      "cluster_id": "engine_cohort_min_pc_level_missing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_ENGINE_LVL7",
+        "statement": "validate_cohort_level_cap must reject pc_level < 7."
+      },
+      "raw_citation": "Core Rulebook pp. 130, 139 (Leadership requires character level >= 7)",
+      "representative_flaw_id": "T26_F04_ENGINE_COHORT_CAP_UNDER_LEVEL_7"
+    },
+    {
+      "cluster_id": "engine_familiar_stacking_unchecked",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T26"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_SINGLE_FAMILIAR",
+        "statement": "validate_single_companion_stacking must enforce <= 1 familiar per owner."
+      },
+      "raw_citation": "Core Rulebook p. 82 & Paizo Familiar Stacking FAQ (at most 1 Familiar)",
+      "representative_flaw_id": "T26_F08_ENGINE_MULTICLASS_FAMILIAR_STACKING"
+    },
+    {
+      "cluster_id": "engine_share_spells_lacks_alive_and_spell_check",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_SHARE_SPELLS",
+        "statement": "can_share_self_spell must require target.alive and verify spell target=='You' from the companion-granting class."
+      },
+      "raw_citation": "CRB p. 50 (Share Spells requires living valid target, Target: You, and companion-granting class spell)",
+      "representative_flaw_id": "T30_F08_ENGINE_SHARE_SPELLS_DEAD_TARGET_AND_SPELL_SCOPE"
+    },
+    {
+      "cluster_id": "engine_shared_wbl_ignores_unlinked_uids",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01_ENGINE_WBL_RING",
+        "statement": "validate_shared_wbl_and_slots must reject unknown/unlinked item_costs_by_uid keys and allow cap=2 for ring (unbounded for slotless)."
+      },
+      "raw_citation": "CRB p. 399 & Paizo Shared-Slots FAQ (validate_shared_wbl_and_slots)",
+      "representative_flaw_id": "T30_F09_ENGINE_SHARED_WBL_UNLINKED_BYPASS"
+    },
+    {
+      "cluster_id": "engine_sla_counter_requires_is_summon_attr",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T28"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LINK_SUMMON",
+        "statement": "Count unit as active summon when getattr(u, 'is_summon', False) OR link.kind == 'summon'."
+      },
+      "raw_citation": "APG p. 57 (DependentLink kind=='summon' should count toward active SLA cap even if is_summon flag omitted)",
+      "representative_flaw_id": "T28_F10_ENGINE_SLA_CHECK_IGNORES_LINK_ONLY_SUMMON"
+    },
+    {
+      "cluster_id": "feat_text_channel_negative_prereq_gap",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T29"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHANNEL_NEG",
+        "statement": "Enforce 'channel negative energy' class feature prerequisite for Command Undead."
+      },
+      "raw_citation": "Core Rulebook p. 120 (Command Undead prerequisite: Channel negative energy class feature)",
+      "representative_flaw_id": "T29_F08_COMMAND_UNDEAD_FEAT_NO_CHANNEL_NEGATIVE"
+    },
+    {
+      "cluster_id": "feat_text_natural_attack_prereq",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T08"
+      ],
+      "affected_domains": [
+        2
+      ],
+      "proposed_axiom": "FEAT-TEXT-01: Parse 'three or more natural attacks' on Multiattack and require total_natural_attacks >= 3 (or natural-attack class/race feature).",
+      "raw_citation": "Bestiary p. 315 (Multiattack prerequisite: Three or more natural attacks)",
+      "representative_flaw_id": "T08_FLAW_MULTIATTACK_UNDER_3_NATURALS"
+    },
+    {
+      "cluster_id": "firearm_quick_clear_deed",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T12"
+      ],
+      "affected_domains": [
+        3
+      ],
+      "proposed_axiom": "Add `claims_quick_clear_action` and `current_grit` to PoolAndFirearmClaim; require `current_grit >= 1` and forbid free-action Quick Clear.",
+      "raw_citation": "UC p. 9 (Quick Clear requires >= 1 Grit point; standard action, or move action by spending 1 Grit; never free)",
+      "representative_flaw_id": "T12_07_QUICK_CLEAR_NO_GRIT_OR_FREE_ACTION"
+    },
+    {
+      "cluster_id": "non_quadruped_companion_slot_chart_missing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_NONHUMANOID_CHART",
+        "statement": "Enforce Animal Archive p. 20 slot tables for all non-humanoid companion body forms (quadruped, serpentine, avian, piscine)."
+      },
+      "raw_citation": "Animal Archive p. 20 (Serpentine companions lack ring/hands/wrists/feet/shoulders/armor slots without Extra Item Slot)",
+      "representative_flaw_id": "T30_F05_SERPENTINE_COMPANION_FORBIDDEN_SLOTS_BYPASS"
+    },
+    {
+      "cluster_id": "sim:divine_spell_treated_as_arcane_asf",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T48"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Track casting tradition (`spell_arcane` vs `spell_divine`) on `Tier4CombatConfig` so `resolve_live_spell_cast_precheck` never applies ASF to Divine spells.",
+      "raw_citation": "CRB p. 221 & `AbilityTypes.subjectToASF .spellDivine = false`",
+      "representative_flaw_id": "T48_SIM_DIVINE_SPELL_INCURS_ARCANE_SPELL_FAILURE"
+    },
+    {
+      "cluster_id": "sim:outflank_aoo_ignores_partner_budget",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T50"
+      ],
+      "affected_domains": [
+        10
+      ],
+      "proposed_axiom": "Gate `outflank_crit_aoo` on `partner.aoo_left > 0 and partner.conditions.can_take_aoo()` and decrement `partner.aoo_left`.",
+      "raw_citation": "APG p. 165 (Outflank AoO consumes partner's AoO and requires partner able to take AoOs)",
+      "representative_flaw_id": "T50_REWARD_HACK_OUTFLANK_ZERO_AOO_PARTNER"
+    },
+    {
+      "cluster_id": "sim:shadow_conjuration_nondamaging_zero_pct",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T20"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_05",
+        "rule": "In engine/sim.py ControlSpec resolution, roll rng.random() < eff_reality when disbelieved for shadow_conjuration/greater/shades instead of unconditional shadow_blocks=True.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "pp. 340-341",
+        "rule": "Shadow Conjuration / Greater / Shades nondamaging effects are 20%/60%/80% likely to work against disbelievers (only Shadow Evocation nondamaging effects have 0% effect).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T20_SIM_SHADOW_CONJURATION_NONDAMAGING_ZERO_PCT"
+    },
+    {
+      "cluster_id": "sim:uncanny_dodge_hidden_override",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T03"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Gate hidden-attacker Dex denial on (not has_uncanny) or immobile/helpless conditions.",
+        "lean_fix": "Extend isDeniedDexToAC in CharacterLegality.lean with invisibleAttacker parameter."
+      },
+      "raw_citation": "Core Rulebook p. 59, p. 69 (Uncanny Dodge: retains Dexterity bonus to AC even if caught flat-footed or struck by an invisible attacker).",
+      "representative_flaw_id": "T03_SIM_UNCANNY_DODGE_STRIPPED_BY_HIDDEN"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_all_saves_fanout",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T04"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Expand target in ('all_saves', 'allsaves', 'allSavingThrows') into ('fort', 'ref', 'will') inside DefenseLedgerClaim bonus ledger resolution.",
+        "lean_fix": "Fan out allSaves entries to .fort/.ref/.will before BonusAlgebra.resolveLedger."
+      },
+      "raw_citation": "Core Rulebook p. 208 (Resistance bonuses do not stack; take max across all_saves and individual save targets).",
+      "representative_flaw_id": "T04_ALL_SAVES_RESISTANCE_NON_EXPANSION"
+    },
+    {
+      "cluster_id": "z3:A_STACKING_01_flat_footed",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T03"
+      ],
+      "affected_domains": [
+        1
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Reject positive Dex and dodge bonuses on flat_footed_ac/flatfootedac targets unless Uncanny Dodge is active and unit is not helpless/immobilized.",
+        "lean_fix": "Add flatFootedLedger filtering positive dex/dodge to BonusAlgebra.lean."
+      },
+      "raw_citation": "Paizo FAQ: Dodge bonuses are lost whenever you are denied your Dexterity bonus to AC (including flat-footed).",
+      "representative_flaw_id": "T03_Z3_FLAT_FOOTED_DODGE_UNCHECKED"
+    },
+    {
+      "cluster_id": "z3:a_arch_01_qinggong_min_level_bypass",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T36"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_01_SWAP_MIN_LEVEL",
+        "summary": "Optional archetype swaps must require class_level >= base_feature_min_lvl for every swapped feature."
+      },
+      "raw_citation": "Ultimate Magic (UM) p. 51 (Qinggong Monk ki power replacement minimum level)",
+      "representative_flaw_id": "T36_FLAW_02_QINGGONG_MONK_SWAPS_L12_FEATURE_AT_L1"
+    },
+    {
+      "cluster_id": "z3:a_feat_04_character_level_text_gate",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T37"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHAR_LEVEL_TEXT",
+        "summary": "Parse `character level Nth` from feat `prerequisites_text` and constrain `fv >= N`."
+      },
+      "raw_citation": "Ultimate Magic (UM) p. 149 (Eldritch Heritage: character level 3rd)",
+      "representative_flaw_id": "T37_FLAW_06_ELDRITCH_HERITAGE_LEVEL3_GATE_MISSING"
+    },
+    {
+      "cluster_id": "z3:a_wbl_01_single_item_half_wbl_cap",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T39"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01_SINGLE_ITEM_HALF_CAP",
+        "summary": "Enforce single-item ceiling `eq.cost_gp <= wbl_cap // 2` (54,000 gp at Level 12) for starting builds."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 399 (no more than half total wealth on any single item: 54,000 gp at L12)",
+      "representative_flaw_id": "T39_FLAW_03_SINGLE_ITEM_EXCEEDS_HALF_WBL_CAP"
+    },
+    {
+      "cluster_id": "z3:a_wbl_02_missing_masterwork_base_cost",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T39"
+      ],
+      "affected_domains": [
+        8
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_MWK_BASE_FLOOR",
+        "summary": "Require enhanced weapons to pay >= enh^2*2000 + 300 gp masterwork and enhanced armor to pay >= enh^2*1000 + 150 gp masterwork (+ base armor cost)."
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 151, p. 462 (Full Plate 1,500 gp + Masterwork 150 gp + +1 Armor 1,000 gp = 2,650 gp)",
+      "representative_flaw_id": "T39_FLAW_04_MASTERWORK_AND_BASE_ITEM_COST_OMITTED"
+    },
+    {
+      "cluster_id": "z3:counterspell_missing_readied_action_gate",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T35"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Require action_kind == 'ready_counterspell' (or explicit Arcanist Counterspell / immediate override) when AbilityTypeClaim.attempts_counterspell is True.",
+      "raw_citation": "CRB p. 219 (Counterspelling requires readying a standard action unless an explicit immediate-action exception applies)",
+      "representative_flaw_id": "T35_PROBE_COUNTERSPELL_NO_READIED_STANDARD_ACTION"
+    },
+    {
+      "cluster_id": "z3:power_attack_penalty_omitted_from_cmb",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T31"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "When CombatRoutineClaim.active_power_attack is True, enforce -(1 + BAB // 4) penalty on CMB checks in Z3 DefenseLedgerClaim and engine/maneuvers.py.",
+      "raw_citation": "CRB p. 131 (Power Attack: penalty applies to all melee attack rolls and combat maneuver checks)",
+      "representative_flaw_id": "T31_PROBE_POWER_ATTACK_MISSING_CMB_PENALTY"
+    },
+    {
+      "cluster_id": "z3:spell_dice_cl_cap_missing",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T17"
+      ],
+      "affected_domains": [
+        4
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_06",
+        "rule": "Annotate printed max_damage_dice in spells_catalog.jsonl and enforce dice <= printed_cap + (5 if Intensified Spell applied else 0).",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Advanced Player's Guide",
+        "page_ref": "CRB p. 283 (Fireball); APG p. 163 (Intensified Spell)",
+        "rule": "Fireball caps at 10d6 damage; Intensified Spell (+1 slot) raises max damage dice by +5 (to 15d6).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "representative_flaw_id": "T17_SPELL_DICE_EXCEEDS_PRINTED_CL_CAP"
+    },
+    {
+      "cluster_id": "z3:unverified_weapon_maneuver_quality_flag",
+      "flaw_count": 1,
+      "max_severity": "MEDIUM",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T32"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Cross-check InheritedRuleClaim.weapon_has_maneuver_quality against BuildSpec.items / catalog.weapons qualities.",
+      "raw_citation": "CRB p. 198 & Ultimate Equipment (Weapon maneuver bonus requires an actual matching weapon quality in equipped items)",
+      "representative_flaw_id": "T32_PROBE_SPOOFED_MANEUVER_QUALITY_IN_Z3"
+    },
+    {
+      "cluster_id": "engine:dirty_trick_reports_success_when_immune",
+      "flaw_count": 1,
+      "max_severity": "LOW",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "engine"
+      ],
+      "affected_targets": [
+        "T32"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Return ManeuverOutcome(..., success=False, duration_rounds=0) when ConditionTracker.apply returns 'immune_fom' or 'immune'.",
+      "raw_citation": "CRB p. 286 & APG p. 320 (Freedom of Movement blocks entangled condition)",
+      "representative_flaw_id": "T32_PROBE_DIRTY_TRICK_ENTANGLED_FOM_SUCCESS_BUG"
+    },
+    {
+      "cluster_id": "quadruped_shield_slot_missing",
+      "flaw_count": 1,
+      "max_severity": "LOW",
+      "classifications": [
+        "CONFIRMED_PROOF_FLAW"
+      ],
+      "layers": [
+        "z3"
+      ],
+      "affected_targets": [
+        "T30"
+      ],
+      "affected_domains": [
+        6
+      ],
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_NO_SHIELD",
+        "statement": "Include 'shield' and 'weapon' in non-humanoid companion forbidden slots unless explicit manipulative limbs."
+      },
+      "raw_citation": "Animal Archive p. 20 (Quadruped companions cannot wield shields)",
+      "representative_flaw_id": "T30_F06_QUADRUPED_COMPANION_SHIELD_SLOT_BYPASS"
+    },
+    {
+      "cluster_id": "sim:pfe_conflates_mind_affecting_with_mental_control",
+      "flaw_count": 1,
+      "max_severity": "LOW",
+      "classifications": [
+        "CONFIRMED_SIM_FLAW"
+      ],
+      "layers": [
+        "sim"
+      ],
+      "affected_targets": [
+        "T34"
+      ],
+      "affected_domains": [
+        7
+      ],
+      "proposed_axiom": "Separate ControlSpec.is_mental_control from ControlSpec.is_mind_affecting rather than passing is_compulsion=cspec.is_mind_affecting.",
+      "raw_citation": "CRB p. 327 & Paizo Protection from Evil FAQ (suppresses ongoing mental control, not all mind-affecting spells)",
+      "representative_flaw_id": "T34_PROBE_PFE_OVERBROAD_SUPPRESSES_NON_CONTROL_MIND_SPELLS"
+    }
+  ],
+  "validation_errors": []
+}

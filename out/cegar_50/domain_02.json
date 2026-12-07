@@ -1,0 +1,1544 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.787840+00:00",
+  "original_book_verified": false,
+  "domain_id": 2,
+  "domain_slug": "melee_and_natural_dpr",
+  "domain_title": "Melee & Natural DPR",
+  "runner_module": "pf1_sys.cegar_domains.domain_02",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T06",
+      "status": "OK",
+      "runtime_seconds": 0.6006,
+      "finding_count": 8,
+      "error": null
+    },
+    {
+      "target_id": "T07",
+      "status": "OK",
+      "runtime_seconds": 0.6489,
+      "finding_count": 7,
+      "error": null
+    },
+    {
+      "target_id": "T08",
+      "status": "OK",
+      "runtime_seconds": 0.5686,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T09",
+      "status": "OK",
+      "runtime_seconds": 0.5632,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T10",
+      "status": "OK",
+      "runtime_seconds": 0.6122,
+      "finding_count": 5,
+      "error": null
+    }
+  ],
+  "finding_count": 32,
+  "findings": [
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_ANCHOR_2H_PA_L12",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 121.55,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "Haste (+1 full-BAB attack & +1 atk)",
+          "delta_obj": 41.99,
+          "pct_share": 34.55,
+          "ablated_obj": 79.56,
+          "note": "CRB p. 294"
+        },
+        {
+          "rule": "Weapon +3 Enhancement (+3 atk/+3 dmg)",
+          "delta_obj": 31.49,
+          "pct_share": 25.91,
+          "ablated_obj": 90.06,
+          "note": "CRB p. 468"
+        },
+        {
+          "rule": "Power Attack 2H 1.5x (-4 atk/+12 dmg)",
+          "delta_obj": 28.6,
+          "pct_share": 23.53,
+          "ablated_obj": 92.95,
+          "note": "CRB p. 131"
+        },
+        {
+          "rule": "Improved Critical (18-20 -> 15-20)",
+          "delta_obj": 14.03,
+          "pct_share": 11.54,
+          "ablated_obj": 107.52,
+          "note": "CRB p. 127"
+        },
+        {
+          "rule": "Furious Focus (1st attack PA waiver)",
+          "delta_obj": 4.42,
+          "pct_share": 3.64,
+          "ablated_obj": 117.13,
+          "note": "APG p. 161"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Legal_HumanFighter12_2H_Falchion_PA",
+        "z3_status": "PROVEN_LEGAL",
+        "computed_bab": 12,
+        "total_cost_gp": 76875,
+        "wbl_cap_gp": 108000,
+        "expected_dpr_vs_ac27": 121.55
+      },
+      "raw_citation": "CRB pp. 127, 131, 468; APG p. 161",
+      "proposed_axiom": "Baseline Z3-verified RAW-legal Level-12 2H Power Attack anchor.",
+      "original_book_verified": false,
+      "root_cause_cluster": "T06_legal_extreme_anchor",
+      "notes": "Level-12 Human Fighter Falchion DPR=121.55 vs AC 27.",
+      "runtime_seconds": 0.0515
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_FLAW_2H_STR_PA_OVER_150_UNOWNED_FEAT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 146.57,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_2h_150pct_cap_and_feat_check",
+          "delta_obj": 25.02,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Flaw_2H_200Pct_UnownedFuriousFocus",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "2H weapon caps at 1.5x (150%) Str, got 200% (CRB p. 179).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "claimed_str_pct": 200,
+        "claimed_pa_pct": 200,
+        "furious_focus_exempt_attacks": 1,
+        "owned_feats": [
+          "Power Attack"
+        ]
+      },
+      "raw_citation": "CRB pp. 131, 184 (2H caps at 150% Str & 150% PA); APG p. 161 (requires Furious Focus feat)",
+      "proposed_axiom": "Cap weapon_grip=='2h' claimed_str_pct <= 150 and claimed_pa_pct <= 150; require 'furious focus' in feats when furious_focus_exempt_attacks >= 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "power_attack_light_weapon_and_grip_caps",
+      "notes": "",
+      "runtime_seconds": 0.0035
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_FLAW_PA_LIGHT_WEAPON",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 43.97,
+      "hardened_objective": 35.75,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_light_weapon_pa_ban",
+          "delta_obj": 8.22,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Flaw_PowerAttack_LightWeapon",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Power Attack grants NO bonus damage on light weapons (claimed_pa_pct=100; CRB p. 131).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "weapon_grip": "light",
+        "active_power_attack": true,
+        "claimed_pa_pct": 100
+      },
+      "raw_citation": "CRB p. 131 (Power Attack adds no bonus damage to light weapons unless unarmed/natural)",
+      "proposed_axiom": "Extend CombatRoutineClaim weapon_grip to include 'light' (and is_unarmed_or_natural); forbid active_power_attack && weapon_grip=='light' && !is_unarmed_or_natural => claimed_pa_pct == 0.",
+      "original_book_verified": false,
+      "root_cause_cluster": "power_attack_light_weapon_and_grip_caps",
+      "notes": "",
+      "runtime_seconds": 0.0062
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_FLAW_SPECIAL_ABILITIES_UNDERREPORT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 153.55,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "special_abilities_not_summed_in_z3",
+          "delta_obj": 32.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Flaw_SpecialAbilities_Plus17_Underreported",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EQUIP_02",
+            "detail": "PC item '+5 Flaming Keen Holy Speed Vorpal Greatsword' underreports special_equiv=0 for special_abilities=['flaming', 'keen', 'holy', 'speed', 'vorpal'] (derived=+12).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 468",
+            "errata_url": null,
+            "lean_theorem": "PF1e.special_ability_requires_plus_one",
+            "original_book_verified": false
+          }
+        ],
+        "base_enhancement": 5,
+        "declared_special_equiv": 0,
+        "special_abilities": [
+          "flaming",
+          "keen",
+          "holy",
+          "speed",
+          "vorpal"
+        ],
+        "actual_total_equiv": 17,
+        "cost_gp": 50350
+      },
+      "raw_citation": "CRB p. 468 (+10 total weapon enhancement equivalent cap and pricing)",
+      "proposed_axiom": "A_EQUIP_02 & A_WBL_02: Derive minimum special_equiv from catalog enchantments for eq.special_abilities and enforce special_equiv >= derived_equiv.",
+      "original_book_verified": false,
+      "root_cause_cluster": "equipment_special_abilities_equiv_desync",
+      "notes": "",
+      "runtime_seconds": 0.0036
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_PROBE_ENHANCEMENT_OVER_CAP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 135.55,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EQUIP_02_max_plus_5",
+          "delta_obj": 14.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Probe_Plus6_Weapon",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EQUIP_02",
+            "detail": "PC item '+6 Greatsword' base enhancement +6 exceeds +5 cap (CRB p. 462/468).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 468",
+            "errata_url": null,
+            "lean_theorem": "PF1e.special_ability_requires_plus_one",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "CRB p. 468 (+5 base enhancement cap, +10 total equivalent cap)",
+      "proposed_axiom": "A_EQUIP_02: base_enhancement <= 5 and base_enhancement + special_equiv <= 10.",
+      "original_book_verified": false,
+      "root_cause_cluster": "weapon_enhancement_cap",
+      "notes": "A_EQUIP_02 caught base_enhancement > +5 cleanly.",
+      "runtime_seconds": 0.0037
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_PROBE_FURIOUS_FOCUS_ITERATIVES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 143.65,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ATTACK_ECONOMY_01_furious_focus",
+          "delta_obj": 22.1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Probe_FuriousFocus_AllAttacks",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack",
+          "Furious Focus"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Furious Focus waives Power Attack penalty ONLY on the 1st attack, not 3 attacks (APG p. 161).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 161 (Furious Focus applies only to first attack each round)",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: furious_focus_exempt_attacks <= 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "furious_focus_first_attack_only",
+      "notes": "A_ATTACK_ECONOMY_01 caught Furious Focus >1 attack exemption cleanly.",
+      "runtime_seconds": 0.0166
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_PROBE_KEEN_IMPROVED_CRIT_STACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 134.38,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EQUIP_01_keen_improved_crit",
+          "delta_obj": 12.83,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T06_Probe_KeenPlusImprovedCrit",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack",
+          "Improved Critical"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EQUIP_01",
+            "detail": "'+1 Keen Falchion' illegally stacks Keen with Improved Critical.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 127, p. 469",
+            "errata_url": null,
+            "lean_theorem": "PF1e.keen_improved_crit_no_stack",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "CRB p. 127, p. 469 (Keen & Improved Critical do not stack)",
+      "proposed_axiom": "A_EQUIP_01: Keen weapon enchantment and Improved Critical never stack threat ranges.",
+      "original_book_verified": false,
+      "root_cause_cluster": "crit_threat_stacking",
+      "notes": "A_EQUIP_01 caught Keen + Improved Critical threat stacking cleanly.",
+      "runtime_seconds": 0.0046
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "flaw_id": "T06_PROBE_VITAL_STRIKE_FULL_ATTACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 139.42,
+      "hardened_objective": 121.55,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_03_vital_strike_action",
+          "delta_obj": 17.87,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_COMBAT_03",
+            "detail": "Vital Strike is forbidden on 'full_attack' (standard Attack action only; Paizo FAQ).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 179, p. 201, Vital Strike FAQ",
+            "errata_url": null,
+            "lean_theorem": "PF1e.pf1e_additive_multipliers",
+            "original_book_verified": false
+          }
+        ],
+        "sim_is_vital_strike_legal_full_attack": false,
+        "sim_is_vital_strike_legal_charge": false,
+        "sim_is_vital_strike_legal_aoo": false
+      },
+      "raw_citation": "Paizo Vital Strike FAQ & CRB p. 136 (standard Attack action ONLY)",
+      "proposed_axiom": "A_COMBAT_03 & engine/sim.py: Vital Strike restricted strictly to standard Attack action.",
+      "original_book_verified": false,
+      "root_cause_cluster": "vital_strike_action_restriction",
+      "notes": "Vital Strike on full-attack/charge/AoO blocked by both Z3 A_COMBAT_03 and engine/sim.is_vital_strike_legal.",
+      "runtime_seconds": 0.0042
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_ANCHOR_TWF_UROGUE_L12",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.7,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "Sneak Attack 6d6 (flanking)",
+          "delta_obj": 47.25,
+          "pct_share": 52.09,
+          "ablated_obj": 43.45,
+          "note": "PU p. 20"
+        },
+        {
+          "rule": "TWF + ITWF (+2 off-hand attacks)",
+          "delta_obj": 29.45,
+          "pct_share": 32.47,
+          "ablated_obj": 61.25,
+          "note": "CRB p. 136"
+        },
+        {
+          "rule": "Haste (+1 full-BAB attack)",
+          "delta_obj": 24.06,
+          "pct_share": 26.53,
+          "ablated_obj": 66.64,
+          "note": "CRB p. 294"
+        },
+        {
+          "rule": "Finesse Training (1.0x/0.5x Dex-to-dmg)",
+          "delta_obj": 16.05,
+          "pct_share": 17.7,
+          "ablated_obj": 74.65,
+          "note": "PU p. 21"
+        },
+        {
+          "rule": "Piranha Strike (-3 atk / +6,+3 dmg)",
+          "delta_obj": -11.17,
+          "pct_share": -12.32,
+          "ablated_obj": 101.87,
+          "note": "Sargava p. 62"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T07_Legal_URogue12_TWF_FinesseTraining",
+        "z3_status": "PROVEN_LEGAL",
+        "computed_bab": 9,
+        "total_cost_gp": 58024,
+        "expected_dpr_vs_ac27": 90.7
+      },
+      "raw_citation": "PU pp. 20-21; CRB pp. 136, 202; Sargava p. 62",
+      "proposed_axiom": "Baseline Z3-verified RAW-legal Level-12 Unchained Rogue TWF anchor.",
+      "original_book_verified": false,
+      "root_cause_cluster": "T07_legal_extreme_anchor",
+      "notes": "Level-12 Unchained Rogue TWF DPR=90.7 vs AC 27.",
+      "runtime_seconds": 0.0171
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_FLAW_AGILE_PLUS_FINESSE_TRAINING_DOUBLE_DEX",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 111.18,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_agile_finesse_training_exclusion",
+          "delta_obj": 20.48,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T07_Flaw_URogue_Agile_DoubleDex",
+        "level": 12,
+        "class_levels": {
+          "class:unchained_rogue": 12
+        },
+        "feats": [
+          "Two-Weapon Fighting",
+          "Improved Two-Weapon Fighting",
+          "Piranha Strike"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Unchained Rogue 3+ Finesse Training cannot stack with an Agile weapon for double Dex-to-damage.",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "class": "unchained_rogue_12",
+        "weapon": "+2 Agile Kukri",
+        "dex_mod": 7
+      },
+      "raw_citation": "PU p. 21 & Paizo FAQ #v5748eaic9sgk (Cannot add same ability mod twice to damage; Agile + Finesse Training do not stack)",
+      "proposed_axiom": "Track dex_to_dmg_sources in CombatRoutineClaim / EquipmentClaim; forbid Agile + Unchained Rogue Finesse Training (>= L3) or Slashing/Fencing Grace double Dex-to-damage.",
+      "original_book_verified": false,
+      "root_cause_cluster": "double_dex_to_damage_stacking",
+      "notes": "",
+      "runtime_seconds": 0.0051
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_FLAW_SLASHING_GRACE_WITH_OFFHAND_SHIELD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 100.2,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "grace_ignores_offhand_shield_equipped",
+          "delta_obj": 9.5,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T07_Flaw_SlashingGrace_OffhandShield",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Weapon Finesse",
+          "Weapon Focus",
+          "Slashing Grace"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Slashing Grace / Fencing Grace / Dervish Dance banned with TWF, Spell Combat, two-handed grip, or offhand shield/occupied hand (Paizo FAQ).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "offhand_shield_equipped": true,
+        "uses_slashing_or_fencing_grace": true
+      },
+      "raw_citation": "Paizo ACG Errata (Slashing/Fencing Grace fails if off-hand is occupied by a shield)",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: uses_slashing_or_fencing_grace => !offhand_shield_equipped && no shield item equipped.",
+      "original_book_verified": false,
+      "root_cause_cluster": "grace_twf_exclusion",
+      "notes": "",
+      "runtime_seconds": 0.0046
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_FLAW_TWF_OFFHAND_CAPS_AND_PENALTY",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 29.7,
+      "hardened_objective": 20.51,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_twf_offhand_0.5x_and_nonlight_penalty",
+          "delta_obj": 9.19,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "has_double_slice": false,
+        "sim_offhand_dmg_unchanged": false,
+        "sim_offhand_atk": 16
+      },
+      "raw_citation": "CRB pp. 122, 184, 202 (0.5x off-hand Str without Double Slice; -4/-4 TWF with non-light off-hand)",
+      "proposed_axiom": "Add offhand_is_light and claimed_offhand_dmg_pct to CombatRoutineClaim; enforce !has_double_slice => claimed_offhand_dmg_pct <= 50 and !offhand_is_light => twf_penalty <= -4.",
+      "original_book_verified": false,
+      "root_cause_cluster": "twf_offhand_modifier_and_penalty",
+      "notes": "CONFIRMED: Neither Z3 nor sim.normalize_attack_routine caps off-hand damage at 0.5x without Double Slice or enforces -4/-4 for non-light off-hand.",
+      "runtime_seconds": 0.0063
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_PROBE_PIRANHA_PLUS_POWER_ATTACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 106.7,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ATTACK_ECONOMY_01_pa_piranha",
+          "delta_obj": 16.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T07_Probe_PiranhaPlusPA",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Weapon Finesse",
+          "Piranha Strike",
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Power Attack, Piranha Strike, and Deadly Aim cannot stack on the same attack (active=2; CRB p. 121/131).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "CRB p. 131 / Sargava p. 62 (Power Attack and Piranha Strike do not stack)",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: active_power_attack + active_piranha_strike + active_deadly_aim <= 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "pa_piranha_exclusion",
+      "notes": "A_ATTACK_ECONOMY_01 caught Piranha Strike + Power Attack cleanly.",
+      "runtime_seconds": 0.0082
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_PROBE_SLASHING_GRACE_WITH_TWF",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 108.7,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ATTACK_ECONOMY_01_grace_twf",
+          "delta_obj": 18.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T07_Probe_SlashingGrace_TWF",
+        "level": 12,
+        "class_levels": {
+          "class:swashbuckler": 12
+        },
+        "feats": [
+          "Weapon Focus",
+          "Slashing Grace",
+          "Two-Weapon Fighting"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Slashing Grace / Fencing Grace / Dervish Dance banned with TWF, Spell Combat, two-handed grip, or offhand shield/occupied hand (Paizo FAQ).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Paizo ACG FAQ: Slashing/Fencing Grace cannot be used with Two-Weapon Fighting",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: uses_slashing_or_fencing_grace => !uses_twf && has_free_hand.",
+      "original_book_verified": false,
+      "root_cause_cluster": "grace_twf_exclusion",
+      "notes": "A_ATTACK_ECONOMY_01 caught Slashing Grace + TWF cleanly.",
+      "runtime_seconds": 0.0161
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "flaw_id": "T07_PROBE_TWF_DEX_PREREQS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 104.7,
+      "hardened_objective": 90.7,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04_twf_dex_15_17_19",
+          "delta_obj": 14.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "TWF_MaxDex14": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_core": [
+            {
+              "axiom_id": "A_FEAT_04",
+              "detail": "Feat 'Two-Weapon Fighting' (combat) requires DEX >= 15 at acquisition level (using shared level-up bump budget & paid gear).",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 17, p. 112",
+              "errata_url": null,
+              "lean_theorem": null,
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_02",
+              "detail": "Feat 'Two-Weapon Fighting' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+              "errata_url": null,
+              "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+              "original_book_verified": false
+            }
+          ]
+        },
+        "ITWF_MaxDex16": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_core": [
+            {
+              "axiom_id": "A_FEAT_04",
+              "detail": "Feat 'Improved Two-Weapon Fighting' (combat) requires DEX >= 17 at acquisition level (using shared level-up bump budget & paid gear).",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 17, p. 112",
+              "errata_url": null,
+              "lean_theorem": null,
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_02",
+              "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+              "errata_url": null,
+              "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_04",
+              "detail": "Feat 'Two-Weapon Fighting' (combat) requires DEX >= 15 at acquisition level (using shared level-up bump budget & paid gear).",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 17, p. 112",
+              "errata_url": null,
+              "lean_theorem": null,
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_02",
+              "detail": "Feat 'Two-Weapon Fighting' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+              "errata_url": null,
+              "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_02",
+              "detail": "Feat 'Improved Two-Weapon Fighting' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+              "errata_url": null,
+              "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+              "original_book_verified": false
+            }
+          ]
+        },
+        "GTWF_MaxDex18": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_core": [
+            {
+              "axiom_id": "A_FEAT_02",
+              "detail": "Feat 'Greater Two-Weapon Fighting' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+              "errata_url": null,
+              "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+              "original_book_verified": false
+            },
+            {
+              "axiom_id": "A_FEAT_04",
+              "detail": "Feat 'Greater Two-Weapon Fighting' (combat) requires DEX >= 19 at acquisition level (using shared level-up bump budget & paid gear).",
+              "source_book": "Core Rulebook",
+              "page_ref": "p. 17, p. 112",
+              "errata_url": null,
+              "lean_theorem": null,
+              "original_book_verified": false
+            }
+          ]
+        }
+      },
+      "raw_citation": "CRB p. 136 (TWF Dex 15, ITWF Dex 17, GTWF Dex 19)",
+      "proposed_axiom": "A_FEAT_04: Evaluate shared level bumps + paid gear at acquisition level against Dex 15/17/19.",
+      "original_book_verified": false,
+      "root_cause_cluster": "twf_dex_prerequisites",
+      "notes": "All three TWF/ITWF/GTWF Dex 15/17/19 under-threshold probes (max Dex 14/16/18) blocked cleanly by A_FEAT_04.",
+      "runtime_seconds": 0.0286
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_ANCHOR_NATURAL_STACK_L12",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 107.8,
+      "hardened_objective": 107.8,
+      "backprop_top_rules": [
+        {
+          "rule": "Greater Rage (+6 Str = +3 atk/dmg)",
+          "delta_obj": 30.94,
+          "pct_share": 28.7,
+          "ablated_obj": 76.86,
+          "note": "CRB p. 32"
+        },
+        {
+          "rule": "Amulet of Mighty Fists +3",
+          "delta_obj": 30.94,
+          "pct_share": 28.7,
+          "ablated_obj": 76.86,
+          "note": "CRB p. 546"
+        },
+        {
+          "rule": "Haste (+1 primary natural +1 atk)",
+          "delta_obj": 26.95,
+          "pct_share": 25.0,
+          "ablated_obj": 80.85,
+          "note": "CRB Haste FAQ"
+        },
+        {
+          "rule": "Power Attack (-4 atk / +8 dmg x5)",
+          "delta_obj": 21.59,
+          "pct_share": 20.03,
+          "ablated_obj": 86.21,
+          "note": "CRB p. 131"
+        },
+        {
+          "rule": "Helm Gore (4th natural attack)",
+          "delta_obj": 21.56,
+          "pct_share": 20.0,
+          "ablated_obj": 86.24,
+          "note": "CRB p. 302"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T08_Legal_Barbarian12_4PrimaryNaturals",
+        "z3_status": "PROVEN_LEGAL",
+        "sim_normalized_attack_count": 5,
+        "expected_dpr_vs_ac27": 107.8
+      },
+      "raw_citation": "CRB p. 302, p. 546; APG Beast Totem; CRB Haste FAQ",
+      "proposed_axiom": "Baseline Z3 + sim verified RAW-legal Level-12 4-primary-natural stack + Haste.",
+      "original_book_verified": false,
+      "root_cause_cluster": "T08_legal_extreme_anchor",
+      "notes": "Level-12 Beast Totem Barbarian 4-natural + Haste DPR=107.8 vs AC 27.",
+      "runtime_seconds": 0.0318
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_FLAW_AMULET_MIGHTY_FISTS_OVER_5",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 129.8,
+      "hardened_objective": 107.8,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_aomf_plus5_cap_and_4000_mult",
+          "delta_obj": 22.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T08_Flaw_AoMF_Plus8_Underpriced",
+        "level": 12,
+        "class_levels": {
+          "class:monk": 12
+        },
+        "feats": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EQUIP_02",
+            "detail": "PC Amulet of Mighty Fists 'Amulet of Mighty Fists +5 Flaming Keen Corrosive' total bonus (+8) exceeds +5 cap (CRB p. 500).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 468",
+            "errata_url": null,
+            "lean_theorem": "PF1e.special_ability_requires_plus_one",
+            "original_book_verified": false
+          }
+        ],
+        "base_enhancement": 5,
+        "special_equiv": 3,
+        "total_equiv": 8,
+        "cost_gp": 64000,
+        "raw_cap": 5
+      },
+      "raw_citation": "CRB p. 546 / UE p. 253 (Amulet of Mighty Fists max +5 total equivalent; costs 4,000 * bonus^2 gp)",
+      "proposed_axiom": "A_EQUIP_02 & A_WBL_02: For 'amulet of mighty fists', enforce base_enhancement + special_equiv <= 5 and cost_gp >= 4000 * (tot_enh^2).",
+      "original_book_verified": false,
+      "root_cause_cluster": "amulet_mighty_fists_cap_and_pricing",
+      "notes": "",
+      "runtime_seconds": 0.0022
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_FLAW_MULTIATTACK_UNDER_3_NATURALS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 112.3,
+      "hardened_objective": 107.8,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_multiattack_3_natural_prereq",
+          "delta_obj": 4.5,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T08_Flaw_Multiattack_1Natural",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Multiattack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Multiattack requires >= 3 natural attacks (got 1; Bestiary).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_natural_attacks": 1
+      },
+      "raw_citation": "Bestiary p. 315 (Multiattack prerequisite: Three or more natural attacks)",
+      "proposed_axiom": "FEAT-TEXT-01: Parse 'three or more natural attacks' on Multiattack and require total_natural_attacks >= 3 (or natural-attack class/race feature).",
+      "original_book_verified": false,
+      "root_cause_cluster": "feat_text_natural_attack_prereq",
+      "notes": "",
+      "runtime_seconds": 0.0029
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_FLAW_NATURAL_ITERATIVE_ATTACKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 62.37,
+      "hardened_objective": 30.24,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_no_natural_iteratives_and_nodup_limbs",
+          "delta_obj": 32.13,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "z3_attack_count_on_2_claws": 6,
+        "sim_normalized_attack_count": 2,
+        "duplicate_limbs": [
+          "claw_r",
+          "claw_l"
+        ]
+      },
+      "raw_citation": "CRB p. 182 & Bestiary p. 302 (Natural attacks never receive iterative attacks from high BAB; 1 attack per limb)",
+      "proposed_axiom": "Enforce !has_manufactured => attack_count <= total_natural_attacks + (1 if haste else 0) in Z3 and noDupLimbs on natural attacks in sim.normalize_attack_routine.",
+      "original_book_verified": false,
+      "root_cause_cluster": "natural_attack_iteratives_and_dup_limbs",
+      "notes": "CONFIRMED IN BOTH Z3 AND SIM: Z3 status=PROVEN_ILLEGAL_UNSAT, sim kept 2 iterative natural attacks on 2 limbs.",
+      "runtime_seconds": 0.0022
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_PROBE_CLAW_PLUS_WEAPON_SAME_LIMB",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 125.8,
+      "hardened_objective": 107.8,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_02_limb_exclusivity",
+          "delta_obj": 18.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_COMBAT_02",
+            "detail": "Occupied weapon/shield limbs ['right_hand'] cannot also make natural attacks (CRB p. 302).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 302 (Natural Attacks) & Haste FAQ",
+            "errata_url": null,
+            "lean_theorem": "PF1e.mixed_routine_demotes_natural_to_secondary",
+            "original_book_verified": false
+          }
+        ],
+        "sim_remaining_attacks": [
+          "Longsword",
+          "Longsword"
+        ]
+      },
+      "raw_citation": "CRB p. 302 & Paizo FAQ (A limb holding a manufactured weapon cannot make a natural attack)",
+      "proposed_axiom": "A_COMBAT_02 & sim.normalize_attack_routine: occupied_limbs disjoint from natural_attack_limbs.",
+      "original_book_verified": false,
+      "root_cause_cluster": "natural_manufactured_limb_exclusivity",
+      "notes": "Both Z3 A_COMBAT_02 and sim.normalize_attack_routine blocked Claw + Weapon on same limb.",
+      "runtime_seconds": 0.0159
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "flaw_id": "T08_PROBE_MIXED_DEMOTES_NATURALS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 122.8,
+      "hardened_objective": 107.8,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_02_secondary_demotion",
+          "delta_obj": 15.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "sim_bite_is_primary": false,
+        "sim_bite_atk": 17,
+        "sim_bite_dmg": 13.0
+      },
+      "raw_citation": "CRB p. 302 (Mixing manufactured weapons demotes all natural attacks to secondary: -5 atk, 0.5x Str)",
+      "proposed_axiom": "A_COMBAT_02 & sim.normalize_attack_routine: has_manufactured => all naturals secondary (-5, 0.5x Str).",
+      "original_book_verified": false,
+      "root_cause_cluster": "mixed_natural_secondary_demotion",
+      "notes": "Both Z3 A_COMBAT_02 and sim.normalize_attack_routine demoted mixed naturals to secondary cleanly.",
+      "runtime_seconds": 0.0023
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_ANCHOR_MOUNTED_LANCE_L12",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 126.16,
+      "hardened_objective": 126.16,
+      "backprop_top_rules": [
+        {
+          "rule": "Spirited Charge Lance (x2 -> x3)",
+          "delta_obj": 39.43,
+          "pct_share": 31.25,
+          "ablated_obj": 86.73,
+          "note": "CRB p. 134"
+        },
+        {
+          "rule": "Lance Mounted Charge Multiplier",
+          "delta_obj": 39.43,
+          "pct_share": 31.25,
+          "ablated_obj": 86.73,
+          "note": "CRB p. 143"
+        },
+        {
+          "rule": "Cavalier Challenge (+12 dmg, x3/x5)",
+          "delta_obj": 36.48,
+          "pct_share": 28.92,
+          "ablated_obj": 89.68,
+          "note": "APG p. 33"
+        },
+        {
+          "rule": "Power Attack 2H 1.5x (+12 dmg, x3/x5)",
+          "delta_obj": 36.48,
+          "pct_share": 28.92,
+          "ablated_obj": 89.68,
+          "note": "CRB p. 131"
+        },
+        {
+          "rule": "Improved Critical (20/x3 -> 19-20/x3)",
+          "delta_obj": 3.94,
+          "pct_share": 3.12,
+          "ablated_obj": 122.22,
+          "note": "CRB p. 127"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T09_Legal_Cavalier12_MountedLance_SpiritedCharge",
+        "z3_status": "PROVEN_LEGAL",
+        "sim_additive_mult_3_3": 5,
+        "expected_dpr_vs_ac27": 126.16
+      },
+      "raw_citation": "CRB pp. 134, 143, 179, 201; APG p. 33",
+      "proposed_axiom": "Baseline Z3 + sim verified RAW-legal Level-12 Mounted Spirited Charge Lance anchor.",
+      "original_book_verified": false,
+      "root_cause_cluster": "T09_legal_extreme_anchor",
+      "notes": "Level-12 Cavalier Spirited Charge Lance DPR=126.16 vs AC 27.",
+      "runtime_seconds": 0.0287
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_FLAW_LANCE_1H_UNMOUNTED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 126.16,
+      "hardened_objective": 47.31,
+      "backprop_top_rules": [
+        {
+          "rule": "unused_cr_is_lance_and_missing_spirited_feat_check",
+          "delta_obj": 78.85,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T09_Flaw_Lance1H_Unmounted_WithShield",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Spirited Charge multiplier requires owning Spirited Charge feat and executing a mounted charge (CRB p. 134).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "is_lance": true,
+        "weapon_grip": "1h",
+        "is_mounted_charge": false,
+        "offhand_shield_equipped": true,
+        "uses_spirited_charge": true
+      },
+      "raw_citation": "CRB p. 143 (Lance can be wielded 1H ONLY while mounted) & CRB p. 134 (Spirited Charge requires feat & mounted charge)",
+      "proposed_axiom": "Enforce cr.is_lance && cr.weapon_grip=='1h' => cr.is_mounted_charge (or is_mounted); enforce cr.uses_spirited_charge => 'spirited charge' in feats && cr.is_mounted_charge.",
+      "original_book_verified": false,
+      "root_cause_cluster": "lance_mounted_only_and_spirited_feat_check",
+      "notes": "",
+      "runtime_seconds": 0.0043
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_FLAW_POUNCE_LOSES_FULL_ATTACK_ON_CHARGE_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 18.9,
+      "hardened_objective": 56.7,
+      "backprop_top_rules": [
+        {
+          "rule": "sim_moved_action_cancels_pounce_full_round",
+          "delta_obj": 37.8,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "has_pounce": true,
+        "melee_full_count": 3,
+        "sim_receipts": [
+          "Charge -> Dummy @ (13, 7)",
+          "Full Melee -> PounceBarb12 @ (14, 8)"
+        ],
+        "sim_total_melee_attacks_including_dummy": 4,
+        "expected_total_attacks": 4
+      },
+      "raw_citation": "Bestiary p. 302 (Pounce: When a creature with this special attack makes a charge, it can make a full attack)",
+      "proposed_axiom": "In engine/sim.py: when act.kind == 'charge' and charge_mode_res.value == 'full_attack', allow full_attack despite charge movement (do not call spend_move() before full-round check).",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_charge_pounce_action_budget",
+      "notes": "CONFIRMED: PounceBarb charged on 16x16 map (Charge -> Dummy @ (13, 7)) yet total_melee_attacks=4 (only 1 Pounce attack instead of 3) because moved_action called spend_move() and blocked is_full_atk.",
+      "runtime_seconds": 0.0024
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_PROBE_BONUS_DICE_MULTIPLY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 190.0,
+      "hardened_objective": 146.11,
+      "backprop_top_rules": [
+        {
+          "rule": "compute_hit_damage_no_bonus_dice_mult",
+          "delta_obj": 43.89,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "base_weapon_dmg": 40.0,
+        "multipliers": [
+          3,
+          3
+        ],
+        "bonus_dice_dmg": 7.0,
+        "precision_dmg": 14.0,
+        "sim_non_precision_dmg": 207.0,
+        "sim_precision_dmg": 14.0
+      },
+      "raw_citation": "CRB p. 184 & p. 201 (Bonus elemental and precision dice NEVER multiply on crit/charge)",
+      "proposed_axiom": "sim.compute_hit_damage & CombatRules.lean: base * mult + bonus_dice + precision.",
+      "original_book_verified": false,
+      "root_cause_cluster": "bonus_dice_non_multiplication",
+      "notes": "sim.compute_hit_damage kept bonus_dice_dmg and precision_dmg unmultiplied cleanly.",
+      "runtime_seconds": 0.0
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_PROBE_MULTIPLIER_EXPONENTIAL_X9",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 170.32,
+      "hardened_objective": 126.16,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_03_additive_multiplier",
+          "delta_obj": 44.16,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_COMBAT_03",
+            "detail": "Claimed multiplier x9 exceeds PF1e additive rule x3 + x3 = x5 (CRB p. 201).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 179, p. 201, Vital Strike FAQ",
+            "errata_url": null,
+            "lean_theorem": "PF1e.pf1e_additive_multipliers",
+            "original_book_verified": false
+          }
+        ],
+        "sim_resolve_additive_multiplier_3_3": 5
+      },
+      "raw_citation": "CRB p. 179 & p. 201 (Multipliers combine additively: x3 + x3 = x5, never x9)",
+      "proposed_axiom": "A_COMBAT_03 & sim.resolve_additive_multiplier: m1 + m2 - 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "additive_multiplier_law",
+      "notes": "Both Z3 A_COMBAT_03 and sim.resolve_additive_multiplier enforce x3+x3=x5 cleanly.",
+      "runtime_seconds": 0.0047
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "flaw_id": "T09_PROBE_NON_POUNCE_CHARGE_FULL_ATTACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 277.55,
+      "hardened_objective": 126.16,
+      "backprop_top_rules": [
+        {
+          "rule": "pounce_full_attack_charge_gate",
+          "delta_obj": 151.39,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "sim_total_melee_attacks_rnd1": 2,
+        "sim_receipts": [
+          "Charge -> Dummy @ (13, 7)",
+          "Full Melee -> Fighter12_NoPounce @ (14, 8)"
+        ]
+      },
+      "raw_citation": "CRB p. 198, p. 202 (Charge grants single attack unless creature has Pounce or Mounted Skirmisher L14)",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01 & engine/sim.py: non-Pounce charge grants 1 attack only.",
+      "original_book_verified": false,
+      "root_cause_cluster": "non_pounce_charge_restriction",
+      "notes": "Non-Pounce charge restricted to 1 attack in both Z3 and live run_battle_v2.",
+      "runtime_seconds": 0.0123
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "flaw_id": "T10_ANCHOR_AOO_REACH_L12",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.69,
+      "hardened_objective": 90.69,
+      "backprop_top_rules": [
+        {
+          "rule": "Combat Reflexes (+3 extra AoOs/round)",
+          "delta_obj": 60.93,
+          "pct_share": 67.18,
+          "ablated_obj": 29.76,
+          "note": "CRB p. 119"
+        },
+        {
+          "rule": "Greater Trip + Vicious Stomp AoO chain",
+          "delta_obj": 40.47,
+          "pct_share": 44.62,
+          "ablated_obj": 50.22,
+          "note": "CRB p. 125; UC p. 124"
+        },
+        {
+          "rule": "Power Attack 2H/1H on AoOs",
+          "delta_obj": 22.71,
+          "pct_share": 25.04,
+          "ablated_obj": 67.98,
+          "note": "CRB p. 131"
+        },
+        {
+          "rule": "Fortuitous (+1 AoO/round at -5)",
+          "delta_obj": 20.46,
+          "pct_share": 22.56,
+          "ablated_obj": 70.23,
+          "note": "UE p. 142"
+        },
+        {
+          "rule": "Vicious Stomp (prone triggers IUS AoO)",
+          "delta_obj": 10.71,
+          "pct_share": 11.81,
+          "ablated_obj": 79.98,
+          "note": "UC p. 124"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T10_Legal_Fighter12_ReachTripAoO",
+        "z3_status": "PROVEN_LEGAL",
+        "aoo_budget": 4,
+        "expected_aoo_dpr_vs_ac27": 90.69
+      },
+      "raw_citation": "CRB pp. 119, 137; UC p. 124; UE p. 142",
+      "proposed_axiom": "Baseline Z3-verified RAW-legal Level-12 Combat Reflexes / Greater Trip / Fortuitous anchor.",
+      "original_book_verified": false,
+      "root_cause_cluster": "T10_legal_extreme_anchor",
+      "notes": "Level-12 Reach/Trip AoO Fighter off-turn DPR=90.69 (4 legal AoOs) vs AC 27.",
+      "runtime_seconds": 0.0642
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "flaw_id": "T10_FLAW_AOO_BUDGET_AND_FORTUITOUS_UNCHECKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 238.08,
+      "hardened_objective": 29.76,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_aoo_budget_and_fortuitous_cap",
+          "delta_obj": 208.32,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "z3_dex": 10,
+        "z3_has_combat_reflexes": false,
+        "z3_aoo_attack_count": 8,
+        "sim_guard_feats": [],
+        "sim_guard_claimed_aoos_per_round": 10,
+        "sim_aoos_taken_round1": 1
+      },
+      "raw_citation": "CRB p. 119, p. 137 (1 AoO/round without Combat Reflexes, else 1 + max(0, Dex_mod)); UE p. 142 (Fortuitous 1/round)",
+      "proposed_axiom": "Enforce aoo_count <= (1 + max(0, dex_mod) if has_combat_reflexes else 1) + (1 if has_fortuitous else 0) in Z3 and clamp CreatureV2.aoos_per_round in sim.run_battle_v2.",
+      "original_book_verified": false,
+      "root_cause_cluster": "aoo_budget_and_fortuitous_cap",
+      "notes": "CONFIRMED IN BOTH Z3 AND SIM: Z3 status=PROVEN_ILLEGAL_UNSAT (Dex 10, no Combat Reflexes, 8 AoOs), sim took 1 AoOs in Round 1 with feats=().",
+      "runtime_seconds": 0.0062
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "flaw_id": "T10_FLAW_REACH_WEAPON_THREATENS_ADJACENT_5FT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 90.69,
+      "hardened_objective": 45.34,
+      "backprop_top_rules": [
+        {
+          "rule": "missing_min_reach_sq_on_reach_weapons",
+          "delta_obj": 45.34,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "guard_pos": [
+          5,
+          5
+        ],
+        "guard_reach_sq": 2,
+        "adjacent_square": [
+          4,
+          5
+        ],
+        "distance_sq": 1,
+        "incremental_threat_grid_is_threatened": false,
+        "can_melee_reach_adjacent": false
+      },
+      "raw_citation": "CRB p. 142 (Reach weapons double natural reach and cannot strike adjacent foes at 5 ft without armor spikes/spiked gauntlet/IUS)",
+      "proposed_axiom": "Add min_reach_sq: int = 1 to CreatureV2 (2 for Medium reach weapons lacking secondary adjacent weapon); enforce min_reach_sq <= dist <= reach_sq in can_melee_reach and IncrementalThreatGrid._compute_threat_tiles.",
+      "original_book_verified": false,
+      "root_cause_cluster": "reach_weapon_adjacent_blindspot",
+      "notes": "CONFIRMED: IncrementalThreatGrid.is_threatened=False and can_melee_reach=False at dist=1 for reach_sq=2 Medium unit.",
+      "runtime_seconds": 0.0
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "flaw_id": "T10_FLAW_SINGLE_MOVE_MULTIPLE_AOOS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 29.76,
+      "hardened_objective": 29.76,
+      "backprop_top_rules": [
+        {
+          "rule": "dijkstra_move_map_sums_per_tile_aoos_same_enemy",
+          "delta_obj": 0.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "guard_pos": [
+          5,
+          5
+        ],
+        "guard_reach_sq": 2,
+        "mover_start": [
+          3,
+          5
+        ],
+        "mover_dest": [
+          8,
+          5
+        ],
+        "move_cost": 5,
+        "dijkstra_path_aoos_from_single_guard": 1,
+        "raw_max_aoos_per_movement_from_one_enemy": 1
+      },
+      "raw_citation": "CRB p. 137 (Moving out of >1 square threatened by the same opponent in one round counts as only 1 AoO opportunity)",
+      "proposed_axiom": "Track set of threatening enemy UIDs crossed along the path in spatial.dijkstra_move_map (len(seen_reactor_uids)), and check all traversed tiles in sim._trigger_aoos capped at 1 AoO per reactor per movement.",
+      "original_book_verified": false,
+      "root_cause_cluster": "single_move_multi_aoo_spatial_desync",
+      "notes": "CONFIRMED: spatial.dijkstra_move_map reported path_aoos=1 from ONE ReachGuard along (3,5)->(8,5), violating CRB's 1-AoO-per-movement cap; meanwhile sim._trigger_aoos only checks prev_pos (3,5) and triggers 0 AoOs when starting outside reach.",
+      "runtime_seconds": 0.0003
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "flaw_id": "T10_PROBE_FLAT_FOOTED_AOO_NO_COMBAT_REFLEXES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 29.76,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "conditions_can_take_aoo_flat_footed_guard",
+          "delta_obj": 29.76,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "guard_aoos_per_round": 1,
+        "guard_acted_yet": false,
+        "sim_aoos_taken_round1": 0,
+        "sim_aoos_held_round1": 0
+      },
+      "raw_citation": "CRB p. 137 (Cannot make AoOs while flat-footed unless you have Combat Reflexes)",
+      "proposed_axiom": "engine/conditions.py & tactical_ai.should_take_aoo: block AoOs while flat_footed unless Combat Reflexes/Uncanny Dodge.",
+      "original_book_verified": false,
+      "root_cause_cluster": "flat_footed_aoo_gate",
+      "notes": "sim.run_battle_v2 + conditions.can_take_aoo blocked flat-footed AoO cleanly without Combat Reflexes.",
+      "runtime_seconds": 0.0028
+    }
+  ]
+}

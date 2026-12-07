@@ -45,6 +45,116 @@ TYPE_KNOWLEDGE_SKILL: Dict[str, str] = {
 ENERGY_TYPES = ("fire", "cold", "acid", "electricity", "sonic", "force", "negative", "positive")
 PHYSICAL_TYPES = ("bludgeoning", "piercing", "slashing")
 
+_SIZE_AC_MOD: Dict[str, int] = {
+    "Fine": 8,
+    "Diminutive": 4,
+    "Tiny": 2,
+    "Small": 1,
+    "Medium": 0,
+    "Large": -1,
+    "Huge": -2,
+    "Gargantuan": -4,
+    "Colossal": -8,
+}
+
+_INTRINSIC_CTYPE_IMMUNITIES: Dict[str, FrozenSet[str]] = {
+    "undead": frozenset({
+        "mind_affecting", "bleed", "death", "disease", "paralysis", "paralyzed",
+        "poison", "sleep", "stun", "stunned", "nonlethal", "energy_drain",
+        "negative_level", "fatigue", "fatigued", "exhausted", "ability_damage",
+        "ability_drain",
+    }),
+    "construct": frozenset({
+        "mind_affecting", "bleed", "death", "disease", "paralysis", "paralyzed",
+        "poison", "sleep", "stun", "stunned", "nonlethal", "energy_drain",
+        "negative_level", "fatigue", "fatigued", "exhausted", "ability_damage",
+        "ability_drain",
+    }),
+    "ooze": frozenset({
+        "mind_affecting", "paralysis", "paralyzed", "sleep", "stun", "stunned",
+        "polymorph", "prone", "flanking", "gaze",
+    }),
+    "plant": frozenset({
+        "mind_affecting", "paralysis", "paralyzed", "poison", "polymorph",
+        "sleep", "stun", "stunned",
+    }),
+    "vermin": frozenset({"mind_affecting"}),
+}
+
+
+def _canonical_buff_source(name: str) -> str:
+    """Normalize a buff display name to its canonical spell/item source for same-source deduplication."""
+    s = name.strip().lower()
+    for ch in ("(", "["):
+        if ch in s:
+            s = s.split(ch, 1)[0].strip()
+    if "+" in s:
+        s = s.split("+", 1)[0].strip()
+    return s
+
+
+def infer_buff_bonus_type(name: str, bonus_type: str = "") -> str:
+    """Infer PF1e CRB bonus type from a buff name when `bonus_type` is not explicitly specified."""
+    bt = (bonus_type or "").strip().lower()
+    if bt:
+        return bt
+    bn = name.strip().lower()
+    if any(k in bn for k in ("mage armor", "bracers of armor", "inertial armor")):
+        return "armor"
+    if any(k in bn for k in ("shield of faith", "ring of protection", "protection from ", "magic circle")):
+        return "deflection"
+    if bn == "shield" or bn.startswith("shield ") or bn.startswith("shield(") or "shield spell" in bn:
+        return "shield"
+    if any(k in bn for k in ("barkskin", "amulet of natural", "ironskin")):
+        return "natural_armor"
+    if any(k in bn for k in ("heroism", "good hope", "bless", "inspire courage", "rage", "aid")):
+        return "morale"
+    if any(k in bn for k in ("haste", "blessing of fervor")):
+        return "dodge"
+    if any(k in bn for k in ("divine favor", "divine power", "prayer")):
+        return "luck"
+    if any(k in bn for k in ("bull's strength", "cat's grace", "bear's endurance", "owl's wisdom", "fox's cunning", "eagle's splendor")):
+        return "enhancement"
+    if "foresight" in bn:
+        return "insight"
+    if "sacred" in bn:
+        return "sacred"
+    if "profane" in bn:
+        return "profane"
+    return ""
+
+
+def is_personal_range_buff(bspec: "BuffSpec") -> bool:
+    """Return True if a buff is Personal-range (CRB pp. 272, 314, 342) and cannot target unrelated allies."""
+    if bspec.target_scope == "self" or bspec.mirror_images > 0:
+        return True
+    bn = bspec.name.strip().lower()
+    if "shield of faith" in bn or "shield other" in bn or "magic circle" in bn:
+        return False
+    if bn == "shield" or bn.startswith("shield ") or bn.startswith("shield(") or "shield spell" in bn:
+        return True
+    return any(
+        k in bn
+        for k in (
+            "mirror image",
+            "divine power",
+            "divine favor",
+            "true strike",
+            "see invisibility",
+            "expeditious retreat",
+            "longstrider",
+            "false life",
+            "lead blades",
+            "gravity bow",
+            "blink",
+            "spell turning",
+            "iron body",
+            "fiery body",
+            "frightful aspect",
+            "angelic aspect",
+        )
+    )
+
 
 @dataclass(frozen=True)
 class AttackSpec:
@@ -67,6 +177,7 @@ class AttackSpec:
     str_mod: int = 0                    # optional Str mod for 0.5x secondary / 1.5x sole-primary natural adjustment
     crit_range_min: int = 20            # natural roll threshold for crit threat (e.g., 18 for 18-20)
     energy_drain_levels: int = 0        # Bestiary UMR Energy Drain negative levels on hit (blocked by Death Ward)
+    is_manyshot: bool = False           # CRB p. 130: paired first-attack arrow (crit & precision once only)
 
 
 @dataclass(frozen=True)
@@ -85,6 +196,8 @@ class AoESpec:
     uses: int = 2                       # -1 for recharge-based breath weapon
     cooldown: int = 0                   # e.g. 3 for breath weapon recharge
     spell_level: int = 3
+    ability_kind: str = ""              # optional explicit "spell"|"sp"|"su"|"ex"|"na"
+    affects_objects: bool = False       # Bestiary pp. 307, 309: construct/undead Fort immunity unless True
 
 
 @dataclass(frozen=True)
@@ -100,6 +213,9 @@ class ControlSpec:
     is_mind_affecting: bool = False
     uses: int = 2
     spell_level: int = 2
+    ability_kind: str = ""              # optional explicit "spell"|"sp"|"su"|"ex"|"na"
+    affects_objects: bool = False       # Bestiary pp. 307, 309: construct/undead Fort immunity unless True
+    is_mental_control: Optional[bool] = None  # CRB p. 327: PfE suppresses ongoing mental control, not all mind-affecting
 
 
 @dataclass(frozen=True)
@@ -125,6 +241,7 @@ class BuffSpec:
     duration: int = 6
     uses: int = 1
     spell_level: int = 2
+    bonus_type: str = ""                # e.g. "armor", "shield", "deflection", "natural_armor", "morale", "dodge"
 
 
 @dataclass(frozen=True)
@@ -219,8 +336,14 @@ class CreatureV2:
     def effective_flat_ac(self) -> int:
         if self.flat_footed_ac is not None:
             return self.flat_footed_ac
-        dex_est = max(0, min(6, self.touch_ac - 10))
-        return max(10, self.ac - dex_est)
+        size_mod = _SIZE_AC_MOD.get(self.size, 0)
+        non_size_touch = self.touch_ac - 10 - size_mod
+        if non_size_touch <= 0:
+            return self.ac
+        init_pos = max(0, self.init_mod)
+        excess = non_size_touch - init_pos
+        dex_and_dodge = non_size_touch if excess <= 2 else init_pos
+        return max(1, self.ac - dex_and_dodge)
     # Exact parsed actions
     melee_full: Tuple[AttackSpec, ...] = ()
     melee_single: Optional[AttackSpec] = None
@@ -291,6 +414,11 @@ class CreatureV2:
     synthesist_temp_hp: int = 0
     constrict_dmg: float = 0.0          # Bestiary UMR Constrict automatic damage on successful Grab/Grapple
     initial_wards: FrozenSet[str] = frozenset()  # Pre-buffed wards e.g. {"protection_from_evil", "freedom_of_movement"}
+    # Shared Interface Contract with Patcher 4 (optional backward-compatible defaults)
+    dr_entries: Tuple[Tuple[int, FrozenSet[str], bool], ...] = ()  # (amount, bypass_tags, bypass_all)
+    energy_vulnerable: FrozenSet[str] = frozenset()
+    min_reach_sq: Optional[int] = None
+    condition_immunities: FrozenSet[str] = frozenset()
 
 
 # ============================================================================
@@ -316,10 +444,16 @@ class TurnActionBudget:
     swift_left: int = 1
     immediate_debt_next_turn: bool = False
     free_hand_available: bool = True
+    _conditions: Optional[ConditionTracker] = field(default=None, repr=False, compare=False)
 
-    def start_turn(self) -> None:
-        self.standard_left = 1
-        self.move_left = 1
+    def start_turn(self, surprise: bool = False, *, surprise_round: bool = False) -> None:
+        if surprise or surprise_round:
+            # CRB p. 178: Surprise round allows only a single standard OR move action (no full-round)
+            self.standard_left = 1
+            self.move_left = 0
+        else:
+            self.standard_left = 1
+            self.move_left = 1
         self.swift_left = 0 if self.immediate_debt_next_turn else 1
         self.immediate_debt_next_turn = False
 
@@ -333,7 +467,13 @@ class TurnActionBudget:
         return self.standard_left >= 1 and self.move_left >= 1
 
     def can_spend_swift(self) -> bool:
-        return self.swift_left >= 1
+        if self.swift_left < 1:
+            return False
+        if self._conditions is not None:
+            act = self._conditions.active_set()
+            if not self._conditions.can_act() or ("nauseated" in act):
+                return False
+        return True
 
     def spend_standard(self) -> bool:
         if self.standard_left < 1:
@@ -358,15 +498,20 @@ class TurnActionBudget:
         return True
 
     def spend_swift(self) -> bool:
-        if self.swift_left < 1:
+        if not self.can_spend_swift():
             return False
         self.swift_left -= 1
         return True
 
     def spend_off_turn_immediate(self) -> bool:
-        """CRB p. 188: Off-turn immediate action consumes next turn's swift action."""
+        """CRB p. 188 / p. 567: Off-turn immediate action consumes next turn's swift action;
+        forbidden while flat-footed or unable to act."""
         if self.immediate_debt_next_turn:
             return False
+        if self._conditions is not None:
+            act = self._conditions.active_set()
+            if self._conditions.flat_footed or not self._conditions.can_act() or ("nauseated" in act):
+                return False
         self.immediate_debt_next_turn = True
         return True
 
@@ -377,6 +522,7 @@ class TurnActionBudget:
             swift_left=self.swift_left,
             immediate_debt_next_turn=self.immediate_debt_next_turn,
             free_hand_available=self.free_hand_available,
+            _conditions=self._conditions,
         )
 
 
@@ -451,6 +597,7 @@ class ActiveBuff:
     concealment: float = 0.0
     mirror_images: int = 0              # exact remaining Mirror Images (popped on miss!)
     turns_left: int = 5
+    bonus_type: str = ""                # e.g. "armor", "shield", "deflection", "natural_armor", "morale", "dodge"
 
 
 @dataclass
@@ -498,6 +645,7 @@ class UnitV2:
     dependent_link: Optional[Any] = None
     temp_hp: int = 0
     unfused_spec: Optional[CreatureV2] = None
+    bomb_charges_left: int = -1
 
     def __post_init__(self):
         if not self.aoe_uses and self.spec.aoes:
@@ -521,6 +669,27 @@ class UnitV2:
             self.temp_hp = self.spec.synthesist_temp_hp
         if self.spec.is_eidolon:
             self.is_eidolon = True
+        self.action_budget._conditions = self.conditions
+        # Populate intrinsic ctype and declared condition immunities onto ConditionTracker
+        if self.spec.condition_immunities:
+            self.conditions.immunities.update(str(x).strip().lower() for x in self.spec.condition_immunities)
+        ct_imm = _INTRINSIC_CTYPE_IMMUNITIES.get(self.spec.ctype.strip().lower())
+        if ct_imm:
+            self.conditions.immunities.update(ct_imm)
+        if self.spec.mind_immune:
+            self.conditions.immunities.add("mind_affecting")
+        tags_l = {str(t).strip().lower() for t in self.spec.tags}
+        if "poison_immune" in tags_l or "demon" in tags_l:
+            self.conditions.immunities.add("poison")
+        if self.bomb_charges_left < 0:
+            has_bombs = any("bomb" in a.name.lower() for a in self.spec.ranged_full) or (
+                self.spec.ranged_single is not None and "bomb" in self.spec.ranged_single.name.lower()
+            )
+            if has_bombs:
+                lvl = self.spec.hit_dice if self.spec.hit_dice > 0 else max(1, int(round(self.spec.cr)))
+                int_mod = max(0, ((self.spec.int_val if self.spec.int_val is not None else 10) - 10) // 2)
+                extra_bombs = 2 * sum(1 for f in self.spec.feats if "extra bombs" in f.lower())
+                self.bomb_charges_left = lvl + int_mod + extra_bombs
 
     @property
     def alive(self) -> bool:
@@ -534,7 +703,13 @@ class UnitV2:
     def max_move_sq(self) -> int:
         if self.grappled_turns > 0:
             return 0
-        return max(self.spec.land_sq, self.spec.fly_sq)
+        mult = self.conditions.speed_multiplier()
+        if mult <= 0.0:
+            return 0
+        base = max(self.spec.land_sq, self.spec.fly_sq)
+        if mult < 1.0:
+            return max(1, int(base * mult)) if base > 0 else 0
+        return base
 
     def footprint_tiles(self, ox: Optional[int] = None, oy: Optional[int] = None) -> List[Tuple[int, int]]:
         bx = self.x if ox is None else ox
@@ -542,20 +717,43 @@ class UnitV2:
         fp = self.spec.footprint
         return [(bx + dx, by + dy) for dx in range(fp) for dy in range(fp)]
 
-    def buff_ac_bonus(self) -> int:
+    def _resolve_typed_buff_sum(self, attr: str, exclude_dodge: bool = False) -> int:
         if self.in_antimagic_field:
             return 0
-        return sum(b.ac_bonus for b in self.active_buffs)
+        typed_max: Dict[str, int] = {}
+        dodge_by_src: Dict[str, int] = {}
+        untyped_by_src: Dict[str, int] = {}
+        penalty_sum = 0
+        for b in self.active_buffs:
+            val = int(getattr(b, attr, 0))
+            if val == 0:
+                continue
+            bt = infer_buff_bonus_type(b.name, getattr(b, "bonus_type", ""))
+            if bt == "dodge" and exclude_dodge:
+                continue
+            if val < 0:
+                penalty_sum += val
+                continue
+            src = _canonical_buff_source(b.name)
+            if bt == "dodge":
+                if val > dodge_by_src.get(src, 0):
+                    dodge_by_src[src] = val
+            elif bt in ("", "untyped", "circumstance"):
+                if val > untyped_by_src.get(src, 0):
+                    untyped_by_src[src] = val
+            else:
+                if val > typed_max.get(bt, 0):
+                    typed_max[bt] = val
+        return sum(typed_max.values()) + sum(dodge_by_src.values()) + sum(untyped_by_src.values()) + penalty_sum
 
-    def buff_touch_bonus(self) -> int:
-        if self.in_antimagic_field:
-            return 0
-        return sum(b.touch_ac_bonus for b in self.active_buffs)
+    def buff_ac_bonus(self, exclude_dodge: bool = False) -> int:
+        return self._resolve_typed_buff_sum("ac_bonus", exclude_dodge=exclude_dodge)
+
+    def buff_touch_bonus(self, exclude_dodge: bool = False) -> int:
+        return self._resolve_typed_buff_sum("touch_ac_bonus", exclude_dodge=exclude_dodge)
 
     def buff_atk_bonus(self) -> int:
-        if self.in_antimagic_field:
-            return 0
-        return sum(b.atk_bonus for b in self.active_buffs)
+        return self._resolve_typed_buff_sum("atk_bonus", exclude_dodge=False)
 
     def has_haste(self) -> bool:
         if self.in_antimagic_field:
@@ -611,6 +809,7 @@ class UnitV2:
             dependent_link=self.dependent_link.copy() if self.dependent_link is not None else None,
             temp_hp=self.temp_hp,
             unfused_spec=self.unfused_spec,
+            bomb_charges_left=self.bomb_charges_left,
         )
         return u
 

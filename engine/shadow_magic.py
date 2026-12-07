@@ -118,10 +118,18 @@ def effective_reality_fraction(spell_key: str, solid_shadows: bool = False) -> f
     return min(1.0, spec.base_reality + bonus)
 
 
-def effective_slot_level(spell_key: str, solid_shadows: bool = False) -> int:
+def effective_slot_level(
+    spell_key: str,
+    solid_shadows: bool = False,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
+) -> int:
     """Return effective spell slot level (+1 for Solid Shadows metamagic, UM p. 156)."""
     spec = get_shadow_spell(spell_key)
-    return spec.spell_level + (1 if solid_shadows else 0)
+    if not solid_shadows or metamagic_rod:
+        return spec.spell_level
+    adj = max(0, 1 - max(0, int(metamagic_reducer)))
+    return spec.spell_level + adj
 
 
 def disbelief_probability(dc: int, target_will_mod: int) -> float:
@@ -158,6 +166,9 @@ def evaluate_shadow_cast(
     dc_override: Optional[int] = None,
     secondary_save_fail_prob: float = 1.0,
     secondary_partial_mult: float = 0.5,
+    mimicked_spell_level: Optional[int] = None,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
 ) -> Dict[str, Any]:
     """Compute exact analytical distribution of a Shadow Magic cast against a single target.
 
@@ -180,12 +191,36 @@ def evaluate_shadow_cast(
     )
     p_disbelieve = disbelief_probability(dc=dc, target_will_mod=target_will_mod)
     r = effective_reality_fraction(spell_key=spell_key, solid_shadows=solid_shadows)
-    slot_lvl = effective_slot_level(spell_key=spell_key, solid_shadows=solid_shadows)
+    slot_lvl = effective_slot_level(
+        spell_key=spell_key,
+        solid_shadows=solid_shadows,
+        metamagic_reducer=metamagic_reducer,
+        metamagic_rod=metamagic_rod,
+    )
     v = float(base_value)
     p_sec_fail = clamp(float(secondary_save_fail_prob), 0.0, 1.0)
-    sec_part = float(secondary_partial_mult)
+    sec_part = clamp(float(secondary_partial_mult), 0.0, 1.0)
 
-    if abs(p_sec_fail - 1.0) < 1e-12:
+    legal = True
+    blocked_reason: Optional[str] = None
+    if slot_lvl > 9:
+        legal = False
+        blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"
+    if mimicked_spell_level is not None and (
+        int(mimicked_spell_level) < 0 or int(mimicked_spell_level) > spec.max_mimicked_level
+    ):
+        legal = False
+        blocked_reason = f"mimicked_spell_level_{mimicked_spell_level}_exceeds_cap_{spec.max_mimicked_level}"
+
+    if mimicked_spell_level is not None and not legal:
+        expected_mult = 0.0
+        expected_value = 0.0
+        variance = 0.0
+        std_dev = 0.0
+        disbelieved_floor_value = 0.0
+        cvar_tail_10pct = 0.0
+        outcomes = [(1.0, 0.0)]
+    elif abs(p_sec_fail - 1.0) < 1e-12:
         expected_mult = (1.0 - p_disbelieve) + p_disbelieve * r
         expected_value = expected_mult * v
         variance = p_disbelieve * (1.0 - p_disbelieve) * ((1.0 - r) * v) ** 2
@@ -221,8 +256,12 @@ def evaluate_shadow_cast(
         "spell_key": spec.key,
         "spell_name": spec.name,
         "base_spell_level": spec.spell_level,
+        "max_mimicked_level": spec.max_mimicked_level,
+        "mimicked_spell_level": mimicked_spell_level,
         "effective_slot_level": slot_lvl,
         "requires_rod_or_reducer_above_9th": slot_lvl > 9,
+        "legal": legal,
+        "blocked_reason": blocked_reason,
         "solid_shadows": solid_shadows,
         "base_reality": spec.base_reality,
         "effective_reality": r,

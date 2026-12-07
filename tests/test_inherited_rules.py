@@ -495,7 +495,10 @@ def test_sim_volley_polymorph_and_magic_items() -> None:
             continuous_natural_bonus=0,
         ),
     )
-    unmelded_u = UnitV2(uid=11, team=0, spec=caster_spec, x=5, y=5, hp=90)
+    unmelded_u = attach_tier4_config(
+        UnitV2(uid=11, team=0, spec=caster_spec, x=5, y=5, hp=90),
+        Tier4CombatConfig(enforce_inherited_rules=True, polymorph_melds_gear=False),
+    )
     tgrid = IncrementalThreatGrid(bmap, [melded_u, unmelded_u])
 
     ok_m = apply_polymorph_to_unit(melded_u, dragon_form, [melded_u, unmelded_u], bmap, boards, tgrid, 1, stats)

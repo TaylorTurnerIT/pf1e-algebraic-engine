@@ -53,9 +53,25 @@ class DependentLink:
         )
 
 
-def can_share_self_spell(caster: Any, target: Any, bmap: Optional[BattleMap] = None) -> bool:
+def can_share_self_spell(
+    caster: Any,
+    target: Any,
+    bmap: Optional[BattleMap] = None,
+    is_personal: Optional[bool] = None,
+    spell_range: Optional[str] = None,
+    same_class_spell: bool = True,
+) -> bool:
     """CRB p. 50: A caster may cast a 'Target: You' spell on a linked companion/eidolon/familiar
-    ONLY if `target.dependent_link.share_spells` is True, owner matches, and target is within touch/5 ft."""
+    ONLY if target and caster are alive, `target.dependent_link.share_spells` is True,
+    owner matches, spell is personal/companion-class, and target is within touch/5 ft."""
+    if not getattr(caster, "alive", True) or getattr(caster, "hp", 1) <= 0:
+        return False
+    if not getattr(target, "alive", True) or getattr(target, "hp", 1) <= 0:
+        return False
+    if is_personal is False or not same_class_spell:
+        return False
+    if spell_range is not None and str(spell_range).strip().lower() not in ("", "personal", "you", "self"):
+        return False
     if caster.uid == target.uid:
         return True
     link = getattr(target, "dependent_link", None)
@@ -195,22 +211,58 @@ def apply_synthesist_dismissal(target: Any, will_roll: int, dc: int, stats: Dict
     return True
 
 
-def check_animate_dead_pool(caster_level: int, controlled_units: List[Any], new_hd: int, desecrate_active: bool = False) -> Tuple[bool, int, int]:
-    """CRB p. 241: Animate Dead controls up to 4 x CL total HD (single cast limit: 2 x CL, or 4 x CL in Desecrate)."""
+def _is_bloody_or_burning_undead(unit: Any) -> bool:
+    """Bestiary p. 251: Bloody and Burning skeletons count as 2x HD for Animate Dead control."""
+    link = getattr(unit, "dependent_link", None)
+    if getattr(unit, "is_bloody", False) or getattr(unit, "is_burning", False):
+        return True
+    if link is not None and (getattr(link, "is_bloody", False) or getattr(link, "is_burning", False)):
+        return True
+    tmpl = str(getattr(unit, "template", "") or (getattr(link, "template", "") if link is not None else "")).lower()
+    if "bloody" in tmpl or "burning" in tmpl:
+        return True
+    spec = getattr(unit, "spec", None)
+    names = " ".join(
+        [
+            str(getattr(unit, "name", "") or ""),
+            str(getattr(spec, "name", "") or ""),
+        ]
+    ).lower()
+    if "bloody" in names or "burning" in names:
+        return True
+    tags = {str(t).lower() for t in (getattr(spec, "tags", ()) or ())}
+    return any(("bloody" in t or "burning" in t) for t in tags)
+
+
+def check_animate_dead_pool(
+    caster_level: int,
+    controlled_units: List[Any],
+    new_hd: int,
+    desecrate_active: bool = False,
+    new_template: str = "",
+    is_bloody_or_burning: bool = False,
+) -> Tuple[bool, int, int]:
+    """CRB p. 241 & Bestiary p. 251: Animate Dead controls up to 4 x CL total HD
+    (single cast limit: 2 x CL, or 4 x CL in Desecrate; Bloody/Burning skeletons count 2x HD)."""
     if caster_level < 1 or new_hd < 1:
         return (False, 0, 0)
-    undead_costs = [
-        u.dependent_link.hd_control_cost
-        for u in controlled_units
-        if u.alive and getattr(u, "dependent_link", None) is not None and u.dependent_link.kind == "undead"
-    ]
-    if any(cost < 0 for cost in undead_costs):
-        return (False, sum(undead_costs) + new_hd, 4 * caster_level)
+    undead_costs: List[int] = []
+    for u in controlled_units:
+        if u.alive and getattr(u, "dependent_link", None) is not None and u.dependent_link.kind == "undead":
+            cost = int(u.dependent_link.hd_control_cost)
+            if cost < 0:
+                return (False, sum(undead_costs) + cost + new_hd, 4 * caster_level)
+            if _is_bloody_or_burning_undead(u) and not getattr(u.dependent_link, "hd_cost_doubled", False):
+                cost *= 2
+            undead_costs.append(cost)
+    new_tmpl_low = (new_template or "").strip().lower()
+    new_is_variant = bool(is_bloody_or_burning) or ("bloody" in new_tmpl_low) or ("burning" in new_tmpl_low)
+    eff_new_hd = (2 * new_hd) if new_is_variant else new_hd
     single_cap = (4 if desecrate_active else 2) * caster_level
     total_cap = 4 * caster_level
     used_hd = sum(undead_costs)
-    legal = (new_hd <= single_cap) and (used_hd + new_hd <= total_cap)
-    return (legal, used_hd + new_hd, total_cap)
+    legal = (eff_new_hd <= single_cap) and (used_hd + eff_new_hd <= total_cap)
+    return (legal, used_hd + eff_new_hd, total_cap)
 
 
 def validate_summoner_eidolon_sla_concurrency(
@@ -238,20 +290,18 @@ def validate_summoner_eidolon_sla_concurrency(
         {"eidolon_active": eidolon_active, "is_master_summoner": is_master_summoner},
     )
     sla_cap = int(cap_res.value) if (cap_res.status == "RESOLVED" and cap_res.value is not None) else 1
-    active_sla = sum(
-        1
-        for u in units
-        if u.alive
-        and getattr(u, "is_summon", False)
-        and (
+    active_sla = 0
+    for u in units:
+        if not u.alive:
+            continue
+        link = getattr(u, "dependent_link", None)
+        is_link_summon = link is not None and link.kind == "summon" and link.owner_uid == owner_uid
+        is_flag_summon = getattr(u, "is_summon", False) and (
             getattr(u, "summoner_uid", -1) == owner_uid
-            or (
-                getattr(u, "dependent_link", None) is not None
-                and u.dependent_link.owner_uid == owner_uid
-                and u.dependent_link.kind == "summon"
-            )
+            or (link is not None and link.owner_uid == owner_uid)
         )
-    )
+        if is_link_summon or is_flag_summon:
+            active_sla += 1
     if incoming_is_sla:
         legal = active_sla < sla_cap
     else:
@@ -268,7 +318,7 @@ def validate_single_companion_stacking(
     is_pack_lord: bool = False,
     incoming_kind: str = "",
 ) -> Tuple[bool, str]:
-    """CRB p. 51 / UM p. 40: At most 1 Animal Companion unless Pack Lord archetype."""
+    """CRB pp. 51, 82 / UM p. 40: At most 1 Animal Companion (unless Pack Lord) and at most 1 Familiar."""
     companion_count = sum(
         1
         for u in units
@@ -281,13 +331,28 @@ def validate_single_companion_stacking(
         companion_count += 1
     if not is_pack_lord and companion_count > 1:
         return (False, "multiple_animal_companions_disallowed")
+
+    familiar_count = sum(
+        1
+        for u in units
+        if u.alive
+        and getattr(u, "dependent_link", None) is not None
+        and u.dependent_link.owner_uid == owner_uid
+        and u.dependent_link.kind == "familiar"
+    )
+    if incoming_kind == "familiar":
+        familiar_count += 1
+    if familiar_count > 1:
+        return (False, "multiple_familiars_disallowed")
     return (True, "ok")
 
 
 def validate_cohort_level_cap(pc_level: int, cohort_level: int) -> Tuple[bool, str]:
-    """CRB p. 139: Leadership cohort level must not exceed PC level - 2."""
+    """CRB pp. 130, 139: Leadership requires PC level >= 7 and cohort level <= PC level - 2."""
     if pc_level < 1 or cohort_level < 1:
         return (False, "invalid_level")
+    if pc_level < 7:
+        return (False, f"leadership_requires_pc_level_7_got_{pc_level}")
     if cohort_level > pc_level - 2:
         return (False, f"cohort_level_{cohort_level}_exceeds_cap_{pc_level - 2}")
     return (True, "ok")
@@ -300,10 +365,9 @@ def validate_shared_wbl_and_slots(
     item_costs_by_uid: Optional[Dict[int, Sequence[float]]] = None,
     slot_usage_by_group: Optional[Dict[str, Dict[str, int]]] = None,
 ) -> Tuple[bool, str]:
-    """CRB p. 399: Validate combined WBL across owner + linked dependents, non-negative costs, and shared slots."""
+    """CRB p. 399: Validate combined WBL across owner + all accounted UIDs, non-negative costs, and shared slots."""
     if total_wbl_cap_gp < 0:
         return (False, "negative_wbl_cap")
-    linked_uids: Set[int] = {owner_uid}
     owner_groups: Set[str] = set()
     for u in units:
         link = getattr(u, "dependent_link", None)
@@ -314,7 +378,6 @@ def validate_shared_wbl_and_slots(
             if link.shared_slot_group:
                 owner_groups.add(link.shared_slot_group)
         if link is not None and link.owner_uid == owner_uid and uid is not None:
-            linked_uids.add(uid)
             if link.shared_wbl_group:
                 owner_groups.add(link.shared_wbl_group)
             if link.shared_slot_group:
@@ -322,11 +385,10 @@ def validate_shared_wbl_and_slots(
 
     if item_costs_by_uid:
         total_gp = 0.0
-        for uid, costs in item_costs_by_uid.items():
+        for _uid, costs in item_costs_by_uid.items():
             if any(c < 0 for c in costs):
                 return (False, "negative_item_cost_disallowed")
-            if uid in linked_uids:
-                total_gp += sum(float(c) for c in costs)
+            total_gp += sum(float(c) for c in costs)
         if total_gp > total_wbl_cap_gp:
             return (False, f"shared_wbl_exceeded:{total_gp}>{total_wbl_cap_gp}")
 
@@ -335,7 +397,11 @@ def validate_shared_wbl_and_slots(
             if owner_groups and grp not in owner_groups:
                 continue
             for slot_name, cnt in slot_counts.items():
-                if cnt > 1:
+                sn = str(slot_name).strip().lower()
+                if sn in ("slotless", "none", "ioun", ""):
+                    continue
+                cap = 2 if sn == "ring" else 1
+                if cnt > cap:
                     return (False, f"shared_slot_conflict:{grp}:{slot_name}")
     return (True, "ok")
 
@@ -380,6 +446,18 @@ def apply_summon_template_strict(spec: Any, template_name: str, actual_hd: int =
         is_evil = True
         prefix = "Fiendish"
 
+    existing_entries = list(getattr(spec, "dr_entries", ()) or ())
+    if not existing_entries and spec.dr_amount > 0:
+        existing_entries.append((int(spec.dr_amount), frozenset(spec.dr_bypass), bool(getattr(spec, "dr_bypass_all", False))))
+    if dr_amt > 0:
+        new_entry = (int(dr_amt), frozenset(dr_bypass), False)
+        if new_entry not in existing_entries:
+            existing_entries.append(new_entry)
+
+    extra_kwargs: Dict[str, Any] = {}
+    if hasattr(spec, "dr_entries"):
+        extra_kwargs["dr_entries"] = tuple(existing_entries)
+
     return replace(
         spec,
         name=f"{prefix} {spec.name}" if not spec.name.startswith(prefix) else spec.name,
@@ -390,6 +468,7 @@ def apply_summon_template_strict(spec: Any, template_name: str, actual_hd: int =
         is_evil=is_evil,
         hit_dice=hd,
         tags=spec.tags | extra_tags,
+        **extra_kwargs,
     )
 
 

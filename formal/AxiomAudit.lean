@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 15 PF1e modules + Main witnesses (168 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 15 PF1e modules + Main witnesses (191 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -36,7 +36,7 @@ import Main
 #print axioms PF1e.resolveLedger_perm
 #print axioms PF1e.keen_improved_crit_no_stack
 #print axioms PF1e.polymorph_suppresses_size_spell
--- FeatSchedule.lean (8)
+-- FeatSchedule.lean (9)
 #print axioms PF1e.first_level_only_rejects_later_level
 #print axioms PF1e.acquiredStrictlyBefore_irrefl
 #print axioms PF1e.acquiredStrictlyBefore_asymm
@@ -45,7 +45,8 @@ import Main
 #print axioms PF1e.courageous_never_boosts_non_fear
 #print axioms PF1e.mithral_heavy_still_requires_heavy_proficiency
 #print axioms PF1e.wild_armor_retains_acp_asf_and_speed
--- CharacterLegality.lean (18)
+#print axioms PF1e.feat_ability_prereqs_reject_low_stat
+-- CharacterLegality.lean (26)
 #print axioms PF1e.paladin_barbarian_alignment_impossible
 #print axioms PF1e.paladin_antipaladin_alignment_impossible
 #print axioms PF1e.monk_barbarian_alignment_impossible
@@ -64,6 +65,14 @@ import Main
 #print axioms PF1e.three_rings_illegal
 #print axioms PF1e.two_belts_illegal
 #print axioms PF1e.spoofed_granted_feature_rejected
+#print axioms PF1e.fractional_bab_recovers_hellknight_entry
+#print axioms PF1e.fractional_bab_recovers_power_attack_bab
+#print axioms PF1e.pact_wizard_loses_l5_bonus_feat
+#print axioms PF1e.base_ability_over_25_rejected
+#print axioms PF1e.inherent_bonus_over_5_rejected
+#print axioms PF1e.skill_ranks_over_total_level_rejected
+#print axioms PF1e.negative_item_cost_rejected
+#print axioms PF1e.feat_ability_prereq_unmet_rejected
 -- MultiBody.lean (12)
 #print axioms PF1e.multibody_wbl_cannot_double_budget
 #print axioms PF1e.summoner_eidolon_two_belts_illegal
@@ -164,7 +173,7 @@ import Main
 #print axioms PF1e.staff_inherits_max_wielder_cl_and_dc_ge_wand
 #print axioms PF1e.polymorph_melded_gear_disables_armor_keeps_continuous
 #print axioms PF1e.polymorph_size_bonus_no_stack_with_enlarge
--- CegarHardening.lean (10)
+-- CegarHardening.lean (16)
 #print axioms PF1e.base_ability_and_inherent_cap_bounds
 #print axioms PF1e.same_ability_mod_cannot_stack_twice_on_ac
 #print axioms PF1e.monk_ac_disabled_by_armor_or_shield
@@ -175,7 +184,13 @@ import Main
 #print axioms PF1e.firearm_cartridge_increases_misfire_and_reload_limits_shots
 #print axioms PF1e.single_natural_attack_only_gets_150_str
 #print axioms PF1e.nauseated_and_staggered_action_restrictions
--- Main.lean (9)
+#print axioms PF1e.prestige_saves_strictly_below_base_good_save
+#print axioms PF1e.compound_dr_and_requires_all_bypass_tags
+#print axioms PF1e.single_movement_aoo_capped_at_one_per_threatener
+#print axioms PF1e.undead_energy_polarity_inverted
+#print axioms PF1e.total_skill_rank_budget_conserved
+#print axioms PF1e.mythic_tier_zero_has_zero_power_and_surge
+-- Main.lean (17)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
 #print axioms witness_qinggong_conflicting_swap_illegal
@@ -185,3 +200,11 @@ import Main
 #print axioms witness_ten_trait_overfeated_wiz_illegal
 #print axioms witness_l1_fighter_wish_illegal
 #print axioms witness_unchained_rogue_ninja_and_prestige_skills_illegal
+#print axioms witness_frac_bab_hellknight_parity
+#print axioms witness_frac_bab_power_attack_parity
+#print axioms witness_pact_wizard_5_bonus_feat_illegal
+#print axioms witness_base_str_26_illegal
+#print axioms witness_inherent_str_6_illegal
+#print axioms witness_dex10_dodge_fighter_illegal
+#print axioms witness_skill_ranks_over_level_illegal
+#print axioms witness_negative_cost_item_illegal

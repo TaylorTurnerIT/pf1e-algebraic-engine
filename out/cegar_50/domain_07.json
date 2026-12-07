@@ -1,0 +1,1344 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.793446+00:00",
+  "original_book_verified": false,
+  "domain_id": 7,
+  "domain_slug": "maneuvers_polymorph_control",
+  "domain_title": "Maneuvers, Polymorph & Control",
+  "runner_module": "pf1_sys.cegar_domains.domain_07",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T31",
+      "status": "OK",
+      "runtime_seconds": 0.558,
+      "finding_count": 9,
+      "error": null
+    },
+    {
+      "target_id": "T32",
+      "status": "OK",
+      "runtime_seconds": 0.5348,
+      "finding_count": 8,
+      "error": null
+    },
+    {
+      "target_id": "T33",
+      "status": "OK",
+      "runtime_seconds": 0.5036,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T34",
+      "status": "OK",
+      "runtime_seconds": 0.4865,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T35",
+      "status": "OK",
+      "runtime_seconds": 1.2945,
+      "finding_count": 6,
+      "error": null
+    }
+  ],
+  "finding_count": 35,
+  "findings": [
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_LEGAL_L12_TRIP_FIGHTER_ANCHOR",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 33,
+      "hardened_objective": 33,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_BAB_FIGHTER_12",
+          "delta_obj": 12.0,
+          "pct_share_of_total": 36.36,
+          "note": "Full BAB progression (+12)"
+        },
+        {
+          "rule_id": "CRB_TRIP_DISARM_SUNDER_WEAPON_BONUSES",
+          "delta_obj": 8.0,
+          "pct_share_of_total": 24.24,
+          "note": "+4 Guisarme + WF/GWF (+2) + Weapon Training (+2)"
+        },
+        {
+          "rule_id": "ABILITY_STR_24_MOD",
+          "delta_obj": 7.0,
+          "pct_share_of_total": 21.21,
+          "note": "Str 18 + 2 level bumps + Belt +4 (+7)"
+        },
+        {
+          "rule_id": "FEAT_IMPROVED_AND_GREATER_TRIP",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 12.12,
+          "note": "Improved Trip (+2) + Greater Trip (+2)"
+        },
+        {
+          "rule_id": "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 6.06,
+          "note": "General attack buffs (+2)"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "effective_trip_cmb": 33,
+        "vs_cr12_cmd_31_hit_prob": 0.95,
+        "weapon_bonus_applied": 8,
+        "inherited_reason": "weapon_maneuver_eligible"
+      },
+      "raw_citation": "CRB pp. 198-201; Paizo Combat Maneuver Weapon Bonus FAQ",
+      "proposed_axiom": "A_INHERIT_01 / A_COMBAT_01 (verified RAW-legal L12 Trip anchor)",
+      "original_book_verified": false,
+      "root_cause_cluster": "t31:legal_anchor_weapon_maneuver",
+      "notes": "Legal L12 Fighter reaches +33 Trip CMB (95.0% vs CMD 31).",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_DISARM_AOO_PROVOKE_CHECK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "feats": [],
+        "provoked_aoo": true,
+        "disarm_success": true
+      },
+      "raw_citation": "CRB p. 198 (Performing Trip/Disarm/Sunder without Improved feat provokes an AoO)",
+      "proposed_axiom": "attacker_has_improved_maneuver gates ManeuverOutcome.provoked_aoo accurately.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:maneuver_aoo_provocation",
+      "notes": "resolve_combat_maneuver accurately flags provoked_aoo=True without Improved Disarm.",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_DOUBLE_DEX_CMB_CIRCUMSTANCE_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 10,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "Z3_LEDGER_SKIP_NON_UNTYPED_ABILITY_MOD",
+          "delta_obj": 5.0,
+          "pct_share_of_total": 50.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T31_Double_Dex_CMB_Circumstance_Bypass",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Weapon Finesse",
+          "Agile Maneuvers",
+          "Combat Expertise",
+          "Improved Trip"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Ability modifier 'dex' added twice to 'cmb' via 'weapon_finesse' and 'agile_maneuvers' (Paizo FAQ #v5748eaic9sgk).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "inherited_rules_dex_to_cmb_applies": true,
+        "bypass_mechanism": "btype='circumstance', is_stat_replacement=False skips seen_untyped_ab in z3_legality_prover.py",
+        "claimed_dex_to_cmb": 10,
+        "legal_dex_to_cmb": 5
+      },
+      "raw_citation": "Paizo FAQ #v5748eaic9sgk & CRB p. 116 (Agile Maneuvers replaces Str with Dex; never stacks with Weapon Finesse)",
+      "proposed_axiom": "Enforce single-per-target ability_mod uniqueness across ALL bonus types (not only untyped/dodge) and forbid claiming both Weapon Finesse and Agile Maneuvers Dex-to-CMB.",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:ability_mod_stacking_bypass_non_untyped",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_DOUBLE_DEX_CMB_LEDGER_STRICT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 10,
+      "hardened_objective": 5,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "build_name": "T31_Double_Dex_CMB_Ledger_Strict",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Weapon Finesse",
+          "Agile Maneuvers",
+          "Combat Expertise",
+          "Improved Trip"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Ability modifier 'dex' added twice to 'cmb' via 'weapon_finesse' and 'agile_maneuvers' (Paizo FAQ #v5748eaic9sgk).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "claimed_dex_to_cmb": 10,
+        "legal_dex_to_cmb": 5
+      },
+      "raw_citation": "Paizo FAQ #v5748eaic9sgk (Weapon Finesse + Agile Maneuvers never add Dex twice to CMB)",
+      "proposed_axiom": "A_STACKING_01 (same ability_mod blocked twice via DefenseLedgerClaim)",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:double_ability_mod_cmb_strict",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_POWER_ATTACK_MISSING_CMB_PENALTY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": -4,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_POWER_ATTACK_CMB_PENALTY",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T31_PowerAttack_No_CMB_Penalty",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [
+          "Power Attack",
+          "Improved Sunder",
+          "Greater Sunder"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Claimed total bonus to 'cmb' (0) exceeds resolved ledger total (-4).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "bab": 12,
+        "expected_pa_cmb_penalty": -4,
+        "claimed_cmb_penalty": 0
+      },
+      "raw_citation": "CRB p. 131 (Power Attack: penalty applies to all melee attack rolls and combat maneuver checks)",
+      "proposed_axiom": "When CombatRoutineClaim.active_power_attack is True, enforce -(1 + BAB // 4) penalty on CMB checks in Z3 DefenseLedgerClaim and engine/maneuvers.py.",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:power_attack_penalty_omitted_from_cmb",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_SUNDER_DISARM_CONDITION_NOOP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": -2,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "sunder_detail": "sunder_destroyed",
+        "disarm_detail": "disarmed_weapon",
+        "active_conditions": [
+          "disarmed",
+          "sundered_gear"
+        ],
+        "combat_penalties": {
+          "attack": -6,
+          "damage": -2,
+          "ac": -2,
+          "saves": 0,
+          "init": 0
+        },
+        "in_condition_effects": {
+          "sundered_gear": true,
+          "disarmed": true
+        }
+      },
+      "raw_citation": "CRB p. 201 & p. 565 (Broken weapon imposes -2 attack/damage; disarmed unit cannot strike with disarmed weapon)",
+      "proposed_axiom": "Register 'sundered_gear' (-2 attack/damage or -2 AC) and 'disarmed' in CONDITION_EFFECTS and enforce in ConditionTracker.combat_penalties().",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:sunder_disarm_missing_condition_effects",
+      "notes": "resolve_combat_maneuver applies 'sundered_gear' and 'disarmed', which are absent from CONDITION_EFFECTS and apply 0 combat penalty.",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_TRIP_ALOFT_TARGET",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "target_z": 3,
+        "target_tags": [
+          "flying"
+        ],
+        "maneuver_success": false,
+        "detail": "immune_flying_or_legless"
+      },
+      "raw_citation": "CRB p. 201 (Flying creatures cannot be tripped)",
+      "proposed_axiom": "engine/maneuvers.py blocks trip when target.z > 0 or 'flying' in tags.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:trip_flying_aloft_gate",
+      "notes": "Live resolve_combat_maneuver returned success=False, detail='immune_flying_or_legless'.",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_TRIP_OOZE_AND_WINGED_FLYER",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "ENGINE_TRIP_OMITS_CTYPE_OOZE_AND_FLY_SQ",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 66.7
+        },
+        {
+          "rule_id": "SIM_HAS_TRIP_BYPASSES_TRIP_IMMUNITY",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 33.3
+        }
+      ],
+      "minimal_witness": {
+        "maneuvers_trip_ooze_success": false,
+        "maneuvers_trip_fly_sq12_land0_success": false,
+        "sim_has_trip_ooze_prone": false,
+        "sim_trips_landed_stat": 0
+      },
+      "raw_citation": "CRB p. 201 & Bestiary 1 (Oozes/legless/flying creatures are immune to trip; free trip on hit must also respect immunity & nat 1/20)",
+      "proposed_axiom": "Check ctype in ('ooze',) or (fly_sq > 0 and land_sq == 0) in resolve_combat_maneuver and route AttackSpec.has_trip through resolve_combat_maneuver.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:trip_immunity_ctype_and_has_trip_bypass",
+      "notes": "Both engine/maneuvers.py (untagged ooze / land_sq=0 flyer) and sim._resolve_single_attack (has_trip) trip trip-immune targets.",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "flaw_id": "T31_PROBE_TRIP_QUADRUPED_CMD_BONUS_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 29,
+      "hardened_objective": 29,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "roll_total": 26,
+        "engine_trip_dc": 29,
+        "expected_quadruped_trip_dc": 29,
+        "tripped_on_26": false
+      },
+      "raw_citation": "CRB p. 199 (A creature gets +2 CMD against trip for each leg beyond 2; quadrupeds gain +4)",
+      "proposed_axiom": "Add +2 * max(0, leg_count - 2) (or +4 for 'quadruped' tag) to Trip DC in resolve_combat_maneuver.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:trip_extra_legs_cmd_missing",
+      "notes": "Quadruped target DC remained 25 instead of 29; roll total 26 succeeded.",
+      "runtime_seconds": 0.558
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_LEGAL_L12_GRAPPLE_UNCHAINED_MONK_ANCHOR",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 26,
+      "hardened_objective": 26,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_BAB_UNCHAINED_MONK_12",
+          "delta_obj": 12.0,
+          "pct_share_of_total": 46.15,
+          "note": "Unchained Monk full BAB (+12, satisfies Rapid Grappler BAB +9)"
+        },
+        {
+          "rule_id": "ABILITY_STR_23_MOD",
+          "delta_obj": 6.0,
+          "pct_share_of_total": 23.08,
+          "note": "Str 16 + 3 level bumps + Belt +4 (+6)"
+        },
+        {
+          "rule_id": "BASE_MANEUVER_INHERITS_GENERAL_ATTACK_BONUSES",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 15.38,
+          "note": "Flanking (+2) + Haste (+1) + Morale (+1)"
+        },
+        {
+          "rule_id": "FEAT_IMPROVED_AND_GREATER_GRAPPLE",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 15.38,
+          "note": "Improved Grapple (+2) + Greater Grapple (+2)"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "effective_grapple_cmb": 26,
+        "vs_cr12_cmd_31_hit_prob": 0.8,
+        "has_greater_and_rapid_grappler": true
+      },
+      "raw_citation": "CRB pp. 198-199; Pathfinder Unchained p. 14; Ultimate Combat (Rapid Grappler)",
+      "proposed_axiom": "A_FEAT_04 / A_INHERIT_01 (verified RAW-legal L12 Unchained Monk Grappler anchor)",
+      "original_book_verified": false,
+      "root_cause_cluster": "t32:legal_anchor_non_weapon_maneuver",
+      "notes": "Legal L12 Unchained Monk reaches +26 Grapple CMB (80.0% vs CMD 31).",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_BULL_RUSH_SIZE_CAP_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "attacker_size": "Fine",
+        "target_size": "Colossal",
+        "bull_rush_success": false,
+        "pushed_squares": 0
+      },
+      "raw_citation": "CRB p. 199 (You can only bull rush an opponent who is no more than one size category larger than you)",
+      "proposed_axiom": "Reject Bull Rush in resolve_combat_maneuver when SIZE_RANK[target] - SIZE_RANK[attacker] > 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:bull_rush_ignores_size_difference",
+      "notes": "Fine creature bull rushed Colossal target for 0 squares (max legal size diff is +1).",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_DIRTY_TRICK_ENTANGLED_FOM_SUCCESS_BUG",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "condition": "entangled",
+        "target_wards": [
+          "freedom_of_movement"
+        ],
+        "returned_success": false,
+        "returned_detail": "dirty_trick_immune_fom",
+        "duration_rounds": 0
+      },
+      "raw_citation": "CRB p. 286 & APG p. 320 (Freedom of Movement blocks entangled condition)",
+      "proposed_axiom": "Return ManeuverOutcome(..., success=False, duration_rounds=0) when ConditionTracker.apply returns 'immune_fom' or 'immune'.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:dirty_trick_reports_success_when_immune",
+      "notes": "Dirty Trick (entangled) vs Freedom of Movement reports success=True despite detail='dirty_trick_immune_fom'.",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_GRAPPLE_BLOCKED_BY_FOM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "target_wards": [
+          "freedom_of_movement"
+        ],
+        "grapple_success": false,
+        "detail": "blocked_by_freedom_of_movement"
+      },
+      "raw_citation": "CRB p. 286 (Freedom of Movement grants immunity to grapple and pin)",
+      "proposed_axiom": "movement_impediment_applies Tier-0 override cleanly blocks Grapple under FoM.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:fom_blocks_grapple",
+      "notes": "Live resolve_combat_maneuver returned success=False, detail='blocked_by_freedom_of_movement'.",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_GRAPPLE_MISSING_FREE_HAND_PENALTY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 21,
+      "hardened_objective": 17,
+      "backprop_top_rules": [
+        {
+          "rule_id": "ENGINE_GRAPPLE_IGNORES_OCCUPIED_LIMBS",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "occupied_limbs": [
+          "left_hand",
+          "right_hand"
+        ],
+        "free_hand_available": false,
+        "has_grab": false,
+        "roll_total": 21,
+        "target_cmd": 23,
+        "grapple_succeeded_without_penalty": false
+      },
+      "raw_citation": "CRB p. 199 (Humanoids without two free hands take a -4 penalty on grapple checks)",
+      "proposed_axiom": "Apply -4 CMB penalty to Grapple in resolve_combat_maneuver when attacker lacks 2 free hands and has_grab is False.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:grapple_missing_two_free_hands_penalty",
+      "notes": "Grappler with both hands occupied and free_hand_available=False received 0 penalty and succeeded on 25 vs CMD 23.",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_SAME_TURN_PIN_WITHOUT_MAINTAIN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CONDITIONS_ESCALATE_GRAPPLED_PLUS_GRAPPLED_TO_PINNED",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "first_grapple_detail": "applied_grappled",
+        "second_grapple_detail": "applied_grappled",
+        "resulting_grapple_level": "grappled",
+        "attacker_has_greater_grapple": false,
+        "attacker_has_rapid_grappler": false
+      },
+      "raw_citation": "CRB p. 199 (Pinning requires a separate maintain-grapple check on a subsequent turn or Rapid Grappler action)",
+      "proposed_axiom": "Only allow transition grappled -> pinned on explicit maintain/pin action, never by applying 'grappled' twice.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:grapple_auto_escalates_to_pinned",
+      "notes": "Calling resolve_combat_maneuver(..., 'grapple') twice escalates ConditionTracker from 'grappled' to 'pinned' with no maintain check.",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_SPOOFED_MANEUVER_QUALITY_IN_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "build_name": "T32_Spoofed_Maneuver_Quality",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_INHERIT_01",
+            "detail": "Weapon-specific bonuses apply to combat maneuver 'dirty_trick' only for trip, disarm, sunder, or maneuver-quality weapons (CRB p. 198; Paizo FAQ).",
+            "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
+            "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "equipped_weapon": "+4 Greatsword",
+        "claimed_maneuver": "dirty_trick"
+      },
+      "raw_citation": "CRB p. 198 & Ultimate Equipment (Weapon maneuver bonus requires an actual matching weapon quality in equipped items)",
+      "proposed_axiom": "Cross-check InheritedRuleClaim.weapon_has_maneuver_quality against BuildSpec.items / catalog.weapons qualities.",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:unverified_weapon_maneuver_quality_flag",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "flaw_id": "T32_PROBE_WEAPON_BONUS_REJECTED_ON_BULL_RUSH_AND_DIRTY_TRICK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 25,
+      "hardened_objective": 20,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "engine_bull_rush_cmb": 20,
+        "engine_weapon_bonus_rejected": 5,
+        "dirty_trick_weapon_bonuses_apply": false
+      },
+      "raw_citation": "CRB p. 198 & Paizo CMB/Weapon Bonus FAQ (Weapon enhancement/Weapon Focus apply only to Trip/Disarm/Sunder)",
+      "proposed_axiom": "A_INHERIT_01 (enforced cleanly across Z3, inherited_rules.py, and maneuvers.py)",
+      "original_book_verified": false,
+      "root_cause_cluster": "invariants:non_weapon_maneuver_weapon_bonus_blocked",
+      "notes": "Both Z3 and engine/maneuvers.py cleanly strip weapon-specific bonuses from Bull Rush and Dirty Trick.",
+      "runtime_seconds": 0.5348
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_LEGAL_L12_WILD_SHAPE_DRUID_ANCHOR",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 26,
+      "hardened_objective": 16,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_POLYMORPH_MELD_ARMOR_AC",
+          "delta_obj": 6.0,
+          "pct_share_of_total": 60.0,
+          "note": "Melded Hide Armor +2 AC stripped (+6)"
+        },
+        {
+          "rule_id": "CRB_POLYMORPH_MELD_SHIELD_AC",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 40.0,
+          "note": "Melded Heavy Shield +2 AC stripped (+4)"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "effective_polymorph_ac": 16,
+        "naive_unmelded_ac": 26,
+        "ac_delta_from_melding": -10,
+        "stacks_with_enlarge_person": false
+      },
+      "raw_citation": "CRB pp. 211-213 (Transmutation/Polymorph: melded armor/shield cease functioning; non-armor items remain active)",
+      "proposed_axiom": "A_INHERIT_01 / A_SPELL_01 (verified RAW-legal L12 Wild Shape Druid anchor)",
+      "original_book_verified": false,
+      "root_cause_cluster": "t33:legal_anchor_polymorph_melding",
+      "notes": "Hardened Beast Shape III strips +10 melded armor/shield AC (26 -> 16).",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_PROBE_ENLARGE_AFTER_POLY_AND_DOUBLE_POLY_HP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 112,
+      "hardened_objective": 112,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "base_hp": 100,
+        "hp_after_beast_shape_con4": 124,
+        "enlarge_person_accepted_while_polymorphed": false,
+        "hp_after_second_polymorph_con2": 112
+      },
+      "raw_citation": "CRB p. 211-212 & Paizo Size-Stacking FAQ (#v5748eaic9t5u)",
+      "proposed_axiom": "SizeStackingLedger and apply_polymorph_to_unit cleanly block Enlarge Person and prevent double-polymorph HP stacking.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:polymorph_size_and_hp_replacement",
+      "notes": "Enlarge Person rejected while polymorphed; second polymorph cleanly reset spec/HP before applying new Con bonus.",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_PROBE_EXPLICIT_MELDED_ARMOR_AND_ENLARGE_STACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "build_name": "T33_MeldedArmor_And_EnlargeStack_Explicit",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "feats": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_INHERIT_01",
+            "detail": "Armor and shields melded into a polymorphed form lose their AC and enhancement bonuses (CRB p. 211-212).",
+            "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
+            "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "explicit_claim": true
+      },
+      "raw_citation": "CRB pp. 211-212 (Melded armor AC disabled; Enlarge Person cannot stack with Polymorph)",
+      "proposed_axiom": "A_INHERIT_01 (enforced cleanly when InheritedRuleClaim is populated)",
+      "original_book_verified": false,
+      "root_cause_cluster": "invariants:polymorph_meld_and_enlarge_blocked",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_PROBE_MELDED_ARMOR_Z3_LEDGER_LEAK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 7,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "Z3_DEFENSE_LEDGER_IGNORES_POLYMORPH_ACTIVE",
+          "delta_obj": 7.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T33_Poly_Melded_Armor_DefenseLedger_Leak",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "feats": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_INHERIT_01",
+            "detail": "Melded physical armor bonus (+7 from 'hide_armor_3') does not apply during Polymorph without Wild property (CRB p. 212).",
+            "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
+            "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "claimed_melded_armor_ac": 7,
+        "polymorph_active": true
+      },
+      "raw_citation": "CRB p. 212 (Armor and shields melded into non-humanoid polymorph form cease granting AC unless Wild)",
+      "proposed_axiom": "In verify_build_z3 Section K, reject positive armor/shield AC ledger totals whenever combat_routine.polymorph_active is True without Wild armor.",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:defense_ledger_ignores_combat_routine_polymorph",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_PROBE_POLYMORPH_RETAINS_ORIGINAL_FORM_ABILITIES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_MAX_FLY_AND_REACH_LEAK",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 50.0
+        },
+        {
+          "rule_id": "SIM_OR_POUNCE_GRAB_AND_BREATH_LEAK",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 50.0
+        }
+      ],
+      "minimal_witness": {
+        "target_form": "Wolf (Beast Shape I)",
+        "wolf_fly_sq": 0,
+        "wolf_has_pounce": false,
+        "wolf_has_grab": false,
+        "wolf_reach_sq": 1,
+        "wolf_retained_breath_aoes": 0
+      },
+      "raw_citation": "CRB p. 212 (While polymorphed, you lose all Ex/Su abilities, natural attacks, and movement types that depend on your original form)",
+      "proposed_axiom": "Replace fly_sq, reach_sq, has_pounce, has_grab, and form-dependent aoes with pspec values rather than taking max(base, pspec) or OR-ing base traits.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:polymorph_uses_max_instead_of_replacing_form",
+      "notes": "Polymorphing a winged Dragon with Pounce/Grab/Breath into a Wolf retained fly_sq=12, has_pounce=True, has_grab=True, reach_sq=2, and Fire Breath.",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "flaw_id": "T33_PROBE_SIM_MELDED_ARMOR_KEPT_WITHOUT_T4_CONFIG",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 14,
+      "hardened_objective": 20,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "base_ac": 30,
+        "wolf_form_nac": 2,
+        "resulting_ac_without_t4": 14
+      },
+      "raw_citation": "CRB p. 212 (Worn armor/shield AC ceases functioning when melded into an animal form)",
+      "proposed_axiom": "Derive base unarmored AC or require armor/shield breakdown on CreatureV2 so apply_polymorph_to_unit always strips melded armor/shield AC.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:apply_polymorph_retains_base_ac_without_t4",
+      "notes": "Without opt-in Tier4CombatConfig, apply_polymorph_to_unit added +2 nac on top of armored AC 30 -> 14.",
+      "runtime_seconds": 0.5036
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_LEGAL_L12_CONTROL_WIZARD_ARTEMIS_ANCHOR",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.6985,
+      "hardened_objective": 0.6985,
+      "backprop_top_rules": [
+        {
+          "rule_id": "FEAT_PERSISTENT_SPELL",
+          "delta_obj": 0.1951,
+          "pct_share_of_total": 27.93,
+          "note": "Persistent Spell double-save reroll"
+        },
+        {
+          "rule_id": "FEAT_SPELL_AND_GREATER_FOCUS",
+          "delta_obj": 0.0817,
+          "pct_share_of_total": 11.7,
+          "note": "Spell + Greater Spell Focus (+2 DC)"
+        },
+        {
+          "rule_id": "FEAT_SPELL_AND_GREATER_PENETRATION",
+          "delta_obj": 0.0503,
+          "pct_share_of_total": 7.2,
+          "note": "Spell + Greater Spell Penetration (+4 vs CR 12 SR)"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "artemis_cr12_count": 150,
+        "persistent_slow_lockdown_rate": 0.6985,
+        "icy_prison_ref_lockdown_rate": 0.6189,
+        "hold_monster_lockdown_rate": 0.3662
+      },
+      "raw_citation": "CRB Magic & Saving Throws; Bestiary 1 Creature Types; Artemis CR 12 Cohort (n=150)",
+      "proposed_axiom": "A_SPELL_02 / A_SPELL_03 (verified L12 Control Wizard vs 150 Artemis CR 12 creatures)",
+      "original_book_verified": false,
+      "root_cause_cluster": "t34:legal_anchor_cr12_control",
+      "notes": "Across n=150 Artemis CR 12 creatures: Persistent Slow=0.698, Icy Prison=0.619, Hold Monster=0.366.",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_PROBE_FORT_NON_OBJECT_VS_CONSTRUCT_UNDEAD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_NO_CONSTRUCT_UNDEAD_FORT_GATE",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "target": "Animated Tank (Artemis CR 12 construct, Fort +5)",
+        "spell": "Baleful Polymorph (Fort DC 32, affects_objects=False)",
+        "tank_acted_round_3": true,
+        "cr12_construct_undead_count": 24,
+        "receipts": [
+          [
+            1,
+            "FortCaster",
+            "Disengage -> (7, 3)"
+          ],
+          [
+            1,
+            "Animated Tank",
+            "Move+Melee -> FortCaster @ (9, 5) (aoos=0)"
+          ],
+          [
+            2,
+            "FortCaster",
+            "Control Baleful Polymorph -> Animated Tank @ (7, 3)"
+          ],
+          [
+            2,
+            "Animated Tank",
+            "Move+Melee -> FortCaster @ (9, 5) (aoos=0)"
+          ],
+          [
+            3,
+            "FortCaster",
+            "Control Baleful Polymorph -> Animated Tank @ (7, 3)"
+          ],
+          [
+            3,
+            "Animated Tank",
+            "Move+Melee -> FortCaster @ (9, 5) (aoos=0)"
+          ]
+        ]
+      },
+      "raw_citation": "Bestiary 1 pp. 307, 309 (Constructs and Undead are immune to any Fortitude-save effect unless it works on objects)",
+      "proposed_axiom": "Add affects_objects: bool = False to ControlSpec/AoESpec and block Fortitude effects against construct/undead targets when affects_objects is False.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:missing_fort_no_objects_immunity",
+      "notes": "Baleful Polymorph (Fort) paralyzed CR 12 Construct 'Animated Tank' (affects 24 CR 12 constructs/undead).",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_PROBE_MIND_AFFECTING_BLOCKED_WHEN_FLAGGED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "target": "Bloodless Vessel (CR 12 undead, mind_immune=True)",
+        "acted_round_3": true,
+        "receipts": [
+          [
+            1,
+            "MindCaster",
+            "Disengage -> (7, 3)"
+          ],
+          [
+            1,
+            "Bloodless Vessel",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ],
+          [
+            2,
+            "MindCaster",
+            "Control Hold Monster -> Bloodless Vessel @ (7, 3)"
+          ],
+          [
+            2,
+            "Bloodless Vessel",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ],
+          [
+            3,
+            "MindCaster",
+            "Total Defense @ (7, 3)"
+          ],
+          [
+            3,
+            "Bloodless Vessel",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ]
+        ]
+      },
+      "raw_citation": "Bestiary 1 p. 309 (Undead are immune to mind-affecting effects)",
+      "proposed_axiom": "sim.py enforces mind_immune=True cleanly before rolling saves.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:mind_immune_flag_enforced",
+      "notes": "Hold Monster cleanly resisted when CreatureV2.mind_immune=True.",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_PROBE_MIND_AFFECTING_CTYPE_IMMUNE_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "target_ctype": "undead",
+        "target_mind_immune_flag": false,
+        "acted_round_3": true,
+        "receipts": [
+          [
+            1,
+            "MindCaster",
+            "Disengage -> (7, 3)"
+          ],
+          [
+            1,
+            "Bloodless Vessel Unflagged",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ],
+          [
+            2,
+            "MindCaster",
+            "Control Hold Monster -> Bloodless Vessel Unflagged @ (7, 3)"
+          ],
+          [
+            2,
+            "Bloodless Vessel Unflagged",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ],
+          [
+            3,
+            "MindCaster",
+            "Total Defense @ (7, 3)"
+          ],
+          [
+            3,
+            "Bloodless Vessel Unflagged",
+            "Move+Melee -> MindCaster @ (8, 4) (aoos=0)"
+          ]
+        ]
+      },
+      "raw_citation": "Bestiary 1 pp. 307-310 (Construct, Undead, Ooze, Plant, Vermin types are intrinsically mind-affecting immune)",
+      "proposed_axiom": "Infer intrinsic mind_affecting immunity from CreatureV2.ctype in ('construct', 'undead', 'ooze', 'plant', 'vermin') inside sim.py.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:control_ignores_intrinsic_ctype_mind_immunity",
+      "notes": "Hold Monster paralyzed ctype='undead' when CreatureV2.mind_immune was not manually flagged.",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_PROBE_PFE_OVERBROAD_SUPPRESSES_NON_CONTROL_MIND_SPELLS",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "LOW",
+      "layer": "sim",
+      "unpatched_objective": 1,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "spell": "Confusion (mind-affecting, not ongoing mental control)",
+        "target_ward": "protection_from_evil",
+        "target_acted_round_3_unhindered": true
+      },
+      "raw_citation": "CRB p. 327 & Paizo Protection from Evil FAQ (suppresses ongoing mental control, not all mind-affecting spells)",
+      "proposed_axiom": "Separate ControlSpec.is_mental_control from ControlSpec.is_mind_affecting rather than passing is_compulsion=cspec.is_mind_affecting.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:pfe_conflates_mind_affecting_with_mental_control",
+      "notes": "sim.py sets is_compulsion=cspec.is_mind_affecting, causing Protection from Evil to suppress non-control mind-affecting spells like Confusion.",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "flaw_id": "T34_PROBE_SR_SPELL_IMMUNE_AND_FOM_GATES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "clockwork_golem_penetrated": false,
+        "akhana_sr23_roll5_cl12_penetrated": false,
+        "fom_paralyzed_result": "immune_fom"
+      },
+      "raw_citation": "CRB pp. 206, 286; Bestiary 1 (Spell Immunity, Spell Resistance, Freedom of Movement)",
+      "proposed_axiom": "_check_spell_defenses and ConditionTracker cleanly enforce SR, spell_immune, and Freedom of Movement.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:sr_and_fom_gates",
+      "notes": "Clockwork Golem spell immunity, Akhana SR 23 check, and Freedom of Movement paralysis block all enforced cleanly.",
+      "runtime_seconds": 0.4865
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_LEGAL_L12_COUNTERSPELL_WIZARD_ANCHOR",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "ABILITY_TYPE_LATTICE_AMF_SYNC",
+          "delta_obj": 3.0,
+          "pct_share_of_total": 42.86,
+          "note": "Spells/Sp/Su suppressed in AMF; Ex/Na unaffected"
+        },
+        {
+          "rule_id": "ABILITY_TYPE_LATTICE_COUNTERSPELL_SYNC",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 28.57,
+          "note": "Only true spells counterspellable; Sp/Su/Ex/Na exempt"
+        },
+        {
+          "rule_id": "ABILITY_TYPE_LATTICE_DISPEL_SYNC",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 28.57,
+          "note": "Spells/Sp dispellable; Su/Ex/Na immune to Dispel Magic"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "ability_kind_matrix_mismatches": 0,
+        "kinds_checked": [
+          "spell_arcane",
+          "spell_divine",
+          "spell_psychic",
+          "sp",
+          "su",
+          "ex",
+          "na"
+        ]
+      },
+      "raw_citation": "CRB pp. 221-223 (Table: Special Ability Types), p. 242 (Antimagic Field)",
+      "proposed_axiom": "A_ABILITY_TYPE_01 (verified L12 Counterspell Wizard & 7-kind AbilityTypes parity)",
+      "original_book_verified": false,
+      "root_cause_cluster": "t35:legal_anchor_ability_types",
+      "notes": "Verified Z3 PROVEN_LEGAL and 7/7 AbilityKind parity between ability_types.py and sim.py helpers.",
+      "runtime_seconds": 1.2945
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_PROBE_AMF_AND_DISPEL_ABILITY_MATRIX",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "z3_su_in_amf": "PROVEN_ILLEGAL_UNSAT",
+        "sim_su_suppressed": true,
+        "sim_sp_suppressed": true,
+        "sim_ex_suppressed": false,
+        "ex_dispellable": false,
+        "su_dispellable": false
+      },
+      "raw_citation": "CRB pp. 221-223, 244 (AMF suppresses Sp/Su, leaves Ex active; Dispel Magic cannot dispel Su/Ex)",
+      "proposed_axiom": "A_ABILITY_TYPE_01 (cleanly enforced in Z3, ability_types.py, and sim.is_antimagic_suppressed)",
+      "original_book_verified": false,
+      "root_cause_cluster": "invariants:ability_types_amf_dispel_matrix",
+      "notes": "Helper lattice accurately suppresses Su/Sp in AMF while sparing Ex from both AMF and Dispel Magic.",
+      "runtime_seconds": 1.2945
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_PROBE_COUNTERSPELL_NO_READIED_STANDARD_ACTION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "build_name": "T35_Counterspell_Without_Readied_Action",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ABILITY_TYPE_01",
+            "detail": "Counterspelling requires a readied action (or immediate Counterspell class/mythic ability), not 'full_attack' (CRB p. 207).",
+            "source_book": "Core Rulebook / Paizo 2015 SLA Prerequisite FAQ / Ultimate Magic / Mythic Adventures",
+            "page_ref": "CRB p. 221-222 (Table: Special Ability Types), p. 242; Paizo 2015 SLA FAQ; UM p. 10; MA p. 15",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "action_kind": "full_attack",
+        "attempts_counterspell": true
+      },
+      "raw_citation": "CRB p. 219 (Counterspelling requires readying a standard action unless an explicit immediate-action exception applies)",
+      "proposed_axiom": "Require action_kind == 'ready_counterspell' (or explicit Arcanist Counterspell / immediate override) when AbilityTypeClaim.attempts_counterspell is True.",
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:counterspell_missing_readied_action_gate",
+      "notes": "Z3 prover cleanly blocked illegal construct via unsat_core (1 rule(s)).",
+      "runtime_seconds": 1.2945
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_PROBE_SLA_COUNTERSPELL_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "sim_can_counterspell_sp": false,
+        "lattice_counterspellable_sp": false
+      },
+      "raw_citation": "CRB p. 221 (Spell-like abilities cannot be used to counterspell, nor can they be counterspelled)",
+      "proposed_axiom": "A_ABILITY_TYPE_01 (cleanly enforced across Z3, ability_types.py, and sim.can_counterspell_ability)",
+      "original_book_verified": false,
+      "root_cause_cluster": "invariants:sla_counterspell_blocked",
+      "notes": "SLAs are cleanly rejected from counterspelling in Z3, ability_types.py, and sim.py.",
+      "runtime_seconds": 1.2945
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_PROBE_SUMMONED_CREATURE_NO_AMF_WINKOUT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [],
+      "minimal_witness": {
+        "summon_actor": "Celestial Dire Wolf",
+        "target_in_amf": true,
+        "summon_full_attacked_in_amf": false,
+        "receipts": [
+          [
+            1,
+            "Summoner",
+            "Summon Summon Monster IV (Dire Wolf) @ (8, 4)"
+          ],
+          [
+            1,
+            "AMFKnight",
+            "Charge -> Summoner @ (2, 5)"
+          ],
+          [
+            2,
+            "Summoner",
+            "Summon Summon Monster IV (Dire Wolf) @ (1, 4)"
+          ],
+          [
+            2,
+            "AMFKnight",
+            "Move+Melee -> Summoner @ (2, 5) (aoos=0)"
+          ],
+          [
+            3,
+            "Summoner",
+            "Total Defense @ (1, 6)"
+          ],
+          [
+            3,
+            "AMFKnight",
+            "Move+Melee -> Summoner @ (2, 5) (aoos=0)"
+          ]
+        ]
+      },
+      "raw_citation": "CRB p. 244 (Summoned creatures wink out inside an Antimagic Field)",
+      "proposed_axiom": "Suppress summoned units (is_summon=True) while inside or adjacent-to-centered Antimagic Field in run_battle_v2.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:summons_do_not_wink_out_in_amf",
+      "notes": "Summoned Celestial Dire Wolf executed full melee attacks against an Antimagic Field target without winking out.",
+      "runtime_seconds": 1.2945
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "flaw_id": "T35_PROBE_SU_NON_AURA_BYPASSES_AMF_IN_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_CONTROL_SU_KEYWORD_HEURISTIC",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "actor_in_amf": true,
+        "ability": "Slumber Hex (Su, is_spell=False)",
+        "amf_ability_blocks": 2,
+        "victim_acted_round_3": true,
+        "receipts": [
+          [
+            1,
+            "AMFWitch",
+            "Disengage -> (7, 3)"
+          ],
+          [
+            1,
+            "FighterVictim",
+            "Move+Melee -> AMFWitch @ (8, 4) (aoos=0)"
+          ],
+          [
+            2,
+            "AMFWitch",
+            "Control Slumber Hex -> FighterVictim @ (7, 3)"
+          ],
+          [
+            2,
+            "FighterVictim",
+            "Move+Melee -> AMFWitch @ (8, 4) (aoos=0)"
+          ],
+          [
+            3,
+            "AMFWitch",
+            "Control Slumber Hex -> FighterVictim @ (7, 3)"
+          ],
+          [
+            3,
+            "FighterVictim",
+            "Move+Melee -> AMFWitch @ (8, 4) (aoos=0)"
+          ]
+        ]
+      },
+      "raw_citation": "CRB p. 221, p. 244 (All Supernatural abilities are suppressed inside an Antimagic Field)",
+      "proposed_axiom": "Add explicit ability_kind ('spell'|'sp'|'su'|'ex'|'na') field on ControlSpec/AoESpec/HealSpec instead of keyword matching 'aura'/'gaze'/'fear'/'breath'.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:amf_su_keyword_heuristic_gap",
+      "notes": "Slumber Hex (Su) bypassed Antimagic Field in run_battle_v2 because 'slumber hex' lacks 'aura'/'gaze'/'fear' substrings.",
+      "runtime_seconds": 1.2945
+    }
+  ]
+}

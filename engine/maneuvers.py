@@ -34,6 +34,18 @@ MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
 
 WEAPON_ELIGIBLE_MANEUVERS = frozenset({"trip", "disarm", "sunder"})
 
+SIZE_ORDER: Dict[str, int] = {
+    "Fine": 0,
+    "Diminutive": 1,
+    "Tiny": 2,
+    "Small": 3,
+    "Medium": 4,
+    "Large": 5,
+    "Huge": 6,
+    "Gargantuan": 7,
+    "Colossal": 8,
+}
+
 
 def compute_effective_maneuver_cmb(
     base_cmb: int,
@@ -123,6 +135,7 @@ def resolve_combat_maneuver(
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
     weapon_specific_bonus: int = 0,
     weapon_has_maneuver_quality: bool = False,
+    is_maintain: bool = False,
 ) -> ManeuverOutcome:
     """Execute any of the 9 PF1e Combat Maneuvers with exact CRB pp. 198-201 rules and Tier 0 overrides."""
     m = maneuver.strip().lower()
@@ -173,9 +186,31 @@ def resolve_combat_maneuver(
     base_cmb = cmb_info["effective_cmb"]
     atk_pens = attacker.conditions.combat_penalties()
     tgt_pens = target.conditions.combat_penalties()
-    dc = max(5, target.spec.cmd + tgt_pens["ac"])
+
+    # Grapple free-hand penalty (CRB p. 199): -4 without 2 free hands unless attacker has Grab
+    grapple_hand_pen = 0
+    if m == "grapple":
+        has_grab = bool(getattr(attacker.spec, "has_grab", False)) or free_rider
+        budget = getattr(attacker, "action_budget", None)
+        free_hand_avail = bool(getattr(budget, "free_hand_available", True)) if budget is not None else True
+        occ_limbs = {str(x).lower() for x in getattr(attacker.spec, "occupied_limbs", ())}
+        occ_hands = {x for x in occ_limbs if "hand" in x}
+        if not has_grab and ((not free_hand_avail) or ("both_hands" in occ_limbs) or (len(occ_hands) >= 2)):
+            grapple_hand_pen = -4
+
+    # Trip stability bonus (CRB p. 199): +2 CMD per extra leg beyond 2 (+4 for quadrupeds)
+    trip_stability_bonus = 0
+    if m == "trip":
+        tgt_tags = {str(t).lower() for t in getattr(target.spec, "tags", ())}
+        legs = getattr(target.spec, "legs", None)
+        if legs is not None and int(legs) > 2:
+            trip_stability_bonus = 2 * (int(legs) - 2)
+        elif "quadruped" in tgt_tags or "4_legs" in tgt_tags:
+            trip_stability_bonus = 4
+
+    dc = max(5, target.spec.cmd + tgt_pens["ac"] + trip_stability_bonus)
     d20 = int(rng.integers(1, 21))
-    total = d20 + base_cmb + atk_pens["attack"]
+    total = d20 + base_cmb + atk_pens["attack"] + grapple_hand_pen
     ok = (d20 == 20) or ((d20 != 1) and total >= dc)
     margin = total - dc
 
@@ -186,6 +221,7 @@ def resolve_combat_maneuver(
             "grappled", turns=2, active_wards=target.active_wards,
             in_antimagic_field=target.in_antimagic_field, is_magical=False,
             override_engine=override_engine,
+            is_maintain=is_maintain,
         )
         if applied == "immune_fom":
             return ManeuverOutcome("grapple", False, provokes, total, dc, margin, "blocked_by_freedom_of_movement")
@@ -193,7 +229,13 @@ def resolve_combat_maneuver(
         return ManeuverOutcome("grapple", True, provokes, total, dc, margin, f"applied_{applied}", duration_rounds=2)
 
     if m == "trip":
-        if target.z > 0 or "flying" in target.spec.tags or "trip_immune" in target.spec.tags:
+        tgt_tags = {str(t).lower() for t in getattr(target.spec, "tags", ())}
+        tgt_ctype = str(getattr(target.spec, "ctype", "")).strip().lower()
+        fly_sq = int(getattr(target.spec, "fly_sq", 0))
+        land_sq = int(getattr(target.spec, "land_sq", 0))
+        is_flying = (target.z > 0) or ("flying" in tgt_tags) or (fly_sq > 0 and land_sq == 0 and not getattr(target, "prone", False))
+        is_legless_or_ooze = (tgt_ctype == "ooze") or ("trip_immune" in tgt_tags) or ("legless" in tgt_tags) or (getattr(target.spec, "legs", None) == 0)
+        if is_flying or is_legless_or_ooze:
             return ManeuverOutcome("trip", False, provokes, total, dc, margin, "immune_flying_or_legless")
         if ok:
             target.prone = True
@@ -201,6 +243,10 @@ def resolve_combat_maneuver(
         return ManeuverOutcome("trip", ok, provokes, total, dc, margin, "tripped_prone" if ok else "trip_failed")
 
     if m in ("bull_rush", "reposition"):
+        atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+        tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+        if tgt_sz - atk_sz > 1:
+            return ManeuverOutcome(m, False, provokes, total, dc, margin, f"{m}_target_too_large", pushed_squares=0)
         if not ok:
             return ManeuverOutcome(m, False, provokes, total, dc, margin, f"{m}_failed")
         steps = maneuver_margin_steps(margin)
@@ -251,6 +297,8 @@ def resolve_combat_maneuver(
         dur = maneuver_margin_steps(margin)
         cond = dirty_trick_condition if dirty_trick_condition in ("blinded", "dazzled", "deafened", "entangled", "shaken", "sickened") else "blinded"
         applied = target.conditions.apply(cond, turns=dur, active_wards=target.active_wards, in_antimagic_field=target.in_antimagic_field, is_magical=False)
+        if applied in ("immune", "immune_fom", "suppressed_antimagic", "suppressed_pfe"):
+            return ManeuverOutcome("dirty_trick", False, provokes, total, dc, margin, f"dirty_trick_{applied}", duration_rounds=0)
         return ManeuverOutcome("dirty_trick", True, provokes, total, dc, margin, f"dirty_trick_{applied}", duration_rounds=dur)
 
     if m == "steal":

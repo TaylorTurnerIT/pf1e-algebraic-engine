@@ -1,12 +1,12 @@
 {
-  "version": "3.3.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.1.0, 168 machine-checked theorems, 0 sorryAx)",
-  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 50 tracked axioms, 3,069 catalog spells, 20/20 legal, 115/115 traps)",
-  "z3_tracked_axioms": 50,
+  "version": "3.4.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.2.0, 191 machine-checked theorems, 0 sorryAx)",
+  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 66 tracked axioms, 3,069 catalog spells, 20/20 legal, 135/135 traps)",
+  "z3_tracked_axioms": 66,
   "z3_catalog_spells": 3069,
   "z3_verification_suite": {
     "legal_builds_passed": "20/20",
-    "trap_builds_caught": "115/115"
+    "trap_builds_caught": "135/135"
   },
   "axioms": {
     "A_LEVEL_01": {
@@ -357,7 +357,119 @@
       "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
       "errata_url": null,
       "lean_theorem": null,
-      "rule": "Leadership Cohort level <= PC level - 2 (min PC level 7, non-opposed alignment); Animate Dead pool enforces cl >= 1, hd >= 0, single_cast_hd <= 2*CL (4*CL with Desecrate), and total_controlled_hd <= 4*CL."
+      "rule": "Leadership Cohort level <= PC level - 2 (min PC level 7, non-opposed alignment, Leadership feat required, cohort WBL bounded); Animate Dead enforces spell access, CL <= effective CL, Bloody/Burning 2x HD control, 25 gp/HD onyx cost, and 4*CL pool."
+    },
+    "A_SKILL_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 86-88, p. 374",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Total skill-rank budget conservation: sum(skill_ranks) <= sum_l max(1, class_pts[l] + int_mod_at_l) + human_skilled + fcb_skill_picks; pre-entry prestige skill ranks must fit within pre-entry skill budget."
+    },
+    "A_STACKING_02": {
+      "source_book": "Core Rulebook / Paizo FAQ",
+      "page_ref": "CRB p. 208",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Non-stacking max-only pools (DR, energy resistance, temporary HP) and canonical slotless item deduplication (multiple Orange Prism Ioun Stones cap at +1 CL)."
+    },
+    "A_STACKING_03": {
+      "source_book": "Paizo FAQ",
+      "page_ref": "CRB p. 15, FAQ #v5748eaic9sgk",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Stat replacement (e.g., Noble Scion Cha-for-Dex on initiative, Weapon Finesse Dex-for-Str on CMB) replaces the base ability modifier and cannot stack with it."
+    },
+    "A_METAMAGIC_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 113",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Non-Heighten metamagic feats never increase spell save DC, and metamagic spells require casting ability >= 10 + effective slot level and owned metamagic feats (or 1 rod)."
+    },
+    "A_METAMAGIC_03": {
+      "source_book": "APG / Ultimate Campaign / Paizo FAQ",
+      "page_ref": "APG Traits",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Metamagic reducer_total must be backed by owned traits (Magical Lineage -1, Wayang Spellhunter -1 on <= 3rd level spells) or at most one equipped Metamagic Rod."
+    },
+    "A_METAMAGIC_04": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 536",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "At most one Metamagic Rod may be applied to a single spell, obeying rod tier level caps (Lesser <= 3, Normal <= 6, Greater <= 9)."
+    },
+    "A_METAMAGIC_05": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 113",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "MetamagicClaim spell must exist on the casting class's spell list at original_level >= catalog spell level."
+    },
+    "A_WBL_03": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 15, p. 537",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Inherent ability bonuses must be backed by paid Tome/Manual/Wish equipment cost >= 27,500 * bonus gp."
+    },
+    "A_EXPLOIT_02": {
+      "source_book": "Pathfinder Roleplaying Game",
+      "page_ref": "Witch Coven / Army Across Time",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Army Across Time / Coven CL bonuses require Witch Coven Hex or Army Across Time casting access and non-zero caster level."
+    },
+    "A_SPELL_06": {
+      "source_book": "Core Rulebook / APG",
+      "page_ref": "CRB Spell Descriptions; APG p. 163",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Spell damage dice cannot exceed the spell's printed caster-level dice cap (+5 if Intensified Spell is applied)."
+    },
+    "A_MYTHIC_02": {
+      "source_book": "Mythic Adventures",
+      "page_ref": "MA p. 12-16",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Non-mythic characters (mythic_tier == 0) have 0 mythic power, 0 surge die, 0 mythic paths, and cannot use Amazing Initiative."
+    },
+    "A_ATTACK_ECONOMY_02": {
+      "source_book": "Core Rulebook / APG",
+      "page_ref": "CRB p. 293; APG Blessing of Fervor",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Extra attacks from Haste, Speed weapons, and Blessing of Fervor do not stack (at most +1 haste-family attack per full attack)."
+    },
+    "A_ATTACK_ECONOMY_03": {
+      "source_book": "Core Rulebook / Pathfinder Unchained",
+      "page_ref": "CRB p. 57; PU p. 14",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks are mutually exclusive."
+    },
+    "A_ATTACK_ECONOMY_04": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 132",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Rapid Shot applies strictly to ranged weapon attacks, never melee routines."
+    },
+    "A_CHRONO_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 183, p. 214",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Rounds/level standard-action buff spells require action/prep rounds and cannot stack multiple simultaneous rounds/level casts at 0 prep rounds."
+    },
+    "A_MODIFIER_02": {
+      "source_book": "Core Rulebook / Ultimate Campaign",
+      "page_ref": "CRB p. 178",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Initiative bonuses must trace to verified ability modifiers, feats, traits, spells, or class features."
     }
   }
 }

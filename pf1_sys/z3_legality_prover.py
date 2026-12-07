@@ -328,7 +328,87 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
     "A_MULTIBODY_04": {
         "source_book": "Core Rulebook", "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
         "errata_url": None, "lean_theorem": None,
-        "rule": "Leadership Cohort level <= PC level - 2 (min PC level 7, non-opposed alignment); Animate Dead pool enforces cl >= 1, hd >= 0, single_cast_hd <= 2*CL (4*CL with Desecrate), and total_controlled_hd <= 4*CL.",
+        "rule": "Leadership Cohort level <= PC level - 2 (min PC level 7, non-opposed alignment, Leadership feat required, cohort WBL bounded); Animate Dead enforces spell access, CL <= effective CL, Bloody/Burning 2x HD control, 25 gp/HD onyx cost, and 4*CL pool.",
+    },
+    "A_SKILL_02": {
+        "source_book": "Core Rulebook", "page_ref": "p. 86-88, p. 374",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Total skill-rank budget conservation: sum(skill_ranks) <= sum_l max(1, class_pts[l] + int_mod_at_l) + human_skilled + fcb_skill_picks; pre-entry prestige skill ranks must fit within pre-entry skill budget.",
+    },
+    "A_STACKING_02": {
+        "source_book": "Core Rulebook / Paizo FAQ", "page_ref": "CRB p. 208",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Non-stacking max-only pools (DR, energy resistance, temporary HP) and canonical slotless item deduplication (multiple Orange Prism Ioun Stones cap at +1 CL).",
+    },
+    "A_STACKING_03": {
+        "source_book": "Paizo FAQ", "page_ref": "CRB p. 15, FAQ #v5748eaic9sgk",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Stat replacement (e.g., Noble Scion Cha-for-Dex on initiative, Weapon Finesse Dex-for-Str on CMB) replaces the base ability modifier and cannot stack with it.",
+    },
+    "A_METAMAGIC_02": {
+        "source_book": "Core Rulebook", "page_ref": "p. 113",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Non-Heighten metamagic feats never increase spell save DC, and metamagic spells require casting ability >= 10 + effective slot level and owned metamagic feats (or 1 rod).",
+    },
+    "A_METAMAGIC_03": {
+        "source_book": "APG / Ultimate Campaign / Paizo FAQ", "page_ref": "APG Traits",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Metamagic reducer_total must be backed by owned traits (Magical Lineage -1, Wayang Spellhunter -1 on <= 3rd level spells) or at most one equipped Metamagic Rod.",
+    },
+    "A_METAMAGIC_04": {
+        "source_book": "Core Rulebook", "page_ref": "p. 536",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "At most one Metamagic Rod may be applied to a single spell, obeying rod tier level caps (Lesser <= 3, Normal <= 6, Greater <= 9).",
+    },
+    "A_METAMAGIC_05": {
+        "source_book": "Core Rulebook", "page_ref": "p. 113",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "MetamagicClaim spell must exist on the casting class's spell list at original_level >= catalog spell level.",
+    },
+    "A_WBL_03": {
+        "source_book": "Core Rulebook", "page_ref": "p. 15, p. 537",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Inherent ability bonuses must be backed by paid Tome/Manual/Wish equipment cost >= 27,500 * bonus gp.",
+    },
+    "A_EXPLOIT_02": {
+        "source_book": "Pathfinder Roleplaying Game", "page_ref": "Witch Coven / Army Across Time",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Army Across Time / Coven CL bonuses require Witch Coven Hex or Army Across Time casting access and non-zero caster level.",
+    },
+    "A_SPELL_06": {
+        "source_book": "Core Rulebook / APG", "page_ref": "CRB Spell Descriptions; APG p. 163",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Spell damage dice cannot exceed the spell's printed caster-level dice cap (+5 if Intensified Spell is applied).",
+    },
+    "A_MYTHIC_02": {
+        "source_book": "Mythic Adventures", "page_ref": "MA p. 12-16",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Non-mythic characters (mythic_tier == 0) have 0 mythic power, 0 surge die, 0 mythic paths, and cannot use Amazing Initiative.",
+    },
+    "A_ATTACK_ECONOMY_02": {
+        "source_book": "Core Rulebook / APG", "page_ref": "CRB p. 293; APG Blessing of Fervor",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Extra attacks from Haste, Speed weapons, and Blessing of Fervor do not stack (at most +1 haste-family attack per full attack).",
+    },
+    "A_ATTACK_ECONOMY_03": {
+        "source_book": "Core Rulebook / Pathfinder Unchained", "page_ref": "CRB p. 57; PU p. 14",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks are mutually exclusive.",
+    },
+    "A_ATTACK_ECONOMY_04": {
+        "source_book": "Core Rulebook", "page_ref": "p. 132",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Rapid Shot applies strictly to ranged weapon attacks, never melee routines.",
+    },
+    "A_CHRONO_02": {
+        "source_book": "Core Rulebook", "page_ref": "p. 183, p. 214",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Rounds/level standard-action buff spells require action/prep rounds and cannot stack multiple simultaneous rounds/level casts at 0 prep rounds.",
+    },
+    "A_MODIFIER_02": {
+        "source_book": "Core Rulebook / Ultimate Campaign", "page_ref": "CRB p. 178",
+        "errata_url": None, "lean_theorem": None,
+        "rule": "Initiative bonuses must trace to verified ability modifiers, feats, traits, spells, or class features.",
     },
 }
 
@@ -501,6 +581,90 @@ BASE_FORM_FREE_EVOLUTIONS: Dict[str, Set[str]] = {
     "aquatic": {"bite", "gills", "improved_natural_armor", "swim"},
 }
 QUADRUPED_FORBIDDEN_SLOTS: Set[str] = {"ring", "hands", "wrists", "feet"}
+ANIMAL_ARCHIVE_FORBIDDEN_SLOTS: Dict[str, Set[str]] = {
+    "quadruped": {"ring", "hands", "wrists", "feet", "shield", "weapon"},
+    "serpentine": {"armor", "shield", "weapon", "feet", "hands", "ring", "wrists", "chest"},
+    "avian": {"hands", "ring", "wrists", "shield", "weapon"},
+    "piscine": {"armor", "shield", "weapon", "feet", "hands", "ring", "wrists"},
+}
+NONHUMANOID_UNCONDITIONAL_FORBIDDEN_SLOTS: Set[str] = {"shield", "weapon"}
+
+SPECIAL_ABILITY_EQUIV: Dict[str, int] = {
+    "flaming": 1, "frost": 1, "shock": 1, "corrosive": 1, "keen": 1,
+    "agile": 1, "bane": 1, "ghost touch": 1, "ghost_touch": 1, "fortuitous": 1,
+    "courageous": 1, "furious": 1, "seeking": 1, "menacing": 1, "merciful": 1,
+    "cruel": 1, "spell storing": 1, "spell_storing": 1, "adaptive": 0,
+    "dueling": 0, "glamered": 0, "wild": 3, "fortification": 1,
+    "light fortification": 1, "moderate fortification": 3, "heavy fortification": 5,
+    "holy": 2, "unholy": 2, "axiomatic": 2, "anarchic": 2,
+    "flaming burst": 2, "flaming_burst": 2, "icy burst": 2, "icy_burst": 2,
+    "shocking burst": 2, "shocking_burst": 2, "corrosive burst": 2,
+    "phase locking": 2, "wounding": 2, "anchoring": 2, "furyborn": 2,
+    "speed": 3, "spell resistance": 2,
+    "brilliant energy": 4, "brilliant_energy": 4, "dancing": 4,
+    "vorpal": 5, "transformative": 0,
+}
+
+INHERENT_ITEM_ABILITY: Dict[str, str] = {
+    "manual of gainful exercise": "str",
+    "manual of quickness of action": "dex",
+    "manual of bodily health": "con",
+    "tome of clear thought": "int",
+    "tome of understanding": "wis",
+    "tome of leadership and influence": "cha",
+}
+
+SPELL_MAX_DICE_CAP: Dict[str, int] = {
+    "fireball": 10,
+    "lightning bolt": 10,
+    "cone of cold": 15,
+    "shocking grasp": 5,
+    "snowball": 5,
+    "magic missile": 5,
+    "scorching ray": 12,
+    "burning hands": 5,
+    "chain lightning": 20,
+    "delayed blast fireball": 20,
+    "disintegrate": 40,
+    "flame strike": 15,
+    "holy smite": 10,
+    "unholy blight": 10,
+    "chaos hammer": 10,
+    "order's wrath": 10,
+    "horrid wilting": 20,
+    "meteor swarm": 24,
+    "shout": 20,
+    "ice storm": 5,
+    "polar ray": 25,
+    "hellfire ray": 15,
+    "battering blast": 20,
+}
+
+ROUNDS_PER_LEVEL_BUFF_SPELLS: Set[str] = {
+    "blessing of fervor", "divine power", "haste", "prayer", "righteous might",
+    "greater invisibility", "displacement", "blink",
+}
+
+# CRB p. 454 Table 14-1: Heroic NPC Wealth by Level (gp)
+NPC_HEROIC_WBL_TABLE: Dict[int, int] = {
+    1: 390, 2: 780, 3: 1650, 4: 2400, 5: 3450,
+    6: 4650, 7: 6000, 8: 7800, 9: 10050, 10: 12750,
+    11: 16350, 12: 21000, 13: 27000, 14: 34500, 15: 44000,
+    16: 56000, 17: 72000, 18: 92000, 19: 117000, 20: 150000,
+}
+
+CATALOG_ITEM_PRICE_BACKFILL: Dict[str, int] = {
+    "item:rod_of_lordly_might": 70000,
+    "rod of lordly might": 70000,
+}
+
+KNOWN_BONUS_TYPES: Set[str] = {
+    "armor", "armorenhancement", "shield", "shieldenhancement",
+    "naturalarmor", "naturalarmorenhancement", "deflection", "dodge",
+    "resistance", "morale", "luck", "insight", "sacred", "profane",
+    "circumstance", "competence", "enhancement", "alchemical", "inherent",
+    "racial", "trait", "size", "untyped", "penalty",
+}
 
 
 def _slug(s: str) -> str:
@@ -829,7 +993,15 @@ class PF1Catalog:
             return self.feats[key]
         if key.lower() in self.feats_by_name:
             return self.feats_by_name[key.lower()]
-        return self.feats.get(f"feat:{_slug(key)}")
+        direct = self.feats.get(f"feat:{_slug(key)}")
+        if direct is not None:
+            return direct
+        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", key).strip()
+        if base_key and base_key != key:
+            if base_key.lower() in self.feats_by_name:
+                return self.feats_by_name[base_key.lower()]
+            return self.feats.get(f"feat:{_slug(base_key)}")
+        return None
 
     def resolve_archetype(self, key: str) -> Optional[Dict[str, Any]]:
         return self.archetypes.get(key) or self.archetypes.get(key.lower())
@@ -1023,6 +1195,26 @@ class CombatRoutineClaim:
     uses_spring_attack: bool = False
     furious_focus_exempt_attacks: int = 0
     attack_count: int = 1
+    # CEGAR Round 2 extensions
+    is_unarmed_or_natural: bool = False
+    dex_to_dmg_sources: List[str] = field(default_factory=list)
+    offhand_is_light: bool = True
+    claimed_offhand_dmg_pct: Optional[int] = None
+    twf_penalty: Optional[int] = None
+    manyshot_extra_arrows: int = 0
+    uses_clustered_shots: bool = False
+    applies_composite_str_penalty: bool = False
+    uses_flurry: bool = False
+    is_mounted: bool = False
+
+
+@dataclass
+class AlchemistBombClaim:
+    bombs_per_round: int = 1
+    uses_fast_bombs: bool = False
+    targeted_admixture_active: bool = False
+    splash_dmg: int = 0
+    int_dmg_mult: int = 1
 
 
 @dataclass
@@ -1044,6 +1236,11 @@ class OccultClaim:
     hands_free_for_gather: bool = True
     uses_move_action_to_move: bool = False
     fires_same_round_with_full_gather: bool = False
+    # CEGAR Round 2 Kineticist burn split & internal buffer
+    raw_infusion_burn: int = 0
+    raw_metakinesis_burn: int = 0
+    raw_composite_burn: int = 0
+    internal_buffer_used: int = 0
 
 
 @dataclass
@@ -1055,7 +1252,7 @@ class MythicClaim:
     amazing_initiative_used: bool = False
     amazing_initiative_uses_sla: bool = False
     amazing_initiative_policy: str = "block_spells_and_sla"  # "block_spells_and_sla" | "raw_spells_only"
-    mythic_paths_count: int = 1
+    mythic_paths_count: int = 0
     takes_mythic_feat: bool = False
 
 
@@ -1132,6 +1329,10 @@ class PoolAndFirearmClaim:
     is_oversized: bool = False
     claimed_oversized_penalty: Optional[int] = None
     claimed_oversized_handedness: Optional[str] = None
+    # CEGAR Round 2 Firearm Gun Training & Quick Clear extensions
+    claims_gun_training_dex_to_dmg: bool = False
+    claims_quick_clear_action: Optional[str] = None
+    current_grit: Optional[int] = None
 
 
 @dataclass
@@ -1162,6 +1363,7 @@ class DefenseLedgerClaim:
     claimed_deflection: Optional[int] = None
     claimed_resistance: Optional[int] = None
     claimed_non_ability_inherent: int = 0
+    precombat_rounds_spent: Optional[int] = None
 
 
 @dataclass
@@ -1175,6 +1377,7 @@ class MetamagicClaim:
     claimed_effective_slot: Optional[int] = None
     is_spontaneous_caster: Optional[bool] = None
     claimed_casting_time: Optional[str] = None
+    rod_used: Optional[str] = None
 
 
 @dataclass
@@ -1182,6 +1385,7 @@ class CohortClaim:
     cohort_level: int = 1
     has_leadership_feat: bool = True
     cohort_alignment: Optional[str] = None
+    items: List[EquipmentClaim] = field(default_factory=list)
 
 
 @dataclass
@@ -1190,6 +1394,10 @@ class AnimateDeadClaim:
     single_cast_hd: int = 0
     total_controlled_hd: int = 0
     has_desecrate: bool = False
+    template: str = ""
+    is_bloody_or_burning: bool = False
+    is_bloody: bool = False
+    variant_bloody_or_burning_hd: int = 0
 
 
 @dataclass
@@ -1242,6 +1450,10 @@ class BuildSpec:
     metamagic_claims: List[MetamagicClaim] = field(default_factory=list)
     cohort_claim: Optional[CohortClaim] = None
     animate_dead_claim: Optional[AnimateDeadClaim] = None
+    # CEGAR Round 2 extensions
+    alchemist_bomb_claim: Optional[AlchemistBombClaim] = None
+    fcb_selections: List[Any] = field(default_factory=list)
+    single_item_half_wbl_cap: bool = False
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -1294,7 +1506,11 @@ def _compute_saves(
                 if l <= 0:
                     continue
                 rate = ((resolved_classes[c].get("saves") or {}).get(sv, "low")).lower()
-                total += (2 + l // 2) if rate in ("high", "good") else (l // 3)
+                is_prestige = bool(resolved_classes[c].get("is_prestige"))
+                if is_prestige:
+                    total += ((l + 1) // 2) if rate in ("high", "good") else ((l + 1) // 3)
+                else:
+                    total += (2 + l // 2) if rate in ("high", "good") else (l // 3)
             out[sv] = total
         else:
             any_good = False
@@ -1329,6 +1545,7 @@ def _build_feat_slots(
     race_bonus_feats: int,
     active_archetype_ids: Set[str] = frozenset(),
     norm_progression: Optional[List[str]] = None,
+    replaced_features: Set[str] = frozenset(),
 ) -> List[Tuple[int, str]]:
     """Build exact typed feat slots [(level, kind)] accounting for archetype bonus-feat replacements
     AND exact chronological character-level unlocks when `norm_progression` is provided (Tier 1.4)."""
@@ -1357,12 +1574,20 @@ def _build_feat_slots(
             for lv in range(2, clvl + 1, 2):
                 slots.append((_char_lvl_for(cid, lv), "combat"))
         elif cid in ("class:monk", "class:unchained_monk"):
-            monk_kind = "zen_archer_bonus" if "archetype:monk:zen-archer" in active_archetype_ids else "monk_bonus"
-            for lv in (1, 2, 6, 10, 14, 18):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), monk_kind))
+            if "archetype:monk:zen-archer" in active_archetype_ids:
+                monk_kind: Optional[str] = "zen_archer_bonus"
+            elif "archetype:monk:master-of-many-styles" in active_archetype_ids:
+                monk_kind = "moms_style_bonus"
+            elif "class_feature:monk:bonus_feats" in replaced_features or "class_feature:unchained_monk:bonus_feats" in replaced_features:
+                monk_kind = None
+            else:
+                monk_kind = "monk_bonus"
+            if monk_kind is not None:
+                for lv in (1, 2, 6, 10, 14, 18):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), monk_kind))
         elif cid == "class:wizard":
-            if "archetype:wizard:pact-wizard-haunted-heroes" not in active_archetype_ids:
+            if "archetype:wizard:pact-wizard-haunted-heroes" not in active_archetype_ids and "class_feature:wizard:bonus_feats" not in replaced_features:
                 for lv in (5, 10, 15, 20):
                     if clvl >= lv:
                         slots.append((_char_lvl_for(cid, lv), "wizard_bonus"))
@@ -1406,24 +1631,35 @@ def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str) -> bool:
         return ("metamagic" in ft) or ("item creation" in ft) or (nm == "spell mastery")
     if slot_kind == "monk_bonus":
         return (nm in MONK_BONUS_FEATS) or ("style" in nm and "combat" in ft)
+    if slot_kind == "moms_style_bonus":
+        return ("style" in ft) or ("style" in nm)
     if slot_kind == "zen_archer_bonus":
         return nm in ZEN_ARCHER_BONUS_FEATS
     return False
 
 
-def _parse_prereq_skills(raw: str) -> List[Tuple[str, int]]:
-    """Parse PathfinderCommunity `prerequisite_skills` string (e.g., 'Ride 14, Acrobatics 3') into [(skill_name, min_ranks)]."""
+def _parse_prereq_skills(raw: str) -> List[List[Tuple[str, int]]]:
+    """Parse PathfinderCommunity `prerequisite_skills` string into a conjunction of OR-groups:
+    e.g., '@ Craft 5 | @ Profession 5' -> [[('Craft', 5), ('Profession', 5)]],
+    'Ride 14, Acrobatics 3' -> [[('Ride', 14)], [('Acrobatics', 3)]]."""
     if not raw or not raw.strip():
         return []
-    out: List[Tuple[str, int]] = []
-    for part in re.split(r"[,;]", raw):
-        part = part.strip()
-        m = re.match(r"^(?:and\s+|or\s+)?([A-Za-z][A-Za-z\s\(\)\-']+?)\s+(?:rank\s*)?(\d+)(?:\s*ranks?)?\.?$", part, re.I)
-        if m:
-            sk = m.group(1).strip()
-            if sk:
-                out.append((sk, int(m.group(2))))
-    return out
+    groups: List[List[Tuple[str, int]]] = []
+    for clause in re.split(r"[,;]", raw):
+        clause = clause.strip()
+        if not clause:
+            continue
+        or_opts: List[Tuple[str, int]] = []
+        for alt in clause.split("|"):
+            part = re.sub(r"^@\s*", "", alt.strip()).strip()
+            m = re.match(r"^(?:and\s+|or\s+)?([A-Za-z][A-Za-z\s\(\)\-']+?)\s+(?:rank\s*)?(\d+)(?:\s*ranks?)?\.?$", part, re.I)
+            if m:
+                sk = m.group(1).strip()
+                if sk:
+                    or_opts.append((sk, int(m.group(2))))
+        if or_opts:
+            groups.append(or_opts)
+    return groups
 
 
 def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = False) -> Dict[str, Any]:
@@ -1577,10 +1813,35 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         for fobj in crec.get("features", []):
             base_feature_min_lvl[fobj["id"]] = (cid, int(fobj.get("min_level", 1)))
 
+    # A_ARCH_01: Optional archetype swaps (e.g. Qinggong Monk) must satisfy base feature min_level and swappable list
+    for arec in resolved_archs:
+        if not arec.get("optional_replacement"):
+            continue
+        av = arch_vars[arec["id"]]
+        swappable = set(arec.get("optional_swappable_features") or [])
+        base_cls = catalog.resolve_class(arec["base_class"])
+        base_cid = base_cls["id"] if base_cls else f"class:{_slug(arec['base_class'])}"
+        for swap_fid in arec.get("selected_swaps", []):
+            if swappable and swap_fid not in swappable:
+                track(
+                    z3.Not(av),
+                    "A_ARCH_01",
+                    f"Optional archetype '{arec['name']}' cannot swap non-swappable feature '{swap_fid}'.",
+                )
+            elif swap_fid in base_feature_min_lvl:
+                feat_cid, min_l = base_feature_min_lvl[swap_fid]
+                eff_cid = feat_cid if feat_cid in lvl_vars else base_cid
+                track(
+                    z3.Implies(av, lvl_vars.get(eff_cid, z3.IntVal(0)) >= min_l),
+                    "A_ARCH_01",
+                    f"Optional swap '{swap_fid}' on '{arec['name']}' requires {eff_cid} >= {min_l} (got {norm_levels.get(eff_cid, 0)}).",
+                )
+
     replaced_by_archs: Dict[str, List[str]] = {}
     for arec in resolved_archs:
         for fid in _effective_replaced(arec):
             replaced_by_archs.setdefault(fid, []).append(arec["id"])
+    all_replaced_features: Set[str] = set(replaced_by_archs.keys())
 
     active_feature_vars: Dict[str, z3.BoolRef] = {}
 
@@ -1641,6 +1902,187 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
 
     # ------------------------------------------------------------------
+    # 4B. Character Traits, Drawbacks, Alternate Racial Traits & FCBs
+    #     (resolved early so ARTs/Traits/FCBs govern feat slots & skill budgets)
+    # ------------------------------------------------------------------
+    max_drawbacks = int(catalog.drawback_rule.get("max_drawbacks_standard", 1))
+    if spec.drawbacks:
+        track(
+            z3.IntVal(len(spec.drawbacks)) <= max_drawbacks,
+            "A_MODIFIER_01",
+            f"At most {max_drawbacks} drawback allowed (selected {len(spec.drawbacks)}; Ultimate Campaign p. 65).",
+        )
+    seen_drawbacks: Set[str] = set()
+    valid_drawback_count = 0
+    for raw_db in spec.drawbacks:
+        drec = catalog.resolve_drawback(raw_db)
+        if not drec:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown drawback '{raw_db}' not in drawbacks_and_fcb.json.")
+            continue
+        did = drec["id"]
+        if did in seen_drawbacks:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate drawback '{drec['name']}'.")
+            continue
+        seen_drawbacks.add(did)
+        valid_drawback_count += 1
+
+    std_max_traits = int(catalog.drawback_rule.get("standard_max_traits_without_drawback", 2))
+    db_max_traits = int(catalog.drawback_rule.get("max_traits_with_one_drawback", 3))
+    max_traits = db_max_traits if valid_drawback_count >= 1 else std_max_traits
+
+    seen_trait_ids: Set[str] = set()
+    resolved_trait_names_lower: Set[str] = set()
+    traits_by_cat: Dict[str, List[Tuple[str, z3.BoolRef]]] = {}
+    trait_vars: List[z3.BoolRef] = []
+    lean_traits: List[Tuple[str, str]] = []
+    has_adopted_trait = any(t.strip().lower() == "adopted" for t in spec.traits)
+    spec_race_l = spec.race.strip().lower()
+    for raw_t in spec.traits:
+        trec = catalog.resolve_trait(raw_t)
+        if not trec:
+            track(z3.BoolVal(False), "A_TRAIT_01", f"Unknown trait '{raw_t}'.")
+            continue
+        tid = trec["id"]
+        cat = _normalize_trait_category(trec.get("trait_category"))
+        if cat == "drawback" or (catalog.resolve_drawback(trec["name"]) is not None and cat in ("drawback", "general")):
+            track(
+                z3.BoolVal(False),
+                "A_TRAIT_01",
+                f"Drawback '{trec['name']}' cannot be selected as a character trait (declare in spec.drawbacks).",
+            )
+            continue
+        if tid in seen_trait_ids:
+            track(z3.BoolVal(False), "A_TRAIT_01", f"Duplicate trait '{trec['name']}'.")
+            continue
+        seen_trait_ids.add(tid)
+        resolved_trait_names_lower.add(trec["name"].strip().lower())
+        if cat == "race" and not has_adopted_trait:
+            m_tr_race = re.search(r"\(([^)]+)\)\s*$", trec["name"])
+            if m_tr_race:
+                raw_races = re.split(r"[,;/]", m_tr_race.group(1))
+                # First token before ';' is primary race; comma lists multiple eligible races
+                allowed_races: Set[str] = set()
+                for seg in m_tr_race.group(1).split(","):
+                    base_r = seg.split(";")[0].strip().lower()
+                    if base_r:
+                        allowed_races.add(base_r)
+                race_matches = (spec_race_l in allowed_races) or (
+                    spec_race_l == "half-elf" and ("elf" in allowed_races or "human" in allowed_races)
+                ) or (
+                    spec_race_l == "half-orc" and ("orc" in allowed_races or "human" in allowed_races)
+                )
+                if allowed_races and not race_matches:
+                    track(
+                        z3.BoolVal(False),
+                        "A_TRAIT_01",
+                        f"Race trait '{trec['name']}' requires race in {sorted(allowed_races)} (character is '{spec.race}').",
+                    )
+        tv = z3.Bool(f"trait_{_slug(tid)}")
+        s.add(tv)
+        trait_vars.append(tv)
+        traits_by_cat.setdefault(cat, []).append((trec["name"], tv))
+        lean_traits.append((tid, cat))
+
+    if len(trait_vars) > max_traits:
+        track(
+            z3.PbLe([(tv, 1) for tv in trait_vars], max_traits),
+            "A_MODIFIER_01",
+            f"Character selected {len(trait_vars)} traits, exceeding cap {max_traits} (valid_drawbacks={valid_drawback_count}; UC p. 65).",
+        )
+
+    for cat, tlist in traits_by_cat.items():
+        if len(tlist) > 1:
+            track(
+                z3.PbLe([(tv, 1) for _, tv in tlist], 1),
+                "A_TRAIT_01",
+                f"At most 1 trait allowed in category '{cat}'; selected {[n for n, _ in tlist]}.",
+            )
+
+    # Alternate Racial Traits (pairwise disjoint replaced base racial traits + variant heritage mutex)
+    resolved_arts: List[Tuple[Dict[str, Any], z3.BoolRef]] = []
+    seen_art_ids: Set[str] = set()
+    art_replaced_traits: Set[str] = set()
+    for raw_art in spec.alternate_racial_traits:
+        arec = catalog.resolve_alternate_racial_trait(spec.race, raw_art)
+        if not arec:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown alternate racial trait '{raw_art}' for race '{spec.race}'.")
+            continue
+        aid = arec["id"]
+        if aid in seen_art_ids:
+            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate alternate racial trait '{arec['name']}'.")
+            continue
+        seen_art_ids.add(aid)
+        av = z3.Bool(f"art_{_slug(aid)}")
+        s.add(av)
+        resolved_arts.append((arec, av))
+        for rt in arec.get("replaces_traits") or []:
+            if rt.strip():
+                art_replaced_traits.add(rt.strip().lower())
+
+    def _effective_art_replaces(rec: Dict[str, Any]) -> Set[str]:
+        rep = {t.strip().lower() for t in (rec.get("replaces_traits") or []) if t.strip()}
+        nm_l = (rec.get("name") or "").strip().lower()
+        if ("-blooded" in nm_l or "-spawn" in nm_l or "variant heritage" in nm_l) and not rep:
+            rep.add("variant_heritage")
+        return rep
+
+    for i in range(len(resolved_arts)):
+        rec_i, av_i = resolved_arts[i]
+        rep_i = _effective_art_replaces(rec_i)
+        for j in range(i + 1, len(resolved_arts)):
+            rec_j, av_j = resolved_arts[j]
+            rep_j = _effective_art_replaces(rec_j)
+            overlap = sorted(rep_i & rep_j)
+            if overlap:
+                track(
+                    z3.Not(z3.And(av_i, av_j)),
+                    "A_MODIFIER_01",
+                    f"Alternate racial traits '{rec_i['name']}' and '{rec_j['name']}' both replace racial trait(s) {overlap}.",
+                )
+
+    # Favored Class Bonus (FCB) validation against catalog.racial_fcbs
+    valid_racial_fcb_pairs = {
+        (str(f.get("race_slug") or "").lower(), str(f.get("class_slug") or "").lower())
+        for f in catalog.racial_fcbs
+    }
+    fcb_skill_picks = 0
+    if spec.fcb_selections:
+        track(
+            z3.IntVal(len(spec.fcb_selections)) <= spec.level,
+            "A_MODIFIER_01",
+            f"Selected {len(spec.fcb_selections)} FCB picks, exceeding character level {spec.level}.",
+        )
+        seen_fcb_levels: Set[int] = set()
+        race_sl_fcb = _slug(spec.race)
+        for idx_fcb, fcb_entry in enumerate(spec.fcb_selections):
+            if isinstance(fcb_entry, str):
+                fcb_choice = fcb_entry.strip().lower()
+                fcb_lvl = idx_fcb + 1
+                fcb_cls = next((cid for cid, lv in norm_levels.items() if lv > 0 and not resolved_classes[cid].get("is_prestige")), "")
+            elif isinstance(fcb_entry, dict):
+                fcb_choice = str(fcb_entry.get("choice") or "").strip().lower()
+                fcb_lvl = int(fcb_entry.get("level") or (idx_fcb + 1))
+                fcb_cls = str(fcb_entry.get("class") or "").strip().lower()
+            else:
+                track(z3.BoolVal(False), "A_MODIFIER_01", f"Invalid FCB entry {fcb_entry!r}.")
+                continue
+            if fcb_lvl in seen_fcb_levels:
+                track(z3.BoolVal(False), "A_MODIFIER_01", f"Multiple FCB choices at level {fcb_lvl} (CRB p. 31: 1 FCB per level).")
+            seen_fcb_levels.add(fcb_lvl)
+            if fcb_choice not in ("hp", "skill", "racial"):
+                track(z3.BoolVal(False), "A_MODIFIER_01", f"Invalid FCB choice '{fcb_choice}' (must be hp, skill, or racial).")
+            if fcb_choice == "skill":
+                fcb_skill_picks += 1
+            elif fcb_choice == "racial":
+                cls_sl = _slug(fcb_cls.replace("class:", ""))
+                if not cls_sl or (race_sl_fcb, cls_sl) not in valid_racial_fcb_pairs:
+                    track(
+                        z3.BoolVal(False),
+                        "A_MODIFIER_01",
+                        f"No racial FCB exists in catalog.racial_fcbs for race='{spec.race}' and class='{fcb_cls}'.",
+                    )
+
+    # ------------------------------------------------------------------
     # 5. Equipment, Negative Costs, Catalog Price Floor, Slot Spoofing, WBL & Ability Gear
     #    (GEAR-01, EQUIP-COST-01, EQUIP-SLOT-01, A_WBL_02, A_ABILITY_CAP_01)
     # ------------------------------------------------------------------
@@ -1693,8 +2135,25 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(z3.BoolVal(False), "A_ITEM_01", f"Unknown IR item '{iid}'.")
             continue
         iname = irec.get("name", iid)
-        islot = (irec.get("slot") or ("shield" if "shield" in str(irec.get("category") or "").lower() else ("armor" if "armor" in str(irec.get("category") or "").lower() else "slotless"))).lower()
+        etype = str(irec.get("entity_type") or "").strip().lower()
+        cat_str = str(irec.get("category") or "").strip().lower()
+        if irec.get("slot"):
+            islot = str(irec["slot"]).strip().lower()
+        elif etype == "shield" or iid.lower().startswith("shield:") or "shield" in cat_str:
+            islot = "shield"
+        elif etype == "armor" or iid.lower().startswith("armor:") or "armor" in cat_str:
+            islot = "armor"
+        else:
+            islot = "slotless"
         icost = int(irec.get("cost_gp") or irec.get("price_gp") or 0)
+        if icost <= 0:
+            icost = CATALOG_ITEM_PRICE_BACKFILL.get(iid.lower()) or CATALOG_ITEM_PRICE_BACKFILL.get(iname.strip().lower()) or 0
+        if icost <= 0 and (iid.lower().startswith("item:") or etype == "item"):
+            track(
+                z3.BoolVal(False),
+                "A_WBL_02",
+                f"Catalog magic item '{iname}' ({iid}) has invalid zero price (cost_gp={icost}).",
+            )
         iaw = _infer_armor_weight(iname, islot, str(irec.get("category") or ""), irec.get("armor_weight"))
         all_claims.append(
             EquipmentClaim(
@@ -1708,6 +2167,27 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         )
 
+    def _effective_item_enhancements(eq: EquipmentClaim) -> Tuple[int, int, int]:
+        """Return (eff_base_enh, eff_spec_equiv, derived_spec_equiv) from explicit fields, name '+N', and special_abilities."""
+        nl = eq.name.strip().lower()
+        nl_no_comp = re.sub(r"\(\s*\+?\s*\d+\s*str\s*\)", "", nl)
+        claimed_sl = (eq.slot or "slotless").lower()
+        eff_base = max(0, int(eq.base_enhancement))
+        if eff_base == 0 and (claimed_sl in ("armor", "shield", "weapon") or "amulet of mighty fists" in nl):
+            m_plus = re.search(r"(?:^|\s)\+\s*(\d+)\b", nl_no_comp)
+            if m_plus:
+                eff_base = int(m_plus.group(1))
+        derived_spec = 0
+        for raw_sa in (eq.special_abilities or []):
+            sa_k = raw_sa.strip().lower()
+            en_rec = catalog.enchantments.get(sa_k) or catalog.enchantments.get(f"enchantment:{_slug(sa_k)}")
+            if en_rec is not None and en_rec.get("plus_equivalent") is not None:
+                derived_spec += int(en_rec["plus_equivalent"])
+            else:
+                derived_spec += SPECIAL_ABILITY_EQUIV.get(sa_k, SPECIAL_ABILITY_EQUIV.get(_slug(sa_k), 0))
+        eff_spec = max(max(0, int(eq.special_equiv)), derived_spec)
+        return eff_base, eff_spec, derived_spec
+
     def _check_equipment_pricing_and_slots(eq: EquipmentClaim, owner_label: str = "PC", wbl_axiom: str = "A_WBL_01") -> None:
         # EQUIP-COST-01: Negative cost rejection
         track(
@@ -1717,6 +2197,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         )
         nl = eq.name.strip().lower()
         claimed_sl = (eq.slot or "slotless").lower()
+        eff_base, eff_spec, derived_spec = _effective_item_enhancements(eq)
+
+        if derived_spec > int(eq.special_equiv):
+            track(
+                z3.BoolVal(False),
+                "A_EQUIP_02",
+                f"{owner_label} item '{eq.name}' underreports special_equiv={eq.special_equiv} for special_abilities={eq.special_abilities} (derived=+{derived_spec}).",
+            )
 
         # Inherent Tome/Manual cap (+5 max, CRB p. 15, p. 537)
         m_tome = re.search(r"\b(manual|tome)\s+of\b[^+]*\+\s*(\d+)", nl)
@@ -1733,6 +2221,43 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_WBL_02",
                 f"{owner_label} inherent item '{eq.name}' costs at least {min_tome_gp} gp (got {eq.cost_gp} gp).",
             )
+
+        # Ring of Protection / Amulet of Natural Armor / Cloak of Resistance +N caps & price floors
+        for item_kw, cap_lbl, mult_gp in (
+            ("ring of protection", "deflection", 2000),
+            ("amulet of natural armor", "natural armor enhancement", 2000),
+            ("cloak of resistance", "resistance", 1000),
+        ):
+            if item_kw in nl:
+                m_ic = re.search(r"\+\s*(\d+)\b", nl)
+                if m_ic:
+                    n_val = int(m_ic.group(1))
+                    track(
+                        z3.IntVal(n_val) <= 5,
+                        "A_ABILITY_CAP_01",
+                        f"{owner_label} '{eq.name}' {cap_lbl} bonus (+{n_val}) exceeds +5 PF1e cap (CRB p. 500).",
+                    )
+                    track(
+                        z3.IntVal(eq.cost_gp) >= min(5, n_val) * min(5, n_val) * mult_gp,
+                        "A_WBL_02",
+                        f"{owner_label} '{eq.name}' requires cost >= {min(5, n_val)**2 * mult_gp} gp (got {eq.cost_gp} gp).",
+                    )
+
+        # Amulet of Mighty Fists: +5 total equiv cap & 4,000 * bonus^2 price floor (CRB p. 500)
+        if "amulet of mighty fists" in nl:
+            aomf_tot = eff_base + eff_spec
+            track(
+                z3.IntVal(aomf_tot) <= 5,
+                "A_EQUIP_02",
+                f"{owner_label} Amulet of Mighty Fists '{eq.name}' total bonus (+{aomf_tot}) exceeds +5 cap (CRB p. 500).",
+            )
+            if aomf_tot >= 1:
+                min_aomf_gp = 4000 * (aomf_tot ** 2)
+                track(
+                    z3.IntVal(eq.cost_gp) >= min_aomf_gp,
+                    "A_WBL_02",
+                    f"{owner_label} Amulet of Mighty Fists '{eq.name}' (+{aomf_tot}) requires cost >= {min_aomf_gp} gp (got {eq.cost_gp} gp).",
+                )
 
         # EQUIP-SLOT-01: Catalog / canonical name slot consistency (prevents relabeling Rings as slotless!)
         cat_item = catalog.resolve_item(eq.name)
@@ -1757,6 +2282,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         # A_WBL_02: Catalog & enhancement minimum price floor (rejects cost_gp == 0 bypass!)
         if cat_item:
             cat_price = int(cat_item.get("cost_gp") or cat_item.get("price_gp") or 0)
+            if cat_price <= 0:
+                cat_price = CATALOG_ITEM_PRICE_BACKFILL.get(nl, 0)
             if cat_price > 0:
                 track(
                     z3.IntVal(eq.cost_gp) >= cat_price,
@@ -1771,36 +2298,70 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_WBL_02",
                     f"{owner_label} catalog armor/shield '{eq.name}' requires cost >= {arm_price} gp (got {eq.cost_gp} gp).",
                 )
-        tot_enh = max(0, int(eq.base_enhancement)) + max(0, int(eq.special_equiv))
-        if 1 <= tot_enh <= 10 and (claimed_sl != "weapon" or eq.base_enhancement >= 1):
-            mult = 2000 if claimed_sl == "weapon" else 1000
-            min_enh_cost = (tot_enh ** 2) * mult
-            track(
-                z3.IntVal(eq.cost_gp) >= min_enh_cost,
-                "A_WBL_02",
-                f"{owner_label} enhanced item '{eq.name}' (+{tot_enh}) requires cost >= {min_enh_cost} gp (got {eq.cost_gp} gp; CRB p. 462/468).",
-            )
+        tot_enh = eff_base + eff_spec
+        if "amulet of mighty fists" not in nl and tot_enh >= 1:
+            if eff_base > 5:
+                track(
+                    z3.BoolVal(False),
+                    "A_EQUIP_02",
+                    f"{owner_label} item '{eq.name}' base enhancement +{eff_base} exceeds +5 cap (CRB p. 462/468).",
+                )
+            if tot_enh > 10:
+                track(
+                    z3.BoolVal(False),
+                    "A_EQUIP_02",
+                    f"{owner_label} item '{eq.name}' total equivalent +{tot_enh} exceeds +10 cap (CRB p. 462/468).",
+                )
+            if 1 <= tot_enh <= 10 and (claimed_sl != "weapon" or eff_base >= 1):
+                if claimed_sl == "weapon":
+                    min_enh_cost = (tot_enh ** 2) * 2000 + 300
+                elif claimed_sl in ("armor", "shield"):
+                    base_arm_gp = 1500 if "full plate" in nl else 0
+                    min_enh_cost = (tot_enh ** 2) * 1000 + 150 + base_arm_gp
+                else:
+                    min_enh_cost = (tot_enh ** 2) * 1000
+                track(
+                    z3.IntVal(eq.cost_gp) >= min_enh_cost,
+                    "A_WBL_02",
+                    f"{owner_label} enhanced item '{eq.name}' (+{tot_enh}) requires cost >= {min_enh_cost} gp (got {eq.cost_gp} gp; CRB p. 462/468).",
+                )
         elif tot_enh == 0:
             has_nonzero_pattern = bool(
-                re.search(r"\+\s*\d+", nl)
+                (claimed_sl not in ("slotless", "weapon", "none"))
+                or re.search(r"\+\s*\d+", nl)
                 or any(kw in nl for kw in (
                     "ring of ", "amulet of ", "cloak of ", "belt of ", "headband of ",
                     "boots of ", "bracers of ", "ioun stone", "full plate", "breastplate", "shield",
+                    "rod of ", "staff of ", "wand of ", "custom ",
                 ))
             )
             if has_nonzero_pattern:
                 track(
                     z3.IntVal(eq.cost_gp) > 0,
                     "A_WBL_02",
-                    f"{owner_label} magic/baseline item '{eq.name}' cannot bypass WBL with cost_gp={eq.cost_gp}.",
+                    f"{owner_label} magic/slotted item '{eq.name}' (slot='{claimed_sl}') cannot bypass WBL with cost_gp={eq.cost_gp}.",
                 )
 
-    # Derive paid, properly slotted ability gear bonuses from equipped items (GEAR-01!)
+    # Derive paid, properly slotted ability gear & inherent Tome/Manual bonuses from equipped items (GEAR-01 & A_WBL_03!)
     # CRB p. 510 pricing: +2 = 4,000 gp, +4 = 16,000 gp, +6 = 36,000 gp (v*v*1000 gp)
     backed_gear_bonuses: Dict[str, int] = {ab: 0 for ab in ABILITIES}
+    backed_inherent_bonuses: Dict[str, int] = {ab: 0 for ab in ABILITIES}
+    backed_inherent_generic_gp = 0
     for eq in all_claims:
         _check_equipment_pricing_and_slots(eq, owner_label="PC", wbl_axiom="A_WBL_01")
         claimed_sl = (eq.slot or "slotless").lower()
+        nl_eq = eq.name.strip().lower()
+        m_inh = re.search(r"\b(manual|tome)\s+of\b[^+]*\+\s*(\d+)", nl_eq)
+        if m_inh:
+            inh_bonus = min(5, int(m_inh.group(2)))
+            if eq.cost_gp >= inh_bonus * 27500:
+                matched_ab = next((ab_t for kw_t, ab_t in INHERENT_ITEM_ABILITY.items() if kw_t in nl_eq), None)
+                if matched_ab:
+                    backed_inherent_bonuses[matched_ab] = max(backed_inherent_bonuses[matched_ab], inh_bonus)
+                else:
+                    backed_inherent_generic_gp += int(eq.cost_gp)
+        elif "wish" in nl_eq and eq.cost_gp >= 27500:
+            backed_inherent_generic_gp += int(eq.cost_gp)
 
         # Ability gear bonus backing check (GEAR-01 & GEAR-01-MULTISTAT-PRICE: CRB p. 510 exact multi-stat pricing!)
         # 1 stat: v^2 * 1000 (+2=4k, +4=16k, +6=36k)
@@ -1845,7 +2406,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Declared gear_ability_bonuses[{ab_l}]=+{bv} is unbacked by any paid Belt/Headband item (backed=+{backed_gear_bonuses.get(ab_l, 0)}).",
             )
 
-    # A_ABILITY_CAP_01: Base ability bounds [3, 25], optional inherent (<= 5) & enhancement (<= 6) caps
+    # A_ABILITY_CAP_01 & A_WBL_03: Base ability bounds [3, 25], inherent (<= 5 & Tome/Manual WBL backed) & enhancement (<= 6)
     for ab in ABILITIES:
         base_v = int(spec.base_abilities.get(ab, 10))
         track(
@@ -1853,12 +2414,22 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_ABILITY_CAP_01",
             f"Base ability {ab.upper()}={base_v} must be within legal PF1e range [3, 25] (CRB pp. 15-17).",
         )
+    unbacked_inh_gp_needed = 0
     for ab, iv in (spec.inherent_bonuses or {}).items():
+        ab_l = ab.lower()
         iv_i = int(iv)
         track(
             z3.And(z3.IntVal(iv_i) >= 0, z3.IntVal(iv_i) <= 5),
             "A_ABILITY_CAP_01",
             f"Inherent bonus {ab.upper()}=+{iv_i} must be within [0, 5] (CRB p. 15, p. 537).",
+        )
+        if iv_i > 0 and backed_inherent_bonuses.get(ab_l, 0) < iv_i:
+            unbacked_inh_gp_needed += (iv_i - backed_inherent_bonuses.get(ab_l, 0)) * 27500
+    if unbacked_inh_gp_needed > backed_inherent_generic_gp:
+        track(
+            z3.BoolVal(False),
+            "A_WBL_03",
+            f"Inherent ability bonuses {spec.inherent_bonuses} require >= {unbacked_inh_gp_needed} gp in Tome/Manual/Wish items (generic backed={backed_inherent_generic_gp} gp; CRB p. 537).",
         )
     for ab, ev_b in (spec.enhancement_bonuses or {}).items():
         ev_i = int(ev_b)
@@ -1896,6 +2467,39 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if k < min_gear_lvl:
                 gb = 0
         return z3.IntVal(base_v + gb + inh_v) + (z3.Sum(bumps) if bumps else z3.IntVal(0))
+
+    race_rec = catalog.races.get(spec.race.lower()) or catalog.races.get(f"race:{_slug(spec.race)}") or {}
+    race_bonus_feats = int(race_rec.get("bonus_feats", 1 if spec.race.lower() == "human" else 0))
+    if "bonus_feat" in art_replaced_traits or "bonus feat" in art_replaced_traits:
+        race_bonus_feats = 0
+    race_bonus_skills_per_lvl = int(race_rec.get("bonus_skills_per_level", 1 if spec.race.lower() == "human" else 0))
+    if "skilled" in art_replaced_traits:
+        race_bonus_skills_per_lvl = 0
+
+    def _effective_class_cl(cid_c: str, lvl_c: int) -> int:
+        prof_c = CLASS_CASTING_PROFILE.get(cid_c)
+        if not prof_c or lvl_c <= 0:
+            return 0
+        kind_c, unlocks_c = prof_c[2], prof_c[3]
+        if kind_c == "alchemy":
+            return 0
+        if unlocks_c is _FOUR_LEVEL:
+            if cid_c == "class:bloodrager":
+                return lvl_c if lvl_c >= 4 else 0
+            return max(0, lvl_c - 3)
+        return lvl_c
+
+    def _casting_ability_for(cid_c: str) -> str:
+        prof_c = CLASS_CASTING_PROFILE.get(cid_c)
+        cast_ab_c = prof_c[1] if prof_c else "int"
+        crec_c = resolved_classes.get(cid_c)
+        if crec_c:
+            for arec in resolved_archs:
+                if arec["base_class"].lower() == crec_c["name"].lower() and arec.get("casting_stat_override"):
+                    ov_ab = str(arec["casting_stat_override"]).strip().lower()[:3]
+                    if ov_ab in ABILITIES:
+                        cast_ab_c = ov_ab
+        return cast_ab_c
 
     # ------------------------------------------------------------------
     # 7. Prestige Class Entry Proof (A_PRESTIGE_01 SLA FAQ, PRESTIGE-SKILLS-01, PRESTIGE-SPECIAL-01)
@@ -1982,6 +2586,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     if l >= st:
                         eff_sa += (l - st) // step + 1
             eff_all_martial = any(c in MARTIAL_ALL_CLASSES and l > 0 for c, l in chrono_pre_counts.items()) or ("martial weapon proficiency" in spec_feat_lowers)
+            pre_map_eval = chrono_pre_counts
             chrono_ax = "A_CHRONO_01"
         else:
             eff_pre_bab = pre_bab_total
@@ -1991,6 +2596,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             eff_spont_max = true_spont_arcane_max
             eff_sa = pre_sneak_dice
             eff_all_martial = has_all_martial
+            pre_map_eval = non_prestige_levels
             chrono_ax = "A_PRESTIGE_02"
 
         track(
@@ -2004,12 +2610,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             chrono_ax,
             f"Prestige {crec['name']} requires BAB +{req_bab} before entry (pre-entry BAB={eff_pre_bab}).",
         )
-        # PRESTIGE-SKILLS-01 fix: ALWAYS require explicit skill_ranks evidence (NEVER assume when omitted!)
+        # PRESTIGE-SKILLS-01 + A_SKILL_02_PRESTIGE_BUDGET: require explicit skill_ranks AND pre-entry skill budget!
         req_skills = pr.get("skills") or {}
         req_skill_pairs: List[Tuple[str, int]] = []
+        sum_req_skills = 0
         for sk_name, req_r in req_skills.items():
             req_r_i = int(req_r)
             req_skill_pairs.append((sk_name, req_r_i))
+            sum_req_skills += req_r_i
             track(
                 entry_v - 1 >= req_r_i,
                 chrono_ax,
@@ -2020,6 +2628,27 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 z3.IntVal(actual_r) >= req_r_i,
                 "A_PRESTIGE_02",
                 f"Prestige {crec['name']} requires explicit skill_ranks['{sk_name}'] >= {req_r_i} (build has {actual_r}).",
+            )
+        if sum_req_skills > 0:
+            # Compute pre-entry skill-rank budget using pre-entry class levels and INT mod
+            pre_cls_seq: List[str] = []
+            if norm_progression is not None and first_entry_lvl is not None:
+                pre_cls_seq = list(norm_progression[: max(0, first_entry_lvl - 1)])
+            else:
+                for c_pre, l_pre in sorted(pre_map_eval.items(), key=lambda x: -int(resolved_classes[x[0]].get("skill_ranks_per_level", 2))):
+                    pre_cls_seq.extend([c_pre] * max(0, int(l_pre)))
+            pre_skill_terms: List[z3.ArithRef] = []
+            for lv_i, c_at_lv in enumerate(pre_cls_seq, 1):
+                c_pts = int(resolved_classes[c_at_lv].get("skill_ranks_per_level", 2))
+                int_mod_lv = (ability_expr_at("int", lv_i) - 10) / 2
+                raw_pts = z3.IntVal(c_pts + race_bonus_skills_per_lvl) + int_mod_lv
+                pre_skill_terms.append(z3.If(raw_pts >= 1, raw_pts, z3.IntVal(1)))
+            pre_fcb_sk = min(fcb_skill_picks, len(pre_cls_seq))
+            pre_budget_expr = (z3.Sum(pre_skill_terms) if pre_skill_terms else z3.IntVal(0)) + z3.IntVal(pre_fcb_sk)
+            track(
+                pre_budget_expr >= sum_req_skills,
+                "A_SKILL_02",
+                f"Prestige {crec['name']} requires {sum_req_skills} pre-entry skill ranks, exceeding pre-entry skill budget.",
             )
         req_feats_list = list(pr.get("feats") or [])
         for rfeat in req_feats_list:
@@ -2038,6 +2667,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ax_id,
                 f"Prestige {crec['name']} requires true {req_arc}-level arcane spellcasting before entry (pre-entry={eff_arc_max}, sla={spec.sla_only_spell_level}).",
             )
+            arc_stat_clauses = [
+                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_arc
+                for c, l in pre_map_eval.items()
+                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("arcane") and _max_spell_level_for(c, l) >= req_arc
+            ]
+            if arc_stat_clauses:
+                track(
+                    z3.Or(arc_stat_clauses),
+                    "A_PRESTIGE_02",
+                    f"Prestige {crec['name']} requires arcane casting ability >= {10 + req_arc} to cast {req_arc}-level spells.",
+                )
         if req_div > 0:
             ax_id = "A_PRESTIGE_01" if (eff_div_max < req_div and spec.sla_only_spell_level >= req_div) else chrono_ax
             track(
@@ -2045,6 +2685,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ax_id,
                 f"Prestige {crec['name']} requires true {req_div}-level divine spellcasting before entry (pre-entry={eff_div_max}, sla={spec.sla_only_spell_level}).",
             )
+            div_stat_clauses = [
+                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_div
+                for c, l in pre_map_eval.items()
+                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("divine") and _max_spell_level_for(c, l) >= req_div
+            ]
+            if div_stat_clauses:
+                track(
+                    z3.Or(div_stat_clauses),
+                    "A_PRESTIGE_02",
+                    f"Prestige {crec['name']} requires divine casting ability >= {10 + req_div} to cast {req_div}-level spells.",
+                )
         if req_spont > 0:
             ax_id = "A_PRESTIGE_01" if (eff_spont_max < req_spont and spec.sla_only_spell_level >= req_spont) else chrono_ax
             track(
@@ -2052,6 +2703,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ax_id,
                 f"Prestige {crec['name']} requires true {req_spont}-level spontaneous arcane casting before entry (pre-entry={eff_spont_max}).",
             )
+            spont_stat_clauses = [
+                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_spont
+                for c, l in pre_map_eval.items()
+                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2] == "arcane_spontaneous" and _max_spell_level_for(c, l) >= req_spont
+            ]
+            if spont_stat_clauses:
+                track(
+                    z3.Or(spont_stat_clauses),
+                    "A_PRESTIGE_02",
+                    f"Prestige {crec['name']} requires spontaneous arcane casting ability >= {10 + req_spont}.",
+                )
         req_sa = int(pr.get("sneak_attack_dice") or 0)
         if req_sa > 0:
             track(
@@ -2059,9 +2721,19 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 chrono_ax,
                 f"Prestige {crec['name']} requires +{req_sa}d6 sneak attack before entry (pre-entry=+{eff_sa}d6).",
             )
+        pre_heavy = any(c in HEAVY_ARMOR_CLASSES and l > 0 for c, l in pre_map_eval.items()) or pre_map_eval.get("class:magus", 0) >= 13 or "armor proficiency, heavy" in spec_feat_lowers or "heavy armor proficiency" in spec_feat_lowers
+        pre_medium = pre_heavy or any(c in MEDIUM_ARMOR_CLASSES and l > 0 for c, l in pre_map_eval.items()) or pre_map_eval.get("class:magus", 0) >= 7 or "armor proficiency, medium" in spec_feat_lowers or "medium armor proficiency" in spec_feat_lowers
+        pre_light = pre_medium or any(c in LIGHT_ARMOR_CLASSES and l > 0 for c, l in pre_map_eval.items()) or "armor proficiency, light" in spec_feat_lowers or "light armor proficiency" in spec_feat_lowers
         for prof_req in pr.get("proficiencies") or []:
-            if "all martial" in prof_req.lower():
+            pr_l = prof_req.lower()
+            if "all martial" in pr_l:
                 track(z3.BoolVal(eff_all_martial), chrono_ax, f"Prestige {crec['name']} requires all martial weapons proficiency before entry.")
+            if "heavy armor" in pr_l:
+                track(z3.BoolVal(pre_heavy), "A_PRESTIGE_02", f"Prestige {crec['name']} requires Heavy Armor Proficiency before entry.")
+            elif "medium armor" in pr_l:
+                track(z3.BoolVal(pre_medium), "A_PRESTIGE_02", f"Prestige {crec['name']} requires Medium Armor Proficiency before entry.")
+            elif "light armor" in pr_l:
+                track(z3.BoolVal(pre_light), "A_PRESTIGE_02", f"Prestige {crec['name']} requires Light Armor Proficiency before entry.")
 
         # PRESTIGE-SPECIAL-01 & PRESTIGE-02-SPECIAL-EVIDENCE & CHRONOLOGICAL SPELL ACQUISITION TIMING
         special_txt = str(pr.get("special") or "").lower()
@@ -2153,10 +2825,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     break
             bab_at[k] = _compute_bab(prefix_map, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
 
-    race_rec = catalog.races.get(spec.race.lower()) or catalog.races.get(f"race:{_slug(spec.race)}") or {}
-    race_bonus_feats = int(race_rec.get("bonus_feats", 1 if spec.race.lower() == "human" else 0))
     active_arch_ids = {a["id"] for a in resolved_archs}
-    all_slots = _build_feat_slots(norm_levels, spec.level, race_bonus_feats, active_arch_ids, norm_progression=norm_progression)
+    all_slots = _build_feat_slots(
+        norm_levels,
+        spec.level,
+        race_bonus_feats,
+        active_arch_ids,
+        norm_progression=norm_progression,
+        replaced_features=all_replaced_features,
+    )
 
     all_ability_type_claims: List[AbilityTypeClaim] = []
     if spec.ability_type_claim is not None:
@@ -2176,8 +2853,46 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         for atc in all_ability_type_claims
     )
 
-    has_swash_finesse = norm_levels.get("class:swashbuckler", 0) >= 1
-    max_caster_lvl = max((lvl for cid, lvl in norm_levels.items() if cid in CLASS_CASTING_PROFILE), default=0)
+    has_swash_finesse = (
+        norm_levels.get("class:swashbuckler", 0) >= 1
+        and "class_feature:swashbuckler:swashbuckler_finesse" not in all_replaced_features
+    )
+    max_caster_lvl = max((_effective_class_cl(cid, lvl) for cid, lvl in norm_levels.items() if cid in CLASS_CASTING_PROFILE), default=0)
+
+    # Effective caster level at character level k (excludes alchemy; 4-level casters use max(0, lvl - 3))
+    def _max_cl_at_char_level(k: int) -> int:
+        if norm_progression is not None:
+            cmap = prefix_cls.get(min(k, len(norm_progression)), {})
+        else:
+            caster_prio = sorted(
+                [(c, l) for c, l in norm_levels.items() if l > 0],
+                key=lambda x: (
+                    1 if resolved_classes[x[0]].get("is_prestige") else 0,
+                    0 if x[0] in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[x[0]][2] != "alchemy" else 1,
+                    -x[1],
+                ),
+            )
+            rem_k = k
+            cmap = {}
+            for c_k, l_k in caster_prio:
+                tk = min(rem_k, l_k)
+                if tk > 0:
+                    cmap[c_k] = tk
+                rem_k -= tk
+                if rem_k <= 0:
+                    break
+        base_cls_cl = {c: _effective_class_cl(c, l) for c, l in cmap.items() if c in CLASS_CASTING_PROFILE and not resolved_classes[c].get("is_prestige")}
+        best_cl = max(base_cls_cl.values(), default=0)
+        # Add prestige casting advancement up to character level k
+        pr_adv = 0
+        for pc_k, pl_k in cmap.items():
+            pcrec_k = resolved_classes.get(pc_k) or {}
+            if pcrec_k.get("is_prestige") and isinstance(pcrec_k.get("casting_advancement"), dict):
+                adv_ls = [int(x) for x in (pcrec_k["casting_advancement"].get("levels") or [])]
+                pr_adv += sum(1 for lv in adv_ls if lv <= pl_k)
+        return best_cl + (pr_adv if best_cl > 0 else 0)
+
+    cl_at_lvl = {k: _max_cl_at_char_level(k) for k in range(1, 21)}
     has_abundant_or_dd = (
         norm_levels.get("class:monk", 0) >= 12
         or norm_levels.get("class:unchained_monk", 0) >= 12
@@ -2185,12 +2900,19 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         or has_sla_named_spell_prereq
     )
     has_companion_or_familiar = any(norm_levels.get(cid, 0) > 0 for cid in COMPANION_OR_FAMILIAR_CLASSES)
+    total_class_sneak_dice = pre_sneak_dice
+    for cid_s, lvl_s in norm_levels.items():
+        if resolved_classes[cid_s].get("is_prestige") and cid_s in SNEAK_ATTACK_CLASSES and lvl_s > 0:
+            st, step = SNEAK_ATTACK_CLASSES[cid_s]
+            if lvl_s >= st:
+                total_class_sneak_dice += (lvl_s - st) // step + 1
 
     feat_lvl_vars: Dict[str, z3.ArithRef] = {}
     feat_slot_vars: Dict[str, z3.ArithRef] = {}
     feat_ord_vars: Dict[str, z3.ArithRef] = {}
     resolved_feats: Dict[str, Dict[str, Any]] = {}
     seen_feat_ids: Set[str] = set()
+    swash_sub_feats: Set[str] = set()
 
     for raw_f in spec.feats:
         frec = catalog.resolve_feat(raw_f)
@@ -2258,6 +2980,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ab_k = ability_expr_at(ab, k)
                 if ab == "int" and has_swash_finesse:
                     if is_combat_feat:
+                        swash_sub_feats.add(fid)
                         per_lvl_clauses.append(z3.Implies(fv == k, z3.Or(ab_k >= req_v, ability_expr_at("cha", k) >= req_v)))
                     else:
                         swash_noncombat_blocked = True
@@ -2271,25 +2994,46 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Feat '{frec['name']}' ({frec.get('feat_type')}) requires {ab.upper()} >= {req_v} at acquisition level (using shared level-up bump budget & paid gear).",
             )
 
-        # FEAT-SKILLS-01: Enforce structured prerequisite_skills!
-        for sk_name, req_r in _parse_prereq_skills(frec.get("prerequisite_skills") or ""):
-            track(fv >= req_r, "A_FEAT_04", f"Feat '{frec['name']}' requires {sk_name} {req_r} ranks (needs level >= {req_r}).")
-            actual_r = int(spec.skill_ranks.get(sk_name, 0))
+        # FEAT-SKILLS-01: Enforce structured prerequisite_skills (including '|' OR-disjunctions)!
+        def _skill_ranks_for_name(sk_n: str) -> int:
+            sk_nl = sk_n.strip().lower()
+            best_r = 0
+            for k_sk, v_sk in (spec.skill_ranks or {}).items():
+                kl = k_sk.strip().lower()
+                if kl == sk_nl or kl.startswith(sk_nl + " ("):
+                    best_r = max(best_r, int(v_sk))
+            return best_r
+
+        for or_group in _parse_prereq_skills(frec.get("prerequisite_skills") or ""):
+            or_clauses = []
+            for sk_name, req_r in or_group:
+                actual_r = _skill_ranks_for_name(sk_name)
+                or_clauses.append(z3.And(fv >= req_r, z3.IntVal(actual_r) >= req_r))
             track(
-                z3.IntVal(actual_r) >= req_r,
+                z3.Or(or_clauses),
                 "A_FEAT_04",
-                f"Feat '{frec['name']}' requires explicit skill_ranks['{sk_name}'] >= {req_r} (build has {actual_r}).",
+                f"Feat '{frec['name']}' requires skill ranks in {or_group} at acquisition level.",
             )
 
-        # FEAT-TEXT-01: Enforce critical text-only prerequisites (caster level, Skill Focus, Dimension Door/Abundant Step, Companion/Familiar)
+        # FEAT-TEXT-01: Enforce critical text-only prerequisites (caster level at fv, character level Nth, Skill Focus, Channel Negative, Prestigious Spellcaster, Accomplished Sneak Attacker, Multiattack)
         ptxt = (frec.get("prerequisites_text") or "").lower()
+        fn_l = frec["name"].strip().lower()
         m_cl = re.search(r"caster level\s+(\d+)", ptxt)
         if m_cl:
             req_cl = int(m_cl.group(1))
+            min_lvl_for_cl = next((k for k in range(1, spec.level + 1) if cl_at_lvl.get(k, 0) >= req_cl), spec.level + 1)
             track(
-                z3.IntVal(max_caster_lvl) >= req_cl,
+                fv >= min_lvl_for_cl,
                 "A_FEAT_04",
-                f"Feat '{frec['name']}' requires caster level {req_cl} (build max caster level={max_caster_lvl}).",
+                f"Feat '{frec['name']}' requires caster level {req_cl} at acquisition (earliest level={min_lvl_for_cl}, max CL={max_caster_lvl}).",
+            )
+        m_chl = re.search(r"character level\s+(\d+)", ptxt)
+        if m_chl:
+            req_char_lvl = int(m_chl.group(1))
+            track(
+                fv >= req_char_lvl,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires character level {req_char_lvl} at acquisition.",
             )
         if "skill focus" in ptxt and "skill focus" not in spec_feat_lowers and not any(f.startswith("skill focus") for f in spec_feat_lowers):
             track(z3.BoolVal(False), "A_FEAT_01", f"Feat '{frec['name']}' requires Skill Focus (missing from build).")
@@ -2297,14 +3041,87 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(z3.BoolVal(False), "A_FEAT_04", f"Feat '{frec['name']}' requires Abundant Step or Dimension Door access.")
         if ("animal companion" in ptxt and "familiar" in ptxt) and not has_companion_or_familiar:
             track(z3.BoolVal(False), "A_FEAT_04", f"Feat '{frec['name']}' requires an Animal Companion or Familiar class feature.")
+        if "channel negative energy" in ptxt:
+            has_cleric_neg = norm_levels.get("class:cleric", 0) >= 1 and "class_feature:cleric:channel_energy" not in all_replaced_features
+            has_antipal_neg = norm_levels.get("class:antipaladin", 0) >= 4
+            has_oracle_shaman_neg = (norm_levels.get("class:oracle", 0) >= 1) or (norm_levels.get("class:shaman", 0) >= 1) or (norm_levels.get("class:warpriest", 0) >= 4)
+            has_neg_ev = "channel_negative_energy" in {e.strip().lower() for e in spec.special_prereq_evidence}
+            if has_cleric_neg:
+                track(
+                    z3.And([align_var != ALIGN_IDX[ga] for ga in ("LG", "NG", "CG")]),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' requires Channel Negative Energy (Good Cleric channels positive energy).",
+                )
+            elif not (has_antipal_neg or has_oracle_shaman_neg or has_neg_ev):
+                track(
+                    z3.BoolVal(False),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' requires Channel Negative Energy class feature.",
+                )
+        if fn_l == "prestigious spellcaster":
+            track(
+                z3.BoolVal("favored prestige class" in spec_feat_lowers),
+                "A_FEAT_01",
+                "Prestigious Spellcaster requires Favored Prestige Class feat.",
+            )
+            dead_prestige_lvls = 0
+            for pc_k, pl_k in norm_levels.items():
+                pcrec_k = resolved_classes[pc_k]
+                if pcrec_k.get("is_prestige") and pl_k > 0 and isinstance(pcrec_k.get("casting_advancement"), dict):
+                    adv_set = set(int(x) for x in (pcrec_k["casting_advancement"].get("levels") or []))
+                    dead_prestige_lvls += sum(1 for lv in range(1, pl_k + 1) if lv not in adv_set)
+            ps_count = sum(1 for f in spec.feats if f.strip().lower() == "prestigious spellcaster")
+            track(
+                z3.BoolVal(dead_prestige_lvls >= 1 and ps_count <= dead_prestige_lvls),
+                "A_FEAT_04",
+                f"Prestigious Spellcaster count ({ps_count}) requires prestige class with dead casting levels (dead={dead_prestige_lvls}).",
+            )
+        if fn_l == "accomplished sneak attacker":
+            track(
+                z3.IntVal(total_class_sneak_dice) >= 1,
+                "A_FEAT_04",
+                "Accomplished Sneak Attacker requires Sneak Attack class feature.",
+            )
+            track(
+                z3.IntVal(total_class_sneak_dice + 1) <= (spec.level + 1) // 2,
+                "A_FEAT_04",
+                f"Accomplished Sneak Attacker ({total_class_sneak_dice}d6 + 1d6) exceeds ceil(HD/2) = {(spec.level + 1) // 2}d6.",
+            )
+        if fn_l == "multiattack" and spec.combat_routine is not None and spec.eidolon is None:
+            track(
+                z3.IntVal(spec.combat_routine.total_natural_attacks) >= 3,
+                "A_FEAT_04",
+                f"Multiattack requires >= 3 natural attacks (got {spec.combat_routine.total_natural_attacks}; Bestiary).",
+            )
 
-    # A_SKILL_01: Every declared skill rank must lie within [0, spec.level] (CRB p. 86)
+    # A_SKILL_01 & A_SKILL_02: Per-skill [0, level] cap AND total skill-rank budget conservation (CRB pp. 86-88)
+    total_skill_ranks_spent = 0
     for sk_name, sk_ranks in (spec.skill_ranks or {}).items():
         sk_r_i = int(sk_ranks)
+        total_skill_ranks_spent += sk_r_i
         track(
             z3.And(z3.IntVal(sk_r_i) >= 0, z3.IntVal(sk_r_i) <= spec.level),
             "A_SKILL_01",
             f"Skill '{sk_name}' ranks ({sk_r_i}) must be within [0, {spec.level}] (CRB p. 86).",
+        )
+    if total_skill_ranks_spent > 0:
+        if norm_progression is not None:
+            cls_seq_all = list(norm_progression)
+        else:
+            cls_seq_all = []
+            for cid_s, lvl_s in norm_levels.items():
+                cls_seq_all.extend([cid_s] * max(0, int(lvl_s)))
+        skill_budget_terms: List[z3.ArithRef] = []
+        for lv_i, c_at_lv in enumerate(cls_seq_all, 1):
+            c_pts = int(resolved_classes[c_at_lv].get("skill_ranks_per_level", 2))
+            int_mod_lv = (ability_expr_at("int", lv_i) - 10) / 2
+            raw_pts = z3.IntVal(c_pts + race_bonus_skills_per_lvl) + int_mod_lv
+            skill_budget_terms.append(z3.If(raw_pts >= 1, raw_pts, z3.IntVal(1)))
+        total_skill_budget_expr = (z3.Sum(skill_budget_terms) if skill_budget_terms else z3.IntVal(0)) + z3.IntVal(fcb_skill_picks)
+        track(
+            z3.IntVal(total_skill_ranks_spent) <= total_skill_budget_expr,
+            "A_SKILL_02",
+            f"Total skill ranks spent ({total_skill_ranks_spent}) exceeds total character skill-rank budget (CRB p. 86).",
         )
 
     # A_METAMAGIC_01: Enforce metamagic feat count prerequisites (e.g., Spell Perfection requires >= 3 metamagic feats)
@@ -2375,109 +3192,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 )
 
     # ------------------------------------------------------------------
-    # 9. Character Traits, Drawbacks, Alternate Racial Traits & Fractional Base Bonuses
-    #    (A_TRAIT_01, A_MODIFIER_01)
+    # 9. Total BAB & Base Saves (standard vs Pathfinder Unchained Fractional Base Bonuses)
     # ------------------------------------------------------------------
-    max_drawbacks = int(catalog.drawback_rule.get("max_drawbacks_standard", 1))
-    if spec.drawbacks:
-        track(
-            z3.IntVal(len(spec.drawbacks)) <= max_drawbacks,
-            "A_MODIFIER_01",
-            f"At most {max_drawbacks} drawback allowed (selected {len(spec.drawbacks)}; Ultimate Campaign p. 65).",
-        )
-    seen_drawbacks: Set[str] = set()
-    valid_drawback_count = 0
-    for raw_db in spec.drawbacks:
-        drec = catalog.resolve_drawback(raw_db)
-        if not drec:
-            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown drawback '{raw_db}' not in drawbacks_and_fcb.json.")
-            continue
-        did = drec["id"]
-        if did in seen_drawbacks:
-            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate drawback '{drec['name']}'.")
-            continue
-        seen_drawbacks.add(did)
-        valid_drawback_count += 1
-
-    std_max_traits = int(catalog.drawback_rule.get("standard_max_traits_without_drawback", 2))
-    db_max_traits = int(catalog.drawback_rule.get("max_traits_with_one_drawback", 3))
-    max_traits = db_max_traits if valid_drawback_count >= 1 else std_max_traits
-
-    seen_trait_ids: Set[str] = set()
-    traits_by_cat: Dict[str, List[Tuple[str, z3.BoolRef]]] = {}
-    trait_vars: List[z3.BoolRef] = []
-    lean_traits: List[Tuple[str, str]] = []
-    for raw_t in spec.traits:
-        trec = catalog.resolve_trait(raw_t)
-        if not trec:
-            track(z3.BoolVal(False), "A_TRAIT_01", f"Unknown trait '{raw_t}'.")
-            continue
-        tid = trec["id"]
-        cat = _normalize_trait_category(trec.get("trait_category"))
-        if cat == "drawback" or (catalog.resolve_drawback(trec["name"]) is not None and cat in ("drawback", "general")):
-            track(
-                z3.BoolVal(False),
-                "A_TRAIT_01",
-                f"Drawback '{trec['name']}' cannot be selected as a character trait (declare in spec.drawbacks).",
-            )
-            continue
-        if tid in seen_trait_ids:
-            track(z3.BoolVal(False), "A_TRAIT_01", f"Duplicate trait '{trec['name']}'.")
-            continue
-        seen_trait_ids.add(tid)
-        tv = z3.Bool(f"trait_{_slug(tid)}")
-        s.add(tv)
-        trait_vars.append(tv)
-        traits_by_cat.setdefault(cat, []).append((trec["name"], tv))
-        lean_traits.append((tid, cat))
-
-    if len(trait_vars) > max_traits:
-        track(
-            z3.PbLe([(tv, 1) for tv in trait_vars], max_traits),
-            "A_MODIFIER_01",
-            f"Character selected {len(trait_vars)} traits, exceeding cap {max_traits} (valid_drawbacks={valid_drawback_count}; UC p. 65).",
-        )
-
-    for cat, tlist in traits_by_cat.items():
-        if len(tlist) > 1:
-            track(
-                z3.PbLe([(tv, 1) for _, tv in tlist], 1),
-                "A_TRAIT_01",
-                f"At most 1 trait allowed in category '{cat}'; selected {[n for n, _ in tlist]}.",
-            )
-
-    # Alternate Racial Traits (pairwise disjoint replaced base racial traits)
-    resolved_arts: List[Tuple[Dict[str, Any], z3.BoolRef]] = []
-    seen_art_ids: Set[str] = set()
-    for raw_art in spec.alternate_racial_traits:
-        arec = catalog.resolve_alternate_racial_trait(spec.race, raw_art)
-        if not arec:
-            track(z3.BoolVal(False), "A_MODIFIER_01", f"Unknown alternate racial trait '{raw_art}' for race '{spec.race}'.")
-            continue
-        aid = arec["id"]
-        if aid in seen_art_ids:
-            track(z3.BoolVal(False), "A_MODIFIER_01", f"Duplicate alternate racial trait '{arec['name']}'.")
-            continue
-        seen_art_ids.add(aid)
-        av = z3.Bool(f"art_{_slug(aid)}")
-        s.add(av)
-        resolved_arts.append((arec, av))
-
-    for i in range(len(resolved_arts)):
-        rec_i, av_i = resolved_arts[i]
-        rep_i = {t.strip().lower() for t in (rec_i.get("replaces_traits") or []) if t.strip()}
-        for j in range(i + 1, len(resolved_arts)):
-            rec_j, av_j = resolved_arts[j]
-            rep_j = {t.strip().lower() for t in (rec_j.get("replaces_traits") or []) if t.strip()}
-            overlap = sorted(rep_i & rep_j)
-            if overlap:
-                track(
-                    z3.Not(z3.And(av_i, av_j)),
-                    "A_MODIFIER_01",
-                    f"Alternate racial traits '{rec_i['name']}' and '{rec_j['name']}' both replace racial trait(s) {overlap}.",
-                )
-
-    # Total BAB & Base Saves (standard vs Pathfinder Unchained Fractional Base Bonuses)
     computed_bab = _compute_bab(norm_levels, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
     computed_saves = _compute_saves(norm_levels, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
     bab_final_var = z3.Int("total_bab")
@@ -2548,13 +3264,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             ax_id = "A_ARCH_02" if req_cf in replaced_by_archs else "A_ITEM_01"
             track(z3.Implies(ev, fv), ax_id, f"Item '{eq.name}' requires active class feature '{req_cf}'.")
 
-        if eq.base_enhancement > 0 or eq.special_equiv > 0 or eq.special_abilities:
-            base_e = z3.IntVal(eq.base_enhancement)
-            spec_e = z3.IntVal(eq.special_equiv)
-            lean_enchants.append((eq.base_enhancement, eq.special_equiv))
-            track(base_e <= 5, "A_EQUIP_02", f"'{eq.name}' base enhancement +{eq.base_enhancement} exceeds +5 cap.")
-            track(z3.Implies(spec_e > 0, base_e >= 1), "A_EQUIP_02", f"'{eq.name}' adds +{eq.special_equiv} special abilities without +1 base.")
-            track(base_e + spec_e <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eq.base_enhancement + eq.special_equiv} exceeds +10 cap.")
+        eff_base_eq, eff_spec_eq, _ = _effective_item_enhancements(eq)
+        if eff_base_eq > 0 or eff_spec_eq > 0 or eq.special_abilities:
+            base_e = z3.IntVal(eff_base_eq)
+            spec_e = z3.IntVal(eff_spec_eq)
+            lean_enchants.append((eff_base_eq, eff_spec_eq))
+            track(base_e <= 5, "A_EQUIP_02", f"'{eq.name}' base enhancement +{eff_base_eq} exceeds +5 cap.")
+            if "amulet of mighty fists" not in eq.name.strip().lower():
+                track(z3.Implies(spec_e > 0, base_e >= 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
+            track(base_e + spec_e <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
 
         if eq.claims_keen_stack_with_improved_crit and has_improved_crit:
             track(z3.BoolVal(False), "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
@@ -2587,11 +3305,35 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(z3.PbLe([(ev, 1) for _, ev in items_in_slot], cap), "A_SLOT_01", f"Body slot '{sl}' cap is {cap}.")
 
     wbl_cap = spec.wbl_override_gp if spec.wbl_override_gp is not None else WBL_TABLE.get(spec.level, 880000)
+    if spec.single_item_half_wbl_cap:
+        for eq in all_claims:
+            track(
+                z3.IntVal(eq.cost_gp) <= wbl_cap // 2,
+                "A_WBL_01",
+                f"Item '{eq.name}' ({eq.cost_gp} gp) exceeds single-item 50% WBL cap ({wbl_cap // 2} gp; CRB p. 399).",
+            )
+    for eq in all_claims:
+        nl_bow = eq.name.strip().lower()
+        if "composite" in nl_bow and "adaptive" not in nl_bow:
+            m_comp_str = re.search(r"\(\s*\+\s*(\d+)\s*str\s*\)", nl_bow)
+            if m_comp_str:
+                bow_str_rating = int(m_comp_str.group(1))
+                str_mod_expr = (ability_expr_at("str", spec.level) - 10) / 2
+                has_comp_pen = bool(spec.combat_routine is not None and spec.combat_routine.applies_composite_str_penalty)
+                if not has_comp_pen:
+                    track(
+                        str_mod_expr >= bow_str_rating,
+                        "A_ATTACK_ECONOMY_01",
+                        f"Non-Adaptive '{eq.name}' (+{bow_str_rating} Str rating) requires Str mod >= +{bow_str_rating} (or -2 attack penalty; CRB p. 146).",
+                    )
+    onyx_cost_gp = 25 * max(0, spec.animate_dead_claim.total_controlled_hd) if spec.animate_dead_claim is not None else 0
+    if onyx_cost_gp > 0:
+        cost_terms.append(z3.IntVal(onyx_cost_gp))
     total_cost_expr = z3.Sum(cost_terms) if cost_terms else z3.IntVal(0)
     track(
         total_cost_expr <= wbl_cap,
         "A_WBL_01",
-        f"Total gear cost ({sum(e.cost_gp for e in all_claims)} gp) exceeds level {spec.level} WBL cap ({wbl_cap} gp).",
+        f"Total gear + onyx cost ({sum(e.cost_gp for e in all_claims) + onyx_cost_gp} gp) exceeds level {spec.level} WBL cap ({wbl_cap} gp).",
     )
 
     # ------------------------------------------------------------------
@@ -2767,17 +3509,107 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             f"Class {cid} cast {cast_count} level-{slvl_i} spells, exceeding daily slot cap (exclusive prestige advancement + {cast_ab.upper()} bonus slots; CRB Spells per Day).",
         )
 
-    # A_METAMAGIC_01: Metamagic effective spell slot, duplicate feat ban, reducer floor, and spontaneous casting time
+    # A_METAMAGIC_01..05: Metamagic effective slot, casting stat, spell list, feat/rod ownership, reducer backing, and spontaneous casting time
+    equipped_rods: List[Tuple[str, int, int, str]] = []  # (feat_lower, max_spell_lvl, adj, name)
+    for eq in all_claims:
+        nl_r = eq.name.strip().lower()
+        if "metamagic" in nl_r or ("rod" in nl_r and any(fn.replace(" spell", "") in nl_r for fn in METAMAGIC_ADJUSTMENTS if fn != "heighten spell")):
+            rod_feat = next((fn for fn in METAMAGIC_ADJUSTMENTS if fn != "heighten spell" and fn.replace(" spell", "") in nl_r), "")
+            if rod_feat:
+                max_sl = 3 if "lesser" in nl_r else (9 if "greater" in nl_r else 6)
+                equipped_rods.append((rod_feat, max_sl, METAMAGIC_ADJUSTMENTS.get(rod_feat, 1), eq.name))
+
+    quicken_claim_count = 0
     for mm in spec.metamagic_claims:
         crec_mm = catalog.resolve_class(mm.class_id)
         cid_mm = crec_mm["id"] if crec_mm else mm.class_id
         mm_lowers = [f.strip().lower() for f in mm.metamagic_feats if f.strip()]
+        if "quicken spell" in mm_lowers:
+            quicken_claim_count += 1
         if len(mm_lowers) != len(set(mm_lowers)):
             track(
                 z3.BoolVal(False),
                 "A_METAMAGIC_01",
                 f"Cannot apply the same metamagic feat more than once to '{mm.spell_name}' ({mm.metamagic_feats}; CRB p. 113).",
             )
+
+        # A_METAMAGIC_05: Verify spell exists on cid_mm spell list and original_level >= catalog spell level
+        sprec_mm = catalog.resolve_spell(mm.spell_name)
+        if sprec_mm and cid_mm in CLASS_CASTING_PROFILE:
+            col_mm = CLASS_CASTING_PROFILE[cid_mm][0]
+            cls_lvls_mm = sprec_mm.get("class_levels") or {}
+            s_lvl_mm = cls_lvls_mm.get(col_mm)
+            if s_lvl_mm is None:
+                if cid_mm == "class:investigator":
+                    s_lvl_mm = cls_lvls_mm.get("alchemist")
+                elif cid_mm == "class:skald":
+                    s_lvl_mm = cls_lvls_mm.get("bard")
+                elif cid_mm == "class:arcanist":
+                    s_lvl_mm = cls_lvls_mm.get("wiz") if "wiz" in cls_lvls_mm else cls_lvls_mm.get("sor")
+                elif cid_mm == "class:warpriest":
+                    cl_v = cls_lvls_mm.get("cleric")
+                    s_lvl_mm = cl_v if (cl_v is not None and cl_v <= 6) else None
+                elif cid_mm == "class:hunter":
+                    cands = [v for k in ("druid", "ranger") if (v := cls_lvls_mm.get(k)) is not None and v <= 6]
+                    s_lvl_mm = min(cands) if cands else None
+            if s_lvl_mm is None:
+                track(
+                    z3.BoolVal(False),
+                    "A_METAMAGIC_05",
+                    f"Metamagic spell '{sprec_mm['name']}' is NOT on {cid_mm} spell list.",
+                )
+            elif int(mm.original_level) < int(s_lvl_mm):
+                track(
+                    z3.BoolVal(False),
+                    "A_METAMAGIC_05",
+                    f"Metamagic spell '{sprec_mm['name']}' claimed original_level={mm.original_level} < catalog level {s_lvl_mm} on {cid_mm}.",
+                )
+
+        # A_METAMAGIC_02 & A_METAMAGIC_04: Each metamagic feat must be owned OR covered by AT MOST ONE equipped rod
+        rods_needed = 0
+        rod_adj_covered = 0
+        if mm.rod_used:
+            ru_l = mm.rod_used.strip().lower()
+            matching_ru = [r for r in equipped_rods if r[0].replace(" spell", "") in ru_l or ru_l in r[3].lower()]
+            if not matching_ru or all(int(mm.original_level) > r[1] for r in matching_ru):
+                track(
+                    z3.BoolVal(False),
+                    "A_METAMAGIC_04",
+                    f"Claimed rod '{mm.rod_used}' for '{mm.spell_name}' (level {mm.original_level}) is unowned or exceeds rod spell-level cap.",
+                )
+        for fn in mm_lowers:
+            if fn in spec_feat_lowers:
+                continue
+            elig_rods = [r for r in equipped_rods if r[0] == fn and int(mm.original_level) <= r[1]]
+            if elig_rods:
+                rods_needed += 1
+                rod_adj_covered = max(rod_adj_covered, elig_rods[0][2])
+            else:
+                track(
+                    z3.BoolVal(False),
+                    "A_METAMAGIC_02",
+                    f"Metamagic '{fn}' on '{mm.spell_name}' requires owning the feat or a qualifying Metamagic Rod.",
+                )
+        if rods_needed > 1:
+            track(
+                z3.BoolVal(False),
+                "A_METAMAGIC_04",
+                f"Cannot apply {rods_needed} Metamagic Rods to the same spell '{mm.spell_name}' (CRB p. 536: max 1 rod per spell).",
+            )
+
+        # A_METAMAGIC_03: Bound reducer_total by owned traits + at most 1 rod adjustment
+        max_trait_reducer = (
+            (1 if "magical lineage" in resolved_trait_names_lower else 0)
+            + (1 if ("wayang spellhunter" in resolved_trait_names_lower and int(mm.original_level) <= 3) else 0)
+        )
+        max_backed_reducer = max_trait_reducer + (rod_adj_covered if rods_needed == 1 else 0)
+        if int(mm.reducer_total) > max_backed_reducer:
+            track(
+                z3.BoolVal(False),
+                "A_METAMAGIC_03",
+                f"Metamagic reducer_total={mm.reducer_total} on '{mm.spell_name}' exceeds backed reducer {max_backed_reducer} (traits={max_trait_reducer}, rod={rod_adj_covered}).",
+            )
+
         if mm.metamagic_adjustments is not None:
             sum_adj = sum(int(x) for x in mm.metamagic_adjustments)
         else:
@@ -2810,6 +3642,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_METAMAGIC_01",
                 f"Metamagic '{mm.spell_name}' effective slot {slot_to_check} on {cid_mm} requires effective CL >= {req_clvl_mm} (CRB p. 113).",
             )
+            cast_ab_mm = _casting_ability_for(cid_mm)
+            track(
+                ability_expr_at(cast_ab_mm, spec.level) >= 10 + slot_to_check,
+                "A_METAMAGIC_02",
+                f"Casting metamagic '{mm.spell_name}' in {slot_to_check}-level slot as {cid_mm} requires {cast_ab_mm.upper()} >= {10 + slot_to_check}.",
+            )
             is_spont_mm = mm.is_spontaneous_caster if mm.is_spontaneous_caster is not None else ("spontaneous" in CLASS_CASTING_PROFILE[cid_mm][2])
         else:
             track(
@@ -2825,6 +3663,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_METAMAGIC_01",
                 f"Spontaneous metamagic casting of '{mm.spell_name}' requires full-round action (got '{mm.claimed_casting_time}'; CRB p. 113).",
             )
+
+    if quicken_claim_count > 0:
+        swift_budget_mm = (0 if spec.combat_routine.used_immediate_off_turn else 1) if spec.combat_routine is not None else 1
+        swifts_req_mm = spec.combat_routine.swifts_requested if spec.combat_routine is not None else 0
+        track(
+            z3.IntVal(quicken_claim_count + swifts_req_mm) <= swift_budget_mm,
+            "A_COMBAT_04",
+            f"Quicken Spell count ({quicken_claim_count}) + swifts_requested ({swifts_req_mm}) exceeds swift action budget ({swift_budget_mm}; CRB p. 188).",
+        )
 
     # ------------------------------------------------------------------
     # 11B. Coupled Multi-Body (Eidolon, Companion, Summon I-IX, Cohort, Animate Dead)
@@ -2842,16 +3689,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     if spec.eidolon is not None:
         eid = spec.eidolon
         track(z3.IntVal(sum_lvl) >= 1, "A_MULTIBODY_02", "Eidolon requires at least 1 level in Summoner or Unchained Summoner.")
+        eff_ruleset = "unchained" if (is_unchained_sum or (eid.ruleset or "").lower() == "unchained") else "apg"
+        eff_sum_lvl = max(1, sum_lvl // 2) if is_master_sum else sum_lvl
+        bform_l = (eid.base_form or "quadruped").strip().lower()
         if sum_lvl >= 1:
-            max_atks = EIDOLON_APG_MAX_ATTACKS.get(min(20, sum_lvl), 7)
-            eff_sum_lvl = max(1, sum_lvl // 2) if is_master_sum else sum_lvl
+            max_atks = EIDOLON_APG_MAX_ATTACKS.get(min(20, eff_sum_lvl), 7)
             ep_table = EIDOLON_UNCHAINED_EVOLUTION_POOL if is_unchained_sum else EIDOLON_APG_EVOLUTION_POOL
             max_ep = ep_table.get(min(20, eff_sum_lvl), 15)
 
-            # Auto-count Eidolon natural attacks from base_form + evolutions so natural_attacks cannot be under-reported
-            bform_l = (eid.base_form or "quadruped").strip().lower()
+            # Auto-count Eidolon natural attacks & limb-pair consumption from base_form + evolutions
             derived_nat_atks = BASE_FORM_FREE_ATTACKS.get(bform_l, 1)
-            claws_sets = 1 if bform_l == "biped" else 0
+            limb_attack_pairs = 1 if bform_l == "biped" else 0
             limb_pairs = 2 if bform_l in ("quadruped", "biped") else 0
             for raw_evo in eid.evolutions:
                 es = _slug(raw_evo)
@@ -2859,24 +3707,34 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 if erec_a:
                     es = erec_a["slug"].lower()
                 derived_nat_atks += EIDOLON_EVOLUTION_ATTACKS.get(es, 0)
-                if es == "claws":
-                    claws_sets += 1
+                if es in ("claws", "pincers", "slam", "hooves", "hoof"):
+                    limb_attack_pairs += 1
                 elif es == "limbs":
                     limb_pairs += 1
             eff_nat_atks = max(int(eid.natural_attacks), derived_nat_atks)
             track(
                 z3.IntVal(eff_nat_atks) <= max_atks,
                 "A_MULTIBODY_02",
-                f"Eidolon natural attacks (claimed={eid.natural_attacks}, derived={derived_nat_atks}) exceed Table 2-9 cap ({max_atks}) at Summoner level {sum_lvl}.",
+                f"Eidolon natural attacks (claimed={eid.natural_attacks}, derived={derived_nat_atks}) exceed Table 2-9 cap ({max_atks}) at effective Summoner level {eff_sum_lvl}.",
             )
             track(
-                z3.IntVal(claws_sets) <= limb_pairs,
+                z3.IntVal(limb_attack_pairs) <= limb_pairs,
                 "A_MULTIBODY_02",
-                f"Eidolon claws evolution count ({claws_sets}) exceeds available limb pairs ({limb_pairs}; APG p. 60).",
+                f"Eidolon limb-pair evolutions (claws/pincers/slam/hooves={limb_attack_pairs}) exceed available limb pairs ({limb_pairs}; APG p. 60).",
             )
             track(z3.IntVal(eid.evolution_points_spent) <= max_ep, "A_MULTIBODY_02", f"Eidolon evolution points ({eid.evolution_points_spent}) exceed pool ({max_ep}).")
-            if eid.has_pounce and not is_unchained_sum:
-                track(z3.BoolVal(bform_l == "quadruped"), "A_MULTIBODY_02", f"APG Eidolon Pounce evolution requires Quadruped base form (got '{eid.base_form}'; APG p. 62).")
+            if eid.has_pounce:
+                track(
+                    z3.BoolVal(bform_l == "quadruped"),
+                    "A_MULTIBODY_02",
+                    f"Eidolon Pounce evolution requires Quadruped base form (got '{eid.base_form}'; APG p. 62 / PU p. 33).",
+                )
+                if eff_ruleset == "unchained":
+                    track(
+                        z3.IntVal(eff_sum_lvl) >= 7,
+                        "A_EVOLUTION_01",
+                        f"Unchained Eidolon Pounce requires Summoner level >= 7 (effective level {eff_sum_lvl}; PU p. 33).",
+                    )
             total_sla_concurrent = int(eid.active_sla_summons) + sla_claims_count
             if eid.is_active:
                 max_sla = 1 if is_master_sum else 0
@@ -2902,12 +3760,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if cnt > cap:
                 track(z3.BoolVal(False), "A_MULTIBODY_01", f"Summoner + Eidolon shared slot '{sl}' count {cnt} exceeds cap {cap} (Paizo Shared-Slots FAQ).")
 
-        # Tier 3 A_EVOLUTION_01: Eidolon Evolution DAG, Unchained overrides, & Synthesist Fused Stats
-        eff_ruleset = "unchained" if (is_unchained_sum or (eid.ruleset or "").lower() == "unchained") else "apg"
-        eff_sum_lvl = max(1, sum_lvl // 2) if is_master_sum else sum_lvl
+        # Tier 3 A_EVOLUTION_01: Eidolon Evolution DAG, Unchained overrides, Twinned/Alignment gates & Synthesist Fused Stats
         if eid.evolutions and sum_lvl >= 1:
             resolved_evos: List[Tuple[Dict[str, Any], int, int, List[str], List[str]]] = []
             selected_evo_counts: Dict[str, int] = {}
+            is_twinned_sum = ("archetype:summoner:twinned-summoner" in active_arch_ids) or any("twinned" in aid for aid in active_arch_ids)
             for raw_evo in eid.evolutions:
                 erec = catalog.resolve_evolution(raw_evo)
                 if not erec:
@@ -2922,6 +3779,27 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 min_lvl = int(ov.get("min_summoner_level", erec.get("min_summoner_level", 1)))
                 req_forms = [f.lower() for f in ov.get("required_base_forms", erec.get("required_base_forms") or [])]
                 prereqs = [p.lower() for p in ov.get("prerequisite_evolutions", erec.get("prerequisite_evolutions") or [])]
+                if erec.get("twinned_only") and not is_twinned_sum:
+                    track(
+                        z3.BoolVal(False),
+                        "A_EVOLUTION_01",
+                        f"Eidolon evolution '{erec['name']}' requires Twinned Summoner archetype.",
+                    )
+                evo_align = erec.get("alignment_restriction")
+                if evo_align:
+                    allowed_evo = parse_alignment_req(str(evo_align))
+                    track(
+                        z3.Or([align_var == ALIGN_IDX[a] for a in sorted(allowed_evo)]),
+                        "A_EVOLUTION_01",
+                        f"Eidolon evolution '{erec['name']}' alignment restriction '{evo_align}' incompatible with build alignment.",
+                    )
+                min_e_cha = erec.get("min_eidolon_cha")
+                if min_e_cha is not None and eid.claimed_fused_mental_stats is not None:
+                    track(
+                        z3.IntVal(int(eid.claimed_fused_mental_stats[2])) >= int(min_e_cha),
+                        "A_EVOLUTION_01",
+                        f"Eidolon evolution '{erec['name']}' requires Eidolon Cha >= {min_e_cha}.",
+                    )
                 resolved_evos.append((erec, cost, min_lvl, req_forms, prereqs))
 
             base_free_evos = BASE_FORM_FREE_EVOLUTIONS.get(eid.base_form.lower(), set())
@@ -2958,6 +3836,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 )
 
         if eid.is_synthesist_fused:
+            is_synthesist = ("archetype:summoner:synthesist" in active_arch_ids) or any("synthesist" in aid for aid in active_arch_ids)
+            track(
+                z3.BoolVal(is_synthesist),
+                "A_EVOLUTION_01",
+                "Fused Eidolon (is_synthesist_fused=True) requires Synthesist Summoner archetype (UM p. 80).",
+            )
             if eid.claimed_fused_physical_stats is not None:
                 phys_ok = (eid.eidolon_physical_stats is not None) and (
                     tuple(int(x) for x in eid.claimed_fused_physical_stats) == tuple(int(x) for x in eid.eidolon_physical_stats)
@@ -2997,6 +3881,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             + (norm_levels.get("class:inquisitor", 0) if "archetype:inquisitor:sacred-huntsmaster" in active_arch_ids else 0)
             + (max(0, norm_levels.get("class:sorcerer", 0) - 3) if "archetype:sorcerer:wildblooded-sylvan" in active_arch_ids else 0)
         )
+        if comp.has_boon_companion:
+            track(
+                z3.BoolVal("boon companion" in spec_feat_lowers),
+                "A_MULTIBODY_03",
+                "Companion has_boon_companion=True requires owning Boon Companion feat.",
+            )
+        track(
+            z3.And(z3.IntVal(comp.claimed_edl) >= 1, z3.IntVal(base_edl) >= 1),
+            "A_MULTIBODY_03",
+            f"Animal Companion requires base_edl >= 1 and claimed_edl >= 1 (base={base_edl}, claimed={comp.claimed_edl}).",
+        )
         max_edl = min(spec.level, base_edl + (4 if comp.has_boon_companion else 0)) if base_edl > 0 else 0
         track(
             z3.IntVal(comp.claimed_edl) <= max_edl,
@@ -3017,25 +3912,37 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     track(z3.BoolVal(False), "A_MULTIBODY_03", f"Companion with Int {comp.companion_int} < 3 cannot take non-Animal feat '{cfeat}' (CRB p. 53 FAQ).")
         comp_slot_counts: Dict[str, int] = {}
         forbidden_slots_used: Set[str] = set()
+        bform_comp = (comp.body_form or "quadruped").strip().lower()
+        chart_forbidden = ANIMAL_ARCHIVE_FORBIDDEN_SLOTS.get(bform_comp, set())
         for eq in comp.items:
             _check_equipment_pricing_and_slots(eq, owner_label="Companion", wbl_axiom="A_MULTIBODY_01")
             sl = (eq.slot or "slotless").lower()
             if sl not in ("slotless", "weapon", "none"):
                 comp_slot_counts[sl] = comp_slot_counts.get(sl, 0) + 1
-            if comp.body_form.lower() == "quadruped" and sl in QUADRUPED_FORBIDDEN_SLOTS:
+            if sl in NONHUMANOID_UNCONDITIONAL_FORBIDDEN_SLOTS and bform_comp in ANIMAL_ARCHIVE_FORBIDDEN_SLOTS:
+                track(
+                    z3.BoolVal(False),
+                    "A_MULTIBODY_03",
+                    f"Non-humanoid companion ('{comp.body_form}') cannot equip '{sl}' slot item '{eq.name}' (Animal Archive p. 20).",
+                )
+            elif sl in chart_forbidden:
                 forbidden_slots_used.add(sl)
         for sl, cnt in comp_slot_counts.items():
             cap = 2 if sl == "ring" else 1
             if cnt > cap:
                 track(z3.BoolVal(False), "A_MULTIBODY_03", f"Companion body slot '{sl}' count {cnt} exceeds cap {cap}.")
-        if comp.body_form.lower() == "quadruped" and forbidden_slots_used:
-            extra_slot_feats = sum(1 for cf in comp.feats if cf.strip().lower() == "extra item slot")
-            if comp.has_extra_item_slot and extra_slot_feats == 0:
-                extra_slot_feats = 1
+        extra_slot_feats = sum(1 for cf in comp.feats if cf.strip().lower() == "extra item slot")
+        if comp.has_extra_item_slot and extra_slot_feats == 0:
+            track(
+                z3.BoolVal(False),
+                "A_MULTIBODY_03",
+                "Companion has_extra_item_slot=True requires 'Extra Item Slot' feat in companion.feats.",
+            )
+        if forbidden_slots_used:
             track(
                 z3.IntVal(len(forbidden_slots_used)) <= extra_slot_feats,
                 "A_MULTIBODY_03",
-                f"Quadruped companion uses {len(forbidden_slots_used)} forbidden slot(s) {sorted(forbidden_slots_used)} with {extra_slot_feats} Extra Item Slot feat(s) (Animal Archive p. 20).",
+                f"{comp.body_form} companion uses {len(forbidden_slots_used)} forbidden slot(s) {sorted(forbidden_slots_used)} with {extra_slot_feats} Extra Item Slot feat(s) (Animal Archive p. 20).",
             )
 
     # Unified Multi-Body WBL check (PC + Eidolon + Companion <= wbl_cap)
@@ -3043,7 +3950,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     comp_gold = sum(e.cost_gp for e in spec.companion.items) if spec.companion is not None else 0
     if spec.eidolon is not None or spec.companion is not None:
         track(
-            z3.IntVal(pc_gold + eid_gold + comp_gold) <= wbl_cap,
+            z3.IntVal(pc_gold + eid_gold + comp_gold + onyx_cost_gp) <= wbl_cap,
             "A_MULTIBODY_01",
             f"Unified PC ({pc_gold} gp) + Eidolon ({eid_gold} gp) + Companion ({comp_gold} gp) exceeds single shared WBL cap ({wbl_cap} gp).",
         )
@@ -3051,6 +3958,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # B2. Leadership Cohort & Animate Dead HD Pool (A_MULTIBODY_04)
     if spec.cohort_claim is not None:
         coh = spec.cohort_claim
+        track(
+            z3.BoolVal(coh.has_leadership_feat and ("leadership" in spec_feat_lowers or "vile leadership" in spec_feat_lowers)),
+            "A_MULTIBODY_04",
+            "Leadership Cohort requires has_leadership_feat=True and owning Leadership (or Vile Leadership) feat (CRB p. 130).",
+        )
         track(
             z3.IntVal(spec.level) >= 7,
             "A_MULTIBODY_04",
@@ -3061,6 +3973,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_MULTIBODY_04",
             f"Leadership cohort level ({coh.cohort_level}) must lie in [1, {spec.level - 2}] (CRB p. 139).",
         )
+        if coh.items:
+            for eq in coh.items:
+                _check_equipment_pricing_and_slots(eq, owner_label="Cohort", wbl_axiom="A_MULTIBODY_01")
+            coh_npc_cap = NPC_HEROIC_WBL_TABLE.get(max(1, min(20, int(coh.cohort_level))), 150000)
+            coh_gold = sum(e.cost_gp for e in coh.items)
+            track(
+                z3.IntVal(coh_gold) <= coh_npc_cap,
+                "A_MULTIBODY_04",
+                f"Cohort L{coh.cohort_level} gear ({coh_gold} gp) exceeds Heroic NPC WBL cap {coh_npc_cap} gp (CRB p. 454).",
+            )
         if coh.cohort_alignment:
             ca = coh.cohort_alignment.strip().upper()
             if ca not in ALIGN_IDX:
@@ -3081,6 +4003,28 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
     if spec.animate_dead_claim is not None:
         ad = spec.animate_dead_claim
+        ad_sp = catalog.resolve_spell("Animate Dead") or {}
+        ad_lists = ad_sp.get("class_levels") or {"cleric": 3, "oracle": 3, "sor": 4, "wiz": 4, "antipaladin": 3, "shaman": 3, "occultist": 3, "spiritualist": 3}
+        ad_caster_terms = []
+        for cid_c in base_caster_list:
+            col_c = CLASS_CASTING_PROFILE[cid_c][0]
+            s_l_ad = ad_lists.get(col_c)
+            if s_l_ad is not None:
+                req_c = CLASS_CASTING_PROFILE[cid_c][3].get(int(s_l_ad), 99)
+                if req_c <= 20:
+                    ad_caster_terms.append(z3.And(eff_clvl_expr[cid_c] >= req_c, z3.IntVal(ad.caster_level) <= eff_clvl_expr[cid_c]))
+        if ad_caster_terms:
+            track(
+                z3.Or(ad_caster_terms),
+                "A_MULTIBODY_04",
+                f"Animate Dead CL {ad.caster_level} requires a casting class with Animate Dead spell access and effective CL >= {ad.caster_level}.",
+            )
+        else:
+            track(
+                z3.BoolVal(False),
+                "A_MULTIBODY_04",
+                "Animate Dead requires a spellcasting class with Animate Dead on its spell list (CRB p. 241).",
+            )
         track(z3.IntVal(ad.caster_level) >= 1, "A_MULTIBODY_04", f"Animate Dead requires caster level >= 1 (got {ad.caster_level}).")
         track(
             z3.And(z3.IntVal(ad.single_cast_hd) >= 0, z3.IntVal(ad.total_controlled_hd) >= 0),
@@ -3088,21 +4032,36 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "Animate Dead single_cast_hd and total_controlled_hd must be >= 0.",
         )
         if ad.caster_level >= 1:
+            is_2x_tpl = ad.is_bloody_or_burning or ad.is_bloody or (ad.template or "").strip().lower() in ("bloody", "burning", "bloody_skeleton", "burning_skeleton")
+            eff_single_hd = (2 * ad.single_cast_hd) if is_2x_tpl else (ad.single_cast_hd + min(ad.single_cast_hd, max(0, int(ad.variant_bloody_or_burning_hd))))
+            eff_total_hd = (2 * ad.total_controlled_hd) if is_2x_tpl else (ad.total_controlled_hd + max(0, int(ad.variant_bloody_or_burning_hd)))
             single_cap = (4 if ad.has_desecrate else 2) * ad.caster_level
             total_cap = 4 * ad.caster_level
             track(
-                z3.IntVal(ad.single_cast_hd) <= single_cap,
+                z3.IntVal(eff_single_hd) <= single_cap,
                 "A_MULTIBODY_04",
-                f"Animate Dead single cast HD ({ad.single_cast_hd}) exceeds cap {single_cap} (desecrate={ad.has_desecrate}; CRB p. 241).",
+                f"Animate Dead effective single cast HD ({eff_single_hd}) exceeds cap {single_cap} (desecrate={ad.has_desecrate}; CRB p. 241).",
             )
             track(
-                z3.IntVal(ad.total_controlled_hd) <= total_cap,
+                z3.IntVal(eff_total_hd) <= total_cap,
                 "A_MULTIBODY_04",
-                f"Animate Dead total controlled HD ({ad.total_controlled_hd}) exceeds 4 * CL = {total_cap} (CRB p. 241).",
+                f"Animate Dead effective controlled HD ({eff_total_hd}) exceeds 4 * CL = {total_cap} (CRB p. 241 / Bestiary p. 251).",
             )
 
     # C. Summon Monster I-IX Claims (Caster Access, Superior Summoning, Sacred Summons, Protection from Evil)
     for sc in spec.summon_claims:
+        if sc.has_superior_summoning:
+            track(
+                z3.BoolVal("superior summoning" in spec_feat_lowers),
+                "A_SUMMON_01",
+                "SummonClaim has_superior_summoning=True requires owning Superior Summoning feat.",
+            )
+        if sc.has_sacred_summons:
+            track(
+                z3.BoolVal("sacred summons" in spec_feat_lowers),
+                "A_SUMMON_01",
+                "SummonClaim has_sacred_summons=True requires owning Sacred Summons feat.",
+            )
         if sc.is_summoner_sla:
             sla_max_lvl = min(9, (sum_lvl + 1) // 2) if sum_lvl >= 1 else 0
             track(
@@ -3206,7 +4165,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if cr.claimed_spellstrike_crit_mult is not None and cr.claimed_spellstrike_crit_mult > 2:
             track(z3.BoolVal(False), "A_COMBAT_04", f"Magus Spellstrike spell critical multiplier is ALWAYS x2, never x{cr.claimed_spellstrike_crit_mult} (Magus FAQ).")
 
-        # A_ATTACK_ECONOMY_01 (CEGAR Opt 2 hardened)
+        # A_ATTACK_ECONOMY_01 (CEGAR Opt 2 & Round 2 hardened)
         if cr.claimed_primary_natural_str_pct is not None and cr.claimed_primary_natural_str_pct > 100:
             nat_150_ok = (cr.total_natural_attacks == 1) and (not cr.has_manufactured) and (cr.claimed_primary_natural_str_pct <= 150)
             track(
@@ -3226,12 +4185,46 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_ATTACK_ECONOMY_01",
             f"Power Attack, Piranha Strike, and Deadly Aim cannot stack on the same attack (active={pa_ps_da_count}; CRB p. 121/131).",
         )
+        # Double Dex-to-damage block (Unchained Rogue Finesse Training + Agile weapon, or explicit multiple sources)
+        if len(cr.dex_to_dmg_sources) > 1:
+            track(
+                z3.BoolVal(False),
+                "A_ATTACK_ECONOMY_01",
+                f"Cannot stack multiple Dex-to-damage sources {cr.dex_to_dmg_sources} (Paizo Same-Ability FAQ).",
+            )
+        has_agile_weapon = any(
+            (e.slot or "").lower() == "weapon"
+            and ("agile" in [sa.strip().lower() for sa in (e.special_abilities or [])] or "agile " in e.name.strip().lower())
+            for e in all_claims
+        )
+        if norm_levels.get("class:unchained_rogue", 0) >= 3 and has_agile_weapon:
+            track(
+                z3.BoolVal(False),
+                "A_ATTACK_ECONOMY_01",
+                "Unchained Rogue 3+ Finesse Training cannot stack with an Agile weapon for double Dex-to-damage.",
+            )
         if cr.uses_slashing_or_fencing_grace:
-            grace_ok = (not cr.uses_twf) and (not cr.uses_spell_combat) and (not cr.uses_two_handed_grip) and cr.has_free_hand
+            has_non_buckler_shield = any(
+                (e.slot or "").lower() == "shield" and "buckler" not in e.name.lower()
+                for e in all_claims
+            )
+            grace_ok = (not cr.uses_twf) and (not cr.uses_spell_combat) and (not cr.uses_two_handed_grip) and cr.has_free_hand and (not cr.offhand_shield_equipped) and (not has_non_buckler_shield)
             track(
                 z3.BoolVal(grace_ok),
                 "A_ATTACK_ECONOMY_01",
-                "Slashing Grace / Fencing Grace / Dervish Dance banned with TWF, Spell Combat, two-handed grip, or occupied off-hand (Paizo FAQ).",
+                "Slashing Grace / Fencing Grace / Dervish Dance banned with TWF, Spell Combat, two-handed grip, or offhand shield/occupied hand (Paizo FAQ).",
+            )
+        if cr.claimed_offhand_dmg_pct is not None and cr.claimed_offhand_dmg_pct > 50:
+            track(
+                z3.BoolVal("double slice" in spec_feat_lowers),
+                "A_ATTACK_ECONOMY_01",
+                f"TWF off-hand damage > 50% Str ({cr.claimed_offhand_dmg_pct}%) requires Double Slice feat (CRB p. 122).",
+            )
+        if cr.uses_twf and not cr.offhand_is_light and cr.twf_penalty is not None:
+            track(
+                z3.IntVal(cr.twf_penalty) <= -4,
+                "A_ATTACK_ECONOMY_01",
+                f"TWF with non-light off-hand weapon incurs at least -4 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
             )
         if cr.is_mounted_charge and (cr.attacks_on_charge > 1 or cr.spirited_charge_iteratives):
             has_ms_feat = ("mounted skirmisher" in spec_feat_lowers) and int(spec.skill_ranks.get("Ride", 0)) >= 14 and spec.level >= 14
@@ -3240,26 +4233,58 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_ATTACK_ECONOMY_01",
                 f"Mounted Charge iteratives/pounce require Mounted Skirmisher (Ride >= 14, level >= 14; level={spec.level}, ride={spec.skill_ranks.get('Ride', 0)}; CRB p. 202).",
             )
-        if cr.weapon_grip is not None:
-            wg = cr.weapon_grip.strip().lower()
-            if wg == "1h":
-                if cr.claimed_str_pct is not None:
+        if cr.uses_spirited_charge:
+            track(
+                z3.BoolVal(("spirited charge" in spec_feat_lowers) and cr.is_mounted_charge),
+                "A_ATTACK_ECONOMY_01",
+                "Spirited Charge multiplier requires owning Spirited Charge feat and executing a mounted charge (CRB p. 134).",
+            )
+        wg = cr.weapon_grip.strip().lower() if cr.weapon_grip is not None else None
+        if cr.is_lance and wg == "1h":
+            track(
+                z3.BoolVal(cr.is_mounted_charge or cr.is_mounted),
+                "A_ATTACK_ECONOMY_01",
+                "A Lance can be wielded one-handed ONLY while mounted (CRB p. 143).",
+            )
+        if wg == "light":
+            if cr.active_power_attack and not cr.is_unarmed_or_natural:
+                if cr.claimed_pa_pct is None or cr.claimed_pa_pct > 0:
                     track(
-                        z3.IntVal(cr.claimed_str_pct) <= 100,
+                        z3.BoolVal(False),
                         "A_ATTACK_ECONOMY_01",
-                        f"1H weapon (including 1H mounted Lance) caps at 1.0x (100%) Str, got {cr.claimed_str_pct}% (Paizo Lance FAQ).",
+                        f"Power Attack grants NO bonus damage on light weapons (claimed_pa_pct={cr.claimed_pa_pct}; CRB p. 131).",
                     )
-                if cr.claimed_pa_pct is not None:
-                    track(
-                        z3.IntVal(cr.claimed_pa_pct) <= 100,
-                        "A_ATTACK_ECONOMY_01",
-                        f"1H weapon caps Power Attack at 1.0x (100%), got {cr.claimed_pa_pct}%.",
-                    )
-            elif wg == "2h" and cr.offhand_shield_equipped:
+        elif wg == "1h":
+            if cr.claimed_str_pct is not None:
+                track(
+                    z3.IntVal(cr.claimed_str_pct) <= 100,
+                    "A_ATTACK_ECONOMY_01",
+                    f"1H weapon (including 1H mounted Lance) caps at 1.0x (100%) Str, got {cr.claimed_str_pct}% (Paizo Lance FAQ).",
+                )
+            if cr.claimed_pa_pct is not None:
+                track(
+                    z3.IntVal(cr.claimed_pa_pct) <= 100,
+                    "A_ATTACK_ECONOMY_01",
+                    f"1H weapon caps Power Attack at 1.0x (100%), got {cr.claimed_pa_pct}%.",
+                )
+        elif wg == "2h":
+            if cr.offhand_shield_equipped:
                 track(
                     z3.BoolVal(False),
                     "A_ATTACK_ECONOMY_01",
                     "Cannot wield a 2H weapon/Lance while equipping an offhand shield.",
+                )
+            if cr.claimed_str_pct is not None:
+                track(
+                    z3.IntVal(cr.claimed_str_pct) <= 150,
+                    "A_ATTACK_ECONOMY_01",
+                    f"2H weapon caps at 1.5x (150%) Str, got {cr.claimed_str_pct}% (CRB p. 179).",
+                )
+            if cr.claimed_pa_pct is not None:
+                track(
+                    z3.IntVal(cr.claimed_pa_pct) <= 150,
+                    "A_ATTACK_ECONOMY_01",
+                    f"2H weapon caps Power Attack at 1.5x (150%), got {cr.claimed_pa_pct}% (CRB p. 131).",
                 )
         if cr.uses_vital_strike and (cr.uses_cleave or cr.uses_spring_attack or cr.action_kind == "full_attack" or cr.attack_count > 1):
             track(
@@ -3279,8 +4304,109 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_ATTACK_ECONOMY_01",
                 f"Furious Focus waives Power Attack penalty ONLY on the 1st attack, not {cr.furious_focus_exempt_attacks} attacks (APG p. 161).",
             )
+        elif cr.furious_focus_exempt_attacks >= 1:
+            track(
+                z3.BoolVal("furious focus" in spec_feat_lowers),
+                "A_ATTACK_ECONOMY_01",
+                "Furious Focus Power Attack penalty exemption requires owning Furious Focus feat (APG p. 161).",
+            )
+        if cr.manyshot_extra_arrows > 0:
+            track(
+                z3.BoolVal(cr.manyshot_extra_arrows <= 1 and cr.action_kind == "full_attack" and "manyshot" in spec_feat_lowers),
+                "A_ATTACK_ECONOMY_01",
+                f"Manyshot adds at most +1 extra arrow on a full_attack and requires Manyshot feat (got {cr.manyshot_extra_arrows}; CRB p. 130).",
+            )
+        if cr.uses_clustered_shots:
+            track(
+                z3.BoolVal(cr.action_kind == "full_attack" and "clustered shots" in spec_feat_lowers),
+                "A_ATTACK_ECONOMY_01",
+                f"Clustered Shots requires full_attack action and Clustered Shots feat (got action_kind='{cr.action_kind}'; UC p. 93).",
+            )
+        # Natural-only full-attack count (no BAB iteratives!) & Manufactured full-attack bound (Haste max +1, Flurry vs TWF, Rapid Shot ranged-only)
+        if not cr.has_manufactured and cr.total_natural_attacks > 0:
+            nat_haste = 1 if cr.haste_extra_kind == "natural_primary" else 0
+            track(
+                z3.IntVal(cr.attack_count) <= cr.total_natural_attacks + nat_haste,
+                "A_COMBAT_02",
+                f"Natural-only attack count ({cr.attack_count}) exceeds total_natural_attacks ({cr.total_natural_attacks}) + haste ({nat_haste}); natural weapons never gain BAB iteratives (CRB p. 302).",
+            )
+        if cr.has_manufactured and cr.action_kind == "full_attack" and cr.attack_count > 1:
+            bab_iter = 1 + max(0, (computed_bab - 1) // 5)
+            if cr.uses_flurry and cr.uses_twf:
+                track(
+                    z3.BoolVal(False),
+                    "A_ATTACK_ECONOMY_03",
+                    "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack.",
+                )
+            twf_off = (
+                1
+                + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
+                + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
+            ) if cr.uses_twf else 0
+            has_ranged_item = any(
+                any(rk in e.name.lower() for rk in ("bow", "crossbow", "sling", "pistol", "musket", "rifle", "gun", "firearm", "javelin", "dart"))
+                for e in all_claims
+            )
+            has_melee_item = any(
+                (e.slot or "").lower() == "weapon"
+                and not any(rk in e.name.lower() for rk in ("bow", "crossbow", "sling", "pistol", "musket", "rifle", "gun", "firearm", "javelin", "dart"))
+                for e in all_claims
+            )
+            is_melee_routine = (wg in ("1h", "2h", "light")) or cr.uses_two_handed_grip or (has_melee_item and not has_ranged_item)
+            rapid_shot_extra = 1 if ("rapid shot" in spec_feat_lowers and not is_melee_routine) else 0
+            max_mfg_atks = bab_iter + 1 + twf_off + rapid_shot_extra
+            if cr.attack_count > max_mfg_atks:
+                if "rapid shot" in spec_feat_lowers and is_melee_routine and cr.attack_count == max_mfg_atks + 1:
+                    atk_ax = "A_ATTACK_ECONOMY_04"
+                elif (norm_levels.get("class:monk", 0) + norm_levels.get("class:unchained_monk", 0) > 0) and cr.uses_twf:
+                    atk_ax = "A_ATTACK_ECONOMY_03"
+                else:
+                    atk_ax = "A_ATTACK_ECONOMY_02"
+                track(
+                    z3.BoolVal(False),
+                    atk_ax,
+                    f"Full-attack count ({cr.attack_count}) exceeds legal maximum {max_mfg_atks} (BAB_iter={bab_iter} + 1_haste_max + twf={twf_off} + rapid_shot={rapid_shot_extra}).",
+                )
+        if cr.action_kind == "aoo":
+            dex_mod_aoo = (ability_expr_at("dex", spec.level) - 10) / 2
+            has_cr_feat = "combat reflexes" in spec_feat_lowers
+            has_fort_wpn = any(
+                "fortuitous" in [sa.strip().lower() for sa in (e.special_abilities or [])] or "fortuitous" in e.name.lower()
+                for e in all_claims
+            )
+            base_aoo = (1 + z3.If(dex_mod_aoo > 0, dex_mod_aoo, z3.IntVal(0))) if has_cr_feat else z3.IntVal(1)
+            max_aoo_budget = base_aoo + z3.IntVal(1 if has_fort_wpn else 0)
+            track(
+                z3.IntVal(cr.attack_count) <= max_aoo_budget,
+                "A_ATTACK_ECONOMY_01",
+                f"AoO count ({cr.attack_count}) exceeds Combat Reflexes + Fortuitous round budget (CRB p. 180).",
+            )
 
-    # E. Tier 3 Exploit-Loop Guards (A_EXPLOIT_01: Paragon Surge, Blood Money, Simulacrum, Army Across Time + Coven)
+    # D2. Alchemist Bomb & Discovery Claims
+    if spec.alchemist_bomb_claim is not None:
+        abm = spec.alchemist_bomb_claim
+        alch_lvl = norm_levels.get("class:alchemist", 0)
+        bombs_replaced = "class_feature:alchemist:bombs" in all_replaced_features
+        if abm.uses_fast_bombs or abm.bombs_per_round > 1:
+            track(
+                z3.BoolVal(alch_lvl >= 8 and not bombs_replaced),
+                "A_ATTACK_ECONOMY_01",
+                f"Fast Bombs / >1 bomb/round ({abm.bombs_per_round}) requires Alchemist level >= 8 with unreplaced Bombs (alch={alch_lvl}; APG p. 30).",
+            )
+        if abm.targeted_admixture_active:
+            track(
+                z3.And(z3.IntVal(abm.splash_dmg) == 0, z3.IntVal(abm.int_dmg_mult) <= 2),
+                "A_MODIFIER_01",
+                f"Targeted Bomb Admixture forbids splash damage (got {abm.splash_dmg}) and caps Int mult <= 2 (UC p. 244).",
+            )
+        else:
+            track(
+                z3.IntVal(abm.int_dmg_mult) <= 1,
+                "A_STACKING_01",
+                f"Alchemist bomb Int-to-damage multiplier ({abm.int_dmg_mult}x) caps at 1x without Targeted Bomb Admixture (Throw Anything does not double Int).",
+            )
+
+    # E. Tier 3 Exploit-Loop Guards (A_EXPLOIT_01..02: Paragon Surge, Blood Money, Simulacrum, Army Across Time + Coven)
     if spec.exploit_claim is not None:
         ex = spec.exploit_claim
         ps_pol = catalog.exploit_loop_policies.get("paragon_surge", {})
@@ -3319,6 +4445,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_EXPLOIT_01",
             f"Army Across Time + Coven CL bonus (+{ex.army_across_time_coven_cl_bonus}) exceeds cap +{aat_max_bonus}.",
         )
+        if ex.army_across_time_coven_cl_bonus > 0:
+            has_coven_access = (
+                norm_levels.get("class:witch", 0) >= 1
+                or norm_levels.get("class:shaman", 0) >= 1
+                or any(sp.strip().lower() == "army across time" for _, sp in spec.spells_cast)
+            ) and max_caster_lvl >= 1
+            track(
+                z3.BoolVal(has_coven_access),
+                "A_EXPLOIT_02",
+                "Army Across Time + Coven CL bonus requires Witch Coven Hex / Army Across Time casting access and non-zero caster level.",
+            )
 
     # F. Tier 4 Occult / Psychic / Kineticist (A_OCCULT_01)
     if spec.occult_claim is not None:
@@ -3353,6 +4490,22 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 max_round_burn = 7
             daily_burn_cap = 3 + max(0, oc.con_mod)
             expected_nonlethal = klvl * oc.total_burn_today
+            int_buf_cap = (1 if klvl >= 6 else 0) + (1 if klvl >= 11 else 0) + (1 if klvl >= 16 else 0)
+            track(
+                z3.And(z3.IntVal(oc.internal_buffer_used) >= 0, z3.IntVal(oc.internal_buffer_used) <= int_buf_cap),
+                "A_OCCULT_01",
+                f"Kineticist L{klvl} Internal Buffer used ({oc.internal_buffer_used}) exceeds cap {int_buf_cap} (1@L6, 2@L11, 3@L16; OA p. 12).",
+            )
+            gmode = (oc.gather_power_mode or "none").strip().lower()
+            inf_spec = ((klvl - 2) // 3) if klvl >= 5 else 0
+            eff_inf_burn = max(0, int(oc.raw_infusion_burn) - inf_spec)
+            gather_red = (1 if gmode == "move" else (2 if gmode == "full_round" else (3 if gmode == "full_plus_move" else 0))) + (1 if (klvl >= 11 and gmode != "none") else 0)
+            min_round_burn = max(0, eff_inf_burn + int(oc.raw_composite_burn) + int(oc.raw_metakinesis_burn) - gather_red - int(oc.internal_buffer_used))
+            track(
+                z3.IntVal(oc.burn_this_round) >= min_round_burn,
+                "A_OCCULT_01",
+                f"Kineticist burn_this_round ({oc.burn_this_round}) below minimum net burn {min_round_burn} (Infusion Spec reduces infusion burn only; OA p. 12).",
+            )
             track(
                 z3.And(z3.IntVal(oc.burn_this_round) >= 0, z3.IntVal(oc.burn_this_round) <= max_round_burn),
                 "A_OCCULT_01",
@@ -3373,7 +4526,6 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_OCCULT_01",
                 f"Kineticist nonlethal burn damage ({oc.claimed_nonlethal_burn}) must equal level ({klvl}) * total_burn ({oc.total_burn_today}) = {expected_nonlethal} (OA p. 12).",
             )
-            gmode = (oc.gather_power_mode or "none").strip().lower()
             if gmode != "none":
                 has_equipped_shield = any((e.slot or "").lower() == "shield" for e in all_claims)
                 track(
@@ -3394,7 +4546,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         f"Kineticist Gather Power ({gmode}) consumes the round's actions and cannot fire on the same round (OA p. 11).",
                     )
 
-    # G. Tier 4 Mythic Adventures (A_MYTHIC_01)
+    # G. Tier 4 Mythic Adventures (A_MYTHIC_01 & A_MYTHIC_02)
     if spec.mythic_claim is not None:
         mc = spec.mythic_claim
         track(
@@ -3407,6 +4559,27 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 z3.IntVal(mc.mythic_tier) >= 1,
                 "A_MYTHIC_01",
                 f"Mythic feat requires mythic tier >= 1 (tier={mc.mythic_tier}; MA p. 59).",
+            )
+        if mc.mythic_tier == 0:
+            track(
+                z3.IntVal(mc.mythic_power_spent) == 0,
+                "A_MYTHIC_02",
+                f"Non-mythic (tier 0) character cannot spend mythic power ({mc.mythic_power_spent}).",
+            )
+            track(
+                z3.IntVal(mc.claimed_surge_die_sides) == 0,
+                "A_MYTHIC_02",
+                f"Non-mythic (tier 0) character has no surge die (claimed d{mc.claimed_surge_die_sides}).",
+            )
+            track(
+                z3.IntVal(mc.mythic_paths_count) == 0,
+                "A_MYTHIC_02",
+                f"Non-mythic (tier 0) character cannot have {mc.mythic_paths_count} mythic path(s).",
+            )
+            track(
+                z3.Not(z3.BoolVal(mc.amazing_initiative_used)),
+                "A_MYTHIC_02",
+                "Non-mythic (tier 0) character cannot use Amazing Initiative.",
             )
         if mc.mythic_tier >= 1:
             max_power = 3 + 2 * mc.mythic_tier
@@ -3457,6 +4630,48 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     if spec.pool_and_firearm_claim is not None:
         pf = spec.pool_and_firearm_claim
         ftype = (pf.firearm_type or "").strip().lower()
+        if pf.claims_gun_training_dex_to_dmg:
+            gt_ok = (norm_levels.get("class:gunslinger", 0) >= 5) or (
+                "archetype:fighter:trench-fighter" in active_arch_ids and norm_levels.get("class:fighter", 0) >= 3
+            )
+            track(
+                z3.BoolVal(gt_ok),
+                "A_POOL_01",
+                "Gun Training Dex-to-damage requires Gunslinger level >= 5 (or Trench Fighter >= 3; UC p. 11).",
+            )
+        if pf.claims_quick_clear_action is not None:
+            qc_act = pf.claims_quick_clear_action.strip().lower()
+            track(
+                z3.BoolVal(qc_act in ("standard", "move")),
+                "A_POOL_01",
+                f"Quick Clear deed requires standard or move action, never '{pf.claims_quick_clear_action}' (UC p. 9).",
+            )
+            if pf.current_grit is not None:
+                track(
+                    z3.IntVal(pf.current_grit) >= 1,
+                    "A_POOL_01",
+                    f"Quick Clear deed requires current_grit >= 1 (got {pf.current_grit}; UC p. 9).",
+                )
+        if pf.shots_per_round > 1:
+            bab_iter_pf = 1 + max(0, (computed_bab - 1) // 5)
+            rs_pf = 1 if "rapid shot" in spec_feat_lowers else 0
+            has_haste_pf = any(
+                "boots of speed" in e.name.lower() or "haste" in e.name.lower() or "speed" in [sa.strip().lower() for sa in (e.special_abilities or [])]
+                for e in all_claims
+            ) or any(sp.strip().lower() in ("haste", "blessing of fervor") for _, sp in spec.spells_cast) or (
+                spec.combat_routine is not None and spec.combat_routine.haste_extra_kind is not None
+            )
+            twf_pf = (
+                1
+                + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
+                + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
+            ) if pf.is_dual_wielding else 0
+            max_shots_pf = bab_iter_pf + rs_pf + (1 if has_haste_pf else 0) + twf_pf
+            track(
+                z3.IntVal(pf.shots_per_round) <= max_shots_pf,
+                "A_ATTACK_ECONOMY_01",
+                f"Firearm shots_per_round ({pf.shots_per_round}) exceeds legal attack budget {max_shots_pf} (BAB_iter={bab_iter_pf} + RS={rs_pf} + haste={1 if has_haste_pf else 0} + twf={twf_pf}).",
+            )
         if ftype == "early" and pf.claims_touch_ac:
             track(
                 z3.IntVal(pf.distance_ft) <= pf.range_increment_ft,
@@ -3601,6 +4816,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_ABILITY_TYPE_01",
                     f"Counterspelling applies only to true spells; '{kind}' cannot counterspell or be counterspelled (CRB p. 221-222).",
                 )
+                if spec.combat_routine is not None:
+                    cr_act = (spec.combat_routine.action_kind or "").strip().lower()
+                    track(
+                        z3.BoolVal(cr_act in ("ready_counterspell", "ready", "immediate_counterspell")),
+                        "A_ABILITY_TYPE_01",
+                        f"Counterspelling requires a readied action (or immediate Counterspell class/mythic ability), not '{spec.combat_routine.action_kind}' (CRB p. 207).",
+                    )
             if atc.uses_inside_antimagic_field:
                 track(
                     z3.BoolVal(is_nonmagical),
@@ -3664,11 +4886,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_INHERIT_01",
                     "Deadly Aim applies only to ranged weapon attacks, not touch-attack spells or rays (CRB p. 121; Paizo FAQ).",
                 )
-            if irc.volley_spell_rays >= 1:
+            if irc.volley_spell_rays >= 1 or irc.claimed_volley_precision_applications > 1:
                 track(
                     z3.IntVal(irc.claimed_volley_precision_applications) <= 1,
                     "A_INHERIT_01",
-                    f"A single volley spell ({irc.volley_spell_rays} rays) can apply precision damage at most once, not {irc.claimed_volley_precision_applications} times (Paizo Volley FAQ).",
+                    f"A single simultaneous volley ({irc.volley_spell_rays} rays / Manyshot) can apply precision damage at most once, not {irc.claimed_volley_precision_applications} times (Paizo Volley FAQ).",
                 )
 
             # 3. Unarmed Strike
@@ -3682,8 +4904,24 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             # 4. Maneuver Weapon Bonus
             if irc.claims_weapon_specific_bonus_on_maneuver:
                 mname = (irc.maneuver_name or "").strip().lower()
+                has_actual_maneuver_weapon = True
+                if mname not in ("trip", "disarm", "sunder") and irc.weapon_has_maneuver_quality:
+                    equipped_weapons = [e for e in all_claims if (e.slot or "").strip().lower() == "weapon"]
+                    if equipped_weapons:
+                        has_actual_maneuver_weapon = False
+                        for ew in equipped_weapons:
+                            ew_nm = ew.name.strip().lower()
+                            ew_sp = [s.strip().lower() for s in (ew.special_abilities or [])]
+                            if any(tok in ew_nm or any(tok in ab for ab in ew_sp) for tok in ("maneuver", "maneuvering", mname)):
+                                has_actual_maneuver_weapon = True
+                                break
+                            base_wnm = re.sub(r"\+\d+\s*", "", ew_nm).strip()
+                            w_rec = catalog.weapons.get(base_wnm) or catalog.weapons.get(f"weapon:{_slug(base_wnm)}")
+                            if w_rec and any(mname in str(p).lower() or "maneuver" in str(p).lower() for p in (w_rec.get("properties") or [])):
+                                has_actual_maneuver_weapon = True
+                                break
                 track(
-                    z3.BoolVal(mname in ("trip", "disarm", "sunder") or irc.weapon_has_maneuver_quality),
+                    z3.BoolVal((mname in ("trip", "disarm", "sunder")) or (irc.weapon_has_maneuver_quality and has_actual_maneuver_weapon)),
                     "A_INHERIT_01",
                     f"Weapon-specific bonuses apply to combat maneuver '{irc.maneuver_name}' only for trip, disarm, sunder, or maneuver-quality weapons (CRB p. 198; Paizo FAQ).",
                 )
@@ -3731,9 +4969,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "Multiple magical size-changing or polymorph effects do not stack (e.g., Enlarge Person cannot stack with Polymorph; CRB p. 212).",
                 )
 
-    # K. Defense & Bonus Stacking Ledger (A_STACKING_01, A_ABILITY_CAP_01)
+    # K. Defense & Bonus Stacking Ledger (A_STACKING_01..03, A_ABILITY_CAP_01, A_METAMAGIC_02, A_SPELL_06, A_CHRONO_02, A_MODIFIER_02)
     if spec.defense_ledger is not None:
         dl = spec.defense_ledger
+        seen_untyped_ab: Dict[Tuple[str, str], str] = {}
+        non_repl_abs: Dict[str, Set[str]] = {}
+        repl_abs: Dict[str, Set[str]] = {}
         # 1. Same ability modifier NEVER added twice to AC or Saves (Paizo FAQ #v5748eaic9sgk)
         ac_mods_norm = [m.strip().lower() for m in dl.ac_ability_mods if m.strip()]
         if len(ac_mods_norm) != len(set(ac_mods_norm)):
@@ -3742,6 +4983,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_STACKING_01",
                 f"Same ability modifier cannot be added twice to AC ({dl.ac_ability_mods}; Paizo FAQ #v5748eaic9sgk).",
             )
+        for m in ac_mods_norm:
+            seen_untyped_ab.setdefault(("ac", m), "ac_ability_mods")
+            non_repl_abs.setdefault("ac", set()).add(m)
         for sv_name, mods_list in (dl.save_ability_mods or {}).items():
             sv_norm = [m.strip().lower() for m in mods_list if m.strip()]
             if len(sv_norm) != len(set(sv_norm)):
@@ -3750,6 +4994,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_STACKING_01",
                     f"Same ability modifier cannot be added twice to {sv_name.upper()} save ({mods_list}; Paizo FAQ #v5748eaic9sgk).",
                 )
+            sv_k = sv_name.strip().lower()
+            sv_targets = ("fort", "ref", "will") if sv_k in ("allsaves", "all_saves", "allsavingthrows", "saves") else (sv_k,)
+            for sv_t in sv_targets:
+                for m in sv_norm:
+                    seen_untyped_ab.setdefault((sv_t, m), f"save_ability_mods[{sv_name}]")
+                    non_repl_abs.setdefault(sv_t, set()).add(m)
 
         # 2. Monk AC Bonus disabled in armor, shield, or medium/heavy load
         wearing_armor_eff = dl.wearing_armor or any((e.slot or "").lower() == "armor" for e in all_claims)
@@ -3762,12 +5012,60 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Monk AC Bonus is disabled when wearing armor ({wearing_armor_eff}), using a shield ({using_shield_eff}), or carrying {load_norm} load (CRB p. 57).",
             )
 
-        # 3. Armor Max Dexterity cap
-        if dl.armor_max_dex is not None and dl.claimed_dex_to_ac is not None:
+        # 3. Armor Max Dexterity cap (infer from equipped armor & Tower Shield when omitted)
+        _armor_max_dex_fallback = {
+            "full plate": 1, "half-plate": 0, "half plate": 0, "splint mail": 0,
+            "banded mail": 1, "agile half-plate": 0, "tatami-do": 3, "stoneplate": 1,
+            "hellknight plate": 1, "breastplate": 3, "agile breastplate": 3,
+            "chainmail": 2, "scale mail": 3, "hide": 4, "chain shirt": 4,
+            "studded leather": 5, "leather": 6, "padded": 8, "haramaki": 99, "silken ceremonial": 99,
+        }
+        ftr_lvl_k = norm_levels.get("class:fighter", 0)
+        armor_train_bonus = 0
+        if ftr_lvl_k >= 3 and "class_feature:fighter:armor_training" not in all_replaced_features:
+            armor_train_bonus = min(4, (ftr_lvl_k + 1) // 4)
+        derived_armor_max_dex: Optional[int] = None
+        for eq in all_claims:
+            sl_l = (eq.slot or "").strip().lower()
+            nm_l = (eq.name or "").strip().lower()
+            if "tower shield" in nm_l:
+                derived_armor_max_dex = 2 if derived_armor_max_dex is None else min(derived_armor_max_dex, 2)
+            if sl_l == "armor":
+                base_md: Optional[int] = None
+                clean_nm = re.sub(r"\+\d+", "", nm_l)
+                for w_drop in ("mithral", "adamantine", "darkleaf", "dragonhide", "masterwork", "mwk", "wild"):
+                    clean_nm = re.sub(rf"\b{w_drop}\b", " ", clean_nm)
+                clean_nm = re.sub(r"\s+", " ", clean_nm).strip()
+                a_rec = catalog.armors.get(clean_nm) or catalog.armors.get(f"armor:{_slug(clean_nm)}")
+                if not a_rec:
+                    best_len = 0
+                    for ak, av in catalog.armors.items():
+                        if not ak.startswith("armor:") and len(ak) > best_len and ak in nm_l:
+                            a_rec = av
+                            best_len = len(ak)
+                if a_rec and a_rec.get("max_dex") is not None:
+                    base_md = int(a_rec["max_dex"])
+                else:
+                    for ak, amd in sorted(_armor_max_dex_fallback.items(), key=lambda x: -len(x[0])):
+                        if ak in nm_l:
+                            base_md = amd
+                            break
+                if base_md is not None:
+                    if eq.is_mithral or "mithral" in nm_l:
+                        base_md += 2
+                    base_md += armor_train_bonus
+                    derived_armor_max_dex = base_md if derived_armor_max_dex is None else min(derived_armor_max_dex, base_md)
+        if dl.armor_max_dex is not None and derived_armor_max_dex is not None:
+            eff_max_dex: Optional[int] = min(int(dl.armor_max_dex), derived_armor_max_dex)
+        elif dl.armor_max_dex is not None:
+            eff_max_dex = int(dl.armor_max_dex)
+        else:
+            eff_max_dex = derived_armor_max_dex
+        if eff_max_dex is not None and dl.claimed_dex_to_ac is not None:
             track(
-                z3.IntVal(dl.claimed_dex_to_ac) <= int(dl.armor_max_dex),
+                z3.IntVal(dl.claimed_dex_to_ac) <= eff_max_dex,
                 "A_STACKING_01",
-                f"Claimed Dex-to-AC (+{dl.claimed_dex_to_ac}) exceeds armor Max Dexterity cap (+{dl.armor_max_dex}; CRB p. 150).",
+                f"Claimed Dex-to-AC (+{dl.claimed_dex_to_ac}) exceeds armor Max Dexterity cap (+{eff_max_dex}; CRB p. 150).",
             )
 
         # 4. Non-ability enhancement & inherent caps
@@ -3791,82 +5089,295 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Inherent bonuses apply only to ability scores, not non-ability targets (+{dl.claimed_non_ability_inherent}; CRB p. 15).",
             )
 
-        # 5. BonusLedgerEntry stacking resolution (same-source untyped, insight, and penalty max/worst-wins)
-        seen_untyped_ab: Dict[Tuple[str, str], str] = {}
+        # Uncanny Dodge & Polymorph status for AC/Save ledger validation
+        has_uncanny_dodge_k = False
+        for cid_ud, lvl_ud in norm_levels.items():
+            if lvl_ud <= 0:
+                continue
+            for fobj in resolved_classes[cid_ud].get("features", []):
+                fnm_u = (fobj.get("name") or "").lower()
+                fid_u = fobj.get("id") or ""
+                if "uncanny dodge" in fnm_u and int(fobj.get("min_level", 1)) <= lvl_ud and fid_u not in all_replaced_features:
+                    has_uncanny_dodge_k = True
+                    break
+            if (
+                (cid_ud in ("class:barbarian", "class:unchained_barbarian") and lvl_ud >= 2 and f"class_feature:{cid_ud.split(':', 1)[1]}:uncanny_dodge" not in all_replaced_features)
+                or (cid_ud in ("class:rogue", "class:unchained_rogue", "class:ninja") and lvl_ud >= 4 and f"class_feature:{cid_ud.split(':', 1)[1]}:uncanny_dodge" not in all_replaced_features)
+                or (cid_ud == "class:stalwart_defender" and lvl_ud >= 1)
+            ):
+                has_uncanny_dodge_k = True
+        polymorph_active_flag = bool(spec.combat_routine and spec.combat_routine.polymorph_active) or any(
+            bool(i.is_polymorphed_melded_gear) for i in all_inherited_rule_claims
+        )
+        has_wild_armor = any(
+            ("wild" in (e.name or "").lower() or any("wild" in str(sa).lower() for sa in (e.special_abilities or [])))
+            for e in all_claims
+            if (e.slot or "").lower() in ("armor", "shield")
+        )
+        has_familiar_access = has_companion_or_familiar or any(
+            norm_levels.get(fc_k, 0) > 0 for fc_k in ("class:witch", "class:wizard", "class:shaman", "class:magus", "class:sorcerer", "class:arcanist", "class:bloodrager")
+        ) or any("familiar" in rf["name"].lower() or "arcane bond" in rf["name"].lower() for rf in resolved_feats.values())
+        trait_names_lower = {t.strip().lower() for t in (spec.traits or [])}
+
+        def _is_max_only_pool(t_name: str) -> bool:
+            return t_name == "dr" or t_name.startswith("resist") or t_name in ("energy_resist", "energyresist", "temphp", "temp_hp")
+
+        # 5. BonusLedgerEntry stacking resolution (same-source untyped, insight, ability-mod, stat-replacement, and max-only pools)
         pos_typed_buckets: Dict[Tuple[str, str], int] = {}
         pos_stacking_buckets: Dict[Tuple[str, str, str], int] = {}
         pen_source_buckets: Dict[Tuple[str, str], int] = {}
+        rounds_per_lvl_buff_srcs: Set[str] = set()
         for be in dl.bonus_entries:
             tgt = (be.target or "ac").strip().lower()
             bt = (be.btype or "untyped").strip().lower()
             src = (be.source or "").strip().lower() or "_anonymous"
+            src_canon = re.sub(r"(?:\s*#\d+|\s*\(\d+\)|\s+_\d+|\s+\d+)$", "", src).strip() or "_anonymous"
+            src_words = src_canon.replace("_", " ")
             val = int(be.value)
-            if be.ability_mod and (bt in ("untyped", "dodge") or be.is_stat_replacement):
-                ab_m = be.ability_mod.strip().lower()
-                prev_src = seen_untyped_ab.get((tgt, ab_m))
-                if prev_src is not None:
+            expanded_tgts = ["fort", "ref", "will"] if tgt in ("allsaves", "all_saves", "allsavingthrows", "saves") else [tgt]
+
+            if eff_max_dex is not None and tgt in ("ac", "touchac", "touch_ac") and (be.ability_mod or "").strip().lower() == "dex" and val > 0:
+                track(
+                    z3.IntVal(val) <= eff_max_dex,
+                    "A_STACKING_01",
+                    f"Dex-to-AC entry (+{val} from '{src}') exceeds armor Max Dexterity cap (+{eff_max_dex}; CRB p. 150).",
+                )
+
+            if tgt in ("touchac", "touch_ac") and bt in ("armor", "armorenhancement", "shield", "shieldenhancement", "naturalarmor", "naturalarmorenhancement") and val > 0:
+                track(
+                    z3.BoolVal(False),
+                    "A_STACKING_01",
+                    f"Bonus type '{be.btype}' (+{val} from '{be.source}') does not apply to Touch AC (CRB p. 179).",
+                )
+
+            if tgt in ("flatfootedac", "flat_footed_ac") and val > 0 and (bt == "dodge" or (be.ability_mod or "").strip().lower() == "dex") and not has_uncanny_dodge_k:
+                track(
+                    z3.BoolVal(False),
+                    "A_STACKING_01",
+                    f"Dodge/Dex bonus (+{val} from '{be.source}') does not apply to Flat-Footed AC without Uncanny Dodge (CRB p. 179).",
+                )
+
+            if polymorph_active_flag and not has_wild_armor and tgt in ("ac", "flatfootedac", "flat_footed_ac") and bt in ("armor", "armorenhancement", "shield", "shieldenhancement") and val > 0:
+                if not any(tok in src_words for tok in ("mage armor", "shield spell", "force", "kinetic")):
                     track(
                         z3.BoolVal(False),
-                        "A_STACKING_01",
-                        f"Ability modifier '{ab_m}' added twice to '{tgt}' via '{prev_src}' and '{src}' (Paizo FAQ #v5748eaic9sgk).",
+                        "A_INHERIT_01",
+                        f"Melded physical {bt} bonus (+{val} from '{be.source}') does not apply during Polymorph without Wild property (CRB p. 212).",
+                    )
+
+            if tgt in ("dc", "spell_dc", "spelldc") and val > 0:
+                non_heighten_mm = ("empower", "maximize", "quicken", "widen", "reach", "still", "silent", "extend", "persistent", "intensified", "dazing", "bouncing", "piercing", "rimed", "toppling", "selective", "ectoplasmic", "merciful")
+                if any(mm in src_words for mm in non_heighten_mm) and "heighten" not in src_words:
+                    track(
+                        z3.BoolVal(False),
+                        "A_METAMAGIC_02",
+                        f"Non-Heighten metamagic ('{be.source}') never increases spell save DC (+{val}; CRB p. 113).",
+                    )
+
+            if tgt in ("spelldice", "spell_dice") and val > 0:
+                for sp_k, sp_cap in SPELL_MAX_DICE_CAP.items():
+                    if sp_k in src_words:
+                        intens_ok = ("intensified" in src_words) or any(
+                            (mc.spell_name or "").strip().lower() == sp_k and any("intensified" in mf.lower() for mf in (mc.metamagic_feats or []))
+                            for mc in (spec.metamagic_claims or [])
+                        )
+                        max_allowed_dice = sp_cap + (5 if intens_ok else 0)
+                        track(
+                            z3.IntVal(val) <= max_allowed_dice,
+                            "A_SPELL_06",
+                            f"Spell '{sp_k}' dice ({val}) exceeds printed cap ({sp_cap} + {5 if intens_ok else 0} Intensified; A_SPELL_06).",
+                        )
+                        break
+
+            for buff_sp in ROUNDS_PER_LEVEL_BUFF_SPELLS:
+                if buff_sp in src_words:
+                    rounds_per_lvl_buff_srcs.add(buff_sp)
+                    break
+
+            if tgt in ("initiative", "init") and val > 0 and not be.ability_mod:
+                if "improved initiative" in src_words:
+                    track(
+                        z3.BoolVal(any(rf["name"].strip().lower() == "improved initiative" for rf in resolved_feats.values()) and val <= 4),
+                        "A_MODIFIER_02",
+                        f"Initiative entry '{be.source}' (+{val}) requires Improved Initiative feat and is capped at +4.",
+                    )
+                elif "reactionary" in src_words:
+                    track(
+                        z3.BoolVal("reactionary" in trait_names_lower and val <= 2),
+                        "A_MODIFIER_02",
+                        f"Initiative entry '{be.source}' (+{val}) requires Reactionary trait and is capped at +2.",
+                    )
+                elif any(tk in src_words for tk in ("greensting", "compsognathus", "scorpion", "familiar")):
+                    track(
+                        z3.BoolVal(has_familiar_access and val <= 4),
+                        "A_MODIFIER_02",
+                        f"Familiar initiative bonus '{be.source}' (+{val}) requires familiar access and is capped at +4.",
+                    )
+                elif "forewarned" in src_words:
+                    wiz_arc_lvl = norm_levels.get("class:wizard", 0) + norm_levels.get("class:arcanist", 0)
+                    track(
+                        z3.BoolVal(wiz_arc_lvl > 0 and val <= max(1, wiz_arc_lvl // 2)),
+                        "A_MODIFIER_02",
+                        f"Diviner Forewarned bonus '{be.source}' (+{val}) requires Wizard levels (max +max(1, lvl//2)).",
+                    )
+                elif "heightened awareness" in src_words:
+                    track(
+                        z3.BoolVal(val <= 2),
+                        "A_MODIFIER_02",
+                        f"Heightened Awareness initiative bonus '{be.source}' (+{val}) is capped at +2.",
                     )
                 else:
-                    seen_untyped_ab[(tgt, ab_m)] = src
+                    init_backed = (
+                        any(rf["name"].strip().lower() in src_words for rf in resolved_feats.values())
+                        or any(tr_n in src_words for tr_n in trait_names_lower)
+                        or any(sp_n.strip().lower() in src_words for _, sp_n in spec.spells_cast)
+                        or any(_slug(eq.name).replace("_", " ") in src_words for eq in all_claims)
+                        or any(kw in src_words for kw in ("anticipate peril", "cunning initiative", "gunslinger initiative", "swashbuckler initiative", "dusty rose", "ioun"))
+                    )
+                    track(
+                        z3.BoolVal(init_backed and val <= 10),
+                        "A_MODIFIER_02",
+                        f"Initiative bonus '{be.source}' (+{val}) is ungrounded or exceeds lawful cap (must come from a verified feat, trait, spell, class feature, or item).",
+                    )
+
             if bt == "inherent" and tgt not in ABILITIES and val > 0:
                 track(
                     z3.BoolVal(False),
                     "A_ABILITY_CAP_01",
                     f"Inherent bonus (+{val}) cannot apply to non-ability target '{tgt}'.",
                 )
-            if val < 0 or bt == "penalty":
-                neg_v = -abs(val)
-                cur = pen_source_buckets.get((tgt, src))
-                pen_source_buckets[(tgt, src)] = neg_v if cur is None else min(cur, neg_v)
-            elif val > 0:
-                if bt in ("dodge", "circumstance", "untyped", "racial"):
-                    k_st = (tgt, bt, src)
-                    pos_stacking_buckets[k_st] = max(pos_stacking_buckets.get(k_st, 0), val)
-                else:
-                    k_ty = (tgt, bt)
-                    pos_typed_buckets[k_ty] = max(pos_typed_buckets.get(k_ty, 0), val)
 
-        for claim_key, claimed_val in (dl.claimed_bonus_totals or {}).items():
-            ck = claim_key.strip().lower()
-            if "_" in ck:
-                tgt_k, bt_k = ck.split("_", 1)
+            for t_exp in expanded_tgts:
+                if be.ability_mod:
+                    ab_m = be.ability_mod.strip().lower()
+                    if be.is_stat_replacement:
+                        repl_abs.setdefault(t_exp, set()).add(ab_m)
+                    else:
+                        non_repl_abs.setdefault(t_exp, set()).add(ab_m)
+                    prev_src = seen_untyped_ab.get((t_exp, ab_m))
+                    if prev_src is not None:
+                        track(
+                            z3.BoolVal(False),
+                            "A_STACKING_01",
+                            f"Ability modifier '{ab_m}' added twice to '{t_exp}' via '{prev_src}' and '{src}' (Paizo FAQ #v5748eaic9sgk).",
+                        )
+                    else:
+                        seen_untyped_ab[(t_exp, ab_m)] = src
+                elif be.is_stat_replacement:
+                    repl_abs.setdefault(t_exp, set()).add("_replaced")
+
+                if repl_abs.get(t_exp) and ("dex" in non_repl_abs.get(t_exp, set()) or "str" in non_repl_abs.get(t_exp, set())):
+                    track(
+                        z3.BoolVal(False),
+                        "A_STACKING_03",
+                        f"Stat replacement on '{t_exp}' replaces base Str/Dex modifier rather than stacking with it (Paizo FAQ).",
+                    )
+
+                if val < 0 or bt == "penalty":
+                    neg_v = -abs(val)
+                    cur = pen_source_buckets.get((t_exp, src_canon))
+                    pen_source_buckets[(t_exp, src_canon)] = neg_v if cur is None else min(cur, neg_v)
+                elif val > 0:
+                    if _is_max_only_pool(t_exp):
+                        pos_typed_buckets[(t_exp, "_max")] = max(pos_typed_buckets.get((t_exp, "_max"), 0), val)
+                        pos_typed_buckets[(t_exp, bt)] = max(pos_typed_buckets.get((t_exp, bt), 0), val)
+                    elif bt in ("dodge", "circumstance", "untyped", "racial"):
+                        k_st = (t_exp, bt, src_canon)
+                        pos_stacking_buckets[k_st] = max(pos_stacking_buckets.get(k_st, 0), val)
+                    else:
+                        k_ty = (t_exp, bt)
+                        pos_typed_buckets[k_ty] = max(pos_typed_buckets.get(k_ty, 0), val)
+
+        if rounds_per_lvl_buff_srcs:
+            budget_rnds = dl.precombat_rounds_spent if dl.precombat_rounds_spent is not None else 1
+            max_rnd_buffs = 0 if dl.precombat_rounds_spent == 0 else (budget_rnds + (1 if quicken_claim_count > 0 else 0))
+            track(
+                z3.IntVal(len(rounds_per_lvl_buff_srcs)) <= max_rnd_buffs,
+                "A_CHRONO_02",
+                f"Active rounds/level pre-combat buffs {sorted(rounds_per_lvl_buff_srcs)} ({len(rounds_per_lvl_buff_srcs)}) exceed round/action budget ({max_rnd_buffs}).",
+            )
+
+        def _parse_claim_key(raw_ck: str) -> Tuple[str, Optional[str]]:
+            ck_l = raw_ck.strip().lower()
+            if "_" in ck_l:
+                cand_t, cand_b = ck_l.rsplit("_", 1)
+                if cand_b in KNOWN_BONUS_TYPES:
+                    return cand_t, cand_b
+            return ck_l, None
+
+        parsed_claims = [(_parse_claim_key(k), int(v)) for k, v in (dl.claimed_bonus_totals or {}).items()]
+        allsaves_claims = {bt_k: cv for (tgt_k, bt_k), cv in parsed_claims if tgt_k in ("allsaves", "all_saves", "allsavingthrows", "saves")}
+
+        for (tgt_k, bt_k), claimed_val in parsed_claims:
+            # Map allsaves claims to save channels if testing allsaves standalone
+            check_targets = ["fort", "ref", "will"] if tgt_k in ("allsaves", "all_saves", "allsavingthrows", "saves") else [tgt_k]
+            for ck_t in check_targets:
+                # If both allsaves and an individual save claim are present, their sum cannot exceed the legal save cap
+                eff_claimed = claimed_val
+                if tgt_k in ("fort", "ref", "will") and bt_k in allsaves_claims:
+                    eff_claimed = claimed_val + allsaves_claims[bt_k]
+
+                if polymorph_active_flag and not has_wild_armor and ck_t in ("ac", "flatfootedac", "flat_footed_ac") and bt_k in ("armor", "armorenhancement", "shield", "shieldenhancement") and eff_claimed > 0:
+                    has_spell_armor_src = any(
+                        (be.target or "").strip().lower() in ("ac", "flatfootedac", "flat_footed_ac")
+                        and (be.btype or "").strip().lower() == bt_k
+                        and any(tok in (be.source or "").lower() for tok in ("mage armor", "mage_armor", "shield spell", "shield_spell", "force"))
+                        for be in dl.bonus_entries
+                    )
+                    if not has_spell_armor_src:
+                        track(
+                            z3.BoolVal(False),
+                            "A_INHERIT_01",
+                            f"Claimed melded '{tgt_k}_{bt_k}' (+{claimed_val}) invalid during Polymorph without Wild armor/shield.",
+                        )
+
                 if bt_k == "penalty":
-                    legal_pen = sum(v for (t, _), v in pen_source_buckets.items() if t == tgt_k)
+                    legal_pen = sum(v for (t, _), v in pen_source_buckets.items() if t == ck_t)
                     track(
-                        z3.IntVal(int(claimed_val)) >= legal_pen,
+                        z3.IntVal(eff_claimed) >= legal_pen,
                         "A_STACKING_01",
-                        f"Claimed penalty for '{tgt_k}' ({claimed_val}) stacks same-source penalties beyond worst-wins ({legal_pen}).",
+                        f"Claimed penalty for '{ck_t}' ({eff_claimed}) stacks same-source penalties beyond worst-wins ({legal_pen}).",
                     )
-                elif bt_k in ("dodge", "circumstance", "untyped", "racial"):
-                    legal_st = sum(v for (t, b, _), v in pos_stacking_buckets.items() if t == tgt_k and b == bt_k)
-                    track(
-                        z3.IntVal(int(claimed_val)) <= legal_st,
-                        "A_STACKING_01",
-                        f"Claimed {bt_k} bonus to '{tgt_k}' (+{claimed_val}) exceeds non-stacking same-source cap (+{legal_st}).",
-                    )
+                elif bt_k is not None:
+                    if _is_max_only_pool(ck_t):
+                        legal_max = pos_typed_buckets.get((ck_t, "_max"), 0)
+                        track(
+                            z3.IntVal(eff_claimed) <= legal_max,
+                            "A_STACKING_01",
+                            f"Claimed {bt_k} bonus to non-stacking pool '{ck_t}' (+{eff_claimed}) exceeds max-only cap (+{legal_max}).",
+                        )
+                    elif bt_k in ("dodge", "circumstance", "untyped", "racial"):
+                        legal_st = sum(v for (t, b, _), v in pos_stacking_buckets.items() if t == ck_t and b == bt_k)
+                        track(
+                            z3.IntVal(eff_claimed) <= legal_st,
+                            "A_STACKING_01",
+                            f"Claimed {bt_k} bonus to '{ck_t}' (+{eff_claimed}) exceeds non-stacking same-source cap (+{legal_st}).",
+                        )
+                    else:
+                        legal_ty = pos_typed_buckets.get((ck_t, bt_k), 0)
+                        track(
+                            z3.IntVal(eff_claimed) <= legal_ty,
+                            "A_STACKING_01",
+                            f"Claimed {bt_k} bonus to '{ck_t}' (+{eff_claimed}) exceeds non-stacking max (+{legal_ty}; CRB p. 208).",
+                        )
                 else:
-                    legal_ty = pos_typed_buckets.get((tgt_k, bt_k), 0)
+                    if _is_max_only_pool(ck_t):
+                        legal_pos = pos_typed_buckets.get((ck_t, "_max"), 0)
+                    else:
+                        legal_pos = (
+                            sum(v for (t, _), v in pos_typed_buckets.items() if t == ck_t)
+                            + sum(v for (t, _, _), v in pos_stacking_buckets.items() if t == ck_t)
+                        )
+                    legal_neg = sum(v for (t, _), v in pen_source_buckets.items() if t == ck_t)
+                    if ck_t == "cmb" and spec.combat_routine is not None and spec.combat_routine.active_power_attack:
+                        if not any("power" in src_p for (t_p, src_p) in pen_source_buckets if t_p == "cmb"):
+                            legal_neg -= (1 + computed_bab // 4)
+                    legal_total = legal_pos + legal_neg
                     track(
-                        z3.IntVal(int(claimed_val)) <= legal_ty,
+                        z3.IntVal(eff_claimed) <= legal_total,
                         "A_STACKING_01",
-                        f"Claimed {bt_k} bonus to '{tgt_k}' (+{claimed_val}) exceeds non-stacking max (+{legal_ty}; CRB p. 208).",
+                        f"Claimed total bonus to '{ck_t}' ({eff_claimed}) exceeds resolved ledger total ({legal_total}).",
                     )
-            else:
-                legal_pos = (
-                    sum(v for (t, _), v in pos_typed_buckets.items() if t == ck)
-                    + sum(v for (t, _, _), v in pos_stacking_buckets.items() if t == ck)
-                )
-                legal_neg = sum(v for (t, _), v in pen_source_buckets.items() if t == ck)
-                legal_total = legal_pos + legal_neg
-                track(
-                    z3.IntVal(int(claimed_val)) <= legal_total,
-                    "A_STACKING_01",
-                    f"Claimed total bonus to '{ck}' ({claimed_val}) exceeds resolved ledger total ({legal_total}).",
-                )
 
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!
@@ -3938,18 +5449,29 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     prec = catalog.resolve_feat(pname)
                     if prec and prec["id"] in feat_lvl_vars:
                         prereq_ids.append(prec["id"])
+                req_abs: List[Tuple[str, int]] = []
+                for ab_r, val_r in (frec.get("abilities") or {}).items():
+                    ab_out = ab_r
+                    req_v = int(val_r)
+                    if ab_r == "int" and fid in swash_sub_feats:
+                        if int(spec.base_abilities.get("int", 10)) + lv // 4 < req_v and int(spec.base_abilities.get("cha", 10)) + lv // 4 >= req_v:
+                            ab_out = "cha"
+                    req_abs.append((ab_out, req_v))
                 lean_scheduled_feats.append({
                     "id": fid,
                     "takenLevel": lv,
                     "selectionOrder": ord_i,
                     "firstLevelOnly": bool(frec.get("first_level_only")),
                     "prereqIds": prereq_ids,
+                    "requiredBab": int(frec.get("bab") or 0),
+                    "requiredAbilities": req_abs,
                 })
             lean_spell_casts = []
             for cid, sp_id, slvl_i, cast_ab, req_clvl in resolved_spell_claims:
                 eff_stat_v = m.eval(ability_expr_at(cast_ab, spec.level), model_completion=True).as_long()
                 eff_cl_v = m.eval(eff_clvl_expr[cid], model_completion=True).as_long()
                 lean_spell_casts.append({
+                    "classId": cid,
                     "spellId": sp_id,
                     "spellLevel": slvl_i,
                     "castingStat": eff_stat_v,
@@ -3971,6 +5493,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 wbl_cap=wbl_cap,
                 drawbacks=valid_drawback_count,
                 race_bonus_feats=race_bonus_feats,
+                use_fractional_bonuses=bool(spec.use_fractional_bonuses),
+                base_abilities=[(ab, int(spec.base_abilities.get(ab, 10))) for ab in ABILITIES],
+                inherent_bonuses=[
+                    (ab, int((spec.inherent_bonuses or {}).get(ab, 0)))
+                    for ab in ABILITIES
+                    if int((spec.inherent_bonuses or {}).get(ab, 0)) > 0
+                ],
+                skill_ranks=[(sk, int(rk)) for sk, rk in (spec.skill_ranks or {}).items()],
+                item_costs=[int(e.cost_gp) for e in all_claims],
             )
             result["lean_kernel_verified"] = lean_ok
             result["lean_kernel_message"] = lean_msg
@@ -4024,8 +5555,13 @@ def verify_certificate_in_lean_kernel_v2(
     wbl_cap: int,
     drawbacks: int = 0,
     race_bonus_feats: int = 1,
+    use_fractional_bonuses: bool = False,
+    base_abilities: Optional[List[Tuple[str, int]]] = None,
+    inherent_bonuses: Optional[List[Tuple[str, int]]] = None,
+    skill_ranks: Optional[List[Tuple[str, int]]] = None,
+    item_costs: Optional[List[int]] = None,
 ) -> Tuple[bool, str]:
-    """Emit a Lean 4.31.0 v0.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
+    """Emit a Lean 4.31.0 v1.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
     cls_strs = [
         f"{{ classId := {_lean_str(c['classId'])}, className := {_lean_str(c['className'])}, "
         f"levels := {c['levels']}, maxLevel := {c['maxLevel']}, babRate := {c['babRate']}, "
@@ -4045,11 +5581,14 @@ def verify_certificate_in_lean_kernel_v2(
             f"selectedSwaps := {_lean_str_list(a.get('selected_swaps', []))}, "
             f"unchainedMonkCompatible := {um_compat} }}"
         )
-    sf_strs = [
-        f"{{ id := {_lean_str(f['id'])}, takenLevel := {f['takenLevel']}, selectionOrder := {f['selectionOrder']}, "
-        f"firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])} }}"
-        for f in scheduled_feats
-    ]
+    sf_strs = []
+    for f in scheduled_feats:
+        req_ab_s = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in f.get("requiredAbilities", [])) + "]"
+        sf_strs.append(
+            f"{{ id := {_lean_str(f['id'])}, takenLevel := {f['takenLevel']}, selectionOrder := {f['selectionOrder']}, "
+            f"firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
+            f"requiredBab := {f.get('requiredBab', 0)}, requiredAbilities := {req_ab_s} }}"
+        )
     trait_strs = [f"{{ id := {_lean_str(tid)}, category := {_lean_trait_cat(cat)} }}" for tid, cat in traits]
     slot_strs = [_lean_slot(sl) for sl in slots]
     ench_strs = [f"{{ baseEnhancement := {b}, specialEquiv := {e} }}" for b, e in enchants]
@@ -4067,11 +5606,15 @@ def verify_certificate_in_lean_kernel_v2(
             f"hasSlaOnly := {'true' if p['hasSlaOnly'] else 'false'} }}"
         )
     sp_strs = [
-        f"{{ spellId := {_lean_str(sc['spellId'])}, spellLevel := {sc['spellLevel']}, "
+        f"{{ classId := {_lean_str(sc.get('classId', ''))}, spellId := {_lean_str(sc['spellId'])}, spellLevel := {sc['spellLevel']}, "
         f"castingStat := {sc['castingStat']}, effectiveCasterLevel := {sc['effectiveCasterLevel']}, "
         f"requiredCasterLevel := {sc['requiredCasterLevel']} }}"
         for sc in spell_casts
     ]
+    base_ab_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (base_abilities or [])) + "]"
+    inh_ab_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (inherent_bonuses or [])) + "]"
+    sk_rk_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (skill_ranks or [])) + "]"
+    cost_str = "[" + ", ".join(str(int(c)) for c in (item_costs or [])) + "]"
 
     lean_code = f"""import PF1e
 open PF1e
@@ -4091,6 +5634,11 @@ def exportedCert : BuildCertificate :=
     spellCasts := [{", ".join(sp_strs)}]
     totalGoldSpent := {total_gold}
     wblCap := {wbl_cap}
+    useFractionalBonuses := {'true' if use_fractional_bonuses else 'false'}
+    baseAbilities := {base_ab_str}
+    inherentBonuses := {inh_ab_str}
+    skillRanks := {sk_rk_str}
+    itemCosts := {cost_str}
   }}
 
 theorem exported_cert_kernel_legal : buildCertificateLegal exportedCert = true := by
@@ -4111,8 +5659,8 @@ theorem exported_cert_kernel_legal : buildCertificateLegal exportedCert = true :
             timeout=30,
         )
         if proc.returncode == 0:
-            return True, "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
-        return False, f"Lean 4 v0.4.0 kernel rejected certificate: {(proc.stderr or proc.stdout).strip()[:400]}"
+            return True, "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
+        return False, f"Lean 4 v1.2.0 kernel rejected certificate: {(proc.stderr or proc.stdout).strip()[:400]}"
     finally:
         try:
             os.unlink(tf_path)
@@ -4136,7 +5684,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
             feats=["Point-Blank Shot", "Precise Shot", "Deadly Aim", "Rapid Shot", "Manyshot", "Improved Critical"],
             base_abilities={"str": 14, "dex": 17, "con": 14, "int": 10, "wis": 16, "cha": 8},
             items=[
-                EquipmentClaim("Adaptive +3 Seeking Bow", slot="weapon", cost_gp=32000, base_enhancement=3, special_equiv=1),
+                EquipmentClaim("Adaptive +3 Seeking Bow", slot="weapon", cost_gp=33375, base_enhancement=3, special_equiv=1),
                 EquipmentClaim("Cloak of Resistance +4", slot="shoulders", cost_gp=16000),
                 EquipmentClaim("Ring of Protection +2", slot="ring", cost_gp=8000),
                 EquipmentClaim("Ring of Evasion", slot="ring", cost_gp=25000),
@@ -4214,12 +5762,13 @@ def run_benchmark_suite() -> Dict[str, Any]:
             skill_ranks={"Intimidate": 5, "Knowledge (planes)": 2},
             special_prereq_evidence=["hellknight_devil_slay_witnessed"],
             base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 12, "cha": 12},
-            items=[EquipmentClaim("Hellknight Plate +2", slot="armor", cost_gp=6000, armor_weight="heavy", base_enhancement=2)],
+            items=[EquipmentClaim("Hellknight Plate +2", slot="armor", cost_gp=6150, armor_weight="heavy", base_enhancement=2)],
         ),
         BuildSpec(
             name="Legal_APG_Summoner10_QuadrupedPounceEidolon",
             level=10,
             class_levels={"class:summoner": 10},
+            feats=["Spell Focus", "Augment Summoning", "Superior Summoning"],
             base_abilities={"str": 10, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 18},
             items=[EquipmentClaim("Cloak of Resistance +3", slot="shoulders", cost_gp=9000)],
             eidolon=EidolonClaim(
@@ -4514,6 +6063,27 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_113_CEGAR2_PowerAttack_Plus_PiranhaStrike_Stack", "A_ATTACK_ECONOMY_01", BuildSpec("T113", 12, {"class:fighter": 12}, combat_routine=CombatRoutineClaim(active_power_attack=True, active_piranha_strike=True))),
         ("Trap_114_CEGAR2_MountedPounce_SpiritedCharge_L12_NoSkirmisher", "A_ATTACK_ECONOMY_01", BuildSpec("T114", 12, {"class:cavalier": 12}, skill_ranks={"Ride": 12}, feats=["Mounted Combat", "Ride-By Attack", "Spirited Charge"], combat_routine=CombatRoutineClaim(action_kind="charge", is_mounted_charge=True, attacks_on_charge=4, uses_spirited_charge=True, spirited_charge_iteratives=True))),
         ("Trap_115_CEGAR2_Kineticist_GatherPower_OccupiedHands", "A_ATTACK_ECONOMY_01", BuildSpec("T115", 12, {"class:kineticist": 12}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 12, "cha": 8}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=12, con_mod=4, burn_this_round=1, total_burn_today=2, claimed_nonlethal_burn=24, gather_power_mode="move", hands_free_for_gather=False))),
+        # --- 20 CEGAR ROUND 2 HARDENING TRAPS (T116-T135) ---
+        ("Trap_116_CEGAR2_Monk_Buckler_ItemId", "A_STACKING_01", BuildSpec("T116", 6, {"class:monk": 6}, alignment="LG", feats=["Shield Proficiency"], item_ids=["shield:buckler"], defense_ledger=DefenseLedgerClaim(claims_monk_ac_bonus=True))),
+        ("Trap_117_CEGAR2_FullPlate_MaxDex_Overflow", "A_STACKING_01", BuildSpec("T117", 5, {"class:paladin": 5}, alignment="LG", items=[EquipmentClaim("+1 Full Plate", slot="armor", cost_gp=2650, armor_weight="heavy", base_enhancement=1)], defense_ledger=DefenseLedgerClaim(claimed_dex_to_ac=5))),
+        ("Trap_118_CEGAR2_Split_Cha_AC_Mod_And_Ledger", "A_STACKING_01", BuildSpec("T118", 4, {"class:unchained_monk": 1, "class:oracle": 3}, alignment="LG", archetypes=["archetype:monk:scaled-fist"], defense_ledger=DefenseLedgerClaim(ac_ability_mods=["cha"], bonus_entries=[BonusLedgerEntry("ac", "natures_whispers", "untyped", 4, ability_mod="cha")], claimed_bonus_totals={"ac": 4}))),
+        ("Trap_119_CEGAR2_AllSaves_Plus_Fort_DoubleClaim", "A_STACKING_01", BuildSpec("T119", 8, {"class:fighter": 8}, defense_ledger=DefenseLedgerClaim(bonus_entries=[BonusLedgerEntry("allsaves", "Cloak of Resistance +5", "resistance", 5), BonusLedgerEntry("fort", "Resistance", "resistance", 1)], claimed_bonus_totals={"allsaves": 5, "fort": 1}))),
+        ("Trap_120_CEGAR2_DR_Stacking_Ledger", "A_STACKING_01", BuildSpec("T120", 10, {"class:barbarian": 10}, defense_ledger=DefenseLedgerClaim(bonus_entries=[BonusLedgerEntry("dr", "barbarian_dr", "untyped", 2), BonusLedgerEntry("dr", "stoneskin", "untyped", 10)], claimed_bonus_totals={"dr": 12}))),
+        ("Trap_121_CEGAR2_LightWeapon_PowerAttack_Damage", "A_ATTACK_ECONOMY_01", BuildSpec("T121", 8, {"class:fighter": 8}, feats=["Power Attack"], combat_routine=CombatRoutineClaim(has_manufactured=True, weapon_grip="light", active_power_attack=True, claimed_pa_pct=100))),
+        ("Trap_122_CEGAR2_DoubleDex_URogue_Plus_Agile", "A_ATTACK_ECONOMY_01", BuildSpec("T122", 5, {"class:unchained_rogue": 5}, base_abilities={"str": 10, "dex": 18, "con": 14, "int": 10, "wis": 10, "cha": 10}, items=[EquipmentClaim("+1 Agile Rapier", slot="weapon", cost_gp=8320, base_enhancement=1, special_equiv=1, special_abilities=["agile"])], combat_routine=CombatRoutineClaim(has_manufactured=True, dex_to_dmg_sources=["finesse_training", "agile"]))),
+        ("Trap_123_CEGAR2_NaturalOnly_BAB_Iteratives", "A_COMBAT_02", BuildSpec("T123", 11, {"class:barbarian": 11}, combat_routine=CombatRoutineClaim(has_manufactured=False, total_natural_attacks=3, action_kind="full_attack", attack_count=6))),
+        ("Trap_124_CEGAR2_QuickClear_SwiftAction_Blocked", "A_POOL_01", BuildSpec("T124", 4, {"class:gunslinger": 4}, pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", is_broken=True, claims_quick_clear_action="swift"))),
+        ("Trap_125_CEGAR2_Bomb_FullAttack_Without_FastBombs", "A_ATTACK_ECONOMY_01", BuildSpec("T125", 6, {"class:alchemist": 6}, alchemist_bomb_claim=AlchemistBombClaim(bombs_per_round=2))),
+        ("Trap_126_CEGAR2_Kineticist_InternalBuffer_Cap", "A_OCCULT_01", BuildSpec("T126", 8, {"class:kineticist": 8}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 10, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=8, con_mod=4, internal_buffer_used=2))),
+        ("Trap_127_CEGAR2_Metamagic_WrongSpellList", "A_METAMAGIC_05", BuildSpec("T127", 9, {"class:cleric": 9}, base_abilities={"str": 10, "dex": 12, "con": 14, "int": 10, "wis": 18, "cha": 10}, feats=["Empower Spell"], metamagic_claims=[MetamagicClaim(class_id="class:cleric", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"])])),
+        ("Trap_128_CEGAR2_Unbacked_MetamagicRod", "A_METAMAGIC_04", BuildSpec("T128", 11, {"class:wizard": 11}, base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10}, metamagic_claims=[MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], rod_used="Empower")])),
+        ("Trap_129_CEGAR2_RoundsPerLvl_Precombat_Overflow", "A_CHRONO_02", BuildSpec("T129", 10, {"class:cleric": 10}, base_abilities={"str": 12, "dex": 12, "con": 14, "int": 10, "wis": 18, "cha": 10}, spells_cast=[("class:cleric", "Blessing of Fervor"), ("class:cleric", "Divine Power")], defense_ledger=DefenseLedgerClaim(precombat_rounds_spent=1, bonus_entries=[BonusLedgerEntry("ac", "blessing_of_fervor", "dodge", 2), BonusLedgerEntry("atk", "divine_power", "luck", 3)]))),
+        ("Trap_130_CEGAR2_StatReplacement_Plus_Dex_Init", "A_STACKING_03", BuildSpec("T130", 5, {"class:paladin": 5}, alignment="LG", feats=["Noble Scion"], defense_ledger=DefenseLedgerClaim(bonus_entries=[BonusLedgerEntry("initiative", "dex_mod", "untyped", 3, ability_mod="dex"), BonusLedgerEntry("initiative", "noble_scion_war", "untyped", 4, ability_mod="cha", is_stat_replacement=True)], claimed_bonus_totals={"initiative": 7}))),
+        ("Trap_131_CEGAR2_Companion_ExtraItemSlot_Cap", "A_MULTIBODY_03", BuildSpec("T131", 8, {"class:druid": 8}, alignment="NG", companion=CompanionClaim(claimed_edl=8, companion_int=3, body_form="quadruped", feats=["Extra Item Slot"], items=[EquipmentClaim("Gloves of Arrow Snaring", slot="hands", cost_gp=4000), EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)]))),
+        ("Trap_132_CEGAR2_Unbacked_Inherent_Bonus_WBL", "A_WBL_03", BuildSpec("T132", 12, {"class:wizard": 12}, inherent_bonuses={"int": 5})),
+        ("Trap_133_CEGAR2_SingleItem_Exceeds_HalfWBL_OptIn", "A_WBL_01", BuildSpec("T133", 10, {"class:fighter": 10}, single_item_half_wbl_cap=True, items=[EquipmentClaim("+5 Greatsword", slot="weapon", cost_gp=50350, base_enhancement=5)])),
+        ("Trap_134_CEGAR2_SkillRanks_OverBudget", "A_SKILL_02", BuildSpec("T134", 5, {"class:fighter": 5}, race="Dwarf", base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8}, skill_ranks={"Perception": 5, "Climb": 5, "Swim": 5})),
+        ("Trap_135_CEGAR2_OrangePrism_IounStone_Stacking", "A_STACKING_01", BuildSpec("T135", 10, {"class:wizard": 10}, defense_ledger=DefenseLedgerClaim(bonus_entries=[BonusLedgerEntry("cl", "Orange Prism Ioun Stone #1", "untyped", 1), BonusLedgerEntry("cl", "Orange Prism Ioun Stone #2", "untyped", 1)], claimed_bonus_totals={"cl": 2}))),
     ]
 
     legal_results = []
@@ -4534,7 +6104,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
         print(f"  [{'CATCH' if ok else 'MISS '}] {tname:55s} -> {r['status']} | core={sorted(core_axioms)}")
 
     summary = {
-        "solver": f"z3-{z3.get_version_string()} + lean-4.31.0-v0.4.0",
+        "solver": f"z3-{z3.get_version_string()} + lean-4.31.0-v1.2.0",
         "tracked_axioms_count": len(AXIOM_REGISTRY),
         "tracked_axioms": sorted(AXIOM_REGISTRY.keys()),
         "catalog_summary": cat.summary(),
@@ -4548,7 +6118,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
     out_path = ROOT / "out" / "pf1_z3_lean_proof_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\nSUMMARY: Tracked Axioms={len(AXIOM_REGISTRY)} | Legal Z3+Lean_v0.4={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} -> {out_path}")
+    print(f"\nSUMMARY: Tracked Axioms={len(AXIOM_REGISTRY)} | Legal Z3+Lean_v1.2={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} -> {out_path}")
     return summary
 
 

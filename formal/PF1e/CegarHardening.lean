@@ -418,4 +418,254 @@ theorem nauseated_and_staggered_action_restrictions
       decide_eq_true_eq] at hs
     exact ⟨hs.1, hs.2⟩
 
+/-! ### CEGAR Round-2 Soundness Hardening (`v1.2.0`, 6 General Rule Theorems) -/
+
+/-! ### 11. Prestige Class Good/Poor Save Progression Bounded Below Base Class -/
+
+/-- CRB / Prestige Class table progression: base good save starts at `+2` (`2 + lvl / 2`),
+    whereas prestige good save is `(lvl + 1) / 2` and prestige poor save is `(lvl + 1) / 3`. -/
+def baseGoodSave (lvl : Nat) : Nat :=
+  2 + lvl / 2
+
+def prestigeGoodSave (lvl : Nat) : Nat :=
+  (lvl + 1) / 2
+
+def prestigePoorSave (lvl : Nat) : Nat :=
+  (lvl + 1) / 3
+
+/-- 11. Prestige class good (`(lvl + 1) / 2`) and poor (`(lvl + 1) / 3`) save progressions are
+    strictly bounded below base class good save (`2 + lvl / 2`) for every level. -/
+theorem prestige_saves_strictly_below_base_good_save (lvl : Nat) :
+    prestigeGoodSave lvl < baseGoodSave lvl ∧
+    prestigePoorSave lvl < baseGoodSave lvl ∧
+    prestigePoorSave lvl ≤ prestigeGoodSave lvl ∧
+    (lvl = 1 → prestigeGoodSave 1 = 1 ∧ baseGoodSave 1 = 2 ∧ prestigePoorSave 1 = 0) := by
+  unfold baseGoodSave prestigeGoodSave prestigePoorSave
+  refine ⟨by omega, by omega, by omega, ?_⟩
+  intro h1
+  subst h1
+  decide
+
+/-! ### 12. Compound DR AND-Bypass Requires All Bypass Tags (CRB p. 562) -/
+
+/-- Evaluates whether an attack with `attackTags` bypasses DR (`bypassAll = true` requires ALL tags;
+    `bypassAll = false` requires ANY tag). -/
+def drBypassed (requiredTags : List String) (bypassAll : Bool) (attackTags : List String) : Bool :=
+  if requiredTags.isEmpty then false
+  else if bypassAll then requiredTags.all (fun t => attackTags.contains t)
+  else requiredTags.any (fun t => attackTags.contains t)
+
+def effectiveDamageAfterCompoundDr
+    (rawDmg drAmount : Nat) (requiredTags : List String) (bypassAll : Bool) (attackTags : List String) : Nat :=
+  if drBypassed requiredTags bypassAll attackTags then rawDmg else rawDmg - drAmount
+
+/-- 12. Compound DR with AND-bypass (`bypassAll = true`, e.g. `DR 15/cold iron and good`) is NOT
+    bypassed if ANY required tag `t` is absent from `attackTags`, reducing damage by `drAmount`. -/
+theorem compound_dr_and_requires_all_bypass_tags
+    (rawDmg drAmount : Nat) (requiredTags attackTags : List String) (missingTag : String)
+    (hreq : missingTag ∈ requiredTags)
+    (hmiss : missingTag ∉ attackTags) :
+    drBypassed requiredTags true attackTags = false ∧
+    effectiveDamageAfterCompoundDr rawDmg drAmount requiredTags true attackTags = rawDmg - drAmount ∧
+    (requiredTags.all (fun t => attackTags.contains t) = false) := by
+  have hnotempty : requiredTags.isEmpty = false := by
+    cases requiredTags with
+    | nil => cases hreq
+    | cons _ _ => rfl
+  have hallfalse : requiredTags.all (fun t => attackTags.contains t) = false := by
+    rw [List.all_eq_false]
+    refine ⟨missingTag, hreq, ?_⟩
+    simp [hmiss]
+  have hbypass : drBypassed requiredTags true attackTags = false := by
+    unfold drBypassed
+    simp only [hnotempty, Bool.false_eq_true, ↓reduceIte, hallfalse]
+  refine ⟨hbypass, ?_, hallfalse⟩
+  simp [effectiveDamageAfterCompoundDr, hbypass]
+
+/-! ### 13. Single-Movement AoO Cap Per Threatener (CRB p. 137) -/
+
+def addUniqueThreatener (acc : List Nat) (tid : Nat) : List Nat :=
+  if acc.contains tid then acc else acc ++ [tid]
+
+def uniqueMovementThreateners (crossedThreateners : List Nat) : List Nat :=
+  crossedThreateners.foldl addUniqueThreatener []
+
+def singleMovementAooCount (crossedThreateners : List Nat) : Nat :=
+  (uniqueMovementThreateners crossedThreateners).length
+
+private theorem addUniqueThreatener_len_le (acc : List Nat) (tid : Nat) :
+    (addUniqueThreatener acc tid).length ≤ acc.length + 1 := by
+  unfold addUniqueThreatener
+  split <;> simp
+
+private theorem foldl_addUnique_len_le (xs acc : List Nat) :
+    (xs.foldl addUniqueThreatener acc).length ≤ acc.length + xs.length := by
+  induction xs generalizing acc with
+  | nil => simp
+  | cons x rest ih =>
+      have h1 := ih (addUniqueThreatener acc x)
+      have h2 := addUniqueThreatener_len_le acc x
+      simp only [List.foldl_cons, List.length_cons]
+      omega
+
+private theorem foldl_addUnique_count_le_one (xs acc : List Nat) (tid : Nat)
+    (hacc : acc.count tid ≤ 1) :
+    (xs.foldl addUniqueThreatener acc).count tid ≤ 1 := by
+  induction xs generalizing acc with
+  | nil => exact hacc
+  | cons x rest ih =>
+      apply ih
+      unfold addUniqueThreatener
+      split
+      · exact hacc
+      · rename_i hnot
+        by_cases htx : x = tid
+        · subst htx
+          have hnotmem : x ∉ acc := fun hm => hnot (List.contains_iff_mem.mpr hm)
+          have hc0 : acc.count x = 0 := List.count_eq_zero.mpr hnotmem
+          simp [List.count_append, hc0]
+        · have hne : ([x] : List Nat).count tid = 0 := by
+            simp [htx]
+          simp [List.count_append, hne, hacc]
+
+private theorem foldl_addUnique_replicate_from_singleton (n tid : Nat) :
+    (List.replicate n tid).foldl addUniqueThreatener [tid] = [tid] := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+      simp only [List.replicate_succ, List.foldl_cons, addUniqueThreatener]
+      simpa [addUniqueThreatener] using ih
+
+private theorem foldl_addUnique_replicate_singleton (n tid : Nat) :
+    (List.replicate (n + 1) tid).foldl addUniqueThreatener [] = [tid] := by
+  simp only [List.replicate_succ, List.foldl_cons]
+  simpa [addUniqueThreatener] using foldl_addUnique_replicate_from_singleton n tid
+
+/-- 13. Leaving multiple threatened squares of the same opponent in one movement provokes at most 1 AoO
+    from that threatener, and total unique AoOs never exceed crossed squares. -/
+theorem single_movement_aoo_capped_at_one_per_threatener
+    (crossedThreateners : List Nat) (tid n : Nat) :
+    (uniqueMovementThreateners crossedThreateners).count tid ≤ 1 ∧
+    singleMovementAooCount crossedThreateners ≤ crossedThreateners.length ∧
+    singleMovementAooCount (List.replicate n tid) ≤ 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold uniqueMovementThreateners
+    exact foldl_addUnique_count_le_one crossedThreateners [] tid (by simp)
+  · unfold singleMovementAooCount uniqueMovementThreateners
+    simpa using foldl_addUnique_len_le crossedThreateners []
+  · cases n with
+    | zero => simp [singleMovementAooCount, uniqueMovementThreateners]
+    | succ k =>
+        unfold singleMovementAooCount uniqueMovementThreateners
+        rw [foldl_addUnique_replicate_singleton k tid]
+        simp
+
+/-! ### 14. Undead Negative / Positive Energy Polarity (CRB p. 189, Bestiary p. 316) -/
+
+inductive EnergyPolarity where
+  | positive | negative
+  deriving Repr, DecidableEq, BEq
+
+inductive EnergyEffect where
+  | damage (amount : Nat)
+  | heal (amount : Nat)
+  deriving Repr, DecidableEq
+
+def resolveEnergyOnCreature (isUndead : Bool) (polarity : EnergyPolarity) (amount : Nat) : EnergyEffect :=
+  match isUndead, polarity with
+  | false, .positive => .heal amount
+  | false, .negative => .damage amount
+  | true, .negative => .heal amount
+  | true, .positive => .damage amount
+
+def applyEnergyHp (isUndead : Bool) (polarity : EnergyPolarity) (hp maxHp amount : Nat) : Nat :=
+  match resolveEnergyOnCreature isUndead polarity amount with
+  | .heal h => min maxHp (hp + h)
+  | .damage d => hp - d
+
+/-- 14. Undead creatures are healed by negative energy and damaged by positive energy
+    (exact polarity inversion relative to living creatures). -/
+theorem undead_energy_polarity_inverted (hp maxHp amount : Nat) :
+    resolveEnergyOnCreature true .negative amount = .heal amount ∧
+    resolveEnergyOnCreature true .positive amount = .damage amount ∧
+    (hp ≤ maxHp → hp ≤ applyEnergyHp true .negative hp maxHp amount ∧
+      applyEnergyHp true .negative hp maxHp amount ≤ maxHp) ∧
+    applyEnergyHp true .positive hp maxHp amount ≤ hp ∧
+    (hp > 0 → amount > 0 → applyEnergyHp true .positive hp maxHp amount < hp) := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_⟩
+  · intro hle
+    simp only [applyEnergyHp, resolveEnergyOnCreature]
+    omega
+  · simp only [applyEnergyHp, resolveEnergyOnCreature]
+    omega
+  · intro hhp hamt
+    simp only [applyEnergyHp, resolveEnergyOnCreature]
+    omega
+
+/-! ### 15. Total Skill-Rank Budget Conservation (CRB p. 86) -/
+
+def perLevelSkillGain (classPts : Nat) (intMod : Int) (isHuman : Bool) (fcbSkill : Nat) : Nat :=
+  let base := max 1 ((classPts : Int) + intMod).toNat
+  base + (if isHuman then 1 else 0) + fcbSkill
+
+def totalSkillRankBudget (levelGains : List Nat) : Nat :=
+  levelGains.foldl (· + ·) 0
+
+def totalSkillRanksSpent (ranks : List (String × Nat)) : Nat :=
+  ranks.foldl (fun acc (_, r) => acc + r) 0
+
+def skillRankBudgetLegal (totalLvl : Nat) (levelGains : List Nat) (ranks : List (String × Nat)) : Bool :=
+  ranks.all (fun (_, r) => r ≤ totalLvl) &&
+  totalSkillRanksSpent ranks ≤ totalSkillRankBudget levelGains
+
+/-- 15. Skill-rank budget conservation bounds both each individual skill (`<= totalLvl`) and
+    total allocated ranks (`<= totalSkillRankBudget levelGains`), while guaranteeing `>= 1` per level. -/
+theorem total_skill_rank_budget_conserved
+    (totalLvl classPts fcbSkill : Nat) (intMod : Int) (isHuman : Bool)
+    (levelGains : List Nat) (ranks : List (String × Nat))
+    (hlegal : skillRankBudgetLegal totalLvl levelGains ranks = true) :
+    totalSkillRanksSpent ranks ≤ totalSkillRankBudget levelGains ∧
+    (∀ sk r, (sk, r) ∈ ranks → r ≤ totalLvl) ∧
+    perLevelSkillGain classPts intMod isHuman fcbSkill ≥ 1 := by
+  unfold skillRankBudgetLegal at hlegal
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hlegal
+  refine ⟨hlegal.2, ?_, ?_⟩
+  · intro sk r hmem
+    have h1 := List.all_eq_true.mp hlegal.1 (sk, r) hmem
+    simpa only [decide_eq_true_eq] using h1
+  · unfold perLevelSkillGain
+    have h1 : 1 ≤ max 1 ((classPts : Int) + intMod).toNat := Nat.le_max_left _ _
+    exact Nat.le_trans h1 (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))
+
+/-! ### 16. Mythic Tier-0 Zero Power and Surge Guard (MA p. 11) -/
+
+/-- Guarded mythic power pool: Tier 0 grants `0` mythic power (fixing unguarded `3 + 2 * 0 = 3`);
+    Tier `>= 1` grants `3 + 2 * tier`. -/
+def guardedMythicPowerPool (tier : Nat) : Nat :=
+  if tier == 0 then 0 else mythicPowerPool tier
+
+def clampedMythicPower (tier claimedRemaining : Nat) : Nat :=
+  min claimedRemaining (guardedMythicPowerPool tier)
+
+def mythicActionAllowed (tier remainingPower : Nat) : Bool :=
+  tier ≥ 1 && remainingPower ≥ 1 && remainingPower ≤ guardedMythicPowerPool tier
+
+/-- 16. Tier-0 non-mythic characters have `0` mythic power, `0` surge die, `0` clamped runtime power,
+    and cannot activate mythic actions. -/
+theorem mythic_tier_zero_has_zero_power_and_surge (tier claimedRemaining : Nat) :
+    guardedMythicPowerPool 0 = 0 ∧
+    mythicSurgeMax 0 = 0 ∧
+    clampedMythicPower 0 claimedRemaining = 0 ∧
+    mythicActionAllowed 0 claimedRemaining = false ∧
+    (tier ≥ 1 → guardedMythicPowerPool tier = 3 + 2 * tier ∧
+      clampedMythicPower tier claimedRemaining ≤ 3 + 2 * tier) := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_⟩
+  · simp [clampedMythicPower, guardedMythicPowerPool]
+  · simp [mythicActionAllowed]
+  · intro hge
+    have hne : (tier == 0) = false := beq_false_of_ne (by omega)
+    simp only [guardedMythicPowerPool, clampedMythicPower, hne, Bool.false_eq_true, ↓reduceIte,
+      mythicPowerPool]
+    exact ⟨trivial, Nat.min_le_right _ _⟩
+
 end PF1e

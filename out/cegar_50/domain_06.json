@@ -1,0 +1,3386 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.791646+00:00",
+  "original_book_verified": false,
+  "domain_id": 6,
+  "domain_slug": "multibody_and_minions",
+  "domain_title": "Multi-Body & Minions",
+  "runner_module": "pf1_sys.cegar_domains.domain_06",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T26",
+      "status": "OK",
+      "runtime_seconds": 0.1498,
+      "finding_count": 10,
+      "error": null
+    },
+    {
+      "target_id": "T27",
+      "status": "OK",
+      "runtime_seconds": 0.1764,
+      "finding_count": 12,
+      "error": null
+    },
+    {
+      "target_id": "T28",
+      "status": "OK",
+      "runtime_seconds": 0.1525,
+      "finding_count": 11,
+      "error": null
+    },
+    {
+      "target_id": "T29",
+      "status": "OK",
+      "runtime_seconds": 0.1609,
+      "finding_count": 9,
+      "error": null
+    },
+    {
+      "target_id": "T30",
+      "status": "OK",
+      "runtime_seconds": 0.1718,
+      "finding_count": 10,
+      "error": null
+    }
+  ],
+  "finding_count": 52,
+  "findings": [
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_A01_LEGAL_ANCHOR_MASTER_SUMMONER_COHORT",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4.0,
+      "hardened_objective": 4.0,
+      "backprop_top_rules": [
+        {
+          "rule": "Master Summoner Lesser Eidolon",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 25.0,
+          "minimal_witness": {
+            "body": "lesser_eidolon"
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        },
+        {
+          "rule": "Master Summoner Concurrent SM VI SLA",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 25.0,
+          "minimal_witness": {
+            "body": "sm6_sla"
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        },
+        {
+          "rule": "Leadership Cohort (Level 10)",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 25.0,
+          "minimal_witness": {
+            "body": "cohort_l10"
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        },
+        {
+          "rule": "Summoner PC Base Actions",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 25.0,
+          "minimal_witness": {
+            "body": "pc"
+          },
+          "proposed_axiom": "A_CLASS_01"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T26_MasterSummoner12_Anchor",
+        "live_z3_status": "PROVEN_LEGAL",
+        "concurrent_action_bodies": [
+          "pc",
+          "lesser_eidolon",
+          "sm6_sla",
+          "cohort_l10"
+        ]
+      },
+      "raw_citation": "CRB p. 139 (Leadership); APG p. 57 & UM p. 80 (Master Summoner)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "Legal L12 Master Summoner runs PC + Lesser Eidolon + 1 SLA + Cohort."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_t26",
+      "notes": "Verified Level-12 legal multi-body anchor with leave-one-rule-out action attribution.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F01_LEADERSHIP_FEAT_BEFORE_LEVEL_7",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04_CHAR_LEVEL",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "feat": "Leadership",
+            "claimed_level": 5,
+            "required_min_level": 7,
+            "build_name": "T26_Leadership_L5",
+            "level": 5,
+            "class_levels": {
+              "class:fighter": 5
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_FEAT_02",
+                "detail": "Feat 'Leadership' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+                "errata_url": null,
+                "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+                "original_book_verified": false
+              },
+              {
+                "axiom_id": "A_FEAT_04",
+                "detail": "Feat 'Leadership' requires character level 7 at acquisition.",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 17, p. 112",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_FEAT_04_CHAR_LEVEL"
+        }
+      ],
+      "minimal_witness": {
+        "feat": "Leadership",
+        "claimed_level": 5,
+        "required_min_level": 7,
+        "build_name": "T26_Leadership_L5",
+        "level": 5,
+        "class_levels": {
+          "class:fighter": 5
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Leadership' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Leadership' requires character level 7 at acquisition.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 130 (Leadership: Character level 7th)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHAR_LEVEL",
+        "statement": "Enforce 'Character level Nth' in feat prerequisites_text at acquisition level fv >= N."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "feat_text_char_level_prereq_gap",
+      "notes": "Probes taking Leadership feat at level 5 without CohortClaim. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F02_COHORT_EXCEEDS_PC_LEVEL_MINUS_2",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 2.0,
+      "hardened_objective": 2.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "pc_level": 12,
+            "cohort_level": 11,
+            "build_name": "T26_Cohort_L11",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_04",
+                "detail": "Leadership cohort level (11) must lie in [1, 10] (CRB p. 139).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        }
+      ],
+      "minimal_witness": {
+        "pc_level": 12,
+        "cohort_level": 11,
+        "build_name": "T26_Cohort_L11",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_04",
+            "detail": "Leadership cohort level (11) must lie in [1, 10] (CRB p. 139).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 139 (Leadership cohort level <= PC level - 2)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04",
+        "statement": "Cohort level <= PC level - 2."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "cohort_level_cap_enforced",
+      "notes": "Probes cohort exceeding PC_level - 2. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F03_COHORT_CLAIMED_WITHOUT_LEADERSHIP_FEAT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04_LEADERSHIP_FEAT",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "feats": [],
+            "has_leadership_feat": false,
+            "cohort_level": 10,
+            "build_name": "T26_Cohort_NoFeat",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_04",
+                "detail": "Leadership Cohort requires has_leadership_feat=True and owning Leadership (or Vile Leadership) feat (CRB p. 130).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04_LEADERSHIP_FEAT"
+        }
+      ],
+      "minimal_witness": {
+        "feats": [],
+        "has_leadership_feat": false,
+        "cohort_level": 10,
+        "build_name": "T26_Cohort_NoFeat",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_04",
+            "detail": "Leadership Cohort requires has_leadership_feat=True and owning Leadership (or Vile Leadership) feat (CRB p. 130).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 139 (Leadership feat required to gain cohort)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_LEADERSHIP_FEAT",
+        "statement": "CohortClaim requires has_leadership_feat=True and Leadership or Vile Leadership in resolved_feats."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "cohort_leadership_feat_not_checked",
+      "notes": "Probes claiming a Level-10 cohort without taking Leadership. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F04_ENGINE_COHORT_CAP_UNDER_LEVEL_7",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04_ENGINE_LVL7",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "pc_level": 5,
+            "cohort_level": 3,
+            "engine_return": [
+              false,
+              "leadership_requires_pc_level_7_got_5"
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04_ENGINE_LVL7"
+        }
+      ],
+      "minimal_witness": {
+        "pc_level": 5,
+        "cohort_level": 3,
+        "engine_return": [
+          false,
+          "leadership_requires_pc_level_7_got_5"
+        ]
+      },
+      "raw_citation": "Core Rulebook pp. 130, 139 (Leadership requires character level >= 7)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_ENGINE_LVL7",
+        "statement": "validate_cohort_level_cap must reject pc_level < 7."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine_cohort_min_pc_level_missing",
+      "notes": "Probes engine.dependents.validate_cohort_level_cap(5, 3). Live engine slipped=False.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F05_BOON_COMPANION_ABOVE_CHARACTER_HD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 2.0,
+      "hardened_objective": 2.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "character_level": 12,
+            "claimed_edl": 14,
+            "build_name": "T26_Boon_EDL14",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "Companion claimed EDL (14) exceeds legal cap min(HD=12, base=12+boon=4) = 12 (Boon Companion FAQ).",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03"
+        }
+      ],
+      "minimal_witness": {
+        "character_level": 12,
+        "claimed_edl": 14,
+        "build_name": "T26_Boon_EDL14",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "Companion claimed EDL (14) exceeds legal cap min(HD=12, base=12+boon=4) = 12 (Boon Companion FAQ).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 18 & Paizo Boon Companion FAQ (not to exceed character level)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03",
+        "statement": "Effective druid level <= min(character_level, base_edl + 4)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "boon_companion_hd_cap_enforced",
+      "notes": "Probes Boon Companion pushing EDL above character HD. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F06_BOON_COMPANION_FLAG_WITHOUT_FEAT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1.5,
+      "hardened_objective": 1.5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_BOON_FEAT",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "feats": [],
+            "base_edl": 4,
+            "claimed_edl": 8,
+            "has_boon_companion": true,
+            "build_name": "T26_Boon_NoFeat",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 4,
+              "class:fighter": 8
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "Companion has_boon_companion=True requires owning Boon Companion feat.",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_BOON_FEAT"
+        }
+      ],
+      "minimal_witness": {
+        "feats": [],
+        "base_edl": 4,
+        "claimed_edl": 8,
+        "has_boon_companion": true,
+        "build_name": "T26_Boon_NoFeat",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 4,
+          "class:fighter": 8
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "Companion has_boon_companion=True requires owning Boon Companion feat.",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 18 (Boon Companion requires spending a feat slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_BOON_FEAT",
+        "statement": "CompanionClaim.has_boon_companion=True requires Boon Companion in resolved_feats."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "companion_boon_feat_not_checked",
+      "notes": "Probes claiming +4 Boon Companion EDL without taking the Boon Companion feat. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F07_NEGATIVE_COMPANION_EDL_ON_FIGHTER",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_EDL_POS",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "claimed_edl": -1,
+            "build_name": "T26_NegEDL_Fighter12",
+            "level": 12,
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "Animal Companion requires base_edl >= 1 and claimed_edl >= 1 (base=0, claimed=-1).",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_EDL_POS"
+        }
+      ],
+      "minimal_witness": {
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "claimed_edl": -1,
+        "build_name": "T26_NegEDL_Fighter12",
+        "level": 12,
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "Animal Companion requires base_edl >= 1 and claimed_edl >= 1 (base=0, claimed=-1).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 51 (Animal Companion requires companion class feature and EDL >= 1)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_EDL_POS",
+        "statement": "CompanionClaim requires claimed_edl >= 1 and base_edl >= 1."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "companion_claimed_edl_missing_lower_bound",
+      "notes": "Probes negative claimed_edl bypassing max_edl=0 on non-companion class. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F08_ENGINE_MULTICLASS_FAMILIAR_STACKING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 2.0,
+      "hardened_objective": 2.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_SINGLE_FAMILIAR",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "familiar_stacking_return": [
+              false,
+              "multiple_familiars_disallowed"
+            ],
+            "animal_companion_stacking_return": [
+              false,
+              "multiple_animal_companions_disallowed"
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_SINGLE_FAMILIAR"
+        }
+      ],
+      "minimal_witness": {
+        "familiar_stacking_return": [
+          false,
+          "multiple_familiars_disallowed"
+        ],
+        "animal_companion_stacking_return": [
+          false,
+          "multiple_animal_companions_disallowed"
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 82 & Paizo Familiar Stacking FAQ (at most 1 Familiar)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_SINGLE_FAMILIAR",
+        "statement": "validate_single_companion_stacking must enforce <= 1 familiar per owner."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine_familiar_stacking_unchecked",
+      "notes": "Probes multiclass Wizard/Witch 2-familiar stacking vs 2-animal-companion blocking. Live engine slipped=False.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "flaw_id": "T26_F09_SIM_ZERO_OR_NEGATIVE_MINION_TURNS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02_ALIVE_GUARD",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "ae_ratio": 1.0,
+            "turns_remaining_tested": [
+              0,
+              -2
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02_ALIVE_GUARD"
+        }
+      ],
+      "minimal_witness": {
+        "ae_ratio": 1.0,
+        "turns_remaining_tested": [
+          0,
+          -2
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 178 (Zero/expired duration creatures cannot act)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_ALIVE_GUARD",
+        "statement": "alive() requires hp > 0 and turns_remaining > 0."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_minion_turns_guard_enforced",
+      "notes": "Probes zero and negative turns_remaining on minions in combat simulator. Live sim slipped=False.",
+      "runtime_seconds": 0.1498
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_A01_LEGAL_ANCHOR_APG_QUADRUPED_EIDOLON",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "Eidolon Presence",
+          "delta_obj": 0.8807,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "ablated": "eidolon"
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        },
+        {
+          "rule": "Claws + Gore Natural Attacks",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "ablated": "claws_gore"
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        },
+        {
+          "rule": "Large Size Evolution (4 EP)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "ablated": "large"
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T27_APGSummoner12_Quadruped_Anchor",
+        "live_z3_status": "PROVEN_LEGAL",
+        "ep_spent": 14,
+        "natural_attacks": 4
+      },
+      "raw_citation": "APG pp. 54-62 (Table 2-9, Large, Pounce, Flight, Claws)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Legal L12 APG Quadruped spends 14/16 EP and 4/5 natural attacks."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_t27",
+      "notes": "Verified Level-12 APG Quadruped Eidolon anchor with Flyer_Ranged utility attribution.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F01_EXCEED_MAX_NATURAL_ATTACKS_L12",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "claimed_attacks": 6,
+            "cap_at_l12": 5,
+            "build_name": "T27_Nat6_L12",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Eidolon natural attacks (claimed=6, derived=1) exceed Table 2-9 cap (5) at effective Summoner level 12.",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        }
+      ],
+      "minimal_witness": {
+        "claimed_attacks": 6,
+        "cap_at_l12": 5,
+        "build_name": "T27_Nat6_L12",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Eidolon natural attacks (claimed=6, derived=1) exceed Table 2-9 cap (5) at effective Summoner level 12.",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG Table 2-9 p. 55 (Level 12 max natural attacks = 5)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "Natural attacks <= Table 2-9 cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_max_attacks_enforced",
+      "notes": "Probes exceeding Level-12 max natural attack cap. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F02_MASTER_SUMMONER_LESSER_EIDOLON_MAX_ATTACKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.92,
+      "hardened_objective": 0.92,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02_LESSER_EIDOLON_ATKS",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "summoner_level": 12,
+            "effective_eidolon_level": 6,
+            "legal_cap": 4,
+            "claimed_attacks": 5,
+            "build_name": "T27_MasterSum12_5Atks",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Eidolon natural attacks (claimed=5, derived=5) exceed Table 2-9 cap (4) at effective Summoner level 6.",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02_LESSER_EIDOLON_ATKS"
+        }
+      ],
+      "minimal_witness": {
+        "summoner_level": 12,
+        "effective_eidolon_level": 6,
+        "legal_cap": 4,
+        "claimed_attacks": 5,
+        "build_name": "T27_MasterSum12_5Atks",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Eidolon natural attacks (claimed=5, derived=5) exceed Table 2-9 cap (4) at effective Summoner level 6.",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "UM p. 80 (Master Summoner Lesser Eidolon functions as half Summoner level = 6, Table 2-9 cap 4 attacks)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LESSER_EIDOLON_ATKS",
+        "statement": "Compute Eidolon max_atks from eff_sum_lvl = max(1, sum_lvl // 2) for Master Summoner."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "master_summoner_max_attacks_uses_full_level",
+      "notes": "Probes Master Summoner 12 giving Lesser Eidolon 5 attacks instead of L6 cap 4. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F03_APG_BIPED_POUNCE_FORBIDDEN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "base_form": "biped",
+            "evolution": "pounce",
+            "build_name": "T27_Biped_Pounce",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Eidolon evolution 'Pounce' requires base form in ['quadruped'] (got 'biped').",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "base_form": "biped",
+        "evolution": "pounce",
+        "build_name": "T27_Biped_Pounce",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Eidolon evolution 'Pounce' requires base form in ['quadruped'] (got 'biped').",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 62 (Pounce requires Quadruped base form)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Pounce requires Quadruped base form."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_base_form_gate_enforced",
+      "notes": "Probes Pounce on APG Biped Eidolon. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F04_UNCHAINED_BIPED_HAS_POUNCE_FLAG_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.9,
+      "hardened_objective": 0.9,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01_UNCHAINED_POUNCE_FLAG",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "base_form": "biped",
+            "ruleset": "unchained",
+            "has_pounce": true,
+            "evolutions": [],
+            "build_name": "T27_UncBiped_PounceFlag",
+            "level": 12,
+            "class_levels": {
+              "class:unchained_summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Eidolon Pounce evolution requires Quadruped base form (got 'biped'; APG p. 62 / PU p. 33).",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01_UNCHAINED_POUNCE_FLAG"
+        }
+      ],
+      "minimal_witness": {
+        "base_form": "biped",
+        "ruleset": "unchained",
+        "has_pounce": true,
+        "evolutions": [],
+        "build_name": "T27_UncBiped_PounceFlag",
+        "level": 12,
+        "class_levels": {
+          "class:unchained_summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Eidolon Pounce evolution requires Quadruped base form (got 'biped'; APG p. 62 / PU p. 33).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained p. 33 (Pounce requires Quadruped base form and Summoner level >= 7)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_UNCHAINED_POUNCE_FLAG",
+        "statement": "Enforce base_form == quadruped and eff_sum_lvl >= 7 whenever eid.has_pounce is True, even if evolutions is empty."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "unchained_has_pounce_flag_unchecked",
+      "notes": "Probes Unchained Biped setting has_pounce=True with empty evolutions list. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F05_DUPLICATE_NON_REPEATABLE_EVOLUTION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "evolutions": [
+              "bite",
+              "bite"
+            ],
+            "build_name": "T27_Dup_Bite",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Non-repeatable eidolon evolution 'Bite' selected multiple times.",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "evolutions": [
+          "bite",
+          "bite"
+        ],
+        "build_name": "T27_Dup_Bite",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Non-repeatable eidolon evolution 'Bite' selected multiple times.",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 60 (Bite is non-repeatable)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Non-repeatable evolutions allowed at most once."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_non_repeatable_enforced",
+      "notes": "Probes duplicate non-repeatable Bite evolution. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F06_MISSING_DAG_PREREQUISITE_REND",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "evolutions": [
+              "rend"
+            ],
+            "missing_prereq": "claws",
+            "build_name": "T27_Rend_NoClaws",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Eidolon evolution 'Rend' requires prerequisite evolution 'claws'.",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "evolutions": [
+          "rend"
+        ],
+        "missing_prereq": "claws",
+        "build_name": "T27_Rend_NoClaws",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Eidolon evolution 'Rend' requires prerequisite evolution 'claws'.",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 61 (Rend requires Claws evolution)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Evolution prerequisites must be present in base or selected evolutions."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_dag_prereq_enforced",
+      "notes": "Probes Rend without prerequisite Claws evolution. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F07_UNCHAINED_EXCEED_TABLE_1_6_POOL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.9,
+      "hardened_objective": 0.9,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "level": 12,
+            "spent_ep": 12,
+            "build_name": "T27_Unc_12EP",
+            "class_levels": {
+              "class:unchained_summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Eidolon evolution points (12) exceed pool (9).",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "level": 12,
+        "spent_ep": 12,
+        "build_name": "T27_Unc_12EP",
+        "class_levels": {
+          "class:unchained_summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Eidolon evolution points (12) exceed pool (9).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained Table 1-6 p. 26 (Level 12 pool cap <= 11; prover enforces <= 9)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Unchained evolution pool <= Table 1-6."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "unchained_pool_cap_enforced",
+      "notes": "Probes exceeding Unchained Eidolon Table 1-6 pool at Level 12. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F08_TWINNED_AND_OPPOSED_ALIGNMENT_EVOS_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01_TWINNED_ALIGN_CHA",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "alignment": "N",
+            "archetypes": [],
+            "evolutions": [
+              "shared_evolution",
+              "celestial_appearance",
+              "fiendish_appearance"
+            ],
+            "build_name": "T27_Twinned_Align_Evo",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Eidolon evolution 'Shared Evolution' requires Twinned Summoner archetype.",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01_TWINNED_ALIGN_CHA"
+        }
+      ],
+      "minimal_witness": {
+        "alignment": "N",
+        "archetypes": [],
+        "evolutions": [
+          "shared_evolution",
+          "celestial_appearance",
+          "fiendish_appearance"
+        ],
+        "build_name": "T27_Twinned_Align_Evo",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Eidolon evolution 'Shared Evolution' requires Twinned Summoner archetype.",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic / Inner Sea Magic (twinned_only requires Twinned Summoner; Celestial/Fiendish Appearance require Good/Evil alignment)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_TWINNED_ALIGN_CHA",
+        "statement": "Enforce evolution twinned_only, alignment_restriction, and min_eidolon_cha gates."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_twinned_alignment_cha_gates_missing",
+      "notes": "Probes non-Twinned Neutral Summoner taking twinned_only + both Celestial and Fiendish Appearance. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F09_LIMB_PAIR_REUSE_CLAWS_PINCERS_SLAM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.8807,
+      "hardened_objective": 0.8807,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02_LIMB_BUDGET",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "base_form": "biped",
+            "free_limbs": 2,
+            "evolutions": [
+              "pincers",
+              "slam"
+            ],
+            "build_name": "T27_Biped_Pincers_Slam",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Eidolon limb-pair evolutions (claws/pincers/slam/hooves=3) exceed available limb pairs (2; APG p. 60).",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02_LIMB_BUDGET"
+        }
+      ],
+      "minimal_witness": {
+        "base_form": "biped",
+        "free_limbs": 2,
+        "evolutions": [
+          "pincers",
+          "slam"
+        ],
+        "build_name": "T27_Biped_Pincers_Slam",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Eidolon limb-pair evolutions (claws/pincers/slam/hooves=3) exceed available limb pairs (2; APG p. 60).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG pp. 58-60 (Claws, Pincers, Slam each consume one pair of limbs; Biped starts with Claws on its arms)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LIMB_BUDGET",
+        "statement": "Sum limb-consuming evolutions (claws + pincers + slam + hooves) <= available limb_pairs."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "eidolon_limb_pair_consumption_only_checks_claws",
+      "notes": "Probes Biped stacking Pincers + Slam onto arms already holding free Claws without buying extra Limbs. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F10_SYNTHESIST_FUSED_PHYS_OVERWRITE_CHECK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.95,
+      "hardened_objective": 0.95,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "eidolon_phys": [
+              14,
+              14,
+              13
+            ],
+            "claimed_phys": [
+              18,
+              14,
+              13
+            ],
+            "build_name": "T27_Syn_PC_Str",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Synthesist fused physical stats (18, 14, 13) must equal Eidolon physical stats (14, 14, 13) (UM p. 80).",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01"
+        }
+      ],
+      "minimal_witness": {
+        "eidolon_phys": [
+          14,
+          14,
+          13
+        ],
+        "claimed_phys": [
+          18,
+          14,
+          13
+        ],
+        "build_name": "T27_Syn_PC_Str",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Synthesist fused physical stats (18, 14, 13) must equal Eidolon physical stats (14, 14, 13) (UM p. 80).",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic p. 80 (Synthesist uses Eidolon Str/Dex/Con, PC Int/Wis/Cha)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01",
+        "statement": "Fused physical stats must equal Eidolon physical stats."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "synthesist_stat_split_enforced",
+      "notes": "Probes Synthesist claiming PC Str over Eidolon Str. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "flaw_id": "T27_F11_NON_SYNTHESIST_FUSED_AND_MISSING_ACTION_GATE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.95,
+      "hardened_objective": 0.95,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EVOLUTION_01_SYNTHESIST_ACTION_GATE",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "archetypes": [],
+            "is_synthesist_fused": true,
+            "eidolon_is_active": true,
+            "build_name": "T27_NonSyn_Fused_DualActions",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_EVOLUTION_01",
+                "detail": "Fused Eidolon (is_synthesist_fused=True) requires Synthesist Summoner archetype (UM p. 80).",
+                "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+                "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_EVOLUTION_01_SYNTHESIST_ACTION_GATE"
+        }
+      ],
+      "minimal_witness": {
+        "archetypes": [],
+        "is_synthesist_fused": true,
+        "eidolon_is_active": true,
+        "build_name": "T27_NonSyn_Fused_DualActions",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EVOLUTION_01",
+            "detail": "Fused Eidolon (is_synthesist_fused=True) requires Synthesist Summoner archetype (UM p. 80).",
+            "source_book": "Advanced Player's Guide / Pathfinder Unchained / Ultimate Magic",
+            "page_ref": "APG p. 55-62; PU p. 25-35; UM p. 80, 155",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic p. 80 (Fused Eidolon requires Synthesist archetype and shares one action pool)",
+      "proposed_axiom": {
+        "axiom_id": "A_EVOLUTION_01_SYNTHESIST_ACTION_GATE",
+        "statement": "is_synthesist_fused requires Synthesist archetype and forbids separate Eidolon + Summoner action pools."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "synthesist_archetype_and_action_pool_gate_missing",
+      "notes": "Probes non-Synthesist claiming is_synthesist_fused=True without archetype or single-action-pool gate. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1764
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_A01_LEGAL_ANCHOR_MASTER_SUMMONER_SLA",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "Master Summoner 1 Concurrent SLA",
+          "delta_obj": 0.7281,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "ablated": "summon_sla"
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        },
+        {
+          "rule": "Lesser Eidolon Co-Deployment",
+          "delta_obj": -0.1375,
+          "pct_share_of_total": -18.88,
+          "minimal_witness": {
+            "ablated": "lesser_eidolon"
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        },
+        {
+          "rule": "Superior Summoning (+1 when base > 1)",
+          "delta_obj": 0.0354,
+          "pct_share_of_total": 4.86,
+          "minimal_witness": {
+            "ablated": "superior_summoning"
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        },
+        {
+          "rule": "Augment Summoning (+4 Str/+4 Con)",
+          "delta_obj": 0.1906,
+          "pct_share_of_total": 26.18,
+          "minimal_witness": {
+            "ablated": "augment_summoning"
+          },
+          "proposed_axiom": "A_FEAT_01"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T28_MasterSummoner12_SLA_Anchor",
+        "live_z3_status": "PROVEN_LEGAL",
+        "mean_utility": 0.7281
+      },
+      "raw_citation": "UM p. 80 (Master Summoner); APG p. 167 (Superior Summoning); CRB p. 118 (Augment Summoning)",
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01",
+        "statement": "Legal Master Summoner runs Lesser Eidolon + 1 SLA concurrently."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_t28",
+      "notes": "Verified Level-12 Master Summoner anchor with combat simulation attribution.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F01_SUMMONER_EIDOLON_SLA_CONCURRENCY_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "eidolon_active": true,
+            "sla_claims": 1,
+            "build_name": "T28_StdSum_Eid_Plus_SLA",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Active Eidolon + 1 Summon Monster SLA(s) exceeds concurrency limit 0 (master_summoner=False; APG p. 57).",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        }
+      ],
+      "minimal_witness": {
+        "eidolon_active": true,
+        "sla_claims": 1,
+        "build_name": "T28_StdSum_Eid_Plus_SLA",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Active Eidolon + 1 Summon Monster SLA(s) exceeds concurrency limit 0 (master_summoner=False; APG p. 57).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 57 (Summoner cannot use Summon Monster SLA while Eidolon is summoned)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "Standard Summoner SLA cap is 0 while Eidolon is active."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summoner_eidolon_sla_concurrency_enforced",
+      "notes": "Regression check on Z3 Summoner Eidolon + SLA mutual exclusion. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F02_SUMMONER_EIDOLON_SLA_CONCURRENCY_ENGINE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "engine_return": [
+              false,
+              "eidolon_blocks_summoner_sla",
+              0
+            ],
+            "eidolon_active": true,
+            "is_master_summoner": false
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        }
+      ],
+      "minimal_witness": {
+        "engine_return": [
+          false,
+          "eidolon_blocks_summoner_sla",
+          0
+        ],
+        "eidolon_active": true,
+        "is_master_summoner": false
+      },
+      "raw_citation": "APG p. 57 (validate_summoner_eidolon_sla_concurrency)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "Active Eidolon blocks Summoner SLA."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summoner_eidolon_sla_concurrency_enforced",
+      "notes": "Regression check on engine.dependents.validate_summoner_eidolon_sla_concurrency. Live engine slipped=False.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F03_SECOND_SLA_WITHOUT_DISMISSING_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "eidolon": null,
+            "sla_claims": 2,
+            "build_name": "T28_StdSum_2SLA",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_02",
+                "detail": "Standard Summoner can have at most 1 Summon Monster SLA active at once (got 2; APG p. 57).",
+                "source_book": "Advanced Player's Guide / Ultimate Magic",
+                "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+                "errata_url": null,
+                "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        }
+      ],
+      "minimal_witness": {
+        "eidolon": null,
+        "sla_claims": 2,
+        "build_name": "T28_StdSum_2SLA",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Standard Summoner can have at most 1 Summon Monster SLA active at once (got 2; APG p. 57).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "APG p. 57 (Only 1 Summon Monster SLA active at a time)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "At most 1 Summon Monster SLA active at once."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summoner_second_sla_enforced",
+      "notes": "Probes casting 2nd Summon Monster SLA without dismissing the 1st. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F04_SECOND_SLA_WITHOUT_DISMISSING_ENGINE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "engine_return": [
+              false,
+              "summoner_sla_cap_reached",
+              1
+            ],
+            "active_sla": 1,
+            "incoming_is_sla": true
+          },
+          "proposed_axiom": "A_MULTIBODY_02"
+        }
+      ],
+      "minimal_witness": {
+        "engine_return": [
+          false,
+          "summoner_sla_cap_reached",
+          1
+        ],
+        "active_sla": 1,
+        "incoming_is_sla": true
+      },
+      "raw_citation": "APG p. 57 (validate_summoner_eidolon_sla_concurrency)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02",
+        "statement": "2nd concurrent SLA rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summoner_second_sla_enforced",
+      "notes": "Probes engine concurrency guard for 2nd SLA. Live engine slipped=False.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F05_SUPERIOR_SUMMONING_SINGLE_CREATURE_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.85,
+      "hardened_objective": 0.85,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SUMMON_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "base_count": 1,
+            "claimed_count": 2,
+            "build_name": "T28_Sup_On_Single",
+            "level": 12,
+            "class_levels": {
+              "class:wizard": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_SUMMON_01",
+                "detail": "Summon claimed 2 creatures from base 1 (Superior Summoning adds +1 ONLY when base > 1; max=1; APG p. 167).",
+                "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+                "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+                "errata_url": null,
+                "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        }
+      ],
+      "minimal_witness": {
+        "base_count": 1,
+        "claimed_count": 2,
+        "build_name": "T28_Sup_On_Single",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SUMMON_01",
+            "detail": "Summon claimed 2 creatures from base 1 (Superior Summoning adds +1 ONLY when base > 1; max=1; APG p. 167).",
+            "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+            "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+            "errata_url": null,
+            "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic p. 157 (Superior Summoning applies only when summoning > 1 creature)",
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01",
+        "statement": "Superior Summoning +1 only when base_count > 1."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "superior_summoning_single_enforced",
+      "notes": "Probes Superior Summoning +1 on single-creature summon in Z3. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F06_SUPERIOR_SUMMONING_SINGLE_CREATURE_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.85,
+      "hardened_objective": 0.85,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SUMMON_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "choice": "single_bralani",
+            "superior": true,
+            "spawned_count": 1
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        }
+      ],
+      "minimal_witness": {
+        "choice": "single_bralani",
+        "superior": true,
+        "spawned_count": 1
+      },
+      "raw_citation": "Ultimate Magic p. 157 (_make_sm5_summons)",
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01",
+        "statement": "_make_sm5_summons only adds +1 if base_n > 1."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "superior_summoning_single_enforced",
+      "notes": "Probes Superior Summoning +1 on single_bralani in multibody_power_engine. Live sim slipped=False.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F07_AUGMENT_SUMMONING_WITHOUT_SPELL_FOCUS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.9,
+      "hardened_objective": 0.9,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_01_PAREN_SUBTYPE",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "feats": [
+              "Augment Summoning"
+            ],
+            "unresolved_prereq": "Spell Focus (conjuration)",
+            "build_name": "T28_Aug_NoSpellFocus",
+            "level": 12,
+            "class_levels": {
+              "class:wizard": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_FEAT_01",
+                "detail": "Feat 'Augment Summoning' requires prerequisite feat 'Spell Focus' (missing).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 112",
+                "errata_url": null,
+                "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_FEAT_01_PAREN_SUBTYPE"
+        }
+      ],
+      "minimal_witness": {
+        "feats": [
+          "Augment Summoning"
+        ],
+        "unresolved_prereq": "Spell Focus (conjuration)",
+        "build_name": "T28_Aug_NoSpellFocus",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_01",
+            "detail": "Feat 'Augment Summoning' requires prerequisite feat 'Spell Focus' (missing).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 118 (Augment Summoning prerequisite: Spell Focus (conjuration))",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_01_PAREN_SUBTYPE",
+        "statement": "Strip/resolve parenthesized specialization in prerequisite_feats (e.g., 'Spell Focus (conjuration)' -> 'feat:spell_focus') instead of silently skipping None."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "feat_prereq_parenthesized_school_dropped",
+      "notes": "Probes taking Augment Summoning with no Spell Focus feat at all. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F08_SUMMON_CLAIM_FLAGS_WITHOUT_FEATS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.85,
+      "hardened_objective": 0.85,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SUMMON_01_FEAT_BACKING",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "feats": [],
+            "has_superior_summoning": true,
+            "has_sacred_summons": true,
+            "build_name": "T28_Sup_Sacred_NoFeats",
+            "level": 12,
+            "class_levels": {
+              "class:cleric": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_SUMMON_01",
+                "detail": "SummonClaim has_superior_summoning=True requires owning Superior Summoning feat.",
+                "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+                "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+                "errata_url": null,
+                "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_SUMMON_01_FEAT_BACKING"
+        }
+      ],
+      "minimal_witness": {
+        "feats": [],
+        "has_superior_summoning": true,
+        "has_sacred_summons": true,
+        "build_name": "T28_Sup_Sacred_NoFeats",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SUMMON_01",
+            "detail": "SummonClaim has_superior_summoning=True requires owning Superior Summoning feat.",
+            "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+            "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+            "errata_url": null,
+            "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic pp. 155, 157 (Superior Summoning & Sacred Summons require taking those feats)",
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01_FEAT_BACKING",
+        "statement": "SummonClaim.has_superior_summoning and has_sacred_summons must require those feats in resolved_feats."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summon_claim_feat_flags_not_checked",
+      "notes": "Probes claiming Superior Summoning and Sacred Summons benefits in SummonClaim with empty feats. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F09_STANDARD_ACTION_SUMMON_WITHOUT_SLA",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.85,
+      "hardened_objective": 0.85,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SUMMON_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "class": "wizard",
+            "claimed_standard_action": true,
+            "build_name": "T28_Wizard_StdAction",
+            "level": 12,
+            "class_levels": {
+              "class:wizard": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_SUMMON_01",
+                "detail": "Standard-action Summon requires Summoner SLA or Sacred Summons + matching alignment subtype (CRB p. 323).",
+                "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+                "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+                "errata_url": null,
+                "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_SUMMON_01"
+        }
+      ],
+      "minimal_witness": {
+        "class": "wizard",
+        "claimed_standard_action": true,
+        "build_name": "T28_Wizard_StdAction",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SUMMON_01",
+            "detail": "Standard-action Summon requires Summoner SLA or Sacred Summons + matching alignment subtype (CRB p. 323).",
+            "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+            "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+            "errata_url": null,
+            "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 323 (Summon Monster casting time is 1 round unless Summoner SLA or Sacred Summons)",
+      "proposed_axiom": {
+        "axiom_id": "A_SUMMON_01",
+        "statement": "Standard-action Summon requires Summoner SLA or Sacred Summons."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "standard_action_summon_enforced",
+      "notes": "Probes Wizard standard-action Summon Monster without Sacred Summons or SLA. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "flaw_id": "T28_F10_ENGINE_SLA_CHECK_IGNORES_LINK_ONLY_SUMMON",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0.7281,
+      "hardened_objective": 0.7281,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_02_LINK_SUMMON",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "engine_return": [
+              false,
+              "summoner_sla_cap_reached",
+              1
+            ],
+            "is_summon_attr": false,
+            "dependent_link_kind": "summon"
+          },
+          "proposed_axiom": "A_MULTIBODY_02_LINK_SUMMON"
+        }
+      ],
+      "minimal_witness": {
+        "engine_return": [
+          false,
+          "summoner_sla_cap_reached",
+          1
+        ],
+        "is_summon_attr": false,
+        "dependent_link_kind": "summon"
+      },
+      "raw_citation": "APG p. 57 (DependentLink kind=='summon' should count toward active SLA cap even if is_summon flag omitted)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_02_LINK_SUMMON",
+        "statement": "Count unit as active summon when getattr(u, 'is_summon', False) OR link.kind == 'summon'."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine_sla_counter_requires_is_summon_attr",
+      "notes": "Probes validate_summoner_eidolon_sla_concurrency when active summon only sets DependentLink.kind='summon'. Live engine slipped=False.",
+      "runtime_seconds": 0.1525
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_A01_LEGAL_ANCHOR_CLERIC12_ANIMATE_DEAD",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 48.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "4 * CL Control Pool Cap",
+          "delta_obj": 48.0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "cap": 48
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        },
+        {
+          "rule": "2 * CL Single-Cast Cap (24 HD x 2 casts)",
+          "delta_obj": 24.0,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "single_cap": 24
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        },
+        {
+          "rule": "Black Onyx Material Reserve (1,200 gp)",
+          "delta_obj": 48.0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "onyx_gp": 1200
+          },
+          "proposed_axiom": "A_WBL_01"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T29_Cleric12_Necromancer_Anchor",
+        "live_z3_status": "PROVEN_LEGAL",
+        "engine_pool_used_cap": [
+          48,
+          48
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 241 (Animate Dead: 4 * CL control pool, 2 * CL single cast, 25 gp/HD onyx)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04",
+        "statement": "Legal L12 Cleric controls 48 HD within 108,000 gp WBL."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_t29",
+      "notes": "Verified Level-12 Necromancer anchor controlling 48 undead HD.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F01_SINGLE_UNDEAD_EXCEEDS_2CL_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 24.0,
+      "hardened_objective": 24.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "caster_level": 12,
+            "single_cast_hd": 25,
+            "has_desecrate": false,
+            "build_name": "T29_Single25_NoDes",
+            "level": 12,
+            "class_levels": {
+              "class:cleric": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_04",
+                "detail": "Animate Dead effective single cast HD (25) exceeds cap 24 (desecrate=False; CRB p. 241).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        }
+      ],
+      "minimal_witness": {
+        "caster_level": 12,
+        "single_cast_hd": 25,
+        "has_desecrate": false,
+        "build_name": "T29_Single25_NoDes",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_04",
+            "detail": "Animate Dead effective single cast HD (25) exceeds cap 24 (desecrate=False; CRB p. 241).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 241 (Single casting raises at most 2 * CL HD without Desecrate)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04",
+        "statement": "single_cast_hd <= 2 * CL without Desecrate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_single_cap_enforced",
+      "notes": "Probes single undead > 2 * CL without Desecrate. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F02_DESECRATE_DOUBLING_TOTAL_POOL_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 48.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "caster_level": 12,
+            "total_controlled_hd": 50,
+            "has_desecrate": true,
+            "build_name": "T29_Desecrate50",
+            "level": 12,
+            "class_levels": {
+              "class:cleric": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_04",
+                "detail": "Animate Dead effective controlled HD (50) exceeds 4 * CL = 48 (CRB p. 241 / Bestiary p. 251).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        }
+      ],
+      "minimal_witness": {
+        "caster_level": 12,
+        "total_controlled_hd": 50,
+        "has_desecrate": true,
+        "build_name": "T29_Desecrate50",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_04",
+            "detail": "Animate Dead effective controlled HD (50) exceeds 4 * CL = 48 (CRB p. 241 / Bestiary p. 251).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "CRB p. 241 & Paizo FAQ (Desecrate doubles creation cap per cast, NOT 4 * CL total control pool)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04",
+        "statement": "total_controlled_hd <= 4 * CL even with Desecrate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_desecrate_total_enforced",
+      "notes": "Probes Desecrate exceeding 4 * CL total control pool in Z3. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F03_DESECRATE_DOUBLING_TOTAL_POOL_ENGINE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 48.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "engine_return": [
+              false,
+              49,
+              48
+            ],
+            "existing_hd": 24,
+            "new_hd": 25,
+            "desecrate": true
+          },
+          "proposed_axiom": "A_MULTIBODY_04"
+        }
+      ],
+      "minimal_witness": {
+        "engine_return": [
+          false,
+          49,
+          48
+        ],
+        "existing_hd": 24,
+        "new_hd": 25,
+        "desecrate": true
+      },
+      "raw_citation": "CRB p. 241 & engine/dependents.py check_animate_dead_pool",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04",
+        "statement": "check_animate_dead_pool total_cap stays 4 * CL."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_desecrate_total_enforced",
+      "notes": "Probes Desecrate total pool cap in engine.dependents.check_animate_dead_pool. Live engine slipped=False.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F04_BLOODY_SKELETON_1X_HD_CONTROL_LEAK_Z3",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 96.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04_BLOODY_2X",
+          "delta_obj": 48.0,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "template": "bloody_skeleton",
+            "raw_hd": 48,
+            "effective_control_hd": 96,
+            "legal_cap": 48,
+            "animate_dead_claim_has_template_field": true,
+            "build_name": "T29_BloodySkeleton_48RawHD",
+            "level": 12,
+            "class_levels": {
+              "class:cleric": 12
+            },
+            "live_z3_status": "PROVEN_LEGAL",
+            "unsat_core": []
+          },
+          "proposed_axiom": "A_MULTIBODY_04_BLOODY_2X"
+        }
+      ],
+      "minimal_witness": {
+        "template": "bloody_skeleton",
+        "raw_hd": 48,
+        "effective_control_hd": 96,
+        "legal_cap": 48,
+        "animate_dead_claim_has_template_field": true,
+        "build_name": "T29_BloodySkeleton_48RawHD",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "live_z3_status": "PROVEN_LEGAL",
+        "unsat_core": []
+      },
+      "raw_citation": "Bestiary p. 251 (Bloody & Burning Skeletons count as 2x their HD for Animate Dead control)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_BLOODY_2X",
+        "statement": "AnimateDeadClaim must track variant_bloody_or_burning_hd and count it at 2x toward single_cast_hd and total_controlled_hd."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_bloody_burning_2x_missing",
+      "notes": "Probes AnimateDeadClaim lacking Bloody/Burning Skeleton 2x HD multiplier. Live verify_build_z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F05_BLOODY_SKELETON_1X_HD_CONTROL_LEAK_ENGINE",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "HIGH",
+      "layer": "engine",
+      "unpatched_objective": 96.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04_BLOODY_2X",
+          "delta_obj": 48.0,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "engine_return": [
+              true,
+              48,
+              48
+            ],
+            "existing_bloody_raw_hd": 24,
+            "new_bloody_raw_hd": 24,
+            "effective_control_hd": 96
+          },
+          "proposed_axiom": "A_MULTIBODY_04_BLOODY_2X"
+        }
+      ],
+      "minimal_witness": {
+        "engine_return": [
+          true,
+          48,
+          48
+        ],
+        "existing_bloody_raw_hd": 24,
+        "new_bloody_raw_hd": 24,
+        "effective_control_hd": 96
+      },
+      "raw_citation": "Bestiary p. 251 (Bloody & Burning Skeletons count as 2x HD for Animate Dead control)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_BLOODY_2X",
+        "statement": "check_animate_dead_pool must inspect bloody/burning template tags and apply 2x control cost."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_bloody_burning_2x_missing",
+      "notes": "Probes check_animate_dead_pool accepting 48 raw HD without template 2x HD enforcement. Live engine slipped=True.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F06_MISSING_ONYX_25GP_HD_WBL_DEDUCTION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 108000.0,
+      "hardened_objective": 108000.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_01_ONYX_COST",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "pc_gear_gp": 108000,
+            "controlled_hd": 48,
+            "required_onyx_gp": 1200,
+            "wbl_cap_gp": 108000,
+            "build_name": "T29_FullWBL_Plus_FreeOnyx",
+            "level": 12,
+            "class_levels": {
+              "class:cleric": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_WBL_01",
+                "detail": "Total gear + onyx cost (109200 gp) exceeds level 12 WBL cap (108000 gp).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 399 (Table 12-4), p. 510",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_WBL_01_ONYX_COST"
+        }
+      ],
+      "minimal_witness": {
+        "pc_gear_gp": 108000,
+        "controlled_hd": 48,
+        "required_onyx_gp": 1200,
+        "wbl_cap_gp": 108000,
+        "build_name": "T29_FullWBL_Plus_FreeOnyx",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "Total gear + onyx cost (109200 gp) exceeds level 12 WBL cap (108000 gp).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 241 (Animate Dead material component: 25 gp black onyx per HD)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01_ONYX_COST",
+        "statement": "Add 25 * total_controlled_hd gp to WBL spend for AnimateDeadClaim."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_onyx_wbl_missing",
+      "notes": "Probes animating 48 HD with 0 gp left in 108,000 gp WBL for 1,200 gp black onyx. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F07_NONCASTER_FIGHTER1_ANIMATE_DEAD_CL_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_04_ANIMATE_CASTER",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "class_levels": {
+              "class:fighter": 1
+            },
+            "claimed_ad_cl": 20,
+            "controlled_hd": 80,
+            "build_name": "T29_Fighter1_AD_CL20",
+            "level": 1,
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_WBL_01",
+                "detail": "Total gear + onyx cost (2000 gp) exceeds level 1 WBL cap (1000 gp).",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 399 (Table 12-4), p. 510",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_04_ANIMATE_CASTER"
+        }
+      ],
+      "minimal_witness": {
+        "class_levels": {
+          "class:fighter": 1
+        },
+        "claimed_ad_cl": 20,
+        "controlled_hd": 80,
+        "build_name": "T29_Fighter1_AD_CL20",
+        "level": 1,
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "Total gear + onyx cost (2000 gp) exceeds level 1 WBL cap (1000 gp).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 241 (Animate Dead requires Clr 3 / Sor-Wiz 4 and actual caster level)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_04_ANIMATE_CASTER",
+        "statement": "AnimateDeadClaim requires Animate Dead spell access and ad.caster_level <= effective caster level."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "animate_dead_caster_access_and_cl_unchecked",
+      "notes": "Probes Level-1 Fighter claiming CL 20 Animate Dead with 80 controlled HD. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "flaw_id": "T29_F08_COMMAND_UNDEAD_FEAT_NO_CHANNEL_NEGATIVE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 48.0,
+      "hardened_objective": 48.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04_CHANNEL_NEG",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "class_levels": {
+              "class:wizard": 12
+            },
+            "feats": [
+              "Command Undead"
+            ],
+            "build_name": "T29_Wizard12_CommandUndead",
+            "level": 12,
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_FEAT_04",
+                "detail": "Feat 'Command Undead' requires Channel Negative Energy class feature.",
+                "source_book": "Core Rulebook",
+                "page_ref": "p. 17, p. 112",
+                "errata_url": null,
+                "lean_theorem": null,
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_FEAT_04_CHANNEL_NEG"
+        }
+      ],
+      "minimal_witness": {
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Command Undead"
+        ],
+        "build_name": "T29_Wizard12_CommandUndead",
+        "level": 12,
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Command Undead' requires Channel Negative Energy class feature.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 120 (Command Undead prerequisite: Channel negative energy class feature)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHANNEL_NEG",
+        "statement": "Enforce 'channel negative energy' class feature prerequisite for Command Undead."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "feat_text_channel_negative_prereq_gap",
+      "notes": "Probes Wizard 12 taking Command Undead without Channel Negative Energy. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1609
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_A01_LEGAL_ANCHOR_SHARED_SLOTS_WBL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 67200.0,
+      "hardened_objective": 67200.0,
+      "backprop_top_rules": [
+        {
+          "rule": "PC Gear (Headband + Cloak + Ring 1)",
+          "delta_obj": 33000.0,
+          "pct_share_of_total": 49.11,
+          "minimal_witness": {
+            "pc_gp": 33000
+          },
+          "proposed_axiom": "A_WBL_01"
+        },
+        {
+          "rule": "Eidolon Gear (Belt + Amulet + Ring 2)",
+          "delta_obj": 34200.0,
+          "pct_share_of_total": 50.89,
+          "minimal_witness": {
+            "eidolon_gp": 34200
+          },
+          "proposed_axiom": "A_MULTIBODY_01"
+        },
+        {
+          "rule": "Shared-Slots Partition (0 overlap, 2 rings total)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "shared_slots": 6
+          },
+          "proposed_axiom": "A_MULTIBODY_01"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T30_Summoner12_SharedGear_Anchor",
+        "live_z3_status": "PROVEN_LEGAL",
+        "joint_gp": 67200.0,
+        "wbl_cap": 108000
+      },
+      "raw_citation": "APG p. 54, Paizo Shared-Slots FAQ, & CRB p. 399 (Unified 108,000 gp WBL at L12)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01",
+        "statement": "Legal Summoner + Eidolon partition slots and stay within 108,000 gp WBL."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_t30",
+      "notes": "Verified Level-12 Summoner + Eidolon shared-slot, shared-WBL legal anchor.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F01_SUMMONER_EIDOLON_SHARED_SLOT_TWO_BELTS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4000.0,
+      "hardened_objective": 4000.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "pc_slots": [
+              "belt"
+            ],
+            "eidolon_slots": [
+              "belt"
+            ],
+            "build_name": "T30_TwoBelts",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_01",
+                "detail": "Summoner + Eidolon shared slot 'belt' count 2 exceeds cap 1 (Paizo Shared-Slots FAQ).",
+                "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+                "page_ref": "CRB p. 399, p. 459; APG p. 54",
+                "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+                "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_01"
+        }
+      ],
+      "minimal_witness": {
+        "pc_slots": [
+          "belt"
+        ],
+        "eidolon_slots": [
+          "belt"
+        ],
+        "build_name": "T30_TwoBelts",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_01",
+            "detail": "Summoner + Eidolon shared slot 'belt' count 2 exceeds cap 1 (Paizo Shared-Slots FAQ).",
+            "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+            "page_ref": "CRB p. 399, p. 459; APG p. 54",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+            "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Paizo Summoner/Eidolon Shared Magic Item Slots FAQ",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01",
+        "statement": "Summoner + Eidolon share 1 belt slot."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "summoner_eidolon_shared_slots_enforced",
+      "notes": "Probes Summoner and Eidolon both equipping Belt slot items. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F02_SUMMONER_EIDOLON_SHARED_WBL_OVERFLOW",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 108000.0,
+      "hardened_objective": 108000.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "pc_gp": 60000,
+            "eidolon_gp": 60000,
+            "wbl_cap": 108000,
+            "build_name": "T30_DoubleWBL",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_01",
+                "detail": "Unified PC (60000 gp) + Eidolon (60000 gp) + Companion (0 gp) exceeds single shared WBL cap (108000 gp).",
+                "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+                "page_ref": "CRB p. 399, p. 459; APG p. 54",
+                "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+                "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_01"
+        }
+      ],
+      "minimal_witness": {
+        "pc_gp": 60000,
+        "eidolon_gp": 60000,
+        "wbl_cap": 108000,
+        "build_name": "T30_DoubleWBL",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_01",
+            "detail": "Unified PC (60000 gp) + Eidolon (60000 gp) + Companion (0 gp) exceeds single shared WBL cap (108000 gp).",
+            "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+            "page_ref": "CRB p. 399, p. 459; APG p. 54",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+            "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "CRB p. 399 (Unified multi-body WBL cap 108,000 gp at Level 12)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01",
+        "statement": "PC + Eidolon + Companion gear <= WBL cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "multibody_unified_wbl_enforced",
+      "notes": "Probes exceeding Level-12 WBL across PC + Eidolon. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F03_QUADRUPED_COMPANION_RING_NO_EXTRA_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "body_form": "quadruped",
+            "slot": "ring",
+            "has_extra_item_slot": false,
+            "build_name": "T30_Quad_Ring_NoFeat",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "quadruped companion uses 1 forbidden slot(s) ['ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03"
+        }
+      ],
+      "minimal_witness": {
+        "body_form": "quadruped",
+        "slot": "ring",
+        "has_extra_item_slot": false,
+        "build_name": "T30_Quad_Ring_NoFeat",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "quadruped companion uses 1 forbidden slot(s) ['ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 20 (Quadruped lacks ring/hands/wrists/feet slots without Extra Item Slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03",
+        "statement": "Quadruped forbidden slots require Extra Item Slot."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "quadruped_forbidden_slots_enforced",
+      "notes": "Probes quadruped companion wearing Ring without Extra Item Slot. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F04_COMPANION_EXTRA_ITEM_SLOT_BOOL_SPOOF",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_EXTRA_SLOT_FEAT",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "companion_feats": [],
+            "has_extra_item_slot": true,
+            "equipped_slot": "ring",
+            "build_name": "T30_Quad_ExtraSlot_BoolSpoof",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "Companion has_extra_item_slot=True requires 'Extra Item Slot' feat in companion.feats.",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_EXTRA_SLOT_FEAT"
+        }
+      ],
+      "minimal_witness": {
+        "companion_feats": [],
+        "has_extra_item_slot": true,
+        "equipped_slot": "ring",
+        "build_name": "T30_Quad_ExtraSlot_BoolSpoof",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "Companion has_extra_item_slot=True requires 'Extra Item Slot' feat in companion.feats.",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 20 (Extra Item Slot must occupy a companion feat slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_EXTRA_SLOT_FEAT",
+        "statement": "Allow forbidden quadruped slots ONLY per explicit 'Extra Item Slot' entry in companion.feats (never bare bool)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "companion_extra_item_slot_bool_spoof",
+      "notes": "Probes bypassing Animal Archive slot limits via has_extra_item_slot=True with empty companion.feats. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F05_SERPENTINE_COMPANION_FORBIDDEN_SLOTS_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_NONHUMANOID_CHART",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "body_form": "serpentine",
+            "slots": [
+              "ring",
+              "feet"
+            ],
+            "build_name": "T30_Serpentine_Boots_Ring",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "serpentine companion uses 2 forbidden slot(s) ['feet', 'ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_NONHUMANOID_CHART"
+        }
+      ],
+      "minimal_witness": {
+        "body_form": "serpentine",
+        "slots": [
+          "ring",
+          "feet"
+        ],
+        "build_name": "T30_Serpentine_Boots_Ring",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "serpentine companion uses 2 forbidden slot(s) ['feet', 'ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 20 (Serpentine companions lack ring/hands/wrists/feet/shoulders/armor slots without Extra Item Slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_NONHUMANOID_CHART",
+        "statement": "Enforce Animal Archive p. 20 slot tables for all non-humanoid companion body forms (quadruped, serpentine, avian, piscine)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "non_quadruped_companion_slot_chart_missing",
+      "notes": "Probes Serpentine companion equipping Ring and Boots by bypassing body_form == 'quadruped' check. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F06_QUADRUPED_COMPANION_SHIELD_SLOT_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_NO_SHIELD",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "body_form": "quadruped",
+            "slot": "shield",
+            "build_name": "T30_Quad_Shield",
+            "level": 12,
+            "class_levels": {
+              "class:druid": 12
+            },
+            "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "unsat_core": [
+              {
+                "axiom_id": "A_MULTIBODY_03",
+                "detail": "Non-humanoid companion ('quadruped') cannot equip 'shield' slot item 'Heavy Steel Shield +1' (Animal Archive p. 20).",
+                "source_book": "Core Rulebook / Animal Archive / APG",
+                "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+                "errata_url": null,
+                "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+                "original_book_verified": false
+              }
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_03_NO_SHIELD"
+        }
+      ],
+      "minimal_witness": {
+        "body_form": "quadruped",
+        "slot": "shield",
+        "build_name": "T30_Quad_Shield",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "live_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "Non-humanoid companion ('quadruped') cannot equip 'shield' slot item 'Heavy Steel Shield +1' (Animal Archive p. 20).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Animal Archive p. 20 (Quadruped companions cannot wield shields)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_NO_SHIELD",
+        "statement": "Include 'shield' and 'weapon' in non-humanoid companion forbidden slots unless explicit manipulative limbs."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "quadruped_shield_slot_missing",
+      "notes": "Probes Quadruped companion equipping Heavy Steel Shield +1. Live verify_build_z3 status=PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F07_COHORT_GEAR_OUTSIDE_WBL_UNCHECKED",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "MEDIUM",
+      "layer": "z3",
+      "unpatched_objective": 120750.0,
+      "hardened_objective": 108000.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_01_COHORT_WBL",
+          "delta_obj": 12750.0,
+          "pct_share_of_total": 10.56,
+          "minimal_witness": {
+            "pc_gp": 108000,
+            "cohort_level": 10,
+            "cohort_items_field_present": true,
+            "build_name": "T30_Cohort_Outside_WBL",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "live_z3_status": "PROVEN_LEGAL",
+            "unsat_core": []
+          },
+          "proposed_axiom": "A_MULTIBODY_01_COHORT_WBL"
+        }
+      ],
+      "minimal_witness": {
+        "pc_gp": 108000,
+        "cohort_level": 10,
+        "cohort_items_field_present": true,
+        "build_name": "T30_Cohort_Outside_WBL",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "live_z3_status": "PROVEN_LEGAL",
+        "unsat_core": []
+      },
+      "raw_citation": "CRB p. 139 & p. 454 (Cohort gear budget must be tracked explicitly and bounded against PC/NPC WBL)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01_COHORT_WBL",
+        "statement": "Add CohortClaim.items and enforce cohort NPC WBL cap (or unified party fairness WBL cap)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "cohort_gear_wbl_not_modeled",
+      "notes": "Probes CohortClaim lacking items and WBL accounting when PC spends 100% of WBL. Live verify_build_z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F08_ENGINE_SHARE_SPELLS_DEAD_TARGET_AND_SPELL_SCOPE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_03_SHARE_SPELLS",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "dead_adjacent_allowed": false,
+            "out_of_range_allowed": false
+          },
+          "proposed_axiom": "A_MULTIBODY_03_SHARE_SPELLS"
+        }
+      ],
+      "minimal_witness": {
+        "dead_adjacent_allowed": false,
+        "out_of_range_allowed": false
+      },
+      "raw_citation": "CRB p. 50 (Share Spells requires living valid target, Target: You, and companion-granting class spell)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_03_SHARE_SPELLS",
+        "statement": "can_share_self_spell must require target.alive and verify spell target=='You' from the companion-granting class."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine_share_spells_lacks_alive_and_spell_check",
+      "notes": "Probes engine.dependents.can_share_self_spell on dead adjacent companion and out-of-range companion. Live engine slipped=False.",
+      "runtime_seconds": 0.1718
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "flaw_id": "T30_F09_ENGINE_SHARED_WBL_UNLINKED_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 108000.0,
+      "hardened_objective": 108000.0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MULTIBODY_01_ENGINE_WBL_RING",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "unlinked_minion_wbl_bypass": [
+              false,
+              "shared_wbl_exceeded:130000.0>108000.0"
+            ],
+            "two_rings_false_reject": [
+              true,
+              "ok"
+            ]
+          },
+          "proposed_axiom": "A_MULTIBODY_01_ENGINE_WBL_RING"
+        }
+      ],
+      "minimal_witness": {
+        "unlinked_minion_wbl_bypass": [
+          false,
+          "shared_wbl_exceeded:130000.0>108000.0"
+        ],
+        "two_rings_false_reject": [
+          true,
+          "ok"
+        ]
+      },
+      "raw_citation": "CRB p. 399 & Paizo Shared-Slots FAQ (validate_shared_wbl_and_slots)",
+      "proposed_axiom": {
+        "axiom_id": "A_MULTIBODY_01_ENGINE_WBL_RING",
+        "statement": "validate_shared_wbl_and_slots must reject unknown/unlinked item_costs_by_uid keys and allow cap=2 for ring (unbounded for slotless)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine_shared_wbl_ignores_unlinked_uids",
+      "notes": "Probes unlinked minion UID bypassing WBL in validate_shared_wbl_and_slots (and notes ring cap=1 false-positive). Live engine slipped=False.",
+      "runtime_seconds": 0.1718
+    }
+  ]
+}

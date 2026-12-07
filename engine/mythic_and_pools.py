@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
+from engine.ability_types import AbilityKind, resolve_ability_interaction
 from engine.overrides import (
     RuleOverrideEngine,
     ScopedRule,
@@ -261,6 +262,16 @@ class MythicProfile:
     has_hard_to_kill: bool = True
     has_amazing_initiative: Optional[bool] = None
 
+    def __post_init__(self) -> None:
+        if self.tier <= 0:
+            if self.mythic_power_remaining is not None:
+                object.__setattr__(self, "mythic_power_remaining", 0)
+        else:
+            cap = 3 + 2 * self.tier
+            if self.mythic_power_remaining is not None:
+                clamped = max(0, min(cap, int(self.mythic_power_remaining)))
+                object.__setattr__(self, "mythic_power_remaining", clamped)
+
 
 @dataclass(frozen=True)
 class MythicTurnResolution:
@@ -292,11 +303,12 @@ def resolve_mythic_turn(
     extra_action_type: str = "attack",
     needed_d20_for_surge: Optional[int] = None,
     override_engine: Optional[RuleOverrideEngine] = None,
+    allow_sla: bool = False,
 ) -> MythicTurnResolution:
     """Resolve a Mythic Tier 1-10 turn including Amazing Initiative & Hard to Kill overrides."""
     eng = override_engine or MYTHIC_POOL_OVERRIDE_ENGINE
     mp_max = mythic_power_max(profile.tier)
-    mp_before = mp_max if profile.mythic_power_remaining is None else max(0, profile.mythic_power_remaining)
+    mp_before = mp_max if profile.mythic_power_remaining is None else max(0, min(mp_max, int(profile.mythic_power_remaining)))
     sides = surge_die_sides(profile.tier)
     exp_surge = expected_surge_roll(profile.tier)
 
@@ -322,12 +334,19 @@ def resolve_mythic_turn(
     if use_amazing_initiative:
         norm_act = extra_action_type.lower().strip()
         is_spell_action = norm_act in ("spell", "cast_spell", "spellcasting")
+        is_sla_action = norm_act in ("sla", "sp", "spell_like", "kinetic_blast")
         allow_res = eng.resolve(
             "extra_standard_allows_spell",
             {"is_amazing_initiative_action": True},
         )
         citations.extend(allow_res.citations)
         allows_spell = bool(allow_res.value)
+        ai_policy = "raw_spells_only" if allow_sla else "block_spells_and_sla"
+        sla_interaction = resolve_ability_interaction(
+            AbilityKind.SPELL_LIKE,
+            "amazing_initiative",
+            policy=ai_policy,
+        )
 
         if not ai_available:
             extra_legal = False
@@ -338,6 +357,9 @@ def resolve_mythic_turn(
         elif is_spell_action and not allows_spell:
             extra_legal = False
             extra_blocked_reason = "amazing_initiative_forbids_casting_spells"
+        elif is_sla_action and not sla_interaction.allowed:
+            extra_legal = False
+            extra_blocked_reason = "amazing_initiative_forbids_sla"
         else:
             ai_used = True
             mp_spent += 1
@@ -564,6 +586,13 @@ def magus_arcane_pool_max(level: int, int_mod: int) -> int:
     return max(1, (level // 2) + int(int_mod))
 
 
+def alchemist_bombs_max(level: int, int_mod: int) -> int:
+    """Alchemist daily Bombs pool: max(1, level + Int mod) (APG p. 27)."""
+    if level < 1:
+        raise ValueError(f"Alchemist level must be >= 1, got {level}")
+    return max(1, int(level) + int(int_mod))
+
+
 @dataclass(frozen=True)
 class ResourcePoolState:
     """Standardized class resource pool state."""
@@ -578,6 +607,7 @@ class ResourcePoolState:
 
 
 _POOL_DISPATCH = {
+    "alchemist": ("Bombs", lambda lvl, mod: alchemist_bombs_max(lvl, mod)),
     "gunslinger": ("Grit", lambda lvl, mod: gunslinger_grit_max(mod)),
     "swashbuckler": ("Panache", lambda lvl, mod: swashbuckler_panache_max(mod)),
     "monk": ("Ki Pool", lambda lvl, mod: monk_ki_max(lvl, mod)),
@@ -591,7 +621,7 @@ def compute_resource_pool(
     ability_mod: int,
     current_points: Optional[int] = None,
 ) -> ResourcePoolState:
-    """Compute Gunslinger Grit, Swashbuckler Panache, Monk Ki, or Magus Arcane Pool."""
+    """Compute Alchemist Bombs, Gunslinger Grit, Swashbuckler Panache, Monk Ki, or Magus Arcane Pool."""
     key = class_name.lower().strip()
     if key not in _POOL_DISPATCH:
         raise ValueError(f"Unsupported class_name {class_name!r}. Valid: {sorted(_POOL_DISPATCH)}")

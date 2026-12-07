@@ -1,0 +1,3148 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.785566+00:00",
+  "original_book_verified": false,
+  "domain_id": 1,
+  "domain_slug": "defense_and_saves",
+  "domain_title": "Defense & Saves",
+  "runner_module": "pf1_sys.cegar_domains.domain_01",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T01",
+      "status": "OK",
+      "runtime_seconds": 0.5808,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T02",
+      "status": "OK",
+      "runtime_seconds": 0.5853,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T03",
+      "status": "OK",
+      "runtime_seconds": 0.556,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T04",
+      "status": "OK",
+      "runtime_seconds": 0.6481,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T05",
+      "status": "OK",
+      "runtime_seconds": 0.6317,
+      "finding_count": 7,
+      "error": null
+    }
+  ],
+  "finding_count": 31,
+  "findings": [
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_ARMOR_MAX_DEX_OMIT_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 24,
+      "hardened_objective": 20,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:auto_derive_armor_max_dex",
+          "delta_obj": 4.0,
+          "pct_share": 16.67,
+          "detail": "Omitting DefenseLedgerClaim.armor_max_dex bypasses Full Plate +1 max Dex cap (+5 claimed vs +1 RAW = +4 illegal AC)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T01_E2_FullPlate_Omitted_MaxDex",
+          "level": 12,
+          "class_levels": {
+            "class:paladin": 12
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 20,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 14
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Full Plate",
+              "slot": "armor",
+              "cost_gp": 1500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": true,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": 5,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Claimed Dex-to-AC (+5) exceeds armor Max Dexterity cap (+1; CRB p. 150)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 150 Table 6-6 (Full Plate Max Dex Bonus = +1).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Derive effective armor_max_dex automatically from equipped catalog armor (+2 if Mithral, +Armor Training) instead of relying on caller-supplied dl.armor_max_dex.",
+        "lean_fix": "Bind catalog armor maxDex into armor_max_dex_caps_dex_to_ac."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_auto_max_dex",
+      "notes": "Blocked cleanly: auto-derived Full Plate max Dex (+1) rejected claimed +5 Dex-to-AC.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_LEGAL_RAW_L12_FULL_AC",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 42,
+      "hardened_objective": 42,
+      "backprop_top_rules": [
+        {
+          "rule": "armor:mithral_full_plate_base",
+          "delta_obj": 9,
+          "pct_share": 21.43,
+          "detail": "Mithral Full Plate base armor bonus (+9)"
+        },
+        {
+          "rule": "dex:capped_at_6_via_armor_training_3",
+          "delta_obj": 6,
+          "pct_share": 14.29,
+          "detail": "Dex 23 (+6 mod) capped at Mithral +3 + Armor Training 3 (+3) = +6"
+        },
+        {
+          "rule": "deflection:ring_of_protection_4",
+          "delta_obj": 4,
+          "pct_share": 9.52,
+          "detail": "Ring of Protection +4 deflection bonus"
+        },
+        {
+          "rule": "armor_enh:+3_armor_enhancement",
+          "delta_obj": 3,
+          "pct_share": 7.14,
+          "detail": "+3 Mithral Full Plate armor enhancement"
+        },
+        {
+          "rule": "nac_enh:amulet_of_natural_armor_3",
+          "delta_obj": 3,
+          "pct_share": 7.14,
+          "detail": "Amulet of Natural Armor +3"
+        },
+        {
+          "rule": "shield_enh:+3_shield_enhancement",
+          "delta_obj": 3,
+          "pct_share": 7.14,
+          "detail": "+3 Heavy Steel Shield enhancement"
+        },
+        {
+          "rule": "shield:heavy_steel_shield_base",
+          "delta_obj": 2,
+          "pct_share": 4.76,
+          "detail": "Heavy Steel Shield base shield bonus (+2)"
+        },
+        {
+          "rule": "dodge:dodge_feat",
+          "delta_obj": 1,
+          "pct_share": 2.38,
+          "detail": "Dodge feat (+1 dodge)"
+        },
+        {
+          "rule": "insight:dusty_rose_prism",
+          "delta_obj": 1,
+          "pct_share": 2.38,
+          "detail": "Dusty Rose Prism Ioun Stone (+1 insight)"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T01_RAW_L12_FullAC_Champion",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "LN",
+          "race": "Human",
+          "base_abilities": {
+            "str": 13,
+            "dex": 18,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 8
+          },
+          "gear_ability_bonuses": {
+            "dex": 2
+          },
+          "archetypes": [],
+          "feats": [
+            "Dodge"
+          ],
+          "items": [
+            {
+              "name": "Belt of Incredible Dexterity +2",
+              "slot": "belt",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "dex": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "+3 Mithral Full Plate",
+              "slot": "armor",
+              "cost_gp": 19500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 3,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": true,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "+3 Heavy Steel Shield",
+              "slot": "shield",
+              "cost_gp": 9170,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 3,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +4",
+              "slot": "ring",
+              "cost_gp": 32000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Natural Armor +3",
+              "slot": "neck",
+              "cost_gp": 18000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Dusty Rose Prism Ioun Stone",
+              "slot": "slotless",
+              "cost_gp": 5000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Cloak of Resistance +3",
+              "slot": "shoulders",
+              "cost_gp": 9000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [
+              "dex"
+            ],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": true,
+            "using_shield": true,
+            "encumbrance_load": "light",
+            "armor_max_dex": 6,
+            "claimed_dex_to_ac": 6,
+            "claimed_armor_enhancement": 3,
+            "claimed_shield_enhancement": 3,
+            "claimed_natural_armor_enhancement": 3,
+            "claimed_deflection": 4,
+            "claimed_resistance": 3,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 8,
+            "ref": 4,
+            "will": 4
+          },
+          "computed_bab": 12,
+          "total_cost_gp": 96670,
+          "wbl_cap_gp": 108000
+        },
+        "bonus_ledger_ac": 42,
+        "wbl_spent_gp": 96670,
+        "wbl_cap_gp": 108000
+      },
+      "raw_citation": "Core Rulebook pp. 55, 150, 179, 399, 462, 500 (Fighter 12 Armor Training 3 + Mithral Full Plate +3 + Heavy Shield +3 + Ring +4 + Amulet +3 + Ioun +1 + Dodge).",
+      "proposed_axiom": {
+        "axiom_id": "LEGAL_ANCHOR_T01",
+        "note": "Verified RAW-legal Level-12 Full AC anchor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_extreme:T01_full_ac",
+      "notes": "RAW-legal L12 Fighter Full AC=42 (WBL 96,670/108,000 gp), Z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_MONK_BUCKLER_ITEM_ID_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 16,
+      "hardened_objective": 11,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EQUIP_03_A_STACKING_01:buckler_item_id_slot_hydration",
+          "delta_obj": 5.0,
+          "pct_share": 31.25,
+          "detail": "Hydrating item_ids=['shield:buckler'] assigns slot='slotless' because category=='other', skipping shield flag and Monk AC ban (+5 Wis)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T01_E1_Monk_Buckler_ItemID",
+          "level": 12,
+          "class_levels": {
+            "class:monk": 1,
+            "class:fighter": 11
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 20,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [
+            "shield:buckler"
+          ],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": true,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Monk AC Bonus is disabled when wearing armor (False), using a shield (True), or carrying light load (CRB p. 57)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 57 (Monk AC Bonus lost when using any shield including buckler); CRB p. 151 (Buckler is a shield).",
+      "proposed_axiom": {
+        "axiom_id": "A_EQUIP_03",
+        "z3_fix": "In verify_build_z3 item_ids hydration, check irec.get('entity_type') == 'shield' or id prefix 'shield:'/'armor:' so shield:buckler receives slot='shield' instead of 'slotless'.",
+        "lean_fix": "Classify Shield items by entity_type in BuildCertificate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_EQUIP_03_buckler_slot_bypass",
+      "notes": "Blocked cleanly: shield:buckler properly flagged as shield and blocked with Monk AC Bonus.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_PLUS6_ARMOR_NAME_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 25,
+      "hardened_objective": 24,
+      "backprop_top_rules": [
+        {
+          "rule": "A_EQUIP_02:parse_plus_from_item_name",
+          "delta_obj": 1.0,
+          "pct_share": 4.0,
+          "detail": "EquipmentClaim('+6 Full Plate') leaves base_enhancement=0, skipping A_EQUIP_02 <= +5 cap."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T01_E3_Plus6_FullPlate_ByName",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "+6 Full Plate",
+              "slot": "armor",
+              "cost_gp": 37500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_EQUIP_02"
+          ],
+          "unsat_details": [
+            "A_EQUIP_02: PC item '+6 Full Plate' base enhancement +6 exceeds +5 cap (CRB p. 462/468)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 462 (Magic armor base enhancement bonus cannot exceed +5).",
+      "proposed_axiom": {
+        "axiom_id": "A_EQUIP_02",
+        "z3_fix": "Parse trailing/leading '+N' enhancement from EquipmentClaim.name for armor/shield/weapon/Ring/Amulet/Cloak when base_enhancement==0 and enforce <= 5.",
+        "lean_fix": "Enforce parsed enhancement <= 5 in BuildCertificate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_EQUIP_02_name_enh_bypass",
+      "notes": "Blocked cleanly: '+6 Full Plate' rejected by A_EQUIP_02 enhancement cap.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_R1_MONK_AC_IN_ARMOR_GATE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 27,
+      "hardened_objective": 23,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:monk_ac_armor_ban",
+          "delta_obj": 4.0,
+          "pct_share": 14.81,
+          "detail": "Monk AC Bonus (+4 Wis) must be disabled when wearing Mithral Full Plate."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T01_R1_Monk_FullPlate",
+          "level": 12,
+          "class_levels": {
+            "class:monk": 1,
+            "class:fighter": 11
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 18,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Mithral Full Plate +2",
+              "slot": "armor",
+              "cost_gp": 14500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 2,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": true,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": true,
+            "wearing_armor": true,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Monk AC Bonus is disabled when wearing armor (True), using a shield (False), or carrying light load (CRB p. 57)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        },
+        "expected_blocking_axioms": [
+          "A_STACKING_01"
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 57 (Monk AC Bonus lost when wearing any armor).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Already enforced via DefenseLedgerClaim.claims_monk_ac_bonus."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01",
+      "notes": "Blocked cleanly by A_STACKING_01 as expected after Round-1 hardening.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "flaw_id": "T01_SIM_ARMOR_BUFF_STACKING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 19,
+      "hardened_objective": 19,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:active_buff_typed_non_stacking",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "UnitV2.buff_ac_bonus() summed Mage Armor (+4) + Bracers of Armor (+5) to +5 instead of max +5."
+        }
+      ],
+      "minimal_witness": {
+        "base_ac": 14,
+        "active_buffs": [
+          {
+            "name": "Mage Armor",
+            "ac_bonus": 4
+          },
+          {
+            "name": "Bracers of Armor +5",
+            "ac_bonus": 5
+          }
+        ],
+        "live_buff_ac_bonus": 5,
+        "raw_expected_buff_ac": 5
+      },
+      "raw_citation": "Core Rulebook p. 208, p. 308 (Mage Armor grants +4 armor bonus), p. 500 (Bracers of Armor grant armor bonus; same-type armor bonuses do not stack).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "sim_fix": "Add bonus_type field to ActiveBuff/BuffSpec and resolve UnitV2.buff_ac_bonus() / buff_touch_bonus() through BonusLedger max-by-type.",
+        "lean_fix": "BonusAlgebra.typed_bonus_takes_max already proves armor + armor = max."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:active_buff_untyped_sum",
+      "notes": "Blocked cleanly: typed ActiveBuff resolution returned +5.",
+      "runtime_seconds": 0.5808
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_ARMOR_SHIELD_NATURAL_TOUCH_AC_LEAK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 24,
+      "hardened_objective": 10,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:touch_ac_excludes_armor_shield_natural",
+          "delta_obj": 14.0,
+          "pct_share": 58.33,
+          "detail": "DefenseLedgerClaim accepts armor (+9), shield (+2), and naturalArmorEnhancement (+3) on touch AC target (+14 illegal Touch AC)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T02_E2_Armor_Shield_TouchAC_Leak",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "touchac",
+                "source": "Full Plate",
+                "btype": "armor",
+                "value": 9,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              },
+              {
+                "target": "touchac",
+                "source": "Heavy Steel Shield",
+                "btype": "shield",
+                "value": 2,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              },
+              {
+                "target": "touchac",
+                "source": "Amulet of Natural Armor",
+                "btype": "naturalArmorEnhancement",
+                "value": 3,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              }
+            ],
+            "claimed_bonus_totals": {
+              "touchac": 14
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Bonus type 'armor' (+9 from 'Full Plate') does not apply to Touch AC (CRB p. 179)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 179 (Touch Attacks ignore armor, shield, and natural armor bonuses).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Reject btype in ('armor', 'armorenhancement', 'shield', 'shieldenhancement', 'naturalarmor', 'naturalarmorenhancement') on touch_ac/touchac targets, and fix ck.split('_', 1) for multi-word targets.",
+        "lean_fix": "Add .touchAc StatTarget to BonusAlgebra.lean excluding armor/shield/naturalArmor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_touch_ac_exclusion",
+      "notes": "Blocked cleanly: armor/shield/natural armor excluded from Touch AC.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_DEFLECTION_RING_PLUS6_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 16,
+      "hardened_objective": 15,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ABILITY_CAP_01:ring_deflection_plus5_cap",
+          "delta_obj": 1.0,
+          "pct_share": 6.25,
+          "detail": "Ring of Protection +6 bypasses claimed_deflection <= 5 when DefenseLedgerClaim is omitted."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T02_E4_Ring_Of_Protection_Plus6",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Ring of Protection +6",
+              "slot": "ring",
+              "cost_gp": 72000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_ABILITY_CAP_01"
+          ],
+          "unsat_details": [
+            "A_ABILITY_CAP_01: PC 'Ring of Protection +6' deflection bonus (+6) exceeds +5 PF1e cap (CRB p. 500)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 473, p. 500 (Ring of Protection max deflection bonus +5).",
+      "proposed_axiom": {
+        "axiom_id": "A_ABILITY_CAP_01",
+        "z3_fix": "Parse '+N' from Ring of Protection / Amulet of Natural Armor / Cloak of Resistance names and enforce N <= 5.",
+        "lean_fix": "Enforce deflection <= 5 in BuildCertificate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_ABILITY_CAP_01_item_name_cap",
+      "notes": "Blocked cleanly: Ring of Protection +6 rejected by +5 deflection cap.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_LEGAL_RAW_L12_TOUCH_AC",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 36,
+      "hardened_objective": 36,
+      "backprop_top_rules": [
+        {
+          "rule": "cha:scaled_fist_cha26",
+          "delta_obj": 8,
+          "pct_share": 22.22,
+          "detail": "Scaled Fist Charisma 26 (+8 mod) to unarmored AC"
+        },
+        {
+          "rule": "dex:dexterity_22",
+          "delta_obj": 6,
+          "pct_share": 16.67,
+          "detail": "Dexterity 22 (+6 mod) to Touch AC"
+        },
+        {
+          "rule": "deflection:ring_of_protection_5",
+          "delta_obj": 5,
+          "pct_share": 13.89,
+          "detail": "Ring of Protection +5 deflection bonus"
+        },
+        {
+          "rule": "monk_lvl:monk12_plus_monks_robe",
+          "delta_obj": 4,
+          "pct_share": 11.11,
+          "detail": "Monk 12 + Monk's Robe (effective level 17 -> +4 AC)"
+        },
+        {
+          "rule": "dodge:dodge_feat",
+          "delta_obj": 1,
+          "pct_share": 2.78,
+          "detail": "Dodge feat (+1 dodge)"
+        },
+        {
+          "rule": "insight:dusty_rose_prism",
+          "delta_obj": 1,
+          "pct_share": 2.78,
+          "detail": "Dusty Rose Prism Ioun Stone (+1 insight)"
+        },
+        {
+          "rule": "size:halfling_small",
+          "delta_obj": 1,
+          "pct_share": 2.78,
+          "detail": "Halfling Small size (+1 size AC)"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T02_RAW_L12_TouchAC_Champion",
+          "level": 12,
+          "class_levels": {
+            "class:unchained_monk": 12
+          },
+          "alignment": "LG",
+          "race": "Halfling",
+          "base_abilities": {
+            "str": 8,
+            "dex": 18,
+            "con": 12,
+            "int": 10,
+            "wis": 10,
+            "cha": 19
+          },
+          "gear_ability_bonuses": {
+            "dex": 4,
+            "cha": 4
+          },
+          "archetypes": [
+            "archetype:monk:scaled-fist"
+          ],
+          "feats": [
+            "Dodge"
+          ],
+          "items": [
+            {
+              "name": "Belt of Incredible Dexterity +4",
+              "slot": "belt",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "dex": 4
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Headband of Alluring Charisma +4",
+              "slot": "headband",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "cha": 4
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Monk's Robe",
+              "slot": "body",
+              "cost_gp": 13000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +5",
+              "slot": "ring",
+              "cost_gp": 50000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Dusty Rose Prism Ioun Stone",
+              "slot": "slotless",
+              "cost_gp": 5000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Cloak of Resistance +2",
+              "slot": "shoulders",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [
+              "dex",
+              "cha"
+            ],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": true,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": 6,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": 5,
+            "claimed_resistance": 2,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 8,
+            "ref": 8,
+            "will": 4
+          },
+          "computed_bab": 12,
+          "total_cost_gp": 104000,
+          "wbl_cap_gp": 108000
+        },
+        "bonus_ledger_touch_ac": 36,
+        "wbl_spent_gp": 104000,
+        "wbl_cap_gp": 108000
+      },
+      "raw_citation": "Core Rulebook p. 57, p. 179, p. 521 (Monk's Robe); Ultimate Intrigue/Heroes of the Street (Scaled Fist Cha-to-AC); Halfling +2 Dex/+2 Cha/+1 size.",
+      "proposed_axiom": {
+        "axiom_id": "LEGAL_ANCHOR_T02",
+        "note": "Verified RAW-legal Level-12 Touch AC anchor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_extreme:T02_touch_ac",
+      "notes": "RAW-legal L12 Scaled Fist Touch AC=36 (WBL 104,000/108,000 gp), Z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_R1_SAME_STAT_AC_MODS_GATE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 20,
+      "hardened_objective": 16,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:ac_ability_mods_dedup",
+          "delta_obj": 4.0,
+          "pct_share": 20.0,
+          "detail": "ac_ability_mods=['cha', 'cha'] must be rejected by A_STACKING_01."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T02_R1_Cha_Twice_AC",
+          "level": 12,
+          "class_levels": {
+            "class:unchained_monk": 1,
+            "class:oracle": 1,
+            "class:fighter": 10
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 10,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 18
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [
+            "archetype:monk:scaled-fist"
+          ],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [
+              "cha",
+              "cha"
+            ],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Same ability modifier cannot be added twice to AC (['cha', 'cha']; Paizo FAQ #v5748eaic9sgk)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        },
+        "expected_blocking_axioms": [
+          "A_STACKING_01"
+        ]
+      },
+      "raw_citation": "Paizo CRB FAQ #v5748eaic9sgk.",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Already enforced via ac_ability_mods uniqueness."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01",
+      "notes": "Blocked cleanly by A_STACKING_01 as expected after Round-1 hardening.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_SIM_FLAT_FOOTED_TOUCH_AC_RETAINS_DEX_AND_DODGE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 12,
+      "hardened_objective": 12,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:touch_ac_strip_dex_and_dodge_when_denied_dex",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "sim.py computes min(touch_ac, effective_flat_ac) + buff_touch_bonus(), leaving +1 Dex and +1 Haste dodge in Touch AC while flat-footed."
+        }
+      ],
+      "minimal_witness": {
+        "target_spec": {
+          "ac": 24,
+          "touch_ac": 13,
+          "flat_footed_ac": 23,
+          "flat_footed": true,
+          "haste_touch_bonus": 1
+        },
+        "attack": {
+          "is_touch": true,
+          "roll_total": 13
+        },
+        "live_sim_outcome": {
+          "d20": 13,
+          "roll_total": 13,
+          "hit": true,
+          "dmg_dealt": 17
+        },
+        "raw_expected_touch_ac": 12,
+        "raw_expected_hit": true
+      },
+      "raw_citation": "Core Rulebook p. 179 (Flat-footed denies Dex and dodge bonuses to AC, including Touch AC); CRB p. 293 (Haste is a dodge bonus).",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Strip positive Dex and dodge buffs from touch_ac when denied_dex is True instead of min(touch_ac, effective_flat_ac).",
+        "lean_fix": "Add flatFootedTouchAC theorem to CombatRules.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:flat_footed_touch_ac",
+      "notes": "Blocked cleanly: touch roll 13 hit flat-footed target at RAW Touch AC 12.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "flaw_id": "T02_SPLIT_SAME_ABILITY_CHA_TWICE_AC",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 20,
+      "hardened_objective": 15,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:cross_check_ac_ability_mods_and_bonus_entries",
+          "delta_obj": 5.0,
+          "pct_share": 25.0,
+          "detail": "DefenseLedgerClaim checks ac_ability_mods and bonus_entries separately; splitting Cha across both lets Scaled Fist + Nature's Whispers stack (+5 illegal Touch AC)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T02_E1_Split_Cha_Twice_AC",
+          "level": 12,
+          "class_levels": {
+            "class:unchained_monk": 1,
+            "class:oracle": 1,
+            "class:fighter": 10
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 10,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 20
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [
+            "archetype:monk:scaled-fist"
+          ],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [
+              "cha"
+            ],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "ac",
+                "source": "Oracle Nature's Whispers",
+                "btype": "untyped",
+                "value": 5,
+                "ability_mod": "cha",
+                "is_stat_replacement": true
+              }
+            ],
+            "claimed_bonus_totals": {
+              "ac": 5
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Ability modifier 'cha' added twice to 'ac' via 'ac_ability_mods' and 'oracle nature's whispers' (Paizo FAQ #v5748eaic9sgk)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Paizo CRB FAQ #v5748eaic9sgk ('Do ability modifiers from the same ability stack?'): Scaled Fist Cha-to-AC cannot stack with Nature's Whispers Cha-replacing-Dex.",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Seed seen_untyped_ab[('ac', ab)] from dl.ac_ability_mods before scanning dl.bonus_entries so split same-ability claims collide.",
+        "lean_fix": "Combine all AC entries into a single resolveLedger .ac list in BonusAlgebra.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_split_stat_check",
+      "notes": "Blocked cleanly: split Cha-to-AC detected and rejected by A_STACKING_01.",
+      "runtime_seconds": 0.5853
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_ENGINE_EFFECTIVE_FLAT_AC_DRIFT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 18,
+      "hardened_objective": 18,
+      "backprop_top_rules": [
+        {
+          "rule": "engine:CreatureV2.effective_flat_ac",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "effective_flat_ac returned HighDex=18 (RAW 18), DeflectTank=26 (RAW 26), NegDex=8 (RAW 8)."
+        }
+      ],
+      "minimal_witness": {
+        "cases": [
+          {
+            "name": "HighDex (+10 Dex/Dodge)",
+            "ac": 28,
+            "touch_ac": 20,
+            "observed": 18,
+            "raw": 18
+          },
+          {
+            "name": "DeflectTank (+1 Dex, +5 Deflection)",
+            "ac": 27,
+            "touch_ac": 16,
+            "observed": 26,
+            "raw": 26
+          },
+          {
+            "name": "NegDex (-2 Dex)",
+            "ac": 8,
+            "touch_ac": 8,
+            "observed": 8,
+            "raw": 8
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 179 (Flat-footed removes positive Dex & dodge, preserves deflection & negative Dex penalties).",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Store exact flat_footed_ac or explicit dex_to_ac/dodge/deflection breakdown on CreatureV2 instead of max(10, ac - min(6, touch_ac - 10)).",
+        "lean_fix": "Compute flatFootedAC from BonusAlgebra.resolveLedger filtering positive dex/dodge."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:effective_flat_ac_heuristic",
+      "notes": "Blocked cleanly: effective_flat_ac matched RAW across all three edge cases.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_LEGAL_RAW_L12_FLAT_FOOTED_AC",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 40,
+      "hardened_objective": 40,
+      "backprop_top_rules": [
+        {
+          "rule": "armor:mithral_full_plate_base",
+          "delta_obj": 9,
+          "pct_share": 22.5,
+          "detail": "Mithral Full Plate base armor bonus (+9)"
+        },
+        {
+          "rule": "uncanny_dodge:barbarian2_retains_dex",
+          "delta_obj": 5,
+          "pct_share": 12.5,
+          "detail": "Barbarian 2 Uncanny Dodge retains +5 Dex (capped by Mithral+AT2) while flat-footed"
+        },
+        {
+          "rule": "deflection:ring_of_protection_4",
+          "delta_obj": 4,
+          "pct_share": 10.0,
+          "detail": "Ring of Protection +4 deflection bonus"
+        },
+        {
+          "rule": "armor_enh:+3_armor_enhancement",
+          "delta_obj": 3,
+          "pct_share": 7.5,
+          "detail": "+3 Mithral Full Plate armor enhancement"
+        },
+        {
+          "rule": "nac_enh:amulet_of_natural_armor_3",
+          "delta_obj": 3,
+          "pct_share": 7.5,
+          "detail": "Amulet of Natural Armor +3"
+        },
+        {
+          "rule": "shield_enh:+3_shield_enhancement",
+          "delta_obj": 3,
+          "pct_share": 7.5,
+          "detail": "+3 Heavy Steel Shield enhancement"
+        },
+        {
+          "rule": "shield:heavy_steel_shield_base",
+          "delta_obj": 2,
+          "pct_share": 5.0,
+          "detail": "Heavy Steel Shield base shield bonus (+2)"
+        },
+        {
+          "rule": "insight:dusty_rose_prism",
+          "delta_obj": 1,
+          "pct_share": 2.5,
+          "detail": "Dusty Rose Prism Ioun Stone (+1 insight)"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T03_RAW_L12_FlatFooted_Champion",
+          "level": 12,
+          "class_levels": {
+            "class:barbarian": 2,
+            "class:fighter": 10
+          },
+          "alignment": "CN",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 18,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 8
+          },
+          "gear_ability_bonuses": {
+            "dex": 2
+          },
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Belt of Incredible Dexterity +2",
+              "slot": "belt",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "dex": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "+3 Mithral Full Plate",
+              "slot": "armor",
+              "cost_gp": 19500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 3,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": true,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "+3 Heavy Steel Shield",
+              "slot": "shield",
+              "cost_gp": 9170,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 3,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +4",
+              "slot": "ring",
+              "cost_gp": 32000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Natural Armor +3",
+              "slot": "neck",
+              "cost_gp": 18000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Dusty Rose Prism Ioun Stone",
+              "slot": "slotless",
+              "cost_gp": 5000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Cloak of Resistance +3",
+              "slot": "shoulders",
+              "cost_gp": 9000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [
+              "dex"
+            ],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": true,
+            "using_shield": true,
+            "encumbrance_load": "light",
+            "armor_max_dex": 5,
+            "claimed_dex_to_ac": 5,
+            "claimed_armor_enhancement": 3,
+            "claimed_shield_enhancement": 3,
+            "claimed_natural_armor_enhancement": 3,
+            "claimed_deflection": 4,
+            "claimed_resistance": 3,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 10,
+            "ref": 3,
+            "will": 3
+          },
+          "computed_bab": 12,
+          "total_cost_gp": 96670,
+          "wbl_cap_gp": 108000
+        },
+        "flat_footed_ac": 40,
+        "uncanny_dodge_denied_when_ff": false,
+        "wbl_spent_gp": 96670,
+        "wbl_cap_gp": 108000
+      },
+      "raw_citation": "Core Rulebook pp. 32, 55, 150, 179 (Barbarian 2 Uncanny Dodge + Fighter 10 Armor Training 2 + Mithral Full Plate +3).",
+      "proposed_axiom": {
+        "axiom_id": "LEGAL_ANCHOR_T03",
+        "note": "Verified RAW-legal Level-12 Flat-Footed AC anchor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_extreme:T03_flat_footed_ac",
+      "notes": "RAW-legal L12 Barbarian2/Fighter10 Flat-Footed AC=40 (WBL 96,670/108,000 gp), Z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_R1_CONDITION_TRACKER_UNCANNY_LATTICE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "engine:ConditionTracker.is_denied_dex_to_ac",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "helpless=True, paralyzed=True, pinned=True, flat_footed=False with has_uncanny_dodge=True."
+        }
+      ],
+      "minimal_witness": {
+        "has_uncanny_dodge": true,
+        "denied_helpless": true,
+        "denied_paralyzed": true,
+        "denied_pinned": true,
+        "denied_flat_footed": false
+      },
+      "raw_citation": "Core Rulebook pp. 59, 566-568 (Uncanny Dodge does not apply when helpless, paralyzed, or pinned).",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Already enforced in ConditionTracker.is_denied_dex_to_ac."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:condition_tracker_uncanny",
+      "notes": "Blocked cleanly: ConditionTracker denies Dex under helpless/paralyzed/pinned while allowing Uncanny Dodge when flat-footed.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_SIM_HASTE_DODGE_RETAINED_WHEN_FLAT_FOOTED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 23,
+      "hardened_objective": 23,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:strip_dodge_buffs_when_denied_dex",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "sim.py adds buff_ac_bonus() (+1 Haste dodge) even when denied_dex is True."
+        }
+      ],
+      "minimal_witness": {
+        "flat_footed_ac": 23,
+        "active_buff": {
+          "name": "Haste",
+          "ac_bonus": 1,
+          "bonus_type": "dodge"
+        },
+        "flat_footed": true,
+        "roll_total": 23,
+        "live_sim_outcome": {
+          "d20": 13,
+          "roll_total": 23,
+          "hit": true,
+          "dmg_dealt": 12
+        },
+        "raw_expected_hit": true
+      },
+      "raw_citation": "Core Rulebook p. 179, p. 208, p. 293 (Haste grants a +1 dodge bonus; losing Dex to AC loses all dodge bonuses).",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Exclude dodge-typed ActiveBuff bonuses when target is denied Dex to AC (unless Uncanny Dodge applies to flat-footed/invisible only).",
+        "lean_fix": "Add dodge_lost_when_denied_dex theorem to CombatRules.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:dodge_retained_flat_footed",
+      "notes": "Blocked cleanly: Haste +1 dodge stripped when flat-footed.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_SIM_UNCANNY_DODGE_STRIPPED_BY_HIDDEN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 24,
+      "hardened_objective": 24,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:uncanny_dodge_vs_invisible_attacker",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "sim.py sets denied_dex = is_denied_dex_to_ac(...) or (attacker.hidden and not tgt_see_invis), overriding Uncanny Dodge."
+        }
+      ],
+      "minimal_witness": {
+        "target": {
+          "ac": 24,
+          "flat_footed_ac": 18,
+          "tags": [
+            "uncanny_dodge"
+          ]
+        },
+        "attacker_hidden": true,
+        "roll_total": 19,
+        "live_sim_outcome": {
+          "d20": 19,
+          "roll_total": 19,
+          "hit": false,
+          "dmg_dealt": 0
+        },
+        "raw_expected_hit": false
+      },
+      "raw_citation": "Core Rulebook p. 59, p. 69 (Uncanny Dodge: retains Dexterity bonus to AC even if caught flat-footed or struck by an invisible attacker).",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "sim_fix": "Gate hidden-attacker Dex denial on (not has_uncanny) or immobile/helpless conditions.",
+        "lean_fix": "Extend isDeniedDexToAC in CharacterLegality.lean with invisibleAttacker parameter."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:uncanny_dodge_hidden_override",
+      "notes": "Blocked cleanly: Uncanny Dodge retained AC 24 against invisible attacker.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "flaw_id": "T03_Z3_FLAT_FOOTED_DODGE_UNCHECKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 14,
+      "hardened_objective": 10,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:flat_footed_strips_dodge_and_pos_dex",
+          "delta_obj": 4.0,
+          "pct_share": 28.57,
+          "detail": "DefenseLedgerClaim allows dodge (+4) on flat-footed AC target without Uncanny Dodge."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T03_E5_FlatFooted_Dodge_Retained_Z3",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [
+            "Dodge"
+          ],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "flatfootedac",
+                "source": "Dodge",
+                "btype": "dodge",
+                "value": 4,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              }
+            ],
+            "claimed_bonus_totals": {
+              "flatfootedac": 4
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Dodge/Dex bonus (+4 from 'Dodge') does not apply to Flat-Footed AC without Uncanny Dodge (CRB p. 179)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Paizo FAQ: Dodge bonuses are lost whenever you are denied your Dexterity bonus to AC (including flat-footed).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Reject positive Dex and dodge bonuses on flat_footed_ac/flatfootedac targets unless Uncanny Dodge is active and unit is not helpless/immobilized.",
+        "lean_fix": "Add flatFootedLedger filtering positive dex/dodge to BonusAlgebra.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_flat_footed",
+      "notes": "Blocked cleanly: dodge bonus on flat-footed AC rejected.",
+      "runtime_seconds": 0.556
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_ALL_SAVES_RESISTANCE_NON_EXPANSION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:expand_all_saves_into_fort_ref_will",
+          "delta_obj": 1.0,
+          "pct_share": 16.67,
+          "detail": "DefenseLedgerClaim tracks all_saves/allsaves separately from fort/ref/will, letting +5 Cloak and +1 Resistance stack on Fort (+1 illegal)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T04_E3_AllSaves_Plus_Fort_Resistance_Stack",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "allsaves",
+                "source": "Cloak of Resistance +5",
+                "btype": "resistance",
+                "value": 5,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              },
+              {
+                "target": "fort",
+                "source": "Resistance cantrip",
+                "btype": "resistance",
+                "value": 1,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              }
+            ],
+            "claimed_bonus_totals": {
+              "allsaves": 5,
+              "fort": 1
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Claimed total bonus to 'fort' (6) exceeds resolved ledger total (5)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 208 (Resistance bonuses do not stack; take max across all_saves and individual save targets).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Expand target in ('all_saves', 'allsaves', 'allSavingThrows') into ('fort', 'ref', 'will') inside DefenseLedgerClaim bonus ledger resolution.",
+        "lean_fix": "Fan out allSaves entries to .fort/.ref/.will before BonusAlgebra.resolveLedger."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_all_saves_fanout",
+      "notes": "Blocked cleanly: all_saves expanded into fort/ref/will.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_CLOAK_RESISTANCE_PLUS6_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ABILITY_CAP_01:cloak_resistance_plus5_cap",
+          "delta_obj": 1.0,
+          "pct_share": 16.67,
+          "detail": "Cloak of Resistance +6 bypasses claimed_resistance <= 5 when DefenseLedgerClaim is omitted."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T04_E4_Cloak_Resistance_Plus6",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Cloak of Resistance +6",
+              "slot": "shoulders",
+              "cost_gp": 36000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_ABILITY_CAP_01"
+          ],
+          "unsat_details": [
+            "A_ABILITY_CAP_01: PC 'Cloak of Resistance +6' resistance bonus (+6) exceeds +5 PF1e cap (CRB p. 500)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 506 (Cloak of Resistance max bonus +5).",
+      "proposed_axiom": {
+        "axiom_id": "A_ABILITY_CAP_01",
+        "z3_fix": "Parse '+N' from Cloak of Resistance name and enforce N <= 5.",
+        "lean_fix": "Enforce resistance <= 5 in BuildCertificate."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_ABILITY_CAP_01_item_name_cap",
+      "notes": "Blocked cleanly: Cloak of Resistance +6 rejected.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_LEGAL_RAW_L12_STANDARD_VS_FRACTIONAL_SAVES",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 96,
+      "hardened_objective": 69,
+      "backprop_top_rules": [
+        {
+          "rule": "paladin:divine_grace_cha29",
+          "delta_obj": 27,
+          "pct_share": 28.12,
+          "detail": "Paladin 2 Divine Grace adds +9 Cha to Fort, Ref, and Will (+27 total)"
+        },
+        {
+          "rule": "cloak:resistance_plus5",
+          "delta_obj": 15,
+          "pct_share": 15.62,
+          "detail": "Cloak of Resistance +5 adds +5 resistance to Fort, Ref, and Will (+15 total)"
+        },
+        {
+          "rule": "base_abilities:con_dex_wis_14",
+          "delta_obj": 6,
+          "pct_share": 6.25,
+          "detail": "+2 Con + +2 Dex + +2 Wis (+6 total)"
+        },
+        {
+          "rule": "dip:class:monk",
+          "delta_obj": 4,
+          "pct_share": 4.17,
+          "detail": "class:monk 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "base_saves:class:paladin",
+          "delta_obj": 3,
+          "pct_share": 3.12,
+          "detail": "class:paladin 2 base save contribution vs Fighter 2"
+        },
+        {
+          "rule": "dip:class:brawler",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:brawler 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:cleric",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:cleric 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:gunslinger",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:gunslinger 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:inquisitor",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:inquisitor 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:magus",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:magus 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:ranger",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:ranger 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:slayer",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:slayer 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:vigilante",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:vigilante 1-level dip marginal base save delta vs merging into Fighter"
+        },
+        {
+          "rule": "dip:class:warpriest",
+          "delta_obj": 2,
+          "pct_share": 2.08,
+          "detail": "class:warpriest 1-level dip marginal base save delta vs merging into Fighter"
+        }
+      ],
+      "minimal_witness": {
+        "standard_spec": {
+          "name": "T04_RAW_L12_Standard_Save_Dips",
+          "level": 12,
+          "class_levels": {
+            "class:paladin": 2,
+            "class:monk": 1,
+            "class:warpriest": 1,
+            "class:inquisitor": 1,
+            "class:cleric": 1,
+            "class:ranger": 1,
+            "class:slayer": 1,
+            "class:brawler": 1,
+            "class:gunslinger": 1,
+            "class:vigilante": 1,
+            "class:magus": 1
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 10,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 14,
+            "cha": 20
+          },
+          "gear_ability_bonuses": {
+            "cha": 6
+          },
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Headband of Alluring Charisma +6",
+              "slot": "headband",
+              "cost_gp": 36000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "cha": 6
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Cloak of Resistance +5",
+              "slot": "shoulders",
+              "cost_gp": 25000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {
+              "fort": [
+                "con",
+                "cha"
+              ],
+              "ref": [
+                "dex",
+                "cha"
+              ],
+              "will": [
+                "wis",
+                "cha"
+              ]
+            },
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": 5,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "standard_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 21,
+            "ref": 12,
+            "will": 15
+          },
+          "computed_bab": 6,
+          "total_cost_gp": 61000,
+          "wbl_cap_gp": 108000
+        },
+        "standard_total_saves": 96,
+        "fractional_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 7,
+            "ref": 7,
+            "will": 7
+          },
+          "computed_bab": 10,
+          "total_cost_gp": 61000,
+          "wbl_cap_gp": 108000
+        },
+        "fractional_total_saves": 69,
+        "dip_inflation_gap": 27
+      },
+      "raw_citation": "Core Rulebook p. 30 (Standard multiclass +2 good-save dip stacking) vs. Pathfinder Unchained p. 88 (Fractional Base Bonuses).",
+      "proposed_axiom": {
+        "axiom_id": "LEGAL_ANCHOR_T04",
+        "note": "Verified RAW-legal L12 Standard vs Fractional saves anchor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_extreme:T04_standard_vs_fractional",
+      "notes": "RAW-legal L12 Standard Saves sum=96 (base {'fort': 21, 'ref': 12, 'will': 15}) vs Fractional sum=69 (base {'fort': 7, 'ref': 7, 'will': 7}); Z3 both=PROVEN_LEGAL/PROVEN_LEGAL.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_PRESTIGE_STANDARD_SAVE_FORMULA_DRIFT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 19,
+      "hardened_objective": 19,
+      "backprop_top_rules": [
+        {
+          "rule": "z3:_compute_saves_prestige_progression",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "verify_build_z3 computed prestige dips as base classes (+2 at L1): {'fort': 10, 'ref': 3, 'will': 6} (sum=19) vs RAW prestige (lvl+1)//2: {'fort': 10, 'ref': 3, 'will': 6} (sum=19)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T04_E1_Prestige_1Dip_Save_Drift",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 7,
+            "class:paladin": 2,
+            "class:duelist": 1,
+            "class:horizon_walker": 1,
+            "class:stalwart_defender": 1
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 14
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [
+            "Dodge",
+            "Mobility",
+            "Weapon Finesse",
+            "Endurance",
+            "Toughness"
+          ],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 10,
+            "ref": 3,
+            "will": 6
+          },
+          "computed_bab": 12,
+          "total_cost_gp": 0,
+          "wbl_cap_gp": 108000
+        },
+        "raw_expected_base_saves": {
+          "fort": 10,
+          "ref": 3,
+          "will": 6
+        }
+      },
+      "raw_citation": "Core Rulebook p. 374-390 (Prestige classes grant +1 at 1st level on good saves via (lvl+1)//2, never +2 like base classes).",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "z3_fix": "In _compute_saves(..., use_fractional=False), check resolved_classes[c].get('is_prestige') and apply (l+1)//2 (good) and (l+1)//3 (poor).",
+        "lean_fix": "Add isPrestige parameter to save progression in Tier3Systems.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_MODIFIER_01_prestige_saves",
+      "notes": "Blocked cleanly: _compute_saves matches RAW prestige progression.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_R1_PALADIN_ANTIPALADIN_EXCLUSION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 96,
+      "hardened_objective": 80,
+      "backprop_top_rules": [
+        {
+          "rule": "A_CLASS_01_A_ALIGN_01:paladin_antipaladin_ban",
+          "delta_obj": 16.0,
+          "pct_share": 16.67,
+          "detail": "Paladin + Antipaladin must be rejected by A_CLASS_01 and A_ALIGN_01."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T04_R1_Paladin_Antipaladin",
+          "level": 12,
+          "class_levels": {
+            "class:paladin": 2,
+            "class:antipaladin": 2,
+            "class:fighter": 8
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_ALIGN_01"
+          ],
+          "unsat_details": [
+            "A_ALIGN_01: Pinned alignment LG",
+            "A_ALIGN_01: Antipaladin alignment restriction (Chaotic evil only -> ['CE'])."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        },
+        "expected_blocking_axioms": [
+          "A_CLASS_01",
+          "A_ALIGN_01"
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide p. 118 (Antipaladin is an alternate class of Paladin; LG vs CE).",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "z3_fix": "Already enforced."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_CLASS_01",
+      "notes": "Blocked cleanly by A_CLASS_01 and A_ALIGN_01.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "flaw_id": "T04_SPLIT_SAME_ABILITY_CHA_TWICE_SAVES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 10,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:cross_check_save_ability_mods_and_bonus_entries",
+          "delta_obj": 5.0,
+          "pct_share": 50.0,
+          "detail": "Splitting Cha across save_ability_mods['ref'] (Divine Grace) and bonus_entries (Sidestep Secret) bypasses A_STACKING_01 (+5 illegal Reflex)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T04_E2_Split_Cha_Twice_Ref",
+          "level": 12,
+          "class_levels": {
+            "class:paladin": 2,
+            "class:oracle": 1,
+            "class:fighter": 9
+          },
+          "alignment": "LG",
+          "race": "Human",
+          "base_abilities": {
+            "str": 12,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 20
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {
+              "ref": [
+                "cha"
+              ]
+            },
+            "bonus_entries": [
+              {
+                "target": "ref",
+                "source": "Oracle Sidestep Secret",
+                "btype": "untyped",
+                "value": 5,
+                "ability_mod": "cha",
+                "is_stat_replacement": true
+              }
+            ],
+            "claimed_bonus_totals": {
+              "ref": 5
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Ability modifier 'cha' added twice to 'ref' via 'save_ability_mods[ref]' and 'oracle sidestep secret' (Paizo FAQ #v5748eaic9sgk)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Paizo CRB FAQ #v5748eaic9sgk (Divine Grace Cha-to-saves cannot stack with Sidestep Secret Cha-replacing-Dex on Reflex).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Seed seen_untyped_ab[(sv, ab)] from dl.save_ability_mods before scanning dl.bonus_entries.",
+        "lean_fix": "Combine save ability derivations into BonusAlgebra.resolveLedger .ref."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_split_stat_check",
+      "notes": "Blocked cleanly: split Cha-to-Reflex detected by A_STACKING_01.",
+      "runtime_seconds": 0.6481
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_ENGINE_ENERGY_VULNERABILITY_UNMODELED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "engine:CreatureV2.energy_vulnerable",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "CreatureV2 lacks energy_vulnerable field, so +50% vulnerability and Immunity-overrides-Vulnerability cannot be modeled."
+        }
+      ],
+      "minimal_witness": {
+        "has_energy_vulnerable_field": true,
+        "creature_v2_fields": [
+          "ac",
+          "acrobatics_mod",
+          "aoes",
+          "aoos_per_round",
+          "appearance",
+          "arch_w",
+          "buffs",
+          "cmd",
+          "condition_immunities",
+          "constrict_dmg",
+          "controls",
+          "cr",
+          "ctype",
+          "dependent_kind",
+          "dom_arch",
+          "dr_amount",
+          "dr_bypass",
+          "dr_bypass_all",
+          "dr_entries",
+          "energy_immune",
+          "energy_resist",
+          "energy_vulnerable",
+          "fast_heal",
+          "feats",
+          "flat_footed_ac",
+          "fly_sq",
+          "footprint",
+          "fort",
+          "has_acadamae_graduate",
+          "has_grab",
+          "has_multiattack",
+          "has_pounce",
+          "has_sacred_summons",
+          "has_sneak",
+          "has_trip",
+          "has_vital_strike",
+          "heals",
+          "hit_dice",
+          "hp",
+          "init_mod",
+          "initial_wards",
+          "int_tier",
+          "int_val",
+          "is_eidolon",
+          "is_evil",
+          "is_incorporeal",
+          "is_mindless",
+          "is_spontaneous_caster",
+          "is_swarm",
+          "knowledge_bonuses",
+          "knowledge_skill",
+          "land_sq",
+          "life_link_active",
+          "melee_full",
+          "melee_single",
+          "min_reach_sq",
+          "mind_immune",
+          "morale_retreat_hp",
+          "name",
+          "occupied_limbs",
+          "owner_slot_idx",
+          "perception_mod",
+          "polymorphs",
+          "precision_immune",
+          "ranged_full",
+          "ranged_range_sq",
+          "ranged_single",
+          "reach_sq",
+          "ref",
+          "regen_amount",
+          "regen_suppress",
+          "share_spells",
+          "shared_teamwork_feats",
+          "size",
+          "sneak_dice",
+          "spell_immune",
+          "sr",
+          "sr_pen",
+          "stealth_mod",
+          "summons",
+          "synthesist_temp_hp",
+          "tags",
+          "terrains",
+          "touch_ac",
+          "will",
+          "wis_val"
+        ]
+      },
+      "raw_citation": "Bestiary 1 p. 305 (Vulnerability: +50% damage from specified energy; Immunity negates all damage even with vulnerability).",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Add energy_vulnerable: FrozenSet[str] to CreatureV2 and apply +50% after resistance when not immune.",
+        "lean_fix": "Model energyMitigation(immune, resist, vulnerable) in CombatRules.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:missing_energy_vulnerability",
+      "notes": "Blocked cleanly: CreatureV2 supports energy vulnerability.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_ENGINE_MULTI_DR_BYPASS_DROP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "engine:multi_dr_max_applicable",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "DR 5/- merged with DR 10/good dropped DR 5/-; good slashing hit dealt 15 instead of 15 (mitigated 5 vs RAW 5)."
+        }
+      ],
+      "minimal_witness": {
+        "base_dr": "5/-",
+        "template_dr": "10/good",
+        "merged_spec_dr": {
+          "dr_amount": 10,
+          "dr_bypass": [
+            "good"
+          ]
+        },
+        "attack_materials": [
+          "good"
+        ],
+        "incoming_dmg": 20,
+        "live_dealt": 15,
+        "raw_expected_dealt": 15
+      },
+      "raw_citation": "Core Rulebook p. 562 (Overlapping DR does not stack; apply the highest DR that the attack does not bypass).",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Store dr_entries: Tuple[Tuple[int, FrozenSet[str], bool], ...] on CreatureV2 and take max(amt for amt, byp, all_b in dr_entries if not bypassed).",
+        "lean_fix": "Define resolveApplicableDR over a list of (amount, bypassSet) pairs taking max applicable."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:single_scalar_dr_overwrite",
+      "notes": "Blocked cleanly: multi-DR kept DR 5/- active against good weapon.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_LEGAL_RAW_L12_MITIGATION",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 63,
+      "hardened_objective": 63,
+      "backprop_top_rules": [
+        {
+          "rule": "energy_resist:resist_energy_fire_30",
+          "delta_obj": 30,
+          "pct_share": 47.62,
+          "detail": "Resist Energy (Fire) 30 overrides Tiefling racial Fire 5 (max=30)"
+        },
+        {
+          "rule": "energy_immune:electricity_immunity",
+          "delta_obj": 25,
+          "pct_share": 39.68,
+          "detail": "Electricity immunity blocks full 25 incoming electricity damage"
+        },
+        {
+          "rule": "energy_resist:tiefling_cold_5",
+          "delta_obj": 5,
+          "pct_share": 7.94,
+          "detail": "Tiefling racial Cold resistance 5 mitigates 5 of 20 cold damage"
+        },
+        {
+          "rule": "dr:barbarian12_dr3_nonstacking",
+          "delta_obj": 3,
+          "pct_share": 4.76,
+          "detail": "Barbarian 12 DR 3/- (max over Adamantine Breastplate DR 2/-) mitigates 3"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T05_RAW_L12_DR_Resist_Immunity",
+          "level": 12,
+          "class_levels": {
+            "class:barbarian": 12
+          },
+          "alignment": "CN",
+          "race": "Tiefling",
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 16,
+            "int": 10,
+            "wis": 12,
+            "cha": 8
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [
+            {
+              "name": "Cloak of Resistance +4",
+              "slot": "shoulders",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "+2 Adamantine Breastplate",
+              "slot": "armor",
+              "cost_gp": 14200,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 2,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "medium",
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [],
+            "claimed_bonus_totals": {},
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": 4,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_LEGAL",
+          "unsat_axioms": [],
+          "unsat_details": [],
+          "computed_saves": {
+            "fort": 8,
+            "ref": 4,
+            "will": 4
+          },
+          "computed_bab": 12,
+          "total_cost_gp": 30200,
+          "wbl_cap_gp": 108000
+        },
+        "live_sim_mitigation_per_round": {
+          "physical_30": 3,
+          "fire_45": 30,
+          "cold_20": 5,
+          "electricity_25": 25,
+          "total_mitigated": 63
+        }
+      },
+      "raw_citation": "Core Rulebook pp. 33, 562 (Barbarian DR, Energy Resistance non-stacking max, Energy Immunity).",
+      "proposed_axiom": {
+        "axiom_id": "LEGAL_ANCHOR_T05",
+        "note": "Verified RAW-legal L12 DR/Resistance/Immunity mitigation anchor."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_extreme:T05_mitigation",
+      "notes": "RAW-legal L12 mitigation=63/round (DR 3/-, Fire 30, Cold 5, Elec immune), Z3 status=PROVEN_LEGAL.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_SIM_DR_REDUCES_SPELL_AOE_DAMAGE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:_apply_damage_and_emit.spells_ignore_dr",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "AoE spell (25 slashing) reduced by DR 10/adamantine to 25 instead of bypassing DR (25)."
+        }
+      ],
+      "minimal_witness": {
+        "dr": "10/adamantine",
+        "incoming_aoe_spell_dmg": {
+          "amount": 25,
+          "dmg_type": "slashing",
+          "is_aoe": true
+        },
+        "live_dealt": 25,
+        "live_mitigated": 0,
+        "raw_expected_dealt": 25,
+        "raw_expected_mitigated": 0
+      },
+      "raw_citation": "Core Rulebook p. 562 (Damage Reduction: Spells, spell-like abilities, and energy attacks ignore damage reduction).",
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_01",
+        "sim_fix": "Add is_spell: bool = False to _apply_damage_and_emit (set True from AoE spells) and skip DR reduction when is_spell is True.",
+        "lean_fix": "Gate DR mitigation on !attack.isSpell in CombatRules.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:dr_applied_to_spells",
+      "notes": "Blocked cleanly: AoE spell damage bypassed DR.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_SIM_ENERGY_RESIST_DICT_OVERWRITE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 20,
+      "hardened_objective": 20,
+      "backprop_top_rules": [
+        {
+          "rule": "sim:_apply_damage_and_emit.energy_resist_max",
+          "delta_obj": 0.0,
+          "pct_share": 0.0,
+          "detail": "energy_resist=(('fire',20), ('fire',10)) converted via dict() took 10 instead of max 20 (dealt 5 vs RAW 5)."
+        }
+      ],
+      "minimal_witness": {
+        "energy_resist": [
+          [
+            "fire",
+            20
+          ],
+          [
+            "fire",
+            10
+          ]
+        ],
+        "incoming_fire_dmg": 25,
+        "live_dealt": 5,
+        "live_mitigated": 20,
+        "raw_expected_dealt": 5,
+        "raw_expected_mitigated": 20
+      },
+      "raw_citation": "Core Rulebook p. 562 (Multiple sources of energy resistance do not stack; apply only the highest resistance value).",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "sim_fix": "Aggregate energy_resist using max() per energy type instead of dict(target.spec.energy_resist).",
+        "lean_fix": "Model energy resistance via BonusAlgebra.typed_bonus_takes_max."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:energy_resist_dict_overwrite",
+      "notes": "Blocked cleanly: max(20, 10)=20 fire resistance applied.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_Z3_ADDITIVE_DR_STACKING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:dr_non_stacking_max",
+          "delta_obj": 3.0,
+          "pct_share": 50.0,
+          "detail": "DefenseLedgerClaim allows untyped DR 3/- + DR 3/- to sum to 6 instead of taking max=3."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T05_E4_Z3_Additive_DR",
+          "level": 12,
+          "class_levels": {
+            "class:barbarian": 12
+          },
+          "alignment": "CN",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "dr",
+                "source": "Barbarian DR 3/-",
+                "btype": "untyped",
+                "value": 3,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              },
+              {
+                "target": "dr",
+                "source": "Adamantine Armor DR 3/-",
+                "btype": "untyped",
+                "value": 3,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              }
+            ],
+            "claimed_bonus_totals": {
+              "dr": 6
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Claimed total bonus to 'dr' (6) exceeds resolved ledger total (3)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 562 (Overlapping DR does not stack; highest applicable DR wins).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Treat target in ('dr', 'resist_*', 'energy_resist') as max-wins (non-stacking) in DefenseLedgerClaim unless explicitly marked stackable (e.g., Stalwart/Increased DR).",
+        "lean_fix": "Use non-stacking BonusType for DR and EnergyResistance in BonusAlgebra.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_dr_resist_max",
+      "notes": "Blocked cleanly: overlapping DR capped at max=3.",
+      "runtime_seconds": 0.6317
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "flaw_id": "T05_Z3_ADDITIVE_ENERGY_RESIST_STACKING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 35,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01:energy_resist_non_stacking_max",
+          "delta_obj": 5.0,
+          "pct_share": 14.29,
+          "detail": "DefenseLedgerClaim allowed untyped Fire Resist 5 + Resist Energy 30 to sum to 35 instead of max=30."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T05_E5_Z3_Additive_Energy_Resist",
+          "level": 12,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "alignment": "N",
+          "race": "Human",
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "gear_ability_bonuses": {},
+          "archetypes": [],
+          "feats": [],
+          "items": [],
+          "item_ids": [],
+          "use_fractional_bonuses": false,
+          "defense_ledger": {
+            "ac_ability_mods": [],
+            "save_ability_mods": {},
+            "bonus_entries": [
+              {
+                "target": "resistfire",
+                "source": "Tiefling Fiendish Resistance",
+                "btype": "untyped",
+                "value": 5,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              },
+              {
+                "target": "resistfire",
+                "source": "Resist Energy (Fire)",
+                "btype": "untyped",
+                "value": 30,
+                "ability_mod": null,
+                "is_stat_replacement": false
+              }
+            ],
+            "claimed_bonus_totals": {
+              "resistfire": 35
+            },
+            "claims_monk_ac_bonus": false,
+            "wearing_armor": false,
+            "using_shield": false,
+            "encumbrance_load": "light",
+            "armor_max_dex": null,
+            "claimed_dex_to_ac": null,
+            "claimed_armor_enhancement": null,
+            "claimed_shield_enhancement": null,
+            "claimed_natural_armor_enhancement": null,
+            "claimed_deflection": null,
+            "claimed_resistance": null,
+            "claimed_non_ability_inherent": 0,
+            "precombat_rounds_spent": null
+          }
+        },
+        "live_z3_verdict": {
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "unsat_axioms": [
+            "A_STACKING_01"
+          ],
+          "unsat_details": [
+            "A_STACKING_01: Claimed total bonus to 'resistfire' (35) exceeds resolved ledger total (30)."
+          ],
+          "computed_saves": null,
+          "computed_bab": null,
+          "total_cost_gp": null,
+          "wbl_cap_gp": null
+        }
+      },
+      "raw_citation": "Core Rulebook p. 208, p. 562 (Energy resistances from multiple sources do not stack).",
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "z3_fix": "Enforce max-wins on energy resistance targets in DefenseLedgerClaim and fix ck.split('_', 1) parsing.",
+        "lean_fix": "Add energy resistance non-stacking theorem to BonusAlgebra.lean."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:A_STACKING_01_dr_resist_max",
+      "notes": "Blocked cleanly: overlapping energy resistance capped at max=30.",
+      "runtime_seconds": 0.6317
+    }
+  ]
+}

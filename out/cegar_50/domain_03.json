@@ -1,0 +1,1262 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.788750+00:00",
+  "original_book_verified": false,
+  "domain_id": 3,
+  "domain_slug": "ranged_firearms_kineticist",
+  "domain_title": "Ranged, Firearms & Kineticist",
+  "runner_module": "pf1_sys.cegar_domains.domain_03",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T11",
+      "status": "OK",
+      "runtime_seconds": 0.6763,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T12",
+      "status": "OK",
+      "runtime_seconds": 0.6574,
+      "finding_count": 8,
+      "error": null
+    },
+    {
+      "target_id": "T13",
+      "status": "OK",
+      "runtime_seconds": 0.597,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T14",
+      "status": "OK",
+      "runtime_seconds": 0.5925,
+      "finding_count": 7,
+      "error": null
+    },
+    {
+      "target_id": "T15",
+      "status": "OK",
+      "runtime_seconds": 0.4484,
+      "finding_count": 7,
+      "error": null
+    }
+  ],
+  "finding_count": 34,
+  "findings": [
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_01_MANYSHOT_ITERATIVES",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 195.8,
+      "hardened_objective": 117.8913,
+      "backprop_top_rules": [
+        {
+          "rule_id": "MANYSHOT_FIRST_ATTACK_ONLY",
+          "description": "Restrict Manyshot bonus arrow to first attack of full-attack only.",
+          "obj_with_rule": 195.8,
+          "obj_without_rule": 117.8913,
+          "delta_obj": 77.9087,
+          "pct_share_of_total": 39.79
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T11_01_Manyshot_All_Iteratives",
+        "z3_status": "PROVEN_LEGAL",
+        "z3_unsat_core": [],
+        "claimed_arrows_per_round": 10,
+        "raw_max_arrows_per_round": 6
+      },
+      "raw_citation": "CRB p. 130 (Manyshot: 'your first attack fires two arrows')",
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: enforce manyshot_extra_arrows <= 1 and action_kind == 'full_attack'.",
+      "original_book_verified": false,
+      "root_cause_cluster": "manyshot_action_and_precision_economy",
+      "notes": "Live verify_build_z3 returned PROVEN_LEGAL for 10-arrow full-attack Manyshot claim.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_02_MANYSHOT_PRECISION_CRIT_DUP",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "HIGH",
+      "layer": "sim",
+      "unpatched_objective": 168.0,
+      "hardened_objective": 108.5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "MANYSHOT_ONCE_PRECISION_AND_CRIT",
+          "description": "Apply precision and crit multiplier only once across both Manyshot arrows.",
+          "obj_with_rule": 168.0,
+          "obj_without_rule": 108.5,
+          "delta_obj": 59.5,
+          "pct_share_of_total": 35.42
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "sim_arrow1_crit": [
+          73.5,
+          10.5
+        ],
+        "sim_arrow2_duplicated": [
+          73.5,
+          10.5
+        ],
+        "sim_arrow2_raw": [
+          24.5,
+          0.0
+        ],
+        "manyshot_crit_dmg_duplicated": 168.0,
+        "manyshot_crit_dmg_raw": 108.5
+      },
+      "raw_citation": "CRB p. 130 & Paizo Manyshot FAQ (precision & crit apply only once to the two arrows)",
+      "proposed_axiom": "Model Manyshot as a paired AttackSpec flag (`is_manyshot=True`) so sim.py applies crit_mult and precision_dmg to at most one arrow.",
+      "original_book_verified": false,
+      "root_cause_cluster": "manyshot_action_and_precision_economy",
+      "notes": "sim.py compute_hit_damage & _resolve_single_attack lack a Manyshot paired-arrow precision/crit deduplication gate.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_03_COMPOSITE_BOW_STR_MISMATCH",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 138.7713,
+      "hardened_objective": 91.2646,
+      "backprop_top_rules": [
+        {
+          "rule_id": "COMPOSITE_STR_RATING_PENALTY",
+          "description": "Str 10 (+0) firing +6 composite bow caps Str dmg at +0 and incurs -2 attack.",
+          "obj_with_rule": 138.7713,
+          "obj_without_rule": 91.2646,
+          "delta_obj": 47.5067,
+          "pct_share_of_total": 34.23
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "character_str": 10,
+        "bow_str_rating": 6,
+        "is_adaptive": false
+      },
+      "raw_citation": "CRB p. 146 (Composite Longbow: Str mod < rating imposes -2 attack and caps Str bonus)",
+      "proposed_axiom": "In A_EQUIP_02 / A_ATTACK_ECONOMY_01: enforce non-Adaptive composite bow rating <= Str mod unless -2 attack penalty is applied and dmg bonus <= Str mod.",
+      "original_book_verified": false,
+      "root_cause_cluster": "composite_bow_str_rating",
+      "notes": "Live verify_build_z3 returned PROVEN_ILLEGAL_UNSAT for Str 10 archer wielding non-Adaptive +6 Str Composite Longbow.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_04_MANYSHOT_DEX_BAB_PREREQS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 117.8913,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_FEAT_04",
+          "delta_obj": 117.8913,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "dex13_status": "PROVEN_ILLEGAL_UNSAT",
+        "dex13_axioms": [
+          "A_FEAT_02",
+          "A_FEAT_04"
+        ],
+        "bab5_status": "PROVEN_ILLEGAL_UNSAT",
+        "bab5_axioms": [
+          "A_FEAT_02",
+          "A_FEAT_04"
+        ]
+      },
+      "raw_citation": "CRB p. 130 (Manyshot: Dex 17, Point-Blank Shot, Rapid Shot, BAB +6)",
+      "proposed_axiom": "Already enforced by A_FEAT_04 in pf1_sys/z3_legality_prover.py.",
+      "original_book_verified": false,
+      "root_cause_cluster": "feat_prereq_gating",
+      "notes": "Z3 prover caught both Dex < 17 (even after level-up bumps) and BAB < 6 Manyshot violations.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_05_CLUSTERED_SHOTS_ACTION_AND_ENERGY_POOL",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "MEDIUM",
+      "layer": "z3",
+      "unpatched_objective": 133.1163,
+      "hardened_objective": 117.8913,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CLUSTERED_SHOTS_PHYSICAL_DR_ONLY",
+          "description": "Clustered Shots pools physical damage for DR only; fire resist 10 applies per arrow.",
+          "obj_with_rule": 133.1163,
+          "obj_without_rule": 117.8913,
+          "delta_obj": 15.225,
+          "pct_share_of_total": 11.44
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "action_kind": "standard_attack",
+        "pooled_energy_with_dr_dpr": 133.1163,
+        "raw_clustered_dpr": 117.8913
+      },
+      "raw_citation": "UC p. 93 (Clustered Shots: full-attack action only; pools physical damage before DR, not energy resistance)",
+      "proposed_axiom": "In A_ATTACK_ECONOMY_01: forbid Clustered Shots pooling on non-full-attack actions and restrict pooling strictly to physical damage vs DR.",
+      "original_book_verified": false,
+      "root_cause_cluster": "clustered_shots_dr_pooling",
+      "notes": "Z3 returned PROVEN_LEGAL with Clustered Shots active on standard_attack; energy resistance cannot pool with DR.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "flaw_id": "T11_RAW_EXTREME_FIGHTER12_ARCHER",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 117.8913,
+      "hardened_objective": 117.8913,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CLUSTERED_SHOTS_DR10",
+          "description": "Pool all full-attack arrows before applying DR 10/\u2014.",
+          "obj_with_rule": 117.8913,
+          "obj_without_rule": 84.39,
+          "delta_obj": 33.5013,
+          "pct_share_of_total": 28.42
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "description": "Haste (+1 arrow at full BAB, +1 attack).",
+          "obj_with_rule": 117.8913,
+          "obj_without_rule": 85.5752,
+          "delta_obj": 32.3161,
+          "pct_share_of_total": 27.41
+        },
+        {
+          "rule_id": "DEADLY_AIM",
+          "description": "Deadly Aim (-4 atk / +8 dmg per arrow).",
+          "obj_with_rule": 117.8913,
+          "obj_without_rule": 91.97,
+          "delta_obj": 25.9213,
+          "pct_share_of_total": 21.99
+        },
+        {
+          "rule_id": "MANYSHOT_FIRST_ARROW",
+          "description": "Manyshot (+1 extra arrow on first attack).",
+          "obj_with_rule": 117.8913,
+          "obj_without_rule": 92.9088,
+          "delta_obj": 24.9825,
+          "pct_share_of_total": 21.19
+        },
+        {
+          "rule_id": "RAPID_SHOT",
+          "description": "Rapid Shot (+1 arrow at full BAB, -2 all attacks).",
+          "obj_with_rule": 117.8913,
+          "obj_without_rule": 107.6002,
+          "delta_obj": 10.2911,
+          "pct_share_of_total": 8.73
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T11_RAW_Fighter12_Archer",
+        "z3_status": "PROVEN_LEGAL",
+        "total_cost_gp": 88400,
+        "wbl_cap_gp": 108000,
+        "benchmark": "CR 12 AC 27, DR 10/\u2014"
+      },
+      "raw_citation": "CRB p. 130 (Manyshot/Rapid Shot/Deadly Aim); UC p. 93 (Clustered Shots)",
+      "proposed_axiom": "RAW-legal extreme baseline; no axiom change required.",
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_anchor",
+      "notes": "L12 Fighter Archer verified PROVEN_LEGAL; net DPR=117.8913 vs AC 27 DR 10/\u2014.",
+      "runtime_seconds": 0.6763
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_01_TWF_NO_FREE_HAND_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ATTACK_ECONOMY_01",
+          "delta_obj": 90.5625,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "z3_unsat_core": [
+          "A_ATTACK_ECONOMY_01"
+        ]
+      },
+      "raw_citation": "UC p. 138 & Paizo FAQ: Reloading firearms while dual-wielding requires a free hand or extra limb",
+      "proposed_axiom": "Already enforced by A_ATTACK_ECONOMY_01 in pf1_sys/z3_legality_prover.py.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_twf_reload_free_hand",
+      "notes": "Z3 prover returned PROVEN_ILLEGAL_UNSAT for TWF dual-pistol reload without free hand.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_02_TWF_DUAL_PISTOL_SIM_RELOAD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 144.9,
+      "hardened_objective": 90.5625,
+      "backprop_top_rules": [
+        {
+          "rule_id": "DUAL_PISTOL_FREE_HAND_RELOAD",
+          "description": "Occupying both right_hand and left_hand prevents reloading 1-capacity pistols.",
+          "obj_with_rule": 144.9,
+          "obj_without_rule": 90.5625,
+          "delta_obj": 54.3375,
+          "pct_share_of_total": 37.5
+        }
+      ],
+      "minimal_witness": {
+        "ranged_full_limbs": [
+          "right_hand",
+          "right_hand",
+          "left_hand",
+          "left_hand"
+        ],
+        "creature_occupied_limbs": [],
+        "sim_round1_firearm_reloads": 0,
+        "sim_round1_misfires": 0
+      },
+      "raw_citation": "UC p. 138 & Paizo TWF Firearm Reload FAQ (both hands occupied => cannot reload)",
+      "proposed_axiom": "In engine/sim.py:3093: derive occupied hands from distinct ranged_full limb_ids (right_hand, left_hand) when checking has_free_hand for firearm_reloads.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_twf_reload_free_hand",
+      "notes": "run_battle_v2 executed 0 firearm reloads in 1 round despite both hands occupied in ranged_full.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_03_BROKEN_MISFIRE_EXPLOSION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "UC_BROKEN_MISFIRE_PLUS_4",
+          "delta_obj": 90.5625,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "effective_misfire_max": 5,
+        "d20_roll": 5,
+        "roll_outcome": {
+          "d20_roll": 5,
+          "hit": false,
+          "misfired": true,
+          "new_is_broken": true,
+          "weapon_destroyed": true,
+          "explosion_triggered": true,
+          "explosion_splash_avg_damage": 4.5
+        },
+        "z3_status": "PROVEN_ILLEGAL_UNSAT"
+      },
+      "raw_citation": "UC p. 137 (Broken firearm increases misfire by +4 and explodes on misfire)",
+      "proposed_axiom": "Already enforced in engine/mythic_and_pools.py:454 and A_POOL_01.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_misfire_broken_state",
+      "notes": "resolve_firearm_attack expanded misfire to 5 and triggered explosion_triggered=True on d20=5; Z3 returned PROVEN_ILLEGAL_UNSAT.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_04_TOUCH_AC_RANGE_WINDOW",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 80.5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "UC_TOUCH_AC_INCREMENT_CAP",
+          "delta_obj": 10.0625,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "early_40ft_touch": false,
+        "adv_120ft_touch": false,
+        "z3_early_40ft": "PROVEN_ILLEGAL_UNSAT",
+        "z3_adv_120ft": "PROVEN_ILLEGAL_UNSAT"
+      },
+      "raw_citation": "UC p. 136 (Early touch <= 1 increment; Advanced touch <= 5 increments)",
+      "proposed_axiom": "Already enforced in engine/mythic_and_pools.py and A_POOL_01.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_touch_ac_range_cap",
+      "notes": "Both resolve_firearm_attack and verify_build_z3 rejected Touch AC beyond 1st (Early) and 5th (Advanced) increments.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_05_GUN_TRAINING_BEFORE_GUNSLINGER5",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 49.1625,
+      "backprop_top_rules": [
+        {
+          "rule_id": "GUN_TRAINING_L5_GATE",
+          "description": "Gun Training (+8 Dex-to-damage) requires Gunslinger >= 5.",
+          "obj_with_rule": 90.5625,
+          "obj_without_rule": 49.1625,
+          "delta_obj": 41.4,
+          "pct_share_of_total": 45.71
+        }
+      ],
+      "minimal_witness": {
+        "gunslinger_level": 1,
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "claimed_dex_to_dmg": 8,
+        "legal_dex_to_dmg": 0
+      },
+      "raw_citation": "UC p. 11 (Gun Training unlocks at Gunslinger level 5; Trench Fighter at Fighter 3)",
+      "proposed_axiom": "Add `claims_gun_training_dex_to_dmg` to PoolAndFirearmClaim and require class:gunslinger >= 5 (or Trench Fighter >= 3).",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_gun_training_level_gate",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for Gunslinger 1 claiming full Gun Training Dex-to-damage.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_06_2H_EARLY_RELOAD_NO_CARTRIDGES_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 100.9125,
+      "hardened_objective": 20.1825,
+      "backprop_top_rules": [
+        {
+          "rule_id": "2H_EARLY_RELOAD_FLOOR",
+          "description": "2H early firearm without cartridges/Musket Master cannot reload as a free action.",
+          "obj_with_rule": 100.9125,
+          "obj_without_rule": 20.1825,
+          "delta_obj": 80.73,
+          "pct_share_of_total": 80.0
+        }
+      ],
+      "minimal_witness": {
+        "firearm_type": "early",
+        "alchemical_cartridge": false,
+        "claimed_reload_action": "free",
+        "sim_round1_firearm_reloads": 0
+      },
+      "raw_citation": "UC p. 136 (2H early firearm Rapid Reload drops full-round -> standard without alchemical cartridges; move with cartridges)",
+      "proposed_axiom": "Validate FirearmSpec.reload_action against firearm_type, handedness, alchemical_cartridge, and Musket Master inside sim.py and FirearmSpec.__post_init__.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_2h_reload_economy",
+      "notes": "run_battle_v2 trusted reload_action='free' with alchemical_cartridge=False and performed 0 reloads in 1 round.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_07_QUICK_CLEAR_NO_GRIT_OR_FREE_ACTION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 76.9781,
+      "backprop_top_rules": [
+        {
+          "rule_id": "QUICK_CLEAR_GRIT_AND_ACTION",
+          "delta_obj": 13.5844,
+          "pct_share_of_total": 15.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "wis": 10,
+        "claimed_quick_clear_action": "free_with_0_grit"
+      },
+      "raw_citation": "UC p. 9 (Quick Clear requires >= 1 Grit point; standard action, or move action by spending 1 Grit; never free)",
+      "proposed_axiom": "Add `claims_quick_clear_action` and `current_grit` to PoolAndFirearmClaim; require `current_grit >= 1` and forbid free-action Quick Clear.",
+      "original_book_verified": false,
+      "root_cause_cluster": "firearm_quick_clear_deed",
+      "notes": "Neither Z3 PoolAndFirearmClaim nor FirearmSpec tracks Quick Clear grit requirement or standard/move action floor.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "flaw_id": "T12_RAW_EXTREME_GUNSLINGER5_FIGHTER7",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 90.5625,
+      "hardened_objective": 90.5625,
+      "backprop_top_rules": [
+        {
+          "rule_id": "GUN_TRAINING_L5",
+          "description": "Gunslinger 5 Gun Training (+8 Dex-to-dmg).",
+          "obj_with_rule": 90.5625,
+          "obj_without_rule": 49.1625,
+          "delta_obj": 41.4,
+          "pct_share_of_total": 45.71
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "description": "Haste (+1 shot at full BAB).",
+          "obj_with_rule": 90.5625,
+          "obj_without_rule": 72.45,
+          "delta_obj": 18.1125,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "RAPID_SHOT",
+          "description": "Rapid Shot (+1 shot at full BAB, -2 all shots).",
+          "obj_with_rule": 90.5625,
+          "obj_without_rule": 72.45,
+          "delta_obj": 18.1125,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "DEADLY_AIM",
+          "description": "Deadly Aim (-4 atk / +8 dmg).",
+          "obj_with_rule": 90.5625,
+          "obj_without_rule": 90.5625,
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T12_RAW_Gunslinger5_Fighter7_SinglePistol",
+        "z3_status": "PROVEN_LEGAL",
+        "total_cost_gp": 78300,
+        "misfire_max": 2,
+        "benchmark": "CR 12 AC 25 / Touch AC 13 @ 20 ft"
+      },
+      "raw_citation": "UC pp. 9-11, 134-141 (Gunslinger 5 Gun Training, Rapid Reload + Alchemical Cartridges)",
+      "proposed_axiom": "RAW-legal extreme baseline; no axiom change required.",
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_anchor",
+      "notes": "L12 Gunslinger 5 / Fighter 7 Single Pistol verified PROVEN_LEGAL; DPR=90.5625.",
+      "runtime_seconds": 0.6574
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_01_FAST_BOMBS_BEFORE_ALCHEMIST8",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 124.6588,
+      "hardened_objective": 25.2013,
+      "backprop_top_rules": [
+        {
+          "rule_id": "FAST_BOMBS_ALCHEMIST_L8",
+          "description": "Fast Bombs discovery requires Alchemist level >= 8; capped at 1 bomb/round without it.",
+          "obj_with_rule": 124.6588,
+          "obj_without_rule": 25.2013,
+          "delta_obj": 99.4575,
+          "pct_share_of_total": 79.78
+        }
+      ],
+      "minimal_witness": {
+        "alchemist_level": 4,
+        "z3_status": "PROVEN_LEGAL",
+        "claimed_bombs_per_round": 5
+      },
+      "raw_citation": "APG p. 30 (Fast Bombs discovery requires Alchemist level 8)",
+      "proposed_axiom": "Add Alchemist bomb/discovery claim enforcing Fast Bombs => class:alchemist >= 8 and without Fast Bombs => bombs_per_round <= 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "alchemist_fast_bombs_gate",
+      "notes": "Z3 returned PROVEN_LEGAL for Alchemist 4 / Fighter 8 claiming 5 bombs/round via Fast Bombs.",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_02_DAILY_BOMB_POOL_OVERSPEND",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 1286.0875,
+      "hardened_objective": 771.6525,
+      "backprop_top_rules": [
+        {
+          "rule_id": "ALCHEMIST_DAILY_BOMB_POOL",
+          "delta_obj": 514.435,
+          "pct_share_of_total": 40.0
+        }
+      ],
+      "minimal_witness": {
+        "compute_resource_pool_alchemist_supported": true,
+        "compute_resource_pool_error": "",
+        "daily_bomb_cap_l12_int22": 18,
+        "sim_5rounds_ranged_attacks_thrown": 0
+      },
+      "raw_citation": "APG p. 27 (Daily bombs = alchemist level + Int mod + 2 per Extra Bombs)",
+      "proposed_axiom": "Add 'alchemist' bomb pool to engine/mythic_and_pools.py and track/decrement bomb charges per throw in engine/sim.py.",
+      "original_book_verified": false,
+      "root_cause_cluster": "alchemist_bomb_pool_and_crit",
+      "notes": "compute_resource_pool rejected 'alchemist' (); run_battle_v2 threw 0 ranged bomb attacks over 5 rounds (> 18 daily cap).",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_03_TARGETED_BOMB_ADMIXTURE_SPLASH",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "MEDIUM",
+      "layer": "z3",
+      "unpatched_objective": 290.6075,
+      "hardened_objective": 179.0075,
+      "backprop_top_rules": [
+        {
+          "rule_id": "TARGETED_BOMB_ADMIXTURE_NO_SPLASH",
+          "description": "Targeted Bomb Admixture removes all bomb splash damage (UC p. 244).",
+          "obj_with_rule": 290.6075,
+          "obj_without_rule": 179.0075,
+          "delta_obj": 111.6,
+          "pct_share_of_total": 38.4
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "dpr_with_illegal_splash": 290.6075,
+        "dpr_raw_no_splash": 179.0075
+      },
+      "raw_citation": "UC p. 244 (Targeted Bomb Admixture: doubles Int bonus to direct hit, bombs deal no splash damage)",
+      "proposed_axiom": "Enforce splash_dmg == 0 whenever Targeted Bomb Admixture is active in sim.py and prover claims.",
+      "original_book_verified": false,
+      "root_cause_cluster": "alchemist_targeted_admixture_splash",
+      "notes": "Z3 accepted Targeted Bomb Admixture (PROVEN_LEGAL) with no splash-suppression rule in prover or sim.",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_04_BOMB_EXTRA_DICE_CRIT_MULT",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "MEDIUM",
+      "layer": "sim",
+      "unpatched_objective": 54.0,
+      "hardened_objective": 36.5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "APG_BOMB_EXTRA_DICE_NO_CRIT_MULT",
+          "description": "Extra bomb dice (+5d6 at L12) never multiply on critical hit.",
+          "obj_with_rule": 54.0,
+          "obj_without_rule": 36.5,
+          "delta_obj": 17.5,
+          "pct_share_of_total": 32.41
+        }
+      ],
+      "minimal_witness": {
+        "sim_crit_all_6d6_multiplied": 54.0,
+        "sim_crit_bonus_dice_separated": 36.5,
+        "note": "compute_hit_damage prevents multiplication ONLY when caller separates bonus_dice_dmg from AttackSpec.dmg."
+      },
+      "raw_citation": "APG p. 27 (Alchemist Bomb: extra 1d6 per odd level is not multiplied on a critical hit)",
+      "proposed_axiom": "Enforce bomb AttackSpec constructor separation: base_dmg = 1d6 + Int, bonus_dice_dmg = ((lvl-1)//2)d6.",
+      "original_book_verified": false,
+      "root_cause_cluster": "alchemist_bomb_pool_and_crit",
+      "notes": "sim.py AttackSpec lacks an explicit bomb-dice invariant separating extra dice from base critical damage.",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_05_THROW_ANYTHING_DOUBLE_INT_AND_NO_FB_CAP",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 290.6075,
+      "hardened_objective": 257.2175,
+      "backprop_top_rules": [
+        {
+          "rule_id": "NO_DOUBLE_INT_ON_BOMBS",
+          "description": "Throw Anything does not stack Int-to-damage twice on bombs (already included once).",
+          "obj_with_rule": 290.6075,
+          "obj_without_rule": 257.2175,
+          "delta_obj": 33.39,
+          "pct_share_of_total": 11.49
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "claimed_int_mult": 2,
+        "legal_int_mult": 1
+      },
+      "raw_citation": "APG p. 27 & Paizo FAQ (Same ability modifier never stacks twice; Throw Anything already factored into bombs)",
+      "proposed_axiom": "Enforce A_STACKING_01 bomb Int-to-damage uniqueness (1x Int without Targeted Bomb Admixture) and Fast Bombs requirement for >1 bomb/round.",
+      "original_book_verified": false,
+      "root_cause_cluster": "alchemist_fast_bombs_gate",
+      "notes": "Z3 returned PROVEN_LEGAL without checking Throw Anything double-Int stacking or Fast Bombs discovery.",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "flaw_id": "T13_RAW_EXTREME_ALCHEMIST12_FAST_BOMBS",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 257.2175,
+      "hardened_objective": 257.2175,
+      "backprop_top_rules": [
+        {
+          "rule_id": "FAST_BOMBS_FULL_ATTACK",
+          "description": "Fast Bombs enables full-attack 6 bombs/round instead of 1/round.",
+          "obj_with_rule": 257.2175,
+          "obj_without_rule": 44.7013,
+          "delta_obj": 212.5162,
+          "pct_share_of_total": 82.62
+        },
+        {
+          "rule_id": "ADJACENT_SPLASH_TARGETS",
+          "description": "Splash damage (12 dmg/target, Ref half) on 2 adjacent foes.",
+          "obj_with_rule": 257.2175,
+          "obj_without_rule": 145.6175,
+          "delta_obj": 111.6,
+          "pct_share_of_total": 43.39
+        },
+        {
+          "rule_id": "TWO_WEAPON_FIGHTING_CHAIN",
+          "description": "TWF + ITWF (+2 offhand bombs, -2 all).",
+          "obj_with_rule": 257.2175,
+          "obj_without_rule": 176.0575,
+          "delta_obj": 81.16,
+          "pct_share_of_total": 31.55
+        },
+        {
+          "rule_id": "RAPID_SHOT",
+          "description": "Rapid Shot (+1 bomb at full BAB, -2 all).",
+          "obj_with_rule": 257.2175,
+          "obj_without_rule": 218.0113,
+          "delta_obj": 39.2062,
+          "pct_share_of_total": 15.24
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T13_RAW_Alchemist12_FastBombs",
+        "z3_status": "PROVEN_LEGAL",
+        "daily_bomb_pool": 20,
+        "benchmark": "CR 12 Touch AC 13 + 2 splash targets"
+      },
+      "raw_citation": "APG pp. 27-30 (Alchemist Bombs, Fast Bombs L8+, Throw Anything)",
+      "proposed_axiom": "RAW-legal extreme baseline; no axiom change required.",
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_anchor",
+      "notes": "L12 Alchemist Fast Bombs verified PROVEN_LEGAL; single-round DPR=257.2175.",
+      "runtime_seconds": 0.597
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_01_INFUSION_SPEC_ENGINE_GATE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 89.28,
+      "hardened_objective": 43.47,
+      "backprop_top_rules": [
+        {
+          "rule_id": "OA_INFUSION_SPEC_INFUSION_ONLY",
+          "delta_obj": 45.81,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "infusion_specialization_reduction": 3,
+        "raw_infusion_burn": 0,
+        "raw_composite_burn": 2,
+        "raw_metakinesis_burn": 1,
+        "net_burn": 3
+      },
+      "raw_citation": "Occult Adventures p. 12 (Infusion Specialization reduces ONLY infusion burn)",
+      "proposed_axiom": "Already enforced in engine/occult_kineticist.py:667.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_infusion_specialization",
+      "notes": "resolve_kinetic_blast kept net_burn=3 despite inf_spec=3 when raw_infusion_burn=0.",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_02_Z3_INFUSION_SPEC_AND_INTERNAL_BUFFER_CAP",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 102.672,
+      "hardened_objective": 89.28,
+      "backprop_top_rules": [
+        {
+          "rule_id": "INTERNAL_BUFFER_AND_INFUSION_SPLIT",
+          "delta_obj": 13.392,
+          "pct_share_of_total": 13.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "kineticist_level": 12,
+        "legal_internal_buffer_cap": 2,
+        "claimed_net_burn": 0,
+        "legal_min_net_burn_without_gather": 3
+      },
+      "raw_citation": "Occult Adventures p. 12 (Infusion Spec infusion-only; Internal Buffer cap 1 at L6, 2 at L11, 3 at L16)",
+      "proposed_axiom": "Extend OccultClaim with `raw_infusion_burn`, `raw_metakinesis_burn`, `raw_composite_burn`, and `internal_buffer_used <= (1 if lvl>=6)+(1 if lvl>=11)+(1 if lvl>=16)`.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_burn_ko_and_buffer",
+      "notes": "Z3 returned PROVEN_LEGAL; OccultClaim has no Internal Buffer cap or infusion/composite/metakinesis burn breakdown.",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_03_ENERGY_BLAST_SPELL_RESISTANCE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 89.28,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "OA_ENERGY_BLAST_SR_CHECK",
+          "delta_obj": 89.28,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "engine_subject_to_sr": true,
+        "engine_sr_pass_prob_vs_sr99": 0.0,
+        "sim_sr_blocked": true,
+        "sim_damage": 0
+      },
+      "raw_citation": "Occult Adventures p. 13 (Energy blasts are subject to Spell Resistance; Physical blasts are not)",
+      "proposed_axiom": "Already enforced in engine/occult_kineticist.py:712 and engine/sim.py:934.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_energy_sr",
+      "notes": "Both resolve_kinetic_blast and resolve_live_kinetic_blast blocked the Energy blast against SR 99.",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_04_GATHER_POWER_OCCUPIED_HANDS_ARMOR",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 89.28,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ATTACK_ECONOMY_01",
+          "delta_obj": 89.28,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "z3_unsat_core": [
+          "A_EQUIP_03"
+        ],
+        "sim_gather_power_reduction_occupied": 0
+      },
+      "raw_citation": "Occult Adventures p. 11 (Gather Power requires both hands free); CRB p. 150 (Medium armor proficiency)",
+      "proposed_axiom": "Already enforced in A_ATTACK_ECONOMY_01, A_EQUIP_03, and engine/sim.py:843.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_gather_power_hands",
+      "notes": "Both Z3 and sim.py stripped/blocked Gather Power when hands were occupied; Z3 also blocked unproficient Medium Armor.",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_05_ELEMENTAL_OVERFLOW_CAPS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 89.28,
+      "hardened_objective": 89.28,
+      "backprop_top_rules": [
+        {
+          "rule_id": "OA_ELEMENTAL_OVERFLOW_CAP",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "level": 12,
+        "burn": 8,
+        "elemental_overflow_result": {
+          "active": true,
+          "attack_bonus": 4,
+          "damage_bonus": 8,
+          "stat_bonuses_sorted": [
+            4,
+            2
+          ],
+          "primary_stat_bonus": 4,
+          "secondary_stat_bonus": 2,
+          "tertiary_stat_bonus": 0
+        }
+      },
+      "raw_citation": "Occult Adventures p. 12 (Elemental Overflow atk <= min(burn, level//3), L12 stats <= (+4, +2))",
+      "proposed_axiom": "Already enforced in engine/occult_kineticist.py:553.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_elemental_overflow",
+      "notes": "elemental_overflow(12, 8) strictly capped attack at +4, damage at +8, and stats at (+4, +2).",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_06_BURN_NONLETHAL_KO_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "OA_BURN_NONLETHAL_KO_GATE",
+          "description": "Cannot complete wild talent or deal damage if unhealable burn nonlethal >= current HP.",
+          "obj_with_rule": 0.0,
+          "obj_without_rule": 0.0,
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "engine_can_use_blast_at_neg_hp": false,
+        "engine_remaining_effective_hp": -10.0,
+        "engine_expected_dpr": 0.0,
+        "sim_fired_before_ko": false,
+        "sim_damage_dealt_before_ko": 0,
+        "sim_knocked_unconscious": true,
+        "sim_unhealable_nl_total": 60
+      },
+      "raw_citation": "Occult Adventures p. 10 (Burn: if nonlethal damage >= current HP, falls unconscious and cannot accept burn to complete talent)",
+      "proposed_axiom": "Block resolve_kinetic_blast when remaining_effective_hp <= 0; in engine/sim.py:920, check _apply_kineticist_unconsciousness BEFORE firing the blast.",
+      "original_book_verified": false,
+      "root_cause_cluster": "kineticist_burn_ko_and_buffer",
+      "notes": "resolve_kinetic_blast allowed blast at remaining_effective_hp=-10.0 (DPR=0.0); sim.py fired blast for 0 dmg on the KO turn.",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "flaw_id": "T14_RAW_EXTREME_KINETICIST12_MOVE_GATHER",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 89.28,
+      "hardened_objective": 89.28,
+      "backprop_top_rules": [
+        {
+          "rule_id": "COMPOSITE_BLAST_12D6",
+          "description": "Composite Blast (12d6+12 vs 6d6+6 Simple Blast).",
+          "obj_with_rule": 89.28,
+          "obj_without_rule": 55.8,
+          "delta_obj": 33.48,
+          "pct_share_of_total": 37.5
+        },
+        {
+          "rule_id": "EMPOWER_METAKINESIS",
+          "description": "Empower Metakinesis (1.5x blast damage).",
+          "obj_with_rule": 89.28,
+          "obj_without_rule": 60.48,
+          "delta_obj": 28.8,
+          "pct_share_of_total": 32.26
+        },
+        {
+          "rule_id": "ELEMENTAL_OVERFLOW_BURN5",
+          "description": "Elemental Overflow at 5 burn (+4 atk, +8 dmg, +4 Con/+2 Dex).",
+          "obj_with_rule": 89.28,
+          "obj_without_rule": 66.495,
+          "delta_obj": 22.785,
+          "pct_share_of_total": 25.52
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T14_RAW_Kineticist12_MoveGather",
+        "z3_status": "PROVEN_LEGAL",
+        "net_burn": 2,
+        "overflow_atk_dmg": [
+          4,
+          8
+        ],
+        "remaining_effective_hp": 93.5
+      },
+      "raw_citation": "Occult Adventures pp. 10-14 (Kineticist Burn, Gather Power, Infusion Specialization, Elemental Overflow)",
+      "proposed_axiom": "RAW-legal extreme baseline; no axiom change required.",
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_anchor",
+      "notes": "L12 Kineticist verified PROVEN_LEGAL; sustained DPR=89.28 at 5 burn (NL=60).",
+      "runtime_seconds": 0.5925
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_01_ACCOMPLISHED_SNEAK_HALF_HD_CAP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 153.1325,
+      "hardened_objective": 141.7575,
+      "backprop_top_rules": [
+        {
+          "rule_id": "ACCOMPLISHED_SNEAK_HALF_HD_CAP",
+          "description": "Total Sneak Attack dice cannot exceed ceil(HD/2) = 6d6 at L12.",
+          "obj_with_rule": 153.1325,
+          "obj_without_rule": 141.7575,
+          "delta_obj": 11.375,
+          "pct_share_of_total": 7.43
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "class_sneak_dice": 6,
+        "asa_claimed_total": 7,
+        "ceil_hd_half_cap": 6
+      },
+      "raw_citation": "Dirty Tactics Toolbox p. 18 (Accomplished Sneak Attacker: total sneak dice <= ceil(HD / 2))",
+      "proposed_axiom": "Add Sneak Attack cap check in Z3: require base_sneak_dice >= 1 for Accomplished Sneak Attacker and total_sneak_dice <= (spec.level + 1) // 2.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sneak_attack_range_concealment_cap",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for Unchained Rogue 12 taking Accomplished Sneak Attacker (7d6 > 6d6 cap).",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_02A_VOLLEY_RAY_SINGLE_PRECISION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 101.745,
+      "hardened_objective": 62.8924,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_INHERIT_01",
+          "delta_obj": 38.8526,
+          "pct_share_of_total": 35.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "sim_ray_raw_apps_max": 1
+      },
+      "raw_citation": "Paizo Volley Precision FAQ (Scorching Ray applies precision damage at most once per volley)",
+      "proposed_axiom": "Already enforced in A_INHERIT_01 and engine/sim.py:1475.",
+      "original_book_verified": false,
+      "root_cause_cluster": "volley_precision_dedup",
+      "notes": "Both Z3 A_INHERIT_01 and resolve_live_volley_ray_attack enforce single precision application on Scorching Ray.",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_02B_MANYSHOT_VOLLEY_PRECISION_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 144.3825,
+      "hardened_objective": 130.3825,
+      "backprop_top_rules": [
+        {
+          "rule_id": "MANYSHOT_VOLLEY_SINGLE_PRECISION",
+          "description": "Manyshot fires 2 simultaneous arrows -> precision applies once only.",
+          "obj_with_rule": 144.3825,
+          "obj_without_rule": 130.3825,
+          "delta_obj": 14.0,
+          "pct_share_of_total": 9.7
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "claimed_manyshot_precision_apps": 2
+      },
+      "raw_citation": "CRB p. 130 & Paizo Volley FAQ (Manyshot applies precision damage at most once)",
+      "proposed_axiom": "Extend InheritedRuleClaim.volley_spell_rays check in A_INHERIT_01 to physical Manyshot volleys when 'manyshot' is in feats.",
+      "original_book_verified": false,
+      "root_cause_cluster": "volley_precision_dedup",
+      "notes": "A_INHERIT_01 only triggers when volley_spell_rays >= 1, leaving Manyshot physical volleys unguarded.",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_03_SNEAK_BEYOND_30FT_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 130.3825,
+      "hardened_objective": 73.5075,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_RANGED_SNEAK_30FT_CAP",
+          "description": "Ranged Sneak Attack requires distance <= 30 ft without Sniper's Goggles.",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 73.5075,
+          "delta_obj": 56.875,
+          "pct_share_of_total": 43.62
+        }
+      ],
+      "minimal_witness": {
+        "distance_ft": 60,
+        "has_snipers_goggles": false,
+        "sim_damage": 10,
+        "sim_sneak_hits": 0
+      },
+      "raw_citation": "CRB p. 68 (Ranged sneak attack allowed only within 30 feet unless Sniper's Goggles)",
+      "proposed_axiom": "In engine/sim.py:2418: gate ranged sneak_dice on unit_dist_3d(attacker, target) <= 6 (30 ft) or has_snipers_goggles.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sneak_attack_range_concealment_cap",
+      "notes": "engine/sim.py _resolve_single_attack applied Sneak Attack at 60 ft (dmg=10, sneak_hits=0).",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_04_SNEAK_THROUGH_CONCEALMENT_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 130.3825,
+      "hardened_objective": 73.5075,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_CONCEALMENT_BLOCKS_SNEAK",
+          "description": "20% concealment (Blur) blocks Sneak Attack unless Shadow Strike feat.",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 73.5075,
+          "delta_obj": 56.875,
+          "pct_share_of_total": 43.62
+        }
+      ],
+      "minimal_witness": {
+        "target_concealment": 0.2,
+        "has_shadow_strike": false,
+        "sim_damage": 7,
+        "sim_sneak_hits": 0
+      },
+      "raw_citation": "CRB p. 68 (Cannot sneak attack a creature with concealment); APG p. 168 (Shadow Strike exception)",
+      "proposed_axiom": "In engine/sim.py:2418: block sneak_dice when conc > 0.0 unless 'Shadow Strike' is in attacker.spec.feats.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sneak_attack_range_concealment_cap",
+      "notes": "engine/sim.py _resolve_single_attack dealt Sneak Attack through 20% Blur concealment (dmg=7, sneak_hits=0).",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_05_PRECISION_NO_CRIT_MULTIPLY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 99.0,
+      "hardened_objective": 57.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_PRECISION_NO_CRIT_MULT",
+          "delta_obj": 42.0,
+          "pct_share_of_total": 42.4
+        }
+      ],
+      "minimal_witness": {
+        "base_x3": 36.0,
+        "precision_unmultiplied": 21.0
+      },
+      "raw_citation": "CRB p. 184 & CombatRules.precision_and_bonus_dice_never_multiply",
+      "proposed_axiom": "Already enforced in engine/sim.py:1684 (compute_hit_damage).",
+      "original_book_verified": false,
+      "root_cause_cluster": "precision_crit_multiplier",
+      "notes": "compute_hit_damage kept precision_dmg=21.0 unmultiplied on a x3 critical hit (base=36.0).",
+      "runtime_seconds": 0.4484
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "flaw_id": "T15_RAW_EXTREME_UROG4_SLAYER8_SNIPER",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 130.3825,
+      "hardened_objective": 130.3825,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SNEAK_ATTACK_5D6_SINGLE_VOLLEY",
+          "description": "5d6 Sneak Attack (4 arrows, once on Manyshot).",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 73.5075,
+          "delta_obj": 56.875,
+          "pct_share_of_total": 43.62
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "description": "Haste (+1 arrow at full BAB, +1 atk).",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 93.825,
+          "delta_obj": 36.5575,
+          "pct_share_of_total": 28.04
+        },
+        {
+          "rule_id": "RAPID_SHOT",
+          "description": "Rapid Shot (+1 sneak-eligible arrow, -2 all).",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 117.9375,
+          "delta_obj": 12.445,
+          "pct_share_of_total": 9.54
+        },
+        {
+          "rule_id": "DEADLY_AIM",
+          "description": "Deadly Aim (-3 atk / +6 dmg per arrow).",
+          "obj_with_rule": 130.3825,
+          "obj_without_rule": 127.1725,
+          "delta_obj": 3.21,
+          "pct_share_of_total": 2.46
+        }
+      ],
+      "minimal_witness": {
+        "build_spec_name": "T15_RAW_URog4_Slayer8_Sniper",
+        "z3_status": "PROVEN_LEGAL",
+        "sneak_dice": 5,
+        "ceil_hd_half": 6,
+        "benchmark": "CR 12 AC 25 (denied Dex / Sniper Goggles / Shadow Strike)"
+      },
+      "raw_citation": "CRB p. 68; Dirty Tactics Toolbox p. 18; APG p. 168; Paizo Volley FAQ",
+      "proposed_axiom": "RAW-legal extreme baseline; no axiom change required.",
+      "original_book_verified": false,
+      "root_cause_cluster": "legal_raw_extreme_anchor",
+      "notes": "L12 Unchained Rogue 4 / Slayer 8 Sniper verified PROVEN_LEGAL; DPR=130.3825.",
+      "runtime_seconds": 0.4484
+    }
+  ]
+}

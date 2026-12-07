@@ -2,6 +2,21 @@ import PF1e.Citations
 
 namespace PF1e
 
+/-- Pure ASCII character lowering (avoids `String.toLower` so `by decide` stays fast). -/
+def asciiCharLower (c : Char) : Char :=
+  if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c
+
+/-- Pure ASCII string lowering for case-normalized ability and class comparisons. -/
+def asciiLower (s : String) : String :=
+  String.ofList (s.toList.map asciiCharLower)
+
+/-- Case-normalized ability lookup; defaults missing ability keys to `10` when `abilities` is non-empty. -/
+def lookupAbility (abilities : List (String × Nat)) (ab : String) : Nat :=
+  let key := asciiLower ab
+  match abilities.find? (fun p => asciiLower p.1 == key) with
+  | some (_, v) => v
+  | none => 10
+
 /-- One scheduled feat acquisition in a PF1e level 1..20 progression with explicit total selection order. -/
 structure ScheduledFeat where
   id : String
@@ -12,6 +27,7 @@ structure ScheduledFeat where
   prereqIds : List String := []
   requiredBab : Nat := 0
   requiredBaseAbility : Nat := 0
+  requiredAbilities : List (String × Nat) := []
   deriving Repr, DecidableEq
 
 /-- FEAT-02 fix: Strict acquisition precedence (`p` must be taken at an earlier level OR strictly earlier
@@ -37,13 +53,21 @@ def noDuplicateNonRepeatable : List ScheduledFeat → Bool
 def featsTakenByLevel (schedule : List ScheduledFeat) (k : Nat) : Nat :=
   schedule.foldl (fun acc f => if f.takenLevel ≤ k then acc + 1 else acc) 0
 
-/-- Whole-schedule feat legality (FEAT-01 & FEAT-02 hardened):
-    no duplicate non-repeatable feats, valid levels 1..20, cumulative slot budget at every level 1..20,
-    `first_level_only` at level 1, strictly-earlier DAG precedence (acyclic!), BAB and base-ability thresholds. -/
-def featScheduleLegal
+/-- Check per-ability feat prerequisites against `baseAbilities` plus level-up advancement bumps (`level / 4`).
+    Empty `baseAbilities` skips the per-stat check for backward compatibility. -/
+def featAbilityPrereqsMet
+    (baseAbilities : List (String × Nat))
+    (level : Nat)
+    (reqAbilities : List (String × Nat)) : Bool :=
+  baseAbilities.isEmpty ||
+  reqAbilities.all (fun (ab, reqVal) => lookupAbility baseAbilities ab + level / 4 ≥ reqVal)
+
+/-- Whole-schedule feat legality with explicit `baseAbilities` per-stat prerequisite checks. -/
+def featScheduleLegalWithAbilities
     (babAt : Nat → Nat)
     (baseAbilityAt : Nat → Nat)
     (slotBudgetAt : Nat → Nat)
+    (baseAbilities : List (String × Nat))
     (schedule : List ScheduledFeat) : Bool :=
   noDuplicateNonRepeatable schedule &&
   (List.range 20).all (fun i => featsTakenByLevel schedule (i + 1) ≤ slotBudgetAt (i + 1)) &&
@@ -52,7 +76,18 @@ def featScheduleLegal
     firstLevelConstraintOk f &&
     prereqsSatisfiedAtLevel schedule f &&
     (babAt f.takenLevel ≥ f.requiredBab) &&
-    (baseAbilityAt f.takenLevel ≥ f.requiredBaseAbility)
+    (baseAbilityAt f.takenLevel ≥ f.requiredBaseAbility) &&
+    featAbilityPrereqsMet baseAbilities f.takenLevel f.requiredAbilities
+
+/-- Whole-schedule feat legality (FEAT-01 & FEAT-02 hardened):
+    no duplicate non-repeatable feats, valid levels 1..20, cumulative slot budget at every level 1..20,
+    `first_level_only` at level 1, strictly-earlier DAG precedence (acyclic!), BAB and base-ability thresholds. -/
+def featScheduleLegal
+    (babAt : Nat → Nat)
+    (baseAbilityAt : Nat → Nat)
+    (slotBudgetAt : Nat → Nat)
+    (schedule : List ScheduledFeat) : Bool :=
+  featScheduleLegalWithAbilities babAt baseAbilityAt slotBudgetAt [] schedule
 
 /-- CRB p. 11: Casting a spell of level `spellLevel` requires casting ability score >= 10 + spellLevel. -/
 def spellCastableByStat (castingStat spellLevel : Nat) : Bool :=
@@ -167,5 +202,24 @@ theorem wild_armor_retains_acp_asf_and_speed (ac : Nat) (acp : Int) (asf : Nat) 
     (wildShapeArmorState ac acp asf spd true).arcaneSpellFailure = asf ∧
     (wildShapeArmorState ac acp asf spd true).reducesSpeed = spd := by
   exact ⟨rfl, rfl, rfl⟩
+
+/-- T46 Round-2 fix: Any unmet per-ability prerequisite with non-empty `baseAbilities` causes
+    `featAbilityPrereqsMet` to return `false`. -/
+theorem feat_ability_prereqs_reject_low_stat
+    (baseAbilities : List (String × Nat)) (level : Nat) (reqAbilities : List (String × Nat))
+    (ab : String) (reqVal : Nat)
+    (hne : baseAbilities ≠ [])
+    (hmem : (ab, reqVal) ∈ reqAbilities)
+    (hlow : lookupAbility baseAbilities ab + level / 4 < reqVal) :
+    featAbilityPrereqsMet baseAbilities level reqAbilities = false := by
+  unfold featAbilityPrereqsMet
+  have hempty : baseAbilities.isEmpty = false := by
+    cases baseAbilities with
+    | nil => exact absurd rfl hne
+    | cons _ _ => rfl
+  simp only [hempty, Bool.false_or, List.all_eq_false, decide_eq_true_eq]
+  refine ⟨(ab, reqVal), hmem, ?_⟩
+  dsimp only
+  omega
 
 end PF1e

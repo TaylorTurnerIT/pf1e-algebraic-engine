@@ -991,7 +991,11 @@ def resolve_polymorph_inheritance(
     norm_spell = spell_name.strip().lower().replace(" ", "_")
     norm_form = target_form_type.strip().lower().replace(" ", "_")
     if melds_gear is None:
-        eff_melds = not (norm_form == "humanoid" or norm_spell in HUMANOID_POLYMORPH_SPELLS)
+        is_humanoid_spell = any(
+            norm_spell == p or norm_spell.startswith(f"{p}_")
+            for p in HUMANOID_POLYMORPH_SPELLS
+        )
+        eff_melds = not (norm_form == "humanoid" or is_humanoid_spell)
     else:
         eff_melds = bool(melds_gear)
 

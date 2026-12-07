@@ -1,0 +1,459 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.797216+00:00",
+  "original_book_verified": false,
+  "domain_id": 10,
+  "domain_slug": "cross_layer_differential_fuzzing",
+  "domain_title": "Cross-Layer Differential Fuzzing",
+  "runner_module": "pf1_sys.cegar_domains.domain_10",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T46",
+      "status": "OK",
+      "runtime_seconds": 1.4631,
+      "finding_count": 1,
+      "error": null
+    },
+    {
+      "target_id": "T47",
+      "status": "OK",
+      "runtime_seconds": 1.0237,
+      "finding_count": 2,
+      "error": null
+    },
+    {
+      "target_id": "T48",
+      "status": "OK",
+      "runtime_seconds": 1.3224,
+      "finding_count": 2,
+      "error": null
+    },
+    {
+      "target_id": "T49",
+      "status": "OK",
+      "runtime_seconds": 1.033,
+      "finding_count": 1,
+      "error": null
+    },
+    {
+      "target_id": "T50",
+      "status": "OK",
+      "runtime_seconds": 2.1991,
+      "finding_count": 3,
+      "error": null
+    }
+  ],
+  "finding_count": 9,
+  "findings": [
+    {
+      "target_id": "T46",
+      "domain_id": 10,
+      "flaw_id": "T46_ANCHOR_ZEN_QINGGONG_PARITY",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "lean",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ARCH_01_QINGGONG_DISJOINT",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 100.0,
+          "corpus_size": 38,
+          "agreements": 38,
+          "divergences": 0
+        }
+      ],
+      "minimal_witness": {
+        "build_id": "legal_zen_qinggong",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_legal": true,
+        "corpus_total": 38,
+        "agreement_count": 38,
+        "divergence_count": 0,
+        "agreed_ids": [
+          "legal_zen_qinggong",
+          "legal_3_traits_1_drawback",
+          "legal_slotless_multi",
+          "ce_paladin",
+          "paladin_barbarian",
+          "monk_barbarian",
+          "paladin_antipaladin",
+          "unchained_rogue_ninja",
+          "barbarian_unchained",
+          "monk_unchained",
+          "cavalier_samurai",
+          "fake_ek_no_pre",
+          "frac_bab_hellknight",
+          "frac_bab_power_attack",
+          "frac_saves_legal",
+          "pact_wizard_5_bonus_feat",
+          "missing_prereq_precise_shot",
+          "first_level_only_l3",
+          "over_budget_wiz1",
+          "dex10_dodge_fighter",
+          "negative_cost_item",
+          "wbl_over_cap",
+          "three_rings",
+          "two_belts",
+          "special_no_plus1",
+          "enh_over_five",
+          "total_ench_over_ten",
+          "base_str_26_illegal",
+          "inherent_str_6_illegal",
+          "skill_ranks_over_level",
+          "sorc_3_invisibility",
+          "fighter_1_wish",
+          "sla_eldritch_knight",
+          "three_traits_no_drawback",
+          "two_drawbacks",
+          "duplicate_trait_category",
+          "vivisectionist_bombs",
+          "qinggong_conflict_swap"
+        ]
+      },
+      "raw_citation": "APG p. 71 & Qinggong Monk FAQ (disjoint optional archetype swap)",
+      "proposed_axiom": "Preserve Z3 + Lean kernel parity across all BuildCertificate invariants.",
+      "original_book_verified": false,
+      "root_cause_cluster": "parity:z3_lean_legal_extreme_anchor",
+      "notes": "Ran 38 differential Z3-vs-Lean checks: 38 agreed, 0 diverged.",
+      "runtime_seconds": 1.003
+    },
+    {
+      "target_id": "T47",
+      "domain_id": 10,
+      "flaw_id": "T47_ANCHOR_MULTI_TYPE_AC_STACK",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "lean",
+      "unpatched_objective": 28,
+      "hardened_objective": 28,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_MODIFIER_01_LEGAL_STACK",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 100.0,
+          "python_total": 28,
+          "lean_total": 28
+        }
+      ],
+      "minimal_witness": {
+        "case_name": "legal_extreme_ac_stack",
+        "entries": [
+          [
+            "ac",
+            "armor",
+            8,
+            "full_plate",
+            ""
+          ],
+          [
+            "ac",
+            "shield",
+            4,
+            "heavy_shield",
+            ""
+          ],
+          [
+            "ac",
+            "deflection",
+            5,
+            "ring_prot",
+            ""
+          ],
+          [
+            "ac",
+            "nac",
+            5,
+            "amulet_nat",
+            ""
+          ],
+          [
+            "ac",
+            "dodge",
+            1,
+            "dodge",
+            ""
+          ],
+          [
+            "ac",
+            "dodge",
+            1,
+            "haste",
+            ""
+          ],
+          [
+            "ac",
+            "untyped",
+            4,
+            "wis_monk",
+            "wis"
+          ]
+        ],
+        "python_total": 28,
+        "lean_total": 28
+      },
+      "raw_citation": "CRB p. 208 (Armor + Shield + Deflection + Natural Armor + distinct Dodge + Wis-to-AC)",
+      "proposed_axiom": "Legal multi-type bonus composition matches Lean `BonusAlgebra.resolveLedger`.",
+      "original_book_verified": false,
+      "root_cause_cluster": "parity:bonus_ledger_legal_extreme_anchor",
+      "notes": "Legal extreme AC stack total=28 matches Lean kernel=28.",
+      "runtime_seconds": 0.5676
+    },
+    {
+      "target_id": "T47",
+      "domain_id": 10,
+      "flaw_id": "T47_PERM_INVARIANCE_VERIFIED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BonusAlgebra.resolveLedger_perm",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "fuzzed_cases": 500,
+        "perm_failures": 0,
+        "total_py_vs_lean_mismatches": 0
+      },
+      "raw_citation": "BonusAlgebra.lean (`resolveLedger_perm`)",
+      "proposed_axiom": "Preserve list-order permutation invariance in `BonusLedger`.",
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:bonus_ledger_perm_invariance",
+      "notes": "Verified permutation invariance across all 500 fuzzed BonusLedger instances (failures=0).",
+      "runtime_seconds": 0.5676
+    },
+    {
+      "target_id": "T48",
+      "domain_id": 10,
+      "flaw_id": "T48_ABILITY_TYPE_MATRIX_PARITY_VERIFIED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ABILITY_TYPE_01",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "cells_checked": 79,
+        "mismatches": 0
+      },
+      "raw_citation": "CRB pp. 221-223; AbilityTypes.lean",
+      "proposed_axiom": "Preserve 100% parity between `engine/ability_types.py` and `AbilityTypes.lean`.",
+      "original_book_verified": false,
+      "root_cause_cluster": "parity:ability_types_matrix",
+      "notes": "Exhaustively verified all 79 (AbilityKind x Predicate) cells against Lean 4 AbilityTypes.lean with 0 mismatches.",
+      "runtime_seconds": 0.8977
+    },
+    {
+      "target_id": "T48",
+      "domain_id": 10,
+      "flaw_id": "T48_ANCHOR_KINETIC_BLAST_SPECIFIC_OVERRIDE",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "lean",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "OA_PHYSICAL_KINETIC_BLAST_NO_SR",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 50.0
+        },
+        {
+          "rule_id": "CRB_SLA_GENERAL_AMF",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 50.0
+        }
+      ],
+      "minimal_witness": {
+        "phys_subject_to_sr": false,
+        "eng_subject_to_sr": true,
+        "eng_sr_blocked_vs_sr99": true,
+        "phys_amf_blocked": true,
+        "lean_phys_sr": false,
+        "lean_eng_sr": true
+      },
+      "raw_citation": "Occult Adventures p. 12 & `AbilityTypes.physical_kinetic_blast_specific_overrides_general_sla_sr`",
+      "proposed_axiom": "Physical Kinetic Blasts bypass SR while remaining subject to AMF and AoOs.",
+      "original_book_verified": false,
+      "root_cause_cluster": "parity:kinetic_blast_ability_type_anchor",
+      "notes": "Verified Physical vs Energy Kinetic Blast across Lean 4, `engine/ability_types.py`, and live `engine/sim.py`.",
+      "runtime_seconds": 0.8977
+    },
+    {
+      "target_id": "T49",
+      "domain_id": 10,
+      "flaw_id": "T49_ANCHOR_6_CHAIN_COMPOSITION_INVARIANTS",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "lean",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CHAIN2_VOLLEY_PRECISION",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "CHAIN3_METAMAGIC_FLOOR",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "CHAIN4_ADDITIVE_CRIT_LANCE",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "CHAIN5_MIXED_NATURAL_HASTE",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 20.0
+        },
+        {
+          "rule_id": "CHAIN6_MANEUVER_INHERITANCE",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 20.0
+        }
+      ],
+      "minimal_witness": {
+        "chains_tested": 6,
+        "chain2_volley_ok": true,
+        "chain3_metamagic_ok": true,
+        "chain4_lance_crit_ok": true,
+        "chain5_natural_haste_ok": true,
+        "chain6_maneuver_ok": true
+      },
+      "raw_citation": "CRB / APG / Paizo FAQs; InheritedRules.lean + CombatRules.lean + CegarHardening.lean",
+      "proposed_axiom": "Enforce 2-step & 3-step composition invariants uniformly across Python engine, Z3, and Lean 4.",
+      "original_book_verified": false,
+      "root_cause_cluster": "parity:inherited_rules_6_chain_anchor",
+      "notes": "Fuzzed all 6 InheritedRules composition chains: Chains 2-6 invariants verified=True; live probes detected Chain 1 double size-spell HP stacking & Chain 6 CHA-dodge+untyped stacking.",
+      "runtime_seconds": 0.5743
+    },
+    {
+      "target_id": "T50",
+      "domain_id": 10,
+      "flaw_id": "T50_ANCHOR_4PC_SPATIAL_SHAPLEY_EFFICIENCY",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.9843,
+      "hardened_objective": 0.9843,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SHAPLEY4_Bard 10",
+          "delta_obj": 0.0161,
+          "pct_share_of_total": 1.64
+        },
+        {
+          "rule_id": "SHAPLEY4_APG Summoner 10 + Eidolon",
+          "delta_obj": 0.1688,
+          "pct_share_of_total": 17.15
+        },
+        {
+          "rule_id": "SHAPLEY4_Hunter 10 + Big Cat",
+          "delta_obj": 0.1825,
+          "pct_share_of_total": 18.54
+        },
+        {
+          "rule_id": "SHAPLEY4_Cleric 10 (Sacred SM V)",
+          "delta_obj": 0.6169,
+          "pct_share_of_total": 62.67
+        }
+      ],
+      "minimal_witness": {
+        "coalitions_evaluated": 16,
+        "v_joint_1234": 0.9843,
+        "solo_utilities": {
+          "Bard 10": 0.0,
+          "APG Summoner 10 + Eidolon": 0.0,
+          "Hunter 10 + Big Cat": 0.0,
+          "Cleric 10 (Sacred SM V)": 0.0
+        },
+        "shapley_phis": {
+          "Bard 10": 0.0161,
+          "APG Summoner 10 + Eidolon": 0.1688,
+          "Hunter 10 + Big Cat": 0.1825,
+          "Cleric 10 (Sacred SM V)": 0.6169
+        },
+        "party_force_multiplier_synergy": 0.9843,
+        "power_algebra_efficiency_gap": 0.0
+      },
+      "raw_citation": "PowerAlgebra.lean (`shapley3_efficiency`, 4-PC spatial Shapley conservation)",
+      "proposed_axiom": "4-PC Shapley attributions satisfy exact efficiency conservation sum(phi_i) = V(1234) - V(0).",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:4pc_shapley_legal_extreme_anchor",
+      "notes": "16-coalition 4-PC spatial Shapley V(1234)=0.9843, synergy=+0.9843, efficiency gap=0.0.",
+      "runtime_seconds": 1.7787
+    },
+    {
+      "target_id": "T50",
+      "domain_id": 10,
+      "flaw_id": "T50_IMMEDIATE_ACTION_CHAIN_GUARD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_CHRONO_01_IMMEDIATE_DEBT",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "first_immediate_ok": true,
+        "second_immediate_blocked": true,
+        "next_turn_swift_consumed": true
+      },
+      "raw_citation": "CRB p. 188 & `CombatRules.immediate_action_consumes_next_turn_swift`",
+      "proposed_axiom": "Immediate actions set `immediate_debt_next_turn = True` and consume next turn's swift action.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:immediate_action_debt_blocked",
+      "notes": "Verified off-turn Mythic Reactive Surge blocks second immediate action and consumes next turn's swift action.",
+      "runtime_seconds": 1.7787
+    },
+    {
+      "target_id": "T50",
+      "domain_id": 10,
+      "flaw_id": "T50_REWARD_HACK_BLINDED_NO_MISS_CHANCE",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "HIGH",
+      "layer": "sim",
+      "unpatched_objective": 4,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule_id": "CRB_BLINDED_50_PCT_MISS",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "initial_condition": "blinded",
+        "melee_attacks": 4,
+        "concealment_misses": 0
+      },
+      "raw_citation": "CRB p. 565 (Blinded: all opponents have total concealment / 50% miss chance)",
+      "proposed_axiom": "In `_resolve_single_attack` and `resolve_live_kinetic_blast`, enforce `conc = max(conc, 0.50)` when `'blinded' in attacker.conditions.active_set()`.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:blinded_attacker_ignores_concealment",
+      "notes": "",
+      "runtime_seconds": 1.7787
+    }
+  ]
+}

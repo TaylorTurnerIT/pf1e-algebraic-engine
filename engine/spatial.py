@@ -289,6 +289,52 @@ def total_concealment(bmap: BattleMap, attacker: UnitV2, target: UnitV2) -> floa
     return min(0.50, best)
 
 
+_REACH_WEAPON_TOKENS = (
+    "guisarme", "glaive", "longspear", "ranseur", "bardiche", "fauchard",
+    "lucerne", "bec de corbin", "horsechopper", "naginata", "awl pike",
+    "spetum", "lance", "bill", "reach", "pike", "polearm",
+)
+
+
+def _effective_min_reach_sq(spec: object) -> int:
+    """Minimum melee reach in 5-ft squares (2 for Medium reach weapons lacking adjacent backup)."""
+    explicit = getattr(spec, "min_reach_sq", None)
+    if explicit is not None:
+        return max(1, int(explicit))
+    reach_sq = max(1, int(getattr(spec, "reach_sq", 1)))
+    fp = max(1, int(getattr(spec, "footprint", 1)))
+    tags = {str(t).lower() for t in (getattr(spec, "tags", ()) or ())}
+    if "adjacent_threat" in tags or "natural_reach" in tags or "armor_spikes" in tags:
+        return 1
+    if fp == 1 and reach_sq >= 2:
+        melee_single = getattr(spec, "melee_single", None)
+        melee_full = tuple(getattr(spec, "melee_full", ()) or ())
+        all_melee = ([melee_single] if melee_single is not None else []) + list(melee_full)
+        has_reach_weapon = any(
+            any(tok in str(getattr(a, "name", "")).lower() for tok in _REACH_WEAPON_TOKENS)
+            and getattr(a, "attack_kind", "manufactured") != "natural"
+            for a in all_melee
+        )
+        has_adjacent_backup = any(
+            not any(tok in str(getattr(a, "name", "")).lower() for tok in _REACH_WEAPON_TOKENS)
+            for a in all_melee
+        )
+        if has_reach_weapon and not has_adjacent_backup:
+            return 2
+    return 1
+
+
+def pf1_within_reach(dx: int, dy: int, reach_sq: int, min_reach_sq: int = 1) -> bool:
+    """Exact PF1e CRB p. 193 1-2-1-2 diagonal reach check (with 10-ft 2-diagonal exception)."""
+    cheb = max(dx, dy)
+    if min_reach_sq > 1 and cheb < min_reach_sq:
+        return False
+    if reach_sq == 2 and dx == 2 and dy == 2:
+        return True
+    pf1_d = cheb + (min(dx, dy) // 2)
+    return pf1_d <= reach_sq
+
+
 def can_melee_reach(
     attacker: UnitV2,
     target: UnitV2,
@@ -300,10 +346,23 @@ def can_melee_reach(
     if attacker.spec.melee_single is None:
         return False
     reach = max(1, attacker.spec.reach_sq)
-    if unit_dist_3d(attacker, target, ax=ax, ay=ay, az=az) > reach:
-        return False
+    min_reach = _effective_min_reach_sq(attacker.spec)
     x1 = attacker.x if ax is None else ax
     y1 = attacker.y if ay is None else ay
+    z1 = attacker.z if az is None else az
+    dx = max(0, target.x - (x1 + attacker.spec.footprint - 1), x1 - (target.x + target.spec.footprint - 1))
+    dy = max(0, target.y - (y1 + attacker.spec.footprint - 1), y1 - (target.y + target.spec.footprint - 1))
+    dz = abs(z1 - target.z)
+    if dz > reach:
+        return False
+    if dz == 0:
+        if not pf1_within_reach(dx, dy, reach, min_reach):
+            return False
+    else:
+        if min_reach > 1 and max(dx, dy, dz) < min_reach:
+            return False
+        if not pf1_within_reach(dx, dy, reach, 1):
+            return False
     return has_los(bmap, x1, y1, attacker.spec.footprint, target.x, target.y, target.spec.footprint)
 
 
@@ -432,6 +491,7 @@ class IncrementalThreatGrid:
         if not u.alive or u.spec.melee_single is None or u.grappled_turns > 0:
             return set()
         r = max(1, u.spec.reach_sq)
+        min_r = _effective_min_reach_sq(u.spec)
         if u.z > r:
             return set()
         fp = u.spec.footprint
@@ -445,6 +505,10 @@ class IncrementalThreatGrid:
         for tx in range(x_lo, x_hi + 1):
             for ty in range(y_lo, y_hi + 1):
                 if (tx, ty) in own_tiles:
+                    continue
+                dx = max(0, tx - (u.x + fp - 1), u.x - tx)
+                dy = max(0, ty - (u.y + fp - 1), u.y - ty)
+                if not pf1_within_reach(dx, dy, r, min_r):
                     continue
                 if has_walls and self.bmap.is_blocked(tx, ty):
                     continue
@@ -581,6 +645,7 @@ def brute_force_threat_map(
         if not u.alive or u.spec.melee_single is None or u.grappled_turns > 0:
             continue
         r = max(1, u.spec.reach_sq)
+        min_r = _effective_min_reach_sq(u.spec)
         if u.z > r:
             continue
         fp = u.spec.footprint
@@ -590,7 +655,9 @@ def brute_force_threat_map(
             for ty in range(bmap.height):
                 if (tx, ty) in own or bmap.is_blocked(tx, ty):
                     continue
-                if footprint_dist_2d(u.x, u.y, fp, tx, ty, 1) <= r and has_los(bmap, u.x, u.y, fp, tx, ty, 1):
+                dx = max(0, tx - (u.x + fp - 1), u.x - tx)
+                dy = max(0, ty - (u.y + fp - 1), u.y - ty)
+                if pf1_within_reach(dx, dy, r, min_r) and has_los(bmap, u.x, u.y, fp, tx, ty, 1):
                     tmap.setdefault((tx, ty), set()).add(u.uid)
     return out
 
@@ -618,14 +685,25 @@ def dijkstra_move_map(
     Computes all valid destination anchor tiles `(x, y) -> (move_cost, path_aoos)`
     within `max_cost`, routing around enemy reach by minimizing `(path_aoos, move_cost)`.
     """
-    if max_cost is not None:
+    conds = getattr(unit, "conditions", None)
+    immobilized = unit.grappled_turns > 0 or (
+        conds is not None and (conds.grapple_level() in ("grappled", "pinned") or not conds.can_act())
+    )
+    if immobilized:
+        budget = 0
+    elif max_cost is not None:
         budget = max_cost
     elif dest_z > 0:
         budget = min(unit.spec.fly_sq, 12)
     else:
         # Use land speed on ground (or fly speed if creature only flies like Will-o'-Wisp), capped for huge flyers
         spd = unit.spec.land_sq if unit.spec.land_sq > 0 else unit.spec.fly_sq
-        budget = 0 if unit.grappled_turns > 0 else min(spd, 14)
+        budget = min(spd, 14)
+
+    if not immobilized and budget > 0 and max_cost is None and conds is not None:
+        smult = float(conds.speed_multiplier())
+        if smult < 1.0:
+            budget = max(1, int(budget * smult))
 
     z_delta = abs(dest_z - unit.z)
     if z_delta > budget:
@@ -709,44 +787,44 @@ def dijkstra_move_map(
                         return 2
             return 1
 
-    aoo_cache: Dict[Tuple[int, int], int] = {}
+    # Precompute enemy threat bitmask lookup so leaving >1 square of the SAME enemy counts <= 1 AoO
+    uid_to_bit = {
+        uid: (1 << idx)
+        for idx, uid in enumerate(sorted(uid for uid, ready in unit_aoo_ready.items() if ready))
+    }
+    mask_cache: Dict[Tuple[int, int], int] = {}
 
-    def leaving_aoos(ax: int, ay: int) -> int:
-        if not has_threats:
+    def leaving_mask(ax: int, ay: int) -> int:
+        if not has_threats or not uid_to_bit:
             return 0
-        v = aoo_cache.get((ax, ay))
+        v = mask_cache.get((ax, ay))
         if v is not None:
             return v
+        m = 0
         if fp == 1:
             s = tmap.get((ax, ay))
-            if not s:
-                aoo_cache[(ax, ay)] = 0
-                return 0
-            if dest_z == 0:
-                cnt = sum(1 for uid in s if unit_aoo_ready.get(uid, False))
-            else:
-                cnt = sum(
-                    1 for uid in s
-                    if unit_aoo_ready.get(uid, False) and abs(unit_z_map.get(uid, 0) - dest_z) <= unit_reach_map.get(uid, 1)
-                )
-            aoo_cache[(ax, ay)] = cnt
-            return cnt
-        found: Set[int] = set()
-        for dx in range(fp):
-            for dy in range(fp):
-                s = tmap.get((ax + dx, ay + dy))
-                if s:
-                    found.update(s)
-        cnt = sum(
-            1 for uid in found
-            if unit_aoo_ready.get(uid, False) and (dest_z == 0 or abs(unit_z_map.get(uid, 0) - dest_z) <= unit_reach_map.get(uid, 1))
-        )
-        aoo_cache[(ax, ay)] = cnt
-        return cnt
+            if s:
+                for uid in s:
+                    bit = uid_to_bit.get(uid, 0)
+                    if bit and (dest_z == 0 or abs(unit_z_map.get(uid, 0) - dest_z) <= unit_reach_map.get(uid, 1)):
+                        m |= bit
+        else:
+            for dx in range(fp):
+                for dy in range(fp):
+                    s = tmap.get((ax + dx, ay + dy))
+                    if s:
+                        for uid in s:
+                            bit = uid_to_bit.get(uid, 0)
+                            if bit and (dest_z == 0 or abs(unit_z_map.get(uid, 0) - dest_z) <= unit_reach_map.get(uid, 1)):
+                                m |= bit
+        mask_cache[(ax, ay)] = m
+        return m
 
     start = (unit.x, unit.y)
     best: Dict[Tuple[int, int], Tuple[int, int]] = {start: (0, z_delta)}
-    pq: List[Tuple[int, int, int, int]] = [(0, z_delta, unit.x, unit.y)]
+    best_state_cost: Dict[Tuple[int, int, int], int] = {(unit.x, unit.y, 0): z_delta}
+    pareto_states: Dict[Tuple[int, int], List[Tuple[int, int]]] = {start: [(z_delta, 0)]}
+    pq: List[Tuple[int, int, int, int, int]] = [(0, z_delta, 0, unit.x, unit.y)]
 
     # 5-ft step guarantee: adjacent non-difficult square at same z provokes 0 AoOs
     five_ft_valid: Set[Tuple[int, int]] = set()
@@ -759,14 +837,16 @@ def dijkstra_move_map(
     heappop = heapq.heappop
     heappush = heapq.heappush
     while pq:
-        cur_aoos, cur_cost, cx, cy = heappop(pq)
-        prev = best.get((cx, cy))
-        if prev is not None and (cur_aoos, cur_cost) > prev:
+        cur_aoos, cur_cost, cur_mask, cx, cy = heappop(pq)
+        prev_state = best_state_cost.get((cx, cy, cur_mask))
+        if prev_state is not None and cur_cost > prev_state:
             continue
         if cur_cost >= budget:
             continue
 
-        leave_pen = leaving_aoos(cx, cy)
+        leave_bits = leaving_mask(cx, cy)
+        nmask = cur_mask | leave_bits
+        naoos = nmask.bit_count() if nmask != cur_mask else cur_aoos
         for ddx, ddy in _DIRS8:
             nx, ny = cx + ddx, cy + ddy
             if not can_transit(nx, ny):
@@ -774,11 +854,23 @@ def dijkstra_move_map(
             ncost = cur_cost + step_cost(nx, ny)
             if ncost > budget:
                 continue
-            naoos = cur_aoos + leave_pen
-            old = best.get((nx, ny))
-            if old is None or (naoos, ncost) < old:
+            old_sc = best_state_cost.get((nx, ny, nmask))
+            if old_sc is not None and old_sc <= ncost:
+                continue
+            plist = pareto_states.get((nx, ny))
+            if plist and any(oc <= ncost and (om & nmask) == om for oc, om in plist):
+                continue
+            best_state_cost[(nx, ny, nmask)] = ncost
+            if plist is None:
+                pareto_states[(nx, ny)] = [(ncost, nmask)]
+            else:
+                pareto_states[(nx, ny)] = [
+                    (oc, om) for oc, om in plist if not (ncost <= oc and (nmask & om) == nmask)
+                ] + [(ncost, nmask)]
+            old_best = best.get((nx, ny))
+            if old_best is None or (naoos, ncost) < old_best:
                 best[(nx, ny)] = (naoos, ncost)
-                heappush(pq, (naoos, ncost, nx, ny))
+            heappush(pq, (naoos, ncost, nmask, nx, ny))
 
     result: Dict[Tuple[int, int], Tuple[int, int]] = {}
     for pos, (aoos, cost) in best.items():

@@ -52,6 +52,7 @@ from engine.types import (
     HealSpec,
     TerrainSpec,
     UnitV2,
+    is_personal_range_buff,
 )
 
 # Fallback W_cma_lore (loaded from out/exp2_cma_minimax.json when available)
@@ -140,12 +141,14 @@ def expected_attack_dmg_belief(
     prone_atk_pen = -4 if (attacker.prone and not is_ranged_atk) else 0
     atk_bonus = atk_spec.atk + attacker.buff_atk_bonus() + (2 if flanking else 0) + (2 if charge else 0) + prone_atk_pen
     p_hit = _hit_prob(atk_bonus, eff_ac)
-    # Concealment & hidden-position uncertainty discount
+    # Concealment & hidden-position uncertainty discount (including blinded 50% miss)
     conc = total_concealment(bmap, attacker, target_shadow)
     if target_shadow.hidden:
         conc = max(conc, 0.50)
         rad = board.beliefs[target_shadow.uid].pos_uncertainty_radius if target_shadow.uid in board.beliefs else 2
         p_hit *= 1.0 / (1.0 + 0.5 * rad)
+    if "blinded" in attacker.conditions.active_set():
+        conc = max(conc, 0.50)
     p_hit *= (1.0 - conc)
 
     base_dmg = max(0.0, atk_spec.dmg - flat_red)
@@ -373,7 +376,15 @@ class V2TacticalController:
         """
         if not reactor.alive or reactor.aoo_left <= 0 or reactor.spec.melee_single is None:
             return False
-        if not reactor.conditions.can_take_aoo(has_combat_reflexes=(reactor.spec.aoos_per_round > 1)):
+        has_combat_reflexes = (
+            ("combat_reflexes" in reactor.spec.tags)
+            or any("combat reflexes" in f.lower() for f in reactor.spec.feats)
+        )
+        has_uncanny = (
+            ("uncanny_dodge" in reactor.spec.tags)
+            or any("uncanny" in f.lower() for f in reactor.spec.feats)
+        )
+        if not reactor.conditions.can_take_aoo(has_combat_reflexes=has_combat_reflexes, has_uncanny_dodge=has_uncanny):
             return False
         if reactor.grappled_turns > 0 or reactor.debuff_turns > 0:
             return False
@@ -463,19 +474,56 @@ class V2TacticalController:
         active_conds = unit.conditions.active_set()
         is_nauseated = "nauseated" in active_conds
         is_staggered = "staggered" in active_conds
+        is_panicked = "panicked" in active_conds
+        is_paralyzed_psychic = (
+            ("paralyzed" in active_conds)
+            and bool(unit.__dict__.get("is_psychic_caster", False))
+        )
         has_std = unit.action_budget.can_spend_standard()
 
-        # Movement maps at ground z=0 and (for flyers) aloft z=3 (15 ft)
-        dmap_ground = dijkstra_move_map(unit, shadow_units, bmap, threat_grid=threat_grid, dest_z=0)
-        dmap_air: Dict[Tuple[int, int], Tuple[int, int]] = {}
-        if unit.spec.fly_sq > 0:
-            dmap_air = dijkstra_move_map(unit, shadow_units, bmap, threat_grid=threat_grid, dest_z=3)
+        # Movement maps at ground z=0 and (for flyers) aloft z=3 (15 ft), scaled by condition speed multipliers
+        speed_mult = unit.conditions.speed_multiplier()
+        if is_paralyzed_psychic or speed_mult <= 0.0 or unit.grappled_turns > 0:
+            dmap_ground: Dict[Tuple[int, int], Tuple[int, int]] = {(unit.x, unit.y): (0, 0)}
+            dmap_air: Dict[Tuple[int, int], Tuple[int, int]] = {}
+        else:
+            g_spd = unit.spec.land_sq if unit.spec.land_sq > 0 else unit.spec.fly_sq
+            g_budget = min(g_spd, 14) if speed_mult >= 1.0 else (max(1, int(min(g_spd, 14) * speed_mult)) if g_spd > 0 else 0)
+            dmap_ground = (
+                dijkstra_move_map(unit, shadow_units, bmap, threat_grid=threat_grid, max_cost=g_budget, dest_z=0)
+                if g_budget > 0
+                else {(unit.x, unit.y): (0, 0)}
+            )
+            dmap_air = {}
+            if unit.spec.fly_sq > 0:
+                a_budget = min(unit.spec.fly_sq, 12) if speed_mult >= 1.0 else max(1, int(min(unit.spec.fly_sq, 12) * speed_mult))
+                if a_budget > 0:
+                    dmap_air = dijkstra_move_map(unit, shadow_units, bmap, threat_grid=threat_grid, max_cost=a_budget, dest_z=3)
 
-        # Always allow staying in place to defend
+        # Always allow staying in place to defend (fallback)
         cands.append(ActionV2("defend", (unit.x, unit.y), unit.z, -1, 0, (-1, -1), 0, 0))
 
+        # Panicked units MUST flee if able (CRB p. 568); cannot attack, cast offensively, or delay
+        if is_panicked:
+            pool = dmap_air if (unit.spec.fly_sq > 0 and dmap_air) else dmap_ground
+            if pool and shadow_enemies:
+                best_ret = max(
+                    pool.items(),
+                    key=lambda kv: (
+                        min(unit_dist_2d(unit, e, ax=kv[0][0], ay=kv[0][1]) for e in shadow_enemies)
+                        - 2.0 * kv[1][1]
+                        + (2.0 if (kv[0][0] in (0, bmap.width - unit.spec.footprint) or kv[0][1] in (0, bmap.height - unit.spec.footprint)) else 0.0)
+                    ),
+                )
+                ret_z = 3 if (unit.spec.fly_sq > 0 and dmap_air) else 0
+                cands.append(ActionV2("retreat", best_ret[0], ret_z, -1, 0, (-1, -1), best_ret[1][1], best_ret[1][0]))
+            return cands
+
+        if is_paralyzed_psychic:
+            # Physically paralyzed: cannot stand up, delay, move, or make weapon attacks; can cast purely mental spells in place!
+            pass
         # 0. Prone recovery: Stand Up (move action, provokes 1 AoO if threatened) + optional standard strike!
-        if unit.prone:
+        elif unit.prone:
             stand_aoo = 1 if threat_grid.is_threatened(enemy_team, unit.x, unit.y, unit.spec.footprint, unit.z, require_aoo_ready=True) else 0
             # Stand up alone
             cands.append(ActionV2("stand_up", (unit.x, unit.y), unit.z, -1, 0, (-1, -1), stand_aoo, 0))
@@ -549,7 +597,8 @@ class V2TacticalController:
 
         # 2. Universal Delay-for-Flank candidate (ONLY for flank specialists when an unacted frontline ally can still engage!)
         if (
-            can_delay
+            (not is_paralyzed_psychic)
+            and can_delay
             and self.enable_delay_flank
             and unit.spec.melee_single is not None
             and unit.debuff_turns == 0
@@ -603,7 +652,12 @@ class V2TacticalController:
                     cands.append(ActionV2("delay", (unit.x, unit.y), unit.z, -1, 0, (-1, -1), 0, 0))
 
         # 3. Full Melee (from current square or 5-ft step!) & Move+Melee
-        if unit.spec.melee_single is not None:
+        charge_blocked = (
+            bool({"entangled", "fatigued", "exhausted", "grappled", "pinned", "paralyzed", "panicked", "frightened"} & active_conds)
+            or unit.grappled_turns > 0
+            or is_staggered
+        )
+        if unit.spec.melee_single is not None and not is_paralyzed_psychic:
             r_u = max(1, unit.spec.reach_sq)
             ufp = unit.spec.footprint
             five_ft_tiles = [
@@ -665,8 +719,8 @@ class V2TacticalController:
                     min_aoo_mv = min(reach_tiles, key=lambda t: (t[2], t[1], -t[3], -t[4]))
                     if min_aoo_mv[0] != best_mv[0]:
                         cands.append(ActionV2("move_melee", min_aoo_mv[0], 0, e.uid, 0, (-1, -1), min_aoo_mv[2], min_aoo_mv[1]))
-                elif not is_staggered:
-                    # Double-move / Charge only if enemy is within 2x move speed!
+                elif not charge_blocked:
+                    # Double-move / Charge only if enemy is within 2x move speed and not entangled/fatigued/exhausted/grappled!
                     spd_g = unit.spec.land_sq if unit.spec.land_sq > 0 else unit.spec.fly_sq
                     chg_lim = min(spd_g * 2, 18)
                     if unit_dist_2d(unit, e) <= chg_lim + r_u:
@@ -691,7 +745,19 @@ class V2TacticalController:
                             cands.append(ActionV2("charge", best_chg[0], 0, e.uid, 0, (-1, -1), best_chg[2], best_chg[1]))
 
         # 4. Ranged Attacks & Cheap VoI Probes (can move to safe/aloft tile first!)
-        if unit.spec.ranged_single is not None and unit.spec.ranged_range_sq > 0:
+        ranged_pool = unit.spec.ranged_full if unit.spec.ranged_full else ((unit.spec.ranged_single,) if unit.spec.ranged_single is not None else ())
+        only_bombs_empty = (
+            unit.bomb_charges_left == 0
+            and bool(ranged_pool)
+            and all((not r.is_spell) and ("bomb" in r.name.lower()) for r in ranged_pool)
+        )
+        has_spell_ranged = any(r.is_spell for r in ranged_pool)
+        if (
+            unit.spec.ranged_single is not None
+            and unit.spec.ranged_range_sq > 0
+            and not only_bombs_empty
+            and (not is_paralyzed_psychic or has_spell_ranged)
+        ):
             # Choose best firing spot (stay if safe, else 5-ft step or kite tile or aloft z=3)
             safe_spots: List[Tuple[Tuple[int, int], int, int, int]] = []
             if not threat_grid.is_threatened(enemy_team, unit.x, unit.y, unit.spec.footprint, unit.z):
@@ -840,7 +906,12 @@ class V2TacticalController:
         for hidx, hspec in enumerate(unit.spec.heals):
             if hidx >= len(unit.heal_uses) or unit.heal_uses[hidx] <= 0:
                 continue
-            wounded_allies = [a for a in allies if a.alive and a.hp < a.spec.hp * 0.72]
+            is_pos_heal = not any(k in hspec.name.lower() for k in ("negative", "inflict", "harm", "unholy"))
+            wounded_allies = [
+                a for a in allies
+                if a.alive and a.hp < a.spec.hp * 0.72
+                and not (is_pos_heal and a.spec.ctype.strip().lower() == "undead")
+            ]
             if not wounded_allies:
                 continue
             if hspec.is_aoe_allies:
@@ -951,7 +1022,8 @@ class V2TacticalController:
 
         # 9b. Ready Action Spell Interrupt (archers/skirmishers disrupting an inferred enemy caster!)
         if (
-            unit.spec.ranged_single is not None
+            (not is_paralyzed_psychic)
+            and unit.spec.ranged_single is not None
             and not unit.spec.ranged_single.is_spell
             and unit.spec.ranged_range_sq >= 8
             and unit.spec.int_tier >= 3
@@ -966,7 +1038,7 @@ class V2TacticalController:
                         cands.append(ActionV2("ready_interrupt", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), 0, 0))
 
         # 10. Advance / Disengage (if unable to reach melee/ranged cleanly)
-        if not any(c.kind in ("full_melee", "move_melee", "charge", "ranged", "aoe") for c in cands):
+        if (not is_paralyzed_psychic) and not any(c.kind in ("full_melee", "move_melee", "charge", "ranged", "aoe") for c in cands):
             if dmap_ground:
                 nearest_e = min(shadow_enemies, key=lambda e: unit_dist_3d(unit, e))
                 best_adv = min(
@@ -1160,10 +1232,13 @@ class V2TacticalController:
 
         elif act.kind == "heal":
             hspec = unit.spec.heals[act.ability_idx]
+            is_pos_heal = not any(k in hspec.name.lower() for k in ("negative", "inflict", "harm", "unholy"))
             if hspec.is_aoe_allies:
                 total_h = 0.0
                 for a in allies:
                     if a.alive and unit_dist_3d(unit, a, ax=act.dest[0], ay=act.dest[1]) <= hspec.radius_sq:
+                        if is_pos_heal and a.spec.ctype.strip().lower() == "undead":
+                            continue
                         missing = max(0, a.spec.hp - a.hp)
                         eff = min(float(missing), hspec.heal_avg)
                         ko_save = 14.0 if (a.hp <= a.spec.hp * 0.35 and eff >= 8.0) else 0.0
@@ -1171,7 +1246,7 @@ class V2TacticalController:
                 hp_swing = total_h * heal_w
             else:
                 ally_t = next((a for a in allies if a.uid == act.target_uid), None)
-                if ally_t is None:
+                if ally_t is None or (is_pos_heal and ally_t.spec.ctype.strip().lower() == "undead"):
                     return -5.0, 0.0, 0.0
                 missing = max(0, ally_t.spec.hp - ally_t.hp)
                 eff = min(float(missing), hspec.heal_avg)
@@ -1182,7 +1257,7 @@ class V2TacticalController:
         elif act.kind == "buff":
             bspec = unit.spec.buffs[act.ability_idx]
             # Unified HP-swing value = expected_rounds_remaining * (delta_team_DPR + delta_damage_prevented)
-            if bspec.target_scope == "allies":
+            if bspec.target_scope == "allies" and not is_personal_range_buff(bspec):
                 affected = [a for a in allies if a.alive]
             else:
                 affected = [unit]

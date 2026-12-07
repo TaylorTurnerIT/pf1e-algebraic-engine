@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 10px;
+    min-width: 0;
+  }
+  .kpi-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val {
+    font-size: 15.5px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 3px;
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  .kpi-good { color: var(--success); }
+  .kpi-sub {
+    font-size: 9.5px;
+    line-height: 1.28;
+    color: var(--muted-foreground);
+  }
+  .card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 7px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    font-size: 9.8px;
+    color: var(--muted-foreground);
+    margin-bottom: 7px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .leg-sep {
+    color: var(--border);
+  }
+  .sw {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .sw-clean {
+    background: color-mix(in srgb, var(--success) 24%, transparent);
+    border: 1px solid var(--success);
+  }
+  .sw-res {
+    background: color-mix(in srgb, var(--warning) 24%, transparent);
+    border: 1px solid var(--warning);
+  }
+  .sw-crit {
+    background: color-mix(in srgb, var(--destructive) 20%, transparent);
+    border: 1px solid var(--destructive);
+  }
+  .raw-tag {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    color: var(--info);
+    border: 1px solid color-mix(in srgb, var(--info) 45%, transparent);
+    background: color-mix(in srgb, var(--info) 12%, transparent);
+  }
+  .dual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 580px) {
+    .dual-grid { grid-template-columns: 1fr; }
+  }
+  .sub-panel {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 8px 8px 4px;
+    min-width: 0;
+  }
+  .hm-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hm-row {
+    display: grid;
+    grid-template-columns: 162px minmax(0, 1fr);
+    gap: 7px;
+    align-items: stretch;
+  }
+  @media (max-width: 580px) {
+    .hm-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+  .hm-dom {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 7px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    min-width: 0;
+  }
+  .hm-dom-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dom-num {
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+    margin-right: 2px;
+  }
+  .dom-badge {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-clean { color: var(--success); }
+  .badge-res { color: var(--warning); }
+  .hm-cells {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (max-width: 480px) {
+    .hm-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .t-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 6px;
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--border);
+    min-width: 0;
+  }
+  .cell-clean {
+    background: color-mix(in srgb, var(--success) 10%, var(--card));
+    border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+  }
+  .cell-res {
+    background: color-mix(in srgb, var(--warning) 13%, var(--card));
+    border-color: color-mix(in srgb, var(--warning) 48%, var(--border));
+  }
+  .t-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .t-id {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .st-pill {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    padding: 0.5px 4px;
+    border-radius: 3px;
+    line-height: 1.2;
+  }
+  .st-clean {
+    background: color-mix(in srgb, var(--success) 20%, transparent);
+    color: var(--success);
+  }
+  .st-res {
+    background: color-mix(in srgb, var(--warning) 22%, transparent);
+    color: var(--warning);
+  }
+  .t-name {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 1px 0;
+  }
+  .t-meta {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chart-note {
+    margin: 8px 0 0;
+    font-size: 10px;
+    line-height: 1.35;
+    color: var(--muted-foreground);
+  }
+  .chart-note code {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    background: var(--code-background);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .res-bar {
+    display: flex;
+    height: 18px;
+    width: 100%;
+    border-radius: calc(var(--radius) - 2px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .rb-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0 4px;
+  }
+  .rb-z3 {
+    background: color-mix(in srgb, var(--primary) 24%, var(--secondary));
+    color: var(--primary);
+    border-right: 1px solid var(--border);
+  }
+  .rb-eng {
+    background: color-mix(in srgb, var(--warning) 24%, var(--secondary));
+    color: var(--warning);
+    border-right: 1px solid var(--border);
+  }
+  .rb-sim {
+    background: color-mix(in srgb, var(--info) 24%, var(--secondary));
+    color: var(--info);
+  }
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 580px) {
+    .res-grid { grid-template-columns: 1fr; }
+  }
+  .res-chip {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .chip-z3 { border-left: 3px solid var(--primary); }
+  .chip-eng { border-left: 3px solid var(--warning); }
+  .chip-sim { border-left: 3px solid var(--info); }
+  .res-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .res-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .res-title {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .res-desc {
+    font-size: 9.8px;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .res-targets {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--foreground);
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">R2 Flaw Closure</div><div class="kpi-val kpi-good">189 → 19</div><div class="kpi-sub">-89.95% · 169→16 clusters · 128→275 blocked</div></div><div class="kpi-card"><div class="kpi-label">Crit &amp; Lean Cracks</div><div class="kpi-val kpi-good">30 → 0</div><div class="kpi-sub">CRITICAL 100% closed · 8→0 Lean cracks · 0 sorryAx</div></div><div class="kpi-card"><div class="kpi-label">Formal Stack (v9.0)</div><div class="kpi-val">191 + 66</div><div class="kpi-sub">191 Lean thms · 66 Z3 axioms · 135/135 traps · 20/20 legal · 3,069 spells</div></div><div class="kpi-card"><div class="kpi-label">50-Target Sweep</div><div class="kpi-val">50/50 OK</div><div class="kpi-sub">10/10 domains · 0 timeouts · 0 errors · 29.65s CPU (0.59s avg)</div></div><div class="kpi-card"><div class="kpi-label">Legal Extremes</div><div class="kpi-val kpi-good">50/50 RAW</div><div class="kpi-sub">50/50 RAW anchors preserved · 38/50 (76%) clean targets</div></div></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">1. Two-Round CEGAR Convergence Trajectory &amp; Layer Flaw Collapse</h2><p class="card-sub">Formal verification depth across v8.2 → v8.3 → v9.0 and Round-2 pre-patch vs. post-patch flaw closure</p></div><div class="legend"><span class="leg-item"><span class="sw" style="background:var(--chart-1)"></span>Lean 4 Theorems</span><span class="leg-item"><span class="sw" style="background:var(--chart-2)"></span>Z3 Traps Caught</span><span class="leg-item"><span class="sw" style="background:var(--chart-3)"></span>Z3 Axioms</span><span class="leg-sep">|</span><span class="leg-item"><span class="sw" style="background:var(--destructive);opacity:0.82"></span>Pre-Patch Flaws</span><span class="leg-item"><span class="sw" style="background:var(--primary)"></span>Post-Patch Residual</span><span class="leg-item"><span class="sw" style="background:var(--success)"></span>Zero Residual</span></div><div class="dual-grid"><div class="sub-panel"><svg viewBox="0 0 332 250" width="100%" height="250" style="display:block;"><text x="4" y="15" font-size="11" font-weight="600" fill="var(--foreground)">Formal Verification Growth (v8.2 → v9.0)</text><text x="4" y="28" font-size="9.5" fill="var(--muted-foreground)">Machine-checked Lean 4 theorems, Z3 axioms &amp; traps</text><line x1="36.0" y1="196.0" x2="298.0" y2="196.0" stroke="var(--border)" stroke-width="1"/><text x="31.0" y="199.2" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">0</text><line x1="36.0" y1="159.3" x2="298.0" y2="159.3" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="162.5" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">50</text><line x1="36.0" y1="122.7" x2="298.0" y2="122.7" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="125.9" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">100</text><line x1="36.0" y1="86.0" x2="298.0" y2="86.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="89.2" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">150</text><line x1="36.0" y1="49.3" x2="298.0" y2="49.3" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="52.5" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">200</text><polyline fill="none" stroke="var(--chart-1)" stroke-width="2.2" stroke-linejoin="round" points="64.0,86.0 167.0,72.8 276.0,55.9"/><circle cx="64.0" cy="86.0" r="3.6" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.4"/><text x="64.0" y="77.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">150</text><circle cx="167.0" cy="72.8" r="3.6" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.4"/><text x="167.0" y="63.8" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">168</text><circle cx="276.0" cy="55.9" r="3.6" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.4"/><text x="276.0" y="46.9" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">191</text><polyline fill="none" stroke="var(--chart-2)" stroke-width="2.2" stroke-linejoin="round" points="64.0,126.3 167.0,111.7 276.0,97.0"/><circle cx="64.0" cy="126.3" r="3.6" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.4"/><text x="64.0" y="117.3" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">95</text><circle cx="167.0" cy="111.7" r="3.6" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.4"/><text x="167.0" y="103.2" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">115</text><circle cx="276.0" cy="97.0" r="3.6" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.4"/><text x="276.0" y="88.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">135</text><polyline fill="none" stroke="var(--chart-3)" stroke-width="2.2" stroke-linejoin="round" points="64.0,164.5 167.0,159.3 276.0,147.6"/><circle cx="64.0" cy="164.5" r="3.6" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.4"/><text x="64.0" y="177.5" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">43</text><circle cx="167.0" cy="159.3" r="3.6" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.4"/><text x="167.0" y="172.3" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">50</text><circle cx="276.0" cy="147.6" r="3.6" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.4"/><text x="276.0" y="160.6" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--foreground)" paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">66</text><text x="64.0" y="213" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--foreground)">v8.2</text><text x="64.0" y="226" text-anchor="middle" font-size="8.8" fill="var(--muted-foreground)">Pre-CEGAR</text><text x="64.0" y="239" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">63 R1 flaws</text><text x="167.0" y="213" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--foreground)">v8.3</text><text x="167.0" y="226" text-anchor="middle" font-size="8.8" fill="var(--muted-foreground)">Post-R1</text><text x="167.0" y="239" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">189 R2 found</text><text x="276.0" y="213" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--foreground)">v9.0</text><text x="276.0" y="226" text-anchor="middle" font-size="8.8" fill="var(--muted-foreground)">Post-R2</text><text x="276.0" y="239" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--muted-foreground)">19 resid.</text></svg></div><div class="sub-panel"><svg viewBox="0 0 332 250" width="100%" height="250" style="display:block;"><text x="4" y="15" font-size="11" font-weight="600" fill="var(--foreground)">Round-2 Layer Flaw Collapse</text><text x="4" y="28" font-size="9.5" fill="var(--muted-foreground)">Unmodified auditor probes: 189 pre-patch → 19 residual</text><line x1="36.0" y1="196.0" x2="322.0" y2="196.0" stroke="var(--border)" stroke-width="1"/><text x="31.0" y="199.2" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">0</text><line x1="36.0" y1="162.5" x2="322.0" y2="162.5" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="165.7" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">25</text><line x1="36.0" y1="129.0" x2="322.0" y2="129.0" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="132.2" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">50</text><line x1="36.0" y1="95.6" x2="322.0" y2="95.6" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="98.8" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">75</text><line x1="36.0" y1="62.1" x2="322.0" y2="62.1" stroke="var(--border)" stroke-dasharray="2,3" stroke-width="1"/><text x="31.0" y="65.3" text-anchor="end" font-size="9" font-family="var(--font-mono)" fill="var(--muted-foreground)">100</text><rect x="44.6" y="62.1" width="18.0" height="133.9" rx="2" fill="var(--destructive)" opacity="0.82"/><text x="53.6" y="58.1" text-anchor="middle" font-size="9" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">100</text><rect x="66.6" y="181.3" width="18.0" height="14.7" rx="2" fill="var(--primary)"/><text x="75.6" y="177.3" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--primary)">11</text><text x="64.6" y="213" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">Z3</text><text x="64.6" y="227" text-anchor="middle" font-size="8.8" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">-89%</text><rect x="101.8" y="127.7" width="18.0" height="68.3" rx="2" fill="var(--destructive)" opacity="0.82"/><text x="110.8" y="123.7" text-anchor="middle" font-size="9" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">51</text><rect x="123.8" y="188.0" width="18.0" height="8.0" rx="2" fill="var(--primary)"/><text x="132.8" y="184.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--primary)">6</text><text x="121.8" y="213" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">Sim</text><text x="121.8" y="227" text-anchor="middle" font-size="8.8" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">-88%</text><rect x="159.0" y="155.8" width="18.0" height="40.2" rx="2" fill="var(--destructive)" opacity="0.82"/><text x="168.0" y="151.8" text-anchor="middle" font-size="9" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">30</text><rect x="181.0" y="193.0" width="18.0" height="3.0" rx="2" fill="var(--primary)"/><text x="190.0" y="189.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--primary)">2</text><text x="179.0" y="213" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">Engine</text><text x="179.0" y="227" text-anchor="middle" font-size="8.8" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">-93%</text><rect x="216.2" y="185.3" width="18.0" height="10.7" rx="2" fill="var(--destructive)" opacity="0.82"/><text x="225.2" y="181.3" text-anchor="middle" font-size="9" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">8</text><rect x="238.2" y="193.5" width="18.0" height="2.5" rx="1" fill="var(--success)"/><text x="247.2" y="190.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--success)">0</text><text x="236.2" y="213" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">Lean</text><text x="236.2" y="227" text-anchor="middle" font-size="8.8" font-family="var(--font-mono)" font-weight="600" fill="var(--success)">-100%</text><rect x="273.4" y="155.8" width="18.0" height="40.2" rx="2" fill="var(--destructive)" opacity="0.82"/><text x="282.4" y="151.8" text-anchor="middle" font-size="9" font-family="var(--font-mono)" font-weight="600" fill="var(--muted-foreground)">30</text><rect x="295.4" y="193.5" width="18.0" height="2.5" rx="1" fill="var(--success)"/><text x="304.4" y="190.0" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" font-weight="700" fill="var(--success)">0</text><text x="293.4" y="213" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">CRIT</text><text x="293.4" y="227" text-anchor="middle" font-size="8.8" font-family="var(--font-mono)" font-weight="600" fill="var(--success)">-100%</text><text x="179.0" y="241" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">CRITICAL &amp; Lean cracks reduced to 0</text></svg></div></div></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">2. 10-Domain × 5-Target (50-Cell) CEGAR Convergence Matrix</h2><p class="card-sub">50/50 targets OK · 38/50 clean · 12 targets with non-critical residual schema/policy items · 0 CRITICAL</p></div><div class="legend"><span class="leg-item"><span class="sw sw-clean"></span>CLEAN (38/50 zero-flaw targets)</span><span class="leg-item"><span class="sw sw-res"></span>RESIDUAL (12/50 non-critical targets)</span><span class="leg-item"><span class="sw sw-crit"></span>CRITICAL (0) · Lean Cracks (0)</span><span class="leg-item"><span class="raw-tag">RAW</span>50/50 Legal Anchors</span></div><div class="hm-grid"><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D01</span> Defense &amp; Saves</div><span class="dom-badge badge-clean">5/5 CLEAN · 26 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T01 Full AC — OK (0.47s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T01</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Full AC</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T02 Touch AC — OK (0.44s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T02</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Touch AC</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T03 Flat-Footed AC — OK (0.42s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T03</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Flat-Footed AC</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T04 Standard vs. Fractional Saves — OK (0.45s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T04</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Save Stacking</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T05 DR/Energy-Resistance/Immunity Stacking — OK (0.42s) | 6 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T05</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">DR &amp; Resist</div><div class="t-meta">6 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D02</span> Melee &amp; Natural DPR</div><span class="dom-badge badge-res">4/5 clean · 1 res · 26 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T06 2H Power-Attack DPR — OK (0.53s) | 7 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T06</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">2H PowerAtk</div><div class="t-meta">7 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T07 TWF/Dex-to-Damage DPR — OK (0.57s) | 5 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T07</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">TWF Dex-Dmg</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T08 Natural-Attack Stack DPR — OK (0.46s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T08</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Natural Stack</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T09 Mounted Charge/Pounce DPR — OK (0.45s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T09</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Mounted Pounce</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T10 AoO/Reach/Combat Reflexes DPR — OK (0.44s) | 4 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T10</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">AoO &amp; Reach</div><div class="t-meta">4 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D03</span> Ranged, Firearms &amp; Kin.</div><span class="dom-badge badge-res">2/5 clean · 8 res · 21 blk</span></div><div class="hm-cells"><div class="t-cell cell-res" title="T11 Archery/Manyshot/Clustered-Shots DPR — OK (0.58s) | 2 blocked, 1 RAW anchor, 3 residual"><div class="t-top"><span class="t-id">T11</span><span class="st-pill st-res">3 RES</span></div><div class="t-name">Archery Volley</div><div class="t-meta">2 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T12 Early/Advanced Firearm DPR (reload &amp; misfire) — OK (0.54s) | 7 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T12</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Firearms DPR</div><div class="t-meta">7 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T13 Alchemist Bombs/Splash DPR — OK (0.47s) | 1 blocked, 1 RAW anchor, 4 residual"><div class="t-top"><span class="t-id">T13</span><span class="st-pill st-res">4 RES</span></div><div class="t-name">Alch Bombs</div><div class="t-meta">1 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T14 Kineticist Burn/Overflow/Gather-Power DPR — OK (0.44s) | 5 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T14</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">Kinetic Burn</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T15 Volley/Sneak-Attack Precision DPR — OK (0.44s) | 6 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T15</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Sneak Volley</div><div class="t-meta">6 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D04</span> Casting, DC &amp; Metamagic</div><span class="dom-badge badge-res">4/5 clean · 2 res · 31 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T16 Max Save DC — OK (0.63s) | 8 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T16</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Max Save DC</div><div class="t-meta">8 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T17 Max Caster Level (CL/Coven/Bloodline) — OK (0.48s) | 6 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T17</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Caster Level</div><div class="t-meta">6 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T18 Metamagic Slot Compression — OK (0.48s) | 7 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T18</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Metamagic</div><div class="t-meta">7 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T19 Prestige Dual-Casting Slot Advancement — OK (0.39s) | 6 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T19</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Dual PrC Slots</div><div class="t-meta">6 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T20 Shadow Magic Disbelief EV — OK (0.35s) | 4 blocked, 1 RAW anchor, 2 residual"><div class="t-top"><span class="t-id">T20</span><span class="st-pill st-res">2 RES</span></div><div class="t-name">Shadow EV</div><div class="t-meta">4 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D05</span> Actions &amp; Conditions</div><span class="dom-badge badge-clean">5/5 CLEAN · 27 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T21 Max Attacks/Round — OK (0.48s) | 7 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T21</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Max Attacks</div><div class="t-meta">7 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T22 Swift/Immediate Budget — OK (0.43s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T22</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Swift Budget</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T23 Pre-Combat Buff Stack — OK (0.42s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T23</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Buff Stack</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T24 Condition Bypasses (staggered/nauseated/paralyzed/prone) — OK (0.39s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T24</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Cond Bypasses</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T25 Initiative Rocket-Tag — OK (0.46s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T25</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Init Rocket</div><div class="t-meta">5 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D06</span> Multi-Body &amp; Minions</div><span class="dom-badge badge-res">3/5 clean · 3 res · 44 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T26 Concurrent Bodies/Actions — OK (0.18s) | 9 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T26</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Multi-Body</div><div class="t-meta">9 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T27 Eidolon Evolution DAG (APG/Unchained/Synthesist) — OK (0.16s) | 11 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T27</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Eidolon DAG</div><div class="t-meta">11 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T28 Summon SLA Concurrency &amp; Templates — OK (0.14s) | 10 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T28</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Summon SLA</div><div class="t-meta">10 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T29 Animate Dead Control Pool — OK (0.13s) | 6 blocked, 1 RAW anchor, 2 residual"><div class="t-top"><span class="t-id">T29</span><span class="st-pill st-res">2 RES</span></div><div class="t-name">Animate Dead</div><div class="t-meta">6 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T30 Shared-WBL/Shared-Slot Minion Gear — OK (0.14s) | 8 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T30</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">Minion WBL</div><div class="t-meta">8 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D07</span> Maneuvers &amp; Control</div><span class="dom-badge badge-res">4/5 clean · 1 res · 29 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T31 Weapon Maneuver CMB (Trip/Disarm/Sunder) — OK (0.38s) | 8 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T31</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Weapon CMB</div><div class="t-meta">8 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T32 Non-Weapon Maneuver CMB (Grapple/Bull Rush/Dirty Trick) — OK (0.46s) | 7 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T32</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Body CMB</div><div class="t-meta">7 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T33 Polymorph Melded-Gear AC/HP — OK (0.42s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T33</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Polymorph Gear</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T34 Save-or-Suck Lockdown vs. Artemis CR 12 — OK (0.53s) | 4 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T34</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">Lockdown Save</div><div class="t-meta">4 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T35 AMF/Dispel/Counterspell — OK (1.25s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T35</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">AMF &amp; Dispel</div><div class="t-meta">5 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D08</span> Build &amp; Economy</div><span class="dom-badge badge-res">3/5 clean · 2 res · 48 blk</span></div><div class="hm-cells"><div class="t-cell cell-res" title="T36 1-Level Multiclass Dips (Core+Unchained/Alignment) — OK (0.13s) | 14 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T36</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">1-Lvl Dips</div><div class="t-meta">14 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T37 Early-Entry PrCs (SLAs/Feats) — OK (0.17s) | 11 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T37</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Early PrCs</div><div class="t-meta">11 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T38 Skill Ranks &amp; Caps — OK (0.16s) | 6 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T38</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Skill Caps</div><div class="t-meta">6 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T39 WBL/Negative-Cost/Crafting Abuse — OK (0.11s) | 9 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T39</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">WBL &amp; Craft</div><div class="t-meta">9 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T40 Traits/Drawbacks/ARTs/FCBs — OK (0.15s) | 8 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T40</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Traits &amp; FCB</div><div class="t-meta">8 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D09</span> Mythic, Occult &amp; APs</div><span class="dom-badge badge-res">4/5 clean · 1 res · 20 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T41 Mythic Surge &amp; Amazing Initiative Yield — OK (1.37s) | 5 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T41</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Mythic Surge</div><div class="t-meta">5 blk · 1 RAW</div></div><div class="t-cell cell-res" title="T42 Psychic Casting (Thought/Emotion/Armor/Silence) — OK (0.45s) | 3 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T42</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">Psychic Cast</div><div class="t-meta">3 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T43 Wrath of the Righteous (SR 57.3%) — OK (1.51s) | 4 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T43</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Wrath SR</div><div class="t-meta">4 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T44 Tyrant&#x27;s Grasp/Carrion Crown (Drain/Incorporeal) — OK (1.44s) | 4 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T44</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Drain/Undead</div><div class="t-meta">4 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T45 Giantslayer/Skull &amp; Shackles (Low Touch AC/Will) — OK (1.47s) | 4 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T45</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Giants Touch</div><div class="t-meta">4 blk · 1 RAW</div></div></div></div><div class="hm-row"><div class="hm-dom"><div class="hm-dom-title"><span class="dom-num">D10</span> Cross-Layer Fuzzing</div><span class="dom-badge badge-res">4/5 clean · 1 res · 3 blk</span></div><div class="hm-cells"><div class="t-cell cell-clean" title="T46 Z3 vs. Lean Certificate Differential Fuzzing — OK (1.53s) | 0 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T46</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Z3 vs Lean</div><div class="t-meta">parity · 1 RAW</div></div><div class="t-cell cell-clean" title="T47 Bonus-Ledger Same-Source &amp; Same-Stat Fuzzing — OK (1.19s) | 1 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T47</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Ledger Fuzz</div><div class="t-meta">1 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T48 AbilityKind (Spell/Sp/Su/Ex) Fuzzing — OK (1.43s) | 1 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T48</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">AbilityKind</div><div class="t-meta">1 blk · 1 RAW</div></div><div class="t-cell cell-clean" title="T49 InheritedRules Composition Fuzzing — OK (1.19s) | 0 blocked, 1 RAW anchor, 0 residual"><div class="t-top"><span class="t-id">T49</span><span class="st-pill st-clean">CLEAN</span></div><div class="t-name">Inherit Fuzz</div><div class="t-meta">parity · 1 RAW</div></div><div class="t-cell cell-res" title="T50 Live engine/sim.py 4-PC Spatial Shapley Reward-Hacking — OK (1.90s) | 1 blocked, 1 RAW anchor, 1 residual"><div class="t-top"><span class="t-id">T50</span><span class="st-pill st-res">1 RES</span></div><div class="t-name">Sim Shapley</div><div class="t-meta">1 blk · 1 RAW</div></div></div></div></div><p class="chart-note"><strong>Provenance:</strong> <code>original_book_verified: false</code> · Dual-verified z3-5.5.0 + lean-4.31.0-v1.2.0 (191 Lean theorems, 0 sorryAx; 66 Z3 axioms, 135/135 traps, 20/20 legal).</p></div>
+  <div class="card"><div class="card-head"><h2 class="card-title">3. Residual 19 Non-Critical Items Breakdown (0 CRITICAL · 0 Lean Cracks)</h2><p class="card-sub">Severity split: 12 HIGH · 6 MEDIUM · 1 LOW · 0 CRITICAL across 12 targets</p></div><div class="res-bar" aria-label="Residual 19 items composition"><div class="rb-seg rb-z3" style="width:57.89%">11 Z3 (57.9%)</div><div class="rb-seg rb-eng" style="width:10.53%">2</div><div class="rb-seg rb-sim" style="width:31.58%">6 Sim (31.6%)</div></div><div class="res-grid"><div class="res-chip chip-z3"><div class="res-head"><span class="res-num">11</span><span class="res-title">Z3 Residual (9 Schema + 2 Policy)</span></div><div class="res-desc">9 pre-R2 probe schema omissions + 2 RAW/GM policy limits (T36, T39)</div><div class="res-targets">Targets: T07, T11, T13, T14, T29, T30, T36, T39</div></div><div class="res-chip chip-eng"><div class="res-head"><span class="res-num">2</span><span class="res-title">Engine API Schema Boundaries</span></div><div class="res-desc">T20 slot-10 legal=False flag &amp; T29 Bloody Skeleton template arg</div><div class="res-targets">Targets: T20, T29</div></div><div class="res-chip chip-sim"><div class="res-head"><span class="res-num">6</span><span class="res-title">Sim Probe Harness Nuances</span></div><div class="res-desc">Naive crit args, record_receipts flag, PfE &amp; concentration seeds</div><div class="res-targets">Targets: T11, T13, T20, T34, T42, T50</div></div></div></div>
+</div>
+</body>
+</html>

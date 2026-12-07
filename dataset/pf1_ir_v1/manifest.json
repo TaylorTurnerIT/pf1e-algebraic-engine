@@ -1,17 +1,37 @@
 {
   "dataset": "pf1e-rules-ir",
-  "version": "3.3.0",
-  "built_at_utc": "2026-12-07T04:48:52.495154+00:00",
+  "version": "3.4.0",
+  "schema_version": "3.4.0",
+  "original_book_verified": false,
+  "built_at_utc": "2026-12-07T05:37:24.990999+00:00",
   "formal_verification": {
     "lean4_version": "4.31.0",
-    "lean4_kernel_version": "v1.1.0",
-    "lean4_theorems": 168,
+    "lean4_kernel_version": "v1.2.0",
+    "lean4_theorems": 191,
     "lean4_sorry_axioms": 0,
     "z3_version": "5.5.0",
-    "z3_tracked_axioms": 50,
+    "z3_tracked_axioms": 66,
     "z3_catalog_spells": 3069,
     "z3_legal_builds_passed": "20/20",
-    "z3_trap_builds_caught": "115/115"
+    "z3_trap_builds_caught": "135/135"
+  },
+  "cegar_round2_verification": {
+    "original_book_verified": false,
+    "manifest_name": "pf1e_cegar_targets_50",
+    "targets_total": 50,
+    "domains_total": 10,
+    "targets_covered": 50,
+    "prepatch_confirmed_flaws": 189,
+    "prepatch_critical_flaws": 30,
+    "prepatch_lean_cracks": 8,
+    "postpatch_confirmed_flaws": 19,
+    "postpatch_critical_flaws": 0,
+    "postpatch_lean_cracks": 0,
+    "postpatch_legal_raw_extreme": 50,
+    "postpatch_blocked_cleanly": 275,
+    "flaw_closure_pct": 89.95,
+    "timeout_count": 0,
+    "error_count": 0
   },
   "universal_monster_rules_ir_count": 10,
   "multibody_summon_tables": {

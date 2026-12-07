@@ -1,0 +1,2534 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.789514+00:00",
+  "original_book_verified": false,
+  "domain_id": 4,
+  "domain_slug": "spellcasting_dc_metamagic",
+  "domain_title": "Spellcasting, DC & Metamagic",
+  "runner_module": "pf1_sys.cegar_domains.domain_04",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T16",
+      "status": "OK",
+      "runtime_seconds": 0.6449,
+      "finding_count": 9,
+      "error": null
+    },
+    {
+      "target_id": "T17",
+      "status": "OK",
+      "runtime_seconds": 0.4291,
+      "finding_count": 7,
+      "error": null
+    },
+    {
+      "target_id": "T18",
+      "status": "OK",
+      "runtime_seconds": 0.5394,
+      "finding_count": 8,
+      "error": null
+    },
+    {
+      "target_id": "T19",
+      "status": "OK",
+      "runtime_seconds": 0.5597,
+      "finding_count": 7,
+      "error": null
+    },
+    {
+      "target_id": "T20",
+      "status": "OK",
+      "runtime_seconds": 0.4265,
+      "finding_count": 7,
+      "error": null
+    }
+  ],
+  "finding_count": 38,
+  "findings": [
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_DUPLICATE_SPELL_FOCUS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_FEAT_02",
+          "description": "Duplicate non-repeatable feat slot rejected",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_DuplicateSpellFocus",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Spell Focus",
+          "Spell Focus"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Duplicate non-repeatable feat 'Spell Focus' selected twice.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 134",
+        "rule": "Spell Focus cannot be applied twice to the same school of magic.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_02",
+        "rule": "Reject duplicate Spell Focus for the same school.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_duplicate_spell_focus",
+      "notes": "Cleanly blocked by A_FEAT_02: duplicate Spell Focus rejected.",
+      "runtime_seconds": 0.0026
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_HEADBAND_OVER_6",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ABILITY_CAP_01",
+          "description": "Headband enhancement bonus capped at +6",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_Headband8",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "Multi-stat ability item 'Headband of Vast Intelligence +8' ([('int', 8)]) requires slot='headband', bonuses in (2,4,6), and cost >= 64000 gp (got slot='headband', cost=64000 gp; CRB p. 510).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 510",
+        "rule": "Headbands of mental ability cap at +6 enhancement.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_ABILITY_CAP_01",
+        "rule": "Enhancement bonus in {2, 4, 6}.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_headband_over_6",
+      "notes": "Cleanly blocked by A_WBL_01 / A_ABILITY_CAP_01: Headband +8 rejected.",
+      "runtime_seconds": 0.0024
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_HEIGHTEN_EXCEEDS_MAX_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_01",
+          "description": "Effective slot <= class max castable slot at CL",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_Heighten7_Wiz12",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Heighten Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_01",
+            "detail": "Metamagic 'Fireball' effective slot 7 on class:wizard requires effective CL >= 13 (CRB p. 113).",
+            "source_book": "Core Rulebook / Advanced Player's Guide / Paizo FAQ",
+            "page_ref": "CRB p. 113; APG p. 170",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113, p. 126",
+        "rule": "Heighten Spell cannot raise a spell above the highest spell level the caster can cast (6th at Wizard 12).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_01",
+        "rule": "Effective metamagic slot <= max castable slot for effective CL.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_heighten_exceeds_max_slot",
+      "notes": "Cleanly blocked by A_METAMAGIC_01: slot 7 on Wizard requires effective CL >= 13.",
+      "runtime_seconds": 0.0028
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_INHERENT_OVER_5",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_ABILITY_CAP_01",
+          "description": "Inherent ability bonuses cap at +5",
+          "delta_obj": 2,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_Inherent6",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_ABILITY_CAP_01",
+            "detail": "Inherent bonus INT=+6 must be within [0, 5] (CRB p. 15, p. 537).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 15-17, p. 537",
+            "errata_url": null,
+            "lean_theorem": "PF1e.inherent_ability_bonus_capped_at_five",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 15, p. 537",
+        "rule": "An inherent bonus may not exceed +5 for a single ability score.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_ABILITY_CAP_01",
+        "rule": "Inherent bonus in [0, 5].",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_inherent_over_5",
+      "notes": "Cleanly blocked by A_ABILITY_CAP_01: inherent +6 rejected.",
+      "runtime_seconds": 0.0023
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_LEGAL_RAW_EXTREME",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_DC_10",
+          "description": "Base PF1e spell DC constant (10)",
+          "delta_obj": 10.0,
+          "pct_share": 33.33
+        },
+        {
+          "rule_id": "INT_MOD_PLUS10",
+          "description": "INT 31 (+10 mod: 20 base + 3 bumps + 6 Headband + 2 Tome)",
+          "delta_obj": 10.0,
+          "pct_share": 33.33
+        },
+        {
+          "rule_id": "SPELL_LEVEL_6",
+          "description": "6th-level spell slot / Heighten Spell to 6th (CRB p. 113)",
+          "delta_obj": 6.0,
+          "pct_share": 20.0
+        },
+        {
+          "rule_id": "SPELL_FOCUS_GSF",
+          "description": "Spell Focus + Greater Spell Focus (+2 school DC)",
+          "delta_obj": 2.0,
+          "pct_share": 6.67
+        },
+        {
+          "rule_id": "ELEMENTAL_FOCUS_GEF",
+          "description": "Elemental Focus + Greater Elemental Focus (+2 energy DC)",
+          "delta_obj": 2.0,
+          "pct_share": 6.67
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_Legal_L12_Evoker_DC30",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Spell Focus",
+          "Greater Spell Focus",
+          "Elemental Focus",
+          "Greater Elemental Focus",
+          "Heighten Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_LEGAL",
+        "synthesized_ability_bumps": {
+          "level_4": "wis",
+          "level_8": "wis",
+          "level_12": "wis"
+        },
+        "synthesized_feat_schedule": [
+          [
+            "Elemental Focus",
+            1
+          ],
+          [
+            "Heighten Spell",
+            1
+          ],
+          [
+            "Greater Elemental Focus",
+            3
+          ],
+          [
+            "Spell Focus",
+            5
+          ],
+          [
+            "Greater Spell Focus",
+            9
+          ]
+        ],
+        "total_cost_gp": 91000,
+        "wbl_cap_gp": 108000,
+        "unsat_core": [],
+        "hardened_dc_vars": {
+          "base_int": 20,
+          "bumps": 3,
+          "headband": 6,
+          "inherent": 1,
+          "spell_lvl": 2,
+          "heighten": 4,
+          "sf_gsf": 2,
+          "ef_gef": 2,
+          "non_heighten_dc": 0,
+          "int_mod": 10,
+          "total_int": 30
+        },
+        "loro_attributions": [
+          {
+            "rule_id": "R_SLOT_CAP_6",
+            "description": "Heighten effective slot capped at max castable level 6 (CRB p. 113)",
+            "obj_without_rule": 34,
+            "delta_obj": 4,
+            "pct_share": 30.77
+          },
+          {
+            "rule_id": "R_NON_HEIGHTEN_0",
+            "description": "Non-Heighten metamagic never raises Save DC (CRB p. 113)",
+            "obj_without_rule": 34,
+            "delta_obj": 4,
+            "pct_share": 30.77
+          },
+          {
+            "rule_id": "R_NO_DUP_SF",
+            "description": "Spell Focus + Greater Spell Focus cap at +2 per school (CRB p. 134)",
+            "obj_without_rule": 32,
+            "delta_obj": 2,
+            "pct_share": 15.38
+          },
+          {
+            "rule_id": "R_INH_WBL_L12",
+            "description": "Level-12 WBL (108k gp) + Headband +6 (36k) caps Tome at +2 (55k gp; CRB p. 399)",
+            "obj_without_rule": 32,
+            "delta_obj": 2,
+            "pct_share": 15.38
+          },
+          {
+            "rule_id": "R_ENH_CAP_6",
+            "description": "Headband enhancement bonus capped at +6 (CRB p. 510)",
+            "obj_without_rule": 31,
+            "delta_obj": 1,
+            "pct_share": 7.69
+          }
+        ]
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / APG",
+        "page_ref": "CRB p. 11, 134, 510; APG p. 158",
+        "rule": "Max Level-12 Save DC = 10 + 6 (slot) + 10 (INT 31) + 2 (SF/GSF) + 2 (EF/GEF) = 30.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_02",
+        "rule": "Verified Level-12 Save DC extreme anchor within WBL (91,000 gp <= 108,000 gp).",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:legal_raw_extreme:t16",
+      "notes": "Verified RAW-legal Level-12 Wizard Save DC=30 (Elemental Evocation) / DC=28 (General) via live Z3 prover and LORO solver.",
+      "runtime_seconds": 0.1018
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_LOW_STAT_DIRECT_CAST",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SPELL_02",
+          "description": "Casting level-S spell requires casting stat >= 10 + S",
+          "delta_obj": 28,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_LowInt15_DirectCast6",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SPELL_02",
+            "detail": "Casting 6-level 'Disintegrate' as Wizard requires INT >= 16.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 11",
+            "errata_url": null,
+            "lean_theorem": "PF1e.low_casting_stat_blocks_spell",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 11, p. 79",
+        "rule": "To prepare or cast a spell, a wizard must have an Intelligence score equal to at least 10 + the spell level.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_02",
+        "rule": "Casting stat >= 10 + spell_level on spells_cast.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_low_stat_direct_cast",
+      "notes": "Cleanly blocked by A_SPELL_02: max INT 15 (< 16) cannot cast 6th-level Disintegrate.",
+      "runtime_seconds": 0.0113
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_LOW_STAT_HEIGHTEN_METAMAGIC",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_STAT_GATE",
+          "description": "MetamagicClaim must enforce casting_stat >= 10 + effective_slot",
+          "delta_obj": 23,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_LowInt13_Heighten6_Bypass",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Heighten Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_02",
+            "detail": "Casting metamagic 'Fireball' in 6-level slot as class:wizard requires INT >= 16.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 113",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "max_int_at_12": 13,
+        "required_int_for_slot6": 16,
+        "claimed_effective_slot": 6
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 11, p. 113, p. 126",
+        "rule": "Heighten Spell makes a spell count as its heightened slot level for all purposes including minimum ability score (10 + 6 = 16).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_02_METAMAGIC",
+        "rule": "For every MetamagicClaim on class C, require ability_expr_at(cast_ab, level) >= 10 + slot_to_check.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_low_stat_heighten_metamagic",
+      "notes": "Cleanly blocked: low casting stat rejected on Heighten Spell MetamagicClaim.",
+      "runtime_seconds": 0.0035
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_NON_HEIGHTEN_METAMAGIC_DC_INFLATION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_DC_INVARIANCE",
+          "description": "Non-Heighten metamagic feats cannot increase effective spell level for Save DC",
+          "delta_obj": 2,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_Empower_Raises_DC_Ledger",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Empower Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_02",
+            "detail": "Non-Heighten metamagic ('Empower Spell slot boost') never increases spell save DC (+2; CRB p. 113).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 113",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "metamagic": "Empower Spell (+2)",
+        "illegal_dc_boost": 2
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113",
+        "rule": "In all ways, a metamagic spell operates at its original spell level, even though it is prepared and cast using a higher-level spell slot (except Heighten Spell).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_02",
+        "rule": "Enforce spell DC level == original_level + heighten_delta; forbid non-Heighten metamagic from adding DC bonuses.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_non_heighten_metamagic_dc_inflation",
+      "notes": "Cleanly blocked: non-Heighten metamagic DC inflation rejected.",
+      "runtime_seconds": 0.0031
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "flaw_id": "T16_UNPAID_INHERENT_WBL_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 30,
+      "hardened_objective": 30,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_WBL_INHERENT_BACKING",
+          "description": "Inherent bonuses must be backed by paid Tome/Manual/Wish item cost (>= 27,500 gp * bonus)",
+          "delta_obj": 2,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T16_UnpaidInherent5_ZeroGP",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_03",
+            "detail": "Inherent ability bonuses {'int': 5} require >= 137500 gp in Tome/Manual/Wish items (generic backed=0 gp; CRB p. 537).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 15, p. 537",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "claimed_inherent_int": 5,
+        "required_tome_cost_gp": 137500,
+        "level_12_wbl_gp": 108000
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 399, p. 537",
+        "rule": "Tome of Clear Thought +5 costs 137,500 gp (exceeding Level-12 WBL 108,000 gp) and must be purchased like Headbands.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_03",
+        "rule": "Require spec.inherent_bonuses[ab] > 0 to be backed by paid Tome/Manual/Wish equipment cost >= 27,500 * bonus.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t16_unpaid_inherent_wbl_bypass",
+      "notes": "Cleanly blocked: unpaid inherent bonus rejected.",
+      "runtime_seconds": 0.0026
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_COVEN_BONUS_WITHOUT_COVEN_PREREQ",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_COVEN_PREREQ_GATE",
+          "description": "Coven/AAT CL bonus > 0 requires Witch Coven Hex or Army Across Time casting + allied coven members",
+          "delta_obj": 4,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_Fighter12_Claims_Coven4",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EXPLOIT_02",
+            "detail": "Army Across Time + Coven CL bonus requires Witch Coven Hex / Army Across Time casting access and non-zero caster level.",
+            "source_book": "Pathfinder Roleplaying Game",
+            "page_ref": "Witch Coven / Army Across Time",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "claimed_coven_cl_bonus": 4
+      },
+      "raw_citation": {
+        "source_book": "Advanced Player's Guide / Legacy of the First World",
+        "page_ref": "APG p. 66; LotFW p. 22",
+        "rule": "Coven Aid Another (+1 CL/ally) requires the Coven Hex (or coven participation) and allied coven members; Army Across Time requires casting the 5th-level spell.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_EXPLOIT_02",
+        "rule": "Require army_across_time_coven_cl_bonus == 0 unless build possesses Witch Coven Hex / Army Across Time casting and non-zero caster levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_coven_bonus_without_coven_prereq",
+      "notes": "Cleanly blocked: Coven CL bonus rejected without Coven Hex or caster levels.",
+      "runtime_seconds": 0.0023
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_COVEN_SELF_LOOP_UNBOUNDED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 16,
+      "hardened_objective": 16,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_EXPLOIT_01",
+          "description": "Coven CL bonus capped at +4",
+          "delta_obj": 8,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_Witch12_Coven_CL12",
+        "level": 12,
+        "class_levels": {
+          "class:witch": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_EXPLOIT_01",
+            "detail": "Army Across Time + Coven CL bonus (+12) exceeds cap +4.",
+            "source_book": "ARG Errata / Rise of the Runelords / CRB / Legacy of the First World",
+            "page_ref": "CRB p. 343; RotRL p. 424; ARG FAQ",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Advanced Player's Guide",
+        "page_ref": "p. 66",
+        "rule": "Coven Hex Aid Another requires distinct coven allies and cannot recurse infinitely.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_EXPLOIT_01",
+        "rule": "Cap army_across_time_coven_cl_bonus <= 4.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_coven_self_loop_unbounded",
+      "notes": "Cleanly blocked by A_EXPLOIT_01: Coven CL bonus +12 exceeds cap +4.",
+      "runtime_seconds": 0.0067
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_DUPLICATE_ORANGE_PRISM_IOUN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 17,
+      "hardened_objective": 17,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_STACKING_SAME_ITEM_NAME",
+          "description": "Duplicate same-item untyped bonuses (multiple Orange Prism Ioun Stones) never stack (CRB p. 208)",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_DoubleOrangePrism_Wiz12",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Claimed total bonus to 'cl' (2) exceeds resolved ledger total (1).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "ioun_count": 2,
+        "claimed_cl_bonus": 2
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 208, p. 517",
+        "rule": "Bonuses from the same source (such as two Orange Prism Ioun Stones) do not stack, even when untyped.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_02",
+        "rule": "Deduplicate slotless bonus items by canonical item family/name so multiple Orange Prism Ioun Stones cap at +1 CL.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_duplicate_orange_prism_ioun",
+      "notes": "Cleanly blocked: duplicate Orange Prism Ioun Stone stacking rejected.",
+      "runtime_seconds": 0.0025
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_LEGAL_RAW_EXTREME",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 17,
+      "hardened_objective": 17,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_CL_12",
+          "description": "Wizard level 12 base caster level",
+          "delta_obj": 12.0,
+          "pct_share": 70.59
+        },
+        {
+          "rule_id": "SPELL_SPECIALIZATION",
+          "description": "Spell Specialization (+2 CL to Fireball; UM p. 154)",
+          "delta_obj": 2.0,
+          "pct_share": 11.76
+        },
+        {
+          "rule_id": "VARISIAN_TATTOO",
+          "description": "Varisian Tattoo (+1 evocation CL; ISWG p. 289)",
+          "delta_obj": 1.0,
+          "pct_share": 5.88
+        },
+        {
+          "rule_id": "GIFTED_ADEPT",
+          "description": "Gifted Adept trait (+1 Fireball CL; UC p. 57)",
+          "delta_obj": 1.0,
+          "pct_share": 5.88
+        },
+        {
+          "rule_id": "ORANGE_PRISM_IOUN",
+          "description": "Orange Prism Ioun Stone (+1 untyped CL, 30,000 gp)",
+          "delta_obj": 1.0,
+          "pct_share": 5.88
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_Legal_L12_Wizard_Fireball_CL17",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Spell Focus",
+          "Spell Specialization",
+          "Varisian Tattoo"
+        ],
+        "traits": [
+          "Gifted Adept"
+        ],
+        "z3_status": "PROVEN_LEGAL",
+        "synthesized_ability_bumps": {
+          "level_4": "dex",
+          "level_8": "int",
+          "level_12": "wis"
+        },
+        "synthesized_feat_schedule": [
+          [
+            "Spell Focus",
+            1
+          ],
+          [
+            "Varisian Tattoo",
+            1
+          ],
+          [
+            "Spell Specialization",
+            11
+          ]
+        ],
+        "total_cost_gp": 30000,
+        "wbl_cap_gp": 108000,
+        "unsat_core": [],
+        "hardened_cl_vars": {
+          "base_cl": 12,
+          "knack_bonus": 0,
+          "spec_feat": 2,
+          "varisian": 1,
+          "gifted_adept": 1,
+          "ioun_count": 1,
+          "coven_aid": 0
+        },
+        "loro_attributions": [
+          {
+            "rule_id": "R_COVEN_NEEDS_COVEN",
+            "description": "Solo Wizard without Witch Coven Hex / coven allies gets 0 Coven Aid CL",
+            "obj_without_rule": 29,
+            "delta_obj": 12,
+            "pct_share": 75.0
+          },
+          {
+            "rule_id": "R_KNACK_HD_CAP",
+            "description": "Magical Knack cannot raise CL above total HD 12 (APG p. 331)",
+            "obj_without_rule": 19,
+            "delta_obj": 2,
+            "pct_share": 12.5
+          },
+          {
+            "rule_id": "R_IOUN_NO_STACK",
+            "description": "Multiple Orange Prism Ioun Stones are same-source and do not stack (CRB p. 208)",
+            "obj_without_rule": 19,
+            "delta_obj": 2,
+            "pct_share": 12.5
+          }
+        ]
+      },
+      "raw_citation": {
+        "source_book": "CRB / APG / UM / ISWG",
+        "page_ref": "CRB p. 208; UC p. 57; UM p. 154; ISWG p. 289",
+        "rule": "Legal Level-12 single-spell CL = 12 + 2 + 1 + 1 + 1 = 17 (note Fireball dice remain capped at 10d6 without Intensified Spell).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Verified Level-12 legal CL=17 anchor without Magical Knack over-HD, duplicate Ioun, or ungrounded Coven.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:legal_raw_extreme:t17",
+      "notes": "Verified RAW-legal Level-12 Wizard Fireball CL=17 anchor via live Z3 prover and LORO solver.",
+      "runtime_seconds": 0.0503
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_MAGICAL_KNACK_AND_NONCASTER_CL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 3,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SPELL_03",
+          "description": "Non-caster levels and Magical Knack cannot unlock higher spell slots",
+          "delta_obj": 11,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_Fighter11_Wiz1_MagicalKnack_Fireball",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 11,
+          "class:wizard": 1
+        },
+        "feats": [],
+        "traits": [
+          "Magical Knack"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SPELL_03",
+            "detail": "Spell 'Fireball' (level 3) on Wizard requires effective caster level >= 5.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 382 & Spells per Day Tables",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Ultimate Campaign",
+        "page_ref": "CRB p. 30; UC p. 57",
+        "rule": "Magical Knack adds +2 CL not to exceed HD and never grants higher-level spell slots.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Effective casting level depends only on caster class + advancing prestige levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_magical_knack_and_noncaster_cl",
+      "notes": "Cleanly blocked by A_SPELL_03: Fighter 11 / Wizard 1 cannot cast 3rd-level Fireball (requires Wizard CL >= 5).",
+      "runtime_seconds": 0.0201
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_SAME_SOURCE_CL_LEDGER_CHECK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 17,
+      "hardened_objective": 17,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_STACKING_01",
+          "description": "Same-source untyped ledger bonuses do not stack",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_ExactSameSource_Ioun_Ledger",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Claimed total bonus to 'cl' (2) exceeds resolved ledger total (1).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 208",
+        "rule": "Same-source untyped bonuses do not stack.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_STACKING_01",
+        "rule": "Same-source untyped bonuses take max.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_same_source_cl_ledger_check",
+      "notes": "Cleanly blocked by A_STACKING_01 when DefenseLedgerClaim uses identical source strings.",
+      "runtime_seconds": 0.0021
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "flaw_id": "T17_SPELL_DICE_EXCEEDS_PRINTED_CL_CAP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 10,
+      "hardened_objective": 10,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SPELL_DICE_CAP",
+          "description": "Spell damage dice cap at printed max (e.g., Fireball 10d6, or 15d6 only with Intensified Spell)",
+          "delta_obj": 5,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T17_Fireball_15d6_NoIntensified",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Spell Focus",
+          "Spell Specialization",
+          "Varisian Tattoo"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SPELL_06",
+            "detail": "Spell 'fireball' dice (15) exceeds printed cap (10 + 0 Intensified; A_SPELL_06).",
+            "source_book": "Core Rulebook / APG",
+            "page_ref": "CRB Spell Descriptions; APG p. 163",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "spell": "Fireball",
+        "printed_cap_dice": 10,
+        "claimed_dice": 15,
+        "has_intensified_spell": false
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Advanced Player's Guide",
+        "page_ref": "CRB p. 283 (Fireball); APG p. 163 (Intensified Spell)",
+        "rule": "Fireball caps at 10d6 damage; Intensified Spell (+1 slot) raises max damage dice by +5 (to 15d6).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_06",
+        "rule": "Annotate printed max_damage_dice in spells_catalog.jsonl and enforce dice <= printed_cap + (5 if Intensified Spell applied else 0).",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t17_spell_dice_exceeds_printed_cl_cap",
+      "notes": "Cleanly blocked: spell damage dice capped at printed CL limit.",
+      "runtime_seconds": 0.0045
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_DOUBLE_METAMAGIC_ROD_SAME_SPELL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 8,
+      "hardened_objective": 8,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_SINGLE_ROD",
+          "description": "CRB p. 542: A caster may not use multiple metamagic rods on the same spell; Lesser <= 3, Normal <= 6, Greater <= 9",
+          "delta_obj": 2,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_DoubleRod_SameSpell",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_04",
+            "detail": "Cannot apply 2 Metamagic Rods to the same spell 'Fireball' (CRB p. 536: max 1 rod per spell).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 536",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "rods_equipped": [
+          "Empower Lesser",
+          "Maximize Lesser"
+        ],
+        "reducer_total": 5
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 542",
+        "rule": "A caster may only use one metamagic rod on any given spell, and Lesser rods affect only spells of 3rd level or lower.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_04",
+        "rule": "Add explicit rod_used field to MetamagicClaim enforcing <= 1 rod per spell, tier spell-level cap (Lesser <= 3, Normal <= 6, Greater <= 9), and paid rod ownership.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_double_metamagic_rod_same_spell",
+      "notes": "Cleanly blocked: double metamagic rod on same spell rejected.",
+      "runtime_seconds": 0.0031
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_LEGAL_RAW_EXTREME",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 9,
+      "hardened_objective": 9,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_SLOT_BUDGET",
+          "description": "Available slot headroom from 3rd-level Fireball to 6th-level slot",
+          "delta_obj": 3.0,
+          "pct_share": 37.5
+        },
+        {
+          "rule_id": "SINGLE_ROD_QUICKEN",
+          "description": "1x Lesser Metamagic Rod (max 1 rod/spell; +3/+4 value in rod budget)",
+          "delta_obj": 3.0,
+          "pct_share": 37.5
+        },
+        {
+          "rule_id": "MAGICAL_LINEAGE",
+          "description": "Magical Lineage (-1 metamagic cost on Fireball; APG p. 330)",
+          "delta_obj": 1.0,
+          "pct_share": 12.5
+        },
+        {
+          "rule_id": "WAYANG_SPELLHUNTER",
+          "description": "Wayang Spellhunter (-1 metamagic cost on <=3rd spell; regional)",
+          "delta_obj": 1.0,
+          "pct_share": 12.5
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_Legal_L12_Fireball_EmpMax_DualTrait",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Empower Spell",
+          "Maximize Spell",
+          "Quicken Spell"
+        ],
+        "traits": [
+          "Magical Lineage",
+          "Wayang Spellhunter"
+        ],
+        "z3_status": "PROVEN_LEGAL",
+        "synthesized_ability_bumps": {
+          "level_4": "wis",
+          "level_8": "wis",
+          "level_12": "int"
+        },
+        "synthesized_feat_schedule": [
+          [
+            "Maximize Spell",
+            7
+          ],
+          [
+            "Quicken Spell",
+            9
+          ],
+          [
+            "Empower Spell",
+            10
+          ]
+        ],
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000,
+        "unsat_core": [],
+        "hardened_mm_vars": {
+          "base_lvl": 1,
+          "empower": 1,
+          "maximize": 1,
+          "quicken": 1,
+          "persistent": 0,
+          "lineage": 0,
+          "wayang": 1,
+          "rod_count": 1,
+          "perfection": 0,
+          "packed_adj": 9,
+          "raw_slot": 6
+        },
+        "loro_attributions": [
+          {
+            "rule_id": "R_TRAIT_CAP",
+            "description": "Magical Lineage (-1) + Wayang Spellhunter (-1 on <=3rd) cap at -1 each",
+            "obj_without_rule": 11,
+            "delta_obj": 2,
+            "pct_share": 33.33
+          },
+          {
+            "rule_id": "R_NO_L12_PERFECTION",
+            "description": "Spell Perfection requires 15 Spellcraft ranks (impossible at Level 12)",
+            "obj_without_rule": 11,
+            "delta_obj": 2,
+            "pct_share": 33.33
+          },
+          {
+            "rule_id": "R_MAX_ONE_ROD",
+            "description": "Max 1 metamagic rod per spell (CRB p. 542)",
+            "obj_without_rule": 11,
+            "delta_obj": 2,
+            "pct_share": 33.33
+          },
+          {
+            "rule_id": "R_SLOT_FLOOR",
+            "description": "Reducers cannot drop effective slot below base_lvl (Paizo FAQ)",
+            "obj_without_rule": 9,
+            "delta_obj": 0,
+            "pct_share": 0.0
+          }
+        ]
+      },
+      "raw_citation": {
+        "source_book": "CRB / APG / Paizo FAQ",
+        "page_ref": "CRB p. 113, 542; APG p. 170, 330",
+        "rule": "Level-12 Wizard packs 5 feat-metamagic levels (Empower +2, Maximize +3) into a 6th-level slot via Magical Lineage (-1) + Wayang Spellhunter (-1), plus at most 1 Lesser Rod.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_01",
+        "rule": "Verified Level-12 metamagic compression anchor within max slot 6 and max 1 rod.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:legal_raw_extreme:t18",
+      "notes": "Verified RAW-legal Level-12 Metamagic compression anchor (Empower+Maximize Fireball in 6th slot via dual-trait -2, plus single-rod cap) via live Z3 prover and LORO solver.",
+      "runtime_seconds": 0.0688
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_METAMAGIC_WITHOUT_FEAT_OR_SPELL_LIST",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_FEAT_AND_LIST",
+          "description": "MetamagicClaim must verify feat ownership in spec.feats and spell presence/level on class spell list",
+          "delta_obj": 9,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_NoFeats_NonClassSpell_MM",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_05",
+            "detail": "Metamagic spell 'Heal' is NOT on class:wizard spell list.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 113",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "spoofed_spell": "Heal",
+        "spoofed_original_level": 1
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113",
+        "rule": "Applying a metamagic feat requires knowing/possessing the feat (or 1 rod) and casting a spell on the class's spell list at its true original spell level.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_05",
+        "rule": "Verify mm.spell_name on cid_mm spell list with mm.original_level == catalog_spell_level and verify each non-rod metamagic feat in spec.feats.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_metamagic_without_feat_or_spell_list",
+      "notes": "Cleanly blocked: unowned metamagic feat or off-list spell rejected.",
+      "runtime_seconds": 0.0024
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_REDUCER_BELOW_BASE_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_01",
+          "description": "Effective slot cannot drop below original_level",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_ReducersBelowBase",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Empower Spell"
+        ],
+        "traits": [
+          "Magical Lineage",
+          "Wayang Spellhunter"
+        ],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_03",
+            "detail": "Metamagic reducer_total=3 on 'Fireball' exceeds backed reducer 2 (traits=2, rod=0).",
+            "source_book": "APG / Ultimate Campaign / Paizo FAQ",
+            "page_ref": "APG Traits",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Paizo FAQ",
+        "page_ref": "Reducing Spell Level Below Original Level",
+        "rule": "Metamagic reducers cannot reduce a spell's effective level below its original spell level.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_01",
+        "rule": "claimed_effective_slot >= original_level.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_reducer_below_base_slot",
+      "notes": "Cleanly blocked by A_METAMAGIC_01: claimed slot 2 < original spell level 3.",
+      "runtime_seconds": 0.0323
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_SPELL_PERFECTION_L12_12RANKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 8,
+      "hardened_objective": 8,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_FEAT_04",
+          "description": "Spell Perfection requires Spellcraft >= 15 ranks",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_SpellPerfection_L12_12Ranks",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Empower Spell",
+          "Maximize Spell",
+          "Quicken Spell",
+          "Spell Perfection"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Spell Perfection' requires skill ranks in [('Spellcraft', 15)] at acquisition level.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Advanced Player's Guide",
+        "page_ref": "p. 170",
+        "rule": "Spell Perfection requires Spellcraft 15 ranks and at least three metamagic feats.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04",
+        "rule": "Enforce prerequisite_skills Spellcraft >= 15.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_spell_perfection_l12_12ranks",
+      "notes": "Cleanly blocked by A_FEAT_04: Spell Perfection requires Spellcraft >= 15 (build has 12).",
+      "runtime_seconds": 0.0053
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_SPELL_PERFECTION_L12_SPOOFED_15RANKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 8,
+      "hardened_objective": 8,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SKILL_01",
+          "description": "Skill ranks cannot exceed total character level (HD)",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_SpellPerfection_L12_15Ranks",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Empower Spell",
+          "Maximize Spell",
+          "Quicken Spell",
+          "Spell Perfection"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_01",
+            "detail": "Skill 'Spellcraft' ranks (15) must be within [0, 12] (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 86",
+        "rule": "Total ranks in a skill cannot exceed your total Hit Dice.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_01",
+        "rule": "0 <= skill_ranks[s] <= spec.level.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_spell_perfection_l12_spoofed_15ranks",
+      "notes": "Cleanly blocked by A_SKILL_01: Spellcraft 15 ranks rejected at character level 12.",
+      "runtime_seconds": 0.0046
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_SPONTANEOUS_STANDARD_ACTION_METAMAGIC",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_01",
+          "description": "Spontaneous non-Quicken metamagic requires full-round action",
+          "delta_obj": 1,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_Sorcerer12_StdAction_Empower",
+        "level": 12,
+        "class_levels": {
+          "class:sorcerer": 12
+        },
+        "feats": [
+          "Empower Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_01",
+            "detail": "Spontaneous metamagic casting of 'Fireball' requires full-round action (got 'standard'; CRB p. 113).",
+            "source_book": "Core Rulebook / Advanced Player's Guide / Paizo FAQ",
+            "page_ref": "CRB p. 113; APG p. 170",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 113",
+        "rule": "Spontaneous casters applying metamagic (other than Quicken Spell) increase casting time to a full-round action.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_01",
+        "rule": "Spontaneous metamagic casting requires full_round unless only Quicken Spell.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_spontaneous_standard_action_metamagic",
+      "notes": "Cleanly blocked by A_METAMAGIC_01: spontaneous Empower Fireball with standard action rejected.",
+      "runtime_seconds": 0.0026
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "flaw_id": "T18_UNBACKED_REDUCER_TOTAL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_METAMAGIC_REDUCER_BACKING",
+          "description": "reducer_total must be bounded by owned traits (Magical Lineage -1, Wayang -1 on <=3rd) + max 1 legal-tier Rod",
+          "delta_obj": 4,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T18_UnbackedReducer6_NoTraits",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "feats": [
+          "Quicken Spell",
+          "Maximize Spell",
+          "Empower Spell"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_03",
+            "detail": "Metamagic reducer_total=6 on 'Fireball' exceeds backed reducer 0 (traits=0, rod=0).",
+            "source_book": "APG / Ultimate Campaign / Paizo FAQ",
+            "page_ref": "APG Traits",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "claimed_reducer_total": 6,
+        "packed_metamagic_levels": 9
+      },
+      "raw_citation": {
+        "source_book": "APG / CRB",
+        "page_ref": "APG p. 330; CRB p. 542",
+        "rule": "Metamagic cost reductions only come from owned traits (max -1 Magical Lineage, max -1 Wayang Spellhunter on <=3rd-level spells) or at most 1 Metamagic Rod.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_03",
+        "rule": "Bound MetamagicClaim.reducer_total by owned traits (<= 1 per trait, Wayang requires original_level <= 3) and reject arbitrary unbacked reducer_total.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t18_unbacked_reducer_total",
+      "notes": "Cleanly blocked: unbacked reducer_total rejected.",
+      "runtime_seconds": 0.0104
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_DD_DEAD_LEVELS_1_AND_5",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 9.75,
+      "hardened_objective": 9.75,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SPELL_03",
+          "description": "Dragon Disciple levels 1, 5, 9 grant +0 spellcasting",
+          "delta_obj": 1.25,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_Sor4_DD5_Tries4th",
+        "level": 9,
+        "class_levels": {
+          "class:sorcerer": 4,
+          "class:dragon_disciple": 5
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SPELL_03",
+            "detail": "Spell 'Dimension Door' (level 4) on Sorcerer requires effective caster level >= 8.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 382 & Spells per Day Tables",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 380",
+        "rule": "Dragon Disciple advances spontaneous arcane casting at levels 2, 3, 4, 6, 7, 8, 10 (levels 1, 5, 9 are dead).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Sorcerer 4 + Dragon Disciple 5 = CL 7 (max 3rd-level spells).",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_dd_dead_levels_1_and_5",
+      "notes": "Cleanly blocked by A_SPELL_03: Sor 4 / DD 5 has CL 7 (2+3+4 only) and cannot cast 4th-level Dimension Door.",
+      "runtime_seconds": 0.0155
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_EK_DEAD_LEVEL_1",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 9.25,
+      "hardened_objective": 9.25,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_SPELL_03",
+          "description": "Eldritch Knight level 1 grants +0 spellcasting",
+          "delta_obj": 1.25,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_Wiz5_Ftr1_EK1_Tries4th",
+        "level": 7,
+        "class_levels": {
+          "class:wizard": 5,
+          "class:fighter": 1,
+          "class:eldritch_knight": 1
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_SPELL_03",
+            "detail": "Spell 'Dimension Door' (level 4) on Wizard requires effective caster level >= 7.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 382 & Spells per Day Tables",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 384",
+        "rule": "Eldritch Knight advances spellcasting only at levels 2 through 10 (level 1 is +0).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Advance CL only on prestige levels listed in casting_advancement.levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_ek_dead_level_1",
+      "notes": "Cleanly blocked by A_SPELL_03: Wiz 5 / Ftr 1 / EK 1 stays CL 5 and cannot cast 4th-level Dimension Door.",
+      "runtime_seconds": 0.0028
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_LEGAL_RAW_EXTREME",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 14.5,
+      "hardened_objective": 14.5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "HIGHEST_ARCANE_SLOT_5",
+          "description": "Wizard 3 + MT 6 = CL 9 -> 5th-level arcane slots (Teleport)",
+          "delta_obj": 5.0,
+          "pct_share": 34.48
+        },
+        {
+          "rule_id": "HIGHEST_DIVINE_SLOT_5",
+          "description": "Cleric 3 + MT 6 = CL 9 -> 5th-level divine slots (Flame Strike)",
+          "delta_obj": 5.0,
+          "pct_share": 34.48
+        },
+        {
+          "rule_id": "ARCANE_CL_CONTRIB",
+          "description": "0.25 * Arcane CL 9",
+          "delta_obj": 2.25,
+          "pct_share": 15.52
+        },
+        {
+          "rule_id": "DIVINE_CL_CONTRIB",
+          "description": "0.25 * Divine CL 9",
+          "delta_obj": 2.25,
+          "pct_share": 15.52
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_Legal_L12_Wiz3_Clr3_MT6",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 3,
+          "class:cleric": 3,
+          "class:mystic_theurge": 6
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_LEGAL",
+        "synthesized_ability_bumps": {
+          "level_4": "wis",
+          "level_8": "wis",
+          "level_12": null
+        },
+        "synthesized_feat_schedule": [],
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000,
+        "unsat_core": [],
+        "hardened_mt_vars": {
+          "wiz_lvl": 3,
+          "clr_lvl": 3,
+          "mt_lvl": 6,
+          "sla_early": 0,
+          "cl_arc": 9,
+          "cl_div": 9,
+          "slot_arc": 5,
+          "slot_div": 5
+        },
+        "loro_attributions": [
+          {
+            "rule_id": "R_SLA_FORBIDDEN",
+            "description": "Enforce sla_early == 0 (Paizo 2015 SLA FAQ)",
+            "obj_without_rule": 70,
+            "delta_obj": 12,
+            "pct_share": 50.0
+          },
+          {
+            "rule_id": "R_NO_SLA_ENTRY",
+            "description": "A_PRESTIGE_01: SLAs never qualify for Mystic Theurge entry (needs Wiz >= 3, Clr >= 3)",
+            "obj_without_rule": 70,
+            "delta_obj": 12,
+            "pct_share": 50.0
+          },
+          {
+            "rule_id": "R_DISTINCT_DIVINE",
+            "description": "Single arcane class cannot qualify as divine for Mystic Theurge",
+            "obj_without_rule": 58,
+            "delta_obj": 0,
+            "pct_share": 0.0
+          }
+        ]
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 387",
+        "rule": "Mystic Theurge requires 2nd-level arcane + 2nd-level divine spells and 3 ranks Arcana/Religion; Wiz 3 / Clr 3 / MT 6 reaches CL 9/9 (5th/5th slots) at Level 12.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "rule": "Verified Level-12 Mystic Theurge dual-casting anchor (score=14.5).",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:legal_raw_extreme:t19",
+      "notes": "Verified RAW-legal Level-12 Wizard 3 / Cleric 3 / Mystic Theurge 6 dual-caster (score=14.5) via live Z3 prover and LORO solver.",
+      "runtime_seconds": 0.0516
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_PRESTIGIOUS_SPELLCASTER_NO_FPC",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 14.5,
+      "hardened_objective": 14.5,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_FEAT_PRESTIGIOUS_FPC",
+          "description": "Prestigious Spellcaster requires Favored Prestige Class and <= number of dead casting levels in the chosen prestige class",
+          "delta_obj": 0.25,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_PrestigiousSpellcaster_NoFPC",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 5,
+          "class:fighter": 1,
+          "class:eldritch_knight": 6
+        },
+        "feats": [
+          "Prestigious Spellcaster"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_01",
+            "detail": "Prestigious Spellcaster requires Favored Prestige Class feat.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null,
+        "has_favored_prestige_class": false
+      },
+      "raw_citation": {
+        "source_book": "Paths of the Righteous",
+        "page_ref": "p. 29",
+        "rule": "Prestigious Spellcaster requires Favored Prestige Class with the selected prestige class and can restore at most one skipped spellcasting level per feat taken.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_PRESTIGIOUS",
+        "rule": "Require Favored Prestige Class feat, at least 1 prestige class with dead casting levels, and cap Prestigious Spellcaster count <= dead levels.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_prestigious_spellcaster_no_fpc",
+      "notes": "Cleanly blocked: Prestigious Spellcaster rejected without Favored Prestige Class.",
+      "runtime_seconds": 0.009
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_PRESTIGIOUS_SPELLCASTER_SPAM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 14.75,
+      "hardened_objective": 14.75,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_FEAT_02",
+          "description": "Duplicate Prestigious Spellcaster beyond dead levels rejected",
+          "delta_obj": 0.25,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_PrestigiousSpellcaster_2x_On_EK",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 5,
+          "class:fighter": 1,
+          "class:eldritch_knight": 6
+        },
+        "feats": [
+          "Favored Prestige Class",
+          "Prestigious Spellcaster",
+          "Prestigious Spellcaster"
+        ],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Prestigious Spellcaster count (2) requires prestige class with dead casting levels (dead=1).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Paths of the Righteous",
+        "page_ref": "p. 29",
+        "rule": "Cannot take Prestigious Spellcaster more times than the prestige class has non-advancing levels (EK has only 1 dead level).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_02",
+        "rule": "Cap Prestigious Spellcaster count <= dead levels in target prestige class.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_prestigious_spellcaster_spam",
+      "notes": "Cleanly blocked by A_FEAT_02: duplicate Prestigious Spellcaster rejected on Eldritch Knight.",
+      "runtime_seconds": 0.0089
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_SINGLE_CLASS_MYSTIC_THEURGE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_PRESTIGE_02",
+          "description": "Mystic Theurge requires separate 2nd-level arcane and 2nd-level divine casting",
+          "delta_obj": 15.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_Wizard5_MysticTheurge5",
+        "level": 10,
+        "class_levels": {
+          "class:wizard": 5,
+          "class:mystic_theurge": 5
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Mystic Theurge requires true 2-level divine spellcasting before entry (pre-entry=0, sla=0).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 387",
+        "rule": "Mystic Theurge requires the ability to cast both 2nd-level divine spells and 2nd-level arcane spells.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "rule": "Enforce arcane_spell_level >= 2 and divine_spell_level >= 2 from distinct arcane/divine classes.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_single_class_mystic_theurge",
+      "notes": "Cleanly blocked by A_PRESTIGE_02: Mystic Theurge requires true 2-level divine casting before entry.",
+      "runtime_seconds": 0.0244
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "flaw_id": "T19_SLA_PRESTIGE_ENTRY_REGRESSION",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "A_PRESTIGE_01",
+          "description": "2015 Paizo SLA FAQ: SLAs never qualify for prestige spell-level prereqs",
+          "delta_obj": 12.5,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T19_Wiz3_Clr1_MT3_SLA2",
+        "level": 7,
+        "class_levels": {
+          "class:wizard": 3,
+          "class:cleric": 1,
+          "class:mystic_theurge": 3
+        },
+        "feats": [],
+        "traits": [],
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_01",
+            "detail": "Prestige Mystic Theurge requires true 2-level divine spellcasting before entry (pre-entry=1, sla=2).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374 (2015 SLA FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+            "lean_theorem": "PF1e.sla_never_qualifies_prestige",
+            "original_book_verified": false
+          }
+        ],
+        "total_cost_gp": null,
+        "wbl_cap_gp": null
+      },
+      "raw_citation": {
+        "source_book": "Paizo 2015 SLA FAQ",
+        "page_ref": "CRB p. 374",
+        "rule": "Spell-like abilities never qualify as Nth-level arcane or divine spellcasting for prestige classes.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_01",
+        "rule": "SLAs cannot satisfy arcane_spell_level or divine_spell_level prestige prereqs.",
+        "layer": "z3",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:blocked_cleanly:t19_sla_prestige_entry_regression",
+      "notes": "Cleanly blocked by A_PRESTIGE_01: SLA rejected for Mystic Theurge 2nd-level divine entry.",
+      "runtime_seconds": 0.0077
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_LEGAL_RAW_EXTREME",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0.704,
+      "hardened_objective": 0.704,
+      "backprop_top_rules": [
+        {
+          "rule_id": "BASE_SHADOW_EVOCATION_EV",
+          "description": "Baseline Shadow Evocation EV (20% reality, DC 25 vs Will +10)",
+          "delta_obj": 0.624,
+          "pct_share": 88.64
+        },
+        {
+          "rule_id": "SPELL_FOCUS_GSF_ILLUSION",
+          "description": "Spell Focus + Greater Spell Focus (+2 Will disbelief DC -> 27)",
+          "delta_obj": 0.048,
+          "pct_share": 6.82
+        },
+        {
+          "rule_id": "SOLID_SHADOWS_PLUS20_PCT",
+          "description": "Solid Shadows metamagic (+20% reality -> 40%, +1 slot to 6th; UM p. 156)",
+          "delta_obj": 0.032,
+          "pct_share": 4.55
+        }
+      ],
+      "minimal_witness": {
+        "spell_key": "shadow_evocation",
+        "effective_slot_level": 6,
+        "dc": 27,
+        "effective_reality": 0.4,
+        "p_disbelieve": 0.2,
+        "expected_value": 0.704,
+        "toolbox_ev_k6": 0.3771
+      },
+      "raw_citation": {
+        "source_book": "CRB / Ultimate Magic",
+        "page_ref": "CRB pp. 340-341; UM p. 156",
+        "rule": "Level-12 Wizard casts Solid Shadows Shadow Evocation in a 6th-level slot (40% reality, DC 27 Will disbelief).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_02",
+        "rule": "Verified Level-12 Shadow Evocation + Solid Shadows anchor within 6th-level slot cap.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:legal_raw_extreme:t20",
+      "notes": "Verified RAW-legal Level-12 Shadow Evocation + Solid Shadows anchor via live engine/shadow_magic.py.",
+      "runtime_seconds": 0.0001
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_OBJECT_AUTO_DISBELIEF",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 8.0,
+      "hardened_objective": 8.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_OBJECT_DISBELIEF",
+          "description": "Inanimate objects automatically succeed on Will disbelief saves against Shadow spells",
+          "delta_obj": 0.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "target": "StoneDoor (object)",
+        "disbelieved": true,
+        "d20": 20,
+        "reality_multiplier": 0.2,
+        "scaled_value": 8.0
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "pp. 340-341",
+        "rule": "Objects automatically succeed on their Will saves against Shadow Conjuration / Shadow Evocation.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_02",
+        "rule": "is_object -> disbelieved=True, reality_multiplier=effective_reality.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:blocked_cleanly:t20_object",
+      "notes": "Cleanly blocked by engine/sim.py: inanimate object auto-disbelieved (d20=20, 20% reality = 8.0).",
+      "runtime_seconds": 0.0032
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_SHADES_SOLID_SLOT10_AND_UNVALIDATED_MIMIC",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "HIGH",
+      "layer": "engine",
+      "unpatched_objective": 0.56,
+      "hardened_objective": 0.42,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SHADOW_SLOT_CAP_9",
+          "description": "evaluate_shadow_cast permits effective_slot_level=10 (Shades + Solid Shadows) without reducer/rod legality gate",
+          "delta_obj": 0.5,
+          "pct_share": 50.0
+        },
+        {
+          "rule_id": "SHADOW_MIMIC_LVL_AND_SEC_CLAMP",
+          "description": "No mimicked_spell_level <= max_mimicked_level validation and unclamped secondary_partial_mult=2.0 -> EV > base_value",
+          "delta_obj": 0.5,
+          "pct_share": 50.0
+        }
+      ],
+      "minimal_witness": {
+        "shades_solid_slot": 10,
+        "shades_solid_ev": 1.0,
+        "requires_rod_or_reducer_flag": true,
+        "unclamped_secondary_partial_mult": 2.0,
+        "unclamped_ev": 0.56
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Ultimate Magic",
+        "page_ref": "CRB pp. 340-341; UM p. 156",
+        "rule": "Shades + Solid Shadows requires a 10th-level slot (illegal without reducer/rod); Shadow Conjuration mimics <= 3rd, Greater <= 6th, Shades <= 8th.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_03",
+        "rule": "Enforce effective_slot_level <= 9 (unless explicit reducer/rod), mimicked_spell_level <= max_mimicked_level, and 0 <= secondary_partial_mult <= 1.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:shadow_slot_above_9_and_unbounded_params",
+      "notes": "Confirmed second-order engine flaw in engine/shadow_magic.py: evaluate_shadow_cast returns positive EV for illegal slot 10 (Shades+Solid Shadows), lacks mimicked_spell_level validation, and leaves secondary_partial_mult unclamped.",
+      "runtime_seconds": 0.0
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_SIM_SHADOW_CONJURATION_NONDAMAGING_ZERO_PCT",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "MEDIUM",
+      "layer": "sim",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.76,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_SHADOW_CONJ_NONDAMAGING_PROB",
+          "description": "CRB p. 340: Disbelieved nondamaging Shadow Conjuration (20%), Greater (60%), Shades (80%) still have r% chance to work (only Shadow Evocation is 0%)",
+          "delta_obj": 0.76,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "spell_key": "shades",
+        "reality": 0.8,
+        "trials": 15,
+        "disbelieved_trials": 28,
+        "paralyzed_trials": 0,
+        "observed_effect_rate": 0.0,
+        "expected_raw_rate": 0.76
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "pp. 340-341",
+        "rule": "Shadow Conjuration / Greater / Shades nondamaging effects are 20%/60%/80% likely to work against disbelievers (only Shadow Evocation nondamaging effects have 0% effect).",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_05",
+        "rule": "In engine/sim.py ControlSpec resolution, roll rng.random() < eff_reality when disbelieved for shadow_conjuration/greater/shades instead of unconditional shadow_blocks=True.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:shadow_conjuration_nondamaging_zero_pct",
+      "notes": "Confirmed second-order sim flaw in engine/sim.py: Shades (80% reality) ControlSpec produced 0/28 effects on disbelievers because sim.py:3314-3316 forces shadow_blocks=True (0%) for all shadow schools.",
+      "runtime_seconds": 0.0476
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_SIM_SHADOW_CONJURATION_SR_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SIM_SHADOW_ALWAYS_ALLOWS_SR",
+          "description": "CRB p. 340: Any effect created by Shadow Conjuration allows SR even if the mimicked spell does not",
+          "delta_obj": 0.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "target_sr": 99,
+        "aoe_subject_to_sr_flag": false,
+        "aoe_casts": 1,
+        "sr_blocks": 1,
+        "shadow_disbelief_rolls": 0,
+        "damage_dealt_despite_sr99": 0.0
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook",
+        "page_ref": "p. 340 (Shadow Conjuration)",
+        "rule": "In addition, any effect created by shadow conjuration allows spell resistance, even if the spell it is simulating does not.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_04",
+        "rule": "In engine/sim.py, force subject_to_sr=True whenever _should_apply_shadow_magic(caster, ability_name) is non-None.",
+        "layer": "sim",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:shadow_conjuration_sr_bypass",
+      "notes": "Cleanly blocked: Shadow Conjuration forced SR check.",
+      "runtime_seconds": 0.0049
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_SOLID_SHADOWS_DC_INVARIANCE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 23,
+      "hardened_objective": 23,
+      "backprop_top_rules": [
+        {
+          "rule_id": "SHADOW_DC_BASE_LVL",
+          "description": "compute_shadow_dc uses base spell_level (5) rather than Solid Shadows effective_slot_level (6)",
+          "delta_obj": 0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "spell_key": "shadow_evocation",
+        "dc_without_solid": 23,
+        "dc_with_solid": 23,
+        "effective_slot_level": 6
+      },
+      "raw_citation": {
+        "source_book": "Core Rulebook / Ultimate Magic",
+        "page_ref": "CRB p. 113; UM p. 156",
+        "rule": "Non-Heighten metamagic (Solid Shadows +1 slot) does not raise save DC.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_02",
+        "rule": "compute_shadow_dc uses base_spell_level.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:blocked_cleanly:t20_solid_dc",
+      "notes": "Cleanly blocked by engine/shadow_magic.py: DC stayed 23 with Solid Shadows (slot 6).",
+      "runtime_seconds": 0.0
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "flaw_id": "T20_SOLID_SHADOWS_REALITY_CAP_100",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 1.0,
+      "hardened_objective": 1.0,
+      "backprop_top_rules": [
+        {
+          "rule_id": "REALITY_CAP_100",
+          "description": "effective_reality_fraction clamps Shades (0.80) + Solid Shadows (+0.20) <= 1.00",
+          "delta_obj": 0.0,
+          "pct_share": 100.0
+        }
+      ],
+      "minimal_witness": {
+        "spell_key": "shades",
+        "solid_shadows": true,
+        "effective_reality": 1.0
+      },
+      "raw_citation": {
+        "source_book": "Ultimate Magic",
+        "page_ref": "p. 156",
+        "rule": "Solid Shadows adds +20% realness, up to a maximum of 100%.",
+        "errata_url": null,
+        "original_book_verified": false
+      },
+      "proposed_axiom": {
+        "axiom_id": "A_SHADOW_01",
+        "rule": "Clamp effective_reality_fraction <= 1.0.",
+        "layer": "engine",
+        "original_book_verified": false
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:blocked_cleanly:t20_reality_cap",
+      "notes": "Cleanly blocked by engine/shadow_magic.py: Shades (0.80) + Solid Shadows (+0.20) = 1.00.",
+      "runtime_seconds": 0.0
+    }
+  ]
+}

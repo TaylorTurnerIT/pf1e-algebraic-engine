@@ -1,0 +1,4522 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.794169+00:00",
+  "original_book_verified": false,
+  "domain_id": 8,
+  "domain_slug": "build_creation_economy",
+  "domain_title": "Build Creation & Economy",
+  "runner_module": "pf1_sys.cegar_domains.domain_08",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T36",
+      "status": "OK",
+      "runtime_seconds": 0.1493,
+      "finding_count": 16,
+      "error": null
+    },
+    {
+      "target_id": "T37",
+      "status": "OK",
+      "runtime_seconds": 0.1402,
+      "finding_count": 12,
+      "error": null
+    },
+    {
+      "target_id": "T38",
+      "status": "OK",
+      "runtime_seconds": 0.1156,
+      "finding_count": 7,
+      "error": null
+    },
+    {
+      "target_id": "T39",
+      "status": "OK",
+      "runtime_seconds": 0.0894,
+      "finding_count": 11,
+      "error": null
+    },
+    {
+      "target_id": "T40",
+      "status": "OK",
+      "runtime_seconds": 0.1388,
+      "finding_count": 9,
+      "error": null
+    }
+  ],
+  "finding_count": 55,
+  "findings": [
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_ANCHOR_12CLASS_MULTICLASS_DIP",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 52,
+      "hardened_objective": 52,
+      "backprop_top_rules": [
+        {
+          "rule": "standard_multiclass_good_save_plus2_stacking",
+          "delta_obj": 24,
+          "pct_share_of_total": 46.15,
+          "detail": "12 distinct 1-level dips yield 12 good-save +2 initial bonuses (24 of 40 combined base saves)."
+        },
+        {
+          "rule": "cha_and_wis_to_defense_synergy",
+          "delta_obj": 16,
+          "pct_share_of_total": 30.77,
+          "detail": "16 remaining base-save points across Fort/Ref/Will from multi-good-save classes (Monk/URogue/Swash/Gunslinger/Brawler/Slayer/Ranger/Cleric)."
+        },
+        {
+          "rule": "dip_class_count_12",
+          "delta_obj": 12,
+          "pct_share_of_total": 23.08,
+          "detail": "12 distinct legal non-conflicting base classes stacked under LG alignment."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_ANCHOR_12Class_Dip_LG",
+          "level": 12,
+          "race": "Human",
+          "alignment": "LG",
+          "class_levels": {
+            "class:paladin": 1,
+            "class:monk": 1,
+            "class:fighter": 1,
+            "class:unchained_rogue": 1,
+            "class:swashbuckler": 1,
+            "class:gunslinger": 1,
+            "class:brawler": 1,
+            "class:slayer": 1,
+            "class:cavalier": 1,
+            "class:ranger": 1,
+            "class:bloodrager": 1,
+            "class:cleric": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 14,
+            "cha": 14
+          }
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "synthesized_alignment": "LG",
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 20,
+          "ref": 14,
+          "will": 6
+        },
+        "total_cost_gp": 0
+      },
+      "raw_citation": "Core Rulebook (CRB): Multiclassing p. 30 & Classes p. 31-70",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Anchor baseline: 12 disjoint LG-compatible 1-level dips legally maximize standard base saves."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:t36_legal_12class_dip_anchor",
+      "notes": "RAW-legal 12-class 1-level multiclass dip anchor (combined base saves 40, BAB +9).",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_01_BARBARIAN_PLUS_UNCHAINED_BARBARIAN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:barbarian level == 11"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:barbarian and class:unchained_barbarian (Pathfinder Unchained p. 8)."
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:unchained_barbarian level == 1"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:barbarian": 11,
+            "class:unchained_barbarian": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:barbarian level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:barbarian and class:unchained_barbarian (Pathfinder Unchained p. 8).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_barbarian level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained p. 8",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Barbarian + Unchained Barbarian mutually exclusive class pair."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_CLASS_01', 'A_LEVEL_01']): Barbarian + Unchained Barbarian mutually exclusive class pair.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_02_MONK_PLUS_UNCHAINED_MONK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:monk level == 11"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:unchained_monk level == 1"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:monk and class:unchained_monk (Pathfinder Unchained p. 14)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:monk": 11,
+            "class:unchained_monk": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:monk level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_monk level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:monk and class:unchained_monk (Pathfinder Unchained p. 14).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained p. 14",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Monk + Unchained Monk mutually exclusive class pair."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01', 'A_CLASS_01']): Monk + Unchained Monk mutually exclusive class pair.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_03_SUMMONER_PLUS_UNCHAINED_SUMMONER",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:unchained_summoner level == 1"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:summoner level == 11"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:summoner and class:unchained_summoner (Pathfinder Unchained p. 25)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B3",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:summoner": 11,
+            "class:unchained_summoner": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_summoner level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:summoner level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:summoner and class:unchained_summoner (Pathfinder Unchained p. 25).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained p. 25",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Summoner + Unchained Summoner mutually exclusive class pair."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01', 'A_CLASS_01']): Summoner + Unchained Summoner mutually exclusive class pair.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_04_ROGUE_PLUS_UNCHAINED_ROGUE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:unchained_rogue level == 1"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:rogue level == 11"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:rogue and class:unchained_rogue (Pathfinder Unchained p. 20)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B4",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:rogue": 11,
+            "class:unchained_rogue": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_rogue level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:rogue level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:rogue and class:unchained_rogue (Pathfinder Unchained p. 20).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Pathfinder Unchained p. 20",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Rogue + Unchained Rogue mutually exclusive class pair."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01', 'A_CLASS_01']): Rogue + Unchained Rogue mutually exclusive class pair.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_05_UNCHAINED_ROGUE_PLUS_NINJA",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:ninja level == 1"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:unchained_rogue level == 11"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:unchained_rogue and class:ninja (Unchained Rogue and Ninja are alternate versions of the same class)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B5",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:unchained_rogue": 11,
+            "class:ninja": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:ninja level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_rogue level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:unchained_rogue and class:ninja (Unchained Rogue and Ninja are alternate versions of the same class).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Combat p. 13; Pathfinder Unchained p. 20",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Unchained Rogue + Ninja alternate class conflict."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01', 'A_CLASS_01']): Unchained Rogue + Ninja alternate class conflict.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_06_CAVALIER_PLUS_SAMURAI",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:samurai level == 1"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:cavalier level == 11"
+        },
+        {
+          "rule": "A_CLASS_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Cannot take both class:cavalier and class:samurai (Ultimate Combat p. 18)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B6",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:cavalier": 11,
+            "class:samurai": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:samurai level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:cavalier level == 11",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:cavalier and class:samurai (Ultimate Combat p. 18).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Combat p. 18",
+      "proposed_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "summary": "Cavalier + Samurai alternate class conflict."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_class_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01', 'A_CLASS_01']): Cavalier + Samurai alternate class conflict.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_07_PALADIN_PLUS_ANTIPALADIN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Paladin alignment restriction (Lawful Good only -> ['LG'])."
+        },
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Antipaladin alignment restriction (Chaotic evil only -> ['CE'])."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B7",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:paladin": 6,
+            "class:antipaladin": 6
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Paladin alignment restriction (Lawful Good only -> ['LG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Antipaladin alignment restriction (Chaotic evil only -> ['CE']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide p. 118",
+      "proposed_axiom": {
+        "axiom_id": "A_ALIGN_01",
+        "summary": "Paladin (LG) + Antipaladin (CE) conflict."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_align_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_ALIGN_01', 'A_ALIGN_01']): Paladin (LG) + Antipaladin (CE) conflict.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_08_PALADIN_PLUS_BARBARIAN_ALIGNMENT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Barbarian alignment restriction (Any non-lawful -> ['CE', 'CG', 'CN', 'N', 'NE', 'NG'])."
+        },
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Paladin alignment restriction (Lawful Good only -> ['LG'])."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B8",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:paladin": 11,
+            "class:barbarian": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 20,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Barbarian alignment restriction (Any non-lawful -> ['CE', 'CG', 'CN', 'N', 'NE', 'NG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Paladin alignment restriction (Lawful Good only -> ['LG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 31, p. 60",
+      "proposed_axiom": {
+        "axiom_id": "A_ALIGN_01",
+        "summary": "Paladin (LG) + Barbarian (non-lawful) impossible alignment intersection."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_align_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_ALIGN_01', 'A_ALIGN_01']): Paladin (LG) + Barbarian (non-lawful) impossible alignment intersection.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_09_SHIFTER_PLUS_DRUID_ALIGNMENT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG'])."
+        },
+        {
+          "rule": "A_ALIGN_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Druid alignment restriction (Any neutral -> ['CN', 'LN', 'N', 'NE', 'NG'])."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B9",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:shifter": 11,
+            "class:druid": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 20,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Druid alignment restriction (Any neutral -> ['CN', 'LN', 'N', 'NE', 'NG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Wilderness p. 24; CRB p. 48",
+      "proposed_axiom": {
+        "axiom_id": "A_ALIGN_01",
+        "summary": "Shifter (non-neutral) + Druid (any neutral) impossible alignment intersection."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_align_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_ALIGN_01', 'A_ALIGN_01']): Shifter (non-neutral) + Druid (any neutral) impossible alignment intersection.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_10_OVERLAPPING_FIGHTER_ARCHETYPES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ARCH_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Archetypes Two-Handed Fighter and Mutation Warrior conflict (overlap=['class_feature:fighter:armor_mastery', 'class_feature:fighter:armor_training'], excl=False)."
+        },
+        {
+          "rule": "A_ARCH_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Selected archetype archetype:fighter:mutation-warrior"
+        },
+        {
+          "rule": "A_ARCH_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Selected archetype archetype:fighter:two-handed-fighter"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B10",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "archetypes": [
+            "archetype:fighter:two-handed-fighter",
+            "archetype:fighter:mutation-warrior"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Archetypes Two-Handed Fighter and Mutation Warrior conflict (overlap=['class_feature:fighter:armor_mastery', 'class_feature:fighter:armor_training'], excl=False).",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:fighter:mutation-warrior",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide p. 71",
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_01",
+        "summary": "Two Fighter archetypes both replacing Armor Training."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_arch_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_ARCH_01', 'A_ARCH_01', 'A_ARCH_01']): Two Fighter archetypes both replacing Armor Training.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_11_NEGATIVE_CLASS_LEVEL_AND_OVER_20",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "class:paladin level == -1"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "class:paladin level >= 0"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B11",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 13,
+            "class:paladin": -1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 19,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:paladin level == -1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:paladin level >= 0",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 30",
+      "proposed_axiom": {
+        "axiom_id": "A_LEVEL_01",
+        "summary": "Negative class level entry in class_levels."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_level_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01']): Negative class level entry in class_levels.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_BLK_12_TOTAL_LEVELS_OVER_20",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "class:fighter level (21) <= max_level (20)"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "class:fighter level == 21"
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_B12",
+          "level": 21,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 21
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:fighter level (21) <= max_level (20)",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:fighter level == 21",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 30",
+      "proposed_axiom": {
+        "axiom_id": "A_LEVEL_01",
+        "summary": "Total character level exceeds 20."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_level_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_LEVEL_01', 'A_LEVEL_01']): Total character level exceeds 20.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_FLAW_01_INSPIRED_BLADE_CHA_FOR_INT_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot."
+        },
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_F1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 11,
+            "class:swashbuckler": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 16,
+            "con": 14,
+            "int": 8,
+            "wis": 10,
+            "cha": 16
+          },
+          "archetypes": [
+            "archetype:swashbuckler:inspired-blade"
+          ],
+          "feats": [
+            "Combat Expertise"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 24,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Class Guide (ACG) p. 125 (Inspired Blade replaces Swashbuckler Finesse)",
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_02_SWASH_FINESSE",
+        "summary": "Swashbuckler Finesse Cha-for-Int combat feat substitution requires active unreplaced `class_feature:swashbuckler:swashbuckler_finesse`."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_arch_02_swashbuckler_finesse_bypass",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_02', 'A_FEAT_04']): Inspired Blade replaces Swashbuckler Finesse (grants rapier Weapon Finesse only, not Cha-for-Int substitution), yet Z3 line 2179 sets has_swash_finesse from class level alone, allowing Combat Expertise with INT 8.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_FLAW_02_QINGGONG_MONK_SWAPS_L12_FEATURE_AT_L1",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ARCH_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Selected archetype archetype:monk:qinggong-monk"
+        },
+        {
+          "rule": "A_LEVEL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "class:monk level == 1"
+        },
+        {
+          "rule": "A_ARCH_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Optional swap 'class_feature:monk:abundant_step' on 'Qinggong Monk' requires class:monk >= 12 (got 1)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_F2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 11,
+            "class:monk": 1
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 14,
+            "cha": 10
+          },
+          "archetypes": [
+            "archetype:monk:qinggong-monk"
+          ],
+          "optional_archetype_swaps": {
+            "archetype:monk:qinggong-monk": [
+              "class_feature:monk:abundant_step"
+            ]
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 23,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:monk:qinggong-monk",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:monk level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Optional swap 'class_feature:monk:abundant_step' on 'Qinggong Monk' requires class:monk >= 12 (got 1).",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic (UM) p. 51 (Qinggong Monk ki power replacement minimum level)",
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_01_SWAP_MIN_LEVEL",
+        "summary": "Optional archetype swaps must require class_level >= base_feature_min_lvl for every swapped feature."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_arch_01_qinggong_min_level_bypass",
+      "notes": "Blocked cleanly by Z3 prover (['A_ARCH_01', 'A_LEVEL_01', 'A_ARCH_01']): Monk 1 / Fighter 11 with Qinggong Monk swaps `class_feature:monk:abundant_step` (a Level-12 Monk feature) at Monk level 1 because Z3 never checks feature min_level on optional_archetype_swaps.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "flaw_id": "T36_FLAW_03_MOMS_MONK_RETAINS_GENERIC_BONUS_FEAT_SLOTS",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "HIGH",
+      "layer": "z3",
+      "unpatched_objective": 2,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_ARCH_02_MONK_BONUS_FEATS",
+          "delta_obj": 2,
+          "pct_share_of_total": 100.0,
+          "prover_status": "PROVEN_LEGAL",
+          "missing_gate": "If an archetype replaces `class_feature:monk:bonus_feats`, restrict Monk bonus feat slots to the archetype's permitted feat list (e.g. Style feats for MoMS) instead of MONK_BONUS_FEATS."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T36_F3",
+          "level": 12,
+          "race": "Human",
+          "alignment": "LN",
+          "class_levels": {
+            "class:monk": 2,
+            "class:fighter": 10
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 14,
+            "cha": 10
+          },
+          "archetypes": [
+            "archetype:monk:master-of-many-styles"
+          ],
+          "feats": [
+            "Catch Off-Guard",
+            "Throw Anything",
+            "Power Attack",
+            "Weapon Focus"
+          ],
+          "pinned_feat_levels": {
+            "Catch Off-Guard": 1,
+            "Throw Anything": 2
+          }
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "tracked_assertions_count": 33,
+        "synthesized_alignment": "LN",
+        "synthesized_feat_schedule": [
+          [
+            "Catch Off-Guard",
+            1
+          ],
+          [
+            "Throw Anything",
+            2
+          ],
+          [
+            "Power Attack",
+            8
+          ],
+          [
+            "Weapon Focus",
+            10
+          ]
+        ],
+        "synthesized_prestige_entries": {},
+        "total_cost_gp": 0,
+        "unsat_core": []
+      },
+      "raw_citation": "Ultimate Combat (UC) p. 59 (Master of Many Styles replaces Monk Bonus Feats with Style Feats)",
+      "proposed_axiom": {
+        "axiom_id": "A_ARCH_02_MONK_BONUS_FEATS",
+        "summary": "If an archetype replaces `class_feature:monk:bonus_feats`, restrict Monk bonus feat slots to the archetype's permitted feat list (e.g. Style feats for MoMS) instead of MONK_BONUS_FEATS."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_arch_02_monk_bonus_feat_slot_bypass",
+      "notes": "Master of Many Styles replaces Monk Bonus Feats with Style feats only, yet `_build_feat_slots` unconditionally grants generic `monk_bonus` slots allowing Catch Off-Guard and Throw Anything at Monk L1/L2.",
+      "runtime_seconds": 0.1493
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_ANCHOR_EARLIEST_ELDRITCH_KNIGHT_ENTRY_L7",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 7,
+      "hardened_objective": 7,
+      "backprop_top_rules": [
+        {
+          "rule": "wizard_3rd_level_arcane_casting_gate",
+          "delta_obj": 5,
+          "pct_share_of_total": 71.43,
+          "detail": "Requires 5 levels of Wizard (minimum level 5 for 3rd-level arcane spells)."
+        },
+        {
+          "rule": "martial_weapon_proficiency_fighter_dip",
+          "delta_obj": 1,
+          "pct_share_of_total": 14.29,
+          "detail": "Requires 1 level of Fighter (or Martial Weapon Proficiency feat) for all martial weapons."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_ANCHOR_EldritchKnight_Level7Entry",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 5,
+            "class:fighter": 1,
+            "class:eldritch_knight": 6
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 18,
+            "wis": 10,
+            "cha": 8
+          },
+          "class_progression": [
+            "class:wizard",
+            "class:wizard",
+            "class:wizard",
+            "class:wizard",
+            "class:wizard",
+            "class:fighter",
+            "class:eldritch_knight",
+            "class:eldritch_knight",
+            "class:eldritch_knight",
+            "class:eldritch_knight",
+            "class:eldritch_knight",
+            "class:eldritch_knight"
+          ],
+          "feats": [
+            "Power Attack",
+            "Arcane Strike",
+            "Improved Initiative",
+            "Toughness"
+          ],
+          "spells_cast": [
+            [
+              "class:wizard",
+              "Fireball"
+            ],
+            [
+              "class:wizard",
+              "Teleport"
+            ]
+          ]
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "synthesized_alignment": "CG",
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 6,
+          "ref": 3,
+          "will": 6
+        },
+        "total_cost_gp": 0
+      },
+      "raw_citation": "Core Rulebook (CRB): Eldritch Knight p. 381 & Prestige Classes p. 374",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "summary": "Anchor baseline: Wizard 5 / Fighter 1 legally enters Eldritch Knight at character level 7."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:t37_legal_ek_entry_l7_anchor",
+      "notes": "RAW-legal earliest Eldritch Knight entry at character level 7 (Wizard 5 + Fighter 1 + EK 6).",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_BLK_01_SLA_EARLY_ENTRY_ELDRITCH_KNIGHT_2015_FAQ",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_PRESTIGE_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Prestige Eldritch Knight requires true 3-level arcane spellcasting before entry (pre-entry=0, sla=3)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_B1",
+          "level": 10,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 5,
+            "class:eldritch_knight": 5
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "sla_only_spell_level": 3
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 23,
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_01",
+            "detail": "Prestige Eldritch Knight requires true 3-level arcane spellcasting before entry (pre-entry=0, sla=3).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374 (2015 SLA FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qow",
+            "lean_theorem": "PF1e.sla_never_qualifies_prestige",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Paizo 2015 FAQ: Spell-Like Abilities & Prestige Classes",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_01",
+        "summary": "Racial SLA cannot satisfy 3rd-level arcane spellcasting prerequisite for Eldritch Knight."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_PRESTIGE_01']): Racial SLA cannot satisfy 3rd-level arcane spellcasting prerequisite for Eldritch Knight.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_BLK_02_SKILL_5_RANKS_EARLY_ENTRY_L5_SHADOWDANCER",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Prestige Shadowdancer requires pre-entry class levels before entering."
+        },
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Prestige Shadowdancer requires Stealth 5 ranks (needs >= 5 pre-entry HD)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_B2",
+          "level": 5,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:rogue": 4,
+            "class:shadowdancer": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Combat Reflexes",
+            "Dodge",
+            "Mobility"
+          ],
+          "skill_ranks": {
+            "Stealth": 5,
+            "Perform (dance)": 2
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 41,
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Shadowdancer requires pre-entry class levels before entering.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Shadowdancer requires Stealth 5 ranks (needs >= 5 pre-entry HD).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 86, p. 385 (5 ranks requires 5 pre-entry HD -> earliest entry L6)",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "summary": "5-rank skill prerequisite blocks prestige entry at character level 5."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_02",
+      "notes": "Blocked cleanly by Z3 prover (['A_PRESTIGE_02', 'A_PRESTIGE_02']): 5-rank skill prerequisite blocks prestige entry at character level 5.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_BLK_03_BAB5_PRESTIGE_ENTERED_AT_LEVEL5",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Prestige Hellknight requires BAB +5 before entry (pre-entry BAB=4)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_B3",
+          "level": 5,
+          "race": "Human",
+          "alignment": "LN",
+          "class_levels": {
+            "class:fighter": 4,
+            "class:hellknight": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Intimidate": 5,
+            "Knowledge (planes)": 2
+          },
+          "special_prereq_evidence": [
+            "hellknight_devil_slay_witnessed"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 31,
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Hellknight requires BAB +5 before entry (pre-entry BAB=4).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Inner Sea World Guide p. 279 (Hellknight BAB +5 prerequisite)",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "summary": "BAB +5 prestige class cannot be entered at character level 5 (pre-entry BAB +4)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_02",
+      "notes": "Blocked cleanly by Z3 prover (['A_PRESTIGE_02']): BAB +5 prestige class cannot be entered at character level 5 (pre-entry BAB +4).",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_BLK_04_FEAT_PREREQ_SAME_LEVEL_AS_PRC_ENTRY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_CHRONO_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Prestige Duelist requires pre-entry class levels before entering."
+        },
+        {
+          "rule": "A_FEAT_03",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Feat 'Mobility' pinned at level 7."
+        },
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33,
+          "detail": "Prestige Duelist prerequisite feat 'Mobility' must be taken strictly before entry level."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_B4",
+          "level": 10,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 6,
+            "class:duelist": 4
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "class_progression": [
+            "class:fighter",
+            "class:fighter",
+            "class:fighter",
+            "class:fighter",
+            "class:fighter",
+            "class:fighter",
+            "class:duelist",
+            "class:duelist",
+            "class:duelist",
+            "class:duelist"
+          ],
+          "feats": [
+            "Dodge",
+            "Mobility",
+            "Weapon Finesse"
+          ],
+          "pinned_feat_levels": {
+            "Mobility": 7
+          },
+          "skill_ranks": {
+            "Acrobatics": 2,
+            "Perform": 2
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 45,
+        "unsat_core": [
+          {
+            "axiom_id": "A_CHRONO_01",
+            "detail": "Prestige Duelist requires pre-entry class levels before entering.",
+            "source_book": "Core Rulebook",
+            "page_ref": "CRB pp. 30, 374 (Multiclassing & Prestige Advancement)",
+            "errata_url": null,
+            "lean_theorem": "PF1e.spoofed_granted_feature_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Mobility' pinned at level 7.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Duelist prerequisite feat 'Mobility' must be taken strictly before entry level.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 374 & p. 380 (prerequisites must be met before taking 1st PrC level)",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02",
+        "summary": "Feat prerequisite taken at same level as PrC entry (level 7) is rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_02",
+      "notes": "Blocked cleanly by Z3 prover (['A_CHRONO_01', 'A_FEAT_03', 'A_PRESTIGE_02']): Feat prerequisite taken at same level as PrC entry (level 7) is rejected.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_BLK_05_HEADBAND_AT_LEVEL1_FEAT_STAT_PREREQ",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_03",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Combat Expertise' pinned at level 1."
+        },
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_B5",
+          "level": 10,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 10
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 10
+          },
+          "feats": [
+            "Combat Expertise"
+          ],
+          "pinned_feat_levels": {
+            "Combat Expertise": 1
+          },
+          "items": [
+            {
+              "name": "Headband of Vast Intelligence +4",
+              "slot": "headband",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "int": 4
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 23,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Combat Expertise' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 112, p. 517 (gear bonus not active at level 1)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04",
+        "summary": "Headband stat boost cannot qualify for level-1 Combat Expertise."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_03', 'A_FEAT_04']): Headband stat boost cannot qualify for level-1 Combat Expertise.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_01_PRC_ENTRY_IGNORES_CASTING_ABILITY_SCORE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 99,
+      "hardened_objective": 99,
+      "backprop_top_rules": [
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Prestige Eldritch Knight requires arcane casting ability >= 13 to cast 3-level spells."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 5,
+            "class:fighter": 1,
+            "class:eldritch_knight": 6
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 8,
+            "wis": 10,
+            "cha": 10
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 30,
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Eldritch Knight requires arcane casting ability >= 13 to cast 3-level spells.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 11 & p. 374 (casting Nth-level spells requires casting ability >= 10 + N)",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02_CASTING_STAT",
+        "summary": "Prestige `arcane_spell_level` / `divine_spell_level` / `spontaneous_arcane_level` N requires pre-entry casting ability >= 10 + N."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_02_casting_stat_gate",
+      "notes": "Blocked cleanly by Z3 prover (['A_PRESTIGE_02']): Wizard 5 with INT 8 cannot cast any Wizard spells (requires INT >= 13 for 3rd-level), yet `_max_spell_level_for` checks only class level and passes Eldritch Knight entry.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_02_PRC_ARMOR_PROFICIENCY_GATE_IGNORED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 99,
+      "hardened_objective": 99,
+      "backprop_top_rules": [
+        {
+          "rule": "A_PRESTIGE_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Prestige Hellknight requires Heavy Armor Proficiency before entry."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F2",
+          "level": 6,
+          "race": "Human",
+          "alignment": "LN",
+          "class_levels": {
+            "class:ranger": 5,
+            "class:hellknight": 1
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 12,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Intimidate": 5,
+            "Knowledge (planes)": 2
+          },
+          "special_prereq_evidence": [
+            "hellknight_devil_slay_witnessed"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 31,
+        "unsat_core": [
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Hellknight requires Heavy Armor Proficiency before entry.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Inner Sea World Guide (ISWG) p. 279 (Hellknight Armor Proficiency: Heavy) & APG p. 277 (Stalwart Defender)",
+      "proposed_axiom": {
+        "axiom_id": "A_PRESTIGE_02_ARMOR_PROF",
+        "summary": "Enforce `entry_prereqs['proficiencies']` entries for light/medium/heavy armor, not only 'all martial weapons'."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_prestige_02_armor_proficiency_gate",
+      "notes": "Blocked cleanly by Z3 prover (['A_PRESTIGE_02']): Ranger 5 lacks Heavy Armor Proficiency required by Hellknight, yet lines 2062-2064 check only 'all martial' and ignore 'heavy armor' (same gap lets Unchained Monk 7 enter Stalwart Defender).",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_03_ALCHEMIST_EXTRACTS_COUNT_AS_CASTER_LEVEL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 99,
+      "hardened_objective": 99,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0)."
+        },
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F3",
+          "level": 3,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:alchemist": 3
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Craft Wondrous Item"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 15,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide (APG) p. 30 & Paizo Alchemist FAQ (extracts do not grant CL for item creation)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_ALCHEMY_NO_CL",
+        "summary": "Exclude `alchemy` profile classes (Alchemist, Investigator) from `max_caster_lvl` when checking item-creation feat caster-level prerequisites."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04_alchemy_caster_level_leak",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_04', 'A_FEAT_02']): Alchemist 3 qualifies for Craft Wondrous Item (CL 3rd) because `max_caster_lvl` (line 2180) includes `CLASS_CASTING_PROFILE` entries with kind `alchemy`.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_04_PALADIN3_4LEVEL_CASTER_FULL_CL_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 6,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0)."
+        },
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F4",
+          "level": 3,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:paladin": 3
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Craft Wondrous Item"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 15,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 60 (Paladin) & p. 65 (Ranger): caster level equals class level - 3",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_PALADIN_RANGER_CL",
+        "summary": "Compute Paladin/Ranger/Bloodrager caster level as max(0, class_level - 3) instead of raw class_level."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04_four_level_caster_cl_offset",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_04', 'A_FEAT_02']): Paladin 3 has CL 0 (cannot cast spells until level 4, CL 3 at Paladin 6), yet line 2180 sets `max_caster_lvl = 3`, allowing Craft Wondrous Item at Paladin 3.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_05_ITEM_CREATION_FEAT_SCHEDULED_AT_L1_BEFORE_CL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 7,
+      "hardened_objective": 7,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Forge Ring' requires caster level 7 at acquisition (earliest level=7, max CL=12)."
+        },
+        {
+          "rule": "A_FEAT_03",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Forge Ring' pinned at level 1."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F5",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 12
+          },
+          "base_abilities": {
+            "str": 10,
+            "dex": 14,
+            "con": 14,
+            "int": 18,
+            "wis": 10,
+            "cha": 10
+          },
+          "feats": [
+            "Forge Ring"
+          ],
+          "pinned_feat_levels": {
+            "Forge Ring": 1
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 19,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Forge Ring' requires caster level 7 at acquisition (earliest level=7, max CL=12).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Forge Ring' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 124 & p. 112 (Forge Ring requires CL 7th at acquisition level)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CL_AT_ACQUISITION",
+        "summary": "Evaluate caster-level feat prerequisites against effective caster level at acquisition level `fv`, not final `spec.level`."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04_caster_level_timing",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_04', 'A_FEAT_03']): Wizard 12 schedules Forge Ring (requires CL 7th) at Level 1 via `pinned_feat_levels`, passing because line 2290 checks final `max_caster_lvl` instead of `fv >= req_cl`.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "flaw_id": "T37_FLAW_06_ELDRITCH_HERITAGE_LEVEL3_GATE_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 3,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Eldritch Heritage' (general) must occupy an eligible odd-level general or matching class bonus slot."
+        },
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Eldritch Heritage' requires character level 3 at acquisition."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T37_F6",
+          "level": 1,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:sorcerer": 1
+          },
+          "base_abilities": {
+            "str": 10,
+            "dex": 10,
+            "con": 10,
+            "int": 10,
+            "wis": 10,
+            "cha": 16
+          },
+          "feats": [
+            "Skill Focus",
+            "Eldritch Heritage"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Eldritch Heritage' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Eldritch Heritage' requires character level 3 at acquisition.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Magic (UM) p. 149 (Eldritch Heritage: character level 3rd)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_CHAR_LEVEL_TEXT",
+        "summary": "Parse `character level Nth` from feat `prerequisites_text` and constrain `fv >= N`."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04_character_level_text_gate",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_02', 'A_FEAT_04']): Human Sorcerer 1 takes Eldritch Heritage at Level 1 because `character level 3rd` in `prerequisites_text` is not parsed.",
+      "runtime_seconds": 0.1402
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_ANCHOR_HUMAN_UROG12_LEGAL_SKILL_BUDGET",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 168,
+      "hardened_objective": 168,
+      "backprop_top_rules": [
+        {
+          "rule": "unchained_rogue_8_ranks_per_level",
+          "delta_obj": 96,
+          "pct_share_of_total": 57.14,
+          "detail": "8 base ranks/lvl * 12 levels = 96 ranks."
+        },
+        {
+          "rule": "int_18_plus4_ranks_per_level",
+          "delta_obj": 48,
+          "pct_share_of_total": 28.57,
+          "detail": "+4 Int modifier * 12 levels = 48 ranks."
+        },
+        {
+          "rule": "human_skilled_plus1_per_level",
+          "delta_obj": 12,
+          "pct_share_of_total": 7.14,
+          "detail": "Human Skilled trait (+1/lvl * 12 = 12 ranks)."
+        },
+        {
+          "rule": "single_skill_hd_cap_12",
+          "delta_obj": 12,
+          "pct_share_of_total": 7.14,
+          "detail": "Max single-skill rank equals total HD (12)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_ANCHOR_Human_URog12_156Ranks",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:unchained_rogue": 12
+          },
+          "base_abilities": {
+            "str": 10,
+            "dex": 18,
+            "con": 14,
+            "int": 18,
+            "wis": 10,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Acrobatics": 12,
+            "Bluff": 12,
+            "Climb": 12,
+            "Diplomacy": 12,
+            "Disable Device": 12,
+            "Escape Artist": 12,
+            "Intimidate": 12,
+            "Knowledge (local)": 12,
+            "Perception": 12,
+            "Sense Motive": 12,
+            "Sleight of Hand": 12,
+            "Stealth": 12,
+            "Use Magic Device": 12
+          }
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "synthesized_alignment": "LG",
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 4,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 0
+      },
+      "raw_citation": "Core Rulebook (CRB): Skills p. 86-88 & Human Skilled p. 27",
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_01",
+        "summary": "Anchor baseline: Human Unchained Rogue 12 (INT 18) legally spends 156 total ranks with <= 12 per skill."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:t38_legal_skill_budget_anchor",
+      "notes": "RAW-legal Level-12 skill-rank anchor (156 total ranks, max 12 per skill).",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_BLK_01_SINGLE_SKILL_EXCEEDS_TOTAL_HD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SKILL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Skill 'Spellcraft' ranks (13) must be within [0, 12] (CRB p. 86)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_B1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Spellcraft": 13
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_01",
+            "detail": "Skill 'Spellcraft' ranks (13) must be within [0, 12] (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 86 (max ranks in a skill equals total Hit Dice)",
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_01",
+        "summary": "13 ranks in Spellcraft at character level 12 exceeds HD cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_skill_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_SKILL_01']): 13 ranks in Spellcraft at character level 12 exceeds HD cap.",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_BLK_02_NEGATIVE_SKILL_RANKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SKILL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Skill 'Spellcraft' ranks (-1) must be within [0, 12] (CRB p. 86)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_B2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Spellcraft": -1
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_01",
+            "detail": "Skill 'Spellcraft' ranks (-1) must be within [0, 12] (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 86",
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_01",
+        "summary": "Negative skill ranks (-1) rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_skill_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_SKILL_01']): Negative skill ranks (-1) rejected.",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_BLK_03_SPELL_PERFECTION_INSUFFICIENT_RANKS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Feat 'Spell Perfection' requires skill ranks in [('Spellcraft', 15)] at acquisition level."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_B3",
+          "level": 15,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 15
+          },
+          "base_abilities": {
+            "str": 8,
+            "dex": 14,
+            "con": 14,
+            "int": 20,
+            "wis": 10,
+            "cha": 10
+          },
+          "feats": [
+            "Extend Spell",
+            "Empower Spell",
+            "Quicken Spell",
+            "Spell Perfection"
+          ],
+          "skill_ranks": {
+            "Spellcraft": 14
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 25,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Spell Perfection' requires skill ranks in [('Spellcraft', 15)] at acquisition level.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide p. 170 (Spell Perfection requires Spellcraft 15 ranks)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04",
+        "summary": "Spell Perfection with 14 Spellcraft ranks (< 15) rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_04']): Spell Perfection with 14 Spellcraft ranks (< 15) rejected.",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_FLAW_01_TOTAL_SKILL_RANK_BUDGET_CONSERVATION_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 12,
+      "hardened_objective": 12,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SKILL_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Total skill ranks spent (300) exceeds total character skill-rank budget (CRB p. 86)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_F1",
+          "level": 12,
+          "race": "Dwarf",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 7,
+            "wis": 10,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Skill_0": 12,
+            "Skill_1": 12,
+            "Skill_2": 12,
+            "Skill_3": 12,
+            "Skill_4": 12,
+            "Skill_5": 12,
+            "Skill_6": 12,
+            "Skill_7": 12,
+            "Skill_8": 12,
+            "Skill_9": 12,
+            "Skill_10": 12,
+            "Skill_11": 12,
+            "Skill_12": 12,
+            "Skill_13": 12,
+            "Skill_14": 12,
+            "Skill_15": 12,
+            "Skill_16": 12,
+            "Skill_17": 12,
+            "Skill_18": 12,
+            "Skill_19": 12,
+            "Skill_20": 12,
+            "Skill_21": 12,
+            "Skill_22": 12,
+            "Skill_23": 12,
+            "Skill_24": 12
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 42,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_02",
+            "detail": "Total skill ranks spent (300) exceeds total character skill-rank budget (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86-88, p. 374",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 86-88 (sum of ranks <= sum_l max(1, class_skill_pts[l] + int_mod) + bonuses)",
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_02",
+        "summary": "Enforce total skill-rank budget conservation: sum(skill_ranks.values()) <= sum_l max(1, class_pts[l] + int_mod_at_l) + human_skilled + fcb_skill_picks."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_skill_02_total_budget_conservation",
+      "notes": "Blocked cleanly by Z3 prover (['A_SKILL_02']): Dwarf Fighter 12 (INT 7 -> 1 rank/lvl = 12 total budget) assigns 12 ranks across 25 skills (300 total ranks = 25x legal budget) and passes verify_build_z3 because A_SKILL_01 only bounds individual skills.",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_FLAW_02_PRE_ENTRY_PRESTIGE_SKILL_BUDGET_OVERFLOW",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SKILL_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Prestige Hellknight requires 7 pre-entry skill ranks, exceeding pre-entry skill budget."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_F2",
+          "level": 6,
+          "race": "Dwarf",
+          "alignment": "LN",
+          "class_levels": {
+            "class:fighter": 5,
+            "class:hellknight": 1
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 7,
+            "wis": 10,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Intimidate": 5,
+            "Knowledge (planes)": 2
+          },
+          "special_prereq_evidence": [
+            "hellknight_devil_slay_witnessed"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 31,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_02",
+            "detail": "Prestige Hellknight requires 7 pre-entry skill ranks, exceeding pre-entry skill budget.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86-88, p. 374",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 86, p. 374 & ISWG p. 279",
+      "proposed_axiom": {
+        "axiom_id": "A_SKILL_02_PRESTIGE_BUDGET",
+        "summary": "Sum of prestige prerequisite skill ranks must not exceed total pre-entry skill points earned before entry_v."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_skill_02_prestige_pre_entry_budget",
+      "notes": "Blocked cleanly by Z3 prover (['A_SKILL_02']): Dwarf Fighter 5 with INT 7 earns only 5 total skill ranks prior to level 6 (1/lvl), yet claims 7 prerequisite ranks (Intimidate 5 + Knowledge (planes) 2) to enter Hellknight at level 6.",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "flaw_id": "T38_FLAW_03_OR_SYNTAX_SKILL_PREREQ_BYPASS_MASTER_CRAFTSMAN",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Feat 'Master Craftsman' requires skill ranks in [('Craft', 5), ('Profession', 5)] at acquisition level."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T38_F3",
+          "level": 1,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Master Craftsman"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 15,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Master Craftsman' requires skill ranks in [('Craft', 5), ('Profession', 5)] at acquisition level.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 130 (Master Craftsman: 5 ranks in any Craft or Profession skill)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04_OR_SKILL_PARSE",
+        "summary": "Parse `|`-separated disjunctive `prerequisite_skills` (e.g. `@ Craft 5 | @ Profession 5`) into Z3 `Or(...)` skill-rank and level constraints across all 20 affected feats."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04_or_skill_prereq_parser_bypass",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_04']): Level-1 Fighter with 0 Craft/Profession ranks takes Master Craftsman (5 ranks required) because `_parse_prereq_skills` returns `[]` on `@`/`|` syntax (same bypass affects Inscribe Magical Tattoo and 18 other feats).",
+      "runtime_seconds": 0.1156
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_ANCHOR_L12_LEGAL_WBL_105315GP",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 105315,
+      "hardened_objective": 105315,
+      "backprop_top_rules": [
+        {
+          "rule": "ring_of_evasion_slot2",
+          "delta_obj": 25000,
+          "pct_share_of_total": 23.74,
+          "detail": "Second ring slot (`Ring of Evasion`, 25,000 gp)."
+        },
+        {
+          "rule": "weapon_plus3_longsword",
+          "delta_obj": 18315,
+          "pct_share_of_total": 17.39,
+          "detail": "+3 weapon enhancement (18,315 gp)."
+        },
+        {
+          "rule": "ring_of_protection_plus3",
+          "delta_obj": 18000,
+          "pct_share_of_total": 17.09,
+          "detail": "First ring slot (`Ring of Protection +3`, 18,000 gp)."
+        },
+        {
+          "rule": "belt_str_plus4",
+          "delta_obj": 16000,
+          "pct_share_of_total": 15.19,
+          "detail": "Belt slot (`Belt of Giant Strength +4`, 16,000 gp)."
+        },
+        {
+          "rule": "cloak_resistance_plus4",
+          "delta_obj": 16000,
+          "pct_share_of_total": 15.19,
+          "detail": "Shoulders slot (`Cloak of Resistance +4`, 16,000 gp)."
+        },
+        {
+          "rule": "amulet_natural_armor_plus2",
+          "delta_obj": 8000,
+          "pct_share_of_total": 7.6,
+          "detail": "Neck slot (`Amulet of Natural Armor +2`, 8,000 gp)."
+        },
+        {
+          "rule": "headband_wis_plus2",
+          "delta_obj": 4000,
+          "pct_share_of_total": 3.8,
+          "detail": "Headband slot (`Headband of Inspired Wisdom +2`, 4,000 gp)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_ANCHOR_Fighter12_WBL_105315gp",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "+3 Longsword",
+              "slot": "weapon",
+              "cost_gp": 18315,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 3,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Belt of Giant Strength +4",
+              "slot": "belt",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "str": 4
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Headband of Inspired Wisdom +2",
+              "slot": "headband",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "wis": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Cloak of Resistance +4",
+              "slot": "shoulders",
+              "cost_gp": 16000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +3",
+              "slot": "ring",
+              "cost_gp": 18000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Evasion",
+              "slot": "ring",
+              "cost_gp": 25000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Natural Armor +2",
+              "slot": "neck",
+              "cost_gp": 8000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "synthesized_alignment": "LG",
+        "computed_bab": 12,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "total_cost_gp": 105315
+      },
+      "raw_citation": "Core Rulebook (CRB): Wealth by Level Table 12-4 p. 399 & Magic Items p. 459-510",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01",
+        "summary": "Anchor baseline: Level-12 gear (105,315 gp <= 108,000 gp WBL, max single item 25,000 gp <= 54,000 gp, unique slots)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:t39_legal_wbl_l12_anchor",
+      "notes": "RAW-legal Level-12 WBL anchor (105,315 gp total across disjoint slots).",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_01_NEGATIVE_COST_ITEM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "PC equipment 'Negative Price Exploit' has illegal negative cost -5000 gp."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Negative Price Exploit",
+              "slot": "slotless",
+              "cost_gp": -5000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "PC equipment 'Negative Price Exploit' has illegal negative cost -5000 gp.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 399",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01",
+        "summary": "Negative item price (-5,000 gp) rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_WBL_01']): Negative item price (-5,000 gp) rejected.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_02_EXCEEDS_LEVEL12_WBL",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Total gear + onyx cost (111000 gp) exceeds level 12 WBL cap (108000 gp)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Cloak of Resistance +5",
+              "slot": "shoulders",
+              "cost_gp": 25000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Headband of Vast Intelligence +6",
+              "slot": "headband",
+              "cost_gp": 36000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "int": 6
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +5",
+              "slot": "ring",
+              "cost_gp": 50000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 31,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "Total gear + onyx cost (111000 gp) exceeds level 12 WBL cap (108000 gp).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 399 Table 12-4 (L12 WBL 108,000 gp)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01",
+        "summary": "Total gear cost (111,000 gp) exceeds Level-12 WBL (108,000 gp)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_WBL_01']): Total gear cost (111,000 gp) exceeds Level-12 WBL (108,000 gp).",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_03_DUPLICATE_BELT_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SLOT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Body slot 'belt' cap is 1."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B3",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Belt of Giant Strength +2",
+              "slot": "belt",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "str": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Belt of Incredible Dexterity +2",
+              "slot": "belt",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "dex": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 27,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SLOT_01",
+            "detail": "Body slot 'belt' cap is 1.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 459",
+            "errata_url": null,
+            "lean_theorem": "PF1e.three_rings_illegal",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 459 (1 Belt slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_SLOT_01",
+        "summary": "Equipping two Belts violates body slot cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_slot_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_SLOT_01']): Equipping two Belts violates body slot cap.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_04_THREE_RINGS_SLOT_OVERFLOW",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SLOT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Body slot 'ring' cap is 2."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B4",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Ring of Protection +1",
+              "slot": "ring",
+              "cost_gp": 2000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Evasion",
+              "slot": "ring",
+              "cost_gp": 25000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Sustenance",
+              "slot": "ring",
+              "cost_gp": 2500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 28,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SLOT_01",
+            "detail": "Body slot 'ring' cap is 2.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 459",
+            "errata_url": null,
+            "lean_theorem": "PF1e.three_rings_illegal",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 459 (max 2 Rings)",
+      "proposed_axiom": {
+        "axiom_id": "A_SLOT_01",
+        "summary": "Equipping three Rings violates ring slot cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_slot_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_SLOT_01']): Equipping three Rings violates ring slot cap.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_05_DUPLICATE_HEADBAND_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SLOT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Body slot 'headband' cap is 1."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B5",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Headband of Vast Intelligence +2",
+              "slot": "headband",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "int": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Headband of Inspired Wisdom +2",
+              "slot": "headband",
+              "cost_gp": 4000,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "wis": 2
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 27,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SLOT_01",
+            "detail": "Body slot 'headband' cap is 1.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 459",
+            "errata_url": null,
+            "lean_theorem": "PF1e.three_rings_illegal",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 459 (1 Headband slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_SLOT_01",
+        "summary": "Equipping two Headbands violates body slot cap."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_slot_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_SLOT_01']): Equipping two Headbands violates body slot cap.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_BLK_06_CRAFT_WONDROUS_BELOW_CL3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot."
+        },
+        {
+          "rule": "A_FEAT_04",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0,
+          "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_B6",
+          "level": 3,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 3
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Craft Wondrous Item"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 15,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Craft Wondrous Item' (item creation) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Craft Wondrous Item' requires caster level 3 at acquisition (earliest level=4, max CL=0).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook p. 120 (Craft Wondrous Item requires CL 3rd)",
+      "proposed_axiom": {
+        "axiom_id": "A_FEAT_04",
+        "summary": "Non-caster Fighter 3 cannot take Craft Wondrous Item."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_feat_04",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_02', 'A_FEAT_04']): Non-caster Fighter 3 cannot take Craft Wondrous Item.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_FLAW_01_ZERO_COST_CATALOG_ITEM_ROD_OF_LORDLY_MIGHT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1000,
+      "hardened_objective": 1000,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Total gear + onyx cost (70000 gp) exceeds level 1 WBL cap (1000 gp)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_F1",
+          "level": 1,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "item_ids": [
+            "item:rod_of_lordly_might"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 16,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_01",
+            "detail": "Total gear + onyx cost (70000 gp) exceeds level 1 WBL cap (1000 gp).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399 (Table 12-4), p. 510",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 488 (Rod of Lordly Might market price 70,000 gp) & p. 399 (L1 WBL 1,000 gp)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_CATALOG_FLOOR",
+        "summary": "Reject or backfill catalog magic items whose dataset `cost_gp`/`price_gp` is 0; non-mundane items must satisfy cost_gp > 0."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_02_zero_cost_catalog_item",
+      "notes": "Blocked cleanly by Z3 prover (['A_WBL_01']): Catalog entry `item:rod_of_lordly_might` has `cost_gp: 0`, bypassing both `cat_price > 0` and the keyword check, letting a Level-1 Fighter equip a 70,000 gp rod for 0 gp.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_FLAW_02_ZERO_COST_CUSTOM_ITEM_BYPASSES_ALLOWLIST",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1000,
+      "hardened_objective": 1000,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "PC magic/slotted item 'Custom Winged Boots' (slot='feet') cannot bypass WBL with cost_gp=0."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_F2",
+          "level": 1,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Custom Winged Boots",
+              "slot": "feet",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 15,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_02",
+            "detail": "PC magic/slotted item 'Custom Winged Boots' (slot='feet') cannot bypass WBL with cost_gp=0.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399, p. 462, p. 468, pp. 500-546",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 399 & p. 548 (Magic Item Creation requires positive market/craft cost)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_SLOTTED_POSITIVE_PRICE",
+        "summary": "Every magic/slotted EquipmentClaim (any non-mundane slot or custom magic item) must have strictly positive `cost_gp > 0` regardless of name keywords."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_02_zero_cost_custom_item_allowlist",
+      "notes": "Blocked cleanly by Z3 prover (['A_WBL_02']): Custom non-catalog items outside the 11 hardcoded keywords (e.g., 'Custom Winged Boots' on feet slot) pass with `cost_gp=0`, bypassing WBL completely.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_FLAW_03_SINGLE_ITEM_EXCEEDS_HALF_WBL_CAP",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "severity": "MEDIUM",
+      "layer": "z3",
+      "unpatched_objective": 82500,
+      "hardened_objective": 54000,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_01_SINGLE_ITEM_HALF_CAP",
+          "delta_obj": 28500,
+          "pct_share_of_total": 100.0,
+          "prover_status": "PROVEN_LEGAL",
+          "missing_gate": "Enforce single-item ceiling `eq.cost_gp <= wbl_cap // 2` (54,000 gp at Level 12) for starting builds."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_F3",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "Manual of Gainful Exercise +3",
+              "slot": "slotless",
+              "cost_gp": 82500,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "tracked_assertions_count": 20,
+        "synthesized_alignment": "NG",
+        "synthesized_feat_schedule": [],
+        "synthesized_prestige_entries": {},
+        "total_cost_gp": 82500,
+        "unsat_core": []
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 399 (no more than half total wealth on any single item: 54,000 gp at L12)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_01_SINGLE_ITEM_HALF_CAP",
+        "summary": "Enforce single-item ceiling `eq.cost_gp <= wbl_cap // 2` (54,000 gp at Level 12) for starting builds."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_01_single_item_half_wbl_cap",
+      "notes": "Level-12 Fighter spends 82,500 gp (76.4% of 108,000 gp WBL) on a single item (`Manual of Gainful Exercise +3`), exceeding CRB p. 399's 50% single-item limit (54,000 gp).",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "flaw_id": "T39_FLAW_04_MASTERWORK_AND_BASE_ITEM_COST_OMITTED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 2650,
+      "hardened_objective": 2650,
+      "backprop_top_rules": [
+        {
+          "rule": "A_WBL_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "PC enhanced item '+1 Full Plate' (+1) requires cost >= 2650 gp (got 1000 gp; CRB p. 462/468)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T39_F4",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "items": [
+            {
+              "name": "+1 Full Plate",
+              "slot": "armor",
+              "cost_gp": 1000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 1,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": "heavy",
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 22,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_02",
+            "detail": "PC enhanced item '+1 Full Plate' (+1) requires cost >= 2650 gp (got 1000 gp; CRB p. 462/468).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399, p. 462, p. 468, pp. 500-546",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 151, p. 462 (Full Plate 1,500 gp + Masterwork 150 gp + +1 Armor 1,000 gp = 2,650 gp)",
+      "proposed_axiom": {
+        "axiom_id": "A_WBL_02_MWK_BASE_FLOOR",
+        "summary": "Require enhanced weapons to pay >= enh^2*2000 + 300 gp masterwork and enhanced armor to pay >= enh^2*1000 + 150 gp masterwork (+ base armor cost)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_wbl_02_missing_masterwork_base_cost",
+      "notes": "Blocked cleanly by Z3 prover (['A_WBL_02']): Enhanced item minimum price formula `(tot_enh ** 2) * mult` omits mandatory masterwork (+150/+300 gp) and base Full Plate (1,500 gp) cost, letting `+1 Full Plate` pass at 1,000 gp instead of 2,650 gp.",
+      "runtime_seconds": 0.0894
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_ANCHOR_DWARF_TRAITS_DRAWBACK_DISJOINT_ARTS",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 6,
+      "backprop_top_rules": [
+        {
+          "rule": "three_distinct_category_traits",
+          "delta_obj": 3,
+          "pct_share_of_total": 50.0,
+          "detail": "3 traits across distinct categories (Combat, Magic, Faith) unlocked by 1 drawback."
+        },
+        {
+          "rule": "two_disjoint_dwarf_arts",
+          "delta_obj": 2,
+          "pct_share_of_total": 33.33,
+          "detail": "2 Dwarf ARTs with pairwise disjoint `replaces_traits` sets."
+        },
+        {
+          "rule": "one_uc_drawback_cap",
+          "delta_obj": 1,
+          "pct_share_of_total": 16.67,
+          "detail": "1 Ultimate Campaign drawback (`meticulous`) granting +1 trait slot."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_ANCHOR_Dwarf_Drawback_3Traits_2DisjointARTs",
+          "level": 12,
+          "race": "Dwarf",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Power Attack",
+            "Weapon Focus",
+            "Iron Will",
+            "Toughness"
+          ],
+          "traits": [
+            "Reactionary",
+            "Magical Lineage",
+            "Fate's Favored"
+          ],
+          "drawbacks": [
+            "meticulous"
+          ],
+          "alternate_racial_traits": [
+            "ancient_enmity",
+            "barrow_scholar"
+          ]
+        },
+        "prover_status": "PROVEN_LEGAL",
+        "synthesized_alignment": "NE",
+        "computed_bab": 12,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "total_cost_gp": 0
+      },
+      "raw_citation": "APG Traits p. 326; Ultimate Campaign Drawbacks p. 64; ARG Dwarf ARTs",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "summary": "Anchor baseline: 1 Drawback + 3 distinct-category traits + 2 disjoint ARTs verified legal."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:t40_legal_traits_art_anchor",
+      "notes": "RAW-legal Dwarf build with 1 Drawback, 3 distinct-category traits, and 2 disjoint ARTs.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_BLK_01_THREE_TRAITS_WITHOUT_DRAWBACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MODIFIER_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Character selected 3 traits, exceeding cap 2 (valid_drawbacks=0; UC p. 65)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_B1",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "traits": [
+            "Reactionary",
+            "Magical Lineage",
+            "Fate's Favored"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MODIFIER_01",
+            "detail": "Character selected 3 traits, exceeding cap 2 (valid_drawbacks=0; UC p. 65).",
+            "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+            "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Campaign p. 64; APG p. 326 (2 traits standard without drawback)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "summary": "3 traits without a drawback exceeds cap 2."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_MODIFIER_01']): 3 traits without a drawback exceeds cap 2.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_BLK_02_TWO_DRAWBACKS_EXCEEDS_CAP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MODIFIER_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "At most 1 drawback allowed (selected 2; Ultimate Campaign p. 65)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_B2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "traits": [
+            "Reactionary",
+            "Magical Lineage",
+            "Fate's Favored"
+          ],
+          "drawbacks": [
+            "meticulous",
+            "anxious"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MODIFIER_01",
+            "detail": "At most 1 drawback allowed (selected 2; Ultimate Campaign p. 65).",
+            "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+            "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Ultimate Campaign p. 64 (max 1 drawback)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "summary": "2 drawbacks exceeds standard max 1 drawback."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_MODIFIER_01']): 2 drawbacks exceeds standard max 1 drawback.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_BLK_03_TWO_MAGIC_CATEGORY_TRAITS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_TRAIT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "At most 1 trait allowed in category 'magic'; selected ['Magical Lineage', 'Magical Knack']."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_B3",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:wizard": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "traits": [
+            "Magical Lineage",
+            "Magical Knack"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_TRAIT_01",
+            "detail": "At most 1 trait allowed in category 'magic'; selected ['Magical Lineage', 'Magical Knack'].",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 326",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_trait_category_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide p. 326 (max 1 trait per trait category)",
+      "proposed_axiom": {
+        "axiom_id": "A_TRAIT_01",
+        "summary": "Two Magic-category traits (`Magical Lineage` + `Magical Knack`) rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_trait_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_TRAIT_01']): Two Magic-category traits (`Magical Lineage` + `Magical Knack`) rejected.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_BLK_04_CONFLICTING_HUMAN_ARTS_REPLACING_SKILLED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MODIFIER_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Alternate racial traits 'Aquatic Ancestry' and 'Comprehensive Education' both replace racial trait(s) ['skilled']."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_B4",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "alternate_racial_traits": [
+            "Aquatic Ancestry",
+            "Comprehensive Education"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MODIFIER_01",
+            "detail": "Alternate racial traits 'Aquatic Ancestry' and 'Comprehensive Education' both replace racial trait(s) ['skilled'].",
+            "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+            "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Race Guide (pairwise disjoint replaced base racial traits)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01",
+        "summary": "Two Human ARTs both replacing `skilled` rejected."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01",
+      "notes": "Blocked cleanly by Z3 prover (['A_MODIFIER_01']): Two Human ARTs both replacing `skilled` rejected.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_FLAW_01_DUAL_TALENT_REPLACES_BONUS_FEAT_STILL_GRANTS_SLOT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 2,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0,
+          "detail": "Feat 'Weapon Focus' (combat) must occupy an eligible odd-level general or matching class bonus slot."
+        },
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0,
+          "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus)."
+        },
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0,
+          "detail": "Feat 'Toughness' (general) must occupy an eligible odd-level general or matching class bonus slot."
+        },
+        {
+          "rule": "A_FEAT_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0,
+          "detail": "Feat 'Power Attack' (combat) must occupy an eligible odd-level general or matching class bonus slot."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_F1",
+          "level": 1,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 1
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "feats": [
+            "Power Attack",
+            "Weapon Focus",
+            "Toughness"
+          ],
+          "alternate_racial_traits": [
+            "Dual Talent"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 20,
+        "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Weapon Focus' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Toughness' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Power Attack' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Race Guide (ARG) p. 73 (Dual Talent replaces Skilled and Bonus Feat)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_ART_BONUS_FEAT",
+        "summary": "Set `race_bonus_feats = 0` when any selected ART includes `bonus_feat` in `replaces_traits`."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01_art_bonus_feat_leak",
+      "notes": "Blocked cleanly by Z3 prover (['A_FEAT_02', 'A_FEAT_02', 'A_FEAT_02', 'A_FEAT_02']): Human Fighter 1 taking `Dual Talent` (replaces `bonus_feat`) still receives `race_bonus_feats = 1` at line 2157, allowing 3 feats at Level 1 instead of 2.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_FLAW_02_CROSS_RACE_TRAIT_ELIGIBILITY_UNCHECKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_TRAIT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Race trait 'Acknowledged Scion (Dhampir)' requires race in ['dhampir'] (character is 'Human')."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_F2",
+          "level": 12,
+          "race": "Human",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "traits": [
+            "Acknowledged Scion (Dhampir)"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_TRAIT_01",
+            "detail": "Race trait 'Acknowledged Scion (Dhampir)' requires race in ['dhampir'] (character is 'Human').",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 326",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_trait_category_rejected",
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Advanced Player's Guide (APG) p. 331 & Ultimate Campaign p. 51 (Race traits require matching race)",
+      "proposed_axiom": {
+        "axiom_id": "A_TRAIT_01_RACE_MATCH",
+        "summary": "When `trait_category == 'race'`, verify that `spec.race` matches the trait's required race unless character has Adopted."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_trait_01_race_trait_mismatch",
+      "notes": "Blocked cleanly by Z3 prover (['A_TRAIT_01']): Human Fighter 12 selects Dhampir-only race trait `Acknowledged Scion (Dhampir)` without Dhampir race or Adopted trait, passing because Z3 ignores race restrictions on race traits.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_FLAW_03_EMPTY_REPLACES_TRAITS_AASIMAR_HERITAGE_STACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MODIFIER_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Alternate racial traits 'Agathion-Blooded (Idyllkin)' and 'Angel-Blooded (Angelkin)' both replace racial trait(s) ['variant_heritage']."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_F3",
+          "level": 12,
+          "race": "Aasimar",
+          "alignment": null,
+          "class_levels": {
+            "class:paladin": 12
+          },
+          "base_abilities": {
+            "str": 14,
+            "dex": 14,
+            "con": 14,
+            "int": 12,
+            "wis": 12,
+            "cha": 10
+          },
+          "alternate_racial_traits": [
+            "Agathion-Blooded (Idyllkin)",
+            "Angel-Blooded (Angelkin)",
+            "Archon-Blooded (Lawbringers)",
+            "Azata-Blooded (Musetouched)",
+            "Garuda-Blooded (Plumekith)"
+          ]
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 26,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MODIFIER_01",
+            "detail": "Alternate racial traits 'Agathion-Blooded (Idyllkin)' and 'Angel-Blooded (Angelkin)' both replace racial trait(s) ['variant_heritage'].",
+            "source_book": "Ultimate Campaign / Advanced Race Guide / Pathfinder Unchained",
+            "page_ref": "UC p. 65; ARG p. 11; PU p. 40",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Blood of Angels p. 20-23 (Aasimar variant heritages are mutually exclusive replacements for base Aasimar heritage)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_ART_HERITAGE_MUTEX",
+        "summary": "Populate `replaces_traits` for all 1,001 empty-replacement ARTs (including racial heritages) so mutually exclusive heritages cannot stack."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01_art_empty_replaces_conflict",
+      "notes": "Blocked cleanly by Z3 prover (['A_MODIFIER_01']): Aasimar Paladin 12 stacks 5 mutually exclusive variant racial heritages simultaneously because 1,001 of 1,642 ARTs in `alternate_racial_traits.json` have `replaces_traits: []`.",
+      "runtime_seconds": 0.1388
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "flaw_id": "T40_FLAW_04_FCB_CATALOG_DEAD_CODE_WRONG_RACE_AND_DOUBLE_DIP",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 24,
+      "hardened_objective": 24,
+      "backprop_top_rules": [
+        {
+          "rule": "A_SKILL_02",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "detail": "Total skill ranks spent (36) exceeds total character skill-rank budget (CRB p. 86)."
+        }
+      ],
+      "minimal_witness": {
+        "spec": {
+          "name": "T40_F4",
+          "level": 12,
+          "race": "Elf",
+          "alignment": null,
+          "class_levels": {
+            "class:fighter": 12
+          },
+          "base_abilities": {
+            "str": 16,
+            "dex": 14,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 10
+          },
+          "skill_ranks": {
+            "Climb": 12,
+            "Swim": 12,
+            "Perception": 12
+          }
+        },
+        "prover_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 20,
+        "catalog_racial_fcbs_count": 341,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_02",
+            "detail": "Total skill ranks spent (36) exceeds total character skill-rank budget (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86-88, p. 374",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Core Rulebook (CRB) p. 31 & Advanced Race Guide (ARG) (1 FCB per level, race/class must match)",
+      "proposed_axiom": {
+        "axiom_id": "A_MODIFIER_01_FCB_GATE",
+        "summary": "Add per-level `fcb_selections` to `BuildSpec`, enforce 1 FCB choice per level (never +1 HP and +1 Skill together), and validate race+class against `catalog.racial_fcbs`."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:a_modifier_01_fcb_dead_catalog_unverified",
+      "notes": "Blocked cleanly by Z3 prover (['A_SKILL_02']): `catalog.racial_fcbs` (341 entries) is loaded at startup and never referenced in `verify_build_z3`; combined with missing skill-budget conservation, an Elf Fighter 12 (24-rank budget) claims 36 skill ranks (+12 Human/FCB overflow).",
+      "runtime_seconds": 0.1388
+    }
+  ]
+}

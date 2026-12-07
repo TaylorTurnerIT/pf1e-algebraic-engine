@@ -76,8 +76,20 @@ def resolvedAlignmentReq (c : ClassLevelEntry) : AlignmentReq :=
 def derivedNonPrestigeHitDice (classes : List ClassLevelEntry) : Nat :=
   classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + c.levels else acc) 0
 
-def derivedNonPrestigeBab (classes : List ClassLevelEntry) : Nat :=
-  classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + babForLevels (resolvedBabRate c) c.levels else acc) 0
+/-- Pathfinder Unchained p. 91: Quarter-point BAB weights (`full=4, med=3, low=2`). -/
+def babQuarterWeight : BabRate → Nat
+  | .full => 4
+  | .med => 3
+  | .low => 2
+
+/-- Non-prestige BAB computed either via standard per-class flooring or Unchained fractional quarters. -/
+def derivedNonPrestigeBab (classes : List ClassLevelEntry) (useFractional : Bool := false) : Nat :=
+  if useFractional then
+    let quarters := classes.foldl (fun acc c =>
+      if !resolvedIsPrestige c then acc + babQuarterWeight (resolvedBabRate c) * c.levels else acc) 0
+    quarters / 4
+  else
+    classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + babForLevels (resolvedBabRate c) c.levels else acc) 0
 
 /-- ARCH-01 + CRACK-09 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
     and `unchainedMonkCompatible` for Unchained Monk compatibility. -/
@@ -100,12 +112,6 @@ def effectiveReplaced (arch : ArchetypeSpec) : List String :=
 
 def listsDisjoint [DecidableEq α] (xs ys : List α) : Bool :=
   xs.all (fun x => !ys.contains x)
-
-def asciiCharLower (c : Char) : Char :=
-  if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c
-
-def asciiLower (s : String) : String :=
-  String.ofList (s.toList.map asciiCharLower)
 
 /-- CRACK-09 fix: Case-insensitive class & `baseClassId` comparison for archetype conflict checking. -/
 def sameArchetypeBaseClass (a1 a2 : ArchetypeSpec) : Bool :=
@@ -332,7 +338,8 @@ def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
 def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
   blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
 
-/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 hardened whole-build certificate verified directly by Lean 4's kernel. -/
+/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2 hardened whole-build certificate
+    verified directly by Lean 4's kernel. -/
 structure BuildCertificate where
   alignment : Alignment
   classLevels : List ClassLevelEntry
@@ -349,14 +356,25 @@ structure BuildCertificate where
   spellCasts : List SpellCastClaim := []
   totalGoldSpent : Nat
   wblCap : Nat
+  useFractionalBonuses : Bool := false
+  baseAbilities : List (String × Nat) := []
+  inherentBonuses : List (String × Nat) := []
+  skillRanks : List (String × Nat) := []
+  itemCosts : List Int := []
   deriving Repr, DecidableEq
 
 def totalClassLevels (classes : List ClassLevelEntry) : Nat :=
   classes.foldl (fun acc c => acc + c.levels) 0
 
-def maxBabAtLevel (classes : List ClassLevelEntry) (lvl : Nat) : Nat :=
-  let raw := classes.foldl (fun acc c => acc + babForLevels (resolvedBabRate c) (min c.levels lvl)) 0
-  min lvl raw
+/-- Maximum BAB achievable at level `lvl` under standard flooring or Unchained fractional progression. -/
+def maxBabAtLevel (classes : List ClassLevelEntry) (lvl : Nat) (useFractional : Bool := false) : Nat :=
+  if useFractional then
+    let quarters := classes.foldl (fun acc c =>
+      acc + babQuarterWeight (resolvedBabRate c) * (min c.levels lvl)) 0
+    min lvl (quarters / 4)
+  else
+    let raw := classes.foldl (fun acc c => acc + babForLevels (resolvedBabRate c) (min c.levels lvl)) 0
+    min lvl raw
 
 def countMilestonesLe (milestones : List Nat) (lv : Nat) : Nat :=
   milestones.foldl (fun acc m => if m ≤ lv then acc + 1 else acc) 0
@@ -374,23 +392,54 @@ def classBonusFeatsUpTo (cid : String) (clvl : Nat) : Nat :=
   | "class:eldritch_knight" => countMilestonesLe [1, 5, 9] clvl
   | _ => 0
 
-def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : Nat) : Nat :=
+def stripClassPrefix (s : String) : String :=
+  match s.toList with
+  | 'c' :: 'l' :: 'a' :: 's' :: 's' :: ':' :: rest => String.ofList rest
+  | _ => s
+
+def isBonusFeatReplacementForClass (c : ClassLevelEntry) (fid : String) : Bool :=
+  let lf := asciiLower fid
+  let short := asciiLower (stripClassPrefix c.classId)
+  let shortAlt := if short == "unchained_monk" then "monk" else short
+  lf == "class_feature:" ++ short ++ ":bonus_feats" ||
+  lf == "class_feature:" ++ short ++ ":bonus_feat" ||
+  lf == "class_feature:" ++ shortAlt ++ ":bonus_feats" ||
+  lf == "class_feature:" ++ shortAlt ++ ":bonus_feat" ||
+  lf == "bonus_feats" ||
+  lf == "bonus_feat"
+
+def archetypeAppliesToClass (c : ClassLevelEntry) (a : ArchetypeSpec) : Bool :=
+  c.levels > 0 &&
+  (asciiLower c.className == asciiLower a.baseClass ||
+   (a.baseClassId != "" && asciiLower c.classId == asciiLower a.baseClassId) ||
+   (c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk"))
+
+/-- Returns true when any active archetype on class `c` replaces its bonus feat feature. -/
+def classBonusFeatsSuppressed (c : ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
+  archs.any fun a =>
+    archetypeAppliesToClass c a &&
+    (effectiveReplaced a).any (isBonusFeatReplacementForClass c)
+
+/-- Cumulative feat slot budget up to character level `k`, suppressing class bonus feats replaced by archetypes. -/
+def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : Nat)
+    (archs : List ArchetypeSpec := []) : Nat :=
   let effK := min totalLvl k
   let genFeats := (effK + 1) / 2
   let clsFeats := classes.foldl (fun acc c =>
     let effCl := if resolvedIsPrestige c then min c.levels (effK - 1) else min c.levels effK
-    acc + classBonusFeatsUpTo c.classId effCl) 0
+    if classBonusFeatsSuppressed c archs then acc
+    else acc + classBonusFeatsUpTo c.classId effCl) 0
   genFeats + raceBonusFeats + clsFeats
 
 /-- Decidable whole-build legality predicate deriving class restrictions, canonical alignments,
     non-duplicate classes, coupled prestige entries, feat schedule budgets/BAB/stats, traits cap,
-    base features, archetype applicability, and spell casting inside Lean 4. -/
+    base features, archetype applicability, ability/skill caps, non-negative item costs, and spell casting inside Lean 4. -/
 def buildCertificateLegal (b : BuildCertificate) : Bool :=
   let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
   let activePrestige := activeClasses.filter resolvedIsPrestige
   let totalLvl := totalClassLevels b.classLevels
   let baseFeats := derivedBaseFeatures b.classLevels
-  let preBab := derivedNonPrestigeBab b.classLevels
+  let preBab := derivedNonPrestigeBab b.classLevels b.useFractionalBonuses
   let preHd := derivedNonPrestigeHitDice b.classLevels
   let abilityAt := fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4
   let hasNamedPrestigeEntries := b.prestigeEntries.any (fun pe => pe.classId != "")
@@ -402,8 +451,17 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   archetypesMatchSelectedClasses b.classLevels b.archetypes &&
   archetypeListLegal b.archetypes &&
   b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
+  b.baseAbilities.all (fun (_, v) => v ≤ 25) &&
+  b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
+  b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
+  b.itemCosts.all (fun c => c ≥ 0) &&
   (b.raceBonusFeats ≤ 1) &&
-  featScheduleLegal (maxBabAtLevel b.classLevels) abilityAt (slotBudgetAt b.classLevels b.raceBonusFeats totalLvl) b.scheduledFeats &&
+  featScheduleLegalWithAbilities
+    (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
+    abilityAt
+    (fun k => slotBudgetAt b.classLevels b.raceBonusFeats totalLvl k b.archetypes)
+    b.baseAbilities
+    b.scheduledFeats &&
   b.scheduledFeats.all (fun f => f.takenLevel ≤ totalLvl) &&
   traitsLegalWithDrawbacks b.drawbacks b.traits &&
   slotsLegal b.equippedSlots &&
@@ -553,5 +611,131 @@ theorem spoofed_granted_feature_rejected :
         totalGoldSpent := 0
         wblCap := 10500 } = false := by
   decide
+
+/-! ### CEGAR Round-2 Differential Soundness Theorems (`T46`) -/
+
+/-- T46_DIFF_FRAC_BAB_HELLKNIGHT: Pathfinder Unchained fractional BAB recovers `preEntryBab = 5`
+    for `Fighter 1 / Cleric 2 / Rogue 2 / Druid 2` (vs `4` under standard per-class flooring). -/
+theorem fractional_bab_recovers_hellknight_entry :
+    let preClasses : List ClassLevelEntry :=
+      [ { classId := "class:fighter", className := "Fighter", levels := 1 }
+      , { classId := "class:cleric", className := "Cleric", levels := 2 }
+      , { classId := "class:rogue", className := "Rogue", levels := 2 }
+      , { classId := "class:druid", className := "Druid", levels := 2 }
+      ]
+    derivedNonPrestigeBab preClasses false = 4 ∧
+    derivedNonPrestigeBab preClasses true = 5 := by
+  decide
+
+/-- T46_DIFF_FRAC_BAB_POWER_ATTACK: Unchained fractional BAB gives `Cleric 1 / Wizard 1 / Rogue 1 / Druid 1`
+    a non-zero BAB (`1` at L1 cap, `2 >= 1` total) qualifying for `Power Attack` (vs `0` standard). -/
+theorem fractional_bab_recovers_power_attack_bab :
+    let classes : List ClassLevelEntry :=
+      [ { classId := "class:cleric", className := "Cleric", levels := 1 }
+      , { classId := "class:wizard", className := "Wizard", levels := 1 }
+      , { classId := "class:rogue", className := "Rogue", levels := 1 }
+      , { classId := "class:druid", className := "Druid", levels := 1 }
+      ]
+    maxBabAtLevel classes 4 false = 0 ∧
+    maxBabAtLevel classes 1 true = 1 ∧
+    maxBabAtLevel classes 4 true = 2 ∧
+    derivedNonPrestigeBab classes true ≥ 1 := by
+  decide
+
+/-- T46_DIFF_PACT_WIZARD_5_BONUS_FEAT: Pact Wizard 5 replacing `class_feature:wizard:bonus_feats`
+    loses its L5 Wizard bonus feat slot (`5 -> 4` total slots with Human bonus feat). -/
+theorem pact_wizard_loses_l5_bonus_feat :
+    let wiz5 : List ClassLevelEntry :=
+      [{ classId := "class:wizard", className := "Wizard", levels := 5 }]
+    let pactWiz : ArchetypeSpec :=
+      { id := "archetype:wizard:pact-wizard-haunted-heroes"
+        baseClass := "Wizard"
+        baseClassId := "class:wizard"
+        replaces := ["class_feature:wizard:bonus_feats"]
+        alters := ["class_feature:wizard:spells"] }
+    slotBudgetAt wiz5 1 5 5 [] = 5 ∧
+    slotBudgetAt wiz5 1 5 5 [pactWiz] = 4 ∧
+    classBonusFeatsSuppressed { classId := "class:wizard", className := "Wizard", levels := 5 } [pactWiz] = true := by
+  decide
+
+private theorem all_and_false_right (a b : Bool) (hb : b = false) : (a && b) = false := by
+  cases a <;> simp [hb]
+
+/-- T46_DIFF_BASE_STR_26_ILLEGAL: Any `BuildCertificate` with a `baseAbilities` entry `> 25` is rejected. -/
+theorem base_ability_over_25_rejected
+    (b : BuildCertificate) (ab : String) (v : Nat)
+    (hmem : (ab, v) ∈ b.baseAbilities) (hover : v > 25) :
+    buildCertificateLegal b = false := by
+  have hbad : b.baseAbilities.all (fun p => decide (p.2 ≤ 25)) = false := by
+    rw [List.all_eq_false]
+    refine ⟨(ab, v), hmem, ?_⟩
+    simp only [decide_eq_true_eq]
+    omega
+  unfold buildCertificateLegal
+  simp only [hbad, Bool.and_false, Bool.false_and]
+
+/-- T46_DIFF_INHERENT_STR_6_ILLEGAL: Any `BuildCertificate` with an `inherentBonuses` entry `> 5` is rejected. -/
+theorem inherent_bonus_over_5_rejected
+    (b : BuildCertificate) (ab : String) (v : Nat)
+    (hmem : (ab, v) ∈ b.inherentBonuses) (hover : v > 5) :
+    buildCertificateLegal b = false := by
+  have hbad : b.inherentBonuses.all (fun p => decide (p.2 ≤ 5)) = false := by
+    rw [List.all_eq_false]
+    refine ⟨(ab, v), hmem, ?_⟩
+    simp only [decide_eq_true_eq]
+    omega
+  unfold buildCertificateLegal
+  simp only [hbad, Bool.and_false, Bool.false_and]
+
+/-- T46_DIFF_SKILL_RANKS_OVER_LEVEL: Any `BuildCertificate` with `skillRanks > totalLvl` is rejected. -/
+theorem skill_ranks_over_total_level_rejected
+    (b : BuildCertificate) (sk : String) (r : Nat)
+    (hmem : (sk, r) ∈ b.skillRanks) (hover : r > totalClassLevels b.classLevels) :
+    buildCertificateLegal b = false := by
+  have hbad : b.skillRanks.all (fun p => decide (p.2 ≤ totalClassLevels b.classLevels)) = false := by
+    rw [List.all_eq_false]
+    refine ⟨(sk, r), hmem, ?_⟩
+    simp only [decide_eq_true_eq]
+    omega
+  unfold buildCertificateLegal
+  simp only [hbad, Bool.and_false, Bool.false_and]
+
+/-- T46_DIFF_NEGATIVE_COST_ITEM: Any `BuildCertificate` with a negative `itemCosts` entry is rejected. -/
+theorem negative_item_cost_rejected
+    (b : BuildCertificate) (c : Int)
+    (hmem : c ∈ b.itemCosts) (hneg : c < 0) :
+    buildCertificateLegal b = false := by
+  have hbad : b.itemCosts.all (fun x => decide (x ≥ 0)) = false := by
+    rw [List.all_eq_false]
+    refine ⟨c, hmem, ?_⟩
+    simp only [decide_eq_true_eq]
+    omega
+  unfold buildCertificateLegal
+  simp only [hbad, Bool.and_false, Bool.false_and]
+
+/-- T46_DIFF_DEX10_DODGE_FIGHTER: Any `BuildCertificate` with non-empty `baseAbilities` and a
+    scheduled feat whose `requiredAbilities` entry fails `lookupAbility + takenLevel / 4 >= reqVal` is rejected. -/
+theorem feat_ability_prereq_unmet_rejected
+    (b : BuildCertificate) (f : ScheduledFeat) (ab : String) (reqVal : Nat)
+    (hne : b.baseAbilities ≠ [])
+    (hf : f ∈ b.scheduledFeats)
+    (hreq : (ab, reqVal) ∈ f.requiredAbilities)
+    (hlow : lookupAbility b.baseAbilities ab + f.takenLevel / 4 < reqVal) :
+    buildCertificateLegal b = false := by
+  have hpr : featAbilityPrereqsMet b.baseAbilities f.takenLevel f.requiredAbilities = false :=
+    feat_ability_prereqs_reject_low_stat b.baseAbilities f.takenLevel f.requiredAbilities ab reqVal hne hreq hlow
+  have hsched : featScheduleLegalWithAbilities
+      (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
+      (fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4)
+      (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes)
+      b.baseAbilities
+      b.scheduledFeats = false := by
+    unfold featScheduleLegalWithAbilities
+    apply all_and_false_right
+    rw [List.all_eq_false]
+    refine ⟨f, hf, ?_⟩
+    simp [hpr]
+  unfold buildCertificateLegal
+  simp only [hsched, Bool.and_false, Bool.false_and]
 
 end PF1e

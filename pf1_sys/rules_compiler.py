@@ -70,12 +70,33 @@ CACHE_PATH = Path("out/pf1_system_index.json")
 # ============================================================================
 
 STACKING_BONUS_TYPES = frozenset({"untyped", "dodge", "circumstance", "penalty", "racial", ""})
+_POSITIVE_STACKING_TYPES = frozenset({"untyped", "dodge", "circumstance", "racial", ""})
+_ABILITY_TARGETS = frozenset({"str", "dex", "con", "int", "wis", "cha"})
+_STACKING_TYPE_RANK = {
+    "dodge": 0,
+    "untyped": 1,
+    "": 1,
+    "circumstance": 2,
+    "racial": 3,
+}
 
 _TYPE_NORMALIZE = {
     "enhancement": "enh",
     "enh": "enh",
     "natural": "nac",
     "nac": "nac",
+    "naturalarmor": "nac",
+    "natural_armor": "nac",
+    "natural armor": "nac",
+    "naturalarmorenhancement": "natural_armor_enhancement",
+    "natural_armor_enhancement": "natural_armor_enhancement",
+    "natural armor enhancement": "natural_armor_enhancement",
+    "armorenhancement": "armor_enhancement",
+    "armor_enhancement": "armor_enhancement",
+    "armor enhancement": "armor_enhancement",
+    "shieldenhancement": "shield_enhancement",
+    "shield_enhancement": "shield_enhancement",
+    "shield enhancement": "shield_enhancement",
     "deflect": "deflection",
     "deflection": "deflection",
     "resistance": "resist",
@@ -112,11 +133,13 @@ class BonusEntry:
 
 class BonusLedger:
     """
-    Algebraic Join-Semilattice over PF1e bonus types (CRB p. 208 + Paizo FAQ + pf1-core):
-      - `untyped`, `dodge`, `circumstance`, `penalty`, `racial` -> sum, EXCEPT:
-          * same named `source` on the same `(target, btype)` takes max(+) / min(-)
-          * same `ability_source` for `untyped` bonuses on the same `target` takes max(+) (Paizo FAQ)
-      - Every named type (`enh`, `deflection`, `nac`, `resist`, `morale`, ...) -> max(+) + min(-)
+    Algebraic Join-Semilattice over PF1e bonus types (CRB p. 208 + Paizo FAQ + BonusAlgebra.lean):
+      - `untyped`, `dodge`, `circumstance`, `racial` -> sum across distinct sources, EXCEPT:
+          * same named `source` across ALL stacking types takes max(+)
+          * same `ability_source` across ALL stacking types on the same `target` takes max(+) (Paizo FAQ)
+      - Penalties (`value < 0`) across ALL bonus types -> same `source` takes min(-); distinct sources sum
+      - Positive `inherent` bonuses on ability targets (`str`..`cha`) are clamped at +5
+      - Every named non-stacking type (`enh`, `deflection`, `nac`, `resist`, `morale`, ...) -> max(+)
     Tracks shadowed/wasted bonuses so the Gear/Buff Optimizer never wastes GP or spell slots.
     """
 
@@ -137,46 +160,44 @@ class BonusLedger:
         self.entries.append(BonusEntry(target.strip(), nt, float(value), source, ability_source.strip().lower()))
 
     def total(self, target: str) -> float:
-        by_type: Dict[str, List[BonusEntry]] = {}
+        tgt_norm = target.strip()
+        tgt_is_ability = tgt_norm.lower() in _ABILITY_TARGETS
+
+        non_stack: Dict[str, float] = {}
+        stack_by_src: Dict[str, Tuple[str, Optional[str], float]] = {}
+        neg_by_src: Dict[str, float] = {}
+
         for e in self.entries:
-            if e.target == target:
-                by_type.setdefault(e.btype, []).append(e)
-        tot = 0.0
-        for bt, lst in by_type.items():
-            if bt in STACKING_BONUS_TYPES:
-                if bt == "penalty":
-                    # Same-source penalties do not stack; different sources do.
-                    by_src: Dict[str, List[float]] = {}
-                    for e in lst:
-                        by_src.setdefault(e.source, []).append(e.value)
-                    for vals in by_src.values():
-                        tot += min(vals) if any(v < 0 for v in vals) else max(vals)
-                else:
-                    # Deduplicate same named source AND (for untyped) same ability_source per Paizo FAQ!
-                    by_key: Dict[str, List[float]] = {}
-                    for idx_e, e in enumerate(lst):
-                        if bt in ("untyped", "") and e.ability_source:
-                            k = f"ab:{e.ability_source}"
-                        elif e.source:
-                            k = f"src:{e.source}"
+            if e.target != tgt_norm:
+                continue
+            if e.value > 0:
+                cval = 5.0 if (e.btype == "inherent" and tgt_is_ability and e.value > 5.0) else e.value
+                if e.btype in _POSITIVE_STACKING_TYPES:
+                    bt = "untyped" if e.btype == "" else e.btype
+                    ab_opt: Optional[str] = e.ability_source if e.ability_source else None
+                    if e.source not in stack_by_src:
+                        stack_by_src[e.source] = (bt, ab_opt, cval)
+                    else:
+                        old_bt, old_ab, old_val = stack_by_src[e.source]
+                        new_bt = bt if _STACKING_TYPE_RANK[bt] <= _STACKING_TYPE_RANK[old_bt] else old_bt
+                        if old_ab is None:
+                            new_ab = ab_opt
+                        elif ab_opt is None:
+                            new_ab = old_ab
                         else:
-                            k = f"anon:{idx_e}"
-                        by_key.setdefault(k, []).append(e.value)
-                    for vals in by_key.values():
-                        pos = [v for v in vals if v > 0]
-                        neg = [v for v in vals if v < 0]
-                        if pos:
-                            tot += max(pos)
-                        if neg:
-                            tot += min(neg)
-            else:
-                pos = [e.value for e in lst if e.value > 0]
-                neg = [e.value for e in lst if e.value < 0]
-                if pos:
-                    tot += max(pos)
-                if neg:
-                    tot += min(neg)
-        return tot
+                            new_ab = min(old_ab, ab_opt)
+                        stack_by_src[e.source] = (new_bt, new_ab, max(old_val, cval))
+                else:
+                    non_stack[e.btype] = max(non_stack.get(e.btype, 0.0), cval)
+            elif e.value < 0:
+                neg_by_src[e.source] = min(neg_by_src.get(e.source, 0.0), e.value)
+
+        collapsed: Dict[Tuple[str, str], float] = {}
+        for src, (bt, ab_opt, val) in stack_by_src.items():
+            bkey = ("ab", ab_opt) if ab_opt is not None else ("src", f"{bt}:{src}")
+            collapsed[bkey] = max(collapsed.get(bkey, 0.0), val)
+
+        return float(sum(non_stack.values()) + sum(collapsed.values()) + sum(neg_by_src.values()))
 
     def wasted_bonuses(self) -> List[Dict[str, Any]]:
         """Returns all positive bonuses partially or fully shadowed by a same-type bonus on the same target."""

@@ -80,14 +80,37 @@ def avg_dice(expr: str) -> float:
     return float(m.group(1)) if m else 0.0
 
 
+_BLUDGEONING_TOKENS = (
+    "rock", "boulder", "stone", "sling", "slam", "tail", "mace", "club", "hammer",
+    "flail", "hoof", "tentacle", "fist", "wing", "morningstar", "staff", "unarmed",
+    "gauntlet", "cestus", "sap",
+)
+_PIERCING_TOKENS = (
+    "bite", "gore", "sting", "spear", "arrow", "bow", "dagger", "rapier", "horn",
+    "tusk", "javelin", "short sword", "shortsword", "bolt", "lance", "trident",
+    "dart", "pick", "crossbow", "longbow", "shortbow",
+)
+_SLASHING_TOKENS = (
+    "sword", "axe", "claw", "talon", "glaive", "guisarme", "halberd", "scimitar",
+    "falchion", "kukri", "scythe", "whip", "kama", "sickle", "glaive", "blade",
+)
+
+
 def _infer_dmg_type(name: str, dmg_blob: str) -> str:
+    nl = (name or "").lower()
+    if any(k in nl for k in _BLUDGEONING_TOKENS):
+        return "bludgeoning"
+    if any(k in nl for k in _PIERCING_TOKENS):
+        return "piercing"
+    if any(k in nl for k in _SLASHING_TOKENS):
+        return "slashing"
     txt = f"{name} {dmg_blob}".lower()
     for e in ENERGY_TYPES:
-        if e in txt:
+        if re.search(rf"\b{e}\b", txt):
             return e
-    if any(k in txt for k in ("bite", "gore", "sting", "spear", "arrow", "bow", "dagger", "rapier", "horn", "tusk", "javelin", "short sword", "shortsword", "bolt")):
+    if any(k in txt for k in _PIERCING_TOKENS):
         return "piercing"
-    if any(k in txt for k in ("slam", "tail", "mace", "club", "hammer", "flail", "hoof", "tentacle", "fist", "wing", "morningstar", "staff")):
+    if any(k in txt for k in _BLUDGEONING_TOKENS):
         return "bludgeoning"
     return "slashing"
 
@@ -174,11 +197,19 @@ def parse_attack_line(
             touch_flag = bool(m.group(4)) or ("touch" in clause.lower())
             dmg_blob = m.group(5)
 
-            dmg = avg_dice(dmg_blob)
+            dmg_parts = re.split(r"\bplus\b", dmg_blob, maxsplit=1, flags=re.IGNORECASE)
+            primary_blob = dmg_parts[0].strip()
+            secondary_blob = dmg_parts[1].strip() if len(dmg_parts) > 1 else ""
+            bonus_dice_dmg = 0.0
+            if secondary_blob and any(re.search(rf"\b{e}\b", secondary_blob.lower()) for e in ENERGY_TYPES):
+                dmg = avg_dice(primary_blob)
+                bonus_dice_dmg = avg_dice(secondary_blob)
+            else:
+                dmg = avg_dice(dmg_blob)
             if dmg <= 0.0:
                 dmg = 3.5
             dtype = _infer_dmg_type(wname, dmg_blob)
-            mats = _extract_materials(f"{wname} {dmg_blob}", default_materials)
+            mats = _extract_materials(f"{wname} {dmg_blob}", default_materials, is_ranged=is_ranged)
             has_grab = "grab" in dmg_blob.lower()
             has_trip = "trip" in dmg_blob.lower()
             crit_m = 3.0 if ("x3" in dmg_blob.lower() or "×3" in dmg_blob.lower()) else 2.0
@@ -198,6 +229,7 @@ def parse_attack_line(
                             has_grab=has_grab,
                             has_trip=has_trip,
                             crit_mult=crit_m,
+                            bonus_dice_dmg=round(bonus_dice_dmg, 2),
                         )
                     )
 
@@ -489,10 +521,12 @@ def parse_defenses(row: Dict[str, Any], ctype: str, abilities: Dict[str, Optiona
     dr_str = str(row.get("DR") or "")
     dr_amt = 0
     dr_bypass: Set[str] = set()
+    dr_bypass_all = False
     m_dr = re.search(r"(\d+)\s*/\s*([^,;]+)", dr_str)
     if m_dr:
         dr_amt = int(m_dr.group(1))
         byp_raw = m_dr.group(2).lower()
+        dr_bypass_all = bool(re.search(r"\band\b", byp_raw))
         for tok, norm in (
             ("cold iron", "cold_iron"),
             ("silver", "silver"),
@@ -586,9 +620,48 @@ def parse_defenses(row: Dict[str, Any], ctype: str, abilities: Dict[str, Optiona
     else:
         morale = 0.15
 
+    condition_immunities: Set[str] = set()
+    imm_src = f"{imm_str} {def_str} {sa_str}"
+    for tok, norm in (
+        ("poison", "poison"),
+        ("disease", "disease"),
+        ("paralysis", "paralysis"),
+        ("paralyzed", "paralyzed"),
+        ("mind-affecting", "mind_affecting"),
+        ("fear", "fear"),
+        ("sleep", "sleep"),
+        ("stun", "stunned"),
+        ("bleed", "bleed"),
+        ("death", "death"),
+        ("energy drain", "energy_drain"),
+        ("negative level", "negative_levels"),
+        ("nonlethal", "nonlethal"),
+        ("ability damage", "ability_damage"),
+        ("ability drain", "ability_drain"),
+    ):
+        if re.search(rf"\b{re.escape(tok)}\b", imm_src):
+            condition_immunities.add(norm)
+    if "paralysis" in condition_immunities:
+        condition_immunities.add("paralyzed")
+    if "energy_drain" in condition_immunities or "negative_levels" in condition_immunities:
+        condition_immunities.update({"energy_drain", "negative_level", "negative_levels"})
+    if ctype in ("undead", "construct") or "undead traits" in imm_str or "construct traits" in imm_str:
+        condition_immunities.update({
+            "mind_affecting", "bleed", "death", "disease", "paralysis", "paralyzed",
+            "poison", "sleep", "stun", "stunned", "nonlethal", "energy_drain",
+            "negative_level", "negative_levels", "ability_damage", "ability_drain",
+            "fatigued", "exhausted", "nauseated", "sickened",
+        })
+    elif ctype == "ooze" or "ooze traits" in imm_str:
+        condition_immunities.update({
+            "mind_affecting", "paralysis", "paralyzed", "poison", "sleep", "stun", "stunned",
+        })
+
     return {
         "dr_amount": dr_amt,
         "dr_bypass": frozenset(dr_bypass),
+        "dr_bypass_all": dr_bypass_all,
+        "condition_immunities": frozenset(condition_immunities),
         "sr": sr,
         "spell_immune": spell_immune,
         "energy_immune": energy_immune,
@@ -779,14 +852,22 @@ def load_bestiary_v2(
 
         melee_text = str(row.get("Melee") or "")
         ranged_text = str(row.get("Ranged") or "")
-        melee_full, melee_single = parse_attack_line(melee_text, is_ranged=False)
-        ranged_full, ranged_single = parse_attack_line(ranged_text, is_ranged=True)
-        ranged_range_sq = 12 if ranged_single is not None else 0
-
         sa_text = str(row.get("SpecialAttacks") or "")
         sabi_text = str(row.get("SpecialAbilities") or "")
         sla_text = str(row.get("SpellLikeAbilities") or "")
         sp_text = f"{row.get('SpellsKnown') or ''} {row.get('SpellsPrepared') or ''}"
+
+        melee_full, melee_single = parse_attack_line(melee_text, is_ranged=False)
+        ranged_full, ranged_single = parse_attack_line(ranged_text, is_ranged=True)
+        ranged_range_sq = 12 if ranged_single is not None else 0
+        if ranged_single is not None and ("rock" in ranged_single.name.lower() or "rock throwing" in sa_text.lower()):
+            m_rock_rng = re.search(r"rock\s+throwing\s*\((\d+)\s*-?\s*(?:ft\.?|foot)", sa_text, re.IGNORECASE)
+            if not m_rock_rng:
+                m_rock_rng = re.search(r"rock\s+throwing\s*\((\d+)\s*-?\s*(?:ft\.?|foot)", sabi_text, re.IGNORECASE)
+            if m_rock_rng:
+                ranged_range_sq = max(12, int(m_rock_rng.group(1)) // 5)
+            else:
+                ranged_range_sq = max(ranged_range_sq, 24)
 
         breath_aoes = parse_breath_weapon(sa_text, sabi_text, cr)
         sp_aoes, ctrls, heals, buffs, terrains = parse_spell_catalog(sla_text, sp_text, cr)
@@ -866,6 +947,12 @@ def load_bestiary_v2(
             tags.add("flyer")
         if has_sneak or "trip" in melee_text.lower() or ctype == "animal":
             tags.add("pack_flanker")
+        for c_imm in defs["condition_immunities"]:
+            tags.add(f"immune_{c_imm}")
+
+        extra_creature_kwargs: Dict[str, Any] = {}
+        if "condition_immunities" in CreatureV2.__dataclass_fields__:
+            extra_creature_kwargs["condition_immunities"] = defs["condition_immunities"]
 
         out[name] = CreatureV2(
             name=name,
@@ -896,6 +983,7 @@ def load_bestiary_v2(
             terrains=terrains,
             dr_amount=defs["dr_amount"],
             dr_bypass=defs["dr_bypass"],
+            dr_bypass_all=defs["dr_bypass_all"],
             energy_resist=defs["energy_resist"],
             energy_immune=defs["energy_immune"],
             sr=defs["sr"],
@@ -926,6 +1014,7 @@ def load_bestiary_v2(
             arch_w=arch_w,
             appearance=appearance,
             tags=frozenset(tags),
+            **extra_creature_kwargs,
         )
     return out
 

@@ -1,0 +1,1220 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.790935+00:00",
+  "original_book_verified": false,
+  "domain_id": 5,
+  "domain_slug": "action_economy_conditions",
+  "domain_title": "Action Economy & Conditions",
+  "runner_module": "pf1_sys.cegar_domains.domain_05",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T21",
+      "status": "OK",
+      "runtime_seconds": 0.4536,
+      "finding_count": 8,
+      "error": null
+    },
+    {
+      "target_id": "T22",
+      "status": "OK",
+      "runtime_seconds": 0.488,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T23",
+      "status": "OK",
+      "runtime_seconds": 0.4172,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T24",
+      "status": "OK",
+      "runtime_seconds": 0.3758,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T25",
+      "status": "OK",
+      "runtime_seconds": 0.4456,
+      "finding_count": 6,
+      "error": null
+    }
+  ],
+  "finding_count": 32,
+  "findings": [
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_ANCHOR_RAW_LEGAL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 7,
+      "hardened_objective": 7,
+      "backprop_top_rules": [
+        {
+          "rule": "twf_itwf_gtwf_offhand_chain",
+          "delta_obj": 3.0,
+          "pct_share_of_total": 42.86,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating TWF/ITWF/GTWF removes 3 off-hand attacks",
+          "proposed_axiom": "A_COMBAT_01"
+        },
+        {
+          "rule": "bab_12_iterative_progression",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 28.57,
+          "ablated_objective": 5.0,
+          "minimal_witness": "Dropping BAB +12->+6 removes 3rd iterative + GTWF tier",
+          "proposed_axiom": "A_LEVEL_01"
+        },
+        {
+          "rule": "boots_of_speed_haste_extra",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 14.29,
+          "ablated_objective": 6.0,
+          "minimal_witness": "Removing Haste removes 1 full-BAB extra attack",
+          "proposed_axiom": "A_COMBAT_02"
+        },
+        {
+          "rule": "gtwf_bab11_third_offhand",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 14.29,
+          "ablated_objective": 6.0,
+          "minimal_witness": "Removing GTWF removes 3rd off-hand attack",
+          "proposed_axiom": "A_FEAT_04"
+        }
+      ],
+      "minimal_witness": {
+        "build_name": "T21_Anchor_Fighter12_TWF_GTWF_Haste",
+        "z3_status": "PROVEN_LEGAL",
+        "computed_bab": 12,
+        "sim_routine_len": 7
+      },
+      "raw_citation": "CRB pp. 187, 136, 294 (Full Attack, GTWF, Haste)",
+      "proposed_axiom": "A_ATTACK_ECONOMY_01: cap manufactured full-attack count at iteratives + TWF/Flurry + max 1 Haste-family extra.",
+      "original_book_verified": false,
+      "root_cause_cluster": "t21_legal_anchor",
+      "notes": "L12 Fighter TWF/ITWF/GTWF + Haste verified PROVEN_LEGAL with 7 live attacks.",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P01B_HASTE_BOF_SIM_NONSTACK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 4,
+      "hardened_objective": 4,
+      "backprop_top_rules": [
+        {
+          "rule": "normalize_attack_routine_single_haste_break",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "base_iteratives": 3,
+        "active_extra_attack_buffs": 3,
+        "observed_routine_len": 4
+      },
+      "raw_citation": "CRB p. 294 / APG p. 205: Haste-family extra attacks never stack.",
+      "proposed_axiom": "Enforced in engine/sim.py:normalize_attack_routine via break after 1st haste_extra_attack_allowed.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_haste_gate_verified",
+      "notes": "normalize_attack_routine yielded 4 attacks (3 iteratives + 1 Haste) across 3 extra_attack buffs.",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P01_HASTE_SPEED_BOF_STACK_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 3,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule": "haste_speed_bof_mutual_exclusion",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "bab": 9,
+        "claimed_attack_count": 5,
+        "raw_max_attacks": 3,
+        "sources": [
+          "Boots of Speed (Haste)",
+          "+1 Speed Longsword",
+          "Blessing of Fervor"
+        ]
+      },
+      "raw_citation": "CRB p. 294 (Haste), p. 475 (Speed), APG p. 205 (Blessing of Fervor): none stack for extra attacks.",
+      "proposed_axiom": "A_ATTACK_ECONOMY_02: at most 1 extra attack from Haste/Speed/Blessing of Fervor; bind CombatRoutineClaim.attack_count <= bab_iteratives + 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "unbounded_attack_count_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for BAB+9 Cleric claiming 5 attacks via Speed + Haste + Blessing of Fervor.",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P02_FLURRY_PLUS_TWF_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 6,
+      "hardened_objective": 6,
+      "backprop_top_rules": [
+        {
+          "rule": "flurry_twf_mutual_exclusion",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "class": "class:unchained_monk:12",
+        "uses_twf": true,
+        "claimed_attack_count": 9,
+        "raw_max_without_ki": 6
+      },
+      "raw_citation": "CRB p. 57 / PU p. 15 / Paizo FAQ: Flurry of Blows cannot combine with Two-Weapon Fighting off-hand attacks.",
+      "proposed_axiom": "A_ATTACK_ECONOMY_03: Flurry of Blows and TWF off-hand attacks are mutually exclusive.",
+      "original_book_verified": false,
+      "root_cause_cluster": "flurry_twf_unconstrained_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for Unchained Monk 12 combining Flurry with TWF/ITWF/GTWF (9 attacks).",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P03A_NATURAL_ITERATIVES_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 3,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule": "natural_weapons_no_bab_iteratives",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "total_natural_attacks": 2,
+        "claimed_attack_count": 7,
+        "raw_max_attacks": 3
+      },
+      "raw_citation": "Bestiary 1 p. 301 / CRB p. 182: Natural attacks NEVER gain iterative attacks from high BAB.",
+      "proposed_axiom": "A_COMBAT_02: when has_manufactured=False, attack_count <= total_natural_attacks + (1 if haste_extra_kind=='natural_primary' else 0).",
+      "original_book_verified": false,
+      "root_cause_cluster": "unbounded_attack_count_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT when 2 natural weapons claimed 7 attacks (BAB iteratives + Haste).",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P03B_NATURAL_ITERATIVES_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 2,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule": "one_natural_attack_per_limb",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "input_limb_ids": [
+          "mouth",
+          "mouth",
+          "mouth"
+        ],
+        "haste_active": true,
+        "observed_routine_len": 2,
+        "raw_max_len": 2
+      },
+      "raw_citation": "Bestiary 1 p. 301: Each natural weapon limb attacks once per round (no BAB iteratives).",
+      "proposed_axiom": "In engine/sim.py:normalize_attack_routine, deduplicate natural attacks per distinct natural limb_id before Haste.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_natural_limb_dedup_missing",
+      "notes": "normalize_attack_routine allowed 2 Bite attacks on limb_id='mouth' (3 iteratives + 1 Haste).",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P03C_HASTE_SECONDARY_NATURAL_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 2,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_02_haste_blocks_secondary_natural",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_axioms": [
+          "A_COMBAT_02"
+        ],
+        "sim_secondary_with_haste_len": 1
+      },
+      "raw_citation": "CRB p. 294 & Natural Attack FAQ: Haste never adds an extra secondary natural attack.",
+      "proposed_axiom": "A_COMBAT_02 + CRB_HASTE_BLOCKS_SECONDARY_NATURAL (verified active in both Z3 and sim).",
+      "original_book_verified": false,
+      "root_cause_cluster": "haste_secondary_blocked",
+      "notes": "Z3=PROVEN_ILLEGAL_UNSAT, sim_len=1 (both cleanly block Haste on secondary naturals).",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "flaw_id": "T21_P04_RAPID_SHOT_MELEE_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4,
+      "hardened_objective": 4,
+      "backprop_top_rules": [
+        {
+          "rule": "rapid_shot_ranged_only",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "weapon_grip": "2h",
+        "feats": [
+          "Point-Blank Shot",
+          "Rapid Shot"
+        ],
+        "claimed_attack_count": 5,
+        "raw_max_melee_attacks": 4
+      },
+      "raw_citation": "CRB p. 132 (Rapid Shot): grants one extra attack per round with a ranged weapon only.",
+      "proposed_axiom": "A_ATTACK_ECONOMY_04: Rapid Shot bonus attack applies strictly to ranged weapons, never melee routines.",
+      "original_book_verified": false,
+      "root_cause_cluster": "unbounded_attack_count_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for 2H melee build claiming 5 attacks (Rapid Shot + Haste + 3 iteratives).",
+      "runtime_seconds": 0.4536
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_ANCHOR_RAW_LEGAL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 3,
+      "hardened_objective": 3,
+      "backprop_top_rules": [
+        {
+          "rule": "round1_own_turn_swift",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 33.33,
+          "ablated_objective": 2.0,
+          "minimal_witness": "Ablating R1 swift removes 1 swift/3-rounds",
+          "proposed_axiom": "A_COMBAT_04"
+        },
+        {
+          "rule": "round3_own_turn_swift",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 33.33,
+          "ablated_objective": 2.0,
+          "minimal_witness": "Ablating R3 swift removes 1 swift/3-rounds",
+          "proposed_axiom": "A_COMBAT_04"
+        },
+        {
+          "rule": "round2_offturn_immediate_debt",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "ablated_objective": 3.0,
+          "minimal_witness": "Ablating R1->R2 immediate removes 1 immediate (R2 swift remains 1)",
+          "proposed_axiom": "A_COMBAT_04"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "actions_in_3_rounds": 3,
+        "trace": "R1_swift(1) + R1_offturn_imm(1) + R2_swift_blocked(0) + R3_swift(1) = 3"
+      },
+      "raw_citation": "CRB p. 188 (Swift & Immediate Actions): strictly 1 swift or immediate action per round.",
+      "proposed_axiom": "A_COMBAT_04: swift_left + immediate_debt_next_turn <= 1 per round across TurnActionBudget.",
+      "original_book_verified": false,
+      "root_cause_cluster": "t22_legal_anchor",
+      "notes": "Z3=PROVEN_LEGAL; TurnActionBudget executed exactly 3 swift/immediate actions in 3 rounds.",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_P01A_IMMEDIATE_PLUS_SWIFT_Z3_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "A_COMBAT_04_immediate_consumes_next_swift",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_axioms": [
+          "A_COMBAT_04"
+        ]
+      },
+      "raw_citation": "CRB p. 188: an immediate action off-turn consumes next turn's swift action.",
+      "proposed_axiom": "A_COMBAT_04 (enforced in z3_legality_prover.py).",
+      "original_book_verified": false,
+      "root_cause_cluster": "swift_immediate_z3_verified",
+      "notes": "Z3 cleanly returned PROVEN_ILLEGAL_UNSAT on off-turn immediate + next-turn swift.",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_P01B_REACTIVE_SURGE_SWIFT_IMM_LEAK_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 2,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule": "reactive_surge_turn_ownership_check",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "offturn_aoo_surge_succeeded": true,
+        "next_turn_can_spend_swift_after_offturn_surge": false,
+        "same_turn_swift_plus_save_immediate_succeeded": false
+      },
+      "raw_citation": "CRB p. 188 / MA p. 15: off-turn immediate consumes next turn's swift; cannot spend swift + immediate on the same turn.",
+      "proposed_axiom": "A_COMBAT_04_SIM: try_mythic_reactive_surge must check active_actor_uid == unit.uid (not context_label); off-turn sets immediate_debt_next_turn, on-turn requires swift_left >= 1.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_swift_immediate_budget_leak",
+      "notes": "Live try_mythic_reactive_surge: off-turn attack surge left next-turn swift=False; same-turn swift + save immediate double-dip=False.",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_P02_IMMEDIATE_WHILE_FLAT_FOOTED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "flat_footed_blocks_immediate_in_budget",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "flat_footed_active": true,
+        "try_mythic_reactive_surge_while_ff": false,
+        "TurnActionBudget_spend_off_turn_immediate_while_ff": false
+      },
+      "raw_citation": "CRB p. 188 / p. 567: a flat-footed creature cannot take immediate actions.",
+      "proposed_axiom": "A_COMBAT_04_ENGINE: TurnActionBudget must reject spend_off_turn_immediate when flat_footed or !can_act().",
+      "original_book_verified": false,
+      "root_cause_cluster": "budget_condition_decoupling",
+      "notes": "try_mythic_reactive_surge blocked flat-footed (False), but TurnActionBudget.spend_off_turn_immediate() returned False.",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_P03_DOUBLE_QUICKEN_SPELL_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "quicken_spell_consumes_swift_budget",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "quickened_claims_in_round": 2,
+        "swift_budget_per_round": 1
+      },
+      "raw_citation": "CRB p. 131 (Quicken Spell) & p. 188: casting a quickened spell is a swift action; max 1 swift action per round.",
+      "proposed_axiom": "A_COMBAT_04: sum(1 for mm in metamagic_claims if 'quicken spell' in mm.metamagic_feats) + swifts_requested <= swift_budget.",
+      "original_book_verified": false,
+      "root_cause_cluster": "quicken_swift_uncoupled_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for 2 simultaneous Quicken Spell MetamagicClaims in one round.",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "flaw_id": "T22_P04_AMAZING_INITIATIVE_SPELL_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "A_MYTHIC_01_amazing_initiative_blocks_spells",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "sim_amazing_initiative_spell_allowed": false,
+        "sim_spell_blocks_stat": 1,
+        "z3_status": "PROVEN_ILLEGAL_UNSAT"
+      },
+      "raw_citation": "Mythic Adventures p. 15: Amazing Initiative extra standard action cannot be used to cast a spell.",
+      "proposed_axiom": "A_MYTHIC_01 (verified enforced in both verify_build_z3 and resolve_live_amazing_initiative).",
+      "original_book_verified": false,
+      "root_cause_cluster": "mythic_amazing_initiative_verified",
+      "notes": "Amazing Initiative spell blocked in both sim (allowed=False) and Z3 (PROVEN_ILLEGAL_UNSAT).",
+      "runtime_seconds": 0.488
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_ANCHOR_RAW_LEGAL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 19.5,
+      "hardened_objective": 19.5,
+      "backprop_top_rules": [
+        {
+          "rule": "haste_round1_prep_buff",
+          "delta_obj": 5.0,
+          "pct_share_of_total": 25.64,
+          "ablated_objective": 14.5,
+          "minimal_witness": "Ablating Haste drops 1 AC, 1 atk, 12 DPR",
+          "proposed_axiom": "A_CHRONO_01"
+        },
+        {
+          "rule": "mage_armor_hours_per_level",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 20.51,
+          "ablated_objective": 15.5,
+          "minimal_witness": "Ablating Mage Armor drops 4 armor AC",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "shield_min_per_level_self",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 20.51,
+          "ablated_objective": 15.5,
+          "minimal_witness": "Ablating Shield drops 4 shield AC",
+          "proposed_axiom": "A_SPELL_01"
+        },
+        {
+          "rule": "ring_deflection_and_cloak_res",
+          "delta_obj": 3.5,
+          "pct_share_of_total": 17.95,
+          "ablated_objective": 16.0,
+          "minimal_witness": "Ablating Ring+Cloak drops 2 deflection AC & 3 resistance saves",
+          "proposed_axiom": "A_WBL_01"
+        },
+        {
+          "rule": "heroism_10min_per_level",
+          "delta_obj": 3.0,
+          "pct_share_of_total": 15.38,
+          "ablated_objective": 16.5,
+          "minimal_witness": "Ablating Heroism drops 2 atk and 2 saves",
+          "proposed_axiom": "A_MODIFIER_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "buff_ac_gain": 11,
+        "buff_atk_gain": 3,
+        "save_gain": 5
+      },
+      "raw_citation": "CRB pp. 208, 294, 308, 342: distinct bonus types across duration tiers.",
+      "proposed_axiom": "A_MODIFIER_01 + A_STACKING_01: enforce distinct bonus types and pre-combat duration/action tiers.",
+      "original_book_verified": false,
+      "root_cause_cluster": "t23_legal_anchor",
+      "notes": "Z3=PROVEN_LEGAL; non-stacking pre-combat buff delta=19.5.",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_P01_ROUNDS_PER_LEVEL_ZERO_ACTION_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4.0,
+      "hardened_objective": 4.0,
+      "backprop_top_rules": [
+        {
+          "rule": "precombat_round_budget_and_duration_tier",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "rounds_per_level_spells_claimed": [
+          "Blessing of Fervor",
+          "Divine Power"
+        ],
+        "min_per_level_spells_claimed": [
+          "Shield of Faith"
+        ],
+        "precombat_rounds_spent": 0
+      },
+      "raw_citation": "CRB pp. 214, 183: rounds/level buffs require casting actions within seconds before combat and cannot all be active at 0 prep rounds.",
+      "proposed_axiom": "A_CHRONO_02: spells with duration <= rounds/level cannot be pre-buffed at 0 prep rounds; total pre-buff count <= prep_rounds.",
+      "original_book_verified": false,
+      "root_cause_cluster": "missing_duration_action_gate_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for L12 Cleric with 2 rounds/level buffs active simultaneously at 0 prep rounds.",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_P02_PERSONAL_SPELL_ON_ALLIES_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "personal_range_requires_share_spells",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "can_share_self_spell": false,
+        "ally_active_buffs_round2": [],
+        "ally_buff_ac_bonus": 0,
+        "ally_mirror_images": 0
+      },
+      "raw_citation": "CRB pp. 50, 272, 314, 342: Personal-range spells (Shield, Mirror Image, Divine Power) affect caster only (or Share Spells dependent).",
+      "proposed_axiom": "A_SPELL_06_SIM: in engine/sim.py buff resolution, Personal-range spells force self-only (+ Share Spells dependent) regardless of target_scope.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_personal_buff_scope_leak",
+      "notes": "NonDependentFighter (share_spells=False) received [] via BuffSpec(target_scope='allies').",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_P03A_SAME_TYPE_STACKING_Z3_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01_typed_max_only",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_axioms": [
+          "A_STACKING_01"
+        ]
+      },
+      "raw_citation": "CRB p. 208: same-type bonuses (morale + morale, deflection + deflection) do not stack.",
+      "proposed_axiom": "A_STACKING_01 (verified enforced in z3_legality_prover.py).",
+      "original_book_verified": false,
+      "root_cause_cluster": "typed_stacking_z3_verified",
+      "notes": "Z3 cleanly returned PROVEN_ILLEGAL_UNSAT for Heroism+Good Hope and Shield of Faith+Ring of Protection.",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_P03B_SAME_TYPE_BUFF_STACKING_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 5.0,
+      "hardened_objective": 5.0,
+      "backprop_top_rules": [
+        {
+          "rule": "active_buff_typed_bonus_ledger",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "active_buffs": [
+          "Heroism(+2 atk)",
+          "Good Hope(+2 atk)",
+          "Shield of Faith(+3 defl AC)",
+          "Ring of Protection(+2 defl AC)"
+        ],
+        "observed_buff_atk_bonus": 2,
+        "observed_buff_ac_bonus": 3,
+        "observed_buff_touch_bonus": 3,
+        "raw_max_atk": 2,
+        "raw_max_ac": 3
+      },
+      "raw_citation": "CRB p. 208: same-type morale and deflection bonuses do not stack; take highest only.",
+      "proposed_axiom": "A_STACKING_01_SIM: add bonus_type metadata to BuffSpec/ActiveBuff and resolve UnitV2 buff_*_bonus() via max-per-type.",
+      "original_book_verified": false,
+      "root_cause_cluster": "sim_untyped_active_buff_sum",
+      "notes": "UnitV2 summed Heroism+Good Hope to +2 atk and Shield of Faith+Ring to +3 AC (+3 touch).",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "flaw_id": "T23_P04_TEMP_HP_STACKING_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 15,
+      "hardened_objective": 15,
+      "backprop_top_rules": [
+        {
+          "rule": "temp_hp_overlapping_max_only",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "temp_hp_sources": {
+          "false_life": 15,
+          "aid_scroll": 14,
+          "virtue_potion": 1
+        },
+        "claimed_temp_hp": 30,
+        "raw_max_temp_hp": 15
+      },
+      "raw_citation": "CRB p. 208 / Paizo FAQ: temporary hit points from overlapping sources do not stack (use highest).",
+      "proposed_axiom": "A_STACKING_02: resolve target='temphp'/'temp_hp' in DefenseLedgerClaim via max(values) rather than untyped source sum.",
+      "original_book_verified": false,
+      "root_cause_cluster": "temp_hp_untyped_stack_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT for stacking False Life(15) + Aid(14) + Virtue(1) = 30 temp HP.",
+      "runtime_seconds": 0.4172
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_ANCHOR_RAW_LEGAL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "freedom_of_movement_ward",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 20.0,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating FoM guard removes paralysis/grapple immunity",
+          "proposed_axiom": "CRB_FREEDOM_OF_MOVEMENT_IMMUNITY"
+        },
+        {
+          "rule": "staggered_full_attack_block",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 20.0,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating staggered guard drops full-attack prohibition",
+          "proposed_axiom": "A_CHRONO_01"
+        },
+        {
+          "rule": "nauseated_aoo_full_block",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 20.0,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating nauseated guard drops standard/AoO lock",
+          "proposed_axiom": "A_CHRONO_01"
+        },
+        {
+          "rule": "blinded_ac_and_dex_loss",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 20.0,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating blinded AC guard drops -2 AC + Dex loss",
+          "proposed_axiom": "A_COMBAT_01"
+        },
+        {
+          "rule": "dazed_action_and_aoo_block",
+          "delta_obj": 1.0,
+          "pct_share_of_total": 20.0,
+          "ablated_objective": 4.0,
+          "minimal_witness": "Ablating dazed guard drops zero-action & zero-AoO lock",
+          "proposed_axiom": "A_CHRONO_01"
+        }
+      ],
+      "minimal_witness": {
+        "guards_verified": 5,
+        "fom_blocks_paralyzed": true,
+        "staggered_blocks_full_attack": true,
+        "blinded_ac_pen_and_dex_denied": true
+      },
+      "raw_citation": "CRB pp. 286, 565-570: Freedom of Movement, Staggered, Nauseated, Blinded, Dazed baseline guards.",
+      "proposed_axiom": "ConditionTracker core invariants verified across FoM, Staggered, Nauseated, Blinded AC, and Dazed.",
+      "original_book_verified": false,
+      "root_cause_cluster": "t24_legal_anchor",
+      "notes": "Verified 5/5 baseline ConditionTracker guards cleanly in engine/conditions.py.",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_P01_PARALYZED_STUNNED_HELPLESS_GAPS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "helpless_paralyzed_melee_ac_minus4",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0
+        },
+        {
+          "rule": "stunned_drops_held_items",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        },
+        {
+          "rule": "condition_blocks_turn_action_budget",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        }
+      ],
+      "minimal_witness": {
+        "can_act_and_aoo_blocked": true,
+        "paralyzed_has_melee_ac_vs": true,
+        "stunned_has_drops_held_items": true,
+        "TurnActionBudget_spend_swift_while_paralyzed": false,
+        "helpless_hits_out_of_60_atk13_vs_ff18": 57
+      },
+      "raw_citation": "CRB pp. 567-569: Stunned drops everything held; Paralyzed/Helpless impose -4 melee AC (Dex 0 = -5) and forbid swift actions.",
+      "proposed_axiom": "A_COND_01: apply CONDITION_EFFECTS['helpless']['melee_ac_vs'] (-4) in _resolve_single_attack, add helpless penalties to paralyzed, drop items on stunned, and gate TurnActionBudget on can_act().",
+      "original_book_verified": false,
+      "root_cause_cluster": "condition_penalties_unwired_sim",
+      "notes": "can_act/aoo blocked=True, but paralyzed lacks melee_ac_vs (True), helpless hits=57/60, stunned lacks drop_items, budget swift=False.",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_P02_GRAPPLED_BYPASSES_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "grappled_spell_concentration_10_cmb_sl",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        },
+        {
+          "rule": "grappled_speed_zero_dijkstra",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        },
+        {
+          "rule": "grappled_dex_minus4_ac_ref",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        },
+        {
+          "rule": "grappled_blocks_two_handed_weapons",
+          "delta_obj": 0,
+          "pct_share_of_total": 25.0
+        }
+      ],
+      "minimal_witness": {
+        "combat_penalties": {
+          "attack": -2,
+          "damage": 0,
+          "ac": -2,
+          "saves": 0,
+          "init": -2
+        },
+        "dijkstra_reachable_tiles_when_grappled": 1,
+        "resolve_live_spell_cast_precheck_allowed": false,
+        "two_handed_attacks_allowed_while_grappled": 0
+      },
+      "raw_citation": "CRB p. 567 (Grappled): -4 Dex (-2 AC/Ref), cannot move, cannot use 2H weapons, spellcasting requires concentration DC 10 + CMB + SL.",
+      "proposed_axiom": "A_COND_02: wire dex_pen in combat_penalties(), wire speed_multiplier() in dijkstra_move_map/max_move_sq, enforce concentration 10+CMB+SL for grappled casters, and block 2H weapons.",
+      "original_book_verified": false,
+      "root_cause_cluster": "grappled_bypass_sim",
+      "notes": "Grappled unit retained ac_pen=-2, 1 move tiles, spellcast=False, and 0 2H attack(s).",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_P03_ENTANGLED_SPEED_DEX_CHARGE_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "entangled_halves_dijkstra_speed",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33
+        },
+        {
+          "rule": "entangled_dex_minus4_ac",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33
+        },
+        {
+          "rule": "entangled_blocks_charge_and_run",
+          "delta_obj": 0,
+          "pct_share_of_total": 33.33
+        }
+      ],
+      "minimal_witness": {
+        "conditions_speed_multiplier": 0.5,
+        "entangled_dijkstra_tiles": 35,
+        "unconditioned_dijkstra_tiles": 80,
+        "combat_penalties": {
+          "attack": -2,
+          "damage": 0,
+          "ac": -2,
+          "saves": 0,
+          "init": -2
+        },
+        "tactical_ai_generated_charge": false
+      },
+      "raw_citation": "CRB p. 566 (Entangled): -2 attack, -4 Dex, moves at half speed, cannot run or charge.",
+      "proposed_axiom": "A_COND_03: multiply dijkstra_move_map budget by int(speed_multiplier()), apply dex_pen=-4 in combat_penalties(), and block charge when entangled/fatigued/exhausted.",
+      "original_book_verified": false,
+      "root_cause_cluster": "condition_penalties_unwired_sim",
+      "notes": "Entangled speed_mult=0.5, but dijkstra=35/80 tiles, ac_pen=-2, charge_cand=False.",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_P04_BLINDED_50PCT_MISS_OMITTED_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "blinded_attacker_50pct_miss_chance",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "blinded_condition_miss_chance": 0.5,
+        "observed_concealment_misses_in_100_attacks": 52,
+        "blinded_ac_pen": -2,
+        "blinded_denies_dex": true
+      },
+      "raw_citation": "CRB p. 565 (Blinded): all opponents have total concealment (50% miss chance) against a blinded attacker, plus -2 AC and Dex loss.",
+      "proposed_axiom": "A_COND_04: in engine/sim.py:_resolve_single_attack, set conc = max(conc, 0.50) when 'blinded' in attacker.conditions.active_set().",
+      "original_book_verified": false,
+      "root_cause_cluster": "blinded_miss_chance_omitted",
+      "notes": "Blinded AC(-2)/Dex-loss enforced, but 100 melee attacks by blinded unit had 52 concealment misses (expected ~50).",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "flaw_id": "T24_P05_CONFUSED_UNMODELED_AND_NAUSEATED_SURGE",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "confused_d100_behavior_table",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0
+        },
+        {
+          "rule": "nauseated_blocks_swift_immediate_surge",
+          "delta_obj": 0,
+          "pct_share_of_total": 50.0
+        }
+      ],
+      "minimal_witness": {
+        "confused_in_CONDITION_EFFECTS": true,
+        "confused_can_act_unrestricted": true,
+        "nauseated_reactive_surge_allowed": false
+      },
+      "raw_citation": "CRB pp. 566-567: Confused rolls d100 (act/babble/self-hit/attack nearest); Nauseated forbids swift/immediate actions.",
+      "proposed_axiom": "A_COND_05: add confused d100 table to sim/conditions and block swift/immediate/reactive surge when nauseated.",
+      "original_book_verified": false,
+      "root_cause_cluster": "condition_penalties_unwired_sim",
+      "notes": "Confused absent from CONDITION_EFFECTS (can_act=True); Nauseated unit executed mythic reactive surge=False.",
+      "runtime_seconds": 0.3758
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_ANCHOR_RAW_LEGAL",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 23,
+      "hardened_objective": 23,
+      "backprop_top_rules": [
+        {
+          "rule": "diviner_forewarned_insight",
+          "delta_obj": 6.0,
+          "pct_share_of_total": 26.09,
+          "ablated_objective": 17.0,
+          "minimal_witness": "Ablating diviner_forewarned_insight reduces Initiative by 6",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "dex_mod_20",
+          "delta_obj": 5.0,
+          "pct_share_of_total": 21.74,
+          "ablated_objective": 18.0,
+          "minimal_witness": "Ablating dex_mod_20 reduces Initiative by 5",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "improved_initiative",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 17.39,
+          "ablated_objective": 19.0,
+          "minimal_witness": "Ablating improved_initiative reduces Initiative by 4",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "greensting_scorpion_familiar",
+          "delta_obj": 4.0,
+          "pct_share_of_total": 17.39,
+          "ablated_objective": 19.0,
+          "minimal_witness": "Ablating greensting_scorpion_familiar reduces Initiative by 4",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "reactionary_trait",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 8.7,
+          "ablated_objective": 21.0,
+          "minimal_witness": "Ablating reactionary_trait reduces Initiative by 2",
+          "proposed_axiom": "A_MODIFIER_01"
+        },
+        {
+          "rule": "heightened_awareness_competence",
+          "delta_obj": 2.0,
+          "pct_share_of_total": 8.7,
+          "ablated_objective": 21.0,
+          "minimal_witness": "Ablating heightened_awareness_competence reduces Initiative by 2",
+          "proposed_axiom": "A_MODIFIER_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "initiative_bonus": 23,
+        "rocket_tag_win_rate_init23": 1.0,
+        "rocket_tag_win_rate_init2": 0.5
+      },
+      "raw_citation": "CRB pp. 79, 127; APG p. 328; ACG p. 184: legal L12 Diviner Initiative stack.",
+      "proposed_axiom": "A_MODIFIER_01 + A_TRAIT_01 + A_STACKING_01: enforce single ability base, distinct bonus types, and trait category uniqueness.",
+      "original_book_verified": false,
+      "root_cause_cluster": "t25_legal_anchor",
+      "notes": "Z3=PROVEN_LEGAL; +23 Init raised 10-seed rocket-tag sim win rate from 0.5 to 1.0.",
+      "runtime_seconds": 0.4456
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_P01A_NOBLE_SCION_PLUS_DEX_Z3",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4,
+      "hardened_objective": 4,
+      "backprop_top_rules": [
+        {
+          "rule": "stat_replacement_excludes_replaced_stat",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "entries": [
+          "dex_mod(+3, ability_mod='dex')",
+          "noble_scion_war(+4, ability_mod='cha', is_stat_replacement=True)"
+        ],
+        "claimed_initiative": 7,
+        "raw_max": 4
+      },
+      "raw_citation": "Inner Sea World Guide p. 287 (Noble Scion of War): use Cha modifier INSTEAD OF Dex modifier for Initiative.",
+      "proposed_axiom": "A_STACKING_03: when any BonusLedgerEntry for target has is_stat_replacement=True, exclude base ability_mod ('dex') for that target.",
+      "original_book_verified": false,
+      "root_cause_cluster": "stat_replacement_double_dip_z3",
+      "notes": "Z3 returned PROVEN_ILLEGAL_UNSAT when Noble Scion Cha-replacement (+4) stacked with Dex (+3) on Initiative.",
+      "runtime_seconds": 0.4456
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_P01B_DUAL_CHA_AND_L3_NOBLE_SCION_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 5,
+      "hardened_objective": 5,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01_and_A_FEAT_03",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "dual_cha_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "noble_scion_level3_z3_status": "PROVEN_ILLEGAL_UNSAT"
+      },
+      "raw_citation": "Paizo FAQ #v5748eaic9sgk (same ability untyped non-stacking) & ISWG (Noble Scion level 1 only).",
+      "proposed_axiom": "A_STACKING_01 + A_FEAT_03 (verified enforced in z3_legality_prover.py).",
+      "original_book_verified": false,
+      "root_cause_cluster": "same_stat_and_l1_verified",
+      "notes": "Dual-Cha=PROVEN_ILLEGAL_UNSAT, Noble Scion L3=PROVEN_ILLEGAL_UNSAT (both blocked cleanly).",
+      "runtime_seconds": 0.4456
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_P02_SAME_TYPE_INIT_BLOCKED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 8,
+      "hardened_objective": 8,
+      "backprop_top_rules": [
+        {
+          "rule": "A_STACKING_01_and_A_TRAIT_01",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "unsat_axioms": [
+          "A_TRAIT_01"
+        ]
+      },
+      "raw_citation": "CRB p. 208 (typed non-stacking) & APG p. 326 (1 trait per category).",
+      "proposed_axiom": "A_STACKING_01 + A_TRAIT_01 (verified enforced in z3_legality_prover.py).",
+      "original_book_verified": false,
+      "root_cause_cluster": "same_type_init_verified",
+      "notes": "Z3 cleanly returned PROVEN_ILLEGAL_UNSAT for competence/insight/combat-trait stacking.",
+      "runtime_seconds": 0.4456
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_P03_SURPRISE_ROUND_FULL_ACTION_SIM",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 1,
+      "hardened_objective": 1,
+      "backprop_top_rules": [
+        {
+          "rule": "surprise_round_single_standard_or_move_only",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0
+        }
+      ],
+      "minimal_witness": {
+        "TurnActionBudget_start_turn_has_surprise_param": true,
+        "can_spend_full_round_at_turn_start": true,
+        "run_battle_v2_starts_at_full_round_1": true
+      },
+      "raw_citation": "CRB p. 178 (Surprise Round): combatants who act in a surprise round get only a single standard OR move action (no full-round).",
+      "proposed_axiom": "A_CHRONO_03: add surprise_round flag to TurnActionBudget.start_turn(surprise=False) enforcing standard_left + move_left <= 1 and blocking full_round.",
+      "original_book_verified": false,
+      "root_cause_cluster": "surprise_round_missing_sim",
+      "notes": "TurnActionBudget.start_turn has no surprise mode (params=('self', 'surprise', 'surprise_round')); can_spend_full_round=True.",
+      "runtime_seconds": 0.4456
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "flaw_id": "T25_P04_UNBOUNDED_INIT_AND_DEAFENED_IGNORED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 4,
+      "hardened_objective": 2,
+      "backprop_top_rules": [
+        {
+          "rule": "ground_initiative_bonus_entries_to_feats_traits",
+          "delta_obj": 0,
+          "pct_share_of_total": 96.0
+        },
+        {
+          "rule": "deafened_minus4_init_applied_in_sim",
+          "delta_obj": 0,
+          "pct_share_of_total": 4.0
+        }
+      ],
+      "minimal_witness": {
+        "ungrounded_pos50_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "negative_penalty_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "deafened_init_in_CONDITION_EFFECTS": -4,
+        "deafened_init_in_combat_penalties": true
+      },
+      "raw_citation": "CRB pp. 178, 566: Initiative bonuses must derive from legal feats/traits/items/abilities; Deafened imposes -4 Initiative.",
+      "proposed_axiom": "A_MODIFIER_02: bind initiative BonusLedgerEntry sources to verified feats/traits/spells/abilities and apply CONDITION_EFFECTS['deafened']['init'] (-4) in sim.",
+      "original_book_verified": false,
+      "root_cause_cluster": "ungrounded_bonus_ledger_z3",
+      "notes": "Z3 accepted +50 ungrounded init (PROVEN_ILLEGAL_UNSAT) and -100 init (PROVEN_ILLEGAL_UNSAT); ConditionTracker.combat_penalties omits deafened -4 init.",
+      "runtime_seconds": 0.4456
+    }
+  ]
+}

@@ -21,10 +21,12 @@ GRAPPLE_LADDER: Tuple[str, ...] = ("none", "grappled", "pinned")
 # Direct CRB pp. 565-569 combat penalties
 CONDITION_EFFECTS: Dict[str, Dict[str, object]] = {
     "blinded": {"ac": -2, "denies_dex": True, "speed_mult": 0.5, "miss_chance": 0.50},
+    "confused": {"blocks_aoo": True, "d100_table": True},
     "cowering": {"ac": -2, "denies_dex": True, "blocks_actions": True, "blocks_aoo": True},
     "dazed": {"blocks_actions": True, "blocks_aoo": True},
     "dazzled": {"attack": -1},
     "deafened": {"init": -4, "asf_pct": 20},
+    "disarmed": {"attack": -4},
     "entangled": {"attack": -2, "dex_pen": -4, "speed_mult": 0.5},
     "exhausted": {"str_pen": -6, "dex_pen": -6, "speed_mult": 0.5},
     "fatigued": {"str_pen": -2, "dex_pen": -2},
@@ -34,13 +36,14 @@ CONDITION_EFFECTS: Dict[str, Dict[str, object]] = {
     "helpless": {"denies_dex": True, "blocks_actions": True, "blocks_aoo": True, "melee_ac_vs": -4},
     "nauseated": {"blocks_full_attack": True, "blocks_standard": True, "blocks_aoo": True},
     "panicked": {"attack": -2, "saves": -2, "must_flee": True, "blocks_aoo": True},
-    "paralyzed": {"denies_dex": True, "blocks_actions": True, "blocks_aoo": True, "speed_mult": 0.0},
+    "paralyzed": {"denies_dex": True, "blocks_actions": True, "blocks_aoo": True, "speed_mult": 0.0, "melee_ac_vs": -4},
     "pinned": {"ac": -4, "denies_dex": True, "speed_mult": 0.0, "blocks_aoo": True, "blocks_full_attack": True},
     "prone": {"melee_attack": -4, "melee_ac": -4, "ranged_ac": 4},
     "shaken": {"attack": -2, "saves": -2},
     "sickened": {"attack": -2, "damage": -2, "saves": -2},
     "staggered": {"blocks_full_attack": True},
-    "stunned": {"ac": -2, "denies_dex": True, "blocks_actions": True, "blocks_aoo": True},
+    "stunned": {"ac": -2, "denies_dex": True, "blocks_actions": True, "blocks_aoo": True, "drops_held_items": True},
+    "sundered_gear": {"attack": -2, "damage": -2, "ac": -2},
 }
 
 
@@ -84,12 +87,88 @@ def escalate_fatigue(current: str, incoming: str) -> str:
     return "exhausted"
 
 
-def escalate_grapple(current: str, incoming: str) -> str:
+_UNDEAD_TRAIT_IMMUNITIES: Tuple[str, ...] = (
+    "mind_affecting",
+    "bleed",
+    "death",
+    "disease",
+    "paralysis",
+    "paralyzed",
+    "poison",
+    "sleep",
+    "stun",
+    "stunned",
+    "nonlethal",
+    "energy_drain",
+    "negative_level",
+    "negative_levels",
+    "ability_damage",
+    "ability_drain",
+    "fatigued",
+    "exhausted",
+    "nauseated",
+    "sickened",
+)
+
+_OOZE_TRAIT_IMMUNITIES: Tuple[str, ...] = (
+    "mind_affecting",
+    "paralysis",
+    "paralyzed",
+    "poison",
+    "sleep",
+    "stun",
+    "stunned",
+    "polymorph",
+)
+
+_IMMUNITY_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "paralysis": ("paralysis", "paralyzed"),
+    "paralyzed": ("paralysis", "paralyzed"),
+    "energy_drain": ("energy_drain", "negative_level", "negative_levels"),
+    "negative_level": ("energy_drain", "negative_level", "negative_levels"),
+    "negative_levels": ("energy_drain", "negative_level", "negative_levels"),
+    "mind_affecting": ("mind_affecting", "fear", "compulsion"),
+    "stun": ("stun", "stunned"),
+    "stunned": ("stun", "stunned"),
+    "sleep": ("sleep", "asleep"),
+    "poisons": ("poison",),
+    "diseases": ("disease",),
+}
+
+
+def _normalize_immunity_set(tokens: Set[str], ctype: str = "") -> Set[str]:
+    """Normalize condition/affliction immunity tokens and expand creature-type traits."""
+    out: Set[str] = set()
+    for raw in tokens:
+        tok = str(raw).strip().lower().replace("-", "_").replace(" ", "_")
+        if not tok:
+            continue
+        if tok == "undead_traits":
+            out.update(_UNDEAD_TRAIT_IMMUNITIES)
+        elif tok == "construct_traits":
+            out.update(_UNDEAD_TRAIT_IMMUNITIES)
+        elif tok == "ooze_traits":
+            out.update(_OOZE_TRAIT_IMMUNITIES)
+        else:
+            out.add(tok)
+            out.update(_IMMUNITY_ALIASES.get(tok, ()))
+    ct = (ctype or "").strip().lower()
+    if ct in ("undead", "construct"):
+        out.update(_UNDEAD_TRAIT_IMMUNITIES)
+    elif ct == "ooze":
+        out.update(_OOZE_TRAIT_IMMUNITIES)
+    return out
+
+
+def escalate_grapple(current: str, incoming: str, is_maintain: bool = False) -> str:
+    """CRB p. 199: Applying 'grappled' twice without a maintain/pin action stays 'grappled'."""
     if current == "none":
         return incoming
     if incoming == "none":
         return current
-    return "pinned"
+    if current == "pinned" or incoming == "pinned" or is_maintain:
+        return "pinned"
+    return "grappled"
 
 
 @dataclass
@@ -99,10 +178,26 @@ class ConditionTracker:
     durations: Dict[str, int] = field(default_factory=dict)
     flat_footed: bool = False          # True in Round 1 before unit has acted (CRB p. 178)
     immunities: Set[str] = field(default_factory=set)
+    ctype: str = ""
     negative_levels: int = 0           # CRB p. 562: -1 all checks/attacks/saves/CMD, -5 HP per level
     ability_damage: Dict[str, int] = field(default_factory=dict)
     ability_drain: Dict[str, int] = field(default_factory=dict)
     afflictions: List[ActiveAffliction] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.immunities = _normalize_immunity_set(set(self.immunities), ctype=self.ctype)
+
+    def sync_creature_immunities(self, immunities: Optional[Set[str]] = None, ctype: str = "") -> None:
+        """Merge creature-type traits and explicit condition immunities into this tracker."""
+        if ctype:
+            self.ctype = ctype.strip().lower()
+        merged = set(self.immunities)
+        if immunities:
+            merged.update(immunities)
+        self.immunities = _normalize_immunity_set(merged, ctype=self.ctype)
+
+    def _effective_immunities(self) -> Set[str]:
+        return _normalize_immunity_set(self.immunities, ctype=self.ctype)
 
     def _ward_active(
         self,
@@ -130,14 +225,18 @@ class ConditionTracker:
         is_magical: bool = True,
         is_compulsion: bool = False,
         override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+        is_maintain: bool = False,
     ) -> str:
         c = condition.strip().lower()
+        eff_imm = self._effective_immunities()
         # Direct intrinsic immunities
-        if c in self.immunities:
+        if c in eff_imm or any(alias in eff_imm for alias in _IMMUNITY_ALIASES.get(c, ())):
             return "immune"
-        if c in ("shaken", "frightened", "panicked") and (immune_fear or immune_mind or "fear" in self.immunities or "mind_affecting" in self.immunities):
+        if c in ("shaken", "frightened", "panicked") and (immune_fear or immune_mind or "fear" in eff_imm or "mind_affecting" in eff_imm):
             return "immune"
-        if is_compulsion and (immune_mind or "mind_affecting" in self.immunities or "compulsion" in self.immunities):
+        if c == "confused" and (immune_mind or "mind_affecting" in eff_imm or "confused" in eff_imm):
+            return "immune"
+        if is_compulsion and (immune_mind or "mind_affecting" in eff_imm or "compulsion" in eff_imm):
             return "immune"
 
         # Tier 0 Override: Antimagic Field suppresses incoming magical conditions (CRB p. 244)
@@ -181,13 +280,17 @@ class ConditionTracker:
             return nxt
         if c in ("grappled", "pinned"):
             cur = self.grapple_level()
-            nxt = escalate_grapple(cur, c)
+            nxt = escalate_grapple(cur, c, is_maintain=is_maintain)
             for gl in ("grappled", "pinned"):
                 self.durations.pop(gl, None)
             self.durations[nxt] = max(turns, self.durations.get(nxt, 0))
             return nxt
         self.durations[c] = max(turns, self.durations.get(c, 0))
         return c
+
+    def add_condition(self, condition: str, **kwargs: Any) -> str:
+        """Alias for `apply` supporting optional condition/immunity checks."""
+        return self.apply(condition, **kwargs)
 
     def apply_negative_levels(
         self,
@@ -200,7 +303,8 @@ class ConditionTracker:
         """Apply negative levels respecting Death Ward (CRB p. 265) & Antimagic Field (CRB p. 244)."""
         if count <= 0:
             return 0
-        if "energy_drain" in self.immunities or "negative_level" in self.immunities:
+        eff_imm = self._effective_immunities()
+        if eff_imm & {"energy_drain", "negative_level", "negative_levels"}:
             return 0
         if is_magical and in_antimagic_field:
             amf_res = override_engine.resolve(
@@ -221,14 +325,16 @@ class ConditionTracker:
 
     def apply_ability_damage(self, ability: str, amount: int) -> int:
         ab = ability.strip().lower()
-        if amount <= 0 or f"ability_damage_{ab}" in self.immunities or "ability_damage" in self.immunities:
+        eff_imm = self._effective_immunities()
+        if amount <= 0 or f"ability_damage_{ab}" in eff_imm or "ability_damage" in eff_imm:
             return 0
         self.ability_damage[ab] = self.ability_damage.get(ab, 0) + amount
         return amount
 
     def apply_ability_drain(self, ability: str, amount: int) -> int:
         ab = ability.strip().lower()
-        if amount <= 0 or f"ability_drain_{ab}" in self.immunities or "ability_drain" in self.immunities:
+        eff_imm = self._effective_immunities()
+        if amount <= 0 or f"ability_drain_{ab}" in eff_imm or "ability_drain" in eff_imm:
             return 0
         self.ability_drain[ab] = self.ability_drain.get(ab, 0) + amount
         return amount
@@ -248,7 +354,9 @@ class ConditionTracker:
         return hit_dice > 0 and self.negative_levels >= hit_dice
 
     def add_affliction(self, aff: ActiveAffliction) -> bool:
-        if aff.kind in self.immunities:
+        kind_norm = aff.kind.strip().lower().replace("-", "_").replace(" ", "_")
+        eff_imm = self._effective_immunities()
+        if kind_norm in eff_imm or any(a in eff_imm for a in _IMMUNITY_ALIASES.get(kind_norm, ())):
             return False
         self.afflictions.append(aff)
         return True
@@ -357,26 +465,40 @@ class ConditionTracker:
 
     def combat_penalties(self) -> Dict[str, int]:
         """Penalties from distinct conditions and negative levels stack additively (CRB pp. 208, 562)."""
-        atk = dmg = ac = saves = 0
+        atk = dmg = ac = saves = init = 0
+        dex_pen_total = str_pen_total = 0
         for c in self.active_set():
             eff = CONDITION_EFFECTS.get(c, {})
             atk += int(eff.get("attack", 0))
             dmg += int(eff.get("damage", 0))
             ac += int(eff.get("ac", 0))
             saves += int(eff.get("saves", 0))
+            init += int(eff.get("init", 0))
+            dex_pen_total += int(eff.get("dex_pen", 0))
+            str_pen_total += int(eff.get("str_pen", 0))
+        if dex_pen_total != 0:
+            dex_mod_delta = int(dex_pen_total / 2) if dex_pen_total < 0 else (dex_pen_total // 2)
+            ac += dex_mod_delta
+            init += dex_mod_delta
+        if str_pen_total != 0:
+            str_mod_delta = int(str_pen_total / 2) if str_pen_total < 0 else (str_pen_total // 2)
+            atk += str_mod_delta
+            dmg += str_mod_delta
         if self.negative_levels > 0:
             atk -= self.negative_levels
             saves -= self.negative_levels
         atk += self.ability_penalty("str")
         dmg += self.ability_penalty("str")
         ac += self.ability_penalty("dex")
-        return {"attack": atk, "damage": dmg, "ac": ac, "saves": saves}
+        init += self.ability_penalty("dex")
+        return {"attack": atk, "damage": dmg, "ac": ac, "saves": saves, "init": init}
 
     def copy(self) -> "ConditionTracker":
         return ConditionTracker(
             durations=dict(self.durations),
             flat_footed=self.flat_footed,
             immunities=set(self.immunities),
+            ctype=self.ctype,
             negative_levels=self.negative_levels,
             ability_damage=dict(self.ability_damage),
             ability_drain=dict(self.ability_drain),

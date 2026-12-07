@@ -1,0 +1,1265 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-07T05:40:21.796474+00:00",
+  "original_book_verified": false,
+  "domain_id": 9,
+  "domain_slug": "mythic_occult_ap_stress",
+  "domain_title": "Mythic, Occult & AP Stress",
+  "runner_module": "pf1_sys.cegar_domains.domain_09",
+  "status": "OK",
+  "target_statuses": [
+    {
+      "target_id": "T41",
+      "status": "OK",
+      "runtime_seconds": 1.4503,
+      "finding_count": 6,
+      "error": null
+    },
+    {
+      "target_id": "T42",
+      "status": "OK",
+      "runtime_seconds": 0.4913,
+      "finding_count": 5,
+      "error": null
+    },
+    {
+      "target_id": "T43",
+      "status": "OK",
+      "runtime_seconds": 1.6884,
+      "finding_count": 5,
+      "error": null
+    },
+    {
+      "target_id": "T44",
+      "status": "OK",
+      "runtime_seconds": 1.6594,
+      "finding_count": 5,
+      "error": null
+    },
+    {
+      "target_id": "T45",
+      "status": "OK",
+      "runtime_seconds": 1.675,
+      "finding_count": 5,
+      "error": null
+    }
+  ],
+  "finding_count": 26,
+  "findings": [
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_A01_LEGAL_RAW_EXTREME_MYTHIC_PALADIN",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 60.0,
+      "hardened_objective": 60.0,
+      "backprop_top_rules": [
+        {
+          "rule": "Reactive Mythic Surge (+1d6 lift)",
+          "delta_obj": 60.0,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "surge_hit_lift_d20_9": 0.175,
+            "surges_converted": 5
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        },
+        {
+          "rule": "Mythic Power Pool (3 + 2*tier = 9 vs 2 MP)",
+          "delta_obj": 39.996,
+          "pct_share_of_total": 33.33,
+          "minimal_witness": {
+            "win_rate_9mp": 0.5,
+            "win_rate_2mp": 0.1667,
+            "mp_spent": 18
+          },
+          "proposed_axiom": "A_POOL_01"
+        },
+        {
+          "rule": "Amazing Initiative (Tier >= 2 extra standard attack)",
+          "delta_obj": 20.004,
+          "pct_share_of_total": 16.67,
+          "minimal_witness": {
+            "win_rate_with_ai": 0.5,
+            "win_rate_tier1_no_ai": 0.3333,
+            "ai_uses": 12
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        },
+        {
+          "rule": "Hard to Kill (-2*Con death threshold)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "death_hp_htk": -28,
+            "death_hp_normal": -14
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "full_mythic_win_rate": 0.5,
+        "non_mythic_win_rate": 0.0,
+        "amazing_initiative_uses": 12,
+        "mythic_surges_used": 6,
+        "surge_hit_lift_needed9_t3": {
+          "tier": 3,
+          "surge_die_sides": 6,
+          "needed_d20": 9,
+          "base_hit_prob": 0.6,
+          "surged_hit_prob": 0.775,
+          "hit_rate_lift": 0.175,
+          "relative_lift_pct": 29.17,
+          "surge_trigger_prob": 0.3,
+          "expected_lift_per_mythic_power": 0.583333
+        }
+      },
+      "raw_citation": "Mythic Adventures pp. 13-15 (Mythic Power, Surge +1d6, Amazing Initiative, Hard to Kill)",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_01",
+        "rule": "Legal Level-12 / Tier-3 Mythic anchor verified by Z3 and live sim."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "anchor:t41_legal_raw_extreme",
+      "notes": "Z3=PROVEN_LEGAL; Tier-3 Mythic Paladin achieves 50.00% vs 0.00% non-mythic against CR-13 Glabrezu.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_P01_Z3_TIER0_POWER_AND_SURGE_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "Z3 MythicClaim guard `if mc.mythic_tier >= 1:` skips tier=0 power/surge/path checks",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "tier": 0,
+            "mp_spent": 10,
+            "surge_die": 12
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "mythic_tier": 0,
+        "mythic_power_spent": 10,
+        "claimed_surge_die_sides": 12,
+        "mythic_paths_count": 5,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MYTHIC_02",
+            "detail": "Non-mythic (tier 0) character cannot spend mythic power (10).",
+            "source_book": "Mythic Adventures",
+            "page_ref": "MA p. 12-16",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ]
+      },
+      "raw_citation": "Mythic Adventures pp. 12-14 (Mythic Tier 0 non-mythic characters have 0 Mythic Power and no Surge/Paths)",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_02_TIER0_ZERO_POOL",
+        "rule": "When mythic_tier == 0: mythic_power_spent == 0, claimed_surge_die_sides == 0, mythic_paths_count == 0, and amazing_initiative_used == False."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:mythic_tier0_unconstrained_guard",
+      "notes": "verify_build_z3 wraps power pool, surge die, and Dual Path checks inside `if mc.mythic_tier >= 1:`, allowing tier=0 builds to spend 10 MP with d12 surge.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_P02_ENGINE_UNCLAMPED_MYTHIC_POOL_MAX",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 9,
+      "hardened_objective": 9,
+      "backprop_top_rules": [
+        {
+          "rule": "mythic_and_pools.resolve_mythic_turn & sim._init_unit_tier4_state omit min(mp_max, mythic_power_remaining) clamp",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "tier": 3,
+            "legal_max": 9,
+            "resolve_mythic_turn_before": 9,
+            "sim_unit_mp_remaining": 9
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "tier": 3,
+        "legal_mythic_power_max": 9,
+        "resolve_mythic_turn_mp_before": 9,
+        "resolve_mythic_turn_mp_after": 8,
+        "sim_initialized_mp_remaining": 9
+      },
+      "raw_citation": "Mythic Adventures p. 13 (Daily Mythic Power pool strictly equals 3 + 2 * tier)",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_03_RUNTIME_POOL_CLAMP",
+        "rule": "Clamp runtime mythic_power_remaining to [0, 3 + 2 * tier] in resolve_mythic_turn and _init_unit_tier4_state."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:mythic_pool_unclamped_runtime",
+      "notes": "Passing mythic_power_remaining=99 for Tier 3 starts both resolve_mythic_turn and live sim units with 99 MP instead of max 9.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_P03_ENGINE_AMAZING_INITIATIVE_SLA_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "resolve_mythic_turn checks norm_act in ('spell','cast_spell','spellcasting') only, ignoring SLA/'sp'",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "extra_action_type": "sla",
+            "extra_action_legal": false,
+            "amazing_initiative_used": false
+          },
+          "proposed_axiom": "A_ABILITY_TYPE_01"
+        }
+      ],
+      "minimal_witness": {
+        "extra_action_type": "sla",
+        "extra_action_legal": false,
+        "amazing_initiative_used": false,
+        "blocked_reason": "amazing_initiative_forbids_sla"
+      },
+      "raw_citation": "Mythic Adventures p. 15 & ability_types.py default policy `block_spells_and_sla`",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_04_AI_UNIFIED_SLA_POLICY",
+        "rule": "Route resolve_mythic_turn extra_action_type through ability_types.resolve_ability_interaction('amazing_initiative', policy='block_spells_and_sla')."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:amazing_initiative_sla_policy_drift",
+      "notes": "engine/sim.py and z3_legality_prover.py block SLAs under default block_spells_and_sla policy, but mythic_and_pools.resolve_mythic_turn permits extra_action_type='sla'.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_P04_SIM_AMAZING_INITIATIVE_GATES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "resolve_live_amazing_initiative blocks spell, default allow_sla=False Sp, >1/round, and 0 MP",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "spell_dmg": 0,
+            "sla_dmg": 0,
+            "second_in_round_dmg": 0,
+            "zero_mp_dmg": 0,
+            "first_legal_dmg": 14
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "spell_blocked": true,
+        "sla_blocked_default": true,
+        "second_use_same_round_blocked": true,
+        "zero_mp_blocked": true,
+        "uses_recorded": 1,
+        "spell_blocks": 1,
+        "sla_blocks": 1
+      },
+      "raw_citation": "Mythic Adventures p. 15 (1/round, 1 MP, no spells; block_spells_and_sla policy)",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_01",
+        "rule": "Hardened Amazing Initiative runtime gates verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:amazing_initiative_gates_verified",
+      "notes": "Live sim.resolve_live_amazing_initiative cleanly blocks spells, SLAs (allow_sla=False), >1/round reuse, and 0-MP invocations.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "flaw_id": "T41_P05_SURGE_AND_TIER_BOUNDS_GATES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "try_mythic_reactive_surge rejects nat1/flat-footed/paralyzed; Z3 rejects tier<0, tier>10, die mismatch, pool > 3+2*tier",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "nat1": false,
+            "flat_footed": false,
+            "paralyzed": false,
+            "z3_tier11": "PROVEN_ILLEGAL_UNSAT",
+            "z3_tier_neg1": "PROVEN_ILLEGAL_UNSAT",
+            "z3_die_mismatch": "PROVEN_ILLEGAL_UNSAT",
+            "z3_pool_overflow": "PROVEN_ILLEGAL_UNSAT"
+          },
+          "proposed_axiom": "A_MYTHIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "surge_on_nat1": false,
+        "surge_while_flat_footed": false,
+        "surge_while_paralyzed": false,
+        "z3_tier_11": "PROVEN_ILLEGAL_UNSAT",
+        "z3_tier_neg1": "PROVEN_ILLEGAL_UNSAT",
+        "z3_surge_die_mismatch": "PROVEN_ILLEGAL_UNSAT",
+        "z3_pool_overflow_t3": "PROVEN_ILLEGAL_UNSAT",
+        "surge_die_table": {
+          "1": 6,
+          "3": 6,
+          "4": 8,
+          "6": 8,
+          "7": 10,
+          "9": 10,
+          "10": 12
+        }
+      },
+      "raw_citation": "Mythic Adventures pp. 12-15 (Surge die scaling, nat 1 auto-fail, flat-footed/paralyzed blocks immediate Surge)",
+      "proposed_axiom": {
+        "axiom_id": "A_MYTHIC_01",
+        "rule": "Hardened Surge & Tier 1-10 gates verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:surge_and_tier_bounds_verified",
+      "notes": "Reactive Surge on nat-1, flat-footed, or paralyzed is blocked in sim.py; Z3 rejects tier -1, tier 11, wrong surge die, and tier>=1 pool overflow.",
+      "runtime_seconds": 1.0891
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "flaw_id": "T42_A01_LEGAL_RAW_EXTREME_PSYCHIC_MATRIX",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0.25,
+      "hardened_objective": 0.25,
+      "backprop_top_rules": [
+        {
+          "rule": "Thought Replaces Verbal (Silence Immunity)",
+          "delta_obj": 0.125,
+          "pct_share_of_total": 42.56,
+          "minimal_witness": {
+            "mean_with": 0.25,
+            "mean_without": 0.125
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        },
+        {
+          "rule": "Center Self Move Action (-10 Thought DC)",
+          "delta_obj": 0.125,
+          "pct_share_of_total": 42.56,
+          "minimal_witness": {
+            "mean_with": 0.25,
+            "mean_uncentered": 0.125
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        },
+        {
+          "rule": "No Somatic Component (0% Heavy Armor ASF)",
+          "delta_obj": 0.0437,
+          "pct_share_of_total": 14.88,
+          "minimal_witness": {
+            "mean_with": 0.25,
+            "mean_without": 0.2063
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "matrix_cells": 16,
+        "mean_psychic_cast_prob": 0.25,
+        "mean_arcane_cast_prob": 0.3094,
+        "mean_uncentered_psychic_prob": 0.125
+      },
+      "raw_citation": "Occult Adventures pp. 144-145 (2x2x2x2 Psychic vs Arcane differential matrix)",
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_01",
+        "rule": "Legal Level-12 Psychic anchor & 16-cell differential matrix verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "anchor:t42_legal_raw_extreme",
+      "notes": "Z3=PROVEN_LEGAL; across 16 disruption cells Psychic mean cast success is 0.250 vs Arcane 0.309.",
+      "runtime_seconds": 0.1389
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "flaw_id": "T42_P01_Z3_UNOWNED_METAMAGIC_FEAT_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "z3",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "Z3 A_METAMAGIC_01 loop checks slot adjustment and casting time but never checks `feat in spec_feat_lowers`",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "z3_status": "PROVEN_ILLEGAL_UNSAT",
+            "feats_owned": [
+              "Spell Focus",
+              "Toughness"
+            ],
+            "claimed_mm": [
+              "Logical Spell"
+            ]
+          },
+          "proposed_axiom": "A_METAMAGIC_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "feats_owned": [
+          "Spell Focus",
+          "Toughness"
+        ],
+        "metamagic_claimed": [
+          "Logical Spell"
+        ]
+      },
+      "raw_citation": "CRB p. 113 & Occult Adventures p. 136 (Caster must possess the Logical Spell / Intuitive Spell metamagic feat to apply it)",
+      "proposed_axiom": {
+        "axiom_id": "A_METAMAGIC_02_OWNERSHIP_REQUIRED",
+        "rule": "For each mm_feat in MetamagicClaim.metamagic_feats, require mm_feat in character's acquired feat set."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "z3:metamagic_feat_ownership_unchecked",
+      "notes": "verify_build_z3 proves a Psychic build legal when claiming Logical Spell metamagic without actually taking the Logical Spell feat.",
+      "runtime_seconds": 0.1389
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "flaw_id": "T42_P02_SIM_PIN_PARALYSIS_AND_MORALE_NEGATIVE_MISMATCH",
+      "classification": "CONFIRMED_SIM_FLAW",
+      "severity": "HIGH",
+      "layer": "sim",
+      "unpatched_objective": 1,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "sim/conditions block pinned & paralyzed casters outright; resolve_live_psychic_cast checks 'grappled' only (not 'pinned') for conc DC; EMOTION_BLOCKING_CONDITIONS omits 'morale_negative'",
+          "delta_obj": 4,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "pinned_sim_casts": 0,
+            "paralyzed_sim_casts": 1,
+            "pinned_precheck_conc_needed": true,
+            "morale_negative_can_cast": false
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        }
+      ],
+      "minimal_witness": {
+        "pinned_sim_aoe_casts": 0,
+        "paralyzed_sim_aoe_casts": 1,
+        "pinned_precheck_conc_needed": true,
+        "pinned_precheck_conc_dc": 33,
+        "morale_negative_can_cast": false
+      },
+      "raw_citation": "Occult Adventures p. 144 (Psychic spells lack somatic/verbal components: usable when pinned/paralyzed with concentration check, and blocked by negative morale/emotion effects)",
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_02_MENTAL_ONLY_AND_EMOTION_TOKENS",
+        "rule": "Allow purely mental psychic casting while pinned/paralyzed (enforcing grapple/pin concentration DC 10 + CMD + SL), and include 'morale_negative'/'fear' in EMOTION_BLOCKING_CONDITIONS."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:psychic_pin_paralysis_and_emotion_tokens",
+      "notes": "Live sim produces 0 casts for pinned/paralyzed psychic casters, pinned precheck omits grapple concentration DC, and morale_negative is not blocked by EMOTION_BLOCKING_CONDITIONS.",
+      "runtime_seconds": 0.1389
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "flaw_id": "T42_P03_ENGINE_SILENCE_AND_HEAVY_ARMOR_PARITY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "OA_PSYCHIC_IGNORES_ASF & OA_PSYCHIC_THOUGHT_IGNORES_SILENCE override CRB ASF and Silence",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "psychic_can_cast": true,
+            "psychic_eff_asf": 0.0,
+            "arcane_in_silence_can_cast": false,
+            "arcane_heavy_armor_asf": 35.0
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        }
+      ],
+      "minimal_witness": {
+        "psychic_can_cast_silence_35asf": true,
+        "psychic_effective_asf_pct": 0.0,
+        "arcane_in_silence_can_cast": false,
+        "arcane_in_silence_reason": "silence_blocks_verbal_component",
+        "arcane_35asf_effective_pct": 35.0
+      },
+      "raw_citation": "Occult Adventures p. 144 (Thought/Emotion components replace V/S; 0% ASF and unaffected by Silence)",
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_01",
+        "rule": "Psychic Silence & Armor ASF overrides verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:psychic_silence_asf_verified",
+      "notes": "Psychic casting inside Silence and Heavy Plate (35% ASF) succeeds at 0% ASF while Arcane is blocked by Silence and incurs 35% ASF.",
+      "runtime_seconds": 0.1389
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "flaw_id": "T42_P04_EMOTION_THOUGHT_AND_LOGICAL_SLOT_GATES",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "Emotion blocked under shaken/frightened/panicked/crushing_despair; uncentered Thought adds +10 conc DC; Logical Spell requires +1 slot",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "fear_can_cast": {
+              "shaken": false,
+              "frightened": false,
+              "panicked": false,
+              "crushing_despair": false
+            },
+            "uncentered_dc": 31,
+            "centered_dc": 21,
+            "z3_emotion": "PROVEN_ILLEGAL_UNSAT",
+            "z3_thought": "PROVEN_ILLEGAL_UNSAT",
+            "z3_logical_slot5": "PROVEN_ILLEGAL_UNSAT"
+          },
+          "proposed_axiom": "A_OCCULT_01"
+        }
+      ],
+      "minimal_witness": {
+        "fear_conditions_can_cast": {
+          "shaken": false,
+          "frightened": false,
+          "panicked": false,
+          "crushing_despair": false
+        },
+        "uncentered_thought_penalty": 10,
+        "uncentered_defensive_dc": 31,
+        "centered_defensive_dc": 21,
+        "z3_emotion_under_fear": "PROVEN_ILLEGAL_UNSAT",
+        "z3_thought_uncentered_0pen": "PROVEN_ILLEGAL_UNSAT",
+        "z3_logical_spell_slot_underflow": "PROVEN_ILLEGAL_UNSAT"
+      },
+      "raw_citation": "Occult Adventures pp. 135-136, 144 (Emotion fear block, Thought +10 DC, Logical/Intuitive Spell +1 slot)",
+      "proposed_axiom": {
+        "axiom_id": "A_OCCULT_01",
+        "rule": "Emotion/Thought/Logical-Spell gates verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:psychic_emotion_thought_gates_verified",
+      "notes": "Emotion spells under shaken/frightened/panicked/crushing_despair, uncentered Thought +10 conc DC, and Logical Spell +1 slot are enforced cleanly.",
+      "runtime_seconds": 0.1389
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "flaw_id": "T43_A01_LEGAL_RAW_EXTREME_WOTR_PARTY",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 1.0046,
+      "hardened_objective": 1.0046,
+      "backprop_top_rules": [
+        {
+          "rule": "SR=No Conjurations (Bypass 57.3% SR Prior)",
+          "delta_obj": 0.7536,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "win_rate": 0.25,
+            "sr_blocks": 8
+          },
+          "proposed_axiom": "A_SPELL_03"
+        },
+        {
+          "rule": "Cold Iron + Good Weapon DR Bypass",
+          "delta_obj": 0.7536,
+          "pct_share_of_total": 50.0,
+          "minimal_witness": {
+            "win_rate": 0.25,
+            "dr_bypasses": 0
+          },
+          "proposed_axiom": "A_WBL_01"
+        },
+        {
+          "rule": "Spell Penetration / Piercing Spell",
+          "delta_obj": -0.0001,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "win_rate": 1.0,
+            "sr_blocks": 1
+          },
+          "proposed_axiom": "A_SPELL_03"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "wotr_sr_prevalence": 0.5726,
+        "full_win_rate": 1.0,
+        "mean_hp_pct": 0.464,
+        "no_sr_pen_win_rate": 1.0,
+        "all_sr_yes_win_rate": 0.25
+      },
+      "raw_citation": "CRB Spell Resistance & Damage Reduction; Wrath of the Righteous AP Priors (57.3% SR)",
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Legal Level-12 WOTR anchor verified by Z3 and live sim."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "anchor:t43_legal_raw_extreme",
+      "notes": "Z3=PROVEN_LEGAL; WOTR anchor wins 100.00% vs Vrock+Glabrezu.",
+      "runtime_seconds": 1.2542
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "flaw_id": "T43_P01_SIM_COMPOUND_DR_AND_BYPASS_LEAK",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 15,
+      "hardened_objective": 15,
+      "backprop_top_rules": [
+        {
+          "rule": "pf1_ingest.parse_defenses omits `dr_bypass_all` when parsing 'DR 15/cold iron and good'",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "artemis_balor_dr": [
+              "15/cold iron and good"
+            ],
+            "ingested_dr_bypass_all": true,
+            "dealt_cold_iron_only_of_30": 15,
+            "dealt_good_only_marilith_of_30": 20
+          },
+          "proposed_axiom": "A_COMBAT_05_COMPOUND_DR_AND"
+        }
+      ],
+      "minimal_witness": {
+        "wotr_sr_prevalence": 0.5726,
+        "artemis_demons_count": 69,
+        "balor_dr_parsed": {
+          "amount": 15,
+          "bypass": [
+            "cold_iron",
+            "good"
+          ],
+          "dr_bypass_all": true
+        },
+        "cold_iron_only_30dmg_dealt": 15,
+        "good_only_marilith_30dmg_dealt": 20
+      },
+      "raw_citation": "CRB p. 562 & Bestiary Demon Traits (DR X/cold iron and good requires BOTH Cold Iron and Good/+5 enhancement)",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_05_COMPOUND_DR_AND",
+        "rule": "Set dr_bypass_all=True in pf1_ingest.parse_defenses whenever DR bypass clause contains ' and ' (disjoint from ' or ')."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:ingested_compound_dr_bypass_all_false",
+      "notes": "Ingested Balor/Marilith keep dr_bypass_all=False, letting +3 cold iron alone or good alone ignore DR 15/cold iron and good.",
+      "runtime_seconds": 1.2542
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "flaw_id": "T43_P02_SIM_DEMON_POISON_IMMUNITY_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "CreatureV2 / pf1_ingest omits `poison` immunity into ConditionTracker.immunities",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "artemis_glabrezu_immunities": [
+              "electricity",
+              "poison"
+            ],
+            "sim_poison_affliction_accepted": false
+          },
+          "proposed_axiom": "A_IMMUNITY_01"
+        }
+      ],
+      "minimal_witness": {
+        "artemis_glabrezu_immunities": [
+          "electricity",
+          "poison"
+        ],
+        "unit_immunities": [
+          "poison"
+        ],
+        "poison_affliction_accepted": false
+      },
+      "raw_citation": "Bestiary Demon Subtype (All Demons are immune to electricity and poison)",
+      "proposed_axiom": {
+        "axiom_id": "A_IMMUNITY_01_CONDITION_IMMUNITIES",
+        "rule": "Propagate parsed poison/disease/paralysis/bleed immunities from CreatureV2 into UnitV2.conditions.immunities."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:creature_condition_immunities_unpropagated",
+      "notes": "Artemis records poison immunity for Demons, but ingested CreatureV2 drops it so Glabrezu accepts poison afflictions in ConditionTracker.",
+      "runtime_seconds": 1.2542
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "flaw_id": "T43_P03_SIM_STRICT_DR_AND_ELECTRICITY_IMMUNITY",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "_apply_damage_and_emit enforces dr_bypass_all=True and energy_immune={'electricity'}",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "strict_ci_only_dealt": 15,
+            "strict_ci_and_good_dealt": 30,
+            "electricity_dealt": 0
+          },
+          "proposed_axiom": "A_COMBAT_01"
+        }
+      ],
+      "minimal_witness": {
+        "strict_dr_cold_iron_only_dealt": 15,
+        "strict_dr_cold_iron_and_good_dealt": 30,
+        "demon_electricity_dealt": 0
+      },
+      "raw_citation": "CRB p. 562 & Bestiary Demon Subtype (Electricity Immunity; Compound DR)",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "rule": "Hardened DR & Electricity immunity verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:strict_dr_and_energy_immune_verified",
+      "notes": "With dr_bypass_all=True set, sim.py blocks cold-iron-only hits by DR 15 and blocks electricity to 0.",
+      "runtime_seconds": 1.2542
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "flaw_id": "T43_P04_SIM_DEMON_SR_GATE_ENFORCED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "_check_spell_defenses enforces d20 + CL + sr_pen >= SR when subject_to_sr=True",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "marilith_sr": 28,
+            "sr_yes_passes_of_40": 6,
+            "sr_no_passes_of_40": 40
+          },
+          "proposed_axiom": "A_SPELL_03"
+        }
+      ],
+      "minimal_witness": {
+        "wotr_sr_mean": 26.37,
+        "marilith_sr": 28,
+        "cl12_sr_yes_passes_of_40": 6,
+        "sr_blocks_recorded": 34,
+        "cl12_sr_no_passes_of_40": 40
+      },
+      "raw_citation": "CRB p. 217 (Spell Resistance: d20 + CL >= SR; SR=No spells ignore SR)",
+      "proposed_axiom": {
+        "axiom_id": "A_SPELL_03",
+        "rule": "Spell Resistance gate verified against WOTR Demon priors."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:sr_gate_verified",
+      "notes": "CL 12 vs Marilith SR 28 passes only on high rolls for SR=Yes spells and 40/40 for SR=No conjurations.",
+      "runtime_seconds": 1.2542
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "flaw_id": "T44_A01_LEGAL_RAW_EXTREME_TG_CC_PARTY",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.25,
+      "hardened_objective": 0.25,
+      "backprop_top_rules": [
+        {
+          "rule": "Death Ward (Blocks Energy Drain Negative Levels)",
+          "delta_obj": 0.625,
+          "pct_share_of_total": 71.43,
+          "minimal_witness": {
+            "neg_lvls_with_dw": 0,
+            "neg_lvls_without_dw": 30
+          },
+          "proposed_axiom": "A_COMBAT_01"
+        },
+        {
+          "rule": "Ghost Touch / Force / Positive Energy (Bypass 50% Incorporeal)",
+          "delta_obj": 0.25,
+          "pct_share_of_total": 28.57,
+          "minimal_witness": {
+            "win_rate_with": 0.25,
+            "win_rate_no_gt": 0.0
+          },
+          "proposed_axiom": "A_WBL_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "tg_energy_drain_prevalence": 0.2643,
+        "full_win_rate": 0.25,
+        "no_ghost_touch_win_rate": 0.0,
+        "neg_levels_without_death_ward": 30
+      },
+      "raw_citation": "Bestiary Incorporeal & Energy Drain UMR; Tyrant's Grasp / Carrion Crown AP Priors",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "rule": "Legal Level-12 TG/CC anchor verified by Z3 and live sim."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "anchor:t44_legal_raw_extreme",
+      "notes": "Z3=PROVEN_LEGAL; Death Ward + Ghost Touch party achieves 25.00% win rate and 0 negative levels.",
+      "runtime_seconds": 1.2229
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "flaw_id": "T44_P01_SIM_NEGATIVE_ENERGY_HARMS_UNDEAD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "_apply_damage_and_emit treats 'negative' as damaging ENERGY_TYPES for ctype=='undead'",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "target_ctype": "undead",
+            "hp_before": 71,
+            "hp_after": 101,
+            "dealt": 0
+          },
+          "proposed_axiom": "A_UNDEAD_01_ENERGY_POLARITY"
+        }
+      ],
+      "minimal_witness": {
+        "target": "Lich",
+        "ctype": "undead",
+        "hp_before": 71,
+        "hp_after": 101,
+        "negative_damage_dealt": 0
+      },
+      "raw_citation": "CRB p. 189 & Bestiary p. 316 (Undead Traits: Negative energy heals undead rather than harming them)",
+      "proposed_axiom": {
+        "axiom_id": "A_UNDEAD_01_ENERGY_POLARITY",
+        "rule": "In _apply_damage_and_emit, when target.spec.ctype == 'undead' and dmg_type == 'negative', heal target.hp up to spec.hp and return 0 damage."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:undead_negative_energy_polarity_inverted",
+      "notes": "Negative energy deals damage to Lich (undead) instead of healing HP.",
+      "runtime_seconds": 1.2229
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "flaw_id": "T44_P02_SIM_POSITIVE_HEAL_HEALS_UNDEAD",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "sim.py act.kind == 'heal' adds positive HP to all allies regardless of ctype == 'undead'",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "heals_cast": 0,
+            "team0_hp_pct": 0.185
+          },
+          "proposed_axiom": "A_UNDEAD_01_ENERGY_POLARITY"
+        }
+      ],
+      "minimal_witness": {
+        "heals_cast_on_undead_team": 0,
+        "team0_hp_pct_after_2_rounds": 0.185
+      },
+      "raw_citation": "CRB p. 40 & Bestiary p. 316 (Positive energy / Cure spells harm undead rather than healing them)",
+      "proposed_axiom": {
+        "axiom_id": "A_UNDEAD_01_ENERGY_POLARITY",
+        "rule": "Route HealSpec / positive energy against ctype=='undead' to positive energy damage (Will half) instead of HP restoration."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:undead_negative_energy_polarity_inverted",
+      "notes": "Channel Positive Energy / HealSpec heals undead teammates instead of harming undead.",
+      "runtime_seconds": 1.2229
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "flaw_id": "T44_P03_SIM_UNDEAD_TRAITS_POISON_DRAIN_FORT_BYPASS",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "UnitV2.conditions.immunities is empty for ctype=='undead'; sim.py does not enforce Fort (non-object), bleed, nonlethal, poison, or energy drain immunity",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "negative_levels_applied": 0,
+            "poison_accepted": false,
+            "paralyzed_result": "immune"
+          },
+          "proposed_axiom": "A_UNDEAD_02_TRAITS_IMMUNITIES"
+        }
+      ],
+      "minimal_witness": {
+        "artemis_undead_count": 272,
+        "negative_levels_applied_to_lich": 0,
+        "poison_applied_to_lich": false,
+        "paralysis_applied_to_lich": "immune",
+        "lich_condition_immunities": [
+          "ability_damage",
+          "ability_drain",
+          "bleed",
+          "death",
+          "disease",
+          "energy_drain",
+          "exhausted",
+          "fatigue",
+          "fatigued",
+          "mind_affecting",
+          "nauseated",
+          "negative_level",
+          "negative_levels",
+          "nonlethal",
+          "paralysis",
+          "paralyzed",
+          "poison",
+          "sickened",
+          "sleep",
+          "stun",
+          "stunned"
+        ]
+      },
+      "raw_citation": "Bestiary p. 316 (Undead Traits: immune to mind-affecting, bleed, death, disease, paralysis, poison, sleep, stun, nonlethal, energy drain, Fort saves unless affects objects)",
+      "proposed_axiom": {
+        "axiom_id": "A_UNDEAD_02_TRAITS_IMMUNITIES",
+        "rule": "Auto-populate Undead Traits into ConditionTracker.immunities for ctype=='undead' and block non-object Fort effects and nonlethal/bleed damage."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:creature_condition_immunities_unpropagated",
+      "notes": "Ingested Lich accepts negative levels, poison afflictions, and paralysis in ConditionTracker.",
+      "runtime_seconds": 1.2229
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "flaw_id": "T44_P04_SIM_MIND_IMMUNE_AND_INCORPOREAL_HALVING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "ConditionTracker blocks mind-affecting when mind_immune=True; _apply_damage_and_emit enforces Incorporeal 0% nonmagic / 50% magic / 100% Force or Ghost Touch",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "mind_res": "immune",
+            "nonmagic_dealt": 0,
+            "magic_dealt": 10,
+            "force_dealt": 20,
+            "ghost_touch_dealt": 20
+          },
+          "proposed_axiom": "A_COMBAT_01"
+        }
+      ],
+      "minimal_witness": {
+        "artemis_incorporeal_undead_count": 53,
+        "tg_incorporeal_prevalence": 0.0857,
+        "cc_incorporeal_prevalence": 0.0556,
+        "lich_mind_affecting_result": "immune",
+        "wraith_nonmagical_20dmg": 0,
+        "wraith_magic_20dmg": 10,
+        "wraith_force_20dmg": 20,
+        "wraith_ghost_touch_20dmg": 20
+      },
+      "raw_citation": "Bestiary p. 301 (Incorporeal 0%/50%/100%) & Undead Traits (Mind-Affecting Immunity)",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "rule": "Incorporeal halving & Undead mind-affecting immunity verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:incorporeal_and_mind_immune_verified",
+      "notes": "Incorporeal Wraith takes 0 nonmagic, 10 magic (50%), and 20 force/ghost touch; Lich blocks mind-affecting effects.",
+      "runtime_seconds": 1.2229
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "flaw_id": "T45_A01_LEGAL_RAW_EXTREME_GS_SS_PARTY",
+      "classification": "LEGAL_RAW_EXTREME",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 0.0,
+      "hardened_objective": 0.0,
+      "backprop_top_rules": [
+        {
+          "rule": "Touch AC Targeting (11.17 GS Touch AC vs 22.23 Full AC)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "win_rate_touch": 0.0,
+            "win_rate_full_ac": 0.0
+          },
+          "proposed_axiom": "A_POOL_01"
+        },
+        {
+          "rule": "Will-Save Control (5.61-7.87 Low Will Prior)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "win_rate_with_will": 0.0,
+            "win_rate_no_will": 0.0
+          },
+          "proposed_axiom": "A_SPELL_02"
+        },
+        {
+          "rule": "Early Firearm Touch Window (20 ft)",
+          "delta_obj": 0.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "firearm_touch_shots": 13
+          },
+          "proposed_axiom": "A_POOL_01"
+        }
+      ],
+      "minimal_witness": {
+        "z3_status": "PROVEN_LEGAL",
+        "gs_touch_ac_mean": 11.17,
+        "gs_ac_touch_gap_mean": 11.06,
+        "ss_will_mean": 5.61,
+        "full_win_rate": 0.0,
+        "full_ac_only_win_rate": 0.0,
+        "no_will_ctrl_win_rate": 0.0
+      },
+      "raw_citation": "CRB Combat & Saving Throws; Giantslayer & Skull & Shackles AP Priors",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "rule": "Legal Level-12 GS/SS anchor verified by Z3 and live sim."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "anchor:t45_legal_raw_extreme",
+      "notes": "Z3=PROVEN_LEGAL; Touch-AC Gunslinger + Will-Control achieves 0.00% vs Frost+Cloud Giants.",
+      "runtime_seconds": 1.2344
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "flaw_id": "T45_P01_SIM_UNDERWATER_PENALTIES_AND_FIRE_MISSING",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "sim",
+      "unpatched_objective": 12,
+      "hardened_objective": 6.0,
+      "backprop_top_rules": [
+        {
+          "rule": "engine/sim.py & spatial.py lack underwater terrain/tag penalties (-2 atk, 50% dmg on S/B without FoM; CL 20+SL check for fire spells)",
+          "delta_obj": 6.0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "uw_slashing_20avg_dealt": 12,
+            "uw_fireball_casts": 1,
+            "uw_target_hp_pct": 0.92
+          },
+          "proposed_axiom": "A_TERRAIN_01_UNDERWATER"
+        }
+      ],
+      "minimal_witness": {
+        "artemis_aquatic_count": 268,
+        "ss_touch_ac_mean": 12.67,
+        "underwater_slashing_dealt": 12,
+        "underwater_fireball_casts": 1,
+        "underwater_fireball_target_hp_pct": 0.92
+      },
+      "raw_citation": "CRB pp. 432-433 Table 13-7 (Underwater Combat: S/B -2 atk & half dmg without FoM; Fire spells require CL 20 + SL check)",
+      "proposed_axiom": {
+        "axiom_id": "A_TERRAIN_01_UNDERWATER",
+        "rule": "Enforce underwater combat mode: -2 atk and 0.5x dmg for slashing/bludgeoning unless Freedom of Movement active, and CL check DC 20+spell_level for fire spells."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "sim:underwater_combat_rules_absent",
+      "notes": "Underwater slashing ignores -2 attack and 50% halving, and underwater Fireball deals full fire damage without CL 20+SL check.",
+      "runtime_seconds": 1.2344
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "flaw_id": "T45_P02_SPATIAL_HUGE_15FT_DIAGONAL_OVERTHREAT",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "spatial.py uses Chebyshev max(dx, dy) <= reach_sq, treating 3 diagonal squares (20 ft) as within 15-ft reach",
+          "delta_obj": 0,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "giant_size": "Huge",
+            "reach_sq": 3,
+            "threatens_3_diag_sq": false,
+            "can_melee_reach_3_diag_sq": false
+          },
+          "proposed_axiom": "A_SPATIAL_01_PF1E_DIAGONAL_REACH"
+        }
+      ],
+      "minimal_witness": {
+        "cloud_giant_footprint": 3,
+        "cloud_giant_reach_sq": 3,
+        "threatens_15_15_at_3diag": false,
+        "can_melee_reach_3diag": false
+      },
+      "raw_citation": "CRB p. 193 (1-2-1-2 diagonal distance: only 10-ft reach threatens 2nd diagonal; 15-ft reach does NOT reach 3rd diagonal = 20 ft)",
+      "proposed_axiom": {
+        "axiom_id": "A_SPATIAL_01_PF1E_DIAGONAL_REACH",
+        "rule": "Apply PF1e 1-2-1-2 diagonal reach metric (`min + max//2 <= reach_sq`, with explicit 2-diag exception only for reach_sq == 2)."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:spatial_chebyshev_reach_overthreat",
+      "notes": "Huge Cloud Giant (15-ft reach) threatens and reaches 3 diagonal squares (20 ft in PF1e) due to pure Chebyshev distance.",
+      "runtime_seconds": 1.2344
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "flaw_id": "T45_P03_ENGINE_GIANT_ROCK_DMGTYPE_AND_RANGE_BUG",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 28,
+      "hardened_objective": 24,
+      "backprop_top_rules": [
+        {
+          "rule": "pf1_ingest._infer_dmg_type lacks 'rock'->bludgeoning and overwrites boulder physical type with 'fire' on Fire Giant; ranged_range_sq hardcoded to 12 (60 ft)",
+          "delta_obj": -4,
+          "pct_share_of_total": 0.0,
+          "minimal_witness": {
+            "cloud_rock_dmg_type": "bludgeoning",
+            "fire_rock_dmg_type": "bludgeoning",
+            "cloud_ranged_range_sq": 28
+          },
+          "proposed_axiom": "A_INGEST_01_ROCK_THROWING"
+        }
+      ],
+      "minimal_witness": {
+        "artemis_giants_count": 127,
+        "cloud_giant_rock_dmg_type": "bludgeoning",
+        "fire_giant_rock_dmg_type": "bludgeoning",
+        "cloud_giant_ranged_range_sq": 28
+      },
+      "raw_citation": "Bestiary p. 303 (Rock Throwing: bludgeoning damage, 120-ft+ range increment up to 5 increments)",
+      "proposed_axiom": {
+        "axiom_id": "A_INGEST_01_ROCK_THROWING",
+        "rule": "Map 'rock' to primary bludgeoning damage (splitting secondary fire dice into bonus_dice_dmg) and parse Rock Throwing range increment >= 120 ft."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:pf1_ingest_rock_throwing_parsing",
+      "notes": "Cloud/Frost Giant rocks parse as slashing, Fire Giant boulder parses wholly as fire, and ranged_range_sq is truncated to 60 ft.",
+      "runtime_seconds": 1.2344
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "flaw_id": "T45_P04_ENGINE_LARGE_10FT_REACH_AND_FOM_VERIFIED",
+      "classification": "BLOCKED_CLEANLY",
+      "severity": "INFO",
+      "layer": "engine",
+      "unpatched_objective": 0,
+      "hardened_objective": 0,
+      "backprop_top_rules": [
+        {
+          "rule": "Large 10-ft reach threatens 2 diagonal squares (CRB p.193); Freedom of Movement blocks grappled & paralyzed",
+          "delta_obj": 0,
+          "pct_share_of_total": 100.0,
+          "minimal_witness": {
+            "large_2diag_threatened": true,
+            "fom_grapple": "immune_fom",
+            "fom_paralyzed": "immune_fom"
+          },
+          "proposed_axiom": "A_COMBAT_01"
+        }
+      ],
+      "minimal_witness": {
+        "frost_giant_reach_sq": 2,
+        "threatens_2diag_13_13": true,
+        "fom_grapple_res": "immune_fom",
+        "fom_paralyzed_res": "immune_fom"
+      },
+      "raw_citation": "CRB p. 193 (10-ft reach diagonal exception) & p. 286 (Freedom of Movement)",
+      "proposed_axiom": {
+        "axiom_id": "A_COMBAT_01",
+        "rule": "10-ft reach & Freedom of Movement gates verified."
+      },
+      "original_book_verified": false,
+      "root_cause_cluster": "engine:large_reach_and_fom_verified",
+      "notes": "Frost Giant 10-ft reach threatens 2 diagonal squares cleanly and Freedom of Movement blocks grapple/paralysis.",
+      "runtime_seconds": 1.2344
+    }
+  ]
+}
