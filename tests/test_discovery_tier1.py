@@ -246,7 +246,13 @@ def test_cross_class_brokenness_dna_convergence() -> None:
 
 def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
     from pf1_sys.qd_build_illuminator import BuildGenome, _build_items_and_economy
-    from pf1_sys.z3_legality_prover import BuildSpec, EquipmentClaim, PF1Catalog, verify_build_z3
+    from pf1_sys.z3_legality_prover import (
+        AlchemistBombClaim,
+        BuildSpec,
+        EquipmentClaim,
+        PF1Catalog,
+        verify_build_z3,
+    )
 
     cat = PF1Catalog()
     traps = [
@@ -300,6 +306,32 @@ def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
                         is_mithral=True,
                     )
                 ],
+            ),
+        ),
+        (
+            "Alchemist4_Int8_BoroBead2",
+            "A_SPELL_02",
+            BuildSpec(
+                "Trap_Alch4_Int8_BoroBead2",
+                12,
+                {"class:paladin": 8, "class:alchemist": 4},
+                alignment="LG",
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 8, "wis": 10, "cha": 16},
+                items=[EquipmentClaim("Boro Bead (2nd)", slot="slotless", cost_gp=4000)],
+            ),
+        ),
+        (
+            "Grenadier12_5Bombs_NoTWF_NoRS",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "Trap_Gren12_5Bombs_NoTWF_NoRS",
+                12,
+                {"class:alchemist": 12},
+                alignment="N",
+                archetypes=["Grenadier"],
+                base_abilities={"str": 10, "dex": 18, "con": 12, "int": 16, "wis": 10, "cha": 8},
+                feats=["Toughness", "Iron Will"],
+                alchemist_bomb_claim=AlchemistBombClaim(bombs_per_round=5, uses_fast_bombs=True),
             ),
         ),
     ]

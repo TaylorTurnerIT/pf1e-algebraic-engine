@@ -326,9 +326,11 @@ def _d20_save_pass_prob(save_bonus: int, dc: int) -> float:
     return _clamp((21.0 - needed) / 20.0, 0.05, 0.95)
 
 
-def _initiative_win_prob(pc_init: int, enemy_init_mean: float) -> float:
-    """Exact 2-d20 probability that PC acts before an enemy with rounded mean init."""
-    enemy_init = int(round(enemy_init_mean))
+from functools import lru_cache
+
+
+@lru_cache(maxsize=4096)
+def _initiative_win_prob_int(pc_init: int, enemy_init: int) -> float:
     wins = 0.0
     for d_pc in range(1, 21):
         for d_en in range(1, 21):
@@ -342,6 +344,11 @@ def _initiative_win_prob(pc_init: int, enemy_init_mean: float) -> float:
                 elif pc_init == enemy_init:
                     wins += 0.5
     return round(wins / 400.0, 4)
+
+
+def _initiative_win_prob(pc_init: int, enemy_init_mean: float) -> float:
+    """Exact 2-d20 probability that PC acts before an enemy with rounded mean init."""
+    return _initiative_win_prob_int(int(pc_init), int(round(enemy_init_mean)))
 
 
 def _score_offense(profile: BuildCombatProfile, bm: CRBenchmark) -> AxisResult:
@@ -728,7 +735,10 @@ def _infer_default_resource_spec(profile: BuildCombatProfile) -> Any:
     )
 
 
-def evaluate_build_value(profile: BuildCombatProfile) -> BuildValueReport:
+def evaluate_build_value(
+    profile: BuildCombatProfile,
+    include_regime_audit: bool = True,
+) -> BuildValueReport:
     """Evaluate a BuildCombatProfile across 6 axes and 3 adventuring-day regimes (Short / Normal / Grueling)."""
     from pf1_sys.adventuring_day_regimes import evaluate_profile_across_regimes
 
@@ -912,7 +922,7 @@ def evaluate_build_value(profile: BuildCombatProfile) -> BuildValueReport:
         grueling_crawl_power_index=float(audit.grueling_crawl.power_index or 0.0),
         regime_volatility=audit.regime_volatility,
         endurance_archetype=audit.endurance_archetype,
-        regime_audit=audit.to_dict(),
+        regime_audit=audit.to_dict() if include_regime_audit else {},
     )
 
 

@@ -910,6 +910,11 @@ class PF1Catalog:
         self.eitr_removed_names: Set[str] = set()
         self.eitr_feats: Dict[str, Dict[str, Any]] = {}
         self.eitr_feats_by_name: Dict[str, Dict[str, Any]] = {}
+        self._cls_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+        self._feat_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+        self._eitr_rem_cache: Dict[str, bool] = {}
+        self._eitr_feat_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+        self._item_cache: Dict[str, Optional[Dict[str, Any]]] = {}
         self._load_all()
 
     def _load_all(self) -> None:
@@ -1133,71 +1138,107 @@ class PF1Catalog:
                 self.eitr_feats[fid] = rec
                 self.eitr_feats_by_name[nm.lower()] = rec
                 self.eitr_feats_by_name[_slug(nm)] = rec
+        # Reset caches populated transiently during _load_all() so post-load lookups reflect complete EitR tables
+        self._cls_cache.clear()
+        self._feat_cache.clear()
+        self._eitr_rem_cache.clear()
+        self._eitr_feat_cache.clear()
+        self._item_cache.clear()
 
     def resolve_class(self, key: str) -> Optional[Dict[str, Any]]:
-        if key in self.classes:
-            return self.classes[key]
-        if f"class:{key}" in self.classes:
-            return self.classes[f"class:{key}"]
-        return self.classes_by_name.get(key.lower()) or self.classes_by_name.get(_slug(key))
+        if key in self._cls_cache:
+            return self._cls_cache[key]
+        res = (
+            self.classes.get(key)
+            or self.classes.get(f"class:{key}")
+            or self.classes_by_name.get(key.lower())
+            or self.classes_by_name.get(_slug(key))
+        )
+        self._cls_cache[key] = res
+        return res
 
     def resolve_feat(self, key: str) -> Optional[Dict[str, Any]]:
+        if key in self._feat_cache:
+            return self._feat_cache[key]
+        res: Optional[Dict[str, Any]] = None
         if key in self.feats:
-            return self.feats[key]
-        if key.lower() in self.feats_by_name:
-            return self.feats_by_name[key.lower()]
-        direct = self.feats.get(f"feat:{_slug(key)}")
-        if direct is not None:
-            return direct
-        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", key).strip()
-        if base_key and base_key != key:
-            if base_key.lower() in self.feats_by_name:
-                return self.feats_by_name[base_key.lower()]
-            return self.feats.get(f"feat:{_slug(base_key)}")
-        return None
+            res = self.feats[key]
+        else:
+            kl = key.lower()
+            if kl in self.feats_by_name:
+                res = self.feats_by_name[kl]
+            else:
+                direct = self.feats.get(f"feat:{_slug(key)}")
+                if direct is not None:
+                    res = direct
+                else:
+                    base_key = re.sub(r"\s*\([^)]+\)\s*$", "", key).strip()
+                    if base_key and base_key != key:
+                        bl = base_key.lower()
+                        res = self.feats_by_name.get(bl) or self.feats.get(f"feat:{_slug(base_key)}")
+        self._feat_cache[key] = res
+        return res
 
     def is_feat_removed_eitr(self, key: str) -> bool:
+        if key in self._eitr_rem_cache:
+            return self._eitr_rem_cache[key]
         k = key.strip()
         kl = k.lower()
-        if k in self.eitr_removed_ids or kl in self.eitr_removed_names or _slug(k) in self.eitr_removed_names:
-            return True
-        if f"feat:{_slug(k)}" in self.eitr_removed_ids:
-            return True
-        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
-        if base_key and base_key != k:
-            bl = base_key.lower()
-            if bl in self.eitr_removed_names or _slug(base_key) in self.eitr_removed_names:
-                return True
-            if f"feat:{_slug(base_key)}" in self.eitr_removed_ids:
-                return True
-        return False
+        ks = _slug(k)
+        removed = (
+            k in self.eitr_removed_ids
+            or kl in self.eitr_removed_names
+            or ks in self.eitr_removed_names
+            or f"feat:{ks}" in self.eitr_removed_ids
+        )
+        if not removed:
+            base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
+            if base_key and base_key != k:
+                bl = base_key.lower()
+                bs = _slug(base_key)
+                removed = (
+                    bl in self.eitr_removed_names
+                    or bs in self.eitr_removed_names
+                    or f"feat:{bs}" in self.eitr_removed_ids
+                )
+        self._eitr_rem_cache[key] = removed
+        return removed
 
     def resolve_feat_eitr(self, key: str) -> Optional[Dict[str, Any]]:
         """Resolve a feat under the optional Elephant in the Room (2021) ruleset."""
+        if key in self._eitr_feat_cache:
+            return self._eitr_feat_cache[key]
         if self.is_feat_removed_eitr(key):
+            self._eitr_feat_cache[key] = None
             return None
         k = key.strip()
         kl = k.lower()
+        res: Optional[Dict[str, Any]] = None
         if k in self.eitr_feats:
-            return self.eitr_feats[k]
-        if kl in self.eitr_feats_by_name:
-            return self.eitr_feats_by_name[kl]
-        ks = _slug(k)
-        if ks in self.eitr_feats_by_name:
-            return self.eitr_feats_by_name[ks]
-        if f"feat:{ks}" in self.eitr_feats:
-            return self.eitr_feats[f"feat:{ks}"]
-        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
-        if base_key and base_key != k:
-            bl = base_key.lower()
-            bs = _slug(base_key)
-            if bl in self.eitr_feats_by_name:
-                return self.eitr_feats_by_name[bl]
-            if bs in self.eitr_feats_by_name:
-                return self.eitr_feats_by_name[bs]
-            if f"feat:{bs}" in self.eitr_feats:
-                return self.eitr_feats[f"feat:{bs}"]
-        return self.resolve_feat(key)
+            res = self.eitr_feats[k]
+        elif kl in self.eitr_feats_by_name:
+            res = self.eitr_feats_by_name[kl]
+        else:
+            ks = _slug(k)
+            if ks in self.eitr_feats_by_name:
+                res = self.eitr_feats_by_name[ks]
+            elif f"feat:{ks}" in self.eitr_feats:
+                res = self.eitr_feats[f"feat:{ks}"]
+            else:
+                base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
+                if base_key and base_key != k:
+                    bl = base_key.lower()
+                    bs = _slug(base_key)
+                    if bl in self.eitr_feats_by_name:
+                        res = self.eitr_feats_by_name[bl]
+                    elif bs in self.eitr_feats_by_name:
+                        res = self.eitr_feats_by_name[bs]
+                    elif f"feat:{bs}" in self.eitr_feats:
+                        res = self.eitr_feats[f"feat:{bs}"]
+        if res is None:
+            res = self.resolve_feat(key)
+        self._eitr_feat_cache[key] = res
+        return res
 
     def resolve_archetype(self, key: str) -> Optional[Dict[str, Any]]:
         return self.archetypes.get(key) or self.archetypes.get(key.lower())
@@ -1219,7 +1260,11 @@ class PF1Catalog:
         return None
 
     def resolve_item(self, key: str) -> Optional[Dict[str, Any]]:
-        return self.items.get(key) or self.items.get(key.lower())
+        if key in self._item_cache:
+            return self._item_cache[key]
+        res = self.items.get(key) or self.items.get(key.lower())
+        self._item_cache[key] = res
+        return res
 
     def resolve_evolution(self, key: str) -> Optional[Dict[str, Any]]:
         k = key.strip().lower()
@@ -1862,13 +1907,39 @@ def _parse_prereq_skills(raw: str) -> List[List[Tuple[str, int]]]:
     return groups
 
 
+_Z3_CONST_CACHE: Dict[int, Tuple[Any, Dict[int, Any]]] = {}
+_Z3_SLOT_CLAUSE_CACHE: Dict[Tuple[int, str, Tuple[Tuple[int, Tuple[int, ...]], ...]], Any] = {}
+
+
+def _get_z3_consts() -> Tuple[Any, Dict[int, Any]]:
+    ctx = z3.main_ctx()
+    key = id(ctx)
+    entry = _Z3_CONST_CACHE.get(key)
+    if entry is None:
+        entry = (z3.BoolVal(False, ctx=ctx), {i: z3.IntVal(i, ctx=ctx) for i in range(-10, 65)})
+        _Z3_CONST_CACHE[key] = entry
+    return entry
+
+
 def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = False) -> Dict[str, Any]:
     """Run Red-Team Hardened Z3 5.5.0 SMT tracked-core verification & Lean 4.31.0 v0.2.0 cross-check."""
-    s = z3.Solver()
+    z3_false, iv_cache = _get_z3_consts()
+    ctx_id = id(z3.main_ctx())
+
+    def _iv(n: int) -> Any:
+        v = iv_cache.get(n)
+        if v is None:
+            v = z3.IntVal(n)
+            if -20 <= n <= 200:
+                iv_cache[n] = v
+        return v
+
+    s = z3.SolverFor("QF_LIA")
     s.set(unsat_core=True)
 
     tag_meta: Dict[str, Dict[str, Any]] = {}
     tag_counter = [0]
+    static_false_tags: List[str] = []
 
     def track(expr: Any, axiom_id: str, detail: str) -> None:
         tag_counter[0] += 1
@@ -1883,7 +1954,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "lean_theorem": ax.get("lean_theorem"),
             "original_book_verified": False,
         }
+        if expr is z3_false or z3.is_false(expr):
+            static_false_tags.append(tag)
         s.assert_and_track(expr, z3.Bool(tag))
+
+    def track_bool(cond: bool, axiom_id: str, detail: str) -> None:
+        if cond:
+            tag_counter[0] += 1
+        else:
+            track(z3_false, axiom_id, detail)
 
     # ------------------------------------------------------------------
     # 1. Classes & Level Bounds (A_LEVEL_01)
@@ -2390,8 +2469,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
     def _check_equipment_pricing_and_slots(eq: EquipmentClaim, owner_label: str = "PC", wbl_axiom: str = "A_WBL_01") -> None:
         # EQUIP-COST-01: Negative cost rejection
-        track(
-            z3.IntVal(eq.cost_gp) >= 0,
+        track_bool(
+            eq.cost_gp >= 0,
             wbl_axiom,
             f"{owner_label} equipment '{eq.name}' has illegal negative cost {eq.cost_gp} gp.",
         )
@@ -2400,8 +2479,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         eff_base, eff_spec, derived_spec = _effective_item_enhancements(eq)
 
         if derived_spec > int(eq.special_equiv):
-            track(
-                z3.BoolVal(False),
+            track_bool(
+                False,
                 "A_EQUIP_02",
                 f"{owner_label} item '{eq.name}' underreports special_equiv={eq.special_equiv} for special_abilities={eq.special_abilities} (derived=+{derived_spec}).",
             )
@@ -2410,14 +2489,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         m_tome = re.search(r"\b(manual|tome)\s+of\b[^+]*\+\s*(\d+)", nl)
         if m_tome:
             tome_val = int(m_tome.group(2))
-            track(
-                z3.IntVal(tome_val) <= 5,
+            track_bool(
+                tome_val <= 5,
                 "A_ABILITY_CAP_01",
                 f"{owner_label} inherent item '{eq.name}' (+{tome_val}) exceeds +5 PF1e inherent cap (CRB p. 15, p. 537).",
             )
             min_tome_gp = min(5, tome_val) * 27500
-            track(
-                z3.IntVal(eq.cost_gp) >= min_tome_gp,
+            track_bool(
+                eq.cost_gp >= min_tome_gp,
                 "A_WBL_02",
                 f"{owner_label} inherent item '{eq.name}' costs at least {min_tome_gp} gp (got {eq.cost_gp} gp).",
             )
@@ -2432,13 +2511,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 m_ic = re.search(r"\+\s*(\d+)\b", nl)
                 if m_ic:
                     n_val = int(m_ic.group(1))
-                    track(
-                        z3.IntVal(n_val) <= 5,
+                    track_bool(
+                        n_val <= 5,
                         "A_ABILITY_CAP_01",
                         f"{owner_label} '{eq.name}' {cap_lbl} bonus (+{n_val}) exceeds +5 PF1e cap (CRB p. 500).",
                     )
-                    track(
-                        z3.IntVal(eq.cost_gp) >= min(5, n_val) * min(5, n_val) * mult_gp,
+                    track_bool(
+                        eq.cost_gp >= min(5, n_val) * min(5, n_val) * mult_gp,
                         "A_WBL_02",
                         f"{owner_label} '{eq.name}' requires cost >= {min(5, n_val)**2 * mult_gp} gp (got {eq.cost_gp} gp).",
                     )
@@ -2446,15 +2525,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         # Amulet of Mighty Fists: +5 total equiv cap & 4,000 * bonus^2 price floor (CRB p. 500)
         if "amulet of mighty fists" in nl:
             aomf_tot = eff_base + eff_spec
-            track(
-                z3.IntVal(aomf_tot) <= 5,
+            track_bool(
+                aomf_tot <= 5,
                 "A_EQUIP_02",
                 f"{owner_label} Amulet of Mighty Fists '{eq.name}' total bonus (+{aomf_tot}) exceeds +5 cap (CRB p. 500).",
             )
             if aomf_tot >= 1:
                 min_aomf_gp = 4000 * (aomf_tot ** 2)
-                track(
-                    z3.IntVal(eq.cost_gp) >= min_aomf_gp,
+                track_bool(
+                    eq.cost_gp >= min_aomf_gp,
                     "A_WBL_02",
                     f"{owner_label} Amulet of Mighty Fists '{eq.name}' (+{aomf_tot}) requires cost >= {min_aomf_gp} gp (got {eq.cost_gp} gp).",
                 )
@@ -2465,16 +2544,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if cat_item and cat_item.get("slot"):
             cat_sl = str(cat_item["slot"]).lower()
             if cat_sl != "slotless" and claimed_sl != cat_sl:
-                track(
-                    z3.BoolVal(False),
+                track_bool(
+                    False,
                     "A_SLOT_01",
                     f"{owner_label} item '{eq.name}' catalog slot is '{cat_sl}', cannot be relabeled '{claimed_sl}'.",
                 )
         else:
             inferred_sl = _expected_slot_from_name(eq.name)
             if inferred_sl and claimed_sl != inferred_sl:
-                track(
-                    z3.BoolVal(False),
+                track_bool(
+                    False,
                     "A_SLOT_01",
                     f"{owner_label} item '{eq.name}' requires body slot '{inferred_sl}', cannot be relabeled '{claimed_sl}'.",
                 )
@@ -2485,30 +2564,30 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if cat_price <= 0:
                 cat_price = CATALOG_ITEM_PRICE_BACKFILL.get(nl, 0)
             if cat_price > 0:
-                track(
-                    z3.IntVal(eq.cost_gp) >= cat_price,
+                track_bool(
+                    eq.cost_gp >= cat_price,
                     "A_WBL_02",
                     f"{owner_label} catalog item '{eq.name}' requires cost >= {cat_price} gp (got {eq.cost_gp} gp).",
                 )
         elif cat_armor:
             arm_price = int(float(cat_armor.get("price_gp") or 0))
             if arm_price > 0:
-                track(
-                    z3.IntVal(eq.cost_gp) >= arm_price,
+                track_bool(
+                    eq.cost_gp >= arm_price,
                     "A_WBL_02",
                     f"{owner_label} catalog armor/shield '{eq.name}' requires cost >= {arm_price} gp (got {eq.cost_gp} gp).",
                 )
         tot_enh = eff_base + eff_spec
         if "amulet of mighty fists" not in nl and tot_enh >= 1:
             if eff_base > 5:
-                track(
-                    z3.BoolVal(False),
+                track_bool(
+                    False,
                     "A_EQUIP_02",
                     f"{owner_label} item '{eq.name}' base enhancement +{eff_base} exceeds +5 cap (CRB p. 462/468).",
                 )
             if tot_enh > 10:
-                track(
-                    z3.BoolVal(False),
+                track_bool(
+                    False,
                     "A_EQUIP_02",
                     f"{owner_label} item '{eq.name}' total equivalent +{tot_enh} exceeds +10 cap (CRB p. 462/468).",
                 )
@@ -2520,8 +2599,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     min_enh_cost = (tot_enh ** 2) * 1000 + 150 + base_arm_gp
                 else:
                     min_enh_cost = (tot_enh ** 2) * 1000
-                track(
-                    z3.IntVal(eq.cost_gp) >= min_enh_cost,
+                track_bool(
+                    eq.cost_gp >= min_enh_cost,
                     "A_WBL_02",
                     f"{owner_label} enhanced item '{eq.name}' (+{tot_enh}) requires cost >= {min_enh_cost} gp (got {eq.cost_gp} gp; CRB p. 462/468).",
                 )
@@ -2536,8 +2615,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ))
             )
             if has_nonzero_pattern:
-                track(
-                    z3.IntVal(eq.cost_gp) > 0,
+                track_bool(
+                    eq.cost_gp > 0,
                     "A_WBL_02",
                     f"{owner_label} magic/slotted item '{eq.name}' (slot='{claimed_sl}') cannot bypass WBL with cost_gp={eq.cost_gp}.",
                 )
@@ -2609,8 +2688,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # A_ABILITY_CAP_01 & A_WBL_03: Base ability bounds [3, 25], inherent (<= 5 & Tome/Manual WBL backed) & enhancement (<= 6)
     for ab in ABILITIES:
         base_v = int(spec.base_abilities.get(ab, 10))
-        track(
-            z3.And(z3.IntVal(base_v) >= 3, z3.IntVal(base_v) <= 25),
+        track_bool(
+            3 <= base_v <= 25,
             "A_ABILITY_CAP_01",
             f"Base ability {ab.upper()}={base_v} must be within legal PF1e range [3, 25] (CRB pp. 15-17).",
         )
@@ -2618,55 +2697,79 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     for ab, iv in (spec.inherent_bonuses or {}).items():
         ab_l = ab.lower()
         iv_i = int(iv)
-        track(
-            z3.And(z3.IntVal(iv_i) >= 0, z3.IntVal(iv_i) <= 5),
+        track_bool(
+            0 <= iv_i <= 5,
             "A_ABILITY_CAP_01",
             f"Inherent bonus {ab.upper()}=+{iv_i} must be within [0, 5] (CRB p. 15, p. 537).",
         )
         if iv_i > 0 and backed_inherent_bonuses.get(ab_l, 0) < iv_i:
             unbacked_inh_gp_needed += (iv_i - backed_inherent_bonuses.get(ab_l, 0)) * 27500
     if unbacked_inh_gp_needed > backed_inherent_generic_gp:
-        track(
-            z3.BoolVal(False),
+        track_bool(
+            False,
             "A_WBL_03",
             f"Inherent ability bonuses {spec.inherent_bonuses} require >= {unbacked_inh_gp_needed} gp in Tome/Manual/Wish items (generic backed={backed_inherent_generic_gp} gp; CRB p. 537).",
         )
     for ab, ev_b in (spec.enhancement_bonuses or {}).items():
         ev_i = int(ev_b)
-        track(
-            z3.And(z3.IntVal(ev_i) >= 0, z3.IntVal(ev_i) <= 6),
+        track_bool(
+            0 <= ev_i <= 6,
             "A_ABILITY_CAP_01",
             f"Enhancement bonus {ab.upper()}=+{ev_i} must be within [0, 6] (CRB p. 510).",
         )
 
     # ------------------------------------------------------------------
     # 6. Shared Level-4/8/12/16/20 Ability Score Budget in Z3 (ABILITY-01!)
+    #    Lazily materialized only when a borderline check depends on bumps.
     # ------------------------------------------------------------------
     bump_milestones = [m for m in (4, 8, 12, 16, 20) if m <= spec.level]
     bump_vars: Dict[Tuple[str, int], z3.ArithRef] = {}
-    for m in bump_milestones:
-        m_vars = []
-        for ab in ABILITIES:
-            bv = z3.Int(f"ab_bump_{ab}_{m}")
-            s.add(z3.Or(bv == 0, bv == 1))
-            bump_vars[(ab, m)] = bv
-            m_vars.append(bv)
-        track(
-            z3.Sum(m_vars) <= 1,
-            "A_FEAT_04",
-            f"At character level {m}, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
-        )
+    bumps_initialized = [False]
+    ab_expr_cache: Dict[Tuple[str, int], z3.ArithRef] = {}
 
-    def ability_expr_at(ab: str, k: int) -> z3.ArithRef:
+    def _ensure_bump_vars() -> None:
+        if bumps_initialized[0]:
+            return
+        bumps_initialized[0] = True
+        z0, z1 = _iv(0), _iv(1)
+        for m in bump_milestones:
+            m_vars = []
+            for ab in ABILITIES:
+                bv = z3.Int(f"ab_bump_{ab}_{m}")
+                s.add(bv >= z0, bv <= z1)
+                bump_vars[(ab, m)] = bv
+                m_vars.append(bv)
+            track(
+                z3.Sum(m_vars) <= z1,
+                "A_FEAT_04",
+                f"At character level {m}, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            )
+
+    def ability_bounds_at(ab: str, k: int) -> Tuple[int, int]:
         base_v = int(spec.base_abilities.get(ab, 10))
         inh_v = max(0, min(5, int((spec.inherent_bonuses or {}).get(ab, 0))))
-        bumps = [bump_vars[(ab, m)] for m in bump_milestones if m <= k]
         gb = backed_gear_bonuses.get(ab, 0)
         if gb > 0:
             min_gear_lvl = 4 if gb <= 2 else (6 if gb <= 4 else 9)
             if k < min_gear_lvl:
                 gb = 0
-        return z3.IntVal(base_v + gb + inh_v) + (z3.Sum(bumps) if bumps else z3.IntVal(0))
+        min_v = base_v + gb + inh_v
+        max_bumps = sum(1 for m in bump_milestones if m <= k)
+        return min_v, min_v + max_bumps
+
+    def ability_expr_at(ab: str, k: int) -> z3.ArithRef:
+        cached = ab_expr_cache.get((ab, k))
+        if cached is not None:
+            return cached
+        min_v, max_v = ability_bounds_at(ab, k)
+        if min_v == max_v:
+            expr = _iv(min_v)
+        else:
+            _ensure_bump_vars()
+            bumps = [bump_vars[(ab, m)] for m in bump_milestones if m <= k]
+            expr = _iv(min_v) + (bumps[0] if len(bumps) == 1 else z3.Sum(bumps))
+        ab_expr_cache[(ab, k)] = expr
+        return expr
 
     race_rec = catalog.races.get(spec.race.lower()) or catalog.races.get(f"race:{_slug(spec.race)}") or {}
     race_bonus_feats = int(race_rec.get("bonus_feats", 1 if spec.race.lower() == "human" else 0))
@@ -3218,14 +3321,32 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if _feat_eligible_for_slot_kind(frec, skind, use_eitr=spec.use_elephant_in_the_room)
         ]
         if not eligible_indices:
-            track(
-                z3.BoolVal(False),
+            track_bool(
+                False,
                 "A_FEAT_02",
                 f"No eligible feat slot available for '{frec['name']}' ({frec.get('feat_type')}).",
             )
             continue
+        elig_by_kind_lv: Dict[Tuple[int, int], List[int]] = {}
+        for idx in eligible_indices:
+            slv, skind = all_slots[idx]
+            elig_by_kind_lv.setdefault((0 if skind == "general" else 1, slv), []).append(idx)
+        slot_sig = tuple((slv, tuple(idxs)) for (_, slv), idxs in elig_by_kind_lv.items())
+        slot_cache_k = (ctx_id, _slug(fkey), slot_sig)
+        slot_expr = _Z3_SLOT_CLAUSE_CACHE.get(slot_cache_k)
+        if slot_expr is None:
+            slot_clauses = []
+            for slv, idxs in slot_sig:
+                if len(idxs) == 1:
+                    slot_clauses.append(z3.And(sv == _iv(idxs[0]), fv == _iv(slv)))
+                else:
+                    slot_clauses.append(z3.And(z3.Or([sv == _iv(i) for i in idxs]), fv == _iv(slv)))
+            slot_expr = slot_clauses[0] if len(slot_clauses) == 1 else z3.Or(slot_clauses)
+            if len(_Z3_SLOT_CLAUSE_CACHE) >= 8192:
+                _Z3_SLOT_CLAUSE_CACHE.clear()
+            _Z3_SLOT_CLAUSE_CACHE[slot_cache_k] = slot_expr
         track(
-            z3.Or([z3.And(sv == idx, fv == all_slots[idx][0]) for idx in eligible_indices]),
+            slot_expr,
             "A_FEAT_02",
             f"Feat '{frec['name']}' ({frec.get('feat_type')}) must occupy an eligible odd-level general or matching class bonus slot.",
         )
@@ -3233,18 +3354,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         # Pinned level
         pinned = spec.pinned_feat_levels.get(raw_f) or spec.pinned_feat_levels.get(frec["name"]) or spec.pinned_feat_levels.get(fid)
         if pinned is not None:
-            track(fv == int(pinned), "A_FEAT_03", f"Feat '{frec['name']}' pinned at level {pinned}.")
+            track(fv == _iv(int(pinned)), "A_FEAT_03", f"Feat '{frec['name']}' pinned at level {pinned}.")
 
         # A_FEAT_03: first_level_only
         if frec.get("first_level_only"):
-            track(fv == 1, "A_FEAT_03", f"Feat '{frec['name']}' is first_level_only and must be taken at level 1.")
+            track(fv == _iv(1), "A_FEAT_03", f"Feat '{frec['name']}' is first_level_only and must be taken at level 1.")
 
         # A_FEAT_04: BAB threshold at exact acquisition level fv
         req_bab = int(frec.get("bab") or 0)
         if req_bab > 0:
             min_lvl_for_bab = next((k for k in range(1, 21) if bab_at[k] >= req_bab), 21)
             track(
-                fv >= min_lvl_for_bab,
+                fv >= _iv(min_lvl_for_bab),
                 "A_FEAT_04",
                 f"Feat '{frec['name']}' requires BAB +{req_bab} (earliest level {min_lvl_for_bab}).",
             )
@@ -3253,26 +3374,52 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         is_combat_feat = "combat" in (frec.get("feat_type") or "").lower()
         for ab, req_val in (frec.get("abilities") or {}).items():
             req_v = int(req_val)
-            # For every candidate acquisition level k in 1..spec.level, Implies(fv == k, eff_ability(k) >= req_v)
-            per_lvl_clauses = []
-            swash_noncombat_blocked = False
-            for k in range(1, spec.level + 1):
-                ab_k = ability_expr_at(ab, k)
-                if ab == "int" and has_swash_finesse:
-                    if is_combat_feat:
-                        swash_sub_feats.add(fid)
-                        per_lvl_clauses.append(z3.Implies(fv == k, z3.Or(ab_k >= req_v, ability_expr_at("cha", k) >= req_v)))
-                    else:
-                        swash_noncombat_blocked = True
-                        per_lvl_clauses.append(z3.Implies(fv == k, ab_k >= req_v))
-                else:
-                    per_lvl_clauses.append(z3.Implies(fv == k, ab_k >= req_v))
+            use_swash_cha = (ab == "int" and has_swash_finesse and is_combat_feat)
+            swash_noncombat_blocked = (ab == "int" and has_swash_finesse and not is_combat_feat)
+            if use_swash_cha:
+                swash_sub_feats.add(fid)
             ax_id = "A_FEAT_05" if swash_noncombat_blocked else "A_FEAT_04"
-            track(
-                z3.And(per_lvl_clauses),
-                ax_id,
-                f"Feat '{frec['name']}' ({frec.get('feat_type')}) requires {ab.upper()} >= {req_v} at acquisition level (using shared level-up bump budget & paid gear).",
+            detail_ab = (
+                f"Feat '{frec['name']}' ({frec.get('feat_type')}) requires {ab.upper()} >= {req_v} at acquisition level "
+                "(using shared level-up bump budget & paid gear)."
             )
+            # Fast exact static min/max pruning over levels 1..spec.level
+            always_ok = True
+            any_possible = False
+            per_lvl_clauses = []
+            for k in range(1, spec.level + 1):
+                min_v, max_v = ability_bounds_at(ab, k)
+                if use_swash_cha:
+                    c_min, c_max = ability_bounds_at("cha", k)
+                    lvl_always_ok = (min_v >= req_v) or (c_min >= req_v)
+                    lvl_possible = (max_v >= req_v) or (c_max >= req_v)
+                else:
+                    lvl_always_ok = (min_v >= req_v)
+                    lvl_possible = (max_v >= req_v)
+                if lvl_possible:
+                    any_possible = True
+                if not lvl_always_ok:
+                    always_ok = False
+                    if not lvl_possible:
+                        per_lvl_clauses.append(fv != _iv(k))
+                    else:
+                        ab_k = ability_expr_at(ab, k)
+                        if use_swash_cha:
+                            per_lvl_clauses.append(
+                                z3.Implies(fv == _iv(k), z3.Or(ab_k >= _iv(req_v), ability_expr_at("cha", k) >= _iv(req_v)))
+                            )
+                        else:
+                            per_lvl_clauses.append(z3.Implies(fv == _iv(k), ab_k >= _iv(req_v)))
+            if always_ok:
+                track_bool(True, ax_id, detail_ab)
+            elif not any_possible:
+                track_bool(False, ax_id, detail_ab)
+            else:
+                track(
+                    per_lvl_clauses[0] if len(per_lvl_clauses) == 1 else z3.And(per_lvl_clauses),
+                    ax_id,
+                    detail_ab,
+                )
 
         # FEAT-SKILLS-01: Enforce structured prerequisite_skills (including '|' OR-disjunctions)!
         def _skill_ranks_for_name(sk_n: str) -> int:
@@ -3402,8 +3549,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     for sk_name, sk_ranks in (spec.skill_ranks or {}).items():
         sk_r_i = int(sk_ranks)
         total_skill_ranks_spent += sk_r_i
-        track(
-            z3.And(z3.IntVal(sk_r_i) >= 0, z3.IntVal(sk_r_i) <= spec.level),
+        track_bool(
+            0 <= sk_r_i <= spec.level,
             "A_SKILL_01",
             f"Skill '{sk_name}' ranks ({sk_r_i}) must be within [0, {spec.level}] (CRB p. 86).",
         )
@@ -3414,18 +3561,31 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             cls_seq_all = []
             for cid_s, lvl_s in norm_levels.items():
                 cls_seq_all.extend([cid_s] * max(0, int(lvl_s)))
-        skill_budget_terms: List[z3.ArithRef] = []
+        min_sk_budget = fcb_skill_picks
+        max_sk_budget = fcb_skill_picks
         for lv_i, c_at_lv in enumerate(cls_seq_all, 1):
             c_pts = int(resolved_classes[c_at_lv].get("skill_ranks_per_level", 2))
-            int_mod_lv = (ability_expr_at("int", lv_i) - 10) / 2
-            raw_pts = z3.IntVal(c_pts + race_bonus_skills_per_lvl) + int_mod_lv
-            skill_budget_terms.append(z3.If(raw_pts >= 1, raw_pts, z3.IntVal(1)))
-        total_skill_budget_expr = (z3.Sum(skill_budget_terms) if skill_budget_terms else z3.IntVal(0)) + z3.IntVal(fcb_skill_picks)
-        track(
-            z3.IntVal(total_skill_ranks_spent) <= total_skill_budget_expr,
-            "A_SKILL_02",
-            f"Total skill ranks spent ({total_skill_ranks_spent}) exceeds total character skill-rank budget (CRB p. 86).",
-        )
+            int_min, int_max = ability_bounds_at("int", lv_i)
+            min_sk_budget += max(1, c_pts + race_bonus_skills_per_lvl + ((int_min - 10) // 2))
+            max_sk_budget += max(1, c_pts + race_bonus_skills_per_lvl + ((int_max - 10) // 2))
+        sk_detail = f"Total skill ranks spent ({total_skill_ranks_spent}) exceeds total character skill-rank budget (CRB p. 86)."
+        if total_skill_ranks_spent <= min_sk_budget:
+            track_bool(True, "A_SKILL_02", sk_detail)
+        elif total_skill_ranks_spent > max_sk_budget:
+            track_bool(False, "A_SKILL_02", sk_detail)
+        else:
+            skill_budget_terms: List[z3.ArithRef] = []
+            for lv_i, c_at_lv in enumerate(cls_seq_all, 1):
+                c_pts = int(resolved_classes[c_at_lv].get("skill_ranks_per_level", 2))
+                int_mod_lv = (ability_expr_at("int", lv_i) - _iv(10)) / _iv(2)
+                raw_pts = _iv(c_pts + race_bonus_skills_per_lvl) + int_mod_lv
+                skill_budget_terms.append(z3.If(raw_pts >= _iv(1), raw_pts, _iv(1)))
+            total_skill_budget_expr = (z3.Sum(skill_budget_terms) if skill_budget_terms else _iv(0)) + _iv(fcb_skill_picks)
+            track(
+                _iv(total_skill_ranks_spent) <= total_skill_budget_expr,
+                "A_SKILL_02",
+                sk_detail,
+            )
 
     # A_METAMAGIC_01: Enforce metamagic feat count prerequisites (e.g., Spell Perfection requires >= 3 metamagic feats)
     mm_word_counts = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
@@ -3445,8 +3605,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 1 for ofid, ofrec in resolved_feats.items()
                 if ofid != fid and "metamagic" in (ofrec.get("feat_type") or "").lower()
             )
-            track(
-                z3.IntVal(actual_mm) >= req_mm,
+            track_bool(
+                actual_mm >= req_mm,
                 "A_METAMAGIC_01",
                 f"Feat '{frec['name']}' requires >= {req_mm} metamagic feat(s) (build has {actual_mm}; APG p. 170).",
             )
@@ -3647,12 +3807,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     lean_req_features: List[str] = []
 
     for idx, eq in enumerate(all_claims):
-        ev = z3.Bool(f"eq_{idx}_{_slug(eq.name)}")
-        s.add(ev)
         sl = (eq.slot or "slotless").lower()
-        slot_counts.setdefault(sl, []).append((eq.name, ev))
+        slot_counts.setdefault(sl, []).append((eq.name, None))
         lean_slots.append(sl)
-        cost_terms.append(z3.If(ev, eq.cost_gp, 0))
 
         # Auto-hydrate class-feature dependencies from items_dependent.jsonl / canonical dependent item prefixes
         # so EquipmentClaim by name cannot bypass A_ITEM_01 / A_ARCH_02!
@@ -3677,38 +3834,60 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             lean_req_features.append(req_cf)
             fv = get_feature_var(req_cf)
             ax_id = "A_ARCH_02" if req_cf in replaced_by_archs else "A_ITEM_01"
-            track(z3.Implies(ev, fv), ax_id, f"Item '{eq.name}' requires active class feature '{req_cf}'.")
+            track(fv, ax_id, f"Item '{eq.name}' requires active class feature '{req_cf}'.")
+
+        # APG p. 26: Alchemist/Investigator extract items (Boro Bead / Preserving Flask of level N)
+        # require BOTH sufficient extract class level AND Intelligence >= 10 + N!
+        if "boro bead" in eq_nl or "preserving flask" in eq_nl:
+            m_ext_lv = re.search(r"\(\s*(\d+)(?:st|nd|rd|th)?\s*\)", eq_nl)
+            if m_ext_lv:
+                ext_lvl = int(m_ext_lv.group(1))
+                min_alch_cls = {1: 1, 2: 4, 3: 7, 4: 10, 5: 13, 6: 16}.get(ext_lvl, 99)
+                eff_ext_cls = max(norm_levels.get("class:alchemist", 0), norm_levels.get("class:investigator", 0))
+                if eff_ext_cls > 0:
+                    track_bool(
+                        eff_ext_cls >= min_alch_cls,
+                        "A_ITEM_01",
+                        f"'{eq.name}' requires Alchemist/Investigator level >= {min_alch_cls} for level-{ext_lvl} extracts (got {eff_ext_cls}; APG p. 26).",
+                    )
+                    req_int = 10 + ext_lvl
+                    int_min, int_max = ability_bounds_at("int", spec.level)
+                    int_detail = f"'{eq.name}' requires Int >= {req_int} to prepare level-{ext_lvl} Alchemist extracts (APG p. 26)."
+                    if int_min >= req_int:
+                        track_bool(True, "A_SPELL_02", int_detail)
+                    elif int_max < req_int:
+                        track_bool(False, "A_SPELL_02", int_detail)
+                    else:
+                        track(ability_expr_at("int", spec.level) >= _iv(req_int), "A_SPELL_02", int_detail)
 
         eff_base_eq, eff_spec_eq, _ = _effective_item_enhancements(eq)
         if eff_base_eq > 0 or eff_spec_eq > 0 or eq.special_abilities:
-            base_e = z3.IntVal(eff_base_eq)
-            spec_e = z3.IntVal(eff_spec_eq)
             lean_enchants.append((eff_base_eq, eff_spec_eq))
-            track(base_e <= 5, "A_EQUIP_02", f"'{eq.name}' base enhancement +{eff_base_eq} exceeds +5 cap.")
-            if "amulet of mighty fists" not in eq.name.strip().lower():
-                track(z3.Implies(spec_e > 0, base_e >= 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
-            track(base_e + spec_e <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
+            track_bool(eff_base_eq <= 5, "A_EQUIP_02", f"'{eq.name}' base enhancement +{eff_base_eq} exceeds +5 cap.")
+            if "amulet of mighty fists" not in eq_nl:
+                track_bool(not (eff_spec_eq > 0 and eff_base_eq < 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
+            track_bool(eff_base_eq + eff_spec_eq <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
 
         if eq.claims_keen_stack_with_improved_crit and has_improved_crit:
-            track(z3.BoolVal(False), "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
+            track_bool(False, "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
         aw = (eq.armor_weight or "").strip().lower()
         if aw == "heavy":
-            track(z3.BoolVal(has_heavy_prof), "A_EQUIP_03", f"'{eq.name}' (mithral={eq.is_mithral}) requires Heavy Armor Proficiency.")
+            track_bool(has_heavy_prof, "A_EQUIP_03", f"'{eq.name}' (mithral={eq.is_mithral}) requires Heavy Armor Proficiency.")
         elif aw == "medium":
-            track(z3.BoolVal(has_medium_prof), "A_EQUIP_03", f"'{eq.name}' requires Medium Armor Proficiency.")
+            track_bool(has_medium_prof, "A_EQUIP_03", f"'{eq.name}' requires Medium Armor Proficiency.")
         elif aw == "light" or sl == "armor":
-            track(z3.BoolVal(has_light_prof), "A_EQUIP_03", f"'{eq.name}' requires Light Armor Proficiency.")
+            track_bool(has_light_prof, "A_EQUIP_03", f"'{eq.name}' requires Light Armor Proficiency.")
         if sl == "shield":
-            if "tower" in eq.name.lower():
-                track(z3.BoolVal(has_tower_prof), "A_EQUIP_03", f"'{eq.name}' requires Tower Shield Proficiency.")
-            elif "buckler" in eq.name.lower():
-                track(
-                    z3.BoolVal(has_shield_prof or norm_levels.get("class:swashbuckler", 0) >= 1),
+            if "tower" in eq_nl:
+                track_bool(has_tower_prof, "A_EQUIP_03", f"'{eq.name}' requires Tower Shield Proficiency.")
+            elif "buckler" in eq_nl:
+                track_bool(
+                    has_shield_prof or norm_levels.get("class:swashbuckler", 0) >= 1,
                     "A_EQUIP_03",
                     f"'{eq.name}' requires Shield Proficiency or Swashbuckler buckler proficiency.",
                 )
             else:
-                track(z3.BoolVal(has_shield_prof), "A_EQUIP_03", f"'{eq.name}' requires Shield Proficiency.")
+                track_bool(has_shield_prof, "A_EQUIP_03", f"'{eq.name}' requires Shield Proficiency.")
 
         # CRB p. 50 Druid Metal Armor & Shield Oath: Druids cannot wear metal armor or metal shields.
         if norm_levels.get("class:druid", 0) >= 1 and (sl in ("armor", "shield") or aw in ("light", "medium", "heavy")):
@@ -3725,26 +3904,26 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 nm in eq_nl for nm in nonmetal_markers
             )
             if is_metal_piece:
-                track(
-                    z3.BoolVal(False),
+                track_bool(
+                    False,
                     "A_EQUIP_03",
                     f"Druid prohibited from wearing metal armor/shield '{eq.name}' (CRB p. 50).",
                 )
         if eq.claims_courageous_non_fear_morale:
-            track(z3.BoolVal(False), "A_EQUIP_04", f"'{eq.name}' illegally applies Courageous bonus to non-fear morale.")
+            track_bool(False, "A_EQUIP_04", f"'{eq.name}' illegally applies Courageous bonus to non-fear morale.")
 
     for sl, items_in_slot in slot_counts.items():
         if sl in ("slotless", "weapon", "none"):
             continue
         cap = 2 if sl == "ring" else 1
         if len(items_in_slot) > cap:
-            track(z3.PbLe([(ev, 1) for _, ev in items_in_slot], cap), "A_SLOT_01", f"Body slot '{sl}' cap is {cap}.")
+            track_bool(False, "A_SLOT_01", f"Body slot '{sl}' cap is {cap}.")
 
     wbl_cap = spec.wbl_override_gp if spec.wbl_override_gp is not None else WBL_TABLE.get(spec.level, 880000)
     if spec.single_item_half_wbl_cap:
         for eq in all_claims:
-            track(
-                z3.IntVal(eq.cost_gp) <= wbl_cap // 2,
+            track_bool(
+                eq.cost_gp <= wbl_cap // 2,
                 "A_WBL_01",
                 f"Item '{eq.name}' ({eq.cost_gp} gp) exceeds single-item 50% WBL cap ({wbl_cap // 2} gp; CRB p. 399).",
             )
@@ -3754,22 +3933,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             m_comp_str = re.search(r"\(\s*\+\s*(\d+)\s*str\s*\)", nl_bow)
             if m_comp_str:
                 bow_str_rating = int(m_comp_str.group(1))
-                str_mod_expr = (ability_expr_at("str", spec.level) - 10) / 2
                 has_comp_pen = bool(spec.combat_routine is not None and spec.combat_routine.applies_composite_str_penalty)
                 if not has_comp_pen:
-                    track(
-                        str_mod_expr >= bow_str_rating,
-                        "A_ATTACK_ECONOMY_01",
-                        f"Non-Adaptive '{eq.name}' (+{bow_str_rating} Str rating) requires Str mod >= +{bow_str_rating} (or -2 attack penalty; CRB p. 146).",
-                    )
+                    str_min, str_max = ability_bounds_at("str", spec.level)
+                    detail_bow = f"Non-Adaptive '{eq.name}' (+{bow_str_rating} Str rating) requires Str mod >= +{bow_str_rating} (or -2 attack penalty; CRB p. 146)."
+                    if (str_min - 10) // 2 >= bow_str_rating:
+                        track_bool(True, "A_ATTACK_ECONOMY_01", detail_bow)
+                    elif (str_max - 10) // 2 < bow_str_rating:
+                        track_bool(False, "A_ATTACK_ECONOMY_01", detail_bow)
+                    else:
+                        str_mod_expr = (ability_expr_at("str", spec.level) - _iv(10)) / _iv(2)
+                        track(str_mod_expr >= _iv(bow_str_rating), "A_ATTACK_ECONOMY_01", detail_bow)
     onyx_cost_gp = 25 * max(0, spec.animate_dead_claim.total_controlled_hd) if spec.animate_dead_claim is not None else 0
-    if onyx_cost_gp > 0:
-        cost_terms.append(z3.IntVal(onyx_cost_gp))
-    total_cost_expr = z3.Sum(cost_terms) if cost_terms else z3.IntVal(0)
-    track(
-        total_cost_expr <= wbl_cap,
+    total_cost_gp_int = sum(e.cost_gp for e in all_claims) + onyx_cost_gp
+    track_bool(
+        total_cost_gp_int <= wbl_cap,
         "A_WBL_01",
-        f"Total gear + onyx cost ({sum(e.cost_gp for e in all_claims) + onyx_cost_gp} gp) exceeds level {spec.level} WBL cap ({wbl_cap} gp).",
+        f"Total gear + onyx cost ({total_cost_gp_int} gp) exceeds level {spec.level} WBL cap ({wbl_cap} gp).",
     )
 
     # ------------------------------------------------------------------
@@ -4876,10 +5056,28 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         alch_lvl = norm_levels.get("class:alchemist", 0)
         bombs_replaced = "class_feature:alchemist:bombs" in all_replaced_features
         if abm.uses_fast_bombs or abm.bombs_per_round > 1:
-            track(
-                z3.BoolVal(alch_lvl >= 8 and not bombs_replaced),
+            track_bool(
+                alch_lvl >= 8 and not bombs_replaced,
                 "A_ATTACK_ECONOMY_01",
                 f"Fast Bombs / >1 bomb/round ({abm.bombs_per_round}) requires Alchemist level >= 8 with unreplaced Bombs (alch={alch_lvl}; APG p. 30).",
+            )
+            # Enforce max bombs/round from BAB iteratives + Rapid Shot + TWF chain + Haste (APG p. 30 / CRB p. 187)
+            bab_cur = bab_at[spec.level]
+            bab_iters = 1 + max(0, (bab_cur - 1) // 5)
+            rs_extra = 1 if "rapid shot" in spec_feat_lowers else 0
+            has_gtwf = "greater two-weapon fighting" in spec_feat_lowers
+            has_itwf = "improved two-weapon fighting" in spec_feat_lowers
+            has_twf = "two-weapon fighting" in spec_feat_lowers
+            twf_extra = (
+                3 if (has_gtwf and bab_cur >= 11)
+                else (2 if (has_itwf or (has_gtwf and bab_cur >= 6))
+                      else (1 if has_twf else 0))
+            )
+            max_bombs_rd = bab_iters + rs_extra + twf_extra + 1  # +1 allows Haste
+            track_bool(
+                abm.bombs_per_round <= max_bombs_rd,
+                "A_ATTACK_ECONOMY_01",
+                f"Claimed {abm.bombs_per_round} bombs/round exceeds BAB iteratives ({bab_iters}) + Rapid Shot ({rs_extra}) + TWF ({twf_extra}) + Haste (1) = {max_bombs_rd}.",
             )
         if abm.targeted_admixture_active:
             track(
@@ -5900,7 +6098,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             for cid, ev in prestige_entry_vars.items()
         }
         synthesized_bumps = {
-            f"level_{ml}": next((ab for ab in ABILITIES if m.eval(bump_vars[(ab, ml)], model_completion=True).as_long() == 1), None)
+            f"level_{ml}": next(
+                (ab for ab in ABILITIES if (ab, ml) in bump_vars and m.eval(bump_vars[(ab, ml)], model_completion=True).as_long() == 1),
+                None,
+            )
             for ml in bump_milestones
         }
         result: Dict[str, Any] = {
@@ -6036,7 +6237,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         return result
 
     core_tags = [str(c) for c in s.unsat_core()]
-    cited_core = [tag_meta[t] for t in core_tags if t in tag_meta]
+    # Include all statically-falsified assertions so one static False never masks another violation (P0.5)
+    seen_tags: Set[str] = set()
+    merged_tags: List[str] = []
+    for t in core_tags + static_false_tags:
+        if t in tag_meta and t not in seen_tags:
+            seen_tags.add(t)
+            merged_tags.append(t)
+    cited_core = [tag_meta[t] for t in merged_tags]
     return {
         "build_name": spec.name,
         "status": "PROVEN_ILLEGAL_UNSAT",
@@ -6193,6 +6401,10 @@ theorem exported_cert_kernel_legal : buildCertificateLegal exportedCert = true :
         if proc.returncode == 0:
             return True, "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
         return False, f"Lean 4 v1.2.0 kernel rejected certificate: {(proc.stderr or proc.stdout).strip()[:400]}"
+    except subprocess.TimeoutExpired:
+        return False, "Lean 4 kernel verification timed out after 30s."
+    except OSError as exc:
+        return False, f"Lean 4 kernel subprocess error: {exc}"
     finally:
         try:
             os.unlink(tf_path)
