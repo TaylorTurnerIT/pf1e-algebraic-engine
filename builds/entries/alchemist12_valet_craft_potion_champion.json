@@ -1,0 +1,402 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "alchemist12_valet_craft_potion_champion",
+  "name": "Valet Crafter & Potion Pareto Champion (Alchemist 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Wondrous/Potion Crafter & Consumable Melee Skirmisher",
+  "tags": [
+    "alchemist",
+    "vivisectionist",
+    "crafting",
+    "master-craftsman",
+    "craft-wondrous-item",
+    "valet-familiar",
+    "alchemical-allocation",
+    "accelerated-drinker",
+    "pareto-champion",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Alchemist (Vivisectionist) 12 Pareto-frontier champion combining Master Craftsman (CRB p. 130) + Craft Wondrous Item + Tumor Familiar (Valet, 4x accelerated crafting speed) + Hedge Magician + Alchemical Allocation + Enhance/Extend Potion + Accelerated Drinker. Compresses full crafting downtime by 4x (~35 days vs ~140 days) while pushing effective wealth above 1.9x WBL and preserving zero-ammo Feral Mutagen melee across Normal and Grueling days.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:alchemist": 12
+  },
+  "archetypes": [
+    "Vivisectionist"
+  ],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 13,
+    "int": 15,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "int",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "int": 4
+  },
+  "traits": [
+    "Accelerated Drinker",
+    "Hedge Magician"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to trigger Sipping Jacket Displacement and combat potions first"
+    },
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP to reinforce front-line d8 melee chassis"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Earliest legal BAB +2 melee damage scaling on Bite and Claws"
+    },
+    {
+      "level": 5,
+      "feat": "Master Craftsman",
+      "purpose": "Uses Craft (alchemy) ranks as CL for Craft Wondrous Item (CRB p. 130; Alchemist extracts lack CL)"
+    },
+    {
+      "level": 7,
+      "feat": "Craft Wondrous Item",
+      "purpose": "Crafts Headband, Cloak, Boro Beads, Sipping Jacket, Poisoner's Gloves, and Elixirs at 47.5% cost"
+    },
+    {
+      "level": 9,
+      "feat": "Iron Will",
+      "purpose": "+2 Will to shore up Alchemist weak Will save"
+    },
+    {
+      "level": 11,
+      "feat": "Extra Discovery",
+      "purpose": "Fits Tumor Familiar (Valet) alongside Vestigial Arm, Feral Mutagen, Enhance/Extend Potion, Infusion, and Greater Mutagen"
+    }
+  ],
+  "skill_ranks": {
+    "Craft (alchemy)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Stealth": 12,
+    "Use Magic Device": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "int": 4
+      },
+      "notes": "Crafted wondrous item (7,600 gp actual craft outlay with Hedge Magician); Int 20 (+5)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "Crafted wondrous item (4,275 gp actual outlay); +3 resistance to all saves"
+    },
+    {
+      "name": "Boro Bead (2nd) #1",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+    },
+    {
+      "name": "Boro Bead (2nd) #2",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+    },
+    {
+      "name": "Sipping Jacket",
+      "slot": "chest",
+      "cost_gp": 5000,
+      "notes": "Crafted wondrous item (2,375 gp outlay); absorbs 1 round/level potion/day (5 rds Displacement)"
+    },
+    {
+      "name": "Poisoner's Gloves",
+      "slot": "hands",
+      "cost_gp": 5000,
+      "notes": "Crafted wondrous item (2,375 gp outlay); pre-loads 2 potions/day"
+    },
+    {
+      "name": "+1 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 2100,
+      "base_enhancement": 1,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "0 ACP base armor upgraded to +3 via Enhance Potion + Magic Vestment"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Crafted wondrous item (950 gp outlay); organizes full potion vault"
+    },
+    {
+      "name": "Formula Alembic",
+      "slot": "slotless",
+      "cost_gp": 200,
+      "notes": "Distills potions into formula book entries"
+    },
+    {
+      "name": "Spring-Loaded Wrist Sheaths (pair)",
+      "slot": "slotless",
+      "cost_gp": 10,
+      "notes": "Swift-action draw for 2 emergency potions"
+    },
+    {
+      "name": "Potion of Greater Magic Fang +5 (CL 20)",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "Reusable Alchemical Allocation master vial: +5 to one natural weapon (20 hrs)"
+    },
+    {
+      "name": "Potion of Heroism (CL 12)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Reusable Alchemical Allocation vial: +2 morale atk/saves/skills (4 hrs Extended)"
+    },
+    {
+      "name": "Potion of Barkskin (CL 12)",
+      "slot": "slotless",
+      "cost_gp": 1200,
+      "notes": "Reusable Alchemical Allocation vial: +5 enhancement natural armor (4 hrs Extended)"
+    },
+    {
+      "name": "Potion of Haste (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 10 rounds Haste"
+    },
+    {
+      "name": "Potion of Fly (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 10 min Fly (20 min Extended)"
+    },
+    {
+      "name": "Potion of Protection from Energy (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 120 pts energy absorption"
+    },
+    {
+      "name": "Potion of Resist Energy (CL 11)",
+      "slot": "slotless",
+      "cost_gp": 1100,
+      "notes": "Reusable Alchemical Allocation vial: Resist 30 (220 min Extended)"
+    },
+    {
+      "name": "Elixir of Shadewalking",
+      "slot": "slotless",
+      "cost_gp": 3500,
+      "notes": "Crafted wondrous elixir (1,662.5 gp outlay) + reusable Alchemical Allocation escape"
+    },
+    {
+      "name": "Elixir of Spirit Sight",
+      "slot": "slotless",
+      "cost_gp": 1000,
+      "notes": "Crafted wondrous elixir (475 gp outlay) + reusable See Invisibility / Ghost Touch"
+    },
+    {
+      "name": "Elixir of Vision",
+      "slot": "slotless",
+      "cost_gp": 250,
+      "notes": "Crafted wondrous elixir (118.75 gp outlay) + reusable +10 Perception"
+    },
+    {
+      "name": "12x Potion of Shield of Faith (CL 1, Enhance->CL12 +4 Defl)",
+      "slot": "slotless",
+      "cost_gp": 600,
+      "notes": "Brewed at 23.75 gp each (Hedge Magician) -> +4 deflection AC for 12 min"
+    },
+    {
+      "name": "10x Potion of Enlarge Person (CL 1, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "12 min Large reach via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Protection from Evil (CL 1, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 300,
+      "notes": "12 min anti-compulsion ward via Enhance Potion"
+    },
+    {
+      "name": "8x Potion of Displacement (CL 5, Sipping Jacket)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "Daily Sipping Jacket fuel + backup 5-rd combat Displacement"
+    },
+    {
+      "name": "8x Potion of Haste (CL 5, Sipping Jacket / Move Drink)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "Accelerated Drinker move-action Haste"
+    },
+    {
+      "name": "8x Potion of Cure Serious Wounds (CL 5, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "3d8+12 healing via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Good Hope (CL 7)",
+      "slot": "slotless",
+      "cost_gp": 6300,
+      "notes": "+2 morale attack, damage, saves, skills"
+    },
+    {
+      "name": "6x Potion of Magic Vestment (CL 5, Enhance->CL12 +3)",
+      "slot": "slotless",
+      "cost_gp": 4500,
+      "notes": "+3 armor enhancement for 12 hrs via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Invisibility (CL 3)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Move-action vanish via Accelerated Drinker for 6d6 Sneak Attack"
+    },
+    {
+      "name": "6x Potion of Blur (CL 3, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "12 min 20% concealment via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Lesser Restoration (CL 3)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Emergency ability damage recovery"
+    },
+    {
+      "name": "6x Potion of Neutralize Poison / Remove Curse (CL 5)",
+      "slot": "slotless",
+      "cost_gp": 4500,
+      "notes": "Status removal bandolier"
+    },
+    {
+      "name": "5x Potion of Fly (CL 5)",
+      "slot": "slotless",
+      "cost_gp": 3750,
+      "notes": "Party backup flight consumables"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "Master Craftsman + CWI + Valet (4x craft speed) | ~1.93x eff. WBL | AC 33-37 + 50% Displacement + 6d6 SA",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; +24 with Greater Mutagen)",
+    "ac": "33 potion-buffed (37 with Shield extract) + 50% Displacement miss chance",
+    "saves": "Fort +17, Ref +14, Will +11 (Cloak +3, Heroism +2, Iron Will +2, Greater Con Mutagen +2)",
+    "discoveries": "Feral Mutagen (L2), Enhance Potion (L4), Tumor Familiar [Valet] (L6), Vestigial Arm (L8), Extend Potion (L10), Greater Mutagen (L11 Extra), Infusion (L12)",
+    "action_economy": "Swift (Sipping Jacket) + Move (Accelerated Drinker potion in Vestigial Arm) + Full-Attack (Bite + 2 Claws + 6d6 Sneak Attack)"
+  },
+  "tactics": [
+    "Use Tumor Familiar (Valet archetype: Cooperative Crafting 2x) + +5 DC accelerated crafting (2x) for 4,000 gp/day crafting throughput on both Wondrous Items and Potions.",
+    "Drink Enhance/Extend Potion + Alchemical Allocation pre-buffs BEFORE Greater Strength Mutagen so the -2 Int penalty never cuts daily Enhance/Extend uses.",
+    "On grueling 8-encounter crawls with no safe 1-hour camp, preserve 3rd/4th-level extracts (Beast Shape / Monstrous Physique) to keep natural attacks active after the 2-hour Mutagen lapses."
+  ],
+  "raw_notes": [
+    "Alchemist extracts do not grant a Caster Level for Craft Wondrous Item (Paizo APG FAQ); Master Craftsman (CRB p. 130, 5+ Craft alchemy ranks) legally supplies the CL prerequisite and is proven in Z3 + Lean 4 v1.3.0.",
+    "Item rows record full catalog market prices so strict Z3 A_WBL_01/A_WBL_02 ceilings stay ungameable; actual self-crafted gp outlay with Craft Wondrous Item + Brew Potion + Hedge Magician (47.5%) saves ~26,100 gp on permanent wondrous gear plus ~48,400 gp market equivalent on brewed consumables.",
+    "Elixirs are Wondrous Items (requiring Craft Wondrous Item, not Brew Potion) and are reusable via Alchemical Allocation."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107510,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "b0ee2fb",
+    "verified_at_utc": "2026-12-07T07:12:36Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 71.99,
+    "balance_band": "HIGH_OP_BORDERLINE",
+    "short_day_power_index": 72.31,
+    "normal_day_power_index": 71.99,
+    "grueling_crawl_power_index": 65.44,
+    "regime_volatility": 6.87,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 72.3 -> Normal 72.0 -> Grueling 65.4 (-6.9 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 72.31,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "effective_dpr": 124.79,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.5,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 746.25,
+        "gp_burn_pct_of_loot": 16.6
+      },
+      "normal_day": {
+        "power_index": 71.99,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "effective_dpr": 119.53,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.479,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 1848.75,
+        "gp_burn_pct_of_loot": 20.5
+      },
+      "grueling_crawl": {
+        "power_index": 65.44,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 88.48,
+        "effective_ac": 31,
+        "effective_miss_chance": 0.293,
+        "encounters_dry_of_primary": 2.4,
+        "consumable_gp_burned": 2700.0,
+        "gp_burn_pct_of_loot": 15.0
+      }
+    },
+    "axis_scores": {
+      "offense": 70.4,
+      "defense": 86.22,
+      "saves": 61.25,
+      "action_sustainability": 84.39,
+      "economy_leverage": 67.29,
+      "versatility_resilience": 78.53
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [
+      "defense: Defense ceiling breakout: survives 17.8 CR-12 full attacks (AC 35, 47% miss, 0% kiting denial)."
+    ],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

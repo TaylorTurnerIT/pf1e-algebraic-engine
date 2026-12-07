@@ -189,8 +189,64 @@
     "single_item_half_wbl_ok": true,
     "point_buy_verified": 20,
     "unsat_axioms": [],
-    "verified_at_commit": "3fd7b6b",
-    "verified_at_utc": "2026-12-07T06:27:32Z",
+    "verified_at_commit": "b0ee2fb",
+    "verified_at_utc": "2026-12-07T07:12:33Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 39.29,
+    "balance_band": "UNDERPOWERED_TRAP",
+    "short_day_power_index": 54.2,
+    "normal_day_power_index": 39.29,
+    "grueling_crawl_power_index": 35.8,
+    "regime_volatility": 18.4,
+    "endurance_archetype": "FIFTEEN_MINUTE_NOVA",
+    "gm_pacing_diagnosis": "15-minute adventuring day spike: scores 54.2 (HEALTHY_TABLE_VIABLE) in Short Day (6 rds) but drops 18.4 pts to 35.8 (UNDERPOWERED_TRAP) in Grueling Crawl (74% DPR collapse, 7.0/8 encounters dry).",
+    "regimes": {
+      "short_day": {
+        "power_index": 54.2,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 100.22,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.72,
+        "consumable_gp_burned": 30.0,
+        "gp_burn_pct_of_loot": 0.7
+      },
+      "normal_day": {
+        "power_index": 39.29,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "effective_dpr": 42.39,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.04,
+        "consumable_gp_burned": 60.0,
+        "gp_burn_pct_of_loot": 0.7
+      },
+      "grueling_crawl": {
+        "power_index": 35.8,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "effective_dpr": 26.48,
+        "effective_ac": 25,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 7.04,
+        "consumable_gp_burned": 120.0,
+        "gp_burn_pct_of_loot": 0.7
+      }
+    },
+    "axis_scores": {
+      "offense": 36.81,
+      "defense": 41.7,
+      "saves": 54.5,
+      "action_sustainability": 22.0,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 67.04
+    },
+    "floor_failures": [
+      "action_sustainability: Short daily endurance (3.8 sustainable rounds/day < 6.0): pace nova resources carefully."
+    ],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
     "original_book_verified": false
   }
 }

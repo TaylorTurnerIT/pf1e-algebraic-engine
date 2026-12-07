@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "druid12_cave_ooze_shaper",
+  "name": "Living Crystalline & Acidic Ooze (Cave Druid 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "24/7 Ooze Wild-Shaper / Vital-Strike Bruiser & Acid Controller",
+  "tags": [
+    "druid",
+    "cave-druid",
+    "ooze",
+    "wild-shape",
+    "carnivorous-crystal",
+    "deathtrap-ooze",
+    "vital-strike",
+    "natural-spell",
+    "powerful-shape",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Cave Druid 12 (Caves Subdomain) that lives permanently in Ooze Wild Shape (5 uses/day x 10 hours = 50 hours/day with Druid's Vestment), gaining no discernible anatomy and full immunity to critical hits, sneak attacks, and poison. Switches seamlessly between Medium Carnivorous Crystal (Beast Shape III: 7d8 slam -> 14d8 Vital Strike -> 28d8 with Strong Jaw, zero Furious Focus Power Attack penalty) and Large Deathtrap Ooze (Beast Shape IV: 10-ft reach Grab + Constrict treated as Huge via Powerful Shape, Resist Acid 20, Blindsense 60 ft) while casting Resinous Skin, Touch of Slime, Acid Pit, and Tar Pool via Natural Spell.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:druid": 12
+  },
+  "archetypes": [
+    "Cave Druid"
+  ],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 18,
+    "dex": 12,
+    "con": 14,
+    "int": 10,
+    "wis": 15,
+    "cha": 7
+  },
+  "level_up_bumps": {
+    "level_4": "wis",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP to anchor front-line d8 ooze melee chassis"
+    },
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative so the slow ooze form acts first with Air Walk or Tar Pool"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Earliest legal BAB +2 (+9 damage with 1.5x sole natural slam scaling at BAB +9)"
+    },
+    {
+      "level": 5,
+      "feat": "Furious Focus",
+      "purpose": "Eliminates Power Attack penalty on the single giant Vital Strike ooze slam"
+    },
+    {
+      "level": 7,
+      "feat": "Natural Spell",
+      "purpose": "Casts Resinous Skin, Strong Jaw, Touch of Slime, Acid Pit, and Tar Pool while in Ooze form (Wild Shape unlocks at Cave Druid 6)"
+    },
+    {
+      "level": 9,
+      "feat": "Vital Strike",
+      "purpose": "Doubles Carnivorous Crystal 7d8 slam to 14d8 (28d8 with Strong Jaw) on a Standard Action, keeping Move Action free"
+    },
+    {
+      "level": 11,
+      "feat": "Powerful Shape",
+      "purpose": "Treats Large Deathtrap Ooze or Ochre Jelly as Huge for CMB, CMD, and Grab/Constrict"
+    }
+  ],
+  "skill_ranks": {
+    "Knowledge (dungeoneering)": 12,
+    "Knowledge (nature)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Survival": 12
+  },
+  "items": [
+    {
+      "name": "+1 Wild Dragonhide Breastplate",
+      "slot": "armor",
+      "cost_gp": 16700,
+      "base_enhancement": 1,
+      "special_equiv": 3,
+      "special_abilities": [
+        "Wild"
+      ],
+      "armor_weight": "medium",
+      "notes": "Nonmetal Druid-legal armor (+7 AC) retained in full while melded in Ooze Wild Shape"
+    },
+    {
+      "name": "Amulet of Mighty Fists (+1 Corrosive)",
+      "slot": "neck",
+      "cost_gp": 16000,
+      "base_enhancement": 1,
+      "special_equiv": 1,
+      "special_abilities": [
+        "Corrosive"
+      ],
+      "notes": "Constant passive bonus active while melded (CRB p. 212): adds +1d6 acid damage to every Ooze slam and constrict"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Constant passive Str 24 -> Str 28 (+9) in Medium Carnivorous Crystal or Str 30 (+10) in Large Deathtrap Ooze"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Constant passive Wis 20 (+5) for 6th-level Druid spells (DC 21) and Will save"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "Constant passive +4 resistance to all saves while melded"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "Constant passive +2 deflection AC while melded"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight AC (orbits outside Wild Shape meld)"
+    },
+    {
+      "name": "Druid's Vestment",
+      "slot": "body",
+      "cost_gp": 3750,
+      "notes": "+1 Wild Shape use/day (5 uses x 10 hours = 50 hours/day permanent ooze form)"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "Used before shifting to double Barkskin (+5 nat AC, 4 hrs) and Resinous Skin (DR 5/piercing, 4 hrs)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores backup scrolls, wands, and components"
+    },
+    {
+      "name": "Cracked Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "+1 competence bonus to Initiative"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "24/7 Ooze Wild Shape (Crit/Sneak/Poison Immune) | 75.5 zero-spell DPR (127.8 Strong-Jawed 28d8 Vital Strike) | AC 26 + DR 5/piercing",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 117 HP in Large Deathtrap Ooze form)",
+    "ac": "26 in Carnivorous Crystal form (+7 Wild Breastplate, +5 Barkskin, +2 Ring, +1 Dex, +1 Ioun; Touch 14, Flat-Footed 25) + DR 5/piercing (Resinous Skin) + Crit/Sneak/Poison immunity",
+    "saves": "Fort +14, Ref +9, Will +18 (+2 vs oozes and aberrations)",
+    "initiative": "+8 (+1 Dex, +4 Improved Initiative, +2 Reactionary, +1 Cracked Dusty Rose)",
+    "ooze_forms": "Medium Carnivorous Crystal (Beast Shape III: +4 Str, Blindsense 30 ft, 7d8 slam -> 14d8 Vital Strike -> 28d8 Strong Jaw) | Large Deathtrap Ooze / Ochre Jelly (Beast Shape IV: +6 Str, -2 Dex, +2 Con, 10-ft reach, Blindsense 60 ft, Resist Acid 20, Grab + Constrict treated as Huge via Powerful Shape)",
+    "signature_ooze_spells": "Greater Magic Fang +3 (12h), Longstrider (12h), Barkskin +5 (4h Extended), Resinous Skin (4h Extended: DR 5/piercing + sticky weapon trap + +2 grapple), Air Walk (2h), Strong Jaw (12m), Touch of Slime (green slime Con drain), Acid Pit & Hungry Pit (Caves Subdomain), Tar Pool (6th), Wall of Thorns (5th)"
+  },
+  "tactics": [
+    "Pre-buff before shifting using Lesser Extend Rod on Barkskin (+5 nat AC, 4 hrs) and Resinous Skin (DR 5/piercing + sticky weapon trap, 4 hrs), plus 12-hour Greater Magic Fang +3 and Longstrider, then enter 10-hour Ooze Wild Shape.",
+    "Default combat form is Medium Carnivorous Crystal: move freely with Air Walk or Tunnelrunner (squeeze through cracks with zero penalty) and strike as a Standard Action with Furious Focus + Vital Strike (75.5 expected DPR with zero spell slots spent; 127.8 DPR with Strong Jaw active).",
+    "Against casters, flyers, or Large/Huge grapplable foes, shift to Large Deathtrap Ooze (Beast Shape IV: Resist Acid 20, 10-ft reach, Blindsense 60 ft) and lock them down with Powerful Shape Grab + Constrict (+2 Resinous Skin grapple) or drop Acid Pit, Hungry Pit, Touch of Slime, and Tar Pool via Natural Spell."
+  ],
+  "raw_notes": [
+    "Cave Druid (APG) Wild Shape gives 0 base natural armor in ooze form, which this build explicitly solves via +1 Wild Dragonhide Breastplate (+7 armor AC) and Extended Barkskin (+5 natural armor enhancement).",
+    "Strict RAW Polymorph discipline: Carnivorous Crystal form uses ONLY its base 7d8 slam (20/x2) plus Beast Shape III Blindsense 30 ft and Climb 10 ft; it intentionally does NOT claim illegal Supernatural Subsonic Hum, Crystallize, Razor Sharp 18-20 crit range, or Split.",
+    "Powerful Shape (Ultimate Magic FAQ) does NOT increase weapon damage dice; it applies strictly to CMB, CMD, carrying capacity, and size-dependent Grab/Constrict in Large Ooze form.",
+    "All worn combat gear provides constant passive bonuses (CRB p. 212) so every bonus remains active while melded in Ooze form without needing activated items like Boots of Speed.",
+    "Carnivorous Crystal has a sonic vulnerability on its base statblock; tables applying Beast Shape IV vulnerability inheritance to Beast Shape III should track sonic vulnerability in Crystal form and switch to Deathtrap Ooze vs sonic foes."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 102950,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16700,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "b0ee2fb",
+    "verified_at_utc": "2026-12-07T07:12:43Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 62.68,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 62.68,
+    "normal_day_power_index": 62.68,
+    "grueling_crawl_power_index": 61.22,
+    "regime_volatility": 1.46,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 62.7 -> Normal 62.7 -> Grueling 61.2 (-1.5 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 62.68,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 139.91,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 62.68,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 139.91,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 61.22,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 111.23,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 75.43,
+      "defense": 56.03,
+      "saves": 56.0,
+      "action_sustainability": 74.52,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.72
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

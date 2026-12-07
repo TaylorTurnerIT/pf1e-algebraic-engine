@@ -40,6 +40,30 @@ Level-up bumps: level_4: CHA, level_8: CHA, level_12: CHA.
 - **Total Fractional Saves:** Fort +23, Ref +23, Will +23 (sum +69; -27 dip inflation gap)
 - **Unspent Wbl:** 47,000 gp remaining out of 108,000 gp Level-12 WBL
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `36.3` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `SKEWED_SPECIALIST` | **Endurance Archetype:** `ALL_DAY_WORKHORSE`
+- **3-Regime Curve (Short / Normal / Grueling):** `36.3` / `36.3` / `36.3` (volatility `+0.0` pts)
+- **GM Pacing Diagnosis:** Flat all-day endurance curve: Short 36.3 -> Normal 36.3 -> Grueling 36.3 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 1.3 | 30.8 | 94.7 | 67.5 | 48.5 | 45.4 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `36.3` | `SKEWED_SPECIALIST` | 1.9 | 12 | 0% | 0.0 | `0 gp` (0.0%) |
+| Normal Day (4 enc / 16 rds) | `36.3` | `SKEWED_SPECIALIST` | 1.9 | 12 | 0% | 0.0 | `0 gp` (0.0%) |
+| Grueling Crawl (8 enc / 32 rds) | `36.3` | `SKEWED_SPECIALIST` | 1.9 | 12 | 0% | 0.0 | `0 gp` (0.0%) |
+
+- **Floor Failures:**
+  - offense: Offense output (1.8 equiv DPR, solo TTK 84.5 rds) is critically below CR-12 expectations.
+- **Ceiling Breakouts:**
+  - saves: Save-immunity ceiling breakout: +96 combined saves (95.0% mean pass rate vs DC 21; fails mostly on Nat 1).
+
 ## Tactics
 
 - Benchmark build demonstrating the exact +27 combined save inflation caused by standard CRB +2 first-level good-save multiclassing versus Pathfinder Unchained p. 88 Fractional Base Bonuses.

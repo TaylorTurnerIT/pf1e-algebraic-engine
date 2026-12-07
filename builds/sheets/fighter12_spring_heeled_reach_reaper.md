@@ -77,6 +77,28 @@ Acrobatics `12`, Perception `12`, Intimidate `12` (total `36` ranks).
 - **Dpr Vs Ac27:** 76.7 (2-target Reaping) | 112.9 (Reaping + 1 Reach AoO) | 127.7 (Circling Mongoose solo full-attack)
 - **Dpr Vs Artemis Cr12 Mean:** 115.0 mean across all 150 Artemis CR 12 creatures (Reaping + 1 Reach AoO)
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `61.2` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `HEALTHY_TABLE_VIABLE` | **Endurance Archetype:** `ALL_DAY_WORKHORSE`
+- **3-Regime Curve (Short / Normal / Grueling):** `61.4` / `61.2` / `61.0` (volatility `+0.5` pts)
+- **GM Pacing Diagnosis:** Flat all-day endurance curve: Short 61.4 -> Normal 61.2 -> Grueling 61.0 (only 0.5 pt drop across 32 rounds, 0.0% loot burn).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 65.3 | 66.7 | 48.3 | 84.2 | 50.0 | 74.0 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `61.4` | `HEALTHY_TABLE_VIABLE` | 115.0 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+| Normal Day (4 enc / 16 rds) | `61.2` | `HEALTHY_TABLE_VIABLE` | 111.5 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+| Grueling Crawl (8 enc / 32 rds) | `61.0` | `HEALTHY_TABLE_VIABLE` | 108.7 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+
+- **Floor Failures:** None
+- **Ceiling Breakouts:** None
+
 ## Tactics
 
 - Default skirmish loop: activate Boots of Speed (free action), sprint up to 120 ft with Spring-Heeled Reaping to hit two foes at full BAB from 10-15 ft reach with Lunge, and finish 40-60 ft away so melee bruisers lose full attacks and eat a Combat Reflexes Reach AoO closing back in.

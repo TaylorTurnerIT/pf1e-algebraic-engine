@@ -77,6 +77,28 @@ Acrobatics `12`, Perception `12`, Intimidate `12` (total `36` ranks).
 - **Dpr Vs Ac27:** 48.6 (1-target IVS Spring Attack) | 82.8 (IVS Spring Attack + 1 Reach AoO, or 2-target Reaping w/ IVS) | 117.0 (2-target Reaping w/ IVS + 1 Reach AoO) | 160.8 (Circling Mongoose hasted 5-swing +27/+25/+25/+20/+15)
 - **Dpr Vs Artemis Cr12 Mean:** 48.4 (1-target IVS) | 83.7 (IVS + 1 Reach AoO) | 118.9 (2-target Reaping w/ IVS + 1 Reach AoO) | 164.1 (Circling Mongoose hasted 5-swing) across 150 Artemis CR 12 creatures (mean AC 25.62)
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `61.9` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `HEALTHY_TABLE_VIABLE` | **Endurance Archetype:** `ALL_DAY_WORKHORSE`
+- **3-Regime Curve (Short / Normal / Grueling):** `62.3` / `61.9` / `61.5` (volatility `+0.9` pts)
+- **GM Pacing Diagnosis:** Flat all-day endurance curve: Short 62.3 -> Normal 61.9 -> Grueling 61.5 (only 0.9 pt drop across 32 rounds, 0.0% loot burn).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 68.7 | 66.7 | 48.3 | 84.2 | 50.0 | 74.0 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `62.3` | `HEALTHY_TABLE_VIABLE` | 118.9 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+| Normal Day (4 enc / 16 rds) | `61.9` | `HEALTHY_TABLE_VIABLE` | 115.3 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+| Grueling Crawl (8 enc / 32 rds) | `61.5` | `HEALTHY_TABLE_VIABLE` | 112.4 | 27 | 0% | 0.0 | `0 gp` (0.0%) |
+
+- **Floor Failures:** None
+- **Ceiling Breakouts:** None
+
 ## Tactics
 
 - Default skirmish loop: activate Boots of Speed (free action), sprint up to 120 ft with Spring-Heeled Reaping + Savage Charge to deliver a +27 Improved Vital Strike (3d10+28, 44.5 avg) on the primary target and a +23 follow-up (1d10+28, 33.5 avg) on a second foe from 10 ft reach, finishing 40-60 ft away to bait a Combat Reflexes Reach AoO (+23, 33.5 avg) or Deft Maneuvers Trip.

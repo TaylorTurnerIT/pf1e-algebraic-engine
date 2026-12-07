@@ -3302,10 +3302,19 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if m_cl:
             req_cl = int(m_cl.group(1))
             min_lvl_for_cl = next((k for k in range(1, spec.level + 1) if cl_at_lvl.get(k, 0) >= req_cl), spec.level + 1)
+            # CRB p. 130 Master Craftsman: 5+ ranks in Craft or Profession count as CL for
+            # Craft Wondrous Item and Craft Magic Arms and Armor only.
+            mc_craft_ranks = max(_skill_ranks_for_name("craft"), _skill_ranks_for_name("profession"))
+            mc_eligible = (
+                fn_l in ("craft wondrous item", "craft magic arms and armor")
+                and "master craftsman" in spec_feat_lowers
+                and mc_craft_ranks >= max(5, req_cl)
+            )
+            eff_min_lvl = min(min_lvl_for_cl, max(5, req_cl)) if mc_eligible else min_lvl_for_cl
             track(
-                fv >= min_lvl_for_cl,
+                fv >= eff_min_lvl,
                 "A_FEAT_04",
-                f"Feat '{frec['name']}' requires caster level {req_cl} at acquisition (earliest level={min_lvl_for_cl}, max CL={max_caster_lvl}).",
+                f"Feat '{frec['name']}' requires caster level {req_cl} at acquisition (earliest level={eff_min_lvl}, max CL={max_caster_lvl}).",
             )
         m_chl = re.search(r"character level\s+(\d+)", ptxt)
         if m_chl:
@@ -3373,6 +3382,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_FEAT_04",
                 f"Multiattack requires >= 3 natural attacks (got {spec.combat_routine.total_natural_attacks}; Bestiary).",
             )
+
+    # CRB p. 130 Master Craftsman ordering: if relying on Master Craftsman for Craft Wondrous Item
+    # or Craft Magic Arms and Armor (no real CL >= 3), Master Craftsman must be acquired strictly earlier.
+    mc_keys = [k for k, r in resolved_feats.items() if r["name"].strip().lower() == "master craftsman"]
+    if mc_keys and max_caster_lvl < 3:
+        mc_fv = feat_lvl_vars[mc_keys[0]]
+        mc_ov = feat_ord_vars[mc_keys[0]]
+        for c_k, c_r in resolved_feats.items():
+            if c_r["name"].strip().lower() in ("craft wondrous item", "craft magic arms and armor"):
+                track(
+                    z3.And(feat_lvl_vars[c_k] >= mc_fv, feat_ord_vars[c_k] > mc_ov),
+                    "A_FEAT_01",
+                    f"Feat '{c_r['name']}' via Master Craftsman must be taken after Master Craftsman (CRB p. 130).",
+                )
 
     # A_SKILL_01 & A_SKILL_02: Per-skill [0, level] cap AND total skill-rank budget conservation (CRB pp. 86-88)
     total_skill_ranks_spent = 0

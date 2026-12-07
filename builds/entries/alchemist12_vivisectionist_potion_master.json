@@ -337,8 +337,64 @@
     "single_item_half_wbl_ok": true,
     "point_buy_verified": 20,
     "unsat_axioms": [],
-    "verified_at_commit": "3fd7b6b",
-    "verified_at_utc": "2026-12-07T06:27:35Z",
+    "verified_at_commit": "b0ee2fb",
+    "verified_at_utc": "2026-12-07T07:12:40Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 71.69,
+    "balance_band": "HIGH_OP_BORDERLINE",
+    "short_day_power_index": 72.0,
+    "normal_day_power_index": 71.69,
+    "grueling_crawl_power_index": 65.13,
+    "regime_volatility": 6.87,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 72.0 -> Normal 71.7 -> Grueling 65.1 (-6.9 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 72.0,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "effective_dpr": 124.79,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.5,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 746.25,
+        "gp_burn_pct_of_loot": 16.6
+      },
+      "normal_day": {
+        "power_index": 71.69,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "effective_dpr": 119.53,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.479,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 1848.75,
+        "gp_burn_pct_of_loot": 20.5
+      },
+      "grueling_crawl": {
+        "power_index": 65.13,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 88.48,
+        "effective_ac": 31,
+        "effective_miss_chance": 0.293,
+        "encounters_dry_of_primary": 2.4,
+        "consumable_gp_burned": 2700.0,
+        "gp_burn_pct_of_loot": 15.0
+      }
+    },
+    "axis_scores": {
+      "offense": 70.4,
+      "defense": 86.22,
+      "saves": 61.25,
+      "action_sustainability": 84.39,
+      "economy_leverage": 63.58,
+      "versatility_resilience": 78.53
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [
+      "defense: Defense ceiling breakout: survives 17.8 CR-12 full attacks (AC 35, 47% miss, 0% kiting denial)."
+    ],
+    "benchmark_cr": 12,
     "original_book_verified": false
   }
 }

@@ -67,6 +67,29 @@ Craft (alchemy) `12`, Perception `12`, Spellcraft `12`, Stealth `12` (total `48`
 - **Daily Bomb Pool:** 22 bombs/day (12 level + 8 Int + 2 Extra Bombs)
 - **Bomb Damage:** 6d6 + 8 (+1 PBS = 30.0 avg direct Touch AC; 14 splash, Ref DC 24 half)
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `39.3` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `UNDERPOWERED_TRAP` | **Endurance Archetype:** `FIFTEEN_MINUTE_NOVA`
+- **3-Regime Curve (Short / Normal / Grueling):** `54.2` / `39.3` / `35.8` (volatility `+18.4` pts)
+- **GM Pacing Diagnosis:** 15-minute adventuring day spike: scores 54.2 (HEALTHY_TABLE_VIABLE) in Short Day (6 rds) but drops 18.4 pts to 35.8 (UNDERPOWERED_TRAP) in Grueling Crawl (74% DPR collapse, 7.0/8 encounters dry).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 36.8 | 41.7 | 54.5 | 22.0 | 50.0 | 67.0 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `54.2` | `HEALTHY_TABLE_VIABLE` | 100.2 | 26 | 0% | 0.7 | `30 gp` (0.7%) |
+| Normal Day (4 enc / 16 rds) | `39.3` | `UNDERPOWERED_TRAP` | 42.4 | 26 | 0% | 3.0 | `60 gp` (0.7%) |
+| Grueling Crawl (8 enc / 32 rds) | `35.8` | `UNDERPOWERED_TRAP` | 26.5 | 25 | 0% | 7.0 | `120 gp` (0.7%) |
+
+- **Floor Failures:**
+  - action_sustainability: Short daily endurance (3.8 sustainable rounds/day < 6.0): pace nova resources carefully.
+- **Ceiling Breakouts:** None
+
 ## Tactics
 
 - Key discoveries: Precise Bombs (L2), Frost Bomb or Force Bomb (L4/L6), Fast Bombs (L8), Confusion Bomb (L10), Greater Mutagen (L12).

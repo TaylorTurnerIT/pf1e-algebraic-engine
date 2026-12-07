@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "original_book_verified": false,
-  "build_count": 7,
+  "build_count": 10,
   "builds": [
     {
       "build_id": "alchemist12_fast_bombs_eitr",
@@ -46,8 +46,64 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:32Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:33Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 39.29,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "short_day_power_index": 54.2,
+        "normal_day_power_index": 39.29,
+        "grueling_crawl_power_index": 35.8,
+        "regime_volatility": 18.4,
+        "endurance_archetype": "FIFTEEN_MINUTE_NOVA",
+        "gm_pacing_diagnosis": "15-minute adventuring day spike: scores 54.2 (HEALTHY_TABLE_VIABLE) in Short Day (6 rds) but drops 18.4 pts to 35.8 (UNDERPOWERED_TRAP) in Grueling Crawl (74% DPR collapse, 7.0/8 encounters dry).",
+        "regimes": {
+          "short_day": {
+            "power_index": 54.2,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 100.22,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.72,
+            "consumable_gp_burned": 30.0,
+            "gp_burn_pct_of_loot": 0.7
+          },
+          "normal_day": {
+            "power_index": 39.29,
+            "balance_band": "UNDERPOWERED_TRAP",
+            "effective_dpr": 42.39,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 3.04,
+            "consumable_gp_burned": 60.0,
+            "gp_burn_pct_of_loot": 0.7
+          },
+          "grueling_crawl": {
+            "power_index": 35.8,
+            "balance_band": "UNDERPOWERED_TRAP",
+            "effective_dpr": 26.48,
+            "effective_ac": 25,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 7.04,
+            "consumable_gp_burned": 120.0,
+            "gp_burn_pct_of_loot": 0.7
+          }
+        },
+        "axis_scores": {
+          "offense": 36.81,
+          "defense": 41.7,
+          "saves": 54.5,
+          "action_sustainability": 22.0,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 67.04
+        },
+        "floor_failures": [
+          "action_sustainability: Short daily endurance (3.8 sustainable rounds/day < 6.0): pace nova resources carefully."
+        ],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -92,8 +148,277 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:33Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:34Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 39.29,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "short_day_power_index": 54.2,
+        "normal_day_power_index": 39.29,
+        "grueling_crawl_power_index": 35.8,
+        "regime_volatility": 18.4,
+        "endurance_archetype": "FIFTEEN_MINUTE_NOVA",
+        "gm_pacing_diagnosis": "15-minute adventuring day spike: scores 54.2 (HEALTHY_TABLE_VIABLE) in Short Day (6 rds) but drops 18.4 pts to 35.8 (UNDERPOWERED_TRAP) in Grueling Crawl (74% DPR collapse, 7.0/8 encounters dry).",
+        "regimes": {
+          "short_day": {
+            "power_index": 54.2,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 100.22,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.72,
+            "consumable_gp_burned": 30.0,
+            "gp_burn_pct_of_loot": 0.7
+          },
+          "normal_day": {
+            "power_index": 39.29,
+            "balance_band": "UNDERPOWERED_TRAP",
+            "effective_dpr": 42.39,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 3.04,
+            "consumable_gp_burned": 60.0,
+            "gp_burn_pct_of_loot": 0.7
+          },
+          "grueling_crawl": {
+            "power_index": 35.8,
+            "balance_band": "UNDERPOWERED_TRAP",
+            "effective_dpr": 26.48,
+            "effective_ac": 25,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 7.04,
+            "consumable_gp_burned": 120.0,
+            "gp_burn_pct_of_loot": 0.7
+          }
+        },
+        "axis_scores": {
+          "offense": 36.81,
+          "defense": 41.7,
+          "saves": 54.5,
+          "action_sustainability": 22.0,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 67.04
+        },
+        "floor_failures": [
+          "action_sustainability: Short daily endurance (3.8 sustainable rounds/day < 6.0): pace nova resources carefully."
+        ],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "alchemist12_valet_craft_potion_champion",
+      "name": "Valet Crafter & Potion Pareto Champion (Alchemist 12)",
+      "category": "player_viable",
+      "ruleset": "paizo_1pp",
+      "role": "Wondrous/Potion Crafter & Consumable Melee Skirmisher",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "tags": [
+        "alchemist",
+        "vivisectionist",
+        "crafting",
+        "master-craftsman",
+        "craft-wondrous-item",
+        "valet-familiar",
+        "alchemical-allocation",
+        "accelerated-drinker",
+        "pareto-champion",
+        "20-point-buy"
+      ],
+      "headline_metric": "Master Craftsman + CWI + Valet (4x craft speed) | ~1.93x eff. WBL | AC 33-37 + 50% Displacement + 6d6 SA",
+      "entry_path": "builds/entries/alchemist12_valet_craft_potion_champion.json",
+      "sheet_path": "builds/sheets/alchemist12_valet_craft_potion_champion.md",
+      "verification": {
+        "ruleset": "paizo_1pp",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 16000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:36Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 71.99,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "short_day_power_index": 72.31,
+        "normal_day_power_index": 71.99,
+        "grueling_crawl_power_index": 65.44,
+        "regime_volatility": 6.87,
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 72.3 -> Normal 72.0 -> Grueling 65.4 (-6.9 pts across 32 rounds as short buffs or spell slots thin out).",
+        "regimes": {
+          "short_day": {
+            "power_index": 72.31,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 124.79,
+            "effective_ac": 35,
+            "effective_miss_chance": 0.5,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 746.25,
+            "gp_burn_pct_of_loot": 16.6
+          },
+          "normal_day": {
+            "power_index": 71.99,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 119.53,
+            "effective_ac": 35,
+            "effective_miss_chance": 0.479,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 1848.75,
+            "gp_burn_pct_of_loot": 20.5
+          },
+          "grueling_crawl": {
+            "power_index": 65.44,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 88.48,
+            "effective_ac": 31,
+            "effective_miss_chance": 0.293,
+            "encounters_dry_of_primary": 2.4,
+            "consumable_gp_burned": 2700.0,
+            "gp_burn_pct_of_loot": 15.0
+          }
+        },
+        "axis_scores": {
+          "offense": 70.4,
+          "defense": 86.22,
+          "saves": 61.25,
+          "action_sustainability": 84.39,
+          "economy_leverage": 67.29,
+          "versatility_resilience": 78.53
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [
+          "defense: Defense ceiling breakout: survives 17.8 CR-12 full attacks (AC 35, 47% miss, 0% kiting denial)."
+        ],
+        "benchmark_cr": 12,
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "alchemist12_valet_craft_potion_eitr",
+      "name": "Valet Crafter & Potion Champion (Alchemist 12, EitR 2021)",
+      "category": "player_viable",
+      "ruleset": "elephant_in_the_room_2021",
+      "role": "Wondrous/Potion Crafter & Skirmisher (EitR 2021 Optional)",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "tags": [
+        "alchemist",
+        "vivisectionist",
+        "crafting",
+        "master-craftsman",
+        "craft-wondrous-item",
+        "valet-familiar",
+        "alchemical-allocation",
+        "accelerated-drinker",
+        "eitr-2021",
+        "third-party-optional",
+        "20-point-buy"
+      ],
+      "headline_metric": "EitR 2021 Risky Strike + Dodge (+5 AoO AC) + Master Craftsman + CWI + Valet (4x) | AC 34-38 + 50% Displacement",
+      "entry_path": "builds/entries/alchemist12_valet_craft_potion_eitr.json",
+      "sheet_path": "builds/sheets/alchemist12_valet_craft_potion_eitr.md",
+      "verification": {
+        "ruleset": "elephant_in_the_room_2021",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 16000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:39Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 72.58,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "short_day_power_index": 72.89,
+        "normal_day_power_index": 72.58,
+        "grueling_crawl_power_index": 65.91,
+        "regime_volatility": 6.98,
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 72.9 -> Normal 72.6 -> Grueling 65.9 (-7.0 pts across 32 rounds as short buffs or spell slots thin out).",
+        "regimes": {
+          "short_day": {
+            "power_index": 72.89,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 124.79,
+            "effective_ac": 36,
+            "effective_miss_chance": 0.5,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 746.25,
+            "gp_burn_pct_of_loot": 16.6
+          },
+          "normal_day": {
+            "power_index": 72.58,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 119.53,
+            "effective_ac": 36,
+            "effective_miss_chance": 0.479,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 1848.75,
+            "gp_burn_pct_of_loot": 20.5
+          },
+          "grueling_crawl": {
+            "power_index": 65.91,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 88.48,
+            "effective_ac": 32,
+            "effective_miss_chance": 0.293,
+            "encounters_dry_of_primary": 2.4,
+            "consumable_gp_burned": 2700.0,
+            "gp_burn_pct_of_loot": 15.0
+          }
+        },
+        "axis_scores": {
+          "offense": 70.4,
+          "defense": 89.09,
+          "saves": 61.25,
+          "action_sustainability": 84.39,
+          "economy_leverage": 67.29,
+          "versatility_resilience": 79.62
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [
+          "defense: Defense ceiling breakout: survives 21.8 CR-12 full attacks (AC 36, 47% miss, 0% kiting denial)."
+        ],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -140,8 +465,168 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:35Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:40Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 71.69,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "short_day_power_index": 72.0,
+        "normal_day_power_index": 71.69,
+        "grueling_crawl_power_index": 65.13,
+        "regime_volatility": 6.87,
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 72.0 -> Normal 71.7 -> Grueling 65.1 (-6.9 pts across 32 rounds as short buffs or spell slots thin out).",
+        "regimes": {
+          "short_day": {
+            "power_index": 72.0,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 124.79,
+            "effective_ac": 35,
+            "effective_miss_chance": 0.5,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 746.25,
+            "gp_burn_pct_of_loot": 16.6
+          },
+          "normal_day": {
+            "power_index": 71.69,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "effective_dpr": 119.53,
+            "effective_ac": 35,
+            "effective_miss_chance": 0.479,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 1848.75,
+            "gp_burn_pct_of_loot": 20.5
+          },
+          "grueling_crawl": {
+            "power_index": 65.13,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 88.48,
+            "effective_ac": 31,
+            "effective_miss_chance": 0.293,
+            "encounters_dry_of_primary": 2.4,
+            "consumable_gp_burned": 2700.0,
+            "gp_burn_pct_of_loot": 15.0
+          }
+        },
+        "axis_scores": {
+          "offense": 70.4,
+          "defense": 86.22,
+          "saves": 61.25,
+          "action_sustainability": 84.39,
+          "economy_leverage": 63.58,
+          "versatility_resilience": 78.53
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [
+          "defense: Defense ceiling breakout: survives 17.8 CR-12 full attacks (AC 35, 47% miss, 0% kiting denial)."
+        ],
+        "benchmark_cr": 12,
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "druid12_cave_ooze_shaper",
+      "name": "Living Crystalline & Acidic Ooze (Cave Druid 12)",
+      "category": "player_viable",
+      "ruleset": "paizo_1pp",
+      "role": "24/7 Ooze Wild-Shaper / Vital-Strike Bruiser & Acid Controller",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:druid": 12
+      },
+      "tags": [
+        "druid",
+        "cave-druid",
+        "ooze",
+        "wild-shape",
+        "carnivorous-crystal",
+        "deathtrap-ooze",
+        "vital-strike",
+        "natural-spell",
+        "powerful-shape",
+        "20-point-buy"
+      ],
+      "headline_metric": "24/7 Ooze Wild Shape (Crit/Sneak/Poison Immune) | 75.5 zero-spell DPR (127.8 Strong-Jawed 28d8 Vital Strike) | AC 26 + DR 5/piercing",
+      "entry_path": "builds/entries/druid12_cave_ooze_shaper.json",
+      "sheet_path": "builds/sheets/druid12_cave_ooze_shaper.md",
+      "verification": {
+        "ruleset": "paizo_1pp",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 8
+        },
+        "total_cost_gp": 102950,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 16700,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:43Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 62.68,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "short_day_power_index": 62.68,
+        "normal_day_power_index": 62.68,
+        "grueling_crawl_power_index": 61.22,
+        "regime_volatility": 1.46,
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 62.7 -> Normal 62.7 -> Grueling 61.2 (-1.5 pts across 32 rounds as short buffs or spell slots thin out).",
+        "regimes": {
+          "short_day": {
+            "power_index": 62.68,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 139.91,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "normal_day": {
+            "power_index": 62.68,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 139.91,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "grueling_crawl": {
+            "power_index": 61.22,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 111.23,
+            "effective_ac": 26,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          }
+        },
+        "axis_scores": {
+          "offense": 75.43,
+          "defense": 56.03,
+          "saves": 56.0,
+          "action_sustainability": 74.52,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 69.72
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -187,8 +672,62 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:36Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:44Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 61.19,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "short_day_power_index": 61.44,
+        "normal_day_power_index": 61.19,
+        "grueling_crawl_power_index": 60.98,
+        "regime_volatility": 0.46,
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 61.4 -> Normal 61.2 -> Grueling 61.0 (only 0.5 pt drop across 32 rounds, 0.0% loot burn).",
+        "regimes": {
+          "short_day": {
+            "power_index": 61.44,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 115.0,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "normal_day": {
+            "power_index": 61.19,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 111.55,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "grueling_crawl": {
+            "power_index": 60.98,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 108.67,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          }
+        },
+        "axis_scores": {
+          "offense": 65.3,
+          "defense": 66.67,
+          "saves": 48.33,
+          "action_sustainability": 84.19,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 73.97
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -236,8 +775,62 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:42Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:50Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 61.91,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "short_day_power_index": 62.34,
+        "normal_day_power_index": 61.91,
+        "grueling_crawl_power_index": 61.48,
+        "regime_volatility": 0.86,
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 62.3 -> Normal 61.9 -> Grueling 61.5 (only 0.9 pt drop across 32 rounds, 0.0% loot burn).",
+        "regimes": {
+          "short_day": {
+            "power_index": 62.34,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 118.9,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "normal_day": {
+            "power_index": 61.91,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 115.33,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "grueling_crawl": {
+            "power_index": 61.48,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 112.36,
+            "effective_ac": 27,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          }
+        },
+        "axis_scores": {
+          "offense": 68.68,
+          "defense": 66.67,
+          "saves": 48.33,
+          "action_sustainability": 84.19,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 73.97
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -282,8 +875,62 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:43Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:51Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 47.87,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "short_day_power_index": 50.17,
+        "normal_day_power_index": 47.87,
+        "grueling_crawl_power_index": 41.04,
+        "regime_volatility": 9.13,
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 50.2 -> Normal 47.9 -> Grueling 41.0 (-9.1 pts across 32 rounds as short buffs or spell slots thin out).",
+        "regimes": {
+          "short_day": {
+            "power_index": 50.17,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 71.04,
+            "effective_ac": 24,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 50.0,
+            "gp_burn_pct_of_loot": 1.1
+          },
+          "normal_day": {
+            "power_index": 47.87,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 48.04,
+            "effective_ac": 24,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 100.0,
+            "gp_burn_pct_of_loot": 1.1
+          },
+          "grueling_crawl": {
+            "power_index": 41.04,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "effective_dpr": 32.12,
+            "effective_ac": 22,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 3.0,
+            "consumable_gp_burned": 200.0,
+            "gp_burn_pct_of_loot": 1.1
+          }
+        },
+        "axis_scores": {
+          "offense": 56.78,
+          "defense": 36.75,
+          "saves": 51.5,
+          "action_sustainability": 58.63,
+          "economy_leverage": 50.0,
+          "versatility_resilience": 49.42
+        },
+        "floor_failures": [],
+        "ceiling_breakouts": [],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     },
@@ -338,8 +985,66 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 32,
         "unsat_axioms": [],
-        "verified_at_commit": "3fd7b6b",
-        "verified_at_utc": "2026-12-07T06:27:44Z",
+        "verified_at_commit": "b0ee2fb",
+        "verified_at_utc": "2026-12-07T07:12:52Z",
+        "original_book_verified": false
+      },
+      "value_evaluation": {
+        "overall_power_index": 36.29,
+        "balance_band": "SKEWED_SPECIALIST",
+        "short_day_power_index": 36.29,
+        "normal_day_power_index": 36.29,
+        "grueling_crawl_power_index": 36.29,
+        "regime_volatility": 0.0,
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 36.3 -> Normal 36.3 -> Grueling 36.3 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+        "regimes": {
+          "short_day": {
+            "power_index": 36.29,
+            "balance_band": "SKEWED_SPECIALIST",
+            "effective_dpr": 1.86,
+            "effective_ac": 12,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "normal_day": {
+            "power_index": 36.29,
+            "balance_band": "SKEWED_SPECIALIST",
+            "effective_dpr": 1.86,
+            "effective_ac": 12,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          },
+          "grueling_crawl": {
+            "power_index": 36.29,
+            "balance_band": "SKEWED_SPECIALIST",
+            "effective_dpr": 1.86,
+            "effective_ac": 12,
+            "effective_miss_chance": 0.0,
+            "encounters_dry_of_primary": 0.0,
+            "consumable_gp_burned": 0.0,
+            "gp_burn_pct_of_loot": 0.0
+          }
+        },
+        "axis_scores": {
+          "offense": 1.3,
+          "defense": 30.77,
+          "saves": 94.72,
+          "action_sustainability": 67.48,
+          "economy_leverage": 48.47,
+          "versatility_resilience": 45.35
+        },
+        "floor_failures": [
+          "offense: Offense output (1.8 equiv DPR, solo TTK 84.5 rds) is critically below CR-12 expectations."
+        ],
+        "ceiling_breakouts": [
+          "saves: Save-immunity ceiling breakout: +96 combined saves (95.0% mean pass rate vs DC 21; fails mostly on Nat 1)."
+        ],
+        "benchmark_cr": 12,
         "original_book_verified": false
       }
     }

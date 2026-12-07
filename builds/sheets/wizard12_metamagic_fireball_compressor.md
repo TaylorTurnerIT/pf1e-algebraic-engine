@@ -67,6 +67,28 @@ Spellcraft `12`, Knowledge (arcana) `12`, Perception `12` (total `36` ranks).
 - **Casting Stat:** Int 28 (+9 mod) | Spell Resistance Check: +16 (CL 12 + 4 GSP)
 - **Signature Nova:** Empowered Maximized Fireball (6th slot: 60 + 0.5*10d6 = 77.5 avg AoE) + Quickened 3rd-level spell via Lesser Quicken Rod
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `47.9` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `HEALTHY_TABLE_VIABLE` | **Endurance Archetype:** `MODERATE_ATTRITION`
+- **3-Regime Curve (Short / Normal / Grueling):** `50.2` / `47.9` / `41.0` (volatility `+9.1` pts)
+- **GM Pacing Diagnosis:** Gradual daily attrition: Short 50.2 -> Normal 47.9 -> Grueling 41.0 (-9.1 pts across 32 rounds as short buffs or spell slots thin out).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 56.8 | 36.8 | 51.5 | 58.6 | 50.0 | 49.4 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `50.2` | `HEALTHY_TABLE_VIABLE` | 71.0 | 24 | 0% | 0.0 | `50 gp` (1.1%) |
+| Normal Day (4 enc / 16 rds) | `47.9` | `HEALTHY_TABLE_VIABLE` | 48.0 | 24 | 0% | 0.0 | `100 gp` (1.1%) |
+| Grueling Crawl (8 enc / 32 rds) | `41.0` | `HEALTHY_TABLE_VIABLE` | 32.1 | 22 | 0% | 3.0 | `200 gp` (1.1%) |
+
+- **Floor Failures:** None
+- **Ceiling Breakouts:** None
+
 ## Tactics
 
 - Open with Persistent Slow or Persistent Glitterdust to lock down enemy action economy, or unleash Empowered Maximized Fireball (6th slot) plus a Lesser Quicken Rod spell on round 1.

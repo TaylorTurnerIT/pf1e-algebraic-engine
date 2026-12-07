@@ -92,6 +92,29 @@ Craft (alchemy) `12`, Perception `12`, Spellcraft `12`, Stealth `12`, Use Magic 
 - **Discoveries:** Feral Mutagen (L2), Enhance Potion (L4), Vestigial Arm (L5 Extra), Extend Potion (L6), Infusion (L8), Greater Mutagen (L10), Preserve Organs (L12)
 - **Action Economy:** Swift (Sipping Jacket Displacement/Haste) + Move (Accelerated Drinker potion held in Vestigial Arm) + Standard/Full-Attack (Bite + 2 Claws + 6d6 Sneak Attack)
 
+## Build Value & Balance Band
+
+- **Overall Power Index (Normal Day):** `71.7` / 100 (CR 12 benchmark, `original_book_verified: false`)
+- **Balance Band (Normal Day):** `HIGH_OP_BORDERLINE` | **Endurance Archetype:** `MODERATE_ATTRITION`
+- **3-Regime Curve (Short / Normal / Grueling):** `72.0` / `71.7` / `65.1` (volatility `+6.9` pts)
+- **GM Pacing Diagnosis:** Gradual daily attrition: Short 72.0 -> Normal 71.7 -> Grueling 65.1 (-6.9 pts across 32 rounds as short buffs or spell slots thin out).
+
+| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |
+|---:|---:|---:|---:|---:|---:|
+| 70.4 | 86.2 | 61.2 | 84.4 | 63.6 | 78.5 |
+
+### 3-Regime Adventuring Day Stress Profile
+
+| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Short Day (2 enc / 6 rds) | `72.0` | `HIGH_OP_BORDERLINE` | 124.8 | 35 | 50% | 0.0 | `746 gp` (16.6%) |
+| Normal Day (4 enc / 16 rds) | `71.7` | `HIGH_OP_BORDERLINE` | 119.5 | 35 | 48% | 0.0 | `1,849 gp` (20.5%) |
+| Grueling Crawl (8 enc / 32 rds) | `65.1` | `HEALTHY_TABLE_VIABLE` | 88.5 | 31 | 29% | 2.4 | `2,700 gp` (15.0%) |
+
+- **Floor Failures:** None
+- **Ceiling Breakouts:**
+  - defense: Defense ceiling breakout: survives 17.8 CR-12 full attacks (AC 35, 47% miss, 0% kiting denial).
+
 ## Tactics
 
 - Drink Enhance/Extend Potion pre-buffs (Barkskin CL 12, Heroism CL 12, Magic Vestment +3, Greater Magic Fang +5) via Alchemical Allocation BEFORE drinking Greater Strength Mutagen so the -2 Int penalty does not reduce daily Enhance/Extend uses.

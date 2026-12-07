@@ -22,6 +22,10 @@ import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from pf1_sys.build_value_function import (
+    evaluate_build_value,
+    profile_from_inventory_entry,
+)
 from pf1_sys.z3_legality_prover import (
     AlchemistBombClaim,
     BuildSpec,
@@ -264,7 +268,58 @@ def verify_entry(entry: Dict[str, Any], cat: PF1Catalog, *, check_lean: bool = T
         "original_book_verified": False,
     }
     entry["verification"] = ver
+    evaluate_entry_value(entry)
     return ver
+
+
+def evaluate_entry_value(entry: Dict[str, Any]) -> Dict[str, Any]:
+    """Evaluate a build entry with the 6-axis value function + 3-regime adventuring day audit."""
+    profile = profile_from_inventory_entry(entry)
+    report = evaluate_build_value(profile)
+    audit = report.regime_audit or {}
+
+    def _compact_regime(rk: str) -> Dict[str, Any]:
+        r = audit.get(rk) or {}
+        return {
+            "power_index": r.get("power_index"),
+            "balance_band": r.get("balance_band"),
+            "effective_dpr": r.get("effective_dpr"),
+            "effective_ac": r.get("effective_ac"),
+            "effective_miss_chance": r.get("effective_miss_chance"),
+            "encounters_dry_of_primary": r.get("encounters_dry_of_primary"),
+            "consumable_gp_burned": r.get("consumable_gp_burned"),
+            "gp_burn_pct_of_loot": r.get("gp_burn_pct_of_loot"),
+        }
+
+    summary = {
+        "overall_power_index": report.overall_power_index,
+        "balance_band": report.balance_band,
+        "short_day_power_index": report.short_day_power_index,
+        "normal_day_power_index": report.normal_day_power_index,
+        "grueling_crawl_power_index": report.grueling_crawl_power_index,
+        "regime_volatility": report.regime_volatility,
+        "endurance_archetype": report.endurance_archetype,
+        "gm_pacing_diagnosis": audit.get("gm_pacing_diagnosis", ""),
+        "regimes": {
+            "short_day": _compact_regime("short_day"),
+            "normal_day": _compact_regime("normal_day"),
+            "grueling_crawl": _compact_regime("grueling_crawl"),
+        },
+        "axis_scores": {
+            "offense": report.offense_axis.score,
+            "defense": report.defense_axis.score,
+            "saves": report.save_axis.score,
+            "action_sustainability": report.action_sustainability_axis.score,
+            "economy_leverage": report.economy_leverage_axis.score,
+            "versatility_resilience": report.versatility_resilience_axis.score,
+        },
+        "floor_failures": list(report.floor_failures),
+        "ceiling_breakouts": list(report.ceiling_breakouts),
+        "benchmark_cr": report.cr_benchmark.level,
+        "original_book_verified": False,
+    }
+    entry["value_evaluation"] = summary
+    return summary
 
 
 def _fmt_class_levels(class_levels: Dict[str, int]) -> str:
@@ -362,6 +417,69 @@ def render_sheet_markdown(entry: Dict[str, Any]) -> str:
         label = k.replace("_", " ").title()
         lines.append(f"- **{label}:** {v}")
 
+    val = entry.get("value_evaluation") or evaluate_entry_value(entry)
+    axes = val.get("axis_scores") or {}
+    regimes = val.get("regimes") or {}
+    lines.extend([
+        "",
+        "## Build Value & Balance Band",
+        "",
+        f"- **Overall Power Index (Normal Day):** `{float(val.get('overall_power_index', 0.0)):.1f}` / 100 (CR {val.get('benchmark_cr', entry['level'])} benchmark, `original_book_verified: false`)",
+        f"- **Balance Band (Normal Day):** `{val.get('balance_band', 'UNSCORED')}` | **Endurance Archetype:** `{val.get('endurance_archetype', 'ALL_DAY_WORKHORSE')}`",
+        f"- **3-Regime Curve (Short / Normal / Grueling):** `{float(val.get('short_day_power_index', 0.0)):.1f}` / `{float(val.get('normal_day_power_index', 0.0)):.1f}` / `{float(val.get('grueling_crawl_power_index', 0.0)):.1f}` (volatility `{float(val.get('regime_volatility', 0.0)):+.1f}` pts)",
+    ])
+    if val.get("gm_pacing_diagnosis"):
+        lines.append(f"- **GM Pacing Diagnosis:** {val['gm_pacing_diagnosis']}")
+    lines.extend([
+        "",
+        "| Offense | Defense | Saves | Action/Sustain | Economy | Versatility |",
+        "|---:|---:|---:|---:|---:|---:|",
+        (
+            f"| {float(axes.get('offense', 0.0)):.1f} "
+            f"| {float(axes.get('defense', 0.0)):.1f} "
+            f"| {float(axes.get('saves', 0.0)):.1f} "
+            f"| {float(axes.get('action_sustainability', 0.0)):.1f} "
+            f"| {float(axes.get('economy_leverage', 0.0)):.1f} "
+            f"| {float(axes.get('versatility_resilience', 0.0)):.1f} |"
+        ),
+        "",
+    ])
+    if regimes:
+        lines.extend([
+            "### 3-Regime Adventuring Day Stress Profile",
+            "",
+            "| Regime | Power Index | Band | Eff. DPR | Eff. AC | Miss% | Dry Enc. | GP Burn (% Loot) |",
+            "|---|---:|---|---:|---:|---:|---:|---:|",
+        ])
+        for rk, lbl in (
+            ("short_day", "Short Day (2 enc / 6 rds)"),
+            ("normal_day", "Normal Day (4 enc / 16 rds)"),
+            ("grueling_crawl", "Grueling Crawl (8 enc / 32 rds)"),
+        ):
+            rr = regimes.get(rk) or {}
+            lines.append(
+                f"| {lbl} | `{float(rr.get('power_index') or 0.0):.1f}` | `{rr.get('balance_band', 'N/A')}` "
+                f"| {float(rr.get('effective_dpr') or 0.0):.1f} | {int(rr.get('effective_ac') or 0)} "
+                f"| {int(round(float(rr.get('effective_miss_chance') or 0.0) * 100))}% "
+                f"| {float(rr.get('encounters_dry_of_primary') or 0.0):.1f} "
+                f"| `{float(rr.get('consumable_gp_burned') or 0.0):,.0f} gp` ({float(rr.get('gp_burn_pct_of_loot') or 0.0):.1f}%) |"
+            )
+        lines.append("")
+    floor_failures = val.get("floor_failures") or []
+    ceiling_breakouts = val.get("ceiling_breakouts") or []
+    if floor_failures:
+        lines.append("- **Floor Failures:**")
+        for item in floor_failures:
+            lines.append(f"  - {item}")
+    else:
+        lines.append("- **Floor Failures:** None")
+    if ceiling_breakouts:
+        lines.append("- **Ceiling Breakouts:**")
+        for item in ceiling_breakouts:
+            lines.append(f"  - {item}")
+    else:
+        lines.append("- **Ceiling Breakouts:** None")
+
     lines.extend(["", "## Tactics", ""])
     for step in entry["tactics"]:
         lines.append(f"- {step}")
@@ -388,11 +506,19 @@ def render_index_markdown(entries: List[Dict[str, Any]]) -> str:
         "PYTHONPATH=. .venv/bin/python pf1_sys/build_inventory.py --verify-all --render",
         "```",
         "",
-        "| Build | Category | Ruleset | Chassis | Point Buy | WBL Spent | Headline Metric | Z3 + Lean | Sheet |",
-        "|---|---|---|---|---:|---:|---|---|---|",
+        "| Build | Category | Ruleset | Chassis | Point Buy | WBL Spent | Headline Metric | Short / Norm / Crawl | Band & Endurance | Z3 + Lean | Sheet |",
+        "|---|---|---|---|---:|---:|---|---|---|---|---|",
     ]
     for e in entries:
         ver = e.get("verification") or {}
+        val = e.get("value_evaluation") or evaluate_entry_value(e)
+        s_idx = val.get("short_day_power_index")
+        n_idx = val.get("normal_day_power_index", val.get("overall_power_index"))
+        g_idx = val.get("grueling_crawl_power_index")
+        band = val.get("balance_band")
+        arch = val.get("endurance_archetype", "")
+        curve_s = f"`{float(s_idx):.1f} / {float(n_idx):.1f} / {float(g_idx):.1f}`" if s_idx is not None and g_idx is not None else f"`{float(n_idx or 0.0):.1f}`"
+        band_s = f"`{band}` / `{arch}`" if band else "`N/A`"
         pb = ver.get("point_buy_verified")
         pb_s = f"{pb} pt" if pb is not None else "Extreme"
         cost = ver.get("total_cost_gp", 0)
@@ -405,7 +531,7 @@ def render_index_markdown(entries: List[Dict[str, Any]]) -> str:
         bid = e["build_id"]
         ruleset_lbl = _ruleset_label(_entry_ruleset(e))
         lines.append(
-            f"| **{e['name']}** | `{e['category']}` | {ruleset_lbl} | {e['race']} {cls_s} | {pb_s} | `{cost:,} / {cap:,} gp` | {headline} | `{badge}` | [{bid}.md](sheets/{bid}.md) |"
+            f"| **{e['name']}** | `{e['category']}` | {ruleset_lbl} | {e['race']} {cls_s} | {pb_s} | `{cost:,} / {cap:,} gp` | {headline} | {curve_s} | {band_s} | `{badge}` | [{bid}.md](sheets/{bid}.md) |"
         )
     lines.extend([
         "",
@@ -454,10 +580,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if entry.get("check_amf_no_gear") and not ver.get("amf_no_gear_legal"):
                 ok = False
             status_tag = "PASS" if ok else "FAIL"
+            val = entry.get("value_evaluation") or {}
             print(
                 f"[{status_tag}] {entry['build_id']}: Z3={ver['z3_status']} "
                 f"Lean={ver['lean_kernel_verified']} AMF={ver['amf_no_gear_legal']} "
-                f"WBL={ver['total_cost_gp']:,}/{ver['wbl_cap_gp']:,}gp PB={ver['point_buy_verified']}"
+                f"WBL={ver['total_cost_gp']:,}/{ver['wbl_cap_gp']:,}gp PB={ver['point_buy_verified']} "
+                f"Value={val.get('overall_power_index', 0.0):.1f} ({val.get('balance_band', 'UNSCORED')})"
             )
             if not ok:
                 failures.append(f"{entry['build_id']}: {ver}")
@@ -466,7 +594,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.render:
         SHEETS_DIR.mkdir(parents=True, exist_ok=True)
-        for entry in entries:
+        for path, entry in entries_with_paths:
+            if not entry.get("value_evaluation"):
+                evaluate_entry_value(entry)
+                with path.open("w", encoding="utf-8") as fh:
+                    json.dump(entry, fh, indent=2)
+                    fh.write("\n")
             sheet_path = SHEETS_DIR / f"{entry['build_id']}.md"
             sheet_path.write_text(render_sheet_markdown(entry), encoding="utf-8")
         INDEX_PATH.write_text(render_index_markdown(entries), encoding="utf-8")
@@ -490,6 +623,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "entry_path": f"builds/entries/{e['build_id']}.json",
                     "sheet_path": f"builds/sheets/{e['build_id']}.md",
                     "verification": e.get("verification"),
+                    "value_evaluation": e.get("value_evaluation"),
                 }
                 for e in entries
             ],

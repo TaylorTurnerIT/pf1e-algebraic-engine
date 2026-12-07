@@ -1,0 +1,57 @@
+[
+  {
+    "entity_type": "archetype",
+    "id": "archetype:druid:cave-druid",
+    "name": "Cave Druid",
+    "base_class": "Druid",
+    "source_origin": "psrd_apg",
+    "source_book": "Advanced Player's Guide (Paizo Publishing, 2010)",
+    "applicable_errata": [],
+    "original_book_verified": false,
+    "replaces_features": [
+      "class_feature:druid:nature_sense",
+      "class_feature:druid:woodland_stride",
+      "class_feature:druid:trackless_step",
+      "class_feature:druid:resist_natures_lure"
+    ],
+    "alters_features": [
+      "class_feature:druid:nature_bond",
+      "class_feature:druid:wild_empathy",
+      "class_feature:druid:wild_shape"
+    ],
+    "adds_features": [
+      {
+        "id": "archetype_feature:druid:cave-druid:cavesense",
+        "name": "Cavesense",
+        "min_level": 1,
+        "summary": "Adds Knowledge (dungeoneering) as a class skill and grants +2 on Knowledge (dungeoneering) and Survival checks."
+      },
+      {
+        "id": "archetype_feature:druid:cave-druid:tunnelrunner",
+        "name": "Tunnelrunner",
+        "min_level": 2,
+        "summary": "Moves through rubble and narrow squeezing passages at normal movement rate without penalty."
+      },
+      {
+        "id": "archetype_feature:druid:cave-druid:lightfoot",
+        "min_level": 3,
+        "summary": "Cannot be detected with tremorsense."
+      },
+      {
+        "id": "archetype_feature:druid:cave-druid:resist_subterranean_corruption",
+        "name": "Resist Subterranean Corruption",
+        "min_level": 4,
+        "summary": "+2 bonus on saves against Ex, Su, and Sp abilities of oozes and aberrations."
+      },
+      {
+        "id": "archetype_feature:druid:cave-druid:ooze_wild_shape",
+        "name": "Wild Shape (Oozes)",
+        "min_level": 6,
+        "summary": "Wild Shape starts at level 6 (effective druid level -2); at level 10 assumes Small/Medium ooze as beast shape III, and at level 12 Tiny/Large ooze as beast shape IV (without natural armor bonus). In ooze form has no discernible anatomy and is immune to poison, sneak attacks, and critical hits."
+      }
+    ],
+    "alignment_override": null,
+    "casting_stat_override": null,
+    "stacking_notes": "Replaces nature sense, woodland stride, trackless step, and resist nature's lure; alters nature bond, wild empathy, and wild shape (delayed to L6, swaps plant form for ooze forms at L10/L12)."
+  }
+]
