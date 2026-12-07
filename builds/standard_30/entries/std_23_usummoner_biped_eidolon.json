@@ -1,0 +1,290 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_23_usummoner_biped_eidolon",
+  "name": "Biped Eidolon & Support Caster (Unchained Summoner 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Pet-Tank & Party Support Caster",
+  "tags": [
+    "unchained-summoner",
+    "eidolon",
+    "support",
+    "haste",
+    "conjuration",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Unchained Summoner 12 paired with a single Large Biped Azata/Angel Eidolon wielding a +3 Greatsword. Avoids Master Summoner minion spam and focuses on durable frontline presence, party Haste and Heroism buffs, Black Tentacles area control, and Life Link sustain.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:unchained_summoner": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "cha": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 18
+  },
+  "level_up_bumps": {
+    "level_4": "cha",
+    "level_8": "cha",
+    "level_12": "cha"
+  },
+  "gear_ability_bonuses": {
+    "cha": 4,
+    "con": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Focused Mind"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC on Conjuration control spells (Glitterdust, Stinking Cloud, Create Pit)"
+    },
+    {
+      "level": 1,
+      "feat": "Augment Summoning",
+      "purpose": "+4 Str and +4 Con for backup Summon Monster VI SLA (Human bonus feat)"
+    },
+    {
+      "level": 3,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to drop Haste and position Eidolon first"
+    },
+    {
+      "level": 5,
+      "feat": "Toughness",
+      "purpose": "+12 HP pool to safely fuel Life Link damage absorption"
+    },
+    {
+      "level": 7,
+      "feat": "Superior Summoning",
+      "purpose": "+1 extra creature when using backup Summon Monster SLA for multi-summon lists"
+    },
+    {
+      "level": 9,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL checks vs SR for Dismissal, Slow, and Dimension Anchor"
+    },
+    {
+      "level": 11,
+      "feat": "Greater Spell Focus",
+      "purpose": "+2 total Save DC on Conjuration control spells"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (planes)": 12,
+    "Use Magic Device": 12
+  },
+  "items": [
+    {
+      "name": "+3 Greatsword (Eidolon Weapon)",
+      "slot": "weapon",
+      "cost_gp": 18350,
+      "base_enhancement": 3,
+      "notes": "Large 3d6 greatsword for Biped Azata/Angel Eidolon; bypasses Magic, Cold Iron, and Silver DR"
+    },
+    {
+      "name": "Runestone of Power (3rd)",
+      "slot": "slotless",
+      "cost_gp": 18000,
+      "notes": "Restores one expended 3rd-level slot (Haste, Greater Invisibility, Evolution Surge)"
+    },
+    {
+      "name": "Headband of Alluring Charisma +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "cha": 4
+      },
+      "notes": "Raises Cha to 25 (+7 mod) for Save DCs and bonus spontaneous slots"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to Summoner saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to Summoner AC (Ring slot 1 of shared pair)"
+    },
+    {
+      "name": "Ring of Protection +2 (Eidolon)",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to Eidolon AC (Ring slot 2 of shared pair)"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to Summoner natural armor"
+    },
+    {
+      "name": "+2 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 5100,
+      "base_enhancement": 2,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+6 AC, 0 ACP, 0% ASF for Unchained Summoner light armor casting"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Summoner Con to 16 (+3 mod) for Life Link HP buffer"
+    },
+    {
+      "name": "Metamagic Rod, Extend, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day doubled duration on Heroism, Barkskin, or Haste"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries scrolls, rods, and wands"
+    },
+    {
+      "name": "Wand of Cure Light Wounds (50 charges)",
+      "slot": "slotless",
+      "cost_gp": 750,
+      "notes": "Between-combat healing for Life Link damage"
+    },
+    {
+      "name": "Cracked Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "+1 competence bonus to Initiative"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "66.5 routine Large Biped Eidolon DPR (80.2 Hasted) + party Haste, Heroism, and Black Tentacles support",
+    "hp": "117 avg (8 + 11d8 + 36 Con + 12 FCB + 12 Toughness; 123 PFS avg; Eidolon 9d10+36 ~90 HP)",
+    "ac": "22 base (24 with Shield Ally / Barkskin, Touch 14, Flat-Footed 20; Eidolon AC ~29)",
+    "saves": "Fort +11, Ref +10, Will +13 (+2 Shield Ally when adjacent to Eidolon)",
+    "initiative": "+9 (+2 Dex, +4 Improved Initiative, +2 Reactionary, +1 Cracked Dusty Rose Prism)",
+    "casting_stat": "Cha 25 (+7 mod) | 6-level Unchained Arcane Casting (Haste is 3rd-lvl; 4th-lvl max at L12)",
+    "dpr_vs_ac27": "66.5 routine (Large Biped Eidolon +3 Greatsword full attack with Heroism + 60% Haste uptime; 80.2 Hasted full-attack nova)",
+    "control_lockdown_rate": 0.34,
+    "bypasses_sr": true,
+    "bypasses_dr": true,
+    "amf_resilient": false,
+    "sustainable_rounds": 26.0
+  },
+  "tactics": [
+    "Maintain Extended Heroism and Barkskin on the Large Biped Eidolon before dungeon exploration.",
+    "Open combat with Haste (3rd-level on Unchained list) to boost both the Eidolon and party martials, then follow with Black Tentacles, Glitterdust, or Dimension Door positioning.",
+    "Use Life Link and Maker's Call to keep the Eidolon upright without bogging down table turn speed with extra summon spam."
+  ],
+  "raw_notes": [
+    "Follows Pathfinder Unchained Summoner rules strictly: Haste is a 3rd-level spell (unlocked at Level 7), and the Eidolon uses an Unchained subtype (Azata or Angel) with 9 HD, +5 Str/Dex bonus, and 9 evolution points (plus subtype base evolutions) at Level 12.",
+    "Strictly respects PF1e shared magic-item slots between Summoner and Eidolon: only 2 total rings across the pair, 1 belt, 1 amulet, 1 cloak, and 1 headband.",
+    "Summon Monster VI SLA cannot be active simultaneously with the Eidolon; it serves strictly as an emergency backup if the Eidolon is banished or dismissed."
+  ],
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 4,
+    "early_vs_late_tradeoff": "Strong from Level 1 via the Eidolon frontline; hits full party-support stride at Level 7-8 (Haste + Large Eidolon) with smooth scaling through Level 12.",
+    "cap_before_20": "Continues scaling to Level 20 with 5th-6th level spells (Wall of Stone, Greater Teleport, Planar Adaptation) and Twin Eidolon."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 107700,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18350,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:46Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 52.51,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.51,
+    "normal_day_power_index": 52.51,
+    "grueling_crawl_power_index": 52.51,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 52.5 -> Normal 52.5 -> Grueling 52.5 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.51,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.5,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 52.51,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.5,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 52.51,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.5,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 49.5,
+      "defense": 50.21,
+      "saves": 53.0,
+      "action_sustainability": 65.4,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 56.23
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

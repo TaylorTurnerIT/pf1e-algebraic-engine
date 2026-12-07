@@ -1175,7 +1175,7 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
         nova_dpr = 4.0 * (hit_p * (base_hit_dmg + 0.85 * 3.5 * sa_dice) + crit_bonus)
         sustainable_rounds = 18.0
 
-    elif wiz_lvl >= 9 or metamagic_claims:
+    elif metamagic_claims or (wiz_lvl >= 9 and "dpr_vs_ac27" not in cs and "control_lockdown_rate" not in cs):
         amf_resilient = False
         bypasses_sr = ("Spell Penetration" in feats or "Greater Spell Penetration" in feats)
         max_spell_lvl = min(9, (max(1, wiz_lvl or level) + 1) // 2)
@@ -1243,8 +1243,8 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
             actions_per_round = min(3.5, actions_per_round + 0.3)
         sustainable_rounds = 32.0
 
-    elif "dpr_vs_artemis_cr12_mean" in cs or "dpr_vs_ac27" in cs:
-        # Parse empirical DPR directly from combat_summary
+    elif "dpr_vs_artemis_cr12_mean" in cs or "dpr_vs_ac27" in cs or "control_lockdown_rate" in cs:
+        # Parse empirical DPR and optional caster/skirmisher metrics directly from combat_summary
         dpr_text = str(cs.get("dpr_vs_artemis_cr12_mean") or cs.get("dpr_vs_ac27") or "")
         headline_m = re.search(r"([\d.]+)\s+mean CR 12 DPR", str(cs.get("headline_metric", "")))
         nums = [float(x) for x in re.findall(r"(\d+\.\d+)", dpr_text)]
@@ -1254,10 +1254,23 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
         elif nums:
             expected_dpr = nums[0]
             nova_dpr = max(nums)
-        bypasses_dr = any("bypasses" in str(it.get("notes", "")).lower() or int(it.get("base_enhancement") or 0) >= 3 for it in items)
-        if "Spring Attack" in feats or "Spring-Heeled Sprint" in feats:
+        if "control_lockdown_rate" in cs:
+            control_lockdown = max(0.0, min(0.85, float(cs["control_lockdown_rate"])))
+        if "targets_touch_ac" in cs:
+            targets_touch = bool(cs["targets_touch_ac"])
+        if "bypasses_sr" in cs:
+            bypasses_sr = bool(cs["bypasses_sr"])
+        if "amf_resilient" in cs:
+            amf_resilient = bool(cs["amf_resilient"])
+        if "bypasses_dr" in cs:
+            bypasses_dr = bool(cs["bypasses_dr"])
+        else:
+            bypasses_dr = any("bypasses" in str(it.get("notes", "")).lower() or int(it.get("base_enhancement") or 0) >= 3 for it in items)
+        if "kiting_damage_denial" in cs:
+            kiting_denial = max(0.0, min(0.50, float(cs["kiting_damage_denial"])))
+        elif "Spring Attack" in feats or "Spring-Heeled Sprint" in feats:
             kiting_denial = 0.35
-        sustainable_rounds = 24.0
+        sustainable_rounds = float(cs.get("sustainable_rounds", 24.0))
 
     else:
         # Unoptimized / dip-heavy fallback (e.g. T04 Franken-Dip BAB +6, Str 10)

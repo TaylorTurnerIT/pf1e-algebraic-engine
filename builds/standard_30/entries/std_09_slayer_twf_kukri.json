@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_09_slayer_twf_kukri",
+  "name": "Twin-Kukri Studied Blender (Slayer 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Two-Weapon Precision Flanker",
+  "tags": [
+    "slayer",
+    "twf",
+    "kukri",
+    "studied-target",
+    "sneak-attack",
+    "double-slice",
+    "improved-critical",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Slayer 12 blending full BAB, swift-action Studied Target (+3/+3), 5d6 Sneak Attack (Accomplished Sneak Attacker), and a 6-attack Greater Two-Weapon Fighting Kukri blender (15-20/x2 crit range) with Double Slice full Strength damage on both blades.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:slayer": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2
+  },
+  "base_abilities": {
+    "str": 15,
+    "dex": 17,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 9
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "dex",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "dex": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Two-Weapon Fighting",
+      "purpose": "Reduces dual light-weapon penalties to -2/-2 (Dex 17)"
+    },
+    {
+      "level": 1,
+      "feat": "Double Slice",
+      "purpose": "Adds full 1.0x Strength (+5) to off-hand Kukri damage"
+    },
+    {
+      "level": 3,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to shore up Slayer's low Will progression"
+    },
+    {
+      "level": 5,
+      "feat": "Accomplished Sneak Attacker",
+      "purpose": "Boosts Slayer 12 Sneak Attack from 4d6 to 5d6 (+3.5 per flanking hit)"
+    },
+    {
+      "level": 7,
+      "feat": "Improved Two-Weapon Fighting",
+      "purpose": "Adds 2nd off-hand Kukri strike at -5 (BAB +7, Dex 18)"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Critical",
+      "purpose": "Expands Kukri threat range from 18-20/x2 to 15-20/x2 (BAB +9)"
+    },
+    {
+      "level": 11,
+      "feat": "Greater Two-Weapon Fighting",
+      "purpose": "Adds 3rd off-hand Kukri strike at -10 (BAB +11, Dex 19 AMF-legal)"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Stealth": 12,
+    "Acrobatics": 12,
+    "Sense Motive": 12,
+    "Survival": 12,
+    "Intimidate": 12,
+    "Disguise": 6,
+    "Bluff": 6
+  },
+  "items": [
+    {
+      "name": "+3 Kukri",
+      "slot": "weapon",
+      "cost_gp": 18308,
+      "base_enhancement": 3,
+      "notes": "Main hand: 1d4, 15-20/x2, bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+2 Kukri",
+      "slot": "weapon",
+      "cost_gp": 8308,
+      "base_enhancement": 2,
+      "notes": "Off hand: light weapon, 1d4, 15-20/x2, full Str damage via Double Slice"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Dex)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "notes": "Raises Str to 20 (+5) and Dex to 23 (+6)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight bonus to AC and Touch AC"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": true,
+    "uses_twf": true,
+    "offhand_is_light": true,
+    "claimed_offhand_dmg_pct": 100,
+    "twf_penalty": -2,
+    "attack_count": 6
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "95.9 mean CR 12 DPR (55% Flank 5d6 SA) | 130.0 Full-Flank",
+    "hp": "106 avg (10 + 11d10 + 24 Con + 12 FCB; 112 PFS avg)",
+    "ac": "28 (Touch 19, Flat-Footed 22)",
+    "saves": "Fort +13, Ref +17, Will +11",
+    "initiative": "+8 (+6 Dex, +2 Reactionary)",
+    "speed": "30 ft",
+    "attack_line": "Studied Target: +21/+20/+16/+15/+11/+10 (+2 flanking); 1d4+11 / 1d4+10 (15-20/x2) + 5d6 Sneak Attack",
+    "dpr_vs_ac27": "86.8 blended (55% flank) | 47.8 solo Studied | 118.8 full-flank 5d6 SA",
+    "dpr_vs_artemis_cr12_mean": "95.9 mean across 150 CR 12 creatures (55% flank) | 130.0 full-flank 5d6 SA",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30.0
+  },
+  "progression_curve": {
+    "tactical_role": "flanker",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Online at Level 1 with full BAB and Double Slice TWF; hits a major spike at Level 7 with swift-action Studied Target and ITWF, and peaks at Levels 9-12 with 15-20 Kukri crits, 5d6 Sneak Attack, and 6-attack GTWF volleys.",
+    "cap_before_20": "High attack count without Clustered Shots loses damage against DR 10/- or DR 10/good unless using bane/aligned oils, and full-attacking requires positioning next to a melee partner."
+  },
+  "tactics": [
+    "Designate the primary threat with swift-action Studied Target (+3 attack and damage) before tumbling into a flanking position with the frontliner.",
+    "Unleash 6 Kukri strikes per round (15-20/x2), stacking 5d6 Sneak Attack on each flanking hit while keeping +21/+20 primary accuracy even when solo.",
+    "Use Slayer's 6 table-chosen Slayer Talents (e.g., Trapfinding, Evasion via Rogue Talent, Opportunist, Dispelling Attack) for dungeon utility and extra AoOs."
+  ],
+  "raw_notes": [
+    "Dexterity reaches 19 via natural Level 4 and Level 8 bumps without gear, proving Greater Two-Weapon Fighting legal even inside an Antimagic Field without relying on Ranger Combat Style prereq bypass.",
+    "Verified strictly within Human Slayer 12's 7 general feat slots; tabletop Slayer Talents remain open for defensive or utility talents.",
+    "Sneak Attack (5d6) is never multiplied on critical hits, and Accomplished Sneak Attacker respects the ceiling of ceil(level/2) = 6d6."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 106716,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:04Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 59.98,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 59.98,
+    "normal_day_power_index": 59.98,
+    "grueling_crawl_power_index": 59.98,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 60.0 -> Normal 60.0 -> Grueling 60.0 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 59.98,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 95.9,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 59.98,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 95.9,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 59.98,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 95.9,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 59.9,
+      "defense": 55.41,
+      "saves": 60.5,
+      "action_sustainability": 74.52,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 71.11
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

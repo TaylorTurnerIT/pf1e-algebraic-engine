@@ -1,0 +1,290 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_25_cleric_reach_buffer",
+  "name": "Reach Battle-Buffer (Cleric 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Reach Buffer & Battlefield Support (Cleric 12)",
+  "tags": [
+    "cleric",
+    "reach-cleric",
+    "longspear",
+    "aoo",
+    "buffer",
+    "channel-energy",
+    "support",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Cleric 12 built on the classic Reach Cleric loop. She casts party buffs, heals, and dispels on her turn (Blessing of Fervor, Prayer, Freedom of Movement, Greater Dispel Magic, Heal) and threatens a 10-foot perimeter with a +3 Longspear, Power Attack, and Combat Reflexes to punish approaching enemies off-turn.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:cleric": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 16,
+    "dex": 14,
+    "con": 12,
+    "int": 10,
+    "wis": 14,
+    "cha": 13
+  },
+  "level_up_bumps": {
+    "level_4": "wis",
+    "level_8": "wis",
+    "level_12": "wis"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Combat Reflexes",
+      "purpose": "Up to 3 reach AoOs/round with Dex 14 while casting on-turn"
+    },
+    {
+      "level": 1,
+      "feat": "Selective Channeling",
+      "purpose": "Exclude hostile targets from 6d6 positive Channel Energy bursts (Cha 13 meets prereq without gear)"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Two-handed 1.5x reach damage scaling (+9 at BAB +9; legal from Cleric 2 BAB +1)"
+    },
+    {
+      "level": 5,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+8 total) to deploy Blessing of Fervor before party martials act"
+    },
+    {
+      "level": 7,
+      "feat": "Toughness",
+      "purpose": "+12 HP to stabilize second-line reach positioning"
+    },
+    {
+      "level": 9,
+      "feat": "Extend Spell",
+      "purpose": "Double duration on Freedom of Movement, Magic Vestment, and Communal Delay Poison"
+    },
+    {
+      "level": 11,
+      "feat": "Divine Interference",
+      "purpose": "Immediate-action ally protection: sacrifice a low-level slot to force an enemy attack reroll"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (religion)": 12,
+    "Diplomacy": 6,
+    "Sense Motive": 6
+  },
+  "items": [
+    {
+      "name": "+3 Longspear",
+      "slot": "weapon",
+      "cost_gp": 18305,
+      "base_enhancement": 3,
+      "notes": "1d8, x3, 10-ft reach, bypasses DR/magic, cold iron, and silver"
+    },
+    {
+      "name": "+3 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 13200,
+      "base_enhancement": 3,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+9 armor AC, Max Dex +5, -1 ACP, preserves 30 ft movement speed"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Raises Wis to 21 (+5) for 6th-level Cleric spells and bonus slots"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Raises Str to 20 (+5, +7 two-handed damage) for reach AoOs and full attacks"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight bonus to AC and Touch AC"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day free Extend on <= 3rd-level buffs (Prayer, Magic Vestment, Resist Energy)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Quick-access pack for scrolls, wands, and divine foci"
+    },
+    {
+      "name": "Wand of Cure Light Wounds (50 charges)",
+      "slot": "slotless",
+      "cost_gp": 750,
+      "notes": "Out-of-combat party healing without spending combat spell slots"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "attack_count": 2
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 3,
+    "early_vs_late_tradeoff": "Online by Level 3 once Power Attack joins Combat Reflexes and Selective Channeling; transitions smoothly from early reach-heavy combatant into a full 6th-9th-level party buffer and anti-crit anchor.",
+    "cap_before_20": "No hard cap before 20; 3/4 BAB melee accuracy tapers after Level 15 while 7th-9th-level Cleric spells keep scaling."
+  },
+  "combat_summary": {
+    "headline_metric": "62.6 mean CR 12 DPR (BoF + Divine Favor + Reach AoO; 83.7 Divine Power) + Heal / Greater Dispel / Divine Interference",
+    "hp": "94 avg (8 + 11d8 + 12 Con + 12 Toughness + 12 FCB; 99 PFS avg)",
+    "ac": "26 base (28 with Blessing of Fervor; Touch 15, Flat-Footed 24)",
+    "saves": "Fort +13, Ref +10, Will +18 (+1 trait Indomitable Faith)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "attack_line": "+3 Longspear Power Attack: +14/+9 unbuffed (1d8+19), +17/+17/+12 with Divine Favor + Blessing of Fervor extra-attack (1d8+22, 26.5 avg, 20/x3)",
+    "dpr_vs_ac27": "54.5 (BoF + Divine Favor full-attack + 1 Reach AoO) | 34.3 (cast spell + 1.5 Reach AoOs) | 75.0 (Divine Power + BoF)",
+    "dpr_vs_artemis_cr12_mean": "62.6 mean across CR 12 cohort (BoF + Divine Favor + 1 Reach AoO) | 83.7 (Divine Power + BoF)",
+    "control_lockdown_rate": 0.34,
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 24
+  },
+  "tactics": [
+    "Round 1 (+8 Initiative): cast Blessing of Fervor on the party and step 10 feet behind the primary frontliner with the +3 Longspear raised so charging enemies eat a Power Attack AoO.",
+    "Mid-fight: weave Divine Favor (+3 luck atk/dmg, 1st-level slot) or Divine Power with off-turn Combat Reflexes AoOs while spending Standard Actions on SR-ignoring spells (Heal, Greater Dispel Magic, Freedom of Movement, Chains of Light, Wall of Stone) or Selective 6d6 Channel Energy.",
+    "Reaction layer: hold an immediate action for Divine Interference to cancel enemy natural 20s and confirmed boss crits against allies."
+  ],
+  "raw_notes": [
+    "All 7 feats sit strictly in Human Level 1-11 general feat slots and pass AMF no-gear prerequisite checks (Str 16 >= 13, Cha 13 >= 13).",
+    "No Heavy Armor Proficiency is needed: +3 Mithral Breastplate counts as light armor for speed and ACP while matching standard Cleric medium armor proficiency.",
+    "Core support and control spell suite (Blessing of Fervor, Greater Dispel Magic, Chains of Light, Wall of Stone, Heal, Freedom of Movement) bypasses Spell Resistance (SR: no / harmless).",
+    "Recommended domains for a normal table: Travel (10-ft speed bonus, Dimensional Hop) and Liberation (automatic freedom of movement rounds) or Good/Luck."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106255,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18305,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:49:57Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 52.06,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 55.48,
+    "normal_day_power_index": 52.06,
+    "grueling_crawl_power_index": 46.6,
+    "regime_volatility": 8.88,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 55.5 -> Normal 52.1 -> Grueling 46.6 (-8.9 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 55.48,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 59.68,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 52.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 47.03,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 46.6,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 38.54,
+        "effective_ac": 25,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 43.8,
+      "defense": 47.24,
+      "saves": 58.25,
+      "action_sustainability": 70.56,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.56
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

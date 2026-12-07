@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_04_barbarian_invulnerable_rager",
+  "name": "Half-Orc Invulnerable Rager (Barbarian 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "frontliner",
+  "tags": [
+    "barbarian",
+    "invulnerable-rager",
+    "half-orc",
+    "falchion",
+    "dr",
+    "frontliner",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Half-Orc Invulnerable Rager 12 combining DR 6/-, 203 raging HP (Raging Vitality), Sacred Tattoo + Fate's Favored (+2 luck all saves), and a +2 Furious Falchion (+4 while raging, 15-20/x2) in +2 Mithral Breastplate.",
+  "level": 12,
+  "race": "Half-Orc",
+  "alternate_racial_traits": [
+    "Sacred Tattoo"
+  ],
+  "alignment": "CG",
+  "class_levels": {
+    "class:barbarian": 12
+  },
+  "archetypes": [
+    "Invulnerable Rager"
+  ],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 18,
+    "dex": 14,
+    "con": 15,
+    "int": 10,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "con": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Fate's Favored"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+12 at BAB +12)"
+    },
+    {
+      "level": 3,
+      "feat": "Furious Focus",
+      "purpose": "Waives Power Attack penalty on first Falchion swing each round"
+    },
+    {
+      "level": 5,
+      "feat": "Raging Vitality",
+      "purpose": "+2 extra Rage Con (203 raging HP) and prevents sudden rage-drop death"
+    },
+    {
+      "level": 7,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save alongside Greater Rage (+3) and Sacred Tattoo (+2)"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Critical",
+      "purpose": "Expands Falchion threat range to 15-20/x2"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative (+8 total) to engage before casters act"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Intimidate": 12,
+    "Acrobatics": 12,
+    "Survival": 12
+  },
+  "items": [
+    {
+      "name": "+2 Furious Falchion",
+      "slot": "weapon",
+      "cost_gp": 18375,
+      "base_enhancement": 2,
+      "special_equiv": 1,
+      "special_abilities": [
+        "Furious"
+      ],
+      "notes": "2d4, 15-20/x2; becomes +4 while raging, bypassing DR/magic, cold iron, silver, and adamantine"
+    },
+    {
+      "name": "+2 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 8200,
+      "base_enhancement": 2,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+8 armor AC, Max Dex +5, -1 ACP; counts as light armor preserving 40 ft Fast Movement"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "con": 4
+      },
+      "notes": "Raises base Str to 24 (+7) and Con to 20 (+5); Str 30 / Con 28 in Greater Rage"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 attack/AC/Ref, extra swing, 70 ft speed)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries mundane supplies and backup composite longbow"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Immediate frontline menace at Level 1 with Rage and 40 ft speed; Invulnerable Rager DR (6/- at 12) and Greater Rage (11) keep durability and DPR soaring through mid-to-high levels.",
+    "cap_before_20": "Continues scaling cleanly via Mighty Rage (20), DR 10/-, and high-tier Rage Powers (Come and Get Me at 12, Spell Sunder at 6+), though lower AC relies on HP + DR rather than deflection stacking."
+  },
+  "combat_summary": {
+    "headline_metric": "84.2 raging / 128.7 hasted DPR vs AC 27 | 203 raging HP, DR 6/-",
+    "hp": "203 raging (155 base: 12 + 11d12 + 60 Con + 12 FCB; +48 Greater Rage w/ Raging Vitality)",
+    "ac": "22 raging / 23 hasted (24 unraged; Touch 12 raging, Flat-Footed 20)",
+    "saves": "Fort +22, Ref +11 (+12 hasted), Will +14 (raging; +19 vs spells/SLAs/Su with Superstition)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "40 ft base (Fast Movement in Mithral Breastplate) / 70 ft hasted",
+    "attack_line": "+26/+17/+12 raging PA (hasted +27/+23/+18/+13); 2d4+31 (36.0 avg, 15-20/x2)",
+    "dpr_vs_ac27": "84.2 (raging full-attack PA) | 128.7 (raging hasted full-attack PA)",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 31
+  },
+  "tactics": [
+    "Enter Greater Rage (28 base / 31 rounds/day with Belt) as a free action, activating +4 Furious Falchion, Str 30, 203 HP, and Superstition (+5 vs spells/SLAs/Su).",
+    "Recommended Rage Powers (L2-L12): Superstition, Reckless Abandon (optional +4 atk/-4 AC when needed), Witch Hunter (+4 dmg vs casters), Ghost Rager, Strength Surge, and Come and Get Me (L12); DPR above conservatively omits Reckless Abandon, Witch Hunter, and CaGM counterattacks.",
+    "Rely on 40-70 ft movement, DR 6/- (DR 12/- vs nonlethal), and Extreme Endurance (Cold/Fire Resist 3) to bulldoze through hazards and reach backline casters."
+  ],
+  "raw_notes": [
+    "Strict RAW Rage math: Greater Rage grants +6 morale Str, +6 morale Con (+8 Con with Raging Vitality), +3 morale Will, and -2 AC. Core Barbarian requires base Con 15 natively for Raging Vitality (met at Level 1, AMF-legal).",
+    "Sacred Tattoo replaces Orc Ferocity (+1 luck all saves), amplified to +2 luck on all saves by Fate's Favored.",
+    "Invulnerable Rager replaces Uncanny Dodge, Improved Uncanny Dodge, Trap Sense, and base Damage Reduction with Invulnerability (DR 6/- at L12) and Extreme Endurance."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 105575,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:47Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 61.9,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 62.72,
+    "normal_day_power_index": 61.9,
+    "grueling_crawl_power_index": 61.21,
+    "regime_volatility": 1.51,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 62.7 -> Normal 61.9 -> Grueling 61.2 (only 1.5 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 62.72,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 84.2,
+        "effective_ac": 23,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 61.9,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 81.67,
+        "effective_ac": 23,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 61.21,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 79.57,
+        "effective_ac": 23,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 57.6,
+      "defense": 64.14,
+      "saves": 62.75,
+      "action_sustainability": 80.12,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 62.35
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

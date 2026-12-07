@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_30_hunter_pack_flanker",
+  "name": "Outflank Pack Striker (Human Hunter 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Teamwork Pack Flanker & Companion Melee Striker (Hunter 12)",
+  "tags": [
+    "hunter",
+    "animal-companion",
+    "teamwork-feats",
+    "outflank",
+    "pack-flanking",
+    "paired-opportunists",
+    "precise-strike",
+    "flanker",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Hunter 12 fighting adjacent to a full 12-HD Tiger Animal Companion boosted by permanent dual Animal Focus (+4 Str Bull, +4 Dex Tiger). Automatically shares Pack Flanking, Outflank (+4 flank attack and crit-triggered AoOs), Paired Opportunists (+4 AoOs and cascading partner AoOs), and Precise Strike (+1d6 flank damage) with the companion, wielding a +2 Keen Adamantine Falchion (15-20/x2) alongside 4th-level Hunter utility and buff spells.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:hunter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 12,
+    "int": 13,
+    "wis": 14,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "con": 4,
+    "wis": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Combat Expertise",
+      "purpose": "Prerequisite for Pack Flanking (Int 13 meets prereq without gear)"
+    },
+    {
+      "level": 1,
+      "feat": "Combat Reflexes",
+      "purpose": "Up to 3 AoOs/round to capitalize on Outflank + Paired Opportunists crit chains"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Two-handed 1.5x Falchion damage scaling (+9 at BAB +9; legal from Hunter 2 BAB +1)"
+    },
+    {
+      "level": 5,
+      "feat": "Pack Flanking",
+      "purpose": "Automatically count as flanking any threatened enemy whenever adjacent to your Animal Companion"
+    },
+    {
+      "level": 7,
+      "feat": "Outflank",
+      "purpose": "+4 flanking attack bonus for Hunter and Companion; confirmed crits provoke partner AoOs (BAB +4 legal from Hunter 6)"
+    },
+    {
+      "level": 9,
+      "feat": "Paired Opportunists",
+      "purpose": "+4 bonus on AoOs when adjacent to Companion; whenever one receives an AoO, the other also gets an AoO"
+    },
+    {
+      "level": 11,
+      "feat": "Precise Strike",
+      "purpose": "+1d6 precision damage on every melee hit by both Hunter and Companion while flanking (Dex 13 meets prereq)"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Handle Animal": 12,
+    "Stealth": 12,
+    "Survival": 12,
+    "Knowledge (nature)": 12,
+    "Acrobatics": 12,
+    "Climb": 12,
+    "Spellcraft": 12
+  },
+  "items": [
+    {
+      "name": "Belt of Physical Might +4 (Str/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "con": 4
+      },
+      "notes": "Raises Str to 24 (+7, +10 two-handed) and Con to 16 (+36 HP, +15 Fort)"
+    },
+    {
+      "name": "+2 Keen Adamantine Falchion",
+      "slot": "weapon",
+      "cost_gp": 21375,
+      "base_enhancement": 2,
+      "special_equiv": 1,
+      "special_abilities": [
+        "Keen"
+      ],
+      "notes": "2d4, 15-20/x2 crit threat to trigger Outflank + Paired Opportunists; bypasses DR/magic and DR/adamantine"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance to all saves (lifts Hunter's weak Will save to +12)"
+    },
+    {
+      "name": "+2 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 8200,
+      "base_enhancement": 2,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+8 armor AC, -1 ACP, 30 ft speed"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement (replaced by +5 when 2-hour Barkskin is active)"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +2",
+      "slot": "headband",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "wis": 2
+      },
+      "notes": "Raises Wis to 16 (+3) for +1 Will save and bonus 3rd-level Hunter spell slot"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores utility supplies and backup ranged gear"
+    }
+  ],
+  "companion": {
+    "claimed_edl": 12,
+    "has_boon_companion": false,
+    "companion_int": 2,
+    "body_form": "quadruped"
+  },
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "attack_count": 2
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "flanker",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Strong at Levels 1-4 via full-HD Animal Companion + Animal Focus; explodes online at Levels 5-7 once Pack Flanking + Outflank turn adjacent positioning into +4 flanking and AoO chains.",
+    "cap_before_20": "Soft melee plateau around Level 16 due to 3/4 BAB iterative ceiling and 6th-level spell cap, partially offset by Outflank +4 attack and Animal Growth / Instant Enemy buffs."
+  },
+  "combat_summary": {
+    "headline_metric": "92.3 mean CR 12 DPR (Hunter + Tiger Companion Pack Flanking & Outflank AoOs)",
+    "hp": "106 avg (8 + 11d8 + 36 Con + 12 FCB; backed by 10-HD Tiger Companion ~90 HP)",
+    "ac": "27 with Barkskin (24 unbuffed; Touch 14, Flat-Footed 25)",
+    "saves": "Fort +15, Ref +14, Will +12 (+1 Indomitable Faith)",
+    "initiative": "+4 (+2 Dex, +2 Reactionary; +6 with Tiger Animal Focus)",
+    "attack_line": "+2 Keen Adamantine Falchion (Pack Flanking + Outflank, PA): +19/+14 (2d4+21 + 1d6 Precise Strike, 15-20/x2); Paired Opportunists AoO +23",
+    "dpr_vs_ac27": "81.8 (39.2 Hunter + 10.1 Outflank/PO AoOs + 32.5 Tiger Companion) | 98.4 (with Lead Blades + Bull Focus)",
+    "dpr_vs_artemis_cr12_mean": "92.3 mean across CR 12 cohort (43.5 Hunter + 12.2 Outflank/PO AoOs + 36.6 Companion) | 110.5 buffed",
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 32
+  },
+  "tactics": [
+    "Keep permanent dual Animal Focus (Bull +4 Str, Tiger +4 Dex) active on your 10-HD Tiger Companion and maintain 2-hour Barkskin (+5 natural armor) on both Hunter and Companion.",
+    "Step adjacent to your Tiger Companion against any priority target: Pack Flanking grants automatic Outflank (+4 attack) and Precise Strike (+1d6) without risking AoOs to circle around Huge bosses.",
+    "Full-attack with the 15-20/x2 Keen Falchion to trigger Outflank crit AoOs from the Tiger and immediate Paired Opportunists follow-up swings at +23; weave swift-action Bull/Tiger Focus, Lead Blades, Instant Enemy, or Freedom of Movement as needed."
+  ],
+  "raw_notes": [
+    "All 7 feats are conservatively placed in Human Level 1-11 general slots so the build passes strict Z3/Lean verification without relying on unmodeled bonus teamwork feat slots; at a live table, Hunter's Precise Companion (L2) and Bonus Teamwork Feats (L3/L6/L9/L12) free up general slots for Toughness, Improved Initiative, and Iron Will.",
+    "Per ACG FAQ, Hunter spells appearing on both Druid and Ranger lists use the lower level (e.g., Lead Blades 1st, Barkskin 2nd, Instant Enemy 3rd, Freedom of Movement 4th).",
+    "All ability prerequisites (Str 17 >= 13, Dex 14 >= 13, Int 13 >= 13) are satisfied with zero magic gear under AMF."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107575,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:03Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 59.23,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 59.23,
+    "normal_day_power_index": 59.23,
+    "grueling_crawl_power_index": 59.23,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 59.2 -> Normal 59.2 -> Grueling 59.2 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 59.23,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 92.3,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 59.23,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 92.3,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 59.23,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 92.3,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 58.66,
+      "defense": 53.13,
+      "saves": 62.75,
+      "action_sustainability": 75.0,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.72
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

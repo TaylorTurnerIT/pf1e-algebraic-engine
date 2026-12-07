@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_12_swashbuckler_rapier",
+  "name": "Fencing-Grace Rapier Duelist (Swashbuckler 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Parry-Riposte Frontline Duelist",
+  "tags": [
+    "swashbuckler",
+    "rapier",
+    "fencing-grace",
+    "power-attack",
+    "opportune-parry",
+    "combat-reflexes",
+    "critical-focus",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Swashbuckler 12 wielding a +3 Rapier and +2 Mithral Buckler with Fencing Grace, Power Attack (strict-RAW legal on one-handed Rapier unlike Piranha Strike), Swashbuckler Weapon Training (auto 15-20/x2 crits), Combat Reflexes parries, Critical Focus, and 5 Panache (Cha 16 + Extra Panache) plus Winged Boots for aerial reach.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "CG",
+  "class_levels": {
+    "class:swashbuckler": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2
+  },
+  "base_abilities": {
+    "str": 13,
+    "dex": 18,
+    "con": 13,
+    "int": 10,
+    "wis": 12,
+    "cha": 12
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "dex",
+    "level_12": "dex"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "cha": 4
+  },
+  "traits": [
+    "Resilient",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Weapon Focus",
+      "purpose": "Weapon Focus (Rapier): +1 attack and Fencing Grace prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Fencing Grace",
+      "purpose": "Dex-to-damage with one-handed Rapier (auto Swashbuckler Finesse at L1)"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Strict-RAW 1PP damage scaler for one-handed Rapier (-4/+8; Piranha Strike requires light weapons)"
+    },
+    {
+      "level": 4,
+      "feat": "Combat Reflexes",
+      "purpose": "Swashbuckler bonus feat: enables multiple Opportune Parries & AoOs per round"
+    },
+    {
+      "level": 5,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to shore up Swashbuckler's low Will progression"
+    },
+    {
+      "level": 7,
+      "feat": "Weapon Specialization",
+      "purpose": "+2 Rapier damage (Swashbuckler levels count as Fighter levels per ACG p. 57)"
+    },
+    {
+      "level": 8,
+      "feat": "Greater Weapon Focus",
+      "purpose": "Swashbuckler bonus feat: +1 Rapier attack (counts as Fighter 8)"
+    },
+    {
+      "level": 9,
+      "feat": "Critical Focus",
+      "purpose": "+4 to confirm 15-20/x2 crits for steady Panache recharge (Swashbuckler 5 grants auto Improved Critical)"
+    },
+    {
+      "level": 11,
+      "feat": "Extra Panache",
+      "purpose": "Expands Panache pool from 3 to 5 for multi-parry rounds"
+    },
+    {
+      "level": 12,
+      "feat": "Lunge",
+      "purpose": "Swashbuckler bonus feat: extends Rapier reach to 10 ft when skirmishing large foes"
+    }
+  ],
+  "skill_ranks": {
+    "Acrobatics": 12,
+    "Perception": 12,
+    "Bluff": 12,
+    "Intimidate": 12,
+    "Diplomacy": 12
+  },
+  "items": [
+    {
+      "name": "+3 Rapier",
+      "slot": "weapon",
+      "cost_gp": 18320,
+      "base_enhancement": 3,
+      "notes": "1d6, 15-20/x2 via Swashbuckler Weapon Training L5, bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+2 Mithral Buckler",
+      "slot": "shield",
+      "cost_gp": 5005,
+      "base_enhancement": 2,
+      "is_mithral": true,
+      "notes": "+3 shield AC, 0 ACP; keeps off-hand free for Fencing Grace and Precise Strike (ACG p. 56)"
+    },
+    {
+      "name": "+2 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 5100,
+      "base_enhancement": 2,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+6 armor AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex to 24 (+7)"
+    },
+    {
+      "name": "Headband of Alluring Charisma +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "cha": 4
+      },
+      "notes": "Raises Cha to 16 (+3) for 5 Panache (with Extra Panache) and Charmed Life (+3, 5/day)"
+    },
+    {
+      "name": "Winged Boots",
+      "slot": "feet",
+      "cost_gp": 16000,
+      "notes": "Fly 3/day (5 min each) to engage airborne CR 12 threats"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 natural armor enhancement"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries spare fencing gear and utility items"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": true,
+    "weapon_grip": "1h",
+    "active_power_attack": true,
+    "uses_slashing_or_fencing_grace": true,
+    "has_free_hand": true,
+    "offhand_shield_equipped": false,
+    "dex_to_dmg_sources": [
+      "fencing_grace"
+    ],
+    "attack_count": 3
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "85.8 mean CR 12 DPR (3-Hit Full-Atk) | 124.5 w/ 1 Riposte",
+    "hp": "106 avg (10 + 11d10 + 24 Con + 12 FCB; 112 PFS avg)",
+    "ac": "31 (Touch 21, Flat-Footed 22; +3 Nimble, +3 Mithral Buckler, Max Dex +6 armor cap)",
+    "saves": "Fort +10, Ref +18, Will +11 (+3 Charmed Life 5/day immediate action -> +13/+21/+14)",
+    "initiative": "+9 (+7 Dex, +2 Swashbuckler Initiative)",
+    "speed": "30 ft (Fly 60 ft 3/day via Winged Boots)",
+    "attack_line": "+22/+17/+12 (PA); 1d6+22 + 12 Precise Strike (15-20/x2, +4 confirm via Critical Focus)",
+    "dpr_vs_ac27": "78.7 pure 3-hit full attack | 116.0 full + 1 Riposte",
+    "dpr_vs_artemis_cr12_mean": "85.8 mean across 150 CR 12 creatures (3-hit full attack) | 124.5 w/ 1 Riposte",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30.0
+  },
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Online immediately at Level 1 with Fencing Grace and Opportune Parry & Riposte; surges at Level 3 Precise Strike and Level 5 auto Improved Critical (15-20/x2) while maintaining AC 31 / Touch 21 into Level 12.",
+    "cap_before_20": "Single one-handed weapon caps at 3 BAB iteratives without Haste, Opportune Parry takes size penalties vs Huge+ foes, and Parry competes with Charmed Life for the single immediate action each round."
+  },
+  "tactics": [
+    "Hold frontline choke points at AC 31 / Touch 21, parrying key melee attacks with Opportune Parry and Riposte (5 Panache + Combat Reflexes) while preserving 1+ Panache for Precise Strike (+12) and Swashbuckler Initiative.",
+    "Confirm 15-20/x2 Rapier criticals reliably with +4 Critical Focus to refund Panache during sustained dungeon crawls.",
+    "Keep the immediate action open for Charmed Life (+3, 5/day) against enemy spellcasters and activate Winged Boots (3/day) against flying foes."
+  ],
+  "raw_notes": [
+    "Uses Power Attack (Str 13 AMF-legal) rather than Piranha Strike because Rapier is a one-handed piercing weapon and 1PP Piranha Strike requires a light weapon.",
+    "Swashbuckler 5 Swashbuckler Weapon Training automatically grants Improved Critical (Rapier), so Improved Critical is omitted and Critical Focus is taken instead; Gloves of Dueling is omitted per Paizo Fighter-only FAQ.",
+    "Mithral Buckler keeps the off-hand free for both Fencing Grace and Precise Strike (ACG p. 56) while contributing +3 shield AC with 0 ACP; Mithral Chain Shirt Max Dex +6 caps Touch AC at 21."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 99925,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18320,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:08Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 61.52,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 61.52,
+    "normal_day_power_index": 61.52,
+    "grueling_crawl_power_index": 61.52,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 61.5 -> Normal 61.5 -> Grueling 61.5 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 61.52,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.8,
+        "effective_ac": 31,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 61.52,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.8,
+        "effective_ac": 31,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 61.52,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.8,
+        "effective_ac": 31,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 56.42,
+      "defense": 65.62,
+      "saves": 56.75,
+      "action_sustainability": 81.0,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 72.99
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

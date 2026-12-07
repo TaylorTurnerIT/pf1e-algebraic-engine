@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_21_witch_slumber_hexer",
+  "name": "Slumber & Evil Eye Hexer (Witch 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Hex Battlefield Controller & Debuffer",
+  "tags": [
+    "witch",
+    "hexer",
+    "slumber",
+    "cackle",
+    "split-hex",
+    "controller",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Elf Witch 12 built around all-day supernatural hex control (Slumber, Evil Eye, Cackle, Misfortune, Flight, Ice Tomb) supported by Accursed Hex, Split Hex, Corset of Dire Witchcraft, and Cackling Hag's Blouse, with Glitterdust, Dispel Magic, and Heal for party support.",
+  "level": 12,
+  "race": "Elf",
+  "alignment": "NG",
+  "class_levels": {
+    "class:witch": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2,
+    "int": 2,
+    "con": -2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 18,
+    "wis": 11,
+    "cha": 9
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "int": 6,
+    "con": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to drop Split Slumber or Misfortune before enemies act"
+    },
+    {
+      "level": 3,
+      "feat": "Accursed Hex",
+      "purpose": "Allows a second hex attempt on a target that passed its first saving throw"
+    },
+    {
+      "level": 5,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC on Conjuration control spells (Glitterdust, Stinking Cloud, Black Tentacles)"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL checks vs SR (stacks with Elven Magic +2 for +16 total)"
+    },
+    {
+      "level": 9,
+      "feat": "Toughness",
+      "purpose": "+12 HP durability buffer to offset Elf d6 chassis"
+    },
+    {
+      "level": 11,
+      "feat": "Split Hex",
+      "purpose": "Target two enemies within 30 ft simultaneously with Slumber, Evil Eye, or Misfortune"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Knowledge (nature)": 12,
+    "Fly": 12,
+    "Perception": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "int": 6
+      },
+      "notes": "Raises Int to 27 (+8 mod) for DC 24 Hexes and bonus spell slots"
+    },
+    {
+      "name": "Corset of Dire Witchcraft",
+      "slot": "body",
+      "cost_gp": 22000,
+      "notes": "Continuous +4 armor bonus to AC and +2 CL on one chosen hex/patron spell"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Cackling Hag's Blouse",
+      "slot": "chest",
+      "cost_gp": 6000,
+      "notes": "Grants 2/day swift-action Cackle to extend Evil Eye and Misfortune while moving or casting"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Con to 16 (+3 mod) for +12 HP and +1 Fortitude"
+    },
+    {
+      "name": "Pearl of Power (2nd)",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Recalls Glitterdust, Blur, or Web"
+    },
+    {
+      "name": "Metamagic Rod, Extend, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day doubled duration on Heroism, Blur, or Dispel Magic buffs"
+    },
+    {
+      "name": "Pearl of Power (1st)",
+      "slot": "slotless",
+      "cost_gp": 1000,
+      "notes": "Recalls Ill Omen or Ear-Piercing Scream"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "DC 24 Split Hex Slumber / Misfortune / Evil Eye (0.50 lockdown, SR: no) + Heal & Dispel Magic support",
+    "hp": "104 avg (6 + 11d6 + 36 Con + 12 FCB + 12 Toughness; 110 PFS avg)",
+    "ac": "20 base with Corset of Dire Witchcraft (20% miss via Blur, Touch 14, Flat-Footed 18)",
+    "saves": "Fort +11, Ref +10, Will +13 (+2 racial vs enchantments)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "casting_stat": "Int 27 (+8 mod) | Hex DC: 24 (Su, ignores SR) | Spell SR Check: +16 (CL 12 + 2 Elf + 2 SP)",
+    "dpr_vs_ac27": "32.5 routine (Ice Tomb Major Hex 3d8 cold + staggered, Lightning Bolt / Vampiric Touch, ally coup-de-grace setup; 44.0 nova)",
+    "control_lockdown_rate": 0.5,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "kiting_damage_denial": 0.2,
+    "sustainable_rounds": 28.0
+  },
+  "tactics": [
+    "Use Flight hex to stay 30 ft above melee threats while opening with Split Hex Slumber or Split Hex Misfortune (DC 24).",
+    "Follow with Evil Eye (-4 saves or AC, even on a passed save for 1 round) and sustain both debuffs via Cackle or the Cackling Hag's Blouse swift action.",
+    "Against sleep-immune undead or constructs, pivot seamlessly to Ice Tomb (Fort DC 24), Glitterdust, Greater Dispel Magic, and 6th-level Heal."
+  ],
+  "raw_notes": [
+    "Witch hexes are Supernatural (Su) abilities: they ignore Spell Resistance, provoke no attacks of opportunity, and have no daily cast limit (1/target/24h, retryable once via Accursed Hex).",
+    "Selected class hexes through Level 12: Slumber (L1), Evil Eye (L2), Cackle (L4), Misfortune (L6), Flight (L8), Ice Tomb (Major, L10), Retribution or Protective Luck (L12).",
+    "Elven Magic grants +2 racial bonus on caster level checks to overcome SR, stacking with Spell Penetration for +16 total."
+  ],
+  "progression_curve": {
+    "tactical_role": "controller",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Strongest early-game full caster from Levels 1-4 via at-will Slumber and Evil Eye; transitions into dual-target Split Hex lockdown plus Heal at Level 11-12.",
+    "cap_before_20": "Continues scaling through Major and Grand Hexes plus 7th-9th level Witch spells up to Level 20."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 108000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:44Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 47.37,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 51.3,
+    "normal_day_power_index": 47.37,
+    "grueling_crawl_power_index": 41.56,
+    "regime_volatility": 9.74,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 51.3 -> Normal 47.4 -> Grueling 41.6 (-9.7 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 51.3,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 30.98,
+        "effective_ac": 20,
+        "effective_miss_chance": 0.2,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 47.37,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 24.42,
+        "effective_ac": 20,
+        "effective_miss_chance": 0.143,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 41.56,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 21.83,
+        "effective_ac": 18,
+        "effective_miss_chance": 0.07,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 39.76,
+      "defense": 51.75,
+      "saves": 53.0,
+      "action_sustainability": 54.96,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 50.23
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

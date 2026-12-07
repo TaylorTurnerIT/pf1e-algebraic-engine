@@ -1,0 +1,290 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_11_umonk_flying_kick_striker",
+  "name": "Dragon-Style Flying Kick Striker (Unchained Monk 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Mobile Unarmed Frontliner / Striker",
+  "tags": [
+    "unchained-monk",
+    "flying-kick",
+    "flurry-of-blows",
+    "dragon-style",
+    "power-attack",
+    "monks-robe",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Lawful Neutral Human Unchained Monk 12 using Flying Kick (40 ft movement built into every Flurry of Blows) to deliver 5-6 full-BAB Power Attack 2d8 unarmed strikes (Monk's Robe) with Dragon Style 1.5x Str openers, high AC 29 / Touch 24, and balanced saves (+13/+13/+14).",
+  "level": 12,
+  "race": "Human",
+  "alignment": "LN",
+  "class_levels": {
+    "class:unchained_monk": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 14,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "Full-BAB unarmed damage scaling (-4 attack / +8 damage at BAB +12)"
+    },
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+8 total) to close first with Flying Kick"
+    },
+    {
+      "level": 1,
+      "feat": "Dodge",
+      "purpose": "Monk bonus feat: +1 dodge AC and Mobility prerequisite"
+    },
+    {
+      "level": 2,
+      "feat": "Deflect Arrows",
+      "purpose": "Monk bonus feat: negates one ranged attack per round automatically"
+    },
+    {
+      "level": 3,
+      "feat": "Dragon Style",
+      "purpose": "1.5x Str on first unarmed strike each round + charge through difficult terrain/allies (Acrobatics 3)"
+    },
+    {
+      "level": 5,
+      "feat": "Weapon Focus",
+      "purpose": "Weapon Focus (Unarmed Strike): +1 attack across all 5-6 Flurry strikes"
+    },
+    {
+      "level": 6,
+      "feat": "Mobility",
+      "purpose": "Monk bonus feat: +4 dodge AC vs AoOs when closing via Flying Kick"
+    },
+    {
+      "level": 7,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to fortify Unchained Monk's poor Will progression"
+    },
+    {
+      "level": 9,
+      "feat": "Toughness",
+      "purpose": "+12 HP for front-line durability (118 avg HP)"
+    },
+    {
+      "level": 10,
+      "feat": "Improved Critical",
+      "purpose": "Monk bonus feat: expands unarmed threat range to 19-20/x2 (BAB +10)"
+    },
+    {
+      "level": 11,
+      "feat": "Lunge",
+      "purpose": "Extends unarmed reach to 10 ft during Flurry when needed"
+    }
+  ],
+  "skill_ranks": {
+    "Acrobatics": 12,
+    "Perception": 12,
+    "Sense Motive": 12,
+    "Stealth": 12,
+    "Climb": 6,
+    "Swim": 6
+  },
+  "items": [
+    {
+      "name": "Amulet of Mighty Fists +2",
+      "slot": "neck",
+      "cost_gp": 16000,
+      "base_enhancement": 2,
+      "notes": "+2 enhancement to unarmed attacks/damage; Monk 10 Ki Strike adds Magic/Cold Iron/Silver/Lawful DR bypass"
+    },
+    {
+      "name": "Bracers of Armor +5",
+      "slot": "wrists",
+      "cost_gp": 25000,
+      "notes": "+5 armor AC while preserving Unchained Monk unarmored AC Bonus and Fast Movement"
+    },
+    {
+      "name": "Monk's Robe",
+      "slot": "body",
+      "cost_gp": 13000,
+      "notes": "Treats unarmed damage (2d8) and Monk AC bonus (+4) as Level 17 (CRB p. 523)"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Raises Str to 24 (+7)"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Raises Wis to 18 (+4) for AC, Touch AC, Will save, and Ki Pool (10 points)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight bonus to AC and Touch AC"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": false,
+    "is_unarmed_or_natural": true,
+    "active_power_attack": true,
+    "uses_flurry": true,
+    "attack_count": 6
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "85.4 mean CR 12 DPR (Flying Kick Flurry) | 94.8 Ki-Flurry",
+    "hp": "118 avg (10 + 11d10 + 24 Con + 12 FCB + 12 Toughness; 124 PFS avg)",
+    "ac": "29 (Touch 24, Flat-Footed 26; 33 with Barkskin Ki Power, +4 vs movement AoOs via Mobility)",
+    "saves": "Fort +13, Ref +13, Will +14 (+2 vs enchantment; Improved Evasion)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "70 ft (40 ft Flying Kick built into Flurry of Blows)",
+    "attack_line": "Flurry (PA): +18/+18/+18/+13/+8 (+18 extra w/ 1 Ki); 2d8+20 (1st Dragon Style) / 2d8+17 (follow-ups, 19-20/x2)",
+    "dpr_vs_ac27": "74.9 blended (50% Ki-extra) | 66.3 zero-Ki 5-hit Flurry | 83.5 6-hit Ki Flurry",
+    "dpr_vs_artemis_cr12_mean": "85.4 mean across 150 CR 12 creatures (50% Ki) | 94.8 6-hit Ki Flurry",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30.0,
+    "kiting_damage_denial": 0.15
+  },
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Solid melee Flurry from Level 1, jumping to true pounce-like mobility at Level 5 Flying Kick and surging at Level 11 with a second full-BAB Flurry attack plus Monk's Robe 2d8 dice.",
+    "cap_before_20": "MAD across Str/Dex/Con/Wis keeps attack bonuses slightly lower than Fighter Weapon Training, and Amulet of Mighty Fists costs 2x standard weapons for high-tier +4/+5 upgrades."
+  },
+  "tactics": [
+    "Open dungeons by spending 1 Ki for 120-minute Barkskin (+4 natural armor, pushing combat AC to 33) while holding 8-9 Ki for extra full-BAB Flurry attacks and Sudden Speed.",
+    "Use Flying Kick Style Strike to move up to 40 ft (with Mobility +4 AC vs AoOs and Dragon Style ignoring difficult terrain) and still execute a full 5-6 attack Flurry of Blows.",
+    "Rely on Monk 10 Ki Strike (Magic, Cold Iron, Silver, Lawful) and Touch AC 24 to duel casters, outsiders, and melee bruisers alike without consumable buffs."
+  ],
+  "raw_notes": [
+    "Unchained Monk uses full BAB (+12), d10 HD, and Good Fort/Ref / Poor Will saves (Pathfinder Unchained p. 14); Iron Will + Indomitable Faith + Wis 18 seal Will at +14.",
+    "Unchained Monk 1 auto-grants Improved Unarmed Strike; all four Monk bonus feats (Dodge L1, Deflect Arrows L2, Mobility L6, Improved Critical L10) come directly from the CRB/APG Monk bonus feat list.",
+    "Unchained Flurry grants +2 full-BAB attacks at Level 11 without stacking with Two-Weapon Fighting (strictly enforced in combat_routine)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 108000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 25000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:07Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 62.75,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 62.75,
+    "normal_day_power_index": 62.75,
+    "grueling_crawl_power_index": 62.75,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 62.8 -> Normal 62.8 -> Grueling 62.8 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 62.75,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.4,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 62.75,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.4,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 62.75,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.4,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 56.28,
+      "defense": 67.47,
+      "saves": 64.25,
+      "action_sustainability": 74.52,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 80.2
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

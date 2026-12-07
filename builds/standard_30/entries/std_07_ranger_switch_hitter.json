@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_07_ranger_switch_hitter",
+  "name": "Switch-Hitter Ranger (Ranger 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Ranged / Melee Switch-Hitter",
+  "tags": [
+    "ranger",
+    "switch-hitter",
+    "archery",
+    "greatsword",
+    "animal-companion",
+    "boon-companion",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Ranger 12 switch-hitter opening fights with Rapid Shot, Manyshot, Deadly Aim, and Clustered Shots from a +3 Adaptive Composite Longbow, then Quick-Drawing a +2 Greatsword to flank alongside a full-HD Big Cat companion (Boon Companion EDL 12) when enemies close.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:ranger": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 15,
+    "con": 14,
+    "int": 10,
+    "wis": 13,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "dex",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "dex": 4,
+    "wis": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 attack/damage within 30 ft and archery prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H Greatsword switch-hit scaling (-4 attack / +12 damage at BAB +12)"
+    },
+    {
+      "level": 2,
+      "feat": "Rapid Shot",
+      "purpose": "Ranger Combat Style bonus feat for +1 full-BAB arrow"
+    },
+    {
+      "level": 3,
+      "feat": "Quick Draw",
+      "purpose": "Free-action switch from Longbow to Greatsword without losing full attacks"
+    },
+    {
+      "level": 5,
+      "feat": "Boon Companion",
+      "purpose": "Lifts Hunter's Bond companion from EDL 9 to full EDL 12"
+    },
+    {
+      "level": 6,
+      "feat": "Deadly Aim",
+      "purpose": "Ranger Combat Style bonus feat (-4 attack / +8 ranged damage)"
+    },
+    {
+      "level": 7,
+      "feat": "Precise Shot",
+      "purpose": "Removes -4 penalty when firing past the companion or party melee"
+    },
+    {
+      "level": 9,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to shore up Ranger's poor Will progression"
+    },
+    {
+      "level": 10,
+      "feat": "Manyshot",
+      "purpose": "Ranger Combat Style bonus feat (Dex 17 AMF-legal at L8): 2 arrows on first shot"
+    },
+    {
+      "level": 11,
+      "feat": "Clustered Shots",
+      "purpose": "Pools volley damage before DR against resistant CR 12 foes"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Stealth": 12,
+    "Survival": 12,
+    "Handle Animal": 12,
+    "Knowledge (nature)": 12,
+    "Climb": 6,
+    "Swim": 6
+  },
+  "items": [
+    {
+      "name": "+3 Adaptive Composite Longbow",
+      "slot": "weapon",
+      "cost_gp": 19400,
+      "base_enhancement": 3,
+      "notes": "1d8, 20/x3, scales to full Str +6, bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+2 Greatsword",
+      "slot": "weapon",
+      "cost_gp": 8350,
+      "base_enhancement": 2,
+      "notes": "2d6, 19-20/x2, quick-drawn melee switch-hit weapon"
+    },
+    {
+      "name": "+3 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 13200,
+      "base_enhancement": 3,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+9 armor AC, Max Dex +5, 0 ACP, counts as light armor for speed"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Dex)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "notes": "Raises Str to 22 (+6) and Dex to 21 (+5)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +2",
+      "slot": "headband",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "wis": 2
+      },
+      "notes": "Raises Wis to 15 (+2) for +1 Will and bonus 1st/2nd Ranger spell slots"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 natural armor enhancement"
+    },
+    {
+      "name": "Efficient Quiver",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Stores adamantine, cold iron, silver, and blunt arrows"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries utility adventuring gear and spare arrows"
+    }
+  ],
+  "companion": {
+    "claimed_edl": 12,
+    "has_boon_companion": true,
+    "companion_int": 2,
+    "body_form": "quadruped"
+  },
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": true,
+    "active_deadly_aim": true,
+    "manyshot_extra_arrows": 1,
+    "uses_clustered_shots": true,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "77.1 mean CR 12 DPR (Bow + EDL 12 Companion) | 117.8 Instant Enemy",
+    "hp": "106 avg (10 + 11d10 + 24 Con + 12 FCB; 112 PFS avg; backed by 10-HD Big Cat companion)",
+    "ac": "27 (Touch 17, Flat-Footed 22; 30 with 90-min Barkskin)",
+    "saves": "Fort +13, Ref +16, Will +12",
+    "initiative": "+7 (+5 Dex, +2 Reactionary)",
+    "speed": "30 ft",
+    "attack_line": "Bow (PBS/RS/DA): +15/+15/+10/+5 (2 arrows on 1st, 1d8+18, x3) | Greatsword (PA/Flank): +18/+13/+8 (2d6+23, 19-20/x2)",
+    "dpr_vs_ac27": "66.5 blended Bow+Companion (53.5 zero-FE, 49.6 Greatsword+Companion) | 106.8 Instant Enemy",
+    "dpr_vs_artemis_cr12_mean": "77.1 mean across 150 CR 12 creatures (60% zero-FE / 40% +4 FE + Companion) | 117.8 Instant Enemy boss nova",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 28.0,
+    "kiting_damage_denial": 0.15
+  },
+  "progression_curve": {
+    "tactical_role": "ranged",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Online immediately at L1-2 with Power Attack Greatsword and Rapid Shot bow; L5 Boon Companion adds a second full-HD body, while L10-11 Manyshot + Clustered Shots + Instant Enemy keep ranged damage competitive into late tiers.",
+    "cap_before_20": "Ranged attack accuracy trails pure Dex archers by 3-4 points due to split Str/Dex investment, and 4th-level Ranger spells cap at Level 13-16 without higher-tier caster scaling."
+  },
+  "tactics": [
+    "Open combat at 30 ft with Rapid Shot + Manyshot + Deadly Aim + Clustered Shots while sending the EDL 12 Big Cat companion to intercept enemy bruisers.",
+    "When melee threats close in, drop the bow as a free action (or hold in one hand), Quick Draw the +2 Greatsword, and step into flanking with the companion for Power Attack full attacks.",
+    "Reserve 3rd-level Instant Enemy (swift action) for non-favored bosses to apply +6/+6 primary Favored Enemy bonuses across the full volley."
+  ],
+  "raw_notes": [
+    "Manyshot is taken at Level 10 after reaching Dex 17 via natural level-up bumps at Levels 4 and 8, ensuring full AMF no-gear legality.",
+    "Boon Companion is taken at Level 5 (after Ranger Hunter's Bond unlocks Animal Companion at Level 4), raising effective druid level from 9 to 12 (capped at HD).",
+    "Manyshot applies critical multiplier and precision damage to only one of the two simultaneous arrows (CRB p. 130); DPR math strictly enforces this rule."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107750,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:01Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 58.77,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 58.77,
+    "normal_day_power_index": 58.77,
+    "grueling_crawl_power_index": 58.77,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 58.8 -> Normal 58.8 -> Grueling 58.8 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 58.77,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 77.1,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 58.77,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 77.1,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 58.77,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 77.1,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 53.42,
+      "defense": 57.57,
+      "saves": 62.75,
+      "action_sustainability": 73.59,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.24
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_10_urogue_twf_finesse",
+  "name": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Dex-to-Damage Precision Flanker & Scout",
+  "tags": [
+    "unchained-rogue",
+    "halfling",
+    "twf",
+    "finesse-training",
+    "piranha-strike",
+    "twist-away",
+    "debilitating-injury",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Halfling Unchained Rogue 12 combining Finesse Training (Dex-to-damage with Shortswords), 6d6 Sneak Attack, Debilitating Injury (Bewildered -6 AC), Improved Initiative (+11) for Round-1 flat-footed ambushes, and Twist Away + Halfling Luck to eliminate every classic Rogue save vulnerability (+14/+20/+14).",
+  "level": 12,
+  "race": "Halfling",
+  "alignment": "CG",
+  "class_levels": {
+    "class:unchained_rogue": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2,
+    "cha": 2,
+    "str": -2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 18,
+    "con": 14,
+    "int": 12,
+    "wis": 13,
+    "cha": 10
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "dex",
+    "level_12": "wis"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "con": 4
+  },
+  "traits": [
+    "Resilient",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Two-Weapon Fighting",
+      "purpose": "Dual Small Shortsword fighting at -2/-2 (auto Weapon Finesse at URogue 1)"
+    },
+    {
+      "level": 3,
+      "feat": "Piranha Strike",
+      "purpose": "Light-weapon fallback damage (-3/+6 main, -3/+3 off) vs Sneak-immune foes"
+    },
+    {
+      "level": 5,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to seal Rogue's low Will progression"
+    },
+    {
+      "level": 7,
+      "feat": "Twist Away",
+      "purpose": "Immediate-action Reflex (+20) substitution for Fortitude saves (prereq: Evasion at L2)"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Two-Weapon Fighting",
+      "purpose": "2nd off-hand Shortsword attack at earliest 3/4-BAB unlock (BAB +6 at L8, Dex 20 AMF-legal)"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+11 total) to win Round 1 and Sneak Attack flat-footed foes"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Stealth": 12,
+    "Disable Device": 12,
+    "Acrobatics": 12,
+    "Use Magic Device": 12,
+    "Sleight of Hand": 12,
+    "Sense Motive": 12,
+    "Bluff": 12,
+    "Escape Artist": 12
+  },
+  "items": [
+    {
+      "name": "+3 Short Sword",
+      "slot": "weapon",
+      "cost_gp": 18310,
+      "base_enhancement": 3,
+      "notes": "Main hand Small Short Sword (1d4, 19-20/x2, bypasses Cold Iron & Silver DR; non-Agile per Finesse Training FAQ)"
+    },
+    {
+      "name": "+2 Short Sword",
+      "slot": "weapon",
+      "cost_gp": 8310,
+      "base_enhancement": 2,
+      "notes": "Off hand Small light Short Sword (1d4, 19-20/x2; 0.5x Dex damage via Finesse Training)"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Dex/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "dex": 4,
+        "con": 4
+      },
+      "notes": "Raises Dex to 24 (+7) and Con to 18 (+4)"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 natural armor enhancement"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception for scouting and trapfinding"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Holds masterwork thieves' tools and scouting supplies"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": true,
+    "uses_twf": true,
+    "offhand_is_light": true,
+    "dex_to_dmg_sources": [
+      "finesse_training"
+    ],
+    "claimed_offhand_dmg_pct": 50,
+    "twf_penalty": -2,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "73.4 mean CR 12 DPR (65% 6d6 SA + Bewildered) | 100.0 Full-Flank",
+    "hp": "117 avg (8 + 11d8 + 48 Con + 12 FCB; 123 PFS avg)",
+    "ac": "27 (Touch 19, Flat-Footed 21; +1 Small size, Max Dex +6 armor cap, Uncanny Dodge)",
+    "saves": "Fort +14, Ref +20, Will +14 (+1 Halfling Luck included; Twist Away subs Ref +20 for Fort; Improved Evasion)",
+    "initiative": "+11 (+7 Dex, +4 Improved Initiative)",
+    "speed": "20 ft",
+    "attack_line": "Flank (no PS): +20/+19/+15/+14 (+6 effective vs Bewildered after 1st SA); 1d4+10 / 1d4+5 + 6d6 Sneak Attack",
+    "dpr_vs_ac27": "68.2 blended (65% SA) | 19.6 solo Piranha Strike | 94.4 flanking + Bewildered",
+    "dpr_vs_artemis_cr12_mean": "73.4 mean across 150 CR 12 creatures (65% SA + Bewildered) | 100.0 full-flank",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30.0
+  },
+  "progression_curve": {
+    "tactical_role": "flanker",
+    "online_level": 3,
+    "early_vs_late_tradeoff": "Levels 1-2 deal light weapon damage until Level 3 Finesse Training adds Dex-to-damage; spikes sharply at Level 4 Debilitating Injury and Level 9 ITWF while maintaining top-tier skill monkey and scouting coverage.",
+    "cap_before_20": "3/4 BAB delays ITWF to Level 9 and misses GTWF until Level 15, and precision-immune foes (oozes, elementals, incorporeal) cut output sharply despite Piranha Strike fallback."
+  },
+  "tactics": [
+    "Leverage +11 Initiative and Stealth to catch enemies flat-footed on Round 1, applying Debilitating Injury (Bewildered: -2 AC to party, -6 AC vs Rogue) on the first Sneak Attack hit.",
+    "Turn off Piranha Strike when flanking to maximize 6d6 Sneak Attack hit rates, and turn Piranha Strike back on as a fallback against Sneak-immune foes.",
+    "Keep an immediate action available for Twist Away whenever facing Fortitude save-or-suck effects, substituting +20 Reflex and Improved Evasion."
+  ],
+  "raw_notes": [
+    "Uses Short Swords (Rogue-proficient light weapons) rather than Kukris, and omits the Agile enchantment to strictly obey Paizo's Same-Ability stacking ban with Finesse Training.",
+    "Finesse Training strictly applies 0.5x Dex (+3) to off-hand damage (Double Slice applies only to Strength per Paizo FAQ and is intentionally omitted).",
+    "Piranha Strike strictly applies only to light weapons (-3/+6 main hand, -3/+3 off hand at BAB +9) and is verified mutually exclusive with Power Attack."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107220,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:05Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 59.88,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 59.88,
+    "normal_day_power_index": 59.88,
+    "grueling_crawl_power_index": 59.88,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 59.9 -> Normal 59.9 -> Grueling 59.9 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 59.88,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 59.88,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 59.88,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 52.15,
+      "defense": 55.74,
+      "saves": 71.89,
+      "action_sustainability": 77.0,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 70.01
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

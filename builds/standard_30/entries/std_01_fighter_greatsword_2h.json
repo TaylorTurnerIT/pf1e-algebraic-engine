@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_01_fighter_greatsword_2h",
+  "name": "Greatsword Weapon Master (Fighter 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "frontliner",
+  "tags": [
+    "fighter",
+    "two-handed",
+    "greatsword",
+    "heavy-armor",
+    "weapon-training",
+    "frontliner",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "Classic 20-point-buy Human Fighter 12 swinging a +3 Greatsword with full Weapon Focus/Specialization chains, Heavy Blades Weapon Training, Furious Focus, Improved Critical, Armor Training 3 in +3 Full Plate, and resilient Will saves.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:fighter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 18,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "con": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+12 at BAB +12)"
+    },
+    {
+      "level": 1,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack with Greatsword and Specialization prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to engage before enemy casters act"
+    },
+    {
+      "level": 2,
+      "feat": "Furious Focus",
+      "purpose": "Waives Power Attack penalty on first 2H attack each round"
+    },
+    {
+      "level": 3,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to shore up Fighter weak save"
+    },
+    {
+      "level": 4,
+      "feat": "Weapon Specialization",
+      "purpose": "+2 damage with Greatsword"
+    },
+    {
+      "level": 5,
+      "feat": "Toughness",
+      "purpose": "+12 HP for frontline durability"
+    },
+    {
+      "level": 6,
+      "feat": "Lunge",
+      "purpose": "+5 ft melee reach on own turn (-2 AC) to avoid eating AoOs"
+    },
+    {
+      "level": 7,
+      "feat": "Step Up",
+      "purpose": "Immediate 5-ft step to stay glued to casters"
+    },
+    {
+      "level": 8,
+      "feat": "Greater Weapon Focus",
+      "purpose": "+1 additional attack with Greatsword"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Critical",
+      "purpose": "Expands Greatsword threat range to 17-20/x2"
+    },
+    {
+      "level": 10,
+      "feat": "Critical Focus",
+      "purpose": "+4 bonus on critical confirmation rolls"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Iron Will",
+      "purpose": "1/day immediate Will save reroll vs save-or-suck"
+    },
+    {
+      "level": 12,
+      "feat": "Greater Weapon Specialization",
+      "purpose": "+2 additional damage with Greatsword (+4 total)"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Intimidate": 12,
+    "Climb": 6,
+    "Swim": 6
+  },
+  "items": [
+    {
+      "name": "+3 Greatsword",
+      "slot": "weapon",
+      "cost_gp": 18350,
+      "base_enhancement": 3,
+      "notes": "2d6, 17-20/x2, bypasses DR/magic, cold iron, and silver"
+    },
+    {
+      "name": "+3 Full Plate",
+      "slot": "armor",
+      "cost_gp": 10650,
+      "base_enhancement": 3,
+      "armor_weight": "heavy",
+      "notes": "+12 armor AC, Max Dex +4 and full 30 ft speed via Armor Training 3, -2 ACP"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "con": 4
+      },
+      "notes": "Raises Str to 25 (+7) and Con to 18 (+4)"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 attack/AC/Ref, extra full-BAB swing, 60 ft speed)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Standard utility pack for backup mundane gear"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Online immediately at Level 1 with Power Attack and heavy armor; scales smoothly through Weapon Training (5/9) and Improved Critical (9) with no dead levels.",
+    "cap_before_20": "Solid linear scaling to 20 with Weapon Mastery, though lacks native flight or spellcasting utility without party support or magic boots."
+  },
+  "combat_summary": {
+    "headline_metric": "85.1 unhasted / 129.2 hasted DPR vs AC 27 | AC 28 (29 hasted), 142 HP",
+    "hp": "142 avg (10 + 11d10 + 48 Con + 12 Toughness + 12 FCB)",
+    "ac": "28 base / 29 hasted (Touch 14, Flat-Footed 26)",
+    "saves": "Fort +15, Ref +9 (+10 hasted), Will +11 (+14 vs Fear; 1/day reroll)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "30 ft base (Armor Training 2) / 60 ft hasted",
+    "attack_line": "+26/+17/+12 PA (hasted +27/+23/+18/+13); 2d6+31 (38.0 avg, 17-20/x2, +4 confirm)",
+    "dpr_vs_ac27": "85.1 (unhasted full-attack PA) | 129.2 (hasted full-attack PA)",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 28
+  },
+  "tactics": [
+    "Open with +8 Initiative to close into melee (using Boots of Speed free-action Haste on boss rounds) and deliver a 4-swing Greatsword full attack with Furious Focus guaranteeing reliable primary hits.",
+    "Use Step Up to punish 5-ft stepping casters and Lunge (+5 ft reach) when clearing awkward terrain or threatening past allies.",
+    "Hold Improved Iron Will reroll for high-DC enchantment or hold effects while relying on 142 HP and AC 28-29 to anchor the front line."
+  ],
+  "raw_notes": [
+    "Strict RAW Power Attack: Furious Focus waives the -4 penalty on the first attack only; iterative and Haste swings take the full -4 penalty.",
+    "Armor Training 3 raises Full Plate Max Dex from +1 to +4 (covering Dex 14 fully), reduces ACP from -5 (masterwork) to -2, and grants full 30 ft movement in heavy armor.",
+    "No Gloves of Dueling or Advanced Weapon Training assumed; Weapon Training (Heavy Blades) is calculated strictly at the Core Rulebook +2/+2 value."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 108000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:41Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 60.28,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 60.74,
+    "normal_day_power_index": 60.28,
+    "grueling_crawl_power_index": 59.91,
+    "regime_volatility": 0.83,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 60.7 -> Normal 60.3 -> Grueling 59.9 (only 0.8 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 60.74,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 85.1,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 60.28,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 82.55,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 59.91,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 80.42,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 57.86,
+      "defense": 68.11,
+      "saves": 51.5,
+      "action_sustainability": 80.12,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 70.83
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

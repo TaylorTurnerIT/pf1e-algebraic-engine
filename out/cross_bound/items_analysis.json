@@ -1,0 +1,1573 @@
+{
+  "schema_version": "1.0.0",
+  "original_book_verified": false,
+  "analysis_scope": "Cross-Bound PF1e Magic Items & WBL Economy Analysis (Level 12, 108,000 gp WBL Cap, 54,000 gp Half-WBL Cap)",
+  "data_sources": {
+    "middle_bound_standard_30": {
+      "path": "builds/standard_30/entries/*.json",
+      "build_count": 30,
+      "normal_day_range": [
+        47.37,
+        62.75
+      ],
+      "normal_day_mean": 56.25,
+      "all_z3_lean_amf_verified": true,
+      "all_healthy_table_viable": true
+    },
+    "certified_anchors_10": {
+      "path": "builds/entries/*.json",
+      "build_count": 10,
+      "upper_anchors": {
+        "alchemist12_valet_craft_potion_eitr": 72.58,
+        "alchemist12_valet_craft_potion_champion": 71.99,
+        "alchemist12_vivisectionist_potion_master": 71.69,
+        "druid12_cave_ooze_shaper": 69.33,
+        "fighter12_spring_heeled_savage_reaper_eitr": 61.91,
+        "fighter12_spring_heeled_reach_reaper": 61.19
+      },
+      "trap_and_baseline_anchors": {
+        "wizard12_metamagic_fireball_compressor": 47.87,
+        "alchemist12_fast_bombs_nova": 39.29,
+        "alchemist12_fast_bombs_eitr": 39.29,
+        "l12_11class_franken_save_dip": 36.29
+      }
+    },
+    "qd_search_archives": {
+      "paths": [
+        "out/cegar_batches/overnight_qd_archive_1pp.json",
+        "out/cegar_batches/overnight_qd_archive_eitr.json"
+      ],
+      "model_version": "v2.3_generalized_shapes",
+      "total_candidates_evaluated": 14352000,
+      "total_z3_proven_legal": 304068,
+      "total_dna_samples": 67873,
+      "combined_map_elites_cells": 610,
+      "strata_partition_fixed": {
+        "lower_lt_50": {
+          "count": 171,
+          "mean_normal_1pp": 47.17,
+          "mean_normal_eitr": 47.17
+        },
+        "middle_50_to_68": {
+          "count": 353,
+          "mean_normal_1pp": 57.69,
+          "mean_normal_eitr": 57.92
+        },
+        "upper_gt_68": {
+          "count": 86,
+          "mean_normal_1pp": 70.91,
+          "mean_normal_eitr": 71.45
+        }
+      },
+      "strata_partition_quartiles": {
+        "q1_bottom_25pct": {
+          "count": 152,
+          "max_normal": 49.49
+        },
+        "q2_q3_middle_50pct": {
+          "count": 305
+        },
+        "q4_top_25pct": {
+          "count": 153,
+          "min_normal": 63.27
+        }
+      },
+      "hall_of_fame_combined_count": 100,
+      "healthy_workhorses_combined_count": 100
+    }
+  },
+  "methodology": {
+    "harness_1_standard_and_certified_ablation": "Live leave-one-out and bundle counterfactual ablation via pf1_sys/build_value_function.py (profile_from_inventory_entry + evaluate_build_value) across all 30 Standard Table Builds and 10 Certified Anchors, propagating exact RAW mechanical stat, AC, save, initiative, hit/damage DPR, DR-bypass, action-economy, and 3-regime resource-conservation deltas.",
+    "harness_2_qd_wbl_constrained_counterfactuals": "Live single-gene WBL-constrained counterfactual perturbations via pf1_sys/overnight_qd_search.py (_compile_spec_fast + _evaluate_combat_and_value) across all 610 combined MAP-Elites cells (303 1PP + 307 EitR) to isolate both pure item value and L12 108,000 gp WBL opportunity-cost cascades.",
+    "bonus_ledger_and_z3_audits": "Checked all 40 verified JSON builds through pf1_sys/rules_compiler.py (BonusLedger.wasted_bonuses) and verified Z3 A_WBL_01 half-WBL enforcement and AMF no-gear feat legality across 30/30 Standard builds and 610/610 QD cells."
+  },
+  "quadratic_wbl_step_curves_std30": {
+    "cloak_of_resistance_marginal_steps": [
+      {
+        "step": "+0 -> +1",
+        "marginal_cost_gp": 1000,
+        "delta_normal_power_index": 3.938,
+        "gp_efficiency_per_1k": 3.9377
+      },
+      {
+        "step": "+1 -> +2",
+        "marginal_cost_gp": 3000,
+        "delta_normal_power_index": 1.474,
+        "gp_efficiency_per_1k": 0.4914
+      },
+      {
+        "step": "+2 -> +3",
+        "marginal_cost_gp": 5000,
+        "delta_normal_power_index": 0.961,
+        "gp_efficiency_per_1k": 0.1921
+      },
+      {
+        "step": "+3 -> +4",
+        "marginal_cost_gp": 7000,
+        "delta_normal_power_index": 0.817,
+        "gp_efficiency_per_1k": 0.1168
+      },
+      {
+        "step": "+4 -> +5",
+        "marginal_cost_gp": 9000,
+        "delta_normal_power_index": 0.761,
+        "gp_efficiency_per_1k": 0.0845
+      }
+    ],
+    "ring_of_protection_marginal_steps": [
+      {
+        "step": "+0 -> +1",
+        "marginal_cost_gp": 2000,
+        "delta_normal_power_index": 0.615,
+        "gp_efficiency_per_1k": 0.3077
+      },
+      {
+        "step": "+1 -> +2",
+        "marginal_cost_gp": 6000,
+        "delta_normal_power_index": 0.657,
+        "gp_efficiency_per_1k": 0.1096
+      },
+      {
+        "step": "+2 -> +3",
+        "marginal_cost_gp": 10000,
+        "delta_normal_power_index": 0.614,
+        "gp_efficiency_per_1k": 0.0614
+      }
+    ],
+    "economic_law": "Even the most expensive final step of Cloak of Resistance (+4 -> +5, +0.0845/1k gp) beats Ring of Protection +2 -> +3 (+0.0614/1k gp) by 38%, while Boots of Speed (+0.377/1k gp in Upper QD) beats upgrading Ring +1->+2 and Amulet +1->+2 (same 12,000 gp) by 3.6x."
+  },
+  "bonus_ledger_overlap_audit": {
+    "standard_30_builds_with_overlaps": 7,
+    "findings": [
+      {
+        "trap": "Amulet of Natural Armor shadowed by Barkskin (+5 nac_enh)",
+        "affected_std30": [
+          "std_07_ranger_switch_hitter",
+          "std_15_alchemist_standard_bomber",
+          "std_23_usummoner_biped_eidolon",
+          "std_29_shaman_spirit_support",
+          "std_30_hunter_pack_flanker"
+        ],
+        "affected_certified_10": [
+          "alchemist12_fast_bombs_nova",
+          "alchemist12_fast_bombs_eitr"
+        ],
+        "wasted_gp_range": "2,000 to 8,000 gp"
+      },
+      {
+        "trap": "Jingasa of the Fortunate Soldier post-2016 errata (+1 deflection) shadowed by Ring of Protection +2",
+        "affected_std30": [
+          "std_15_alchemist_standard_bomber"
+        ],
+        "wasted_gp_range": "5,000 gp (plus crit negation is ONCE EVER)"
+      },
+      {
+        "trap": "Ring of Protection +2 shadowed by Shield of Faith (+4 deflection)",
+        "affected_std30": [
+          "std_17_warpriest_fervor_2h"
+        ],
+        "wasted_gp_range": "8,000 gp while buffed (also hits QD one_shot_potion_spam)"
+      },
+      {
+        "trap": "Amulet of Mighty Fists +1 base enhancement shadowed by Greater Magic Fang (+3..+5 enh)",
+        "affected_std30": [
+          "std_27_druid_wildshape_companion"
+        ],
+        "affected_certified_10": [
+          "druid12_cave_ooze_shaper"
+        ],
+        "wasted_gp_range": "12,000 gp difference vs pure elemental AoMF (4,000 gp under UE p. 252)"
+      },
+      {
+        "trap": "Hunter Animal Focus (Bull +4 enh Str) shadowed by Belt of Physical Might +4 (Str/Con)",
+        "affected_std30": [
+          "std_30_hunter_pack_flanker"
+        ],
+        "wasted_gp_range": "Up to 24,000 gp opportunity cost if Bull/Bear focus is used"
+      }
+    ]
+  },
+  "wbl_and_amf_z3_proofs": {
+    "single_item_half_wbl_proof": {
+      "test_case": "std_01_fighter_greatsword_2h equipping Belt of Physical Perfection +4 (64,000 gp > 54,000 gp 50% L12 WBL cap)",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [
+        "A_WBL_01"
+      ],
+      "std30_max_single_item_gp": 40000,
+      "std30_compliance": "30/30"
+    },
+    "amf_no_gear_feat_proof": {
+      "test_case": "std_14_inquisitor_archer_bane lowered to base Dex 14 + Belt of Incredible Dexterity +4 (Manyshot L9 requires Dex 17)",
+      "z3_with_gear": "PROVEN_LEGAL",
+      "z3_in_amf_no_gear": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [
+        "A_FEAT_03",
+        "A_FEAT_04"
+      ],
+      "std30_amf_feat_legal": "30/30",
+      "std30_combat_amf_resilient": "20/30",
+      "qd_archive_amf_feat_legal": "610/610 (303/303 1PP, 307/307 EitR)"
+    }
+  },
+  "qd_economy_dna_summary": {
+    "paizo_1pp_n33900": {
+      "alchemical_allocation": {
+        "n": 3667,
+        "elite_share_pct": 22.77,
+        "mean_normal": 65.43,
+        "mean_delta": 5.41,
+        "breakout_pct": 52.09,
+        "tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "accelerated_drinker": {
+        "n": 2079,
+        "elite_share_pct": 19.47,
+        "mean_normal": 64.7,
+        "mean_delta": 4.68,
+        "breakout_pct": 56.04,
+        "tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "craft_wondrous_item": {
+        "n": 17839,
+        "elite_share_pct": 49.83,
+        "mean_normal": 58.81,
+        "mean_delta": -1.21,
+        "breakout_pct": 14.93,
+        "tier": "FORCE_MULTIPLIER_WATCH"
+      }
+    },
+    "eitr_2021_n33973": {
+      "alchemical_allocation": {
+        "n": 3354,
+        "elite_share_pct": 22.48,
+        "mean_normal": 65.05,
+        "mean_delta": 4.19,
+        "breakout_pct": 54.86,
+        "tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "accelerated_drinker": {
+        "n": 2603,
+        "elite_share_pct": 22.8,
+        "mean_normal": 64.41,
+        "mean_delta": 3.55,
+        "breakout_pct": 50.83,
+        "tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "craft_wondrous_item": {
+        "n": 23440,
+        "elite_share_pct": 57.98,
+        "mean_normal": 60.73,
+        "mean_delta": -0.13,
+        "breakout_pct": 22.36,
+        "tier": "FORCE_MULTIPLIER_WATCH"
+      }
+    }
+  },
+  "category_summary": {
+    "total_items_analyzed": 33,
+    "counts_by_category": {
+      "ceiling_breaking_upper_enabler": 3,
+      "floor_raising_mid_hero": 8,
+      "pacing_regime_trap": 2,
+      "situational_chassis_specific": 10,
+      "universally_bad_or_trap": 2,
+      "universally_great": 8
+    }
+  },
+  "key_surprises": [
+    "Quadratic WBL Trap at Level 12: Upgrading Ring of Protection + Amulet of Natural Armor from +2 to +3 drops Upper QD Normal Power Index by -3.75 (n=35), and upgrading a martial Belt from +4 to +6 drops Upper Normal by -4.09 (n=65). Even the final +4->+5 step of Cloak of Resistance (+0.0845/1k gp) beats Ring +2->+3 (+0.0614/1k gp) by 38%.",
+    "40,000 gp Dual-Stat Belt Substitution Surprise: On the 9 Standard-30 builds wearing Belt of Physical Might +4 (40k) + Cloak +3 (9k), downgrading to a single-stat Belt +4 (16k) + Cloak +5 (25k) gains +0.12 mean Normal Power Index (+1.19 Fighter 2H, +1.12 Cavalier) while leaving 8,000 gp unspent.",
+    "21.3-Point Consumable Chasm: Alchemical Allocation Reusable Master Potions add +12.49 Normal in Upper QD (+13.57 / +0.830 per 1k gp on Certified Champions, #1 DNA TWEAK_OR_BAN_CANDIDATE), whereas non-AA One-Shot Potion Spam drops Upper Normal by -8.81 (-6.16 overall) and turns 134/134 builds into GOLD_BLEED_BURNER.",
+    "Boots of Speed Fast-Bombs Inversion: Boots of Speed surges from 12.3% Lower to 97-100% HoF/Workhorses (+4.52 Upper Normal), EXCEPT on ammo-starved Fast Bombs Alchemists where the extra Haste bomb accelerates 18-bomb daily burnout and drops Normal Power Index by -1.55 (Action/Sust -6.9).",
+    "Live BonusLedger Traps Inside Standard-30: 7/30 healthy standard builds contain active BonusLedger overlaps \u2014 including 5 builds buying Amulet of Natural Armor under Barkskin and std_15_alchemist buying post-2016 errata Jingasa of the Fortunate Soldier (+1 deflection shadowed by Ring +2, crit negate ONCE EVER) for 0.00 steady-state value.",
+    "Lesser Quicken Rod Is a Level-12 Pacing Trap: At 35,000 gp (32.4% of L12 WBL), Lesser Quicken Rod delivers only +0.008 to +0.013 Power Index per 1k gp (+0.28 to +0.45 Normal vs +0.63 to +0.74 Short Day) and drops to 0.0% in Upper QD/HoF.",
+    "Polymorph Melded Passive Gear Flip: Wild Armor (+4.73 Normal) anchors Middle single-class Druids, but Upper Cave Ooze Druid (69.33 Normal) replaces it with Unchained Monk 1 + melded Bracers of Armor +4 (+4.47, +0.279/1k gp) + Monk's Robe (+1.49) + orbiting Dusty Rose Prism (+1.49, +0.298/1k gp)."
+  ],
+  "items": [
+    {
+      "name": "Cloak of Resistance (+3/+4/+5)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 100.0,
+      "adoption_upper_pct": 100.0,
+      "adoption_lower_pct": 100.0,
+      "mean_delta_power_index": "+6.81 pooled Standard-30 live LOO ablation (+4.82 at +3, +8.66 at +4, +9.77 at +5); +5.84 QD causal upgrade (+1/+2 -> +5 across n=114, +7.04 in Lower); -3.01 QD Upper downgrade (+5 -> +3, n=58)",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "9,000 gp (+3) to 25,000 gp (+5) [1,000 gp (+1), 4,000 gp (+2), 16,000 gp (+4)]",
+      "gp_efficiency_note": "Highest combat gp-efficiency in PF1e. Standard-30 LOO yields +0.536/1k gp (+3), +0.541/1k gp (+4), and +0.391/1k gp (+5). Marginal step ROI runs +3.938/1k gp (+0->+1), +0.491 (+1->+2), +0.192 (+2->+3), +0.117 (+3->+4), and +0.085 (+4->+5). Even the final +4->+5 step beats Ring of Protection +2->+3 (+0.061/1k gp) by 38%.",
+      "amf_vulnerability": "High combat impact, zero feat-prerequisite break. Losing the Cloak inside an Antimagic Field drops all three saves by 3 to 5 points against non-magical or breath-weapon DCs, though 30/30 Standard builds and 610/610 QD cells remain Z3 feat-legal.",
+      "why_lower": "Every Lower-stratum QD build wears a Cloak, but 26.9% stall at +1/+2 (mean Normal 51.81, -4.90 vs archive mean). Under-funding this slot leaves poor saves below the RED_FLOOR weakest-link threshold; upgrading +1/+2 to +5 adds +7.04 Normal Power Index.",
+      "why_middle": "100% adoption across Standard-30 (50.0% at +3, 43.3% at +4, 6.7% at +5). Removing a +4 Cloak drops Save Axis by 31.1 points and Normal Power Index by 8.66 points, turning healthy characters into save-or-suck casualties.",
+      "why_upper": "100% adoption across Upper QD (>68), Hall of Fame, and Healthy Workhorses, shifting sharply to +5 (67.4% Upper, 87.0% HoF, 84.0% Workhorses). It remains passive while melded in Ooze Wild Shape (druid12_cave_ooze_shaper carries +5).",
+      "verdict": "Mandatory across every optimization tier. Never skimp below +3 at Level 12, and upgrade to +5 before buying a +3 Ring/Amulet or a 40,000 gp dual-stat Belt.",
+      "adoption_breakdown": {
+        "std30_tiers": {
+          "+3": 15,
+          "+4": 13,
+          "+5": 2
+        },
+        "qd_lower_lt50": {
+          "+1/+2": 26.9,
+          "+3": 3.5,
+          "+4": 19.9,
+          "+5": 49.7
+        },
+        "qd_upper_gt68": {
+          "+1/+2": 1.2,
+          "+3": 5.8,
+          "+4": 25.6,
+          "+5": 67.4
+        },
+        "qd_hof_100": {
+          "+4": 13.0,
+          "+5": 87.0
+        },
+        "qd_workhorse_100": {
+          "+3": 1.0,
+          "+4": 15.0,
+          "+5": 84.0
+        }
+      },
+      "ablation_breakdown": {
+        "std30_cloak3": {
+          "dN": 4.82,
+          "dS": 4.89,
+          "dC": 4.74,
+          "dSav": 17.1,
+          "gp_eff": 0.5359
+        },
+        "std30_cloak4": {
+          "dN": 8.66,
+          "dS": 9.22,
+          "dC": 7.79,
+          "dSav": 31.1,
+          "gp_eff": 0.5412
+        },
+        "std30_cloak5": {
+          "dN": 9.77,
+          "dS": 11.0,
+          "dC": 8.04,
+          "dSav": 38.8,
+          "gp_eff": 0.3906
+        }
+      },
+      "bonus_ledger_overlap_risk": "Low in permanent gear; shadows Resistance cantrip (+1) and Protection from Evil (+2 resistance), which Z3 Trap_119 enforces via A_STACKING_01."
+    },
+    {
+      "name": "Belt of Physical Stat (+2/+4/+6 Single-Stat)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 60.0,
+      "adoption_upper_pct": 100.0,
+      "adoption_lower_pct": 73.1,
+      "mean_delta_power_index": "+2.26 Standard-30 live LOO for +4 single (n=11) and +0.87 for +2 single (n=7); QD causal Belt +4 -> +0 drops -2.01 in Upper (n=65) and -1.55 overall (n=288); WARNING: upgrading +4 -> +6 inside L12 WBL drops -4.09 in Upper (n=65)",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "4,000 gp (+2), 16,000 gp (+4), 36,000 gp (+6)",
+      "gp_efficiency_note": "+2 single (4k gp) delivers +0.217/1k gp (mainly Con belts on casters); +4 single (16k gp) delivers +0.141/1k gp across attack, damage, AC, Ref, Init, and HP. At Level 12 WBL (108k gp), +6 single (36k gp = 33.3% WBL) causes a -2.58 to -4.09 WBL budget cascade.",
+      "amf_vulnerability": "Moderate to Critical if misused for feat prerequisites. Live Z3 proof on std_14_inquisitor_archer_bane (base Dex 14 + Belt +4): PROVEN_LEGAL with gear, PROVEN_ILLEGAL_UNSAT (A_FEAT_03, A_FEAT_04: Manyshot requires Dex 17) in AMF. All 30 Standard builds and 610 QD cells avoid gear-gated feat collapse.",
+      "why_lower": "73.1% of Lower QD cells wear a single-stat Belt, but 26.9% omit it (mean Normal 50.05 in 1PP) or overpay for +6 (6.4% Lower vs 1.2% Upper), starving defenses and Haste.",
+      "why_middle": "60.0% of Standard-30 wear a single-stat Belt (11 at +4 Str/Dex, 7 at +2 Con for casters; another 36.7% buy the 40k dual-stat Belt for 96.7% total Belt adoption). Single +4 adds +3.9 Offense and +2.7 Defense.",
+      "why_upper": "100.0% of Upper QD (>68), Hall of Fame, and Healthy Workhorses wear a single-stat Belt, converging tightly on +4 (75.6% Upper, 99.0% HoF, 99.0% Workhorses) and rejecting +6 (1.2% Upper, 0.0% HoF/Workhorses).",
+      "verdict": "Single-stat +2 (casters) and +4 (martials) are universally optimal at Level 12. Defer +6 Belts until Level 14+ WBL (185k+ gp) and never rely on a Belt to qualify for combat feats.",
+      "adoption_breakdown": {
+        "std30_single_plus2": 23.3,
+        "std30_single_plus4": 36.7,
+        "std30_any_belt_incl_dual": 96.7,
+        "qd_upper_plus2": 23.3,
+        "qd_upper_plus4": 75.6,
+        "qd_upper_plus6": 1.2,
+        "qd_hof_plus4": 99.0
+      },
+      "ablation_breakdown": {
+        "std30_plus2": {
+          "dN": 0.87,
+          "dS": 0.98,
+          "dC": 0.95,
+          "dDef": 3.6,
+          "dSav": 0.8,
+          "gp_eff": 0.2168
+        },
+        "std30_plus4": {
+          "dN": 2.26,
+          "dS": 2.22,
+          "dC": 1.94,
+          "dOff": 3.9,
+          "dDef": 2.7,
+          "dSav": 0.9,
+          "dAct": 0.7,
+          "gp_eff": 0.1414
+        }
+      },
+      "bonus_ledger_overlap_risk": "Shadows enhancement spells (Bull's Strength, Cat's Grace, Bear's Endurance) and Hunter Animal Focus (Bull/Tiger/Bear); stacks cleanly with Alchemist Mutagen (alchemical bonus)."
+    },
+    {
+      "name": "Belt of Physical Might (+4 Dual-Stat, 40,000 gp)",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 36.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+3.44 Standard-30 live LOO ablation (n=11, +0.086/1k gp); live WBL substitution swapping 40k Dual Belt + Cloak +3 for 16k Single Belt + Cloak +5 gains +0.12 mean Normal (+1.19 Fighter 2H, +1.12 Cavalier) with 8,000 gp left over",
+      "delta_methodology": "live_ablation_std30_and_wbl_substitution",
+      "cost_gp_range": "10,000 gp (+2 dual) to 40,000 gp (+4 dual); 90,000 gp (+6 dual, illegal >50% L12 WBL)",
+      "gp_efficiency_note": "Pays a 50% slot-consolidation tax (+24,000 gp above single +4 for the second +4 stat). Yields +0.086/1k gp in Standard-30 (39% worse than single +4 Belt at +0.141/1k gp) and +0.070/1k gp on Spring-Heeled Reaper.",
+      "amf_vulnerability": "Moderate combat drop (-24 HP, -2 Fort or -2 AC/Ref/Init plus melee attack/damage in AMF). All 11 Standard-30 carriers remain Z3 AMF feat-legal.",
+      "why_lower": "Not used in Lower QD cells; spending 37.0% of L12 WBL on one slot leaves weak chassis starved for saves and weapons.",
+      "why_middle": "Popular comfort pick across 11/30 Standard builds (Fighter, Barbarian, Paladin, Cavalier, Ranger, Slayer, uRogue, Kineticist, Hunter) and Spring-Heeled Reaper (61.2/61.9). Smoothly boosts MAD frontliner HP (+24) and Fort (+2) alongside primary offense.",
+      "why_upper": "0.0% adoption in Upper QD (>68), HoF, and Workhorses. Upper builds buy a 16k single +4 Belt and redirect the 24k savings into Cloak +5 (+16k over +3) and Boots of Speed (12k) or Weapon +4.",
+      "verdict": "Solid middle-table MAD floor raiser, but mathematically outcompeted at Level 12 by single-stat Belt +4 plus Cloak +5. Wait until Level 14+ to consolidate dual physical stats.",
+      "adoption_breakdown": {
+        "std30_count": 11,
+        "certified_10_count": 2,
+        "qd_all_pct": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_dual4": {
+          "dN": 3.44,
+          "dS": 3.46,
+          "dC": 3.4,
+          "dOff": 3.5,
+          "dDef": 7.2,
+          "dSav": 2.5,
+          "dAct": 1.1,
+          "gp_eff": 0.086
+        },
+        "certified_reaper": {
+          "dN": 2.79,
+          "dS": 2.96,
+          "dC": 2.54,
+          "gp_eff": 0.0696
+        }
+      },
+      "bonus_ledger_overlap_risk": "High on Hunter (std_30_hunter_pack_flanker): Bull Animal Focus (+4 enh Str) and Bear Animal Focus (+4 enh Con) are 100% shadowed by Belt of Physical Might +4 (Str/Con) in BonusLedger."
+    },
+    {
+      "name": "Headband of Mental Stat (+2/+4/+6 & Mental Prowess)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 73.3,
+      "adoption_upper_pct": 81.4,
+      "adoption_lower_pct": 78.9,
+      "mean_delta_power_index": "+5.59 Standard-30 live LOO for +6 on full casters (n=7, +13.1 Off, +3.3 Act), +0.70 for +4 hybrids (n=10), +0.44 for +2 (n=5); QD causal +6 -> +0 drops -2.63 on full casters (n=42), +2 -> +0 drops -0.85 on Upper martials (n=46), while martial over-investment +2 -> +6 drops -5.52 in Upper",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "4,000 gp (+2), 10,000 gp (+2 dual Mental Prowess), 16,000 gp (+4), 36,000 gp (+6)",
+      "gp_efficiency_note": "Bimodal by chassis. Full 9th-level casters get +0.155/1k gp from +6 (36k gp) via Save DC (+3) and bonus high-level slots. Martials get best ROI at +2 (4k gp: +0.111/1k gp in Std30; +2.03 archive delta in QD via Will/Divine Grace/AA Int 12 unlock).",
+      "amf_vulnerability": "High on casters and Paladin dips (losing +3 DC, bonus slots, or +3 Divine Grace saves in AMF). Must not be relied upon to cast baseline spell tiers if caught in AMF, though Z3 checks pass 30/30.",
+      "why_lower": "78.9% adoption in Lower QD, but 22.2% buy +6 on poorly supported caster or non-caster chassis (mean Normal 53.47, -3.24 vs archive mean).",
+      "why_middle": "73.3% of Standard-30 wear a Headband: 100% of full 9th-level casters (7/7: Wizard, Sorcerer, Witch, Arcanist, Cleric, Oracle, Shaman) max +6 for Save DCs, while 6th-level hybrids/Monk/Swashbuckler take +4 (10/30) and martials take +2 (5/30).",
+      "why_upper": "81.4% Upper QD adoption (98.0% Healthy Workhorses), dominated by cheap +2 Headbands (53.5% Upper, 75.0% HoF, 97.0% Workhorses) to fuel Paladin 2 Divine Grace, Monk Wis AC, Will saves, or Mental Prowess +2 (10k gp) to unlock Int 12 for cross-class Alchemical Allocation (+3.01 mean archive delta). Certified Cave Ooze Druid (69.33) and Valet Alchemist (72.6) both run +4.",
+      "verdict": "Universally valuable when tier-matched to chassis: +6 for 9th-level Save-DC casters, +4 for Wis-AC/hybrid casters/Alchemists, and +2 for martials seeking Will saves or Divine Grace.",
+      "adoption_breakdown": {
+        "std30_plus2": 16.7,
+        "std30_plus4": 33.3,
+        "std30_plus6": 23.3,
+        "qd_upper_plus2": 53.5,
+        "qd_upper_plus4": 27.9,
+        "qd_upper_plus6": 0.0,
+        "qd_workhorse_plus2": 97.0
+      },
+      "ablation_breakdown": {
+        "std30_plus6": {
+          "dN": 5.59,
+          "dS": 5.04,
+          "dC": 4.9,
+          "dOff": 13.1,
+          "dAct": 3.3,
+          "gp_eff": 0.1553
+        },
+        "std30_plus4": {
+          "dN": 0.7,
+          "dS": 0.52,
+          "dC": 0.76,
+          "dOff": 0.8,
+          "dDef": 0.7,
+          "dSav": 1.0,
+          "gp_eff": 0.0436
+        },
+        "std30_plus2": {
+          "dN": 0.44,
+          "dSav": 2.7,
+          "gp_eff": 0.1105
+        }
+      },
+      "bonus_ledger_overlap_risk": "Low; shadows Fox's Cunning, Owl's Wisdom, and Eagle's Splendor (rarely cast at L12). Stacks with Alchemist Cognatogen (alchemical)."
+    },
+    {
+      "name": "Pure Weapon Enhancement (+1 to +5 Scaling & DR Bypass)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 70.0,
+      "adoption_upper_pct": 66.3,
+      "adoption_lower_pct": 8.8,
+      "mean_delta_power_index": "+2.25 Standard-30 live LOO ablation (n=21 pure +2/+3 weapons, +5.0 Off); QD causal Weapon +4 -> +1 drops -3.85 in Upper (n=49) and -3.18 overall (n=153)",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "2,300 gp (+1), 8,300 gp (+2), 18,300 gp (+3), 32,300 gp (+4), 50,300 gp (+5)",
+      "gp_efficiency_note": "+0.165/1k gp in Standard-30 (avg 15.8k gp). +3 (18.3k gp) is the key L12 breakpoint because it bypasses DR/magic, DR/cold iron, and DR/silver automatically. +4 (32.3k gp) unlocks DR/adamantine bypass and wins Upper QD; +5 (50.3k gp) nears the 54k single-item 50% WBL cap.",
+      "amf_vulnerability": "Low to Moderate. A martial retains full BAB, Power Attack, Str/Dex, and iterative swings with a mundane weapon in AMF, losing only the +3/+4 hit/damage and DR bypass (20/30 Standard builds stay amf_resilient=true).",
+      "why_lower": "Only 8.8% of Lower QD cells equip a +3/+4 primary weapon (5.3% at +4); under-enhanced +1/+2 weapons bleed DPR to CR-12 AC 26.86 and fail Cold Iron/Silver DR checks.",
+      "why_middle": "70.0% of Standard-30 carry a pure +2/+3 enhanced weapon (100% of weapon martials once Furious/Keen are counted). +3 Adaptive Composite Longbow, +3 Greatsword, and +3 Rapier/Scimitar anchor stable 60-120 DPR.",
+      "why_upper": "66.3% of all Upper QD cells (81.0% HoF, 99.0% Healthy Workhorses; remaining Upper builds are natural-attack Vivisectionists using GMF +5) run +3/+4 weapons, with +4 jumping from 5.3% Lower to 34.9% Upper and 49.0% Workhorses (+4.74 archive mean delta).",
+      "verdict": "Always prioritize pure +3 (DR/cold iron & silver) before special abilities, and push to +4 in Upper martial optimization when WBL permits.",
+      "adoption_breakdown": {
+        "std30_pure_enh": 70.0,
+        "std30_any_enh_weapon": 76.7,
+        "qd_lower_plus34": 8.8,
+        "qd_upper_plus34": 66.3,
+        "qd_upper_plus4": 34.9,
+        "qd_hof_plus34": 81.0,
+        "qd_workhorse_plus34": 99.0
+      },
+      "ablation_breakdown": {
+        "std30_pure": {
+          "dN": 2.25,
+          "dS": 2.25,
+          "dC": 2.1,
+          "dOff": 5.0,
+          "gp_eff": 0.1653
+        },
+        "certified_reaper_bardiche3": {
+          "dN": 1.96,
+          "dS": 2.16,
+          "dC": 1.68,
+          "dOff": 5.5,
+          "gp_eff": 0.1073
+        }
+      },
+      "bonus_ledger_overlap_risk": "Shadows Greater Magic Weapon (+3 at CL 12); if a party caster supplies extended GMW +3/+4 daily, pure enhancement above +1 becomes redundant and shifts value toward special abilities."
+    },
+    {
+      "name": "Weapon Special Abilities (Keen / Furious / Holy / Corrosive)",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 6.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 4.7,
+      "mean_delta_power_index": "+1.71 Standard-30 live LOO ablation (n=2: +2 Furious Falchion, +2 Keen Adamantine Falchion, +0.090/1k gp); QD archive mean delta for Keen weapons is -7.28 (mean Normal 49.43, n=10, 0.0% Upper)",
+      "delta_methodology": "live_ablation_std30_and_qd_archive_strata",
+      "cost_gp_range": "+1 equiv (+6,000 to +14,000 gp step) to +2 equiv (+14,000 to +32,000 gp step)",
+      "gp_efficiency_note": "+0.090/1k gp in Standard-30 \u2014 nearly half the efficiency of pure weapon enhancement (+0.165/1k gp). Adding +1 Keen onto a +3 weapon costs +14,000 gp (18k -> 32k), which is far worse than spending one feat on Improved Critical.",
+      "amf_vulnerability": "Low; loses elemental/crit/furious bonuses in AMF while base weapon and feats remain functional.",
+      "why_lower": "4.7% of Lower QD cells carry +1/+2 Keen weapons because they failed to draft Improved Critical, suffering -7.28 Normal Power Index from lost base enhancement and DR bypass.",
+      "why_middle": "Only 2/30 Standard builds use weapon special abilities, both for targeted chassis niches: +2 Furious Falchion on Invulnerable Rager (effectively +4 while raging for +3 cost) and +2 Keen Adamantine Falchion on feat-starved Pack Flanker Hunter (unlocking 15-20 crit Outflank AoOs before BAB +8).",
+      "why_upper": "0.0% Keen adoption in Upper QD, HoF, and Workhorses (martials take Improved Critical and spend WBL on pure +4 enhancement). Corrosive appears on Cave Ooze Druid's AoMF (+0.13 Normal) only because GMF already covers enhancement.",
+      "verdict": "Strictly chassis-specific. Furious is efficient on full Barbarians/Bloodragers; Keen is a WBL trap whenever Improved Critical fits; Holy/Corrosive should wait until pure enhancement hits +3 or GMF/GMW covers the base bonus.",
+      "adoption_breakdown": {
+        "std30_count": 2,
+        "qd_lower_keen": 4.7,
+        "qd_mid_keen": 0.6,
+        "qd_upper_keen": 0.0,
+        "qd_hof_keen": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_special": {
+          "dN": 1.71,
+          "dS": 1.9,
+          "dC": 1.54,
+          "dOff": 4.1,
+          "gp_eff": 0.0902
+        }
+      },
+      "bonus_ledger_overlap_risk": "Keen explicitly does not stack with Improved Critical (CRB p. 126); buying both wastes 6,000 to 14,000+ gp. Elemental dice (Corrosive/Frost) suffer common energy resistances at CR 12."
+    },
+    {
+      "name": "Armor & Shield Enhancement (Mithral / Full Plate / Buckler)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 80.0,
+      "adoption_upper_pct": 100.0,
+      "adoption_lower_pct": 46.2,
+      "mean_delta_power_index": "+1.71 Standard-30 live LOO for armor enhancement (n=23, +6.7 Def) and +1.29 for shield enhancement (n=5, +6.3 Def); QD causal Armor +3 -> +0 drops -1.25 in Upper (n=65) and -0.49 overall (n=349)",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "2,100 gp (+1 Mithral Chain Shirt) to 19,500 gp (+3 Mithral Full Plate); Shields 4,170 to 9,257 gp",
+      "gp_efficiency_note": "Armor/Shield enhancement costs half as much per +1 as Ring/Amulet (N^2 * 1,000 gp vs N^2 * 2,000 gp). Standard-30 LOO yields +0.177/1k gp for armor and +0.251/1k gp for shields (+2 Mithral Buckler = 0 ACP, 0% ASF for casters!).",
+      "amf_vulnerability": "Very Low. Mundane Mithral Breastplate (+6), Full Plate (+9), and Heavy Shield (+2) keep working inside an Antimagic Field; only the +1..+3 enhancement turns off.",
+      "why_lower": "46.2% Mithral armor adoption in Lower QD (rest are unarmored casters/Monks or Wild Druids); leaving armor at +0/+1 costs -5.45 mean delta in 1PP.",
+      "why_middle": "80.0% of Standard-30 wear magic armor (56.7% Mithral: Chain Shirt, Breastplate, Full Plate; 16.7% Full Plate; plus 16.7% Magic Shields/Bucklers). Mithral Buckler (+2, 5,005 gp) gives 0-ACP AC to non-proficient divine casters without blocking spellcasting.",
+      "why_upper": "100.0% Mithral armor adoption across Upper QD (>68), HoF, and Healthy Workhorses (52.3% Mithral Breastplate, 43.0% Mithral Full Plate, 4.7% Mithral Chain Shirt). +3 Mithral Breastplate (13.2k gp) hits the Upper sweet spot for high-Dex archers and Swashbucklers.",
+      "verdict": "Best gp-per-AC chassis investment in PF1e. Upgrade armor and shield to +2/+3 before paying 8,000 to 18,000 gp for +2/+3 Ring of Protection or Amulet of Natural Armor.",
+      "adoption_breakdown": {
+        "std30_magic_armor": 80.0,
+        "std30_mithral_armor": 56.7,
+        "std30_shield": 16.7,
+        "qd_lower_mithral": 46.2,
+        "qd_upper_mithral": 100.0,
+        "qd_hof_mithral": 100.0
+      },
+      "ablation_breakdown": {
+        "std30_armor": {
+          "dN": 1.71,
+          "dS": 1.74,
+          "dC": 1.62,
+          "dDef": 6.7,
+          "gp_eff": 0.1768
+        },
+        "std30_shield": {
+          "dN": 1.29,
+          "dS": 1.29,
+          "dC": 1.21,
+          "dDef": 6.3,
+          "gp_eff": 0.2505
+        }
+      },
+      "bonus_ledger_overlap_risk": "Magic Vestment (+3 at CL 12) shadows armor/shield enhancement; heavy/medium armor breaks Monk AC Bonus and melds uselessly in Wild Shape without Wild."
+    },
+    {
+      "name": "Celestial Armor",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+2.27 Standard-30 live LOO ablation vs MWK Chain Shirt on std_08_ranger_pure_archer (n=1, +12.2 Def, +0.101/1k gp)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "22,400 gp (fixed specific magic armor)",
+      "gp_efficiency_note": "+0.101/1k gp at 22,400 gp. Combines +9 armor AC (equivalent to +3 Chainmail), Max Dex +8, light-armor 30 ft movement, -2 ACP, and 1/day Fly in one slot.",
+      "amf_vulnerability": "Low-to-Moderate. Retains base chainmail AC (+6) in AMF, though loses +3 enhancement, 1/day Fly, and light-armor magic traits.",
+      "why_lower": "Too expensive (20.7% of L12 WBL) for under-optimized chassis compared to +2 Mithral Chain Shirt (5.1k gp).",
+      "why_middle": "Shines on high-Dex middle-bound martials (std_08_ranger_pure_archer, Dex 24, 60.7 Normal) where Max Dex +8 unlocks +2 higher AC than a +3 Mithral Chain Shirt (+7 AC, Max Dex +6) plus built-in 1/day Fly.",
+      "why_upper": "0.0% adoption in Upper QD and Certified Anchors. Upper archers instead wear +3 Mithral Breastplate (13,200 gp, +9 AC, Max Dex +5) and save 9,200 gp toward +4 Longbow, +5 Cloak, and Boots of Speed; strict RAW also blocks adding armor special abilities cheaply to specific magic armor.",
+      "verdict": "Great middle-tier Dex-martial armor package (Levels 10-14) when Dex >= 24, but eclipsed at Upper WBL by cheaper Mithral Breastplate plus dedicated Flight/Haste.",
+      "adoption_breakdown": {
+        "std30_count": 1,
+        "certified_10_count": 0,
+        "qd_all_pct": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_celestial": {
+          "dN": 2.27,
+          "dS": 2.27,
+          "dC": 2.27,
+          "dDef": 12.2,
+          "gp_eff": 0.1013
+        }
+      },
+      "bonus_ledger_overlap_risk": "Low; armor bonus does not stack with Bracers of Armor or Mage Armor."
+    },
+    {
+      "name": "Ring of Protection (+1/+2/+3)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 100.0,
+      "adoption_upper_pct": 97.7,
+      "adoption_lower_pct": 86.0,
+      "mean_delta_power_index": "+1.28 Standard-30 live LOO for +2 (n=29, +0.160/1k gp) and +0.56 for +1 (n=1, +0.280/1k gp); QD causal Ring/Amulet +2 -> +0 drops -3.00 in Upper (n=35); WARNING: upgrading +2 -> +3 inside L12 WBL drops -3.75 in Upper (n=35)",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "2,000 gp (+1), 8,000 gp (+2), 18,000 gp (+3), 32,000 gp (+4), 50,000 gp (+5)",
+      "gp_efficiency_note": "Sharp quadratic decay. Unconstrained marginal ROI across all 30 Standard builds drops 5x across tiers: +0->+1 (+0.308/1k gp), +1->+2 (+0.110/1k gp), and +2->+3 (+0.061/1k gp). At L12 WBL, stopping at +1 or +2 beats +3 by +3.75 Normal in Upper QD.",
+      "amf_vulnerability": "Low-to-Moderate. Losing +1/+2 deflection drops AC, Touch AC, and Flat-Footed AC in AMF, with zero feat-prerequisite exposure.",
+      "why_lower": "86.0% adoption, but 41.5% of Lower QD cells over-invest in +3 (18,000 gp; mean Normal 53.31, -3.40 vs archive mean), starving Weapon +4, Cloak +5, and Boots of Speed.",
+      "why_middle": "100.0% adoption in Standard-30 (96.7% at +2, 3.3% at +1). Boosts all three AC values (normal, Touch, Flat-Footed) and CMD cleanly, except on Shield of Faith users (std_17_warpriest overlap).",
+      "why_upper": "97.7% Upper QD adoption (100.0% HoF and Workhorses), strongly favoring disciplined +1 (41.9% Upper, 34.0% Workhorses, +3.82 archive delta) and +2 (38.4% Upper, 79.0% HoF, 65.0% Workhorses) while purging +3 (3.0% HoF, 1.0% Workhorses). Works while melded in Wild Shape.",
+      "verdict": "Universal staple at +1 (2k gp) and +2 (8k gp) because deflection scales Touch AC, Flat-Footed AC, and CMD. Treat +3 (18k gp) as a Level 12 WBL trap unless Cloak +5, Weapon +4, and Boots of Speed are already funded.",
+      "adoption_breakdown": {
+        "std30_plus1": 3.3,
+        "std30_plus2": 96.7,
+        "qd_lower_plus3": 41.5,
+        "qd_upper_plus1": 41.9,
+        "qd_upper_plus2": 38.4,
+        "qd_upper_plus3": 17.4,
+        "qd_hof_plus12": 97.0,
+        "qd_workhorse_plus12": 99.0
+      },
+      "ablation_breakdown": {
+        "std30_plus1": {
+          "dN": 0.56,
+          "dDef": 2.4,
+          "gp_eff": 0.28
+        },
+        "std30_plus2": {
+          "dN": 1.28,
+          "dS": 1.33,
+          "dC": 1.22,
+          "dDef": 4.9,
+          "gp_eff": 0.16
+        },
+        "marginal_steps": {
+          "0_to_1": 0.3077,
+          "1_to_2": 0.1096,
+          "2_to_3": 0.0614
+        }
+      },
+      "bonus_ledger_overlap_risk": "Directly shadowed by Shield of Faith (+3/+4 deflection) on Warpriest/Cleric/Oracle (std_17_warpriest) and Potion of Shield of Faith spam, and shadows post-errata Jingasa (+1 deflection)."
+    },
+    {
+      "name": "Amulet of Natural Armor (+1/+2/+3)",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 90.0,
+      "adoption_upper_pct": 79.1,
+      "adoption_lower_pct": 66.7,
+      "mean_delta_power_index": "+0.98 Standard-30 live LOO for +2 (n=22, +0.122/1k gp) and +0.48 for +1 (n=5, +0.241/1k gp), dropping to +0.00 on Barkskin users (5/30 Standard builds); QD +3 tier carries -3.40 archive delta and 0.0% HoF adoption",
+      "delta_methodology": "live_ablation_std30_and_qd_archive_strata",
+      "cost_gp_range": "2,000 gp (+1), 8,000 gp (+2), 18,000 gp (+3)",
+      "gp_efficiency_note": "Strictly inferior to Ring of Protection at identical cost: adds zero Touch AC and zero CMD, collides with Amulet of Mighty Fists in the neck slot, and is 100% shadowed by Barkskin (+5 at CL 12). +1 (2k gp) is good filler; +3 (18k gp) is a WBL trap.",
+      "amf_vulnerability": "Low. Only normal and Flat-Footed AC drop by 1 to 2 points in AMF.",
+      "why_lower": "66.7% adoption in Lower QD, with 22.2% overpaying 18k gp for +3 (-3.40 mean archive delta).",
+      "why_middle": "90.0% adoption in Standard-30 (73.3% at +2, 16.7% at +1). Useful AC floor-raiser on Fighter/Paladin/Wizard without Barkskin, BUT our BonusLedger audit caught 5/30 Standard builds (Ranger, Alchemist, uSummoner, Shaman, Hunter) wasting 2k to 8k gp under Barkskin overlap.",
+      "why_upper": "Drops to 79.1% in Upper QD (81.0% HoF; 0.0% at +3 in HoF) because natural-attack Alchemist Vivisectionists and Cave Ooze Druids (69.33 Normal) abandon it completely in favor of Barkskin (+4/+5) plus Amulet of Mighty Fists.",
+      "verdict": "Respectable +1/+2 AC filler ONLY for characters without Barkskin and without natural attacks. Never buy +3 at Level 12, and never buy any tier on a Druid, Alchemist, Ranger, Shaman, or Hunter.",
+      "adoption_breakdown": {
+        "std30_plus1": 16.7,
+        "std30_plus2": 73.3,
+        "qd_lower_plus3": 22.2,
+        "qd_upper_plus1": 37.2,
+        "qd_upper_plus2": 30.2,
+        "qd_upper_plus3": 11.6,
+        "qd_hof_plus3": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_plus1": {
+          "dN": 0.48,
+          "dDef": 2.1,
+          "gp_eff": 0.241
+        },
+        "std30_plus2": {
+          "dN": 0.98,
+          "dS": 1.01,
+          "dC": 0.92,
+          "dDef": 4.2,
+          "gp_eff": 0.1221
+        }
+      },
+      "bonus_ledger_overlap_risk": "Severe: 100% shadowed by Barkskin (enhancement bonus to natural armor, A_STACKING_01) in 5/30 Standard builds (std_07, std_15, std_23, std_29, std_30) and 2/10 Certified Fast-Bombs anchors. Stacks with Mutagen natural armor (raw natural armor)."
+    },
+    {
+      "name": "Boots of Speed",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 23.3,
+      "adoption_upper_pct": 84.9,
+      "adoption_lower_pct": 12.3,
+      "mean_delta_power_index": "+2.73 Standard-30 live LOO ablation (n=7, +3.29 Short, +2.16 Crawl, +5.6 Act); +4.44 QD causal ablation across n=233 equipped builds (+4.52 in Upper, n=73); EXCEPTION: -1.55 Normal on ammo-starved Fast Bombs Alchemist",
+      "delta_methodology": "live_ablation_std30_and_qd_counterfactual",
+      "cost_gp_range": "12,000 gp (fixed)",
+      "gp_efficiency_note": "Second-highest combat ROI among permanent Big-Six/staple gear: +0.227/1k gp in Standard-30 and +0.377/1k gp in Upper QD. Beats upgrading Ring/Amulet from +1 to +2 (also 12,000 gp combined) by 3.6x.",
+      "amf_vulnerability": "Low-to-Moderate. Free-action Haste stops in AMF, though base iterative attacks and feats remain intact. Also ILLEGAL to activate while melded in Wild Shape/Polymorph (CRB p. 212).",
+      "why_lower": "Only 12.3% of Lower QD cells equip Boots of Speed (Q1: 10.5%); skipping free-action Haste leaves martials 3 to 4.5 Power Index points behind across every regime.",
+      "why_middle": "Adopted by 23.3% of Standard-30 (38.9% of martials: Fighters, Barbarian, Paladin, Magus, Inquisitor, Warpriest). Delivers 10 rounds/day of free-action Haste (+1 atk/AC/Ref, +30 ft speed, extra full-BAB swing) without taxing an ally caster's Round 1 standard action.",
+      "why_upper": "Adoption explodes from 12.3% Lower -> 39.4% Middle -> 84.9% Upper -> 97.0% Hall of Fame -> 100.0% Healthy Workhorses! The 15.1% Upper non-wearers are Alchemist Vivisectionists using Alchemical Allocation + Potion of Haste (CL 10) or polymorphed Druids (cannot activate melded boots).",
+      "verdict": "Best 12,000 gp martial purchase in PF1e for every non-polymorphed, non-ammo-starved striker. Avoid on Fast Bombs Alchemists (accelerates 18-bomb daily burnout by -1.55 Normal) and Wild Shape Druids (cannot activate while melded).",
+      "adoption_breakdown": {
+        "std30_pct": 23.3,
+        "qd_lower_lt50": 12.3,
+        "qd_mid_50_68": 39.4,
+        "qd_upper_gt68": 84.9,
+        "qd_hof_100": 97.0,
+        "qd_workhorse_100": 100.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 2.73,
+          "dS": 3.29,
+          "dC": 2.16,
+          "dOff": 2.4,
+          "dDef": 2.5,
+          "dSav": 2.4,
+          "dAct": 5.6,
+          "gp_eff": 0.2272
+        },
+        "qd_upper": {
+          "dN": 4.52,
+          "dS": 4.99,
+          "dC": 4.2,
+          "gp_eff": 0.3767
+        },
+        "fast_bombs_exception": {
+          "dN": -1.55,
+          "dS": 1.42,
+          "dAct": -6.9
+        }
+      },
+      "bonus_ledger_overlap_risk": "Does not stack with party Haste or Blessing of Fervor extra-attack choice; shines precisely because it frees the party caster to open with Round 1 battlefield control."
+    },
+    {
+      "name": "Metamagic Rod, Lesser Extend",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 43.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.43 Standard-30 live LOO ablation (n=13, +0.00 Short, +0.53 Grueling Crawl, +0.145/1k gp); QD archive mean Normal 57.72 (+1.00 vs mean, n=17)",
+      "delta_methodology": "live_ablation_std30_and_qd_archive_strata",
+      "cost_gp_range": "3,000 gp (Lesser); 11,000 gp (Normal)",
+      "gp_efficiency_note": "+0.145/1k gp Normal and +0.177/1k gp in Grueling Crawl for only 3,000 gp (2.8% of L12 WBL). Doubles 10 min/lvl buffs (Barkskin, Resinous Skin, Magic Vestment, Heroism, Good Hope) to 4 hours at CL 12.",
+      "amf_vulnerability": "Low; pre-combat buff rod whose extended spells can be dispelled or suppressed in AMF, with zero feat dependency.",
+      "why_lower": "0.0% in Lower QD (full casters in Lower QD prefer Empower/Quicken or lack pre-buff discipline).",
+      "why_middle": "43.3% adoption in Standard-30 (13/30 \u2014 #1 non-Big-Six caster item!). Used by Magus, Bard, Warpriest, Bloodrager, Wizard, Sorcerer, Witch, Arcanist, Summoner, Clerics, Druid, Oracle, and Shaman to stretch daily slots across 4 to 8 encounters.",
+      "why_upper": "0.0% in Upper QD (dominated by martials/Alchemists), BUT explicitly used by certified Upper anchor druid12_cave_ooze_shaper (69.33 Normal) BEFORE shifting to extend Barkskin and Resinous Skin to 3.6 hours without violating melded-item rules.",
+      "verdict": "Auto-buy 3,000 gp endurance staple for every 6th- and 9th-level caster by Level 8 to 12. Zero Short-Day spike, high Normal/Crawl slot economy.",
+      "adoption_breakdown": {
+        "std30_count": 13,
+        "certified_10_count": 1,
+        "qd_lower_lt50": 0.0,
+        "qd_mid_50_68": 4.8,
+        "qd_upper_gt68": 0.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 0.43,
+          "dS": 0.0,
+          "dC": 0.53,
+          "dOff": 0.9,
+          "dAct": 0.7,
+          "gp_eff": 0.1446
+        }
+      },
+      "bonus_ledger_overlap_risk": "None; never stacks with a second rod on the same spell (CRB p. 462 max 1 metamagic rod per spell)."
+    },
+    {
+      "name": "Metamagic Rod, Lesser Empower / Persistent / Reach",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 6.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 9.4,
+      "mean_delta_power_index": "+1.23 Standard-30 live LOO ablation (n=3 rods across 2 builds: +1.40 Short, +0.82 Crawl, +3.1 Off, +0.137/1k gp); QD Empower mean Normal 55.51 (-1.20 vs martial-heavy archive mean, n=51)",
+      "delta_methodology": "live_ablation_std30_and_qd_archive_strata",
+      "cost_gp_range": "3,000 gp (Lesser Reach) to 9,000 gp (Lesser Empower / Persistent / Dazing 14,000 gp)",
+      "gp_efficiency_note": "+0.137/1k gp across Standard-30 casters (9,000 gp for 3/day +2 effective spell-level metamagic on 1st-3rd spells without increasing cast time or slot level).",
+      "amf_vulnerability": "High (caster offensive tool; non-functional inside AMF).",
+      "why_lower": "9.4% of Lower QD cells (mostly full casters capped at 48-55 Normal) carry Lesser Empower.",
+      "why_middle": "Targeted force multiplier on Sorcerer blaster (Lesser Empower, 9k gp) and Arcanist controller (Lesser Persistent 9k gp + Lesser Reach 3k gp), boosting Offense axis by +3.1 points.",
+      "why_upper": "0.0% in Upper QD (>68) only because pure full casters top out around 61-65 Normal in solo combat metrics; remains a strong mid-cost offensive upgrade for blaster/debuff casters relative to 35k Quicken.",
+      "verdict": "Strong 9,000 gp chassis multipliers for blasters (Empower) and Save-or-Suck controllers (Persistent); far better Level 12 gp-efficiency than Lesser Quicken Rod.",
+      "adoption_breakdown": {
+        "std30_count": 2,
+        "qd_lower_empower": 9.4,
+        "qd_mid_empower": 9.9,
+        "qd_upper_empower": 0.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 1.23,
+          "dS": 1.4,
+          "dC": 0.82,
+          "dOff": 3.1,
+          "gp_eff": 0.137
+        }
+      },
+      "bonus_ledger_overlap_risk": "Cannot combine two metamagic rods on the same spell (CRB p. 462); overlaps with feats if the caster already applies Empower/Persistent via Magical Lineage."
+    },
+    {
+      "name": "Metamagic Rod, Lesser Quicken",
+      "category": "pacing_regime_trap",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 5.3,
+      "mean_delta_power_index": "+0.45 Standard-30 live LOO (n=1, +0.74 Short, +0.24 Crawl, +0.013/1k gp) and +0.28 on Certified Fireball Wizard (+0.63 Short, +0.008/1k gp); QD causal full-caster swap adds +0.50 Normal (+1.18 Short, +0.72 Crawl, volatility +0.46; in Lower n=16: -0.02 Normal, +0.86 Short, -0.18 Crawl)",
+      "delta_methodology": "live_ablation_std30_certified_and_qd_counterfactual",
+      "cost_gp_range": "35,000 gp (Lesser); 75,500 gp (Normal \u2014 ILLEGAL >50% L12 WBL via A_WBL_01)",
+      "gp_efficiency_note": "Abysmal Level 12 gp-efficiency: +0.008 to +0.014 per 1k gp! Consumes 32.4% of Level 12 WBL for only 3/day swift casts of <=3rd-level spells (18.8% of Normal-Day rounds, 9.4% of Crawl rounds).",
+      "amf_vulnerability": "High (caster offensive tool; suppressed in AMF).",
+      "why_lower": "5.3% adoption in Lower QD; adding a 35k Quicken Rod to Lower full casters yields -0.02 Normal and -0.18 Crawl while spiking Short Day (+0.86) and volatility (+1.03).",
+      "why_middle": "Carried by 1/30 Standard builds (std_19_wizard_conjurer_controller) and wizard12_metamagic_fireball_compressor (47.9 Normal). Generates flashy Round 1 Short-Day bursts (+0.63 to +0.74), then runs dry by Encounter 2.",
+      "why_upper": "0.0% adoption in Upper QD (>68), HoF, and Workhorses. At Level 12, 35,000 gp buys Cloak +5 (25k) + Ring +2 (8k) + Lesser Extend Rod (3k), delivering 15x more Normal Power Index per gp. Becomes viable only at Levels 15-20 when 35k is <10% of WBL.",
+      "verdict": "Classic Short-Day pacing trap at Level 12 WBL. Defer until Level 15+ (240k+ WBL) and buy Cloak +4/+5, Headband +6, and Lesser Persistent/Empower/Extend rods first.",
+      "adoption_breakdown": {
+        "std30_count": 1,
+        "certified_10_count": 1,
+        "qd_lower_lt50": 5.3,
+        "qd_mid_50_68": 3.4,
+        "qd_upper_gt68": 0.0,
+        "qd_hof_100": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_wiz": {
+          "dN": 0.45,
+          "dS": 0.74,
+          "dC": 0.24,
+          "dOff": 1.1,
+          "gp_eff": 0.0129
+        },
+        "certified_fb_wiz": {
+          "dN": 0.28,
+          "dS": 0.63,
+          "dC": 0.31,
+          "dOff": 1.2,
+          "gp_eff": 0.008
+        },
+        "qd_casters": {
+          "dN": 0.5,
+          "dS": 1.18,
+          "dC": 0.72,
+          "dVol": 0.46
+        }
+      },
+      "bonus_ledger_overlap_risk": "Redundant action-economy credit if the caster already spent a feat on Quicken Spell (std_19_wizard)."
+    },
+    {
+      "name": "Handy Haversack",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 86.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.00 Standard-30 live LOO ablation (n=26; pure non-stat-block logistics, retrieval action economy, and encumbrance prevention)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "2,000 gp (fixed, slotless)",
+      "gp_efficiency_note": "Zero static stat-block gain, high real-table logistics ROI at 1.85% of L12 WBL: move-action item retrieval without provoking AoOs and 120 lbs of weightless storage.",
+      "amf_vulnerability": "High (extradimensional pocket shuts inside AMF, sealing backup scrolls, potions, and tools until leaving the field).",
+      "why_lower": "Not modeled in QD genome genes (0.0% in QD archives), though vital in actual tabletop play for carrying special-material backup weapons and scrolls.",
+      "why_middle": "86.7% adoption in Standard-30 (26/30 \u2014 #2 most widely carried non-Big-Six item!). Essential for Str-8 casters to stay in light load (explicitly keeping std_29_shaman at 22.5 lbs) and for retrieving rods, scrolls, and wands safely.",
+      "why_upper": "40.0% of Certified Anchors (4/10: all 3 Alchemist Champions at 71.7-72.6 plus Cave Ooze Druid at 69.33) carry it for their 20-potion vaults and pre-shift scrolls/wands.",
+      "verdict": "Universal 2,000 gp tabletop quality-of-life and encumbrance safeguard; zero direct DPR/AC score, high practical utility.",
+      "adoption_breakdown": {
+        "std30_count": 26,
+        "certified_10_count": 4,
+        "qd_not_modeled_pct": 0.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 0.0,
+          "dS": 0.0,
+          "dC": 0.0,
+          "gp_eff": 0.0
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (slotless logistics item)."
+    },
+    {
+      "name": "Winged Boots (Flight Items)",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 10.0,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.43 Standard-30 live LOO ablation (n=3: Swashbuckler, Bloodrager, Arcanist; +0.53 Short/Crawl, +1.7 Def via kiting_damage_denial, +0.027/1k gp)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "16,000 gp (Winged Boots) to 54,000 gp (Boots of Winged/Celestial alternatives; Broom of Flying 17,000 gp, Carpet 20,000+ gp)",
+      "gp_efficiency_note": "+0.027/1k gp in static combat scoring, PLUS severe feet-slot opportunity cost: blocks Boots of Speed (+2.73 to +4.52 Normal, 12,000 gp!). Value rises sharply in 3D encounters against flying CR 12 dragons/outsiders when no caster shares Fly.",
+      "amf_vulnerability": "High (command-word flight ends immediately in AMF, risking falling damage).",
+      "why_lower": "0.0% in Lower QD; 16,000 gp is expensive relative to core save/offense holes.",
+      "why_middle": "10.0% of Standard-30 (3/30: Swashbuckler, Bloodrager, Arcanist) buy Winged Boots to solve the Level 12 flying-enemy check independently (3 x 5 min/day).",
+      "why_upper": "0.0% in Upper QD and Certified Anchors. Upper martials refuse to surrender the feet slot from Boots of Speed (97-100% HoF/Workhorse); they get Flight via Alchemical Allocation + Potion of Fly (CL 10, 1,500 gp!), party casters, Air Walk, or a slotless Broom of Flying (17,000 gp).",
+      "verdict": "Helpful mid-table solo-flight floor-raiser, but a feet-slot opportunity-cost loser against Boots of Speed in Upper play. Use Potion of Fly (AA), party buffs, or slotless flight items when optimizing.",
+      "adoption_breakdown": {
+        "std30_count": 3,
+        "certified_10_count": 0,
+        "qd_all_pct": 0.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 0.43,
+          "dS": 0.53,
+          "dC": 0.53,
+          "dDef": 1.7,
+          "gp_eff": 0.0271
+        }
+      },
+      "bonus_ledger_overlap_risk": "Severe slot conflict (not bonus conflict) with Boots of Speed in the feet slot."
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone (Standard & Cracked)",
+      "category": "universally_great",
+      "adoption_middle_30_pct": 26.7,
+      "adoption_upper_pct": 10.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.73 Standard-30 live LOO for Standard 5k stone (n=4, +0.147/1k gp) and +0.10 for Cracked 500 gp stone (n=4, +0.205/1k gp); +1.49 on Certified Upper Cave Ooze Druid (n=1, +0.298/1k gp)",
+      "delta_methodology": "live_ablation_std30_and_certified_10",
+      "cost_gp_range": "500 gp (Cracked, +1 competence Init) and 5,000 gp (Standard, +1 insight AC/Touch/FF/CMD)",
+      "gp_efficiency_note": "Slotless stacking gold standard. Cracked (+1 Init for 500 gp = +0.205/1k gp) and Standard (+1 insight AC/Touch for 5,000 gp = +0.147 to +0.298/1k gp) both crush Ring of Protection +1->+2 (+6,000 gp, +0.110/1k gp) and +2->+3 (+10,000 gp, +0.061/1k gp)!",
+      "amf_vulnerability": "Low (orbits outside body, suppressed in AMF, zero feat impact). Notably stays active outside Polymorph/Wild Shape melding (CRB p. 212)!",
+      "why_lower": "Not in QD genome search space (0.0% QD), yet cheap enough to help any Lower build with 500 to 5,000 gp spare.",
+      "why_middle": "26.7% adoption in Standard-30 (4 Standard, 4 Cracked across Slayer, uMonk, Wizard, Arcanist, uSummoner, Kineticist, Cleric). Adds rare insight AC or competence Initiative without consuming any body slot.",
+      "why_upper": "10.0% of Certified 10 anchors (druid12_cave_ooze_shaper, 69.33 Normal), where the 5,000 gp Standard stone yields +1.49 Normal (+0.298/1k gp) by stacking insight Touch AC outside Ooze Wild Shape melding.",
+      "verdict": "Best slotless late-WBL filler in PF1e. Buy Cracked (500 gp) on almost every character and buy Standard (5,000 gp) BEFORE upgrading Ring of Protection from +1 to +2 (6,000 gp) or +2 to +3 (10,000 gp).",
+      "adoption_breakdown": {
+        "std30_standard": 4,
+        "std30_cracked": 4,
+        "certified_10_standard": 1,
+        "qd_not_modeled": 0
+      },
+      "ablation_breakdown": {
+        "std30_standard": {
+          "dN": 0.73,
+          "dS": 0.86,
+          "dC": 0.71,
+          "dDef": 2.7,
+          "gp_eff": 0.1465
+        },
+        "std30_cracked": {
+          "dN": 0.1,
+          "dAct": 0.9,
+          "gp_eff": 0.205
+        },
+        "certified_ooze_standard": {
+          "dN": 1.49,
+          "dDef": 3.8,
+          "gp_eff": 0.298
+        }
+      },
+      "bonus_ledger_overlap_risk": "Very low (insight AC rarely conflicts outside Foresight; competence Init rarely conflicts outside uncanny items). Note: duplicate same-source Ioun Stones never stack (Z3 Trap_135)."
+    },
+    {
+      "name": "Jingasa of the Fortunate Soldier (Post-2016 Errata)",
+      "category": "universally_bad_or_trap",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.00 Standard-30 live LOO ablation (n=1: std_15_alchemist_standard_bomber; 100% shadowed by Ring of Protection +2 in BonusLedger after 2016 Paizo errata)",
+      "delta_methodology": "live_ablation_std30_and_ir_errata_audit",
+      "cost_gp_range": "5,000 gp (head slot)",
+      "gp_efficiency_note": "+0.000/1k gp steady-state value! Per Paizo Ultimate Equipment 2nd Printing Errata (Update 1.0, May 19, 2016, p. 245, confirmed in dataset/pf1_ir_v1/items_standalone.jsonl), its AC bonus changed from +1 luck to +1 deflection and its crit/sneak negation became ONCE EVER.",
+      "amf_vulnerability": "Low (already gives zero net AC alongside any Ring of Protection).",
+      "why_lower": "0.0% in QD archives; legacy internet guides from 2012-2015 still recommend it to new players who miss the 2016 errata.",
+      "why_middle": "Caught as a live BonusLedger trap in 1/30 Standard builds (std_15_alchemist_standard_bomber, 5,000 gp wasted alongside Ring of Protection +2, with stale 1/day notes). Buying a Dusty Rose Prism Ioun Stone for the exact same 5,000 gp gives real stacking +1 insight AC.",
+      "why_upper": "0.0% adoption across all Upper QD cells and Certified Anchors.",
+      "verdict": "Textbook post-errata trap. Pre-2016 Jingasa (+1 luck + Fate's Favored + 1/day crit negate) was great; post-2016 Jingasa (+1 deflection shadowed by Ring of Protection + once-ever crit negate) is a 5,000 gp dead purchase.",
+      "adoption_breakdown": {
+        "std30_count": 1,
+        "certified_10_count": 0,
+        "qd_all_pct": 0.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 0.0,
+          "dS": 0.0,
+          "dC": 0.0,
+          "gp_eff": 0.0
+        }
+      },
+      "bonus_ledger_overlap_risk": "Critical: +1 deflection bonus is 100% shadowed by Ring of Protection +1/+2/+3 in BonusLedger.wasted_bonuses()."
+    },
+    {
+      "name": "Gloves of Dueling",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 20.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+2.03 Standard-30 live LOO ablation on std_03_fighter_sword_and_board (n=1, +5.2 Off, +0.135/1k gp); +0.74 on Certified Spring-Heeled Reaper Fighters (n=2, +3.5 Off)",
+      "delta_methodology": "live_ablation_std30_and_certified_10",
+      "cost_gp_range": "15,000 gp (hands slot)",
+      "gp_efficiency_note": "+0.135/1k gp on Sword-and-Board Fighter (+2 untyped attack AND +2 damage on every swing, plus +4 CMD vs disarm/sunder and +2 to Advanced Weapon Training). Beats upgrading a +3 weapon to +5 (+32,000 gp) for less than half the price!",
+      "amf_vulnerability": "Low; losing +2/+2 in AMF still leaves full Fighter BAB, Weapon Training, and feat chains intact.",
+      "why_lower": "Zero value on non-Fighters (strict class_feature:fighter:weapon_training dependency in items_dependent.jsonl).",
+      "why_middle": "1/30 Standard builds (33.3% of Std30 Fighters: std_03_fighter_sword_and_board at 61.0 Normal; std_01/std_02 explicitly omitted it for Core-only baseline). Lifts defensive Fighter offense by +5.2 axis points.",
+      "why_upper": "20.0% of Certified Anchors (100% of certified Fighters: fighter12_spring_heeled_reach_reaper 61.19 and savage_reaper_eitr 61.91). Not modeled in QD search genes, which means QD Fighter winners (71.15-71.82) leave even more Fighter ceiling on the table.",
+      "verdict": "Mandatory hands-slot purchase for every Fighter 5+ with Weapon Training; completely dead item for every other class.",
+      "adoption_breakdown": {
+        "std30_overall_pct": 3.3,
+        "std30_fighter_share_pct": 33.3,
+        "certified_10_pct": 20.0,
+        "certified_fighter_share_pct": 100.0
+      },
+      "ablation_breakdown": {
+        "std30_fighter": {
+          "dN": 2.03,
+          "dS": 1.78,
+          "dC": 1.7,
+          "dOff": 5.2,
+          "gp_eff": 0.1353
+        },
+        "certified_reapers": {
+          "dN": 0.74,
+          "dS": 0.93,
+          "dC": 0.5,
+          "dOff": 3.5,
+          "gp_eff": 0.0496
+        }
+      },
+      "bonus_ledger_overlap_risk": "None; directly increments Fighter Weapon Training (untyped class bonus)."
+    },
+    {
+      "name": "Bane Baldric",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+1.33 Normal / +0.00 Short / +4.52 Grueling Crawl Standard-30 live LOO ablation on std_14_inquisitor_archer_bane (n=1, +9.6 Act/Sust, +0.452/1k gp in Crawl!)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "10,000 gp (chest slot)",
+      "gp_efficiency_note": "+0.133/1k gp in Normal Day and an extraordinary +0.452/1k gp in Grueling Crawl! Raises Inquisitor Greater Bane (+2 atk, +4d6 = +14 dmg/hit) from 12 to 17 rounds/day, preventing dry encounters in Normal (16 rds) and salvaging 5 full-power rounds in Crawl.",
+      "amf_vulnerability": "Low; Inquisitor retains archery feats and base +3 bow in AMF.",
+      "why_lower": "Weak on non-Inquisitors (grants only 5 rounds/day of basic melee-only Bane requiring 24-hour attunement, never works on bows).",
+      "why_middle": "100% adoption among Standard-30 Inquisitors (std_14_inquisitor_archer_bane at 62.33 Normal \u2014 #2 highest build in all of Standard-30!). Converts an attrition-prone striker into a 62.1-Crawl workhorse.",
+      "why_upper": "Not in QD genome search space (QD inquisitor_sanctified tops out at 64.9 with FIFTEEN_MINUTE_NOVA attrition precisely because it lacks Bane Baldric's +5 Greater Bane rounds!).",
+      "verdict": "Best 10,000 gp class-specific pacing stabilizer for Inquisitors (especially archers); mediocre for non-Inquisitors.",
+      "adoption_breakdown": {
+        "std30_overall_pct": 3.3,
+        "std30_inquisitor_share_pct": 100.0,
+        "qd_not_modeled": 0
+      },
+      "ablation_breakdown": {
+        "std30_inquisitor": {
+          "dN": 1.33,
+          "dS": 0.0,
+          "dC": 4.52,
+          "dOff": 1.1,
+          "dAct": 9.6,
+          "gp_eff_normal": 0.133,
+          "gp_eff_crawl": 0.452
+        }
+      },
+      "bonus_ledger_overlap_risk": "Chest slot competes only with Sipping Jacket or Cackling Hag's Blouse (never relevant to standard Inquisitors)."
+    },
+    {
+      "name": "Dervish Sikke",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+1.92 Standard-30 live LOO ablation on std_16_bard_support_archer personal DPR alone (n=1, +4.9 Off, +0.192/1k gp; 3x-4x higher across a 4-PC party)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "10,000 gp (head slot)",
+      "gp_efficiency_note": "+0.192/1k gp on solo Bard DPR alone, and effectively +0.55 to +0.75/1k gp across a full 4-PC martial party by raising Inspire Courage from +3/+3 to +4/+4 (plus +5 Bardic Knowledge levels and +2 skill competence).",
+      "amf_vulnerability": "Low-to-Moderate (Bardic Performance is Su and stops in AMF anyway).",
+      "why_lower": "Zero value outside Bard (strict wearer-is-a-bard condition in items_dependent.jsonl).",
+      "why_middle": "100% adoption among Standard-30 Bards (std_16_bard_support_archer, 55.9 Normal), cleanly occupying the low-competition head slot.",
+      "why_upper": "Not in QD genome search space (Bard is not one of the 15 solo QD chassis), yet remains a premier force multiplier in any 4-PC high-op party with a Bard.",
+      "verdict": "Auto-buy 10,000 gp head-slot multiplier on every Inspire Courage Bard; useless on every other class.",
+      "adoption_breakdown": {
+        "std30_overall_pct": 3.3,
+        "std30_bard_share_pct": 100.0
+      },
+      "ablation_breakdown": {
+        "std30_bard_solo": {
+          "dN": 1.92,
+          "dS": 1.92,
+          "dC": 1.92,
+          "dOff": 4.9,
+          "gp_eff": 0.192
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (directly upgrades Inspire Courage competence bonus from +3 to +4)."
+    },
+    {
+      "name": "Monk's Robe",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 10.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+1.60 Standard-30 live LOO on std_11_umonk_flying_kick_striker (n=1, +2.1 Off, +3.6 Def, +0.123/1k gp); +1.49 on Certified Upper druid12_cave_ooze_shaper (n=1, +3.8 Def, +0.115/1k gp)",
+      "delta_methodology": "live_ablation_std30_and_certified_10",
+      "cost_gp_range": "13,000 gp (body slot)",
+      "gp_efficiency_note": "+0.115 to +0.123/1k gp. Grants +1 untyped AC/Touch/FF/CMD (never shadowed in BonusLedger!) plus unarmed die step (2d6 -> 2d8 on L12 uMonk) and +1 Stunning Fist/day \u2014 and stays active while melded in Ooze/Wild Shape!",
+      "amf_vulnerability": "Low; Monk retains base Wis-to-AC and Flurry in AMF, losing only the +1 AC and one die step.",
+      "why_lower": "Zero benefit on any armored character; 13,000 gp is wasted if wearing even a Mithral Chain Shirt.",
+      "why_middle": "100% adoption on Standard-30 Unchained Monk (std_11_umonk_flying_kick_striker at 62.75 Normal \u2014 #1 highest build in all of Standard-30!).",
+      "why_upper": "Key defensive piece of Certified Upper anchor druid12_cave_ooze_shaper (Unchained Monk 1 / Cave Druid 11, 69.33 Normal), stacking passive untyped Touch AC while melded in Carnivorous Crystal form (body slot free because 27h/day Wild Shape obsoletes Druid's Vestment).",
+      "verdict": "Premier body-slot item for Unchained Monks and unarmored Monk-1 Wild Shapers; worthless on armored builds.",
+      "adoption_breakdown": {
+        "std30_overall_pct": 3.3,
+        "std30_monk_share_pct": 100.0,
+        "certified_10_pct": 10.0
+      },
+      "ablation_breakdown": {
+        "std30_umonk": {
+          "dN": 1.6,
+          "dOff": 2.1,
+          "dDef": 3.6,
+          "gp_eff": 0.1231
+        },
+        "certified_ooze_druid": {
+          "dN": 1.49,
+          "dDef": 3.8,
+          "gp_eff": 0.1146
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (untyped Monk AC bonus stacks with Bracers, Ring, Barkskin, Dodge, and Insight). Conflicts with body slot (Druid's Vestment, Robe of Arcane Heritage)."
+    },
+    {
+      "name": "Bracers of Armor (Unarmored & Melded Polymorph/Wild Shape)",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 10.0,
+      "adoption_lower_pct": 30.4,
+      "mean_delta_power_index": "+3.07 Standard-30 live LOO for +5 on std_11_umonk (n=1, +13.1 Def, +0.123/1k gp); +4.47 on Certified Upper druid12_cave_ooze_shaper for +4 melded (n=1, +11.6 Def, +0.279/1k gp); QD archive mean Normal 55.25 (-1.46 vs mean, n=157)",
+      "delta_methodology": "live_ablation_std30_certified_10_and_qd_strata",
+      "cost_gp_range": "4,000 gp (+2), 16,000 gp (+4), 25,000 gp (+5), 36,000 gp (+6)",
+      "gp_efficiency_note": "Dual personality: +0.279/1k gp (+4.47 Normal!) on melded unarmored Cave Ooze Druid and +0.123/1k gp (+3.07 Normal) on Unchained Monk, yet +0.000/1k gp on Wizards/Sorcerers/Witches who cast 12-hour Mage Armor (+4 armor for a 1st-level slot!).",
+      "amf_vulnerability": "High on unarmored characters (loses 4 to 5 AC instantly in AMF, though Monk Wis-to-AC stays active).",
+      "why_lower": "30.4% adoption in Lower QD (unarmored arcane/Monk/Kensai chassis), where buying Bracers +2/+4 on an arcane caster who already casts Mage Armor wastes 4,000 to 16,000 gp via BonusLedger overlap!",
+      "why_middle": "1/30 Standard builds (std_11_umonk, +5 for 25,000 gp = 62.75 Normal). Standard-30 arcane casters smartly skip Bracers and rely on Extended Mage Armor (+4, 24h).",
+      "why_upper": "0.0% in Upper QD (>68, all armored martials/Alchemists), yet a flagship Upper enabler on Certified Anchor druid12_cave_ooze_shaper (69.33 Normal): per CRB p. 212, Bracers provide a constant passive +4 armor AC while melded in Ooze form without breaking Monk Wis-to-AC!",
+      "verdict": "Essential (+4/+5) for Unchained Monks and Monk-dipped Wild Shapers; a massive WBL trap at +1..+4 on any arcane caster with Mage Armor (or any character wearing real armor).",
+      "adoption_breakdown": {
+        "std30_pct": 3.3,
+        "certified_10_pct": 10.0,
+        "qd_lower_lt50": 30.4,
+        "qd_mid_50_68": 29.7,
+        "qd_upper_gt68": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_umonk_plus5": {
+          "dN": 3.07,
+          "dDef": 13.1,
+          "gp_eff": 0.1228
+        },
+        "certified_ooze_plus4": {
+          "dN": 4.47,
+          "dDef": 11.6,
+          "gp_eff": 0.2794
+        }
+      },
+      "bonus_ledger_overlap_risk": "Severe on arcane casters: Mage Armor (+4 armor) 100% shadows Bracers of Armor +1 through +4 in BonusLedger! Only +5 (25k) or +6 (36k) beats Mage Armor, at terrible gp-efficiency (+1 AC for 25,000 gp)."
+    },
+    {
+      "name": "Wild Armor (+1 Wild Dragonhide Breastplate)",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 17.5,
+      "mean_delta_power_index": "+4.73 Standard-30 live LOO on std_27_druid_wildshape_companion (n=1, +14.8 Def, +0.283/1k gp); QD archive mean Normal 49.14 (-7.57 vs archive mean, n=59, 0.0% Upper)",
+      "delta_methodology": "live_ablation_std30_and_qd_archive_strata",
+      "cost_gp_range": "16,700 gp (+1 Wild Dragonhide Breastplate = +4 equiv armor)",
+      "gp_efficiency_note": "+0.283/1k gp (+7 armor AC preserved while polymorphed) on pure single-class Wild Shape Druids. However, the +3 Wild tax (15,000 gp) makes upgrading past +1 very expensive (+2 Wild = 25.7k gp).",
+      "amf_vulnerability": "Low in human form (keeps +6 Dragonhide AC), High in Wild Shape (Wild Shape itself is Su and ends in AMF).",
+      "why_lower": "17.5% of Lower QD cells wear +1 Wild Dragonhide Breastplate (pure Cave Druid cells averaging 49.14 Normal due to low Touch AC and missing Monk/flank synergies).",
+      "why_middle": "100% of pure Standard-30 Wild Shape Druids (std_27_druid_wildshape_companion, 56.1 Normal) rely on it as the cleanest single-class way to keep armor AC in Beast/Elemental shape while obeying the Druid metal oath (A_EQUIP_03).",
+      "why_upper": "0.0% in Upper QD and Certified Upper Anchors: druid12_cave_ooze_shaper (69.33 Normal) replaces Wild Armor with a 1-level Unchained Monk dip + Bracers of Armor +4 + Monk's Robe, lifting Touch AC from 16 to 22 and Normal Power Index by +13.2 points!",
+      "verdict": "Must-have for pure single-class Wild Shape Druids at standard tables; surpassed at Upper optimization by Unchained Monk 1 + melded Bracers of Armor + Monk's Robe.",
+      "adoption_breakdown": {
+        "std30_count": 1,
+        "qd_lower_lt50": 17.5,
+        "qd_mid_50_68": 8.2,
+        "qd_upper_gt68": 0.0
+      },
+      "ablation_breakdown": {
+        "std30_druid": {
+          "dN": 4.73,
+          "dDef": 14.8,
+          "gp_eff": 0.2832
+        }
+      },
+      "bonus_ledger_overlap_risk": "Cannot be worn with Monk AC Bonus (breaks unarmored requirement); non-metal material mandatory for Druids (Z3 A_EQUIP_03)."
+    },
+    {
+      "name": "Amulet of Mighty Fists",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 6.7,
+      "adoption_upper_pct": 18.6,
+      "adoption_lower_pct": 20.5,
+      "mean_delta_power_index": "+1.55 Standard-30 live LOO ablation (n=2: uMonk +2, Druid +1 Frost; +4.0 Off, +0.097/1k gp); only +0.13 on Certified Cave Ooze Druid (+1 Corrosive, +0.008/1k gp) because GMF shadows the +1 base enhancement",
+      "delta_methodology": "live_ablation_std30_and_certified_10",
+      "cost_gp_range": "4,000 gp (+1 or +1-equiv special), 16,000 gp (+2 equiv), 36,000 gp (+3 equiv)",
+      "gp_efficiency_note": "Costs 2x crafted weapons per +1 (4k / 16k / 36k vs 2k / 8k / 18k) AND consumes the neck slot. Worth +0.097/1k gp on Unchained Monks without GMF; drops to +0.008/1k gp when +1 base enhancement is redundant with Greater Magic Fang.",
+      "amf_vulnerability": "Low (natural attacks and unarmed strikes still function in AMF, losing only enhancement/elemental dice). Remains active while melded in Polymorph (CRB p. 212).",
+      "why_lower": "20.5% adoption in Lower QD (Cave Druids and Vivisectionists buying +1..+3 AoMF when GMF or better gear wasn't online).",
+      "why_middle": "6.7% of Standard-30 (Unchained Monk +2 for 16k; Druid +1 Frost for 16k). Mandatory on Unchained Monks to scale Flurry attack/damage and DR bypass.",
+      "why_upper": "18.6% Upper QD (19.0% HoF, all Alchemist Vivisectionists carrying +1 AoMF as fallback) and 10.0% Certified Anchors (Cave Ooze Druid +1 Corrosive). Tellingly, Certified Valet/Vivisectionist Champions (71.7-72.6 Normal) SKIP AoMF completely and use Alchemical Allocation + Potion of Greater Magic Fang +5 (CL 20, 3,000 gp) instead!",
+      "verdict": "Necessary tax for Unchained Monks; for Druids and Alchemists using Greater Magic Fang, skip base enhancement completely (per UE p. 252 AoMF needs no +1 prerequisite for special abilities like Corrosive = 4,000 gp!) or skip AoMF entirely.",
+      "adoption_breakdown": {
+        "std30_count": 2,
+        "certified_10_count": 1,
+        "qd_lower_lt50": 20.5,
+        "qd_mid_50_68": 13.9,
+        "qd_upper_gt68": 18.6,
+        "qd_hof_100": 19.0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 1.55,
+          "dOff": 4.0,
+          "gp_eff": 0.0969
+        },
+        "certified_ooze_druid": {
+          "dN": 0.13,
+          "dC": 0.28,
+          "dOff": 0.6,
+          "gp_eff": 0.0081
+        }
+      },
+      "bonus_ledger_overlap_risk": "High: Base +1..+3 enhancement on AoMF is 100% shadowed by Greater Magic Fang (+3..+5 enh) in BonusLedger (caught in std_27_druid and druid12_cave_ooze_shaper). Also blocks Amulet of Natural Armor in the neck slot."
+    },
+    {
+      "name": "Pearls of Power / Runestones of Power",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 26.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.14 Standard-30 live LOO ablation (n=9 items across 8 casters: +0.00 Short, +0.22 Grueling Crawl, +0.022/1k gp average)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "Pearls: 1,000 gp (1st), 4,000 gp (2nd), 9,000 gp (3rd); Runestones (spontaneous, 2x cost): 2,000 gp (1st), 8,000 gp (2nd), 18,000 gp (3rd)",
+      "gp_efficiency_note": "Low per-gp impact above 1st/2nd level. 1st-level Pearls (1,000 gp) are excellent cheap fuel for Shield, Grease, Vanish, and Shocking Grasp; 3rd-level Runestones (18,000 gp on std_23_usummoner) cost 2x a Pearl and eat 16.7% of L12 WBL for a single extra slot.",
+      "amf_vulnerability": "Low (between-combat slot recovery; requires standard action to recall).",
+      "why_lower": "Not in QD genome search space (0.0% QD); rarely fixes a broken Lower build.",
+      "why_middle": "26.7% of Standard-30 casters (Magus, Warpriest, Wizard, Sorcerer, Witch, Arcanist, uSummoner, Cleric, Druid) buy 1st-3rd Pearls/Runestones to pad Grueling Crawl stamina (+0.22 Crawl).",
+      "why_upper": "0.0% in Upper QD and Certified Anchors. Upper Alchemists use Boro Beads (2nd, 4k gp) instead because Alchemical Allocation turns one 2nd-level slot into a CL 10-20 master potion!",
+      "verdict": "Great 1,000 gp (1st) and 4,000 gp (2nd) crawl-stamina fillers for prepared casters (especially Magus Shocking Grasp batteries); avoid pricey 3rd-level Runestones (18,000 gp) at Level 12.",
+      "adoption_breakdown": {
+        "std30_builds": 8,
+        "std30_items": 9,
+        "certified_10_count": 0,
+        "qd_not_modeled": 0
+      },
+      "ablation_breakdown": {
+        "std30": {
+          "dN": 0.14,
+          "dS": 0.0,
+          "dC": 0.22,
+          "dOff": 0.3,
+          "dAct": 0.2,
+          "gp_eff": 0.0219
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (slotless daily slot recovery)."
+    },
+    {
+      "name": "Corset of Dire Witchcraft & Cackling Hag's Blouse",
+      "category": "situational_chassis_specific",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "Corset +1.49 Standard-30 live LOO (+3.4 Off, +0.9 Def, +0.068/1k gp); Cackling Hag's Blouse +0.48 additive live eval (+4.2 Act/Sust, +0.080/1k gp) on std_21_witch_slumber_hexer (n=1)",
+      "delta_methodology": "live_ablation_std30",
+      "cost_gp_range": "6,000 gp (Cackling Hag's Blouse, chest) and 22,000 gp (Corset of Dire Witchcraft, body)",
+      "gp_efficiency_note": "Blouse (+0.080/1k gp, 6k gp) is the cleaner buy: 2/day swift-action Cackle lets a Witch extend Evil Eye/Misfortune while still moving and casting! Corset (22k gp = 20.4% WBL, +0.068/1k gp) loses half its value if the Witch already casts Mage Armor (+4 armor overlaps!).",
+      "amf_vulnerability": "High (Witch hexes are Su and shut off in AMF regardless).",
+      "why_lower": "Zero value outside Witch (strict class_feature:witch:hex dependency in items_dependent.jsonl).",
+      "why_middle": "100% adoption on Standard-30 Witch (std_21_witch_slumber_hexer, 47.4 Normal), pairing Blouse swift-Cackle with Corset +2 hex CL (+1 DC on Slumber/Ice Tomb).",
+      "why_upper": "Not in QD genome search space; Blouse stays strong on high-op Witches while Corset faces competition from cheaper Robes/Mage Armor.",
+      "verdict": "Buy Cackling Hag's Blouse (6,000 gp) on every Witch for swift-action Cackle; buy Corset of Dire Witchcraft (22,000 gp) only if you value always-on armor plus +1 Hex DC enough to pay 20% of L12 WBL.",
+      "adoption_breakdown": {
+        "std30_overall_pct": 3.3,
+        "std30_witch_share_pct": 100.0
+      },
+      "ablation_breakdown": {
+        "corset": {
+          "dN": 1.49,
+          "dS": 1.72,
+          "dC": 1.08,
+          "dOff": 3.4,
+          "dDef": 0.9,
+          "gp_eff": 0.0677
+        },
+        "blouse": {
+          "dN": 0.48,
+          "dS": 0.48,
+          "dC": 0.48,
+          "dAct": 4.2,
+          "gp_eff": 0.08
+        }
+      },
+      "bonus_ledger_overlap_risk": "Corset's +4 armor bonus does not stack with Mage Armor (+4 armor) or Bracers of Armor."
+    },
+    {
+      "name": "Boro Beads (1st/2nd-Level Extract Recovery)",
+      "category": "ceiling_breaking_upper_enabler",
+      "adoption_middle_30_pct": 3.3,
+      "adoption_upper_pct": 23.3,
+      "adoption_lower_pct": 11.7,
+      "mean_delta_power_index": "+0.85 Standard-30 live LOO on std_15_alchemist (n=2 beads, +0.319/1k gp); +1.33 Grueling Crawl per 2nd-level Bead on Certified Alchemist Champions (n=6 beads); +1.79 QD archive mean delta (n=96)",
+      "delta_methodology": "live_ablation_std30_certified_10_and_qd_strata",
+      "cost_gp_range": "1,000 gp (1st), 4,000 gp (2nd), 9,000 gp (3rd), slotless",
+      "gp_efficiency_note": "4,000 gp for a 2nd-level Boro Bead is the cheapest slot-multiplier engine in Upper PF1e. On Alchemical Allocation champions, each 2nd-level Bead turns 4,000 gp into an extra daily cast of a CL 10-20 master potion (+1.33 Grueling Crawl per Bead = +0.333/1k gp in Crawl!).",
+      "amf_vulnerability": "Moderate (recalls extracts out of combat; active buffs suppress in AMF).",
+      "why_lower": "11.7% in Lower QD (under-leveraged Alchemist dips with weak base chassis).",
+      "why_middle": "100% of Standard-30 Alchemists (std_15_alchemist_standard_bomber carries 2x 1st and 1x 2nd for Shield/Barkskin/Alchemical Allocation utility, +0.85 Normal).",
+      "why_upper": "Adoption doubles from 11.7% Lower -> 15.9% Middle -> 23.3% Upper QD (100% of Upper Alchemists; 19.0% of all HoF) plus 2x Boro Bead (2nd) on ALL 3 Certified Alchemist Champions (71.7-72.6 Normal). In the QD engine, Boro Bead (2nd) is the exact breakpoint that pushes aa_daily_slots >= 5, unlocking reliable AA Haste (CL 10) alongside Barkskin and Heroism!",
+      "verdict": "Signature Upper-bound fuel rod for Alchemists. Buying 1-2 Boro Beads (2nd) at 4,000 gp each directly scales the Alchemical Allocation reusable potion loop across Grueling Crawls.",
+      "adoption_breakdown": {
+        "std30_pct": 3.3,
+        "certified_10_pct": 30.0,
+        "qd_lower_lt50": 11.7,
+        "qd_mid_50_68": 15.9,
+        "qd_upper_gt68": 23.3,
+        "qd_hof_100": 19.0
+      },
+      "ablation_breakdown": {
+        "std30_alch": {
+          "dN": 0.85,
+          "dDef": 4.7,
+          "gp_eff": 0.3187
+        },
+        "certified_champions_2nd": {
+          "dN": 0.04,
+          "dC": 1.33,
+          "dOff": 0.3,
+          "gp_eff_crawl": 0.3325
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (slotless extract recovery; Alchemist-only)."
+    },
+    {
+      "name": "Wand of Cure Light Wounds (50 charges)",
+      "category": "floor_raising_mid_hero",
+      "adoption_middle_30_pct": 6.7,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 0.0,
+      "mean_delta_power_index": "+0.00 direct in-combat Standard-30 live LOO ablation (n=2 individual entries); exact campaign HP economy = 275 avg HP for 750 gp (2.73 gp/HP, saving 10-15 combat healing slots per adventuring day)",
+      "delta_methodology": "live_ablation_std30_and_campaign_hp_math",
+      "cost_gp_range": "750 gp (50 charges, 15 gp/charge)",
+      "gp_efficiency_note": "2.73 gp per HP restored out of combat (vs 50 gp / 5.5 HP = 9.09 gp/HP for Cure Light Wounds potions \u2014 3.3x cheaper!). Never spend a combat standard action on 1d8+1 healing.",
+      "amf_vulnerability": "Low (used strictly between encounters, never inside combat AMFs).",
+      "why_lower": "Crucial floor-raiser for low-op parties that otherwise burn combat Cleric/Oracle slots on out-of-combat patching and collapse by Encounter 3.",
+      "why_middle": "6.7% individually listed in Standard-30 (std_23_usummoner, std_25_cleric; typically party-pooled at 187.5 gp per PC). Keeps Normal and Grueling Crawl parties at 100% HP entering every room.",
+      "why_upper": "Still bought from petty party cash (0.7% of L12 WBL) alongside Infernal Healing wands (500 HP / 750 gp = 1.50 gp/HP where alignment permits), though invisible in solo combat scores.",
+      "verdict": "Universal 750 gp between-encounter HP-economy baseline for every tabletop party; strictly a trap if used in combat.",
+      "adoption_breakdown": {
+        "std30_individual_count": 2,
+        "qd_not_modeled": 0
+      },
+      "ablation_breakdown": {
+        "std30_in_combat": {
+          "dN": 0.0,
+          "hp_per_wand": 275.0,
+          "gp_per_hp": 2.73
+        }
+      },
+      "bonus_ledger_overlap_risk": "None (requires CLW on class list or DC 20 Use Magic Device)."
+    },
+    {
+      "name": "Alchemical Allocation Reusable Master Potion Vault (CL 10-20 Potions/Elixirs)",
+      "category": "ceiling_breaking_upper_enabler",
+      "adoption_middle_30_pct": 0.0,
+      "adoption_upper_pct": 23.3,
+      "adoption_lower_pct": 11.7,
+      "mean_delta_power_index": "+13.57 Certified Champion live bundle ablation (n=3, 16,350 gp vault: +12.72 Short, +13.96 Crawl, +0.830/1k gp!); +12.49 QD causal Upper ablation (n=20) & +5.14 across all n=96 Alchemist>=4 cells; #1 DNA breakout driver (+5.41 1PP n=3,667 / +4.19 EitR n=3,354, 52-55% breakout rate!)",
+      "delta_methodology": "live_bundle_ablation_certified_10_qd_counterfactual_and_dna",
+      "cost_gp_range": "9,000 gp to 16,350 gp reusable vault (GMF +5 CL 20 3k, Heroism CL 12 1.8k, Barkskin CL 12 1.2k, Haste CL 10 1.5k, Fly CL 10 1.5k, Elixirs)",
+      "gp_efficiency_note": "Highest gp-efficiency ceiling breaker in the entire PF1e item economy: +0.830/1k gp (+13.57 Normal for 16,350 gp!) \u2014 5x higher than Weapon +3 or Belt +4! One reusable 3,000 gp GMF +5 potion replaces a 50,000+ gp +5 AoMF (16.7x WBL leverage!), and Barkskin CL 12 (1,200 gp) replaces a 50,000 gp Amulet of Natural Armor +5 (41.7x WBL leverage!).",
+      "amf_vulnerability": "Severe. An Antimagic Field suppresses the entire stack of potion/extract buffs simultaneously (+5 GMF, +5 Barkskin, +2 Heroism, Haste, Fly), dropping a 72-point Champion down to ~50-55 while inside the field.",
+      "why_lower": "11.7% in Lower QD: non-Alchemist dips that forget Int >= 12 (APG p. 26) or lack enough 2nd-level slots (<4 slots/day) cannot cover Barkskin + Heroism + Haste, yielding only +2.48 Normal.",
+      "why_middle": "0.0% adoption in Standard-30 (excluded as a high-op WBL multiplier loop). Standard tables rely on permanent Big Six gear instead.",
+      "why_upper": "Ranks #1 TWEAK_OR_BAN_CANDIDATE in both 1PP (+5.41 DNA delta, 52.1% breakout rate) and EitR (+4.19 DNA delta, 54.9% breakout rate) across 67,873 DNA samples! Powers all 3 Certified Champions (71.69, 71.99, 72.58 Normal) and 100% of Upper QD Alchemist Vivisectionists (up to 74.85 Normal, +12.49 causal delta).",
+      "verdict": "Most powerful WBL-breaking item engine in PF1e. Turns single-purchase CL 12-20 potions into permanent multi-slot gear replacements at 2.5x+ market leverage; prime GM house-rule/ban candidate for balanced tables.",
+      "adoption_breakdown": {
+        "std30_pct": 0.0,
+        "certified_10_pct": 30.0,
+        "qd_lower_lt50": 11.7,
+        "qd_mid_50_68": 15.9,
+        "qd_upper_gt68": 23.3,
+        "qd_hof_100": 19.0,
+        "qd_workhorse_100": 0.0
+      },
+      "ablation_breakdown": {
+        "certified_bundle": {
+          "cost_gp": 16350,
+          "dN": 13.57,
+          "dS": 12.72,
+          "dC": 13.96,
+          "gp_eff": 0.8302
+        },
+        "qd_upper_causal": {
+          "dN": 12.49,
+          "dS": 11.38,
+          "dC": 11.12
+        },
+        "dna_1pp": {
+          "n": 3667,
+          "delta": 5.41,
+          "breakout_pct": 52.09
+        },
+        "dna_eitr": {
+          "n": 3354,
+          "delta": 4.19,
+          "breakout_pct": 54.86
+        }
+      },
+      "bonus_ledger_overlap_risk": "Replaces (do NOT stack with!) Amulet of Natural Armor (Barkskin shadows it), AoMF base enhancement (GMF shadows it), and Ring of Protection (Enhance Potion Shield of Faith +4 shadows it)."
+    },
+    {
+      "name": "Sipping Jacket",
+      "category": "ceiling_breaking_upper_enabler",
+      "adoption_middle_30_pct": 0.0,
+      "adoption_upper_pct": 23.3,
+      "adoption_lower_pct": 21.6,
+      "mean_delta_power_index": "+0.93 Certified Champion live LOO ablation (n=3: +0.73 Short, +1.18 Crawl, +6.7 Act/Sust, +0.186/1k gp); QD causal pure-item delta +0.74 on AA Vault builds (n=66, +0.149/1k gp) and +0.83 on One-Shot Spam builds (n=53, +0.166/1k gp)",
+      "delta_methodology": "live_ablation_certified_10_and_qd_counterfactual",
+      "cost_gp_range": "5,000 gp (chest slot)",
+      "gp_efficiency_note": "+0.149 to +0.186/1k gp for 5,000 gp! Absorbs a 1-round/level potion (Displacement CL 5 or Haste CL 5) and parcels out 5 free swift-action rounds/day without consuming your standard action.",
+      "amf_vulnerability": "Moderate to High. Magic item activation fails in AMF and cannot be activated while melded in Polymorph/Wild Shape (CRB p. 212).",
+      "why_lower": "21.6% in Lower QD (and 51.3% in Middle QD) where non-Alchemists pair it with One-Shot Potion Spam \u2014 Sipping Jacket itself adds +0.83 Normal, yet CANNOT rescue non-Alchemists from the -6.16 to -8.81 GOLD_BLEED_BURNER penalty.",
+      "why_middle": "0.0% in Standard-30 (standard table builds rarely burn 750 gp Displacement potions daily).",
+      "why_upper": "23.3% of Upper QD (>68), 19.0% of HoF, and 100% of Certified Alchemist Champions (71.7-72.6 Normal), where Valet/Brew Potion crafting halves Displacement cost to 356 gp and Sipping Jacket converts it into 5 swift-action rounds of 50% miss chance (+6.7 Action/Sust, +1.18 Crawl).",
+      "verdict": "High-efficiency 5,000 gp swift-action engine specifically for Alchemist potion builds; useless on non-potion builds and insufficient to salvage non-Alchemist one-shot potion spam.",
+      "adoption_breakdown": {
+        "std30_pct": 0.0,
+        "certified_10_pct": 30.0,
+        "qd_lower_lt50": 21.6,
+        "qd_mid_50_68": 51.3,
+        "qd_upper_gt68": 23.3,
+        "qd_hof_100": 19.0,
+        "qd_workhorse_100": 0.0
+      },
+      "ablation_breakdown": {
+        "certified_champions": {
+          "dN": 0.93,
+          "dS": 0.73,
+          "dC": 1.18,
+          "dDef": 0.8,
+          "dAct": 6.7,
+          "gp_eff": 0.186
+        },
+        "qd_aa_causal": {
+          "dN": 0.74,
+          "dS": 0.96,
+          "dC": 0.87,
+          "gp_eff": 0.1485
+        },
+        "qd_spam_causal": {
+          "dN": 0.83,
+          "dS": 0.77,
+          "dC": 1.26,
+          "gp_eff": 0.1658
+        }
+      },
+      "bonus_ledger_overlap_risk": "Cannot load instant or permanent potions (only 1 round/level duration potions per UE); cannot activate while melded in Polymorph (CRB p. 212)."
+    },
+    {
+      "name": "One-Shot Combat Potion Spam (Burnable Displacement / Haste / Shield of Faith)",
+      "category": "pacing_regime_trap",
+      "adoption_middle_30_pct": 0.0,
+      "adoption_upper_pct": 0.0,
+      "adoption_lower_pct": 16.4,
+      "mean_delta_power_index": "-6.16 QD causal swap (none_standard -> one_shot_potion_spam across n=134: -6.48 Short, -7.04 Crawl, turning 134/134 into GOLD_BLEED_BURNER!); -8.81 in Upper stratum (n=33, -9.40 Crawl); Synthetic Anchor CALIB_ONE_SHOT_POTION_BURNER collapses from 62.73 Short -> 57.99 Normal -> 40.25 Crawl (93.9% loot burn!)",
+      "delta_methodology": "qd_counterfactual_and_synthetic_calibration_anchor",
+      "cost_gp_range": "300 to 750 gp per drink; 18,000 to 39,000 gp WBL reserve (36% WBL)",
+      "gp_efficiency_note": "Strictly NEGATIVE gp-efficiency (-0.16 to -0.25 per 1k gp burned). Burning 1,150 to 1,250 gp per encounter consumes 50% to 94% of CR-12 PC encounter loot (2,700 gp/PC), bankrupts WBL across a campaign, AND incurs a standard-action combat tax (-6% to -12% DPR) outside Sipping Jacket.",
+      "amf_vulnerability": "Severe. Loses all temporary buffs in AMF plus permanently loses spent gold.",
+      "why_lower": "16.4% of Lower QD cells and 40.8% of Middle QD cells fall into this trap because Displacement (50% miss) and Shield of Faith inflate Short-Day combat numbers before the 3-regime gold-burn audit hammers Economy and Action axes.",
+      "why_middle": "0.0% in Standard-30. Healthy table builds keep consumable spend to cheap emergency backups (scrolls, CLW wands), not 1,150 gp/encounter combat routines.",
+      "why_upper": "0.0% in Upper QD (>68), 0.0% in Hall of Fame, and 0.0% in Healthy Workhorses! Every single non-AA build that switches to One-Shot Potion Spam drops -8.81 Normal and flips into GOLD_BLEED_BURNER. Also enforces CRB p. 549 (non-casters cannot bypass spell prerequisites with Brew Potion) and Paizo 2013 FAQ (Accelerated Drinker never applies to zero-potion builds or extracts).",
+      "verdict": "Severe campaign pacing and gold-bleed trap without Alchemical Allocation. Never build a non-Alchemist around burning 750 gp combat potions every fight.",
+      "adoption_breakdown": {
+        "std30_pct": 0.0,
+        "qd_lower_lt50": 16.4,
+        "qd_mid_50_68": 40.8,
+        "qd_upper_gt68": 0.0,
+        "qd_hof_100": 0.0,
+        "qd_workhorse_100": 0.0
+      },
+      "ablation_breakdown": {
+        "qd_all_causal": {
+          "n": 134,
+          "dN": -6.16,
+          "dS": -6.48,
+          "dC": -7.04,
+          "gold_bleed_converted": 134
+        },
+        "qd_upper_causal": {
+          "n": 33,
+          "dN": -8.81,
+          "dS": -9.5,
+          "dC": -9.4,
+          "gold_bleed_converted": 33
+        },
+        "synthetic_anchor": {
+          "short": 62.73,
+          "normal": 57.99,
+          "crawl": 40.25,
+          "norm_loot_burn_pct": 93.9
+        }
+      },
+      "bonus_ledger_overlap_risk": "High: Potion of Shield of Faith (+3 deflection) is 100% shadowed by Ring of Protection +3 and only adds +1 over Ring +2."
+    },
+    {
+      "name": "Single-Slot Over-Investment & BonusLedger Overlap Traps (>50% WBL, Belt +6 / Ring +3 Cascades, Barkskin/SoF/Animal Focus Collisions)",
+      "category": "universally_bad_or_trap",
+      "adoption_middle_30_pct": 23.3,
+      "adoption_upper_pct": 18.6,
+      "adoption_lower_pct": 47.9,
+      "mean_delta_power_index": "-4.09 QD Upper causal drop for Belt +4 -> +6 (n=65); -3.75 QD Upper drop for Ring/Amulet +2 -> +3 (n=35); -5.52 QD Upper drop for martial Headband +2 -> +6 (n=46); Z3 PROVEN_ILLEGAL_UNSAT (A_WBL_01) for any single item > 54,000 gp at L12",
+      "delta_methodology": "qd_counterfactual_bonus_ledger_audit_and_z3_proof",
+      "cost_gp_range": "2,000 to 8,000 gp wasted on shadowed slots; 18,000 to 64,000+ gp on quadratic over-investments",
+      "gp_efficiency_note": "Negative marginal ROI across the board. Because PF1e gear prices scale as N^2 (quadratic) while combat bonuses scale linearly (+N), pushing one slot from +2->+3 or +4->+6 inside a fixed 108k WBL budget destroys 2.5 to 5.5 Normal Power Index by starving low-tier multipliers (Boots of Speed, Cloak +5, Ring +1, Dusty Rose Ioun).",
+      "amf_vulnerability": "Compounds risk: concentrating 35-50% of WBL in one slot magnifies AMF and sunder/dispel exposure (and violates CRB p. 399 50% cap above 54,000 gp, enforced by Z3 A_WBL_01).",
+      "why_lower": "47.9% of Lower QD cells trigger quadratic over-investment (41.5% Ring +3, 6.4% Belt +6) alongside 26.9% Cloak +1/+2 \u2014 the single clearest economic signature separating Lower (<50) from Upper (>68) builds!",
+      "why_middle": "Our live BonusLedger audit caught active bonus shadowing in 7/30 Standard builds (23.3%): 5x Amulet of Natural Armor under Barkskin (std_07, std_15, std_23, std_29, std_30), 1x Ring of Protection under Shield of Faith (std_17), 1x post-errata Jingasa under Ring +2 (std_15), 1x AoMF +1 under GMF (std_27), and 1x Hunter Bull Animal Focus under Str Belt +4 (std_30). Zero Standard builds violate the 54,000 gp half-WBL cap (max 40,000 gp = 37.0%).",
+      "why_upper": "Upper QD elites almost completely purge quadratic traps: Belt +6 falls to 1.2% (0.0% HoF), Headband +6 on martials to 0.0%, Ring +3 to 17.4% (3.0% HoF, 1.0% Workhorses), and Amulet NA +3 to 11.6% (0.0% HoF). Live Z3 check confirms Belt of Physical Perfection +4 (64,000 gp > 54,000 gp) fails A_WBL_01.",
+      "verdict": "Avoid all three WBL anti-patterns: (1) never exceed 50% WBL in one item (A_WBL_01), (2) never push Ring/Amulet to +3 or Martial Belt/Headband to +6 at Level 12 before maxing Cloak +5, Weapon +3/+4, and Boots of Speed, and (3) always audit BonusLedger against Barkskin, Shield of Faith, Greater Magic Fang, Mage Armor, and Animal Focus.",
+      "adoption_breakdown": {
+        "std30_bonus_overlap_builds": 7,
+        "std30_half_wbl_violations": 0,
+        "qd_lower_ring3_or_belt6_pct": 47.9,
+        "qd_upper_ring3_or_belt6_pct": 18.6,
+        "qd_hof_ring3_or_belt6_pct": 3.0
+      },
+      "ablation_breakdown": {
+        "qd_belt4_to_6_upper": -4.09,
+        "qd_ring2_to_3_upper": -3.75,
+        "qd_martial_hb2_to_6_upper": -5.52,
+        "z3_half_wbl_64k": "PROVEN_ILLEGAL_UNSAT (A_WBL_01)"
+      },
+      "bonus_ledger_overlap_risk": "Defines the failure mode: same-type non-stacking bonuses yield exact 0.0 marginal value in BonusLedger.wasted_bonuses()."
+    }
+  ]
+}

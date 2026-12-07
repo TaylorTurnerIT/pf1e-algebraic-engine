@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_05_paladin_2h_smiter",
+  "name": "Greatsword Smite Tank (Paladin 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "tank",
+  "tags": [
+    "paladin",
+    "smite-evil",
+    "lay-on-hands",
+    "fey-foundling",
+    "greatsword",
+    "heavy-armor",
+    "tank",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Paladin 12 blending Fey Foundling + Greater Mercy swift-action self-healing (7d6+14 = 38.5 avg HP, 9/day), Divine Grace saves (+18/+11/+14), +3 Full Plate, and Smite Evil Greatsword boss-slaying that bypasses all DR.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "LG",
+  "class_levels": {
+    "class:paladin": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 18,
+    "dex": 12,
+    "con": 14,
+    "int": 10,
+    "wis": 10,
+    "cha": 13
+  },
+  "level_up_bumps": {
+    "level_4": "cha",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "con": 4,
+    "cha": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Seeker"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Fey Foundling",
+      "purpose": "1st-level only; +2 HP per die rolled on all magical healing (+14 on 7d6 Lay on Hands)"
+    },
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+12 at BAB +12)"
+    },
+    {
+      "level": 3,
+      "feat": "Furious Focus",
+      "purpose": "Waives Power Attack penalty on first Greatsword swing each round"
+    },
+    {
+      "level": 5,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack with Greatsword"
+    },
+    {
+      "level": 7,
+      "feat": "Greater Mercy",
+      "purpose": "+1d6 Lay on Hands healing (7d6+14 total) when no Mercy condition is removed"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Critical",
+      "purpose": "Expands Greatsword threat range to 17-20/x2"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative (+7 total) to declare Smite Evil before bosses act"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Diplomacy": 12,
+    "Sense Motive": 12
+  },
+  "items": [
+    {
+      "name": "+3 Greatsword",
+      "slot": "weapon",
+      "cost_gp": 18350,
+      "base_enhancement": 3,
+      "notes": "2d6, 17-20/x2, bypasses DR/magic, cold iron, silver (+Divine Bond +3 / Holy 2/day)"
+    },
+    {
+      "name": "+3 Full Plate",
+      "slot": "armor",
+      "cost_gp": 10650,
+      "base_enhancement": 3,
+      "armor_weight": "heavy",
+      "notes": "+12 armor AC, Max Dex +1 matches Dex 12"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "con": 4
+      },
+      "notes": "Raises Str to 24 (+7) and Con to 18 (+4)"
+    },
+    {
+      "name": "Headband of Alluring Charisma +2",
+      "slot": "headband",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "cha": 2
+      },
+      "notes": "Raises Cha to 16 (+3 Divine Grace, +3 Smite atk/AC, 9/day Lay on Hands)"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 attack/AC/Ref, extra swing, 50 ft speed)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Ring of Protection +1",
+      "slot": "ring",
+      "cost_gp": 2000,
+      "notes": "+1 deflection AC vs non-Smite foes (Smite Evil +3 deflection supersedes vs Smite target)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores mundane gear, holy water, and backup ranged weapon"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "tank",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Becomes an elite frontline tank at Level 2 (Divine Grace + Lay on Hands + Fey Foundling) and scales into an evil-boss killer via Aura of Justice (11) and 4/day Smite Evil.",
+    "cap_before_20": "Sustains top-tier survivability and burst damage all the way to 20, with primary caveat being lower non-Smite DPR against neutral or non-evil foes."
+  },
+  "combat_summary": {
+    "headline_metric": "53.5 base / 145.2 Smite+Haste DPR vs AC 27 | Sv +18/+11/+14, 38.5 HP swift heal",
+    "hp": "130 avg (10 + 11d10 + 48 Con + 12 FCB; backed by 9/day swift 7d6+14 = 38.5 avg HP Lay on Hands)",
+    "ac": "26 base / 27 hasted (29 hasted vs Smite target; Touch 12 base / 14 Smite, Flat-Footed 25)",
+    "saves": "Fort +18, Ref +11 (+12 hasted), Will +14 (immune to fear, disease, charm)",
+    "initiative": "+7 (+1 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "20 ft base (Full Plate) / 50 ft hasted",
+    "attack_line": "Base +23/+14/+9 PA (2d6+25, 32.0 avg) | Smite+Haste +27/+23/+18/+13 (2d6+37, 44.0 avg, 17-20/x2)",
+    "dpr_vs_ac27": "53.5 (unhasted base PA) | 86.4 (hasted base PA) | 95.0 (Smite Evil PA) | 145.2 (Smite + Haste PA)",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 24
+  },
+  "tactics": [
+    "Absorb boss full attacks with 130 HP, AC 26-29, Divine Grace (+18/+11/+14 saves), and swift-action Fey Foundling + Greater Mercy Lay on Hands (9/day for 38.5 avg HP) without sacrificing full-attack actions.",
+    "Save Smite Evil (4/day, +3 attack, +12 damage, +3 deflection AC, bypasses ALL DR) and Aura of Justice (Level 11 party-wide Smite share) for major evil encounters.",
+    "Prepare staple Paladin utility spells (Hero's Defiance, Lesser Restoration, Resist Energy, Litany of Righteousness) with natural Cha 14 (16 with Headband)."
+  ],
+  "raw_notes": [
+    "Strict RAW deflection non-stacking: Ring of Protection +1 applies against non-Smite enemies; Smite Evil's +3 deflection overlaps (does not stack) for a net +2 AC vs the Smite target.",
+    "Fey Foundling is taken legally at Level 1; Paladin natural Cha 14 (13 base + Level 4 bump) satisfies Greater Mercy (Cha 13) and all 1st-4th level Paladin spells even inside an Antimagic Field.",
+    "Routine DPR above conservatively omits Divine Bond (+3 weapon / Holy +2d6 vs evil) and Paladin self-buff spells (Divine Favor, Litany of Righteousness) so numbers reflect reliable baseline output."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:48Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 58.53,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 59.34,
+    "normal_day_power_index": 58.53,
+    "grueling_crawl_power_index": 57.59,
+    "regime_volatility": 1.75,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 59.3 -> Normal 58.5 -> Grueling 57.6 (only 1.8 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 59.34,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 53.5,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 58.53,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 51.89,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 57.59,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 50.56,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 51.13,
+      "defense": 58.82,
+      "saves": 62.0,
+      "action_sustainability": 79.19,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 67.85
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

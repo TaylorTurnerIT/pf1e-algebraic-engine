@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_14_inquisitor_archer_bane",
+  "name": "Bane Longbow Inquisitor (Inquisitor 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "ranged",
+  "tags": [
+    "inquisitor",
+    "archer",
+    "longbow",
+    "greater-bane",
+    "judgment",
+    "solo-tactics",
+    "ranged",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Inquisitor 12 wielding a +3 Adaptive Composite Longbow with Greater Bane (17 rounds/day via Bane Baldric), Second Judgment (Justice +3 attack / Destruction +5 damage), Clustered Shots, Manyshot, Solo Tactics, and Stalwart for dependable ranged DPR and Wisdom-backed skills and saves.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:inquisitor": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2
+  },
+  "base_abilities": {
+    "str": 14,
+    "dex": 17,
+    "con": 14,
+    "int": 10,
+    "wis": 14,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "dex",
+    "level_12": "dex"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Fate's Favored"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 atk/dmg within 30 ft and archery chain prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Precise Shot",
+      "purpose": "Removes -4 penalty firing into melee"
+    },
+    {
+      "level": 3,
+      "feat": "Rapid Shot",
+      "purpose": "Extra full-BAB arrow at -2 to all attacks"
+    },
+    {
+      "level": 5,
+      "feat": "Deadly Aim",
+      "purpose": "-3 attack for +6 damage per arrow at BAB +9"
+    },
+    {
+      "level": 7,
+      "feat": "Toughness",
+      "purpose": "+12 HP for dependable mid-line durability"
+    },
+    {
+      "level": 9,
+      "feat": "Manyshot",
+      "purpose": "Fires 2 arrows on first attack of a full-attack (BAB +6, Dex 17)"
+    },
+    {
+      "level": 11,
+      "feat": "Clustered Shots",
+      "purpose": "Totals full-attack arrow damage before applying enemy DR once"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Sense Motive": 12,
+    "Intimidate": 12,
+    "Stealth": 12,
+    "Spellcraft": 12,
+    "Knowledge (religion)": 8,
+    "Knowledge (planes)": 8,
+    "Survival": 8
+  },
+  "items": [
+    {
+      "name": "+3 Adaptive Composite Longbow",
+      "slot": "weapon",
+      "cost_gp": 19400,
+      "base_enhancement": 3,
+      "notes": "1d8, 20/x3, 110 ft range; bypasses Cold Iron & Silver DR (+5 effective with Bane bypasses Alignment DR)"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex from 20 to 24 (+7)"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Raises Wis from 14 to 18 (+4) for Cunning Initiative, Will, Monster Lore, and spells"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 attack/AC/Ref and extra full-BAB arrow)"
+    },
+    {
+      "name": "Bane Baldric",
+      "slot": "chest",
+      "cost_gp": 10000,
+      "notes": "Adds +5 rounds/day of Greater Bane (17 rounds/day total)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Standard pack with special-material arrows and utility gear"
+    },
+    {
+      "name": "Efficient Quiver",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Holds 60 arrows (standard, cold iron, silver, adamantine blanch)"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_deadly_aim": true,
+    "manyshot_extra_arrows": 1,
+    "uses_clustered_shots": true,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "119.4 mean CR 12 DPR (Greater Bane + Judgment ramp) / 125.7 peak vs AC 27",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 111 PFS avg)",
+    "ac": "27 hasted (26 base, Touch 18, Flat-Footed 20)",
+    "saves": "Fort +13, Ref +14 (+15 hasted), Will +15 (Stalwart negates half-damage on Fort/Will)",
+    "initiative": "+13 (+7 Dex, +4 Wis Cunning Initiative, +2 Reactionary)",
+    "speed": "30 ft base / 60 ft hasted (Travel Domain base 40 ft / 70 ft hasted)",
+    "attack_line_bane_judgment_hasted": "+20/+20/+20/+15 (5 arrows via Manyshot/Rapid/Haste; +3 extra crit confirm via Justice); 1d8+18+4d6 Greater Bane (20/x3)",
+    "dpr_vs_ac27": "109.8 (4-round encounter avg: R1 Judgment -> R2+ Greater Bane) | 125.7 (full Bane + Judgment) | 62.0 (Judgment only)",
+    "dpr_vs_artemis_cr12_mean": "119.4 mean across 150 Artemis CR 12 creatures (encounter average; 136.3 full Bane + Judgment)",
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 17,
+    "solo_tactics_teamwork_feats": "Coordinated Shot (L3), Shake It Off (L6), Escape Route (L9), Target of Opportunity (L12)"
+  },
+  "progression_curve": {
+    "tactical_role": "ranged",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Steady archery from L1-L4, spikes hard at L5 (Bane), L8 (Second Judgment), and L12 (Greater Bane + Clustered Shots).",
+    "cap_before_20": "Continues scaling smoothly to L20 with Exploit Weakness (L14), Third Judgment (L16), and 6th-level Inquisitor spells."
+  },
+  "tactics": [
+    "Win initiative (+13 with Cunning Initiative), activate Second Judgment (Justice +3 sacred attack and doubled crit confirm, Destruction +5 sacred damage, 4/day) as a swift action and Boots of Speed as a free action, then unleash a 5-arrow full attack.",
+    "Round 2 onward: add Greater Bane (+2 attack, +2+4d6 damage matched via Monster Lore Knowledge check) as a swift action; Bane Baldric provides 17 rounds/day to cover a full Normal Day.",
+    "Cast Fate's Favored Divine Favor (+4 luck atk/dmg), Heroism, See Invisibility, or Invisibility Purge when pre-buffing, and rely on Solo Tactics (Shake It Off, Escape Route) plus Stalwart against enemy casters."
+  ],
+  "raw_notes": [
+    "Inquisitor bonus Teamwork feats (L3, L6, L9, L12) are noted in combat_summary rather than listed in feats_by_level to align with the prover's slot table; DPR figures exclude Coordinated Shot/Target of Opportunity bonuses for strict conservatism.",
+    "Judgment bonuses follow exact L12 scaling: Justice = 1 + floor(12/5) = +3 sacred attack (+6 to confirm crits at L10+); Destruction = 1 + floor(12/3) = +5 sacred damage.",
+    "Manyshot extra arrow does not multiply on a critical hit; Clustered Shots applies DR once against the combined volley total; all archery prereqs hold in AMF (unbuffed Dex 20 >= 17)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106300,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 19400,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:54:47Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 62.33,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 62.77,
+    "normal_day_power_index": 62.33,
+    "grueling_crawl_power_index": 62.06,
+    "regime_volatility": 0.71,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 62.8 -> Normal 62.3 -> Grueling 62.1 (only 0.7 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 62.77,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 119.4,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 62.33,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 115.82,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 62.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 112.83,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 66.99,
+      "defense": 52.9,
+      "saves": 65.75,
+      "action_sustainability": 83.97,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 67.97
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

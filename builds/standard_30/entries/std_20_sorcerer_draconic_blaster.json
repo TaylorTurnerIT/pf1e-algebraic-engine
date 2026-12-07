@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_20_sorcerer_draconic_blaster",
+  "name": "Draconic Spontaneous Blaster (Sorcerer 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Arcane Spontaneous Blaster-Controller",
+  "tags": [
+    "sorcerer",
+    "draconic-bloodline",
+    "blaster",
+    "controller",
+    "evocation",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Sorcerer 12 (Draconic bloodline, Red/Gold) built as a normal-table spontaneous arcane blaster and utility caster. Pairs Empower Spell, Spell Focus, Greater Spell Focus, Greater Spell Penetration, Robe of Arcane Heritage, and a Lesser Empower Metamagic Rod with Fireball, Haste, Fly, and Chain Lightning.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "CG",
+  "class_levels": {
+    "class:sorcerer": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "cha": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 18
+  },
+  "level_up_bumps": {
+    "level_4": "cha",
+    "level_8": "cha",
+    "level_12": "cha"
+  },
+  "gear_ability_bonuses": {
+    "cha": 6,
+    "con": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Focused Mind"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to drop Haste or AoE blasts before enemies scatter"
+    },
+    {
+      "level": 1,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC on Evocation blast spells (Human bonus feat)"
+    },
+    {
+      "level": 3,
+      "feat": "Toughness",
+      "purpose": "+12 HP durability buffer at Level 12"
+    },
+    {
+      "level": 5,
+      "feat": "Empower Spell",
+      "purpose": "+50% variable damage on Fireball, Scorching Ray, and Dragon's Breath"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL checks against CR 12 Spell Resistance"
+    },
+    {
+      "level": 9,
+      "feat": "Greater Spell Focus",
+      "purpose": "+2 total Save DC on Evocation spells"
+    },
+    {
+      "level": 11,
+      "feat": "Greater Spell Penetration",
+      "purpose": "+4 total CL checks (+16 total) against CR 12+ Spell Resistance"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Use Magic Device": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Alluring Charisma +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "cha": 6
+      },
+      "notes": "Raises Cha to 27 (+8 mod) for Save DCs and bonus spontaneous slots"
+    },
+    {
+      "name": "Robe of Arcane Heritage",
+      "slot": "body",
+      "cost_gp": 16000,
+      "notes": "Treats Sorcerer level as 16 for Draconic Bloodline powers (+4 natural armor, Resist Fire 20, 16d6 breath weapon, 16 min/day wings)"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Metamagic Rod, Empower, Lesser",
+      "slot": "slotless",
+      "cost_gp": 9000,
+      "notes": "3/day Empower on <= 3rd-level spells (Fireball, Lightning Bolt, Scorching Ray) without full-round cast delay"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Runestone of Power (2nd)",
+      "slot": "slotless",
+      "cost_gp": 8000,
+      "notes": "Restores one expended 2nd-level slot (Glitterdust, Mirror Image, Scorching Ray)"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Con to 16 (+3 mod) for +12 HP and +1 Fortitude"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries scrolls, rods, and backup arcane components"
+    },
+    {
+      "name": "Page of Spell Knowledge (1st)",
+      "slot": "slotless",
+      "cost_gp": 1000,
+      "notes": "Adds Feather Fall or Grease to spells known"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "58.5 routine Draconic blast DPR (76.0 Empowered nova) + DC 26 Chain Lightning / Haste / Fly utility",
+    "hp": "104 avg (6 + 11d6 + 36 Con + 12 FCB + 12 Toughness; 110 PFS avg)",
+    "ac": "20 base (24 with Mage Armor, 28 with Shield, Touch 14, Flat-Footed 18 base / 26 buffed)",
+    "saves": "Fort +11, Ref +10, Will +13",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "casting_stat": "Cha 27 (+8 mod) | Spell Resistance Check: +16 (CL 12 + 4 GSP)",
+    "dpr_vs_ac27": "58.5 routine (Empowered Draconic Fireball / Scorching Ray / Chain Lightning; 76.0 nova with Empowered Dragon's Breath or multi-target Chain Lightning)",
+    "control_lockdown_rate": 0.34,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "sustainable_rounds": 22.0
+  },
+  "tactics": [
+    "Open tough fights by casting Haste for the party or launching an Empowered Fireball via the Lesser Empower Rod to soften enemy formations.",
+    "Switch to Chain Lightning or Empowered Scorching Ray against single high-priority targets or fire-resistant enemies.",
+    "Activate Draconic Wings (16 min/day with Robe of Arcane Heritage) alongside Fly and Mirror Image to stay clear of melee bruisers."
+  ],
+  "raw_notes": [
+    "Draconic Bloodline adds +1 damage per die rolled on spells matching the chosen energy type (fire), with no Crossblooded dip or dual-trait metamagic compression.",
+    "Robe of Arcane Heritage raises effective bloodline level from 12 to 16, increasing natural armor to +4, energy resistance to 20, and breath weapon to 16d6 (2/day).",
+    "Spontaneous metamagic extends standard-action spells to full-round actions unless applied through a metamagic rod (Lesser Empower Rod preserves standard-action casting)."
+  ],
+  "progression_curve": {
+    "tactical_role": "controller",
+    "online_level": 6,
+    "early_vs_late_tradeoff": "Lags prepared casters by one spell level through early tiers; hits stride at Level 6 with Fireball and Haste and scales cleanly on deep daily slot volume.",
+    "cap_before_20": "Continues scaling to Level 20 with 7th-9th level spells (Delayed Blast Fireball, Maze, Wish) and Draconic capstone immunities."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 108000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:43Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 48.19,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.85,
+    "normal_day_power_index": 48.19,
+    "grueling_crawl_power_index": 40.65,
+    "regime_volatility": 12.2,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 52.9 -> Normal 48.2 -> Grueling 40.6 (-12.2 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.85,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 55.77,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 48.19,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 43.95,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 40.65,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 30.53,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 41.42,
+      "defense": 54.89,
+      "saves": 53.0,
+      "action_sustainability": 54.96,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 44.23
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_06_cavalier_gendarme_charger",
+  "name": "Mounted Lance Charger (Cavalier 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "frontliner",
+  "tags": [
+    "cavalier",
+    "mounted",
+    "lance",
+    "spirited-charge",
+    "heavy-armor",
+    "frontliner",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Cavalier 12 riding a full-HD Heavy Warhorse in +2 Mithral Full Plate, delivering devastating single-hit x3 Spirited Charge +3 Lance strikes (+25 attack, 89.7 base / 126.2 Challenge DPR vs AC 27) with Ride-By Attack and Mighty Charge.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "LG",
+  "class_levels": {
+    "class:cavalier": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 11
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "con": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Mounted Combat",
+      "purpose": "Negate 1/round hit on mount via Ride check; chain prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage (+12), tripled to +36 on Spirited Charge"
+    },
+    {
+      "level": 3,
+      "feat": "Ride-By Attack",
+      "purpose": "Continue moving past target on mounted charge without provoking from target"
+    },
+    {
+      "level": 5,
+      "feat": "Spirited Charge",
+      "purpose": "Triple Lance damage on mounted charge (additive x5 on critical)"
+    },
+    {
+      "level": 7,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to shore up Cavalier low Will progression"
+    },
+    {
+      "level": 9,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack with Lance for reliable single-hit charge connection"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative (+8 total) to claim clear charge lanes on Round 1"
+    }
+  ],
+  "skill_ranks": {
+    "Ride": 12,
+    "Handle Animal": 12,
+    "Perception": 12,
+    "Diplomacy": 12,
+    "Intimidate": 12
+  },
+  "items": [
+    {
+      "name": "+3 Lance",
+      "slot": "weapon",
+      "cost_gp": 18310,
+      "base_enhancement": 3,
+      "notes": "1d8, 20/x3 (19-20/x3 on Mighty Charge), 10 ft reach; wielded 2H mounted for 1.5x Str/PA; bypasses DR/cold iron & silver"
+    },
+    {
+      "name": "+1 Longsword",
+      "slot": "weapon",
+      "cost_gp": 2315,
+      "base_enhancement": 1,
+      "notes": "Backup melee sidearm for cramped or dismounted corridors"
+    },
+    {
+      "name": "+2 Mithral Full Plate",
+      "slot": "armor",
+      "cost_gp": 14500,
+      "base_enhancement": 2,
+      "armor_weight": "heavy",
+      "is_mithral": true,
+      "notes": "+11 armor AC, Max Dex +3 (fits Dex 14), -3 ACP, counts as medium armor"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "con": 4
+      },
+      "notes": "Raises Str to 24 (+7) and Con to 18 (+4)"
+    },
+    {
+      "name": "Boots of Striding and Springing",
+      "slot": "feet",
+      "cost_gp": 5500,
+      "notes": "+10 ft speed when dismounted (+5 Acrobatics)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores saddle gear, rations, and backup javelins"
+    }
+  ],
+  "companion": {
+    "claimed_edl": 12,
+    "has_boon_companion": false,
+    "companion_int": 2,
+    "body_form": "quadruped",
+    "feats": [
+      "Armor Proficiency, Light",
+      "Armor Proficiency, Medium",
+      "Power Attack",
+      "Iron Will",
+      "Toughness"
+    ]
+  },
+  "combat_routine": {
+    "action_kind": "charge",
+    "weapon_grip": "2h",
+    "is_lance": true,
+    "is_mounted": true,
+    "is_mounted_charge": true,
+    "uses_spirited_charge": true,
+    "attacks_on_charge": 1,
+    "offhand_shield_equipped": false,
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "mult1": 3,
+    "mult2": 3,
+    "claimed_combined_mult": 5,
+    "attack_count": 1
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Hits iconic x3 Lance burst at Level 5 (Spirited Charge) and peaks strongly at Level 11 (Mighty Charge free maneuver + 19-20/x3 threat), with banner aura supporting party allies.",
+    "cap_before_20": "Continues gaining Challenge scaling and Mounted Skirmisher (Level 14+) in open arenas, though cramped indoor dungeons or vertical flying encounters sharply constrain mounted charge lanes."
+  },
+  "combat_summary": {
+    "headline_metric": "89.7 base / 126.2 Challenge Spirited Charge DPR vs AC 27 | AC 27, 130 HP",
+    "hp": "130 avg (10 + 11d10 + 48 Con + 12 FCB; mounted on 10-HD EDL 12 Heavy Warhorse)",
+    "ac": "27 (Touch 14, Flat-Footed 25; no -2 charge AC penalty via Cavalier's Charge)",
+    "saves": "Fort +15, Ref +9, Will +11 (+14 vs Fear via Banner +3)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "50 ft mounted (Heavy Warhorse) / 30 ft dismounted (Mithral Full Plate + Boots)",
+    "attack_line": "+25 Spirited Charge 2H Lance (1d8+25 x3 = 88.5 avg; +36 w/ Challenge = 124.5 avg; 19-20/x5 crit via Mighty Charge)",
+    "dpr_vs_ac27": "89.7 (base 2H Spirited Charge) | 126.2 (Challenge 2H Spirited Charge) | 38.9 (non-charge full attack)",
+    "kiting_damage_denial": 0.15,
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 28
+  },
+  "tactics": [
+    "Win initiative (+8) and declare Challenge (4/day, swift action) on the primary ground threat, then execute a 2H Spirited Charge + Ride-By Attack pass (+25 attack, x3 Lance damage, Mighty Charge free Bull Rush/Trip, 0 charge AC penalty).",
+    "Use Ride-By Attack and the Heavy Warhorse's 50-ft speed (100-ft charge) to pass safely through threat zones and negate one mount hit per round with Mounted Combat (+17 Ride check, no ACP on own mount).",
+    "In tight dungeons or against flying foes where charging is blocked, fight dismounted with +3 Lance reach full attacks or backup +1 Longsword and share Tactician teamwork buffs."
+  ],
+  "raw_notes": [
+    "Base Cavalier 12 is modeled because the Gendarme archetype is not present in the local Rules-IR archetype catalog; this preserves Cavalier's Challenge, Mount, Tactician, Cavalier's Charge, Banner (+2 morale charge attack / +3 vs fear), and Mighty Charge (L11).",
+    "Strict RAW Lance & multiplier math: wielding the Lance two-handed (no shield) legally grants 1.5x Str (+10) and 1.5x Power Attack (+12); Spirited Charge (x3) and Lance crit (x3) combine additively to x5 (3+3-1=5, CRB p. 201).",
+    "Mounted Charge is strictly 1 attack at Level 12 (Mounted Skirmisher requires Ride 14 and Level 14+); Z3 and Lean verify the 7-feat core chassis and EDL 12 quadruped mount."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 107625,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:50Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 58.85,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 58.85,
+    "normal_day_power_index": 58.85,
+    "grueling_crawl_power_index": 58.85,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 58.9 -> Normal 58.9 -> Grueling 58.9 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 58.85,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 89.7,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 58.85,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 89.7,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 58.85,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 89.7,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 57.77,
+      "defense": 64.26,
+      "saves": 51.5,
+      "action_sustainability": 74.52,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.72
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

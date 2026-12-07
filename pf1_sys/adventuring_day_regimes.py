@@ -694,15 +694,25 @@ def resource_spec_from_inventory_entry(
             amf_resilient=True,
         )
 
-    # 4. Full Arcane Caster (Wizard 12)
-    # Out of ~32 total Wizard 12 slots, ~12 go to daily defense/mobility/utility (Mage Armor, Shield,
-    # Fly, Dimension Door, See Invisibility, Dispel), leaving ~20 active combat offense/control slots.
-    if wiz_lvl >= 9 or metamagic_claims:
+    # 4. Full Arcane / Divine / Psychic Caster (9th-level caster chassis)
+    full_caster_lvls = sum(
+        int(class_levels.get(cid, 0))
+        for cid in (
+            "class:wizard", "class:sorcerer", "class:witch", "class:arcanist",
+            "class:cleric", "class:druid", "class:oracle", "class:shaman", "class:psychic",
+        )
+    )
+    if wiz_lvl >= 9 or metamagic_claims or (full_caster_lvls >= 9 and control_lockdown >= 0.25):
+        is_divine_or_druid = any(
+            int(class_levels.get(cid, 0)) >= 9
+            for cid in ("class:cleric", "class:druid", "class:oracle", "class:shaman")
+        )
+        is_hexer = int(class_levels.get("class:witch", 0)) >= 9 or int(class_levels.get("class:shaman", 0)) >= 9
         return ResourceEnduranceSpec(
             offense_pool_kind="spell_slots",
             full_tempo_dpr=full_tempo_dpr,
             nova_dpr=nova_dpr,
-            fallback_dpr=14.0,
+            fallback_dpr=round(max(14.0, full_tempo_dpr * (0.65 if is_hexer else (0.50 if is_divine_or_druid else 0.25))), 2),
             high_tier_slots=5,
             mid_tier_slots=8,
             low_tier_slots=7,
@@ -710,14 +720,40 @@ def resource_spec_from_inventory_entry(
             control_lockdown_peak=control_lockdown,
             hour_buff_duration_hours=12.0,
             hour_buff_daily_charges=2.0,
-            hour_buff_ac_bonus=4.0,
+            hour_buff_ac_bonus=4.0 if not is_divine_or_druid else 2.0,
             encounter_ac_free_charges=5.0,
-            encounter_ac_bonus=4.0,
+            encounter_ac_bonus=4.0 if not is_divine_or_druid else 2.0,
             miss_chance_peak=miss_chance,
             miss_chance_free_rounds=12.0 if miss_chance > 0 else 0.0,
             mandatory_gp_burn_per_encounter=25.0,
-            buff_dependent_fraction=0.80,
-            amf_resilient=False,
+            buff_dependent_fraction=0.60 if is_divine_or_druid else 0.80,
+            amf_resilient=is_divine_or_druid,
+        )
+
+    # 5. Standard Alchemist Bomber (1 bomb/round without Fast Bombs burnout)
+    if alch_lvl >= 9 and not ("Vivisectionist" in archetypes):
+        daily_bombs = alch_lvl + mods["int"] + (2 if "Extra Bombs" in feats else 0)
+        return ResourceEnduranceSpec(
+            offense_pool_kind="daily_ammo",
+            full_tempo_dpr=full_tempo_dpr,
+            nova_dpr=nova_dpr,
+            fallback_dpr=round(full_tempo_dpr * 0.45, 2),
+            daily_ammo_pool=float(daily_bombs),
+            routine_ammo_per_round=1.0,
+            nova_ammo_per_round=2.0 if has_boots_of_speed else 1.0,
+            dmg_per_ammo=round(full_tempo_dpr, 2),
+            haste_rounds_per_day=10.0 if has_boots_of_speed else 0.0,
+            haste_dpr_bonus_fraction=0.12 if has_boots_of_speed else 0.0,
+            hour_buff_duration_hours=2.0,
+            hour_buff_daily_charges=2.0,
+            hour_buff_ac_bonus=2.0,
+            encounter_ac_free_charges=5.0,
+            encounter_ac_bonus=4.0,
+            miss_chance_peak=miss_chance,
+            miss_chance_free_rounds=10.0 if miss_chance > 0 else 0.0,
+            mandatory_gp_burn_per_encounter=0.0,
+            buff_dependent_fraction=0.45,
+            amf_resilient=True,
         )
 
     # 4. Martial / Unlimited Weapon Chassis (Fighter 12, etc.)

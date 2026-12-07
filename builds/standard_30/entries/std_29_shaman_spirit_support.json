@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_29_shaman_spirit_support",
+  "name": "Heavens-Touched Spirit Hexer (Half-Elf Shaman 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Spirit Hex Debuffer, Controller & Divine Support (Shaman 12)",
+  "tags": [
+    "shaman",
+    "half-elf",
+    "heavens-spirit",
+    "evil-eye",
+    "chant",
+    "misfortune",
+    "support",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Half-Elf Shaman 12 (Heavens Spirit + daily Wandering Spirit, typically Life for Channel/Restoration or Lore for Arcane Enlightenment). Leads combat at +12 Initiative with unlimited at-will Evil Eye (-4 saves/AC/attacks, DC 24 Will, extended indefinitely via move-action Chant) and Misfortune (retryable via Accursed Hex), backed by full 6th-level Shaman control, Barkskin, Freedom of Movement, and Heal.",
+  "level": 12,
+  "race": "Half-Elf",
+  "alignment": "NG",
+  "class_levels": {
+    "class:shaman": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "wis": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 18,
+    "cha": 12
+  },
+  "level_up_bumps": {
+    "level_4": "wis",
+    "level_8": "wis",
+    "level_12": "wis"
+  },
+  "gear_ability_bonuses": {
+    "con": 2,
+    "wis": 6
+  },
+  "traits": [
+    "Reactionary",
+    "Focused Mind"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+12 total with Dex +2, Reactionary +2, and +4 Init Spirit Animal)"
+    },
+    {
+      "level": 3,
+      "feat": "Toughness",
+      "purpose": "+12 HP (118 avg) to stay durable in mid-line medium armor"
+    },
+    {
+      "level": 5,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC (Conjuration for Stinking Cloud, Sirocco, Glitterdust, Wall of Thorns)"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL (+14 total) vs CR 12 Spell Resistance for control spells"
+    },
+    {
+      "level": 9,
+      "feat": "Extra Hex",
+      "purpose": "Expands Shaman hex suite (Evil Eye, Chant, Misfortune, Fortune, Protective Luck, Lure of the Heavens)"
+    },
+    {
+      "level": 11,
+      "feat": "Accursed Hex",
+      "purpose": "Retry a failed Evil Eye or Misfortune hex once on the same boss within 24 hours"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (nature)": 12,
+    "Knowledge (planes)": 12,
+    "Fly": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Inspired Wisdom +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "wis": 6
+      },
+      "notes": "Raises Wis to 27 (+8 mod) for DC 24 Hexes and DC 24-25 6th-level Shaman spells"
+    },
+    {
+      "name": "Cloak of Resistance +5",
+      "slot": "shoulders",
+      "cost_gp": 25000,
+      "notes": "+5 resistance to bolster Shaman's poor Fort and Ref saves (+12 / +11 / +21)"
+    },
+    {
+      "name": "+3 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 13200,
+      "base_enhancement": 3,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+9 armor AC, -1 ACP, 15 lbs (stays within Str 8 light load), 30 ft speed"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement (upgradable to +5 via 2-hour Barkskin)"
+    },
+    {
+      "name": "+2 Mithral Buckler",
+      "slot": "shield",
+      "cost_gp": 5005,
+      "base_enhancement": 2,
+      "is_mithral": true,
+      "notes": "+3 shield AC, 0 ACP (0 penalty even under strict ACG non-proficiency), leaves casting hands free"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "+12 HP (118 avg) and +1 Fort save"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day free Extend on Barkskin, Resist Energy, and Magic Vestment"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores utility scrolls and keeps carried weight under Str 8 light load (22.5/26 lbs)"
+    },
+    {
+      "name": "Masterwork Morningstar",
+      "slot": "weapon",
+      "cost_gp": 308,
+      "notes": "Backup simple weapon carried in Haversack when hands are occupied casting"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 4,
+    "early_vs_late_tradeoff": "Online by Level 4 once Evil Eye, Chant, and Wandering Spirit come online; at-will hexes keep Grueling Crawl endurance high while 9th-level prepared divine casting scales all the way to 20.",
+    "cap_before_20": "No cap before 20; unlimited Supernatural hexes ignore SR and pair with daily Wandering Spirit flexibility through Level 20."
+  },
+  "combat_summary": {
+    "headline_metric": "+12 Init | At-Will DC 24 Evil Eye + Chant + Misfortune (Ignores SR) + 6th-Lvl Control & Heal",
+    "hp": "118 avg (8 + 11d8 + 36 Con + 12 Toughness + 12 FCB; 123 PFS avg)",
+    "ac": "28 base (31 with Barkskin +5; Touch 14, Flat-Footed 26)",
+    "saves": "Fort +12, Ref +11, Will +21 (+2 Half-Elf vs Enchantments, immune to Sleep)",
+    "initiative": "+12 (+2 Dex, +4 Improved Initiative, +4 Spirit Animal, +2 Reactionary)",
+    "casting_stat": "Wis 27 (+8 mod) | Hex DC 24 (Su, ignores SR) | Spell Penetration +14 vs SR",
+    "dpr_vs_ac27": "28.5 (Sirocco / Flame Strike / Call Lightning Storm) | 38.0 (Sirocco + Stardust/ally enable)",
+    "control_lockdown_rate": 0.54,
+    "bypasses_dr": false,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "sustainable_rounds": 26
+  },
+  "tactics": [
+    "Act first (+12 Initiative via Improved Initiative, Reactionary, and Hare/Greensting Scorpion Spirit Animal) to land Misfortune (DC 24 Will, ignores SR) or Stinking Cloud / Sirocco / Wall of Thorns before enemies scatter.",
+    "Lock bosses down with Evil Eye (-4 saves or -4 AC/attacks, still active 1 round even on a passed save) and sustain both Evil Eye and Misfortune indefinitely with move-action Chant while spending zero spell slots.",
+    "Pick Life as your daily Wandering Spirit for Channel Energy and Restoration on dungeon crawls, or switch to Wind/Stone/Lore for matchup-specific utility, keeping Heal and Greater Dispel Magic ready in 6th-level slots."
+  ],
+  "raw_notes": [
+    "Supernatural hexes (Evil Eye, Misfortune, Fortune, Protective Luck) bypass Spell Resistance completely, giving exceptional Grueling Crawl stamina.",
+    "Strict ACG RAW note: Shaman lacks base shield proficiency (ACG p. 35), so a +2 Mithral Buckler (0 ACP, 0% ASF) imposes zero attack, skill, or casting penalties while keeping both hands free.",
+    "With Str 8 (light load 26 lbs), wearing +3 Mithral Breastplate (15 lbs), +2 Mithral Buckler (2.5 lbs), and Handy Haversack (5 lbs) stays strictly within light load (22.5 lbs)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 104513,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:02Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 51.08,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 54.8,
+    "normal_day_power_index": 51.08,
+    "grueling_crawl_power_index": 45.15,
+    "regime_volatility": 9.65,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 54.8 -> Normal 51.1 -> Grueling 45.1 (-9.7 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 54.8,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 27.17,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 51.08,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 21.41,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 45.15,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 19.15,
+        "effective_ac": 27,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 41.63,
+      "defense": 58.51,
+      "saves": 61.25,
+      "action_sustainability": 58.15,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 50.83
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

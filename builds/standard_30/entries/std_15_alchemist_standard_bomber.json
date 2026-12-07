@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_15_alchemist_standard_bomber",
+  "name": "Tactical Standard Bomber (Alchemist 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "ranged",
+  "tags": [
+    "alchemist",
+    "standard-bomber",
+    "touch-ac",
+    "debuff-bombs",
+    "extracts",
+    "elf",
+    "ranged",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Elf Alchemist 12 throwing a disciplined 1-2 bombs per round (1 bomb on move/debuff turns, 2 iterative BAB bombs when stationary \u2014 no Rapid Shot/TWF nova burnout, no Alchemical Allocation loops, no Valet craft cheese) with 27 daily bombs (Elf FCB + Extra Bombs), DC 23 Blinding/Frost debuffs against Touch AC, and standard Mutagen/Shield/Barkskin/Fly extracts.",
+  "level": 12,
+  "race": "Elf",
+  "alignment": "NG",
+  "class_levels": {
+    "class:alchemist": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2,
+    "int": 2,
+    "con": -2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 16,
+    "con": 13,
+    "int": 18,
+    "wis": 10,
+    "cha": 10
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "int": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 attack and damage within 30 ft; Precise Shot prerequisite"
+    },
+    {
+      "level": 3,
+      "feat": "Precise Shot",
+      "purpose": "Throws bombs cleanly into melee without -4 penalty"
+    },
+    {
+      "level": 5,
+      "feat": "Extra Bombs",
+      "purpose": "+2 daily bombs (27/day total with Elf FCB, sustaining 1-2 bombs/rd all day)"
+    },
+    {
+      "level": 7,
+      "feat": "Toughness",
+      "purpose": "+12 HP to reinforce Elf durability"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to land Round-1 debuff bombs before enemies scatter"
+    },
+    {
+      "level": 11,
+      "feat": "Iron Will",
+      "purpose": "+2 Will to shore up Alchemist's poor Will progression"
+    }
+  ],
+  "skill_ranks": {
+    "Craft (alchemy)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Knowledge (nature)": 12,
+    "Disable Device": 12,
+    "Fly": 12,
+    "Use Magic Device": 12
+  },
+  "items": [
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "+2 Longbow",
+      "slot": "weapon",
+      "cost_gp": 8375,
+      "base_enhancement": 2,
+      "notes": "Elf Weapon Familiarity proficient backup weapon for mop-up rounds without spending bombs"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex from 16 to 20 (+5; 24/+7 with Dexterity Mutagen)"
+    },
+    {
+      "name": "Headband of Vast Intelligence +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "int": 4
+      },
+      "notes": "Raises Int from 20 to 24 (+7) for bomb damage, DC 23, daily bomb pool, and extracts"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Jingasa of the Fortunate Soldier",
+      "slot": "head",
+      "cost_gp": 5000,
+      "notes": "1/day immediate action to negate a critical hit or sneak attack (deflection AC does not stack with Ring)"
+    },
+    {
+      "name": "Boro Bead (2nd-level)",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Recalls one 2nd-level extract (Targeted Bomb Admixture, Barkskin, or Invisibility)"
+    },
+    {
+      "name": "Boro Bead (1st-level) x2",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Recalls two 1st-level extracts (Shield or Bomber's Eye)"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception checks"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries formula book, alchemical reagents, and spare arrows"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "43.4 mean CR 12 Touch DPR (1-2 bombs/rd) + DC 23 Blinding/Frost control",
+    "hp": "~94 avg (8 + 11d8 + 24 Con + 12 Toughness; 99 PFS avg; Elf FCB invested in +6 daily bombs)",
+    "ac": "32 with Shield (28 base w/ Dex Mutagen +2 nat, Touch 18, Flat-Footed 21)",
+    "saves": "Fort +14, Ref +17 (+19 w/ Dex Mutagen), Will +11 (+13 vs enchantment; Poison Immunity)",
+    "initiative": "+11 (+5 Dex, +4 Improved Initiative, +2 Reactionary; +13 w/ Dex Mutagen)",
+    "speed": "30 ft base / 60 ft Fly (Wings discovery, 12 min/day)",
+    "attack_line_paced_bombs": "+18 vs Touch AC (1 bomb move/debuff) or +18/+13 (2 iterative bombs); 6d6+8 fire/frost/blinding (DC 23 Fort debuff)",
+    "dpr_vs_ac27": "45.0 (paced 1-2 bombs/rd vs Touch 14) | 28.1 (1 bomb/rd) | 56.2 (2 iterative bombs) | 70.2 (2 bombs w/ Targeted Bomb Admixture)",
+    "dpr_vs_artemis_cr12_mean": "43.4 mean across 150 Artemis CR 12 Touch ACs (paced 1-2 bombs/rd; 54.0 stationary 2-bomb iterative)",
+    "control_lockdown_rate": 0.4,
+    "targets_touch_ac": true,
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 20,
+    "discoveries": "Precise Bombs (L2), Infusion (L4), Frost Bomb (L6), Fast Bombs (L8, paced 1-2 iterative bombs only), Wings (L10), Blinding Bomb (L12)"
+  },
+  "progression_curve": {
+    "tactical_role": "ranged",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Effective from L1-L2 once Precise Bombs protects allies; Elf FCB (+1/2 bomb/level) expands the daily bomb pool cleanly so 1-2 bombs/round never burns out in a Normal Day.",
+    "cap_before_20": "Continues scaling to L20 with 10d6 bombs, Force/Cursed bombs, Persistent Mutagen (L14), and 6th-level Infusion extracts (Heal, Greater Heroism)."
+  },
+  "tactics": [
+    "Pre-buff with Dexterity Mutagen (+4 Dex, +2 natural armor, -2 Wis for 2 hours), Barkskin, and Shield extract (12 min/cast) when entering hostile zones; fly out of melee reach with Wings discovery.",
+    "Pace the 27-bomb daily pool cleanly across 1-2 bombs/round (1 Blinding or Frost debuff bomb on move or extract rounds; 2 iterative throws at +18/+13 when focusing a boss), avoiding Rapid Shot/TWF 5-bomb nova burnout.",
+    "Drink Targeted Bomb Admixture (2nd-level extract, 12 rounds) against high-HP solo bosses to double Intelligence damage on direct hits (6d6+15, no splash), and share Heroism, Haste, and Fly extracts with allies via Infusion."
+  ],
+  "raw_notes": [
+    "Omits alchemist_bomb_claim and Rapid Shot/TWF/ITWF nova feats so the build models a sustainable normal-table standard bomber (1-2 bombs/round) rather than a 3-round Fast Bombs burnout.",
+    "All six discoveries satisfy strict PF1e prerequisites: Precise Bombs (L2), Infusion (L4), Frost Bomb (L6), Fast Bombs (L8), Wings (L10, min L6), and Blinding Bomb (L12, min L8); Elf FCB (+1/2 bomb/level = +6 bombs) brings daily bombs to 27.",
+    "Uses zero Alchemical Allocation potion loops and zero Valet/Craft Wondrous Item WBL multipliers; Jingasa deflection AC is NOT stacked with Ring of Protection +2 per Paizo 2015 errata."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 97975,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:54:48Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 52.87,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.87,
+    "normal_day_power_index": 52.87,
+    "grueling_crawl_power_index": 47.39,
+    "regime_volatility": 5.48,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 52.9 -> Normal 52.9 -> Grueling 47.4 (only 5.5 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.87,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 43.4,
+        "effective_ac": 32,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 52.87,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 43.4,
+        "effective_ac": 32,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 47.39,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 35.94,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 2.5,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 34.16,
+      "defense": 66.1,
+      "saves": 61.25,
+      "action_sustainability": 77.0,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.08
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_28_oracle_life_healer",
+  "name": "Life-Link Triage Oracle (Aasimar Oracle 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Life Mystery Healer, Triage & Divine Support (Oracle 12)",
+  "tags": [
+    "oracle",
+    "aasimar",
+    "life-mystery",
+    "life-link",
+    "fey-foundling",
+    "channel-energy",
+    "healer",
+    "support",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Aasimar Oracle 12 (Life Mystery: Channel, Life Link, Safe Curing, Energy Body) built as a pure single-class party triage and support engine. Life Link passively pulls 5 HP/round off wounded allies onto her 118-HP pool, Fey Foundling (+2 HP/die) amplifies self-healing, Quick Selective Channel (6d6, 9/day) tops off the party as a Move Action, and spontaneous 6th-level slots deliver Blessing of Fervor, Heal, Greater Dispel Magic, and Chains of Light.",
+  "level": 12,
+  "race": "Aasimar",
+  "alignment": "NG",
+  "class_levels": {
+    "class:oracle": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "wis": 2,
+    "cha": 2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 12,
+    "cha": 18
+  },
+  "level_up_bumps": {
+    "level_4": "cha",
+    "level_8": "cha",
+    "level_12": "cha"
+  },
+  "gear_ability_bonuses": {
+    "con": 2,
+    "cha": 6
+  },
+  "traits": [
+    "Reactionary",
+    "Blessed Touch"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Fey Foundling",
+      "purpose": "Level-1-only feat: +2 HP per die of magical healing received, supercharging Life Link self-recovery"
+    },
+    {
+      "level": 3,
+      "feat": "Selective Channeling",
+      "purpose": "Exclude up to 8 enemies (Cha 27) from 6d6 Life Mystery Channel bursts"
+    },
+    {
+      "level": 5,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+8 total) to land Blessing of Fervor or Chains of Light first"
+    },
+    {
+      "level": 7,
+      "feat": "Toughness",
+      "purpose": "+12 HP (118 avg total) to buffer incoming Life Link transfers safely"
+    },
+    {
+      "level": 9,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL (+14 total) vs CR 12 Spell Resistance for control and Flame Strike"
+    },
+    {
+      "level": 11,
+      "feat": "Quick Channel",
+      "purpose": "Move-action 6d6 Channel burst (2 of 9 daily uses) while still casting Heal, Blessing of Fervor, or Dispel Magic"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (religion)": 12,
+    "Diplomacy": 12,
+    "Sense Motive": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Alluring Charisma +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "cha": 6
+      },
+      "notes": "Raises Cha to 27 (+8 mod) for 9/day Channel, DC 24 6th-level spells, and bonus slots"
+    },
+    {
+      "name": "Cloak of Resistance +5",
+      "slot": "shoulders",
+      "cost_gp": 25000,
+      "notes": "+5 resistance to patch Oracle's two poor saves (Fort +12, Ref +11)"
+    },
+    {
+      "name": "+3 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 13200,
+      "base_enhancement": 3,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+9 armor AC, -1 ACP, 30 ft speed"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "+2 Heavy Darkwood Shield",
+      "slot": "shield",
+      "cost_gp": 4257,
+      "base_enhancement": 2,
+      "notes": "+4 shield AC, 0 ACP (divine casting unaffected by shield)"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "+12 HP (118 avg) and +1 Fort save to safely absorb Life Link damage"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day free Extend on <= 3rd-level buffs (Prayer, Resist Energy, Delay Poison)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores utility scrolls (Restoration, Breath of Life, Remove Disease)"
+    },
+    {
+      "name": "Masterwork Morningstar",
+      "slot": "weapon",
+      "cost_gp": 308,
+      "notes": "Backup simple weapon when needed"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 3,
+    "early_vs_late_tradeoff": "Online by Level 3 once Channel and Life Link pair with Fey Foundling; spontaneous 6th-level slots arrive 1 level after Cleric (L12 vs L11) in exchange for deep daily stamina.",
+    "cap_before_20": "No cap before 20; spontaneous 9th-level divine casting (Mass Heal, Miracle) and 12+ simultaneous Life Links scale through Level 20."
+  },
+  "combat_summary": {
+    "headline_metric": "Passive Life Link + 6d6 Quick Selective Channel (9/day) + Blessing of Fervor / Heal / DC 24 Control",
+    "hp": "118 avg (8 + 11d8 + 36 Con + 12 Toughness + 12 FCB; 123 PFS avg)",
+    "ac": "29 base (Touch 14, Flat-Footed 27) + Acid/Cold/Elec Resist 5",
+    "saves": "Fort +12, Ref +11, Will +14",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "casting_stat": "Cha 27 (+8 mod) | Spell Penetration +14 vs SR | Channel 6d6 (9/day; +13 self-heal via Fey Foundling + Blessed Touch)",
+    "dpr_vs_ac27": "33.5 (single-target Blade Barrier / Flame Strike DC 23-24) | 43.0 (Blade Barrier + Quick Channel vs undead)",
+    "control_lockdown_rate": 0.46,
+    "bypasses_dr": false,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "sustainable_rounds": 22
+  },
+  "tactics": [
+    "Maintain Life Link on all party frontliners before combat so 5 HP per wounded ally transfers automatically at the start of your turn.",
+    "Round 1 (+8 Initiative): cast Blessing of Fervor, Chains of Light (DC 24 Reflex, ignores SR), or Blade Barrier to shape the battlefield while Safe Curing prevents AoOs during emergency Cure/Heal casts.",
+    "On heavy damage rounds, fire a Move-Action Quick Selective Channel (6d6+1 to allies, 6d6+13 to yourself via Fey Foundling + Blessed Touch) and still cast Heal (120 HP) or Greater Dispel Magic with your Standard Action."
+  ],
+  "raw_notes": [
+    "Pure single-class Life Oracle 12 (no Paladin dip). Four base revelations unlocked by Level 12: Channel (L1), Life Link (L3), Safe Curing (L7), Energy Body (L11).",
+    "Fey Foundling is scheduled at exact Character Level 1 (`first_level_only`) and requires no gear bonuses under AMF.",
+    "Heavy Darkwood Shield has 0 ACP and divine spellcasting has zero arcane spell failure; keep the weapon sheathed for somatic components."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 103765,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:01Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 49.01,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.48,
+    "normal_day_power_index": 49.01,
+    "grueling_crawl_power_index": 43.29,
+    "regime_volatility": 9.19,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 52.5 -> Normal 49.0 -> Grueling 43.3 (-9.2 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.48,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 31.94,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 49.01,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 25.17,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 43.29,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 20.62,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 37.28,
+      "defense": 61.55,
+      "saves": 57.5,
+      "action_sustainability": 54.96,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 51.92
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

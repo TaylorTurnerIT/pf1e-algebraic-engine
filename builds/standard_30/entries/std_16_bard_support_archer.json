@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_16_bard_support_archer",
+  "name": "Inspire & Discordant Archer (Bard 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "support",
+  "tags": [
+    "bard",
+    "inspire-courage",
+    "discordant-voice",
+    "lingering-performance",
+    "archer",
+    "support",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Bard 12 combining Inspire Courage +4 (via Dervish Sikke), Lingering Performance, Discordant Voice (+1d6 sonic to every party weapon hit), and Haste/Good Hope/Heroism/Dispel Magic with solid Composite Shortbow full-attack output and top-tier party skills.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:bard": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "cha": 2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 16,
+    "con": 14,
+    "int": 10,
+    "wis": 10,
+    "cha": 16
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "dex",
+    "level_12": "cha"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "cha": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 atk/dmg within 30 ft; archery chain prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Precise Shot",
+      "purpose": "Fires Composite Shortbow cleanly into melee"
+    },
+    {
+      "level": 3,
+      "feat": "Lingering Performance",
+      "purpose": "Extends each Inspire Courage round by 2 free rounds (triples uptime)"
+    },
+    {
+      "level": 5,
+      "feat": "Rapid Shot",
+      "purpose": "Adds extra full-BAB shortbow shot at -2 penalty"
+    },
+    {
+      "level": 7,
+      "feat": "Deadly Aim",
+      "purpose": "-3 attack for +6 damage per arrow at BAB +9"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to drop Haste and Inspire Courage before party acts"
+    },
+    {
+      "level": 11,
+      "feat": "Discordant Voice",
+      "purpose": "Adds +1d6 sonic damage to all weapon attacks by self and allies within 30 ft"
+    }
+  ],
+  "skill_ranks": {
+    "Perform (oratory)": 12,
+    "Perform (sing)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Use Magic Device": 12,
+    "Knowledge (arcana)": 8,
+    "Knowledge (planes)": 8,
+    "Stealth": 8
+  },
+  "items": [
+    {
+      "name": "+3 Composite Shortbow",
+      "slot": "weapon",
+      "cost_gp": 18375,
+      "base_enhancement": 3,
+      "notes": "1d6, 20/x3, 70 ft range; Bard-proficient; bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP, 0% arcane spell failure for Bard"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex from 18 to 22 (+6)"
+    },
+    {
+      "name": "Headband of Alluring Charisma +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "cha": 4
+      },
+      "notes": "Raises Cha from 17 to 21 (+5) for spell DCs, bonus slots, and 31 performance rounds/day"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Dervish Sikke",
+      "slot": "head",
+      "cost_gp": 10000,
+      "notes": "Iconic Bard headgear; raises Inspire Courage competence bonus from +3/+3 to +4/+4"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day extends Good Hope (24 min) or Heroism (4 hr)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries scrolls, arrows, and utility supplies"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_deadly_aim": true,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "66.2 mean CR 12 personal DPR + party +4/+4 IC, +1d6 sonic, Haste & Good Hope",
+    "hp": "~94 avg (8 + 11d8 + 24 Con + 12 FCB; 99 PFS avg)",
+    "ac": "28 hasted (27 base, Touch 18, Flat-Footed 21)",
+    "saves": "Fort +10, Ref +18 (+19 hasted), Will +13 (+2 morale all saves w/ Good Hope; +4 vs sonic/bardic)",
+    "initiative": "+12 (+6 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "30 ft base / 60 ft hasted",
+    "attack_line_buffed_hasted": "+20/+20/+20/+15 (+3 Composite Shortbow w/ IC +4, Good Hope +2, Haste, Rapid Shot, Deadly Aim); 1d6+15+1d6 sonic (20/x3)",
+    "dpr_vs_ac27": "60.8 (personal archery w/ IC +4, Good Hope, Discordant Voice, Haste) | 46.5 (IC +4 & Discordant Voice without Good Hope)",
+    "dpr_vs_artemis_cr12_mean": "66.2 mean personal DPR across 150 Artemis CR 12 creatures (plus +4 atk/+4 dmg/+1d6 sonic force multiplication for 3 allies)",
+    "control_lockdown_rate": 0.28,
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 24,
+    "key_spells": "Haste, Good Hope, Heroism, Dispel Magic, Glitterdust, Slow, Confusion, Dimension Door, Gallant Inspiration, Saving Finale"
+  },
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Immediate party value from L1 with Inspire Courage and skills; spikes at L7 (move-action performance + Haste/Good Hope) and L11 (Inspire Courage +3 -> +4 via Dervish Sikke + Discordant Voice).",
+    "cap_before_20": "Remains valuable through L20 with swift-action performance (L13), Inspire Courage +4 (+5 w/ Sikke at L17), and 6th-level Bard spells (Greater Heroism, Irresistible Dance)."
+  },
+  "tactics": [
+    "Win initiative (+12), start Inspire Courage (+4/+4 via Dervish Sikke + Discordant Voice +1d6 sonic) as a move action, and cast Haste (or Good Hope / Slow / Glitterdust / Dispel Magic) as a standard action on Round 1.",
+    "Round 2 onward: drop performance on quiet rounds to let Lingering Performance carry two free rounds (or maintain for Discordant Voice on active turns) while full-attacking with +3 Composite Shortbow (4 arrows at +20/+20/+20/+15).",
+    "Hold immediate actions for Saving Finale (ally save reroll) or Gallant Inspiration (+2d4 to flip a missed ally strike or key check), and pre-buff with Extended Heroism or Good Hope."
+  ],
+  "raw_notes": [
+    "Uses a Composite Shortbow rather than a Longbow because Human Bards have strict-RAW proficiency with shortbows, not longbows.",
+    "Uses Discordant Voice instead of Flagbearer because firing a two-handed bow requires both hands (Flagbearer requires holding a banner in one hand).",
+    "Personal DPR reflects only the Bard's own arrows; actual 4-PC table impact is substantially higher because Inspire Courage +4/+4, Haste, Good Hope, and Discordant Voice (+1d6 sonic) buff every allied martial attack."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 8,
+      "will": 8
+    },
+    "total_cost_gp": 107475,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18375,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:54:49Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 55.92,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 55.92,
+    "normal_day_power_index": 55.92,
+    "grueling_crawl_power_index": 55.92,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 55.9 -> Normal 55.9 -> Grueling 55.9 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 55.92,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.2,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 55.92,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.2,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 55.92,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.2,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 49.28,
+      "defense": 52.31,
+      "saves": 58.25,
+      "action_sustainability": 77.71,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 69.08
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

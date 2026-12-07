@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_26_cleric_caster_channeler",
+  "name": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Pure Divine Caster, Channeler & Party Support (Cleric 12)",
+  "tags": [
+    "cleric",
+    "dwarf",
+    "caster",
+    "channel-energy",
+    "quick-channel",
+    "support",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Dwarf Cleric 12 focused on high-DC divine casting (Wis 27, DC 24-25 on 6th-level spells) and action-efficient 6d6 Channel Energy via Selective Channeling and Quick Channel. Heavy defensive investment (AC 29 with shield, Hardy saves) lets him anchor the mid-line with Flame Strike, Blade Barrier, Heal, Freedom of Movement, and Greater Dispel Magic.",
+  "level": 12,
+  "race": "Dwarf",
+  "alignment": "LG",
+  "class_levels": {
+    "class:cleric": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "con": 2,
+    "wis": 2,
+    "cha": -2
+  },
+  "base_abilities": {
+    "str": 9,
+    "dex": 12,
+    "con": 14,
+    "int": 10,
+    "wis": 18,
+    "cha": 13
+  },
+  "level_up_bumps": {
+    "level_4": "wis",
+    "level_8": "wis",
+    "level_12": "wis"
+  },
+  "gear_ability_bonuses": {
+    "wis": 6
+  },
+  "traits": [
+    "Reactionary",
+    "Sacred Conduit"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Selective Channeling",
+      "purpose": "Exclude up to 1 enemy (Cha 13) from 6d6 positive Channel Energy bursts"
+    },
+    {
+      "level": 3,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC (Evocation for Blade Barrier / Flame Strike, or Conjuration for Chains of Light)"
+    },
+    {
+      "level": 5,
+      "feat": "Quick Channel",
+      "purpose": "Spend 2 channel uses to burst 6d6 healing as a Move Action alongside a Standard-Action spell (Knowledge religion 5+ ranks)"
+    },
+    {
+      "level": 7,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+7 total) to deploy Blade Barrier, Blessing of Fervor, or Dispel Magic early"
+    },
+    {
+      "level": 9,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL (+14 total) to pierce CR 12 Spell Resistance"
+    },
+    {
+      "level": 11,
+      "feat": "Toughness",
+      "purpose": "+12 HP (106 avg) for mid-line durability under AoE fire"
+    }
+  ],
+  "skill_ranks": {
+    "Knowledge (religion)": 12,
+    "Spellcraft": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Inspired Wisdom +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "wis": 6
+      },
+      "notes": "Raises Wis to 27 (+8 mod) for Save DC 24-25 and bonus high-level spell slots"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance to all saves"
+    },
+    {
+      "name": "+3 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 13200,
+      "base_enhancement": 3,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "+9 armor AC, -1 ACP; Dwarf steady speed stays 20 ft regardless of armor"
+    },
+    {
+      "name": "+3 Heavy Darkwood Shield",
+      "slot": "shield",
+      "cost_gp": 9257,
+      "base_enhancement": 3,
+      "notes": "+5 shield AC, 0 ACP (divine spells have no arcane spell failure)"
+    },
+    {
+      "name": "Pearl of Power (3rd level)",
+      "slot": "slotless",
+      "cost_gp": 9000,
+      "notes": "Recalls Dispel Magic, Prayer, or Magic Vestment each day"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day Extend on <= 3rd-level party buffs"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores divine scrolls (Restoration, Breath of Life, Remove Curse) and diamond dust"
+    },
+    {
+      "name": "Masterwork Warhammer",
+      "slot": "weapon",
+      "cost_gp": 312,
+      "notes": "Backup Dwarven weapon for emergencies (free hand kept open for somatic components)"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "support",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Steady support from Level 1 via Selective Channeling and Blessing/Protection buffs; hits signature stride at Level 5 with Quick Channel + 3rd-level spells and scales linearly into 9th-level casting.",
+    "cap_before_20": "No cap before 20; full 9th-level prepared divine list (Miracle, Mass Heal, Gate) grows stronger every odd level."
+  },
+  "combat_summary": {
+    "headline_metric": "DC 25 Blade Barrier / DC 24 Flame Strike & Chains of Light | 6d6 Quick Channel + Heal / Greater Dispel",
+    "hp": "106 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 111 PFS avg)",
+    "ac": "29 base (Touch 13, Flat-Footed 28)",
+    "saves": "Fort +14, Ref +9, Will +20 (+2 Dwarf Hardy vs spells, SLAs, and poison)",
+    "initiative": "+7 (+1 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "casting_stat": "Wis 27 (+8 mod) | Spell Penetration +14 vs SR | Channel Positive 6d6 (4/day, DC 18 w/ Sacred Conduit)",
+    "dpr_vs_ac27": "32.6 (single-target Flame Strike / Blade Barrier DC 24-25) | 42.0 (Blade Barrier + Quick Channel vs undead)",
+    "control_lockdown_rate": 0.48,
+    "bypasses_dr": false,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "sustainable_rounds": 20
+  },
+  "tactics": [
+    "Open fights with Blade Barrier (DC 25 Reflex) to split enemy packs, Chains of Light (DC 24 Reflex, ignores SR) on priority bruisers, or Blessing of Fervor to accelerate the party.",
+    "Use Quick Channel (Move Action, 2 uses) to patch party-wide AoE damage while keeping your Standard Action free for Heal (120 HP), Freedom of Movement, or Greater Dispel Magic.",
+    "Maintain high mid-line AC (29) and Dwarf Hardy (+2 vs spells/poison) so enemy counter-casters struggle to disrupt concentration."
+  ],
+  "raw_notes": [
+    "Dwarf -2 Cha is offset by 15 raw Cha (7 PB -> Cha 13 final) so Selective Channeling (Cha 13) passes strict AMF no-gear verification.",
+    "With 10 Int, Dwarf Cleric receives 24 total skill ranks (Knowledge religion 12, Spellcraft 12), meeting Quick Channel's 5-rank requirement at Level 5.",
+    "Heavy Darkwood Shield (0 ACP) and keeping the weapon sheathed ensures an open hand for somatic components and divine focus without penalty."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 104769,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:49:58Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 48.63,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.17,
+    "normal_day_power_index": 48.63,
+    "grueling_crawl_power_index": 42.84,
+    "regime_volatility": 9.33,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 52.2 -> Normal 48.6 -> Grueling 42.8 (-9.3 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.17,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 31.08,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 48.63,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 24.49,
+        "effective_ac": 29,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 42.84,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 20.07,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 38.44,
+      "defense": 58.14,
+      "saves": 56.75,
+      "action_sustainability": 54.02,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 52.09
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

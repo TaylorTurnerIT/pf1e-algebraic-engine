@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_02_fighter_reach_trip",
+  "name": "Reach Polearm Tripper (Fighter 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "tank",
+  "tags": [
+    "fighter",
+    "reach",
+    "trip",
+    "aoo",
+    "combat-reflexes",
+    "heavy-armor",
+    "tank",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Fighter 12 wielding a +3 Guisarme in +3 Full Plate to project a 10-to-15-ft area-denial zone with Combat Reflexes (5 AoOs/round), Greater Trip (+33 Trip CMB), Lunge, and full Power Attack follow-up swings.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "LN",
+  "class_levels": {
+    "class:fighter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 14,
+    "int": 13,
+    "wis": 12,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "dex": 4
+  },
+  "traits": [
+    "Bred for War",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Combat Expertise",
+      "purpose": "Prerequisite for Improved and Greater Trip (Int 13)"
+    },
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+12) on standard hits and AoOs"
+    },
+    {
+      "level": 1,
+      "feat": "Combat Reflexes",
+      "purpose": "5 AoOs/round with Dex 18 for reach area denial"
+    },
+    {
+      "level": 2,
+      "feat": "Improved Trip",
+      "purpose": "+2 Trip CMB/CMD and trip without provoking AoOs"
+    },
+    {
+      "level": 3,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save against mind-affecting control"
+    },
+    {
+      "level": 4,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack and Trip CMB with Guisarme"
+    },
+    {
+      "level": 5,
+      "feat": "Toughness",
+      "purpose": "+12 HP to offset Dex-focused Belt investment"
+    },
+    {
+      "level": 6,
+      "feat": "Greater Trip",
+      "purpose": "+2 additional Trip CMB and tripped foes provoke AoOs"
+    },
+    {
+      "level": 7,
+      "feat": "Lunge",
+      "purpose": "Extends Guisarme reach to 15 ft on active turn"
+    },
+    {
+      "level": 8,
+      "feat": "Weapon Specialization",
+      "purpose": "+2 damage with Guisarme"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative (+8 total) to set up reach perimeter first"
+    },
+    {
+      "level": 10,
+      "feat": "Furious Focus",
+      "purpose": "Negates Power Attack penalty on first swing each turn"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Critical",
+      "purpose": "Expands Guisarme threat range to 19-20/x3"
+    },
+    {
+      "level": 12,
+      "feat": "Greater Weapon Focus",
+      "purpose": "+1 additional attack and Trip CMB with Guisarme"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Intimidate": 12,
+    "Acrobatics": 12,
+    "Climb": 6,
+    "Swim": 6
+  },
+  "items": [
+    {
+      "name": "+3 Guisarme",
+      "slot": "weapon",
+      "cost_gp": 18309,
+      "base_enhancement": 3,
+      "notes": "2d4, 19-20/x3, 10 ft reach, trip weapon; bypasses DR/magic, cold iron, silver"
+    },
+    {
+      "name": "+3 Full Plate",
+      "slot": "armor",
+      "cost_gp": 10650,
+      "base_enhancement": 3,
+      "armor_weight": "heavy",
+      "notes": "+12 armor AC, Max Dex +4 (matches Dex 18!) and 30 ft speed via Armor Training 3"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Dex)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "notes": "Raises Str to 24 (+7) and Dex to 18 (+4, 5 AoOs/rd)"
+    },
+    {
+      "name": "Boots of Striding and Springing",
+      "slot": "feet",
+      "cost_gp": 5500,
+      "notes": "40 ft base speed for tactical reach positioning"
+    },
+    {
+      "name": "Gauntlets of the Skilled Maneuver",
+      "slot": "hands",
+      "cost_gp": 4000,
+      "notes": "+2 untyped bonus on Trip combat maneuver checks"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Carries backup cold-iron spiked gauntlet and mundane tools"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 3
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "tank",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Dominates humanoid and ground-based encounters from Levels 2-12 via Improved/Greater Trip AoO chains; shifts toward raw reach Power Attack damage against flying or multi-legged monsters at high CR.",
+    "cap_before_20": "Trip loses universal reliability above Level 14 against Gargantuan, flying, or immune bosses, though 10-15 ft reach full attacks and AC 30 remain functional through Level 20."
+  },
+  "combat_summary": {
+    "headline_metric": "73.4 full-attack / 106.0 w/ 1 AoO DPR vs AC 27 | +33 Trip CMB, AC 30",
+    "hp": "118 avg (10 + 11d10 + 24 Con + 12 Toughness + 12 FCB)",
+    "ac": "30 (Touch 16, Flat-Footed 26)",
+    "saves": "Fort +13, Ref +11, Will +11 (+14 vs Fear)",
+    "initiative": "+8 (+4 Dex, +4 Improved Initiative)",
+    "speed": "40 ft (Armor Training 2 + Boots of Striding and Springing)",
+    "attack_line": "+26/+17/+12 PA (AoO +22); 2d4+29 (34.0 avg, 19-20/x3) | Trip CMB +33",
+    "dpr_vs_ac27": "73.4 (full-attack PA) | 106.0 (full-attack + 1 Reach/Greater Trip AoO)",
+    "control_lockdown_rate": 0.22,
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30
+  },
+  "tactics": [
+    "Stand 10 ft in front of allied casters with a +3 Guisarme; use Combat Reflexes AoOs to trip approaching bruisers (+33 CMB vs CR 12 mean CMD 33.5) and trigger an immediate Greater Trip follow-up swing.",
+    "Against flying, ooze, or trip-immune enemies, skip Trip attempts and use Lunge (15-ft reach) + Furious Focus Power Attack full attacks.",
+    "Keep Armor Training 3 Full Plate paired with Dex 18 to sustain AC 30 and Touch AC 16 all day with zero daily resource burn."
+  ],
+  "raw_notes": [
+    "Per Paizo Combat Maneuver FAQ, weapon enhancement (+3), Weapon Training (+2), and Weapon Focus/Greater Weapon Focus (+2) apply to Trip checks made with a trip weapon (+33 total CMB).",
+    "Control lockdown rate is conservatively set to 0.22 to account for CR 12 flying, incorporeal, multi-legged, and size-immune creatures.",
+    "All feat prerequisites (Int 13 for Combat Expertise/Trip chain, Str 13 for Power Attack) are met natively without magic gear (AMF-legal)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 105459,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:43Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 59.53,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 59.53,
+    "normal_day_power_index": 59.53,
+    "grueling_crawl_power_index": 59.53,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 59.5 -> Normal 59.5 -> Grueling 59.5 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 59.53,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 30,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 59.53,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 30,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 59.53,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 73.4,
+        "effective_ac": 30,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 52.15,
+      "defense": 65.25,
+      "saves": 56.0,
+      "action_sustainability": 80.12,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 72.7
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

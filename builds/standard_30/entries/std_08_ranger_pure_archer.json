@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_08_ranger_pure_archer",
+  "name": "Elven Longbow Turret (Ranger 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Pure Ranged Striker / Archer",
+  "tags": [
+    "ranger",
+    "elf",
+    "archer",
+    "manyshot",
+    "clustered-shots",
+    "improved-precise-shot",
+    "celestial-armor",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Elf Ranger 12 dedicated archer packing the complete 1PP archery stack (Point-Blank Shot, Precise Shot, Rapid Shot, Deadly Aim, Manyshot, Clustered Shots, Improved Precise Shot) in Celestial Armor with Hunter's Bond (Companions) to share Favored Enemy bonuses across the party.",
+  "level": 12,
+  "race": "Elf",
+  "alignment": "CG",
+  "class_levels": {
+    "class:ranger": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2,
+    "int": 2,
+    "con": -2
+  },
+  "base_abilities": {
+    "str": 14,
+    "dex": 18,
+    "con": 12,
+    "int": 12,
+    "wis": 12,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "wis",
+    "level_12": "dex"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "con": 4,
+    "wis": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 attack/damage within 30 ft and archery tree root"
+    },
+    {
+      "level": 2,
+      "feat": "Rapid Shot",
+      "purpose": "Ranger Combat Style bonus feat for extra full-BAB arrow"
+    },
+    {
+      "level": 3,
+      "feat": "Precise Shot",
+      "purpose": "Fires cleanly into melee without -4 penalty"
+    },
+    {
+      "level": 5,
+      "feat": "Deadly Aim",
+      "purpose": "-4 attack / +8 damage per arrow across 5-arrow volleys"
+    },
+    {
+      "level": 6,
+      "feat": "Manyshot",
+      "purpose": "Ranger Combat Style bonus feat (Dex 19 AMF-legal at L4): 2 arrows on first attack"
+    },
+    {
+      "level": 7,
+      "feat": "Clustered Shots",
+      "purpose": "Sums all volley hits before applying enemy DR"
+    },
+    {
+      "level": 9,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save to cover Ranger's low Will progression"
+    },
+    {
+      "level": 10,
+      "feat": "Weapon Focus",
+      "purpose": "Ranger Combat Style bonus feat: +1 attack with Longbow"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Precise Shot",
+      "purpose": "Ignores all cover and concealment below total (Dex 19 AMF-legal)"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Stealth": 12,
+    "Survival": 12,
+    "Knowledge (nature)": 12,
+    "Knowledge (geography)": 12,
+    "Spellcraft": 12,
+    "Climb": 6,
+    "Swim": 6
+  },
+  "items": [
+    {
+      "name": "+3 Adaptive Composite Longbow",
+      "slot": "weapon",
+      "cost_gp": 19400,
+      "base_enhancement": 3,
+      "notes": "1d8, 20/x3, adapts to Str +2 (or Bull's Strength), bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "Celestial Armor",
+      "slot": "armor",
+      "cost_gp": 22400,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "notes": "+9 armor AC, Max Dex +8, light armor speed, Fly 1/day (CRB p. 462)"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Dex/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "dex": 4,
+        "con": 4
+      },
+      "notes": "Raises Dex to 24 (+7) and Con to 16 (+3), offsetting Elf -2 Con"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC and Touch AC"
+    },
+    {
+      "name": "Bracers of Archery, Lesser",
+      "slot": "wrists",
+      "cost_gp": 5000,
+      "notes": "+1 competence bonus on bow attack rolls (CRB p. 503)"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +2",
+      "slot": "headband",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "wis": 2
+      },
+      "notes": "Raises Wis to 15 (+2) for +1 Will and bonus Ranger spell slots"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "has_manufactured": true,
+    "active_deadly_aim": true,
+    "manyshot_extra_arrows": 1,
+    "uses_clustered_shots": true,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "69.5 mean CR 12 DPR (5-Arrow Clustered Volley) | 107.4 Instant Enemy",
+    "hp": "118 avg (10 + 11d10 + 36 Con + 12 FCB; 124 PFS avg)",
+    "ac": "28 (Touch 19, Flat-Footed 21; 32 with 90-min Barkskin)",
+    "saves": "Fort +14, Ref +18, Will +12 (+2 vs enchantment, immune to sleep)",
+    "initiative": "+9 (+7 Dex, +2 Reactionary)",
+    "speed": "30 ft (Fly 60 ft 1/day via Celestial Armor)",
+    "attack_line": "+19/+19/+14/+9 (Manyshot 2 arrows on 1st, 5 arrows total; 1d8+14, 20/x3; ignores cover & partial concealment)",
+    "dpr_vs_ac27": "63.7 blended (49.7 zero-FE, 84.7 +4 FE) | 105.5 Instant Enemy",
+    "dpr_vs_artemis_cr12_mean": "69.5 mean across 150 CR 12 creatures (60% zero-FE / 40% +4 FE) | 107.4 Instant Enemy boss nova",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30.0,
+    "kiting_damage_denial": 0.25
+  },
+  "progression_curve": {
+    "tactical_role": "ranged",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Consistent ranged DPR from Level 2 Rapid Shot through Level 6 Manyshot and Level 7 Clustered Shots; peaks at Level 11 when Improved Precise Shot neutralizes soft cover, Blur, and Displacement-lite concealment.",
+    "cap_before_20": "Lacks Boots of Speed self-Haste (relies on party caster for 6th arrow) and drops off in tight antimagic/wind-wall corridors without melee backup feats."
+  },
+  "tactics": [
+    "Maintain 30 ft spacing (or altitude with Celestial Armor Fly 1/day) to fire 5-arrow full attacks every turn without eating melee full attacks.",
+    "Improved Precise Shot ignores soft cover from allies and concealment from Blur/fog/darkness, while Clustered Shots punches through DR 10/- and DR 10/evil.",
+    "Activate Instant Enemy (swift action) against boss foes and share +3/+3 via Hunter's Bond (Companions) when the whole party focuses one target."
+  ],
+  "raw_notes": [
+    "Elf starts at Dex 18 and hits Dex 19 at Level 4, satisfying Manyshot (Dex 17) and Improved Precise Shot (Dex 19) strictly without gear in Antimagic Field.",
+    "Level 8 bump raises Wisdom to 13 so all 1st-3rd level Ranger spells remain castable without reliance on Headband bonuses.",
+    "Lesser Bracers of Archery (+1 competence attack) avoid the errata'd Bracers of Falcon's Aim."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107800,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:52:03Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 60.69,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 60.69,
+    "normal_day_power_index": 60.69,
+    "grueling_crawl_power_index": 60.69,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 60.7 -> Normal 60.7 -> Grueling 60.7 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 60.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 69.5,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 60.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 69.5,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 60.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 69.5,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 50.83,
+      "defense": 68.2,
+      "saves": 65.0,
+      "action_sustainability": 75.4,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 76.01
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

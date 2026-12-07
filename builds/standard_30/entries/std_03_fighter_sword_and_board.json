@@ -1,0 +1,315 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_03_fighter_sword_and_board",
+  "name": "Dwarven Shield-Wall Tank (Fighter 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "tank",
+  "tags": [
+    "fighter",
+    "dwarf",
+    "sword-and-board",
+    "shield",
+    "warhammer",
+    "heavy-armor",
+    "tank",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Dwarf Fighter 12 anchoring the frontline with AC 34 (35 hasted), Heavy Steel Shield (+Shield Focus / Greater Shield Focus), Steel Soul (+4 vs spells/SLAs), Gloves of Dueling (+4/+4 Hammers Weapon Training), and reliable +3 Warhammer DPR.",
+  "level": 12,
+  "race": "Dwarf",
+  "alignment": "LG",
+  "class_levels": {
+    "class:fighter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "con": 2,
+    "wis": 2,
+    "cha": -2
+  },
+  "base_abilities": {
+    "str": 16,
+    "dex": 14,
+    "con": 16,
+    "int": 10,
+    "wis": 14,
+    "cha": 6
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4
+  },
+  "traits": [
+    "Defender of the Society",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Shield Proficiency",
+      "purpose": "Explicit shield-proficiency prerequisite node for Shield Focus chain in Z3/Lean DAG"
+    },
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "1H damage scaling (+8 at BAB +12)"
+    },
+    {
+      "level": 2,
+      "feat": "Shield Focus",
+      "purpose": "+1 shield AC and Greater Shield Focus prerequisite"
+    },
+    {
+      "level": 3,
+      "feat": "Toughness",
+      "purpose": "+12 HP for durable frontline tanking"
+    },
+    {
+      "level": 4,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack with Warhammer"
+    },
+    {
+      "level": 5,
+      "feat": "Iron Will",
+      "purpose": "+2 Will save alongside Dwarf Hardy"
+    },
+    {
+      "level": 6,
+      "feat": "Weapon Specialization",
+      "purpose": "+2 damage with Warhammer"
+    },
+    {
+      "level": 7,
+      "feat": "Steel Soul",
+      "purpose": "Upgrades Dwarf Hardy from +2 to +4 vs spells, SLAs, and poisons"
+    },
+    {
+      "level": 8,
+      "feat": "Greater Shield Focus",
+      "purpose": "+1 additional shield AC (+2 total from Shield Focus chain)"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Critical",
+      "purpose": "Expands Warhammer threat range to 19-20/x3"
+    },
+    {
+      "level": 10,
+      "feat": "Greater Weapon Focus",
+      "purpose": "+1 additional attack with Warhammer"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to intercept enemies before they reach backline"
+    },
+    {
+      "level": 12,
+      "feat": "Greater Weapon Specialization",
+      "purpose": "+2 additional damage with Warhammer (+4 total)"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Intimidate": 12
+  },
+  "items": [
+    {
+      "name": "+3 Warhammer",
+      "slot": "weapon",
+      "cost_gp": 18312,
+      "base_enhancement": 3,
+      "notes": "1d8, 19-20/x3, bypasses DR/magic, cold iron, and silver"
+    },
+    {
+      "name": "+2 Full Plate",
+      "slot": "armor",
+      "cost_gp": 5650,
+      "base_enhancement": 2,
+      "armor_weight": "heavy",
+      "notes": "+11 armor AC, Max Dex +5 via Armor Training 3 + Sash"
+    },
+    {
+      "name": "+2 Heavy Steel Shield",
+      "slot": "shield",
+      "cost_gp": 4170,
+      "base_enhancement": 2,
+      "notes": "+4 shield AC (+6 total with Shield Focus & Greater Shield Focus)"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Raises Str to 23 (+6)"
+    },
+    {
+      "name": "Gloves of Dueling",
+      "slot": "hands",
+      "cost_gp": 15000,
+      "notes": "Raises Hammers Weapon Training from +2/+2 to +4/+4 and +4 CMD vs disarm/sunder"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 attack/AC/Ref, extra full-BAB swing, 50 ft speed)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    },
+    {
+      "name": "Sash of the War Champion",
+      "slot": "chest",
+      "cost_gp": 4000,
+      "notes": "Treats Fighter level as 16 for Armor Training (AT 4: -4 ACP, +4 Max Dex) and Bravery (+4 vs Fear)"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Standard utility pack"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "1h",
+    "offhand_shield_equipped": true,
+    "active_power_attack": true,
+    "claimed_str_pct": 100,
+    "claimed_pa_pct": 100,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "tank",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Near-unhittable frontline AC from Level 1 onward and rock-solid spell saves at Level 7 (Steel Soul), trading peak 2H burst DPR for survivability.",
+    "cap_before_20": "Scales smoothly to 20 with Armor Mastery DR 5/- and Weapon Mastery, though 1H DPR lags dedicated 2H strikers at high levels unless supported by party buffs."
+  },
+  "combat_summary": {
+    "headline_metric": "AC 34 (35 hasted), 130 HP, Sv +14/+9/+12 (+4 vs spells) | 63.7/100.9 DPR vs AC 27",
+    "hp": "130 avg (10 + 11d10 + 36 Con + 12 Toughness + 12 FCB)",
+    "ac": "34 base / 35 hasted (Touch 14, Flat-Footed 32)",
+    "saves": "Fort +14, Ref +9 (+10 hasted), Will +12 (+16 vs spells/SLAs/poison via Steel Soul; +16 vs Fear)",
+    "initiative": "+6 (+2 Dex, +4 Improved Initiative)",
+    "speed": "20 ft base (Dwarf Slow and Steady; unaffected by heavy armor) / 50 ft hasted",
+    "attack_line": "+23/+18/+13 PA (hasted +24/+24/+19/+14); 1d8+25 (29.5 avg, 19-20/x3)",
+    "dpr_vs_ac27": "63.7 (unhasted full-attack PA) | 100.9 (hasted full-attack PA)",
+    "bypasses_dr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30
+  },
+  "tactics": [
+    "Hold chokepoints with AC 34-35, 130 HP, and effective saves of +18/+13/+16 against enemy spells and SLAs (Dwarf Hardy + Steel Soul).",
+    "Activate Boots of Speed on boss fights to keep 1H Warhammer output respectable (100+ hasted DPR) while keeping a Heavy Steel Shield raised at all times.",
+    "Rely on Dwarf Stability (+4 CMD vs bull rush/trip) and Gloves of Dueling (+4 CMD vs disarm/sunder) to anchor against brute maneuvers."
+  ],
+  "raw_notes": [
+    "Shield Proficiency is explicitly slotted at Level 1 because the local Z3 feat-DAG requires an explicit prerequisite node for Shield Focus and Greater Shield Focus; at a live table Fighter receives Shield Proficiency free, opening a bonus slot for Step Up or Missile Shield.",
+    "Strict RAW 1H weapon math: Warhammer wielded with Heavy Steel Shield caps at 1.0x Str (+6) and 1.0x Power Attack (+8); Furious Focus is omitted because it requires a two-handed grip.",
+    "Steel Soul (+4 vs spells/SLAs/poisons) is listed parenthetically; universal saves (+14/+9/+12) are reported honestly without inflating the baseline save line."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 102132,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18312,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:44Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 61.05,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 61.6,
+    "normal_day_power_index": 61.05,
+    "grueling_crawl_power_index": 60.06,
+    "regime_volatility": 1.54,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 61.6 -> Normal 61.0 -> Grueling 60.1 (only 1.5 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 61.6,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 63.7,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 61.05,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 61.79,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 60.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 60.2,
+        "effective_ac": 35,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 50.38,
+      "defense": 81.17,
+      "saves": 51.5,
+      "action_sustainability": 78.19,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 77.42
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

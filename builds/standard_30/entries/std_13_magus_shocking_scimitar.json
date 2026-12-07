@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_13_magus_shocking_scimitar",
+  "name": "Shocking Scimitar Magus (Magus 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "frontliner",
+  "tags": [
+    "magus",
+    "spell-combat",
+    "spellstrike",
+    "dervish-dance",
+    "shocking-grasp",
+    "frontliner",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Magus 12 built around classic Dex-based Dervish Dance Scimitar Spell Combat and Magical Lineage Intensified Shocking Grasp, backed by Arcane Pool weapon enhancement (+3 base to +5 Shock), Improved Critical (15-20/x2), Mirror Image, and Haste.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:magus": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "dex": 2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 18,
+    "con": 14,
+    "int": 15,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "dex",
+    "level_12": "dex"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "int": 4
+  },
+  "traits": [
+    "Magical Lineage",
+    "Reactionary"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Weapon Finesse",
+      "purpose": "Dex to melee attack with scimitar and Dervish Dance prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP for front-line staying power"
+    },
+    {
+      "level": 3,
+      "feat": "Dervish Dance",
+      "purpose": "Dex to scimitar damage while keeping off-hand free for Spell Combat"
+    },
+    {
+      "level": 5,
+      "feat": "Intensified Spell",
+      "purpose": "Raises Shocking Grasp cap to 10d6; stays 1st-level slot via Magical Lineage"
+    },
+    {
+      "level": 5,
+      "feat": "Weapon Focus",
+      "purpose": "Magus 5 bonus combat feat; +1 attack with scimitar"
+    },
+    {
+      "level": 7,
+      "feat": "Combat Casting",
+      "purpose": "+4 defensive concentration checks during Spell Combat"
+    },
+    {
+      "level": 9,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to land Mirror Image/Haste or burst first"
+    },
+    {
+      "level": 11,
+      "feat": "Spell Penetration",
+      "purpose": "+2 caster level checks against CR 12 Spell Resistance"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Critical",
+      "purpose": "Magus 11 bonus combat feat; scimitar 15-20/x2 threat (no Keen stacking)"
+    }
+  ],
+  "skill_ranks": {
+    "Perform (dance)": 2,
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Fly": 12,
+    "Perception": 12,
+    "Acrobatics": 10
+  },
+  "items": [
+    {
+      "name": "+3 Scimitar",
+      "slot": "weapon",
+      "cost_gp": 18315,
+      "base_enhancement": 3,
+      "notes": "1d6, 15-20/x2 with Improved Critical; bypasses Cold Iron and Silver DR; Arcane Pool (+3) raises to +5 Shock"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 armor AC, Max Dex +6, 0 ACP, 0% arcane spell failure for Magus"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex from 20 to 24 (+7)"
+    },
+    {
+      "name": "Headband of Vast Intelligence +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "int": 4
+      },
+      "notes": "Raises Int from 16 to 20 (+5) for Arcane Pool, bonus slots, and DCs"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 atk/AC/Ref, extra full-BAB swing)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Pearl of Power (1st-level) x4",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Recalls 4 extra 1st-level Intensified Shocking Grasp or Shield slots per day"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day doubles duration of Mirror Image, Fly, or Haste"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Standard adventuring pack and spellbook storage"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "1h",
+    "uses_spell_combat": true,
+    "has_free_hand": true,
+    "claimed_spellstrike_crit_mult": 2,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "88.9 mean CR 12 DPR (mixed Spell Combat) / 99.2 SG burst vs AC 27",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 111 PFS avg)",
+    "ac": "28 hasted (27 base, Touch 18, Flat-Footed 21; 31 w/ Shield spell, Mirror Image 1d4+4)",
+    "saves": "Fort +13, Ref +14 (+15 hasted), Will +11",
+    "initiative": "+13 (+7 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "30 ft base / 60 ft hasted (Fly 60 ft via spell)",
+    "attack_line_spell_combat_hasted": "+21/+21/+21/+16 (+5 Shock Scimitar via Arcane Pool); 1d6+12+1d6 shock (15-20/x2) + 10d6 Intensified Shocking Grasp",
+    "dpr_vs_ac27": "82.9 (60/40 Shocking Grasp & Arcane Mark mix, SR-adjusted) | 99.2 (Intensified Shocking Grasp) | 65.0 (zero-slot Arcane Mark)",
+    "dpr_vs_artemis_cr12_mean": "88.9 mean across 150 Artemis CR 12 creatures (60% SR-adjusted Intensified SG + 40% zero-slot Spell Combat; 106.2 peak SG)",
+    "control_lockdown_rate": 0.12,
+    "bypasses_dr": true,
+    "bypasses_sr": false,
+    "amf_resilient": false,
+    "sustainable_rounds": 18,
+    "magus_arcana": "Arcane Accuracy (L3), Empowered Magic (L6), Hasted Assault (L9), Spell Blending (L12)"
+  },
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 3,
+    "early_vs_late_tradeoff": "Levels 1-2 deal light melee damage until Dervish Dance (L3) and Intensified Shocking Grasp (L5) come online; peaks strongly from L5-L15.",
+    "cap_before_20": "Scales smoothly to L20 with Greater Spell Combat (L14) and Greater Spell Access (L19), though electricity immunity requires pivoting to Frigid Touch or Vampiric Touch."
+  },
+  "tactics": [
+    "Open with swift Arcane Pool (+2 enh, +1d6 Shock on the +3 Scimitar for 1 minute) and free Boots of Speed Haste, casting Mirror Image or Shield via Spell Combat if facing heavy melee.",
+    "Primary combat loop uses Spell Combat with 1st-level Intensified Shocking Grasp (Magical Lineage) for 4 attacks at +21/+21/+21/+16 (15-20/x2 spellstrike crit); switch to zero-slot Arcane Mark Spellstrike on mop-up rounds to conserve slots.",
+    "Against high-AC or SR targets, spend 1 Arcane Pool point for Arcane Accuracy (+5 insight to attack for 1 round) or pivot to Frigid Touch, Haste, and Dimension Door tactical repositioning."
+  ],
+  "raw_notes": [
+    "Dervish Dance requires an empty off-hand and explicitly functions with Magus Spell Combat (unlike Slashing Grace/Fencing Grace after Paizo FAQ).",
+    "Spellstrike spell critical multiplier is strictly x2 even if weapon multipliers change (A_COMBAT_04); Improved Critical is used without Keen so threat range never stacks (A_EQUIP_01).",
+    "Defensive concentration bonus is +25 (+12 CL, +5 Int, +4 Combat Casting, +4 Improved Spell Combat), auto-passing 1st-4th level defensive casting DCs (17-23)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106415,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18315,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:54:46Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 57.54,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 57.95,
+    "normal_day_power_index": 57.54,
+    "grueling_crawl_power_index": 57.27,
+    "regime_volatility": 0.68,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 58.0 -> Normal 57.5 -> Grueling 57.3 (only 0.7 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 57.95,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 88.9,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 57.54,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 86.23,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 57.27,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 84.01,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 57.09,
+      "defense": 55.15,
+      "saves": 58.25,
+      "action_sustainability": 73.97,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 51.08
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

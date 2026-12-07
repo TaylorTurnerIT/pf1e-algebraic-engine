@@ -1,0 +1,1773 @@
+{
+  "schema_version": "pf1_cross_bound_abilities_analysis_v1.0",
+  "original_book_verified": false,
+  "generated_utc": "2026-12-07T19:19:00Z",
+  "entry_count": 41,
+  "taxonomy": {
+    "categories": [
+      "ceiling_breaking_upper_enabler",
+      "floor_raising_mid_hero",
+      "pacing_regime_trap",
+      "situational_chassis_specific",
+      "universally_bad_or_trap",
+      "universally_great"
+    ],
+    "category_counts": {
+      "universally_great": 11,
+      "floor_raising_mid_hero": 10,
+      "ceiling_breaking_upper_enabler": 5,
+      "situational_chassis_specific": 9,
+      "pacing_regime_trap": 3,
+      "universally_bad_or_trap": 3
+    },
+    "kind_counts": {
+      "class_feature": 20,
+      "spell": 6,
+      "trait": 5,
+      "dip": 8,
+      "archetype": 2
+    },
+    "regime_sensitivity_counts": {
+      "flat": 24,
+      "moderate": 13,
+      "high_burnout": 4
+    }
+  },
+  "data_sources": {
+    "standard_30_middle_bound": {
+      "path": "builds/standard_30/registry.json",
+      "build_count": 30,
+      "normal_day_min": 47.37,
+      "normal_day_median": 58.77,
+      "normal_day_mean": 56.38,
+      "normal_day_max": 62.75,
+      "short_day_mean": 57.53,
+      "grueling_crawl_mean": 54.42,
+      "workhorse_22_mean_s_n_c": [
+        59.18,
+        59.0,
+        58.57
+      ],
+      "full_caster_8_mean_s_n_c": [
+        52.98,
+        49.16,
+        43.01
+      ],
+      "all_z3_and_lean_verified": true
+    },
+    "certified_anchors_10": {
+      "path": "builds/registry.json",
+      "build_count": 10,
+      "upper_champions": [
+        "alchemist12_valet_craft_potion_eitr (72.6 PI)",
+        "alchemist12_valet_craft_potion_champion (72.0 PI)",
+        "alchemist12_vivisectionist_potion_master (71.7 PI)",
+        "druid12_cave_ooze_shaper (69.3 PI)"
+      ],
+      "trap_anchors": [
+        "alchemist12_fast_bombs_nova / _eitr (54.2 Short -> 39.3 Normal -> 35.8 Crawl, -18.4 vol)",
+        "l12_11class_franken_save_dip (36.3 PI, +96 saves, 1.86 DPR, AC 12)"
+      ]
+    },
+    "qd_search_14_35m": {
+      "total_evaluated": 14352000,
+      "paizo_1pp": {
+        "evaluated": 7176500,
+        "z3_proven_legal": 150150,
+        "z3_rejected_unsat": 12503,
+        "archive_cells": 303,
+        "dna_samples": 33900,
+        "dna_baseline_mean_pi": 60.02,
+        "map_elites_mean_pi": 56.47,
+        "top_50_hof_chassis": {
+          "fighter_archer": 24,
+          "alchemist_vivisectionist": 19,
+          "swashbuckler_inspired": 7
+        },
+        "top_50_workhorse_chassis": {
+          "fighter_archer": 49,
+          "paladin_oath_vengeance": 1
+        }
+      },
+      "eitr_2021": {
+        "evaluated": 7175500,
+        "z3_proven_legal": 153918,
+        "z3_rejected_unsat": 12467,
+        "archive_cells": 307,
+        "dna_samples": 33973,
+        "dna_baseline_mean_pi": 60.87,
+        "map_elites_mean_pi": 56.95,
+        "top_50_hof_chassis": {
+          "swashbuckler_inspired": 50
+        },
+        "top_50_workhorse_chassis": {
+          "swashbuckler_inspired": 50
+        }
+      }
+    },
+    "roguelike_360_campaigns": {
+      "path": "out/pf1_roguelike_benchmark_report.json",
+      "total_campaigns": 360,
+      "configs": 36,
+      "key_benchmarks": {
+        "all_verified_4": {
+          "clear_1pp": 0.7,
+          "clear_eitr": 0.6,
+          "gini_1pp": 0.263,
+          "carry_buffs_1pp": 360
+        },
+        "role_skewed_all_martial_4": {
+          "clear_1pp": 0.7,
+          "clear_eitr": 0.4,
+          "gini_1pp": 0.173,
+          "nodes_1pp": 18.8
+        },
+        "role_balanced_6": {
+          "clear_1pp": 0.5,
+          "clear_eitr": 0.5,
+          "dispels_1pp": 39,
+          "carry_buffs_1pp": 205
+        },
+        "role_balanced_4": {
+          "clear_1pp": 0.1,
+          "clear_eitr": 0.3,
+          "gini_1pp": 0.489,
+          "nodes_1pp": 11.5
+        },
+        "role_skewed_no_frontline_4": {
+          "clear_1pp": 0.1,
+          "clear_eitr": 0.1,
+          "gini_1pp": 0.548,
+          "top1_share": 0.733
+        },
+        "undertuned_4": {
+          "clear_1pp": 0.0,
+          "clear_eitr": 0.0,
+          "nodes": 5.1,
+          "undertuned_ko_rate": 0.267
+        },
+        "disprop_1carry_4_reaper": {
+          "clear_1pp": 0.1,
+          "clear_eitr": 0.2,
+          "gini_1pp": 0.607,
+          "carry_share": 0.769
+        }
+      }
+    },
+    "live_tactical_and_ceteris_paribus_probes": {
+      "roguelike_10_seed_ablations": [
+        {
+          "ablation": "all_verified_4_baseline",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.4,
+          "act1_clear": 1.0,
+          "act2_clear": 0.6,
+          "mean_nodes": 17.0,
+          "mean_combats_won": 11.1,
+          "mean_collateral_kos": 1.4,
+          "mean_wand_charges": 38.3,
+          "mean_potions": 1.7,
+          "total_dispels": 16,
+          "total_buff_carryovers": 337,
+          "total_maneuvers": 3,
+          "mean_gini": 0.3
+        },
+        {
+          "ablation": "all_verified_4_no_haste",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.5,
+          "act1_clear": 1.0,
+          "act2_clear": 0.7,
+          "mean_nodes": 18.0,
+          "mean_combats_won": 11.6,
+          "mean_collateral_kos": 1.0,
+          "mean_wand_charges": 30.0,
+          "mean_potions": 3.1,
+          "total_dispels": 9,
+          "total_buff_carryovers": 355,
+          "total_maneuvers": 6,
+          "mean_gini": 0.187
+        },
+        {
+          "ablation": "all_verified_4_no_dispel",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.4,
+          "act1_clear": 1.0,
+          "act2_clear": 0.6,
+          "mean_nodes": 17.0,
+          "mean_combats_won": 11.1,
+          "mean_collateral_kos": 1.3,
+          "mean_wand_charges": 34.3,
+          "mean_potions": 1.8,
+          "total_dispels": 12,
+          "total_buff_carryovers": 340,
+          "total_maneuvers": 3,
+          "mean_gini": 0.293
+        },
+        {
+          "ablation": "all_verified_4_no_animal_companion",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.4,
+          "act1_clear": 0.9,
+          "act2_clear": 0.6,
+          "mean_nodes": 16.6,
+          "mean_combats_won": 10.8,
+          "mean_collateral_kos": 1.9,
+          "mean_wand_charges": 44.0,
+          "mean_potions": 1.7,
+          "total_dispels": 10,
+          "total_buff_carryovers": 327,
+          "total_maneuvers": 4,
+          "mean_gini": 0.273
+        },
+        {
+          "ablation": "all_verified_4_no_ooze_wild_shape",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.7,
+          "act1_clear": 1.0,
+          "act2_clear": 0.8,
+          "mean_nodes": 18.9,
+          "mean_combats_won": 12.4,
+          "mean_collateral_kos": 1.0,
+          "mean_wand_charges": 55.0,
+          "mean_potions": 2.2,
+          "total_dispels": 17,
+          "total_buff_carryovers": 380,
+          "total_maneuvers": 4,
+          "mean_gini": 0.312
+        },
+        {
+          "ablation": "all_verified_4_no_long_buffs",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.6,
+          "act1_clear": 1.0,
+          "act2_clear": 0.9,
+          "mean_nodes": 19.5,
+          "mean_combats_won": 13.0,
+          "mean_collateral_kos": 2.0,
+          "mean_wand_charges": 59.1,
+          "mean_potions": 3.0,
+          "total_dispels": 16,
+          "total_buff_carryovers": 0,
+          "total_maneuvers": 5,
+          "mean_gini": 0.24
+        },
+        {
+          "ablation": "all_verified_4_no_concealment",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.4,
+          "act1_clear": 1.0,
+          "act2_clear": 0.7,
+          "mean_nodes": 17.4,
+          "mean_combats_won": 11.2,
+          "mean_collateral_kos": 1.0,
+          "mean_wand_charges": 26.6,
+          "mean_potions": 2.1,
+          "total_dispels": 10,
+          "total_buff_carryovers": 341,
+          "total_maneuvers": 3,
+          "mean_gini": 0.277
+        },
+        {
+          "ablation": "all_verified_4_no_control",
+          "preset": "all_verified_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.6,
+          "act1_clear": 1.0,
+          "act2_clear": 0.7,
+          "mean_nodes": 18.5,
+          "mean_combats_won": 11.8,
+          "mean_collateral_kos": 1.2,
+          "mean_wand_charges": 40.8,
+          "mean_potions": 2.0,
+          "total_dispels": 8,
+          "total_buff_carryovers": 356,
+          "total_maneuvers": 2,
+          "mean_gini": 0.269
+        },
+        {
+          "ablation": "role_balanced_4_baseline",
+          "preset": "role_balanced_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.5,
+          "act1_clear": 1.0,
+          "act2_clear": 0.8,
+          "mean_nodes": 18.1,
+          "mean_combats_won": 12.1,
+          "mean_collateral_kos": 3.6,
+          "mean_wand_charges": 65.2,
+          "mean_potions": 4.3,
+          "total_dispels": 14,
+          "total_buff_carryovers": 127,
+          "total_maneuvers": 10,
+          "mean_gini": 0.455
+        },
+        {
+          "ablation": "role_balanced_4_no_haste",
+          "preset": "role_balanced_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.6,
+          "act1_clear": 0.9,
+          "act2_clear": 0.6,
+          "mean_nodes": 16.5,
+          "mean_combats_won": 10.9,
+          "mean_collateral_kos": 3.7,
+          "mean_wand_charges": 56.9,
+          "mean_potions": 3.4,
+          "total_dispels": 15,
+          "total_buff_carryovers": 112,
+          "total_maneuvers": 12,
+          "mean_gini": 0.471
+        },
+        {
+          "ablation": "role_balanced_4_no_dispel",
+          "preset": "role_balanced_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.3,
+          "act1_clear": 1.0,
+          "act2_clear": 0.8,
+          "mean_nodes": 18.3,
+          "mean_combats_won": 12.4,
+          "mean_collateral_kos": 3.2,
+          "mean_wand_charges": 67.4,
+          "mean_potions": 3.8,
+          "total_dispels": 13,
+          "total_buff_carryovers": 131,
+          "total_maneuvers": 10,
+          "mean_gini": 0.458
+        },
+        {
+          "ablation": "role_balanced_4_no_long_buffs",
+          "preset": "role_balanced_4",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.0,
+          "act1_clear": 1.0,
+          "act2_clear": 0.6,
+          "mean_nodes": 15.5,
+          "mean_combats_won": 10.1,
+          "mean_collateral_kos": 3.3,
+          "mean_wand_charges": 60.1,
+          "mean_potions": 3.6,
+          "total_dispels": 13,
+          "total_buff_carryovers": 0,
+          "total_maneuvers": 9,
+          "mean_gini": 0.485
+        },
+        {
+          "ablation": "disprop_ooze_baseline",
+          "preset": "disprop_1carry_4_ooze",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.0,
+          "act1_clear": 0.4,
+          "act2_clear": 0.0,
+          "mean_nodes": 7.4,
+          "mean_combats_won": 4.8,
+          "mean_collateral_kos": 1.8,
+          "mean_wand_charges": 20.4,
+          "mean_potions": 2.6,
+          "total_dispels": 1,
+          "total_buff_carryovers": 73,
+          "total_maneuvers": 2,
+          "mean_gini": 0.573
+        },
+        {
+          "ablation": "disprop_ooze_no_companion",
+          "preset": "disprop_1carry_4_ooze",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.0,
+          "act1_clear": 0.1,
+          "act2_clear": 0.0,
+          "mean_nodes": 4.4,
+          "mean_combats_won": 3.2,
+          "mean_collateral_kos": 0.4,
+          "mean_wand_charges": 9.8,
+          "mean_potions": 3.0,
+          "total_dispels": 1,
+          "total_buff_carryovers": 46,
+          "total_maneuvers": 2,
+          "mean_gini": 0.502
+        },
+        {
+          "ablation": "disprop_ooze_no_wild_shape",
+          "preset": "disprop_1carry_4_ooze",
+          "ruleset": "paizo_1pp",
+          "runs": 10,
+          "clear_rate": 0.0,
+          "act1_clear": 0.2,
+          "act2_clear": 0.0,
+          "mean_nodes": 4.5,
+          "mean_combats_won": 3.0,
+          "mean_collateral_kos": 0.2,
+          "mean_wand_charges": 5.0,
+          "mean_potions": 2.6,
+          "total_dispels": 2,
+          "total_buff_carryovers": 53,
+          "total_maneuvers": 2,
+          "mean_gini": 0.545
+        }
+      ],
+      "cr12_14_24_fight_paired_gauntlet": {
+        "role_balanced_4_BASE": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.6,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.83,
+          "dispels": 0
+        },
+        "role_balanced_4_no_haste": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.62,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.83,
+          "dispels": 0
+        },
+        "role_balanced_4_no_long_buffs": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.598,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.92,
+          "dispels": 0
+        },
+        "role_balanced_4_no_dispel": {
+          "fights": 24,
+          "win_rate": 0.958,
+          "mean_hp_rem": 0.608,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.79,
+          "dispels": 0
+        },
+        "role_balanced_4_no_ctrl": {
+          "fights": 24,
+          "win_rate": 0.958,
+          "mean_hp_rem": 0.59,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.83,
+          "dispels": 0
+        },
+        "role_balanced_4_no_conceal": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.589,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.92,
+          "dispels": 0
+        },
+        "all_verified_4_BASE": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.856,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.04,
+          "dispels": 0
+        },
+        "all_verified_4_no_haste": {
+          "fights": 24,
+          "win_rate": 0.958,
+          "mean_hp_rem": 0.816,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.17,
+          "dispels": 0
+        },
+        "all_verified_4_no_long_buffs": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.818,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.12,
+          "dispels": 0
+        },
+        "all_verified_4_no_conceal": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.849,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.04,
+          "dispels": 0
+        },
+        "all_verified_4_no_companion": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.792,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.17,
+          "dispels": 0
+        },
+        "all_verified_4_no_ooze_ws": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.84,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.17,
+          "dispels": 0
+        },
+        "all_verified_4_no_strong_jaw": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.847,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.04,
+          "dispels": 0
+        },
+        "all_verified_4_no_ctrl": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.878,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.08,
+          "dispels": 0
+        },
+        "all_verified_4_no_dispel": {
+          "fights": 24,
+          "win_rate": 1.0,
+          "mean_hp_rem": 0.854,
+          "mean_rounds": 0.0,
+          "kos_per_fight": 0.08,
+          "dispels": 0
+        }
+      },
+      "ceteris_paribus_qd_highlights": {
+        "paladin2_on_oracle_dual_cursed": "+7.17 PI (58.0 -> 65.1; min save 10 -> 19)",
+        "paladin2_on_swashbuckler_inspired": "+5.31 PI (65.8 -> 71.1; min save 11 -> 17)",
+        "paladin2_on_wizard_exploiter": "-2.76 PI (61.2 -> 58.4; lost casting + dumped CHA)",
+        "fighter2_on_barbarian_invulnerable": "+3.33 PI (64.7 -> 68.0; AC 23 -> 26, DPR 102.6 -> 111.0)",
+        "alchemist2_on_paladin_oath_vengeance": "+2.63 PI (68.2 -> 70.9; DPR 107.1 -> 119.2, AC 30 -> 32)",
+        "scaled_fist1_on_paladin_oath_vengeance": "-7.21 PI (68.2 -> 61.0; loses heavy armor)",
+        "scaled_fist1_on_fighter_archer": "-6.61 PI (69.8 -> 63.1; AC 28 -> 23)",
+        "scaled_fist1_on_oracle_dual_cursed": "+1.63 PI (58.0 -> 59.6; AC 26 -> 29)",
+        "split_alchemist4_on_cave_druid": "-8.80 PI (55.7 -> 46.9; loses L10 Ooze Shape)",
+        "magical_lineage_wayang_on_wizard_exploiter": "+12.4% DPR (55.8 -> 62.7; +0.17 PI)"
+      }
+    },
+    "auxiliary_corpus_benchmarks": {
+      "bestiary_1_6_corpus": {
+        "total_statblocks": 1750,
+        "mean_full_ac": 21.94,
+        "mean_touch_ac": 13.01,
+        "mean_ac_touch_gap": 8.93,
+        "sr_prevalence_pct": 29.66
+      },
+      "multibody_shapley_top": {
+        "Hunter10_PackFlank_win_normal_adv": [
+          0.9653,
+          0.8264
+        ],
+        "Unchained_Summoner10_win_normal_adv": [
+          0.8681,
+          0.7292
+        ],
+        "Synthesist_Summoner10_win_normal_adv": [
+          0.9097,
+          0.8889
+        ]
+      }
+    }
+  },
+  "cross_bound_synthesis": {
+    "bound_definitions": {
+      "lower_bound": "Undertuned 15-pt / ~55% WBL characters, UNDERPOWERED_TRAP archive cells (PI ~35-50), and fragile no-frontline or nova-burnout builds that fail survival floors in multi-fight dungeons.",
+      "middle_bound": "Standard 30 single-class 20-pt / 100% WBL table builds (PI 47.37-62.75, median 58.77, mean 56.38) and HEALTHY_TABLE_VIABLE balanced squads (role_balanced_4/5/6).",
+      "upper_bound": "Z3+Lean verified ceiling anchors (PI 69.3-72.6), 14.35M QD Hall of Fame / HIGH_OP_BORDERLINE / COMICALLY_OP_OUTLIER elites (PI 70.4-75.8), and all_verified_4 roguelike squads (60-70% clear)."
+    },
+    "executive_insights": [
+      "Action economy and cross-room buff duration separate universally great abilities from pacing traps. Stripping Barkskin and Mage Armor crashes role_balanced_4 3-Act clear rate from 50% to 0%, while stripping Animal Companion or Haste quadruples KOs per fight (0.04 to 0.17) on all_verified_4.",
+      "Full-day attrition splits the Middle bound into two regimes: the 22 ALL_DAY_WORKHORSE Standard 30 builds drop only 0.61 PI from Short to Crawl (59.18 -> 58.57), while the 8 full 9th-level casters drop 9.97 PI (52.98 -> 43.01) as primary spell slots thin out across 32 rounds.",
+      "The Upper bound is governed by exactly three cross-class multiplier engines: Alchemical Allocation (+5.41 1PP / +4.19 EitR DNA delta) + Accelerated Drinker (+4.68 / +3.55), Paladin 2 Divine Grace (+2.75 / +2.84; 49/50 1PP Healthy Workhorses and 50/50 EitR HOF), and Inspired Blade Opportune Parry (+2.22 1PP -> +4.11 EitR).",
+      "EitR 2021 reshapes the Upper melee leaderboard dramatically: unlocking Risky Strike on Rapiers lifts swashbuckler_parry_finesse DNA delta from +2.22 to +4.11 and causes Inspired Blade Swashbuckler 9 / Paladin 2 / Fighter 1 to sweep 50/50 EitR Hall of Fame and 50/50 EitR Healthy Workhorses (replacing 1PP's Fighter Archer dominance).",
+      "Build-execution cliffs create massive divergence between naive search and hand-tuned optimization: Cave Druid scores -10.23 DNA delta (worst in 1PP QD) without WIS-to-AC Unchained Monk 1, Strong Jaw, and Boon Companion, yet reaches 69.3 PI and 124.7 DPR when assembled properly.",
+      "Multiclassing is strictly bimodal: surgical 1-2 level dips aligned with chassis stats add +2.0 to +7.2 PI (Paladin 2 on Oracle/Swashbuckler, Fighter 2 on Barbarian, Unchained Monk 1 on Cave Druid), whereas mismatched or over-extended dips crash performance (-6.1 to -7.2 PI for Scaled Fist on armored martials; -6.9 to -7.5 PI for Rogue 3; -20.1 PI for 11-class Franken-Save stacking).",
+      "Frontline mass and buff counterplay drive roguelike survival more than single-carry DPR: role_skewed_all_martial_4 clears 70% (1PP) with 0.173 Gini, while role_skewed_no_frontline_4 clears only 10% (0.548 Gini), and disproportionate 1-carry squads (carry share 64-77%) clear only 0-20% because undertuned allies suffer 18-23% collateral KO rates."
+    ],
+    "one_pp_vs_eitr_shifts": [
+      "swashbuckler_parry_finesse DNA delta jumps +2.22 (1PP) -> +4.11 (EitR); Inspired Blade sweeps 50/50 EitR HOF and 50/50 EitR Workhorses (vs 7/50 1PP HOF, 0/50 1PP Workhorses).",
+      "fighter_archer drops from 49/50 1PP Healthy Workhorses (24/50 HOF) to 0/50 EitR HOF/Workhorses despite holding an identical 71.15 PI ceiling, overtaken by Swashbuckler 9 / Paladin 2 / Fighter 1 (73.30 PI).",
+      "magical_lineage_wayang shifts from -1.50 (1PP) to +0.34 (EitR) and master_craftsman shifts from -0.76 (1PP) to +0.89 (EitR) as reduced martial feat taxes free general feat slots.",
+      "vital_strike_chain narrows its deficit from -4.12 (1PP) to -0.50 (EitR), while alchemical_allocation (+5.41 -> +4.19) and accelerated_drinker (+4.68 -> +3.55) remain top TWEAK_OR_BAN_CANDIDATE entries in both rulesets."
+    ],
+    "roguelike_clear_rate_drivers": [
+      "Cross-room long buffs (Barkskin/Mage Armor): stripping them crashes role_balanced_4 3-Act clear rate from 50% to 0% (-50 pp).",
+      "Frontline tanking & HP density: role_skewed_all_martial_4 achieves 70% clear (1PP, 0.173 Gini) vs 10% clear for role_skewed_no_frontline_4 (0.548 Gini).",
+      "Dispel Magic counterplay: stripping Dispel drops role_balanced_4 3-Act clear rate from 50% to 30% (-20 pp).",
+      "Multibody Animal Companion: stripping Companion drops disprop_1carry_4_ooze Act 1 clear from 40% to 10% (-30 pp) and quadruples all_verified_4 gauntlet KOs (0.04 -> 0.17).",
+      "Party-wide optimization parity: all_verified_4 clears 70% (1PP) / 60% (EitR) with 0.263-0.319 Gini, whereas 1-carry + 3-undertuned squads clear only 0-20% (0.556-0.607 Gini)."
+    ]
+  },
+  "entries": [
+    {
+      "name": "Animal Companion (Druid / Ranger / Hunter + Boon Companion)",
+      "kind": "class_feature",
+      "category": "universally_great",
+      "evidence_lower": "Adds a second full-action body from Level 1 that absorbs attacks and supplies free flanking. In the disproportionate 1-carry roguelike ablation (disprop_1carry_4_ooze, 10 paired campaigns), removing the Animal Companion drops Act 1 clear rate from 40% to 10% (-30 pp), mean nodes cleared from 7.40 to 4.40 (-40.5%), and combats won from 4.80 to 3.20 (-33.3%).",
+      "evidence_middle": "Powers four Standard 30 ALL_DAY_WORKHORSE builds with 0.0 regime volatility: Hunter 12 (std_30: 59.23 PI, 92.3 DPR via Pack Flanking + Outflank), Ranger 12 Switch-Hitter (std_07: 58.77 PI, 77.1 DPR with Boon Companion), and Druid 12 Wild-Shaper (std_27: 56.12 PI, 66.1 routine / 95.0 Pounce DPR). Multibody Shapley shows Hunter 10 + Big Cat reaches 96.53% normal / 82.64% adversarial win rate (1.875x action economy, +0.429 synergy).",
+      "evidence_upper": "Anchors the Z3+Lean verified Unchained Monk 1 / Cave Druid 11 (druid12_cave_ooze_shaper: 69.3 PI, 124.7 DPR) by providing permanent +2 flanking and extra HP pool. In the 24-fight CR 12-14 paired gauntlet on all_verified_4, removing the Animal Companion causes the largest single HP-remaining drop (0.856 to 0.792, -6.4 pp) and quadruples collateral KOs per fight (0.04 to 0.17).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "live_ablation_and_multibody_shapley",
+        "empirical_proxy": "Not tracked in 15-chassis solo QD genome. Live CR 12-14 gauntlet HP-remaining lift +6.4 pp (4x fewer KOs); disproportionate roguelike Act 1 clear lift +30 pp; Hunter+Companion Shapley synergy +0.429."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "live_ablation_and_multibody_shapley",
+        "empirical_proxy": "Not tracked in 15-chassis solo QD genome. Same multibody action-economy multiplier applies under EitR 2021 with zero feat-tax conflict."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online at Level 1 (Level 4-5 via Boon Companion for Ranger/dip builds); spikes sharply at Level 7 (Large size + Pounce on Big Cat). Soft melee accuracy taper after Level 16 unless buffed by Animal Growth or Magic Fang.",
+      "verdict": "Universally strong action-economy multiplier across every optimization bound with zero daily attrition. Requires a melee buddy or Boon Companion when multiclassing so companion HD does not lag."
+    },
+    {
+      "name": "Weapon Training (Fighter + Gloves of Dueling)",
+      "kind": "class_feature",
+      "category": "universally_great",
+      "evidence_lower": "Static, passive, untyped attack and damage scaling (+1 at L5, +2 at L9, +2 extra via Gloves of Dueling = +4/+4 at L12) that cannot run dry, cannot be dispelled, and works even with basic feats. All three Standard 30 Fighters and the all-martial roguelike squad (role_skewed_all_martial_4: 70% clear 1PP, 0.173 Gini) rely on Fighter accuracy floors.",
+      "evidence_middle": "Anchors three top-half Standard 30 workhorses with <=1.5 volatility: Greatsword Fighter 12 (std_01: 60.28 PI, 82.6/129.2 hasted DPR), Shield-Wall Tank (std_03: 61.05 PI, AC 35), and Reach Tripper (std_02: 59.53 PI, 73.4/106.0 DPR, 0.0 vol). Also drives Spring-Heeled Reach Reaper (61.2 PI 1PP / 61.9 EitR, 111.6-115.3 DPR, 0.5-0.9 vol).",
+      "evidence_upper": "Drives Fighter Archer to 24/50 1PP Hall of Fame and 49/50 1PP Healthy Workhorses (70.04-71.15 PI, 131.1 DPR, 1.5-1.6 mean vol), and Mutation Warrior Fighter to 70.7 PI (1PP) / 71.8 PI (EitR, 143.0 DPR). In Tier-4 Spatial Shapley, Fighter 12 holds 45.18% of core party Shapley attribution (phi=0.2916).",
+      "dna_delta_1pp": {
+        "delta_pi": 6.73,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_mean_fighter_archer_vs_archive",
+        "empirical_proxy": "fighter_archer MAP-Elites mean 63.20 PI (+6.73 vs archive 56.47, ceiling 71.15, floor 51.0, vol 1.6); fighter_mutation_warrior ceiling 70.7; 49/50 1PP Healthy Workhorses use Fighter 9-12 chassis.",
+        "fighter_archer_ceiling": 71.15,
+        "fighter_mutation_warrior_ceiling": 70.7
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 6.45,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_mean_fighter_archer_vs_archive",
+        "empirical_proxy": "fighter_archer MAP-Elites mean 63.40 PI (+6.45 vs archive 56.95, ceiling 71.15, vol 1.5); fighter_mutation_warrior ceiling 71.8 (143.0 DPR); fighter_two_handed ceiling rises from 68.7 (1PP) to 70.7 (EitR).",
+        "fighter_archer_ceiling": 71.15,
+        "fighter_mutation_warrior_ceiling": 71.8
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Unlocks at Fighter Level 5 (+1/+1), spikes at Level 9-10 (+2 base +2 Gloves of Dueling = +4/+4), and scales linearly to Level 20 (+6/+6 with Gloves) plus Advanced Weapon Training without any cap before 20.",
+      "verdict": "Gold-standard zero-attrition martial scaling from Level 5 to Level 20. Converts directly into higher hit rates, CMB, and reliable iterative damage across Short Day, Normal Day, and Grueling Crawl."
+    },
+    {
+      "name": "Smite Evil & Divine Grace (Paladin 12 / Oath of Vengeance)",
+      "kind": "class_feature",
+      "category": "universally_great",
+      "evidence_lower": "Produces the highest performance floor of all 15 QD chassis in both rulesets: paladin_oath_vengeance MAP-Elites minimum is 57.6 PI (1PP) and 58.4 PI (EitR), with trap rates of only 0.78% (1PP) and 1.11% (EitR). Passive CHA-to-all-saves plus immunity to fear and disease prevents low-optimization save-or-die collapses.",
+      "evidence_middle": "Standard 30 Paladin 12 (std_05) delivers 58.53 Normal PI (1.75 vol, ALL_DAY_WORKHORSE), Fort +18 / Ref +11 / Will +14, and spikes from 53.5 base DPR to 145.2 Smite+Haste DPR against evil bosses while bypassing all DR. Paladin tanks anchor role_balanced_4/5/6 and role_skewed_all_martial_4 (70% 1PP roguelike clear).",
+      "evidence_upper": "Oath of Vengeance converts Lay on Hands channel uses into extra Smites, yielding +3.34 PI DNA delta in 1PP (mean 63.36, crawl 62.15, n=4,212) and +2.62 PI in EitR (mean 63.49, crawl 62.53, n=3,341). Per-chassis champion (Paladin 10 / Alchemist 2) hits 70.9 PI (1PP) and 70.8 PI (EitR) with AC 31-32 and min save +16 to +18.",
+      "dna_delta_1pp": {
+        "delta_pi": 3.34,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:oath_vengeance_smite",
+        "sample_count": 4212,
+        "elite_share_pct": 6.27,
+        "mean_normal_pi": 63.36,
+        "mean_crawl_pi": 62.15,
+        "breakout_rate_pct": 23.65,
+        "trap_rate_pct": 0.78,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 2.62,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:oath_vengeance_smite",
+        "sample_count": 3341,
+        "elite_share_pct": 5.54,
+        "mean_normal_pi": 63.49,
+        "mean_crawl_pi": 62.53,
+        "breakout_rate_pct": 26.49,
+        "trap_rate_pct": 1.11,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Smite Evil starts at Level 1 and Divine Grace locks in at Level 2; Aura of Justice (Level 11) shares Smite across the entire party. Scales cleanly to Level 20; main caveat is lower DPR (53.5 vs 145.2) against neutral foes.",
+      "verdict": "Highest-floor martial chassis in PF1e and a top healthy workhorse across all three bounds. Oath of Vengeance removes daily Smite scarcity in Grueling Crawls."
+    },
+    {
+      "name": "Inspire Courage (Bard + Dervish Sikke + Discordant Voice)",
+      "kind": "class_feature",
+      "category": "universally_great",
+      "evidence_lower": "Grants +1 to +4 competence attack and damage to every ally and companion without attack rolls, saves, or Spell Resistance. Even an undertuned party gains immediate hit-rate rescue on iterative attacks and summoned or companion bodies.",
+      "evidence_middle": "Standard 30 Support Archer Bard 12 (std_16) achieves 55.90 solo PI with 0.0 volatility (ALL_DAY_WORKHORSE) and 66.2 personal shortbow DPR while broadcasting +4/+4 (with Dervish Sikke) plus +1d6 sonic (Discordant Voice) as a move action, extended for 2 free rounds via Lingering Performance.",
+      "evidence_upper": "Scales multiplicatively with party attack volume. In Party Spatial Shapley (pf1_party_spatial_shapley_report.json), Bard 10 (Inspire + Haste) drives MultiBody_ForceMult_4PC to 75.0% normal / 83.3% adversarial win rate (phi=0.125, anti-fragile SPF=-0.0474) versus 41.7% / 33.3% for the classic 4-PC control party.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "party_spatial_shapley_and_standard_30",
+        "empirical_proxy": "Not in solo 15-chassis QD genome (party multiplier). Lifts 4-PC multibody party win rate +33.3 pp normal / +50.0 pp adversarial over classic 4-PC baseline; solo Standard 30 Bard scores 55.90 PI with 0.0 volatility."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "party_spatial_shapley_and_standard_30",
+        "empirical_proxy": "Not in solo 15-chassis QD genome. Retains identical party-wide force-multiplier value under EitR 2021."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online at Level 1 (+1/+1), shifts to move action at Level 7 (+2/+2), surges at Level 11 (+4/+4 w/ Sikke + 1d6 sonic), and becomes a swift action at Level 13. Scales linearly to Level 20 without caps.",
+      "verdict": "Premier party force multiplier at every table tier. Its true power scales with total party and companion attacks per round, so solo-only metrics understate its actual campaign impact."
+    },
+    {
+      "name": "Eidolon (Unchained Summoner Multibody Chassis)",
+      "kind": "class_feature",
+      "category": "universally_great",
+      "evidence_lower": "Hands even a low-system-mastery player a permanent full-BAB martial frontline body plus a separate 6th-level buffing caster from Level 1. Replaces fragile single-body positioning with two independent HP pools.",
+      "evidence_middle": "Standard 30 Unchained Summoner 12 (std_23) achieves 52.51 PI with 0.0 volatility (ALL_DAY_WORKHORSE), 66.5 routine / 80.2 hasted Large Biped Eidolon DPR, +2 Shield Ally saves/AC when adjacent, and party Haste + Black Tentacles. Zero encounters dry in Grueling Crawl.",
+      "evidence_upper": "In multibody Shapley benchmarks (pf1_multibody_and_situational_power_report.json), Unchained_Summoner10 achieves 86.81% normal / 72.92% adversarial win rate (2.029x action-economy ratio, phi_comp=0.5788, +0.3792 pair synergy). Synthesist_Summoner10 hits 90.97% normal / 88.89% adversarial with minimal 0.0219 fragility. CEGAR opt3 confirms WBL slot sharing must be strictly enforced (unpatched slot duplication inflated WBL by +194,000 gp).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "multibody_shapley_and_standard_30",
+        "empirical_proxy": "Not in solo 15-chassis QD genome. Unchained Summoner 10 multibody Shapley win rate 86.81% normal / 72.92% adversarial (+0.3792 pair synergy; 2.029x action economy); Standard 30 volatility 0.0."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "multibody_shapley_and_standard_30",
+        "empirical_proxy": "Not in solo 15-chassis QD genome. Unchained Eidolon retains full 2-body action-economy lift under EitR 2021."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Strong immediately at Level 1; hits full stride at Levels 7-8 (Large Eidolon + party Haste) and scales to Level 20 with 6th-level conjuration/utility spells and Twin Eidolon. Vulnerability: Dismissal/Banishment against the Eidolon.",
+      "verdict": "Universally strong multibody engine that converts a 6th-level support caster into an all-day frontliner plus buffer. Even after Unchained rebalancing and strict WBL slot-sharing enforcement, 2x action economy remains elite."
+    },
+    {
+      "name": "Haste & Blessing of Fervor (Party Action-Economy Accelerators)",
+      "kind": "spell",
+      "category": "universally_great",
+      "evidence_lower": "Turns sluggish low-op martials into multi-hit threats (+1 full-BAB attack, +1 atk/AC/Ref, +30 ft speed) in a single 3rd-level (Haste) or 4th-level (Blessing of Fervor) slot. In role_balanced_4 roguelike runs (10 paired campaigns), stripping Haste/BoF cuts Act 2 clear from 80% to 60%, mean nodes from 18.10 to 16.50, and combats won from 12.10 to 10.90.",
+      "evidence_middle": "Cited in 19/30 Standard 30 builds (16 Haste, 3 Blessing of Fervor). Raises Standard 30 martial DPR by 40-52%: Fighter 12 jumps 85.1 -> 129.2 DPR (+51.8%), Invulnerable Rager 84.2 -> 128.7 DPR (+52.9%), and Paladin Smite reaches 145.2 DPR. Blessing of Fervor adds free Extend/Still/Enlarge options for casters.",
+      "evidence_upper": "In the 24-fight CR 12-14 paired gauntlet on all_verified_4, removing Haste is the ONLY ablation that breaks the 100% win rate (1.000 -> 0.958), reduces remaining party HP by -4.0 pp (0.856 -> 0.816), and quadruples KOs per fight (0.04 -> 0.17). Boots of Speed (12,000 gp) is universal across Upper martial elites for free-action personal Haste.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "paired_gauntlet_and_roguelike_ablation",
+        "empirical_proxy": "Live CR 12-14 all_verified_4 gauntlet: removing Haste drops win rate -4.2 pp (1.000->0.958), HP rem -4.0 pp, KOs 4x (0.04->0.17). role_balanced_4 roguelike: Act 2 clear -20 pp, nodes -1.60."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "paired_gauntlet_and_roguelike_ablation",
+        "empirical_proxy": "Identical party-wide +1 full-BAB attack scaling under EitR 2021; amplifies Power Attack / Risky Strike chains."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Haste comes online at Level 5 (Wizard/Arcanist), Level 6 (Sorcerer), or Level 7 (Bard/Summoner); Blessing of Fervor at Level 7 (Cleric) or Level 8 (Oracle). Scales cleanly through Level 20; 1 rd/lvl duration means 1 slot per major fight.",
+      "verdict": "Single highest-value party combat spell in PF1e across all bounds. Every functional 4+ PC party should secure Round 1 Haste or Blessing of Fervor from Level 5 onward, backed by Boots of Speed at Level 10+."
+    },
+    {
+      "name": "Mirror Image, Blur & Displacement (Concealment & Miss-Chance Stack)",
+      "kind": "spell",
+      "category": "universally_great",
+      "evidence_lower": "Provides multiplicative hit avoidance that works regardless of low base AC or poor gear. Even a 20% Blur or 3-5 Mirror Images prevents one-round full-attack deletions against CR-appropriate bruisers.",
+      "evidence_middle": "Core survival layer across gishes and casters: Arcane Bloodrager 12 (std_18: 62.0 PI, 0.0 vol) gains automatic free Blur while bloodraging at Level 4 (with AC 24), Kensai/Standard Magus (std_13: 57.54 PI) casts Mirror Image via Spell Combat, and stripping concealment in the CR 12-14 gauntlet increases role_balanced_4 KOs/fight from 0.83 to 0.92 (-1.1 pp HP rem).",
+      "evidence_upper": "Displacement (50% miss chance) is the exact mathematical trigger of the defense ceiling breakout on all three certified Valet/Vivisectionist Champions (71.7-72.6 PI: AC 35-36 + 47.9% miss survives 17.8-21.8 CR-12 full attacks) and 1PP/EitR Vivisectionist QD champions (74.8 PI, 50% miss). Countered by True Seeing or Glitterdust/blind-fight at high CR.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "certified_defense_breakout_and_gauntlet",
+        "empirical_proxy": "Drives 17.8-21.8 full-attack survival breakout on certified Vivisectionist Champions (AC 35-36 + 47.9% miss); gauntlet ablation raises role_balanced_4 KOs 0.83->0.92 and cuts HP rem -1.1 pp (-0.7 pp on all_verified_4)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "certified_defense_breakout_and_gauntlet",
+        "empirical_proxy": "Under EitR 2021, Valet Vivisectionist AC 36 + 47.9% Displacement miss survives 21.8 CR-12 full attacks (defense axis 89.09)."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Blur and Mirror Image come online at Levels 3-4 (1 min/lvl, sustainable for 1 fight); Displacement arrives at Level 5-7 (1 rd/lvl, demanding Extend, Sipping Jacket, or Alchemical Allocation to avoid burnout). True Seeing lowers reliability past Level 14.",
+      "verdict": "Best non-AC defensive multiplier in PF1e from Level 3 through Level 15. Mirror Image and Blur stabilize the middle floor, while reusable Displacement breaks upper-bound survivability until enemy True Seeing becomes common."
+    },
+    {
+      "name": "Dispel Magic & Greater Dispel Magic (Buff-Strip Counterplay)",
+      "kind": "spell",
+      "category": "universally_great",
+      "evidence_lower": "Removes lethal enemy buffs (Haste, Mirror Image, Fly, Blur) and breaks hold/dominate effects on allies. In 360-campaign roguelike runs, undertuned squads land 0-1 dispels and suffer 0% clear rates against buffed bosses.",
+      "evidence_middle": "Prepared in 11/30 Standard 30 builds (6 Dispel Magic, 5 Greater Dispel). In the 360-campaign roguelike, balanced 6-PC squads land up to 39 dispels per 10 runs. In our live paired roguelike ablation on role_balanced_4 (10 campaigns), removing Dispel Magic drops full 3-Act clear rate by -20 pp (50% -> 30%), and drops CR 12-14 gauntlet win rate 1.000 -> 0.958.",
+      "evidence_upper": "Primary counterplay against upper-bound buff stacks (Mirror Image, Displacement, Barkskin, Haste, Mutagen). In the CR 12-14 paired gauntlet on all_verified_4, removing Dispel doubles KOs per fight (0.04 -> 0.08). Greater Dispel Magic (Level 11-12) strips multiple buffs in one standard action and neutralizes enemy casters.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "roguelike_and_gauntlet_ablation",
+        "empirical_proxy": "Live role_balanced_4 roguelike ablation: stripping Dispel drops 3-Act clear rate -20 pp (0.50->0.30). CR 12-14 gauntlet: role_balanced_4 win rate -4.2 pp; all_verified_4 KOs double (0.04->0.08)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "roguelike_and_gauntlet_ablation",
+        "empirical_proxy": "In 360-campaign roguelike runs, EitR squads land 10-33 dispels per 10 runs, showing equal tactical necessity."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Dispel Magic unlocks at Level 5-7; Greater Dispel Magic arrives at Level 11-12 and scales all the way to Level 20 (peaking at CL +20 cap). Zero wasted investment because every high-CR boss carries magical defenses or debuffs.",
+      "verdict": "Mandatory tactical equalizer from Level 5 through Level 20. Empirically worth +20 percentage points of full-campaign clear rate for standard balanced parties against buffed dungeon bosses."
+    },
+    {
+      "name": "Barkskin & Mage Armor (Cross-Room 10-min/lvl & Hour/lvl Buff Clocks)",
+      "kind": "spell",
+      "category": "universally_great",
+      "evidence_lower": "Provides +4 armor (Mage Armor, 1 hr/lvl) or +2 to +5 enhancement natural armor (Barkskin, 10 min/lvl) for an entire dungeon wing at zero in-combat action cost. Replaces 16,000-50,000 gp of Amulet of Natural Armor or Bracers of Armor.",
+      "evidence_middle": "Barkskin appears in 8/30 and Mage Armor in 3/30 Standard 30 builds (including Unchained Monk 12 Ki Barkskin pushing AC 29 -> 33 for 120 minutes). In our live 10-campaign roguelike ablation on role_balanced_4, stripping Barkskin/Mage Armor carryovers crashes 3-Act clear rate from 50% to 0% (-50 pp), cuts Act 2 clear 80% -> 60%, and cuts nodes cleared 18.10 -> 15.50.",
+      "evidence_upper": "In the 360-campaign roguelike, all_verified_4 averages 36.0-37.3 cross-room buff carryovers per campaign (360-373 per 10 runs). Extended Barkskin (+4/+5 nat AC for 4 hours) is core to druid12_cave_ooze_shaper (AC 30 / Touch 22) and Valet Vivisectionist. In the CR 12-14 gauntlet on all_verified_4, removing long buffs cuts HP rem -3.8 pp (0.856->0.818) and triples KOs (0.04->0.12).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "roguelike_and_gauntlet_ablation",
+        "empirical_proxy": "Live role_balanced_4 roguelike ablation: stripping Barkskin/Mage Armor crashes 3-Act clear 50%->0% (-50 pp) and nodes 18.1->15.5. CR 12-14 all_verified_4 gauntlet: HP rem -3.8 pp, KOs 3x (0.04->0.12)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "roguelike_and_gauntlet_ablation",
+        "empirical_proxy": "360-campaign roguelike EitR all_verified_4 records 373 buff carryover events per 10 runs; identical cross-room AC leverage."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Mage Armor works from Level 1 (1 hr/lvl) through Level 20 for unarmored casters and pets; Barkskin starts at Level 3 (+2 NA) and caps at +5 NA at Level 12 (2+ hours, 4 hours Extended). Zero burnout across Normal Day or Grueling Crawl.",
+      "verdict": "Highest action-economy and WBL efficiency defensive spells in PF1e. Cross-room 10-min/lvl and hour/lvl clocks are the single largest survival driver for standard balanced parties in multi-encounter dungeon crawls."
+    },
+    {
+      "name": "Glitterdust, Web & Wall of Stone (SR-Bypassing Battlefield Control)",
+      "kind": "spell",
+      "category": "universally_great",
+      "evidence_lower": "Turns unwinnable multi-enemy rooms into sequential manageable fights even when party DPR is weak. Crucially bypasses Spell Resistance, which protects 29.66% (519/1,750) of all Bestiary 1-6 creatures.",
+      "evidence_middle": "Glitterdust appears in 7/30 and Wall of Stone in 3/30 Standard 30 builds. Glitterdust simultaneously blinds and negates the 20.69-23.93% empirical Bestiary invisibility/blur trigger rate (where invisibility counters yield +0.7244 utility lift). In the CR 12-14 paired gauntlet, removing control drops role_balanced_4 win rate 1.000 -> 0.958 (-4.2 pp) and HP rem -1.0 pp.",
+      "evidence_upper": "Wall of Stone and Wall of Thorns split boss arenas with zero save and zero SR, protecting casters whose solo DPR drops to 20.7-21.7 in Grueling Crawls (std_19 Wizard, std_22 Arcanist). Removing control in the CR 12-14 gauntlet doubles all_verified_4 KOs per fight (0.04 -> 0.08). Scales into Maze and Wall of Force at high tiers.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "bestiary_corpus_and_gauntlet_ablation",
+        "empirical_proxy": "Bypasses 29.66% Bestiary SR prevalence and counters 20.69-23.93% invisibility/blur prevalence. CR 12-14 gauntlet ablation: role_balanced_4 win rate -4.2 pp; all_verified_4 KOs double (0.04->0.08)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "bestiary_corpus_and_gauntlet_ablation",
+        "empirical_proxy": "Identical SR-bypassing action-denial leverage under EitR 2021."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Web and Glitterdust come online at Level 3-4; Wall of Stone arrives at Level 9-10. Glitterdust stays useful through Level 20 as anti-invisibility utility, while Wall of Stone never loses relevance because it allows no SR and hard-partitions arenas.",
+      "verdict": "Cornerstone of PF1e caster dominance at every optimization level. Action denial without Spell Resistance outperforms raw blast damage as enemy HP and SR scale past Level 9."
+    },
+    {
+      "name": "Reactionary (+2 Trait Bonus to Initiative)",
+      "kind": "trait",
+      "category": "universally_great",
+      "evidence_lower": "Zero prerequisites, zero alignment gates, zero gear dependencies, and zero daily exhaustion. Acting before enemies prevents flat-footed ambushes and lets fragile low-op characters deploy defenses or step out of full-attack range.",
+      "evidence_middle": "Most widely selected trait in the Standard 30 benchmark: taken by 26/30 builds (86.7%) spanning every role (frontliners, tanks, archers, flankers, full casters, and support). Consistently lifts Round 1 tempo on controllers (Shaman +12, Magus +13, Inquisitor +13) and strikers alike.",
+      "evidence_upper": "Ranks #1 highest mean-PI trait across all EitR MAP-Elites cells (59.35 Normal / 56.41 Crawl, +2.39 over archive mean 56.95, n=33) and #4 in 1PP MAP-Elites (58.17 Normal / 55.72 Crawl, +1.70 over mean 56.47, n=26). Also present on certified anchors druid12_cave_ooze_shaper (69.3 PI) and Spring-Heeled Reaper (61.2-61.9 PI).",
+      "dna_delta_1pp": {
+        "delta_pi": 1.7,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_trait:1pp",
+        "empirical_proxy": "n=26 MAP-Elites cells; mean Normal PI 58.17 vs archive mean 56.47 (Crawl 55.72).",
+        "sample_count": 26,
+        "mean_normal_pi": 58.17,
+        "mean_crawl_pi": 55.72
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 2.39,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_trait:eitr",
+        "empirical_proxy": "n=33 MAP-Elites cells; mean Normal PI 59.35 vs archive mean 56.95 (Crawl 56.41).",
+        "sample_count": 33,
+        "mean_normal_pi": 59.35,
+        "mean_crawl_pi": 56.41
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Active at full +2 strength from Level 1 through Level 20 with zero scaling cliff. Only eclipsed in hyper-specialized Upper builds that need the Combat trait slot for Accelerated Drinker (Vivisectionist) or Defender of the Society (Archer/Swashbuckler).",
+      "verdict": "Best universal default trait in PF1e. Half of Improved Initiative for one trait slot, with flat value from Level 1 to Level 20 across every class and adventuring-day regime."
+    },
+    {
+      "name": "Wild Shape (Standard Beast & Elemental Forms)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Gives a 3/4-BAB caster all-day hour/level melee stats, Pounce (Dire Tiger), Flight (Air Elemental), and natural armor with zero gold spent on martial weapons. Protects low-op Druids from running out of spells in early dungeon crawls.",
+      "evidence_middle": "Standard 30 Druid 12 (std_27: Dire Tiger + Tiger Companion) scores 56.12 PI across all three regimes (0.0 volatility, ALL_DAY_WORKHORSE), 66.1 routine / 95.0 Pounce DPR, AC 28, and 0.0 encounters dry in Grueling Crawl while retaining full 6th-level Natural Spell casting and Heal.",
+      "evidence_upper": "Without specialized archetype/dip multipliers (such as Cave Druid Ooze + Unchained Monk 1), standard Beast Wild Shape plateaus softly after Level 14 because 3/4 BAB natural attacks lag Fighter/Vivisectionist DPR ceilings (130-155 DPR), pushing high-level Druids to pivot into 7th-9th level spellcasting (Shapechange, Heal, Sunburst).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_all_day_workhorse",
+        "empirical_proxy": "Not isolated in 15-chassis QD genome (which tests Cave Druid). Standard 30 Druid 12 achieves 56.12 PI with 0.0 volatility versus 49.16 mean Normal / 43.01 Crawl for non-Wild-Shape 9th-level casters (+13.11 Crawl PI lift over pure casters)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_all_day_workhorse",
+        "empirical_proxy": "Standard Beast/Elemental Wild Shape gains minor Power Attack / Risky Strike ease under EitR without changing its soft L14+ ceiling."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Unlocks at Druid Level 4 (1 hr/lvl), pairs with Natural Spell at Level 5, hits peak martial tempo at Level 6-8 (Large Dire Tiger Pounce / Huge Elemental), and tapers into a utility/mobility shell after Level 14.",
+      "verdict": "Textbook floor-raising mid-tier hero: turns a 9th-level caster into a zero-attrition all-day frontliner (+13.1 Crawl PI above pure 9th-level casters) while remaining balanced against upper-bound martial ceilings."
+    },
+    {
+      "name": "Unchained Monk 12 Chassis (Wis-to-AC + Flying Kick + Full-BAB Flurry)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Full BAB, d10 HD, good Fort/Ref, Improved Evasion, free Wis-to-AC, and pseudo-Pounce (Flying Kick) eliminate the classic Core Monk accuracy and move-and-full-attack failure modes.",
+      "evidence_middle": "Ranks #1 highest Normal Day PI in the entire Standard 30 benchmark (std_11: 62.75 PI across Short/Normal/Crawl, 0.0 volatility, ALL_DAY_WORKHORSE): 85.4 routine / 94.8 Ki-Flurry DPR, AC 29 (33 with 120-min Ki Barkskin), and 80.2 versatility_resilience (highest in Standard 30).",
+      "evidence_upper": "In the 14.35M QD archives, pure Zen Archer Monk hits 63.8 PI (1PP, HEALTHY_TABLE_VIABLE) and 65.5 PI (EitR, HIGH_OP_BORDERLINE) with low 2.0-2.2 volatility, but MAD across Str/Dex/Con/Wis and 2x Amulet of Mighty Fists pricing cap it ~6-10 PI below Fighter Archer (71.2) and Vivisectionist (74.8).",
+      "dna_delta_1pp": {
+        "delta_pi": -2.35,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_monk_zen_archer_1pp",
+        "empirical_proxy": "monk_zen_archer MAP-Elites (n=13): floor 46.4, mean 54.12 (-2.35 vs archive 56.47), ceiling 63.8 (per_chassis_best pure), vol 2.0. Standard 30 Unchained Monk 12 is #1 at 62.75 PI (+6.37 above Standard 30 mean 56.38)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -1.29,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_monk_zen_archer_eitr",
+        "empirical_proxy": "monk_zen_archer MAP-Elites (n=16): floor 42.3, mean 55.67 (-1.29 vs archive 56.95), ceiling 65.5 (pure), vol 2.2."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Functional Flurry from Level 1; leaps online at Level 5 (Flying Kick pseudo-Pounce) and surges at Level 11 (2nd bonus Flurry strike). Soft ceiling from MAD stat spread and expensive Amulet of Mighty Fists enchantments.",
+      "verdict": "King of the healthy Middle bound (#1 in Standard 30 at 62.75 PI with zero attrition) that stays cleanly below game-breaking ceilings due to MAD stat demands and unarmed weapon cost."
+    },
+    {
+      "name": "Rage & Superstition (Barbarian 12 / Invulnerable Rager)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Immediate Level 1 melee threat with free-action +4/+6 Str/Con, 40 ft move speed, d12 HD, and Invulnerable Rager DR/- that forgives poor positioning or weak AC investment in low-optimization games.",
+      "evidence_middle": "Ranks #3 in Standard 30 (std_04 Half-Orc Invulnerable Rager: 62.7 Short / 61.9 Normal / 61.2 Crawl PI, 1.51 vol, ALL_DAY_WORKHORSE): 84.2 raging / 128.7 hasted DPR, 203 raging HP, DR 6/-, and Will +14 (+19 vs spells/SLAs/Su via Superstition). Anchors role_skewed_all_martial_4 (70% 1PP roguelike clear).",
+      "evidence_upper": "QD per-chassis best reaches 68.0 PI in 1PP (Barbarian 10 / Fighter 2, +3.33 over pure 64.7) and 66.7 PI in EitR (pure), both HEALTHY_TABLE_VIABLE. However, invulnerable_rager_dr posts -3.82 (1PP) / -3.46 (EitR) DNA delta and 0.00% / 0.98% elite share because non-Lawful alignment strictly forbids Paladin 2 Divine Grace and Scaled Fist dips.",
+      "dna_delta_1pp": {
+        "delta_pi": -3.82,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:invulnerable_rager_dr",
+        "sample_count": 1093,
+        "elite_share_pct": 0.0,
+        "mean_normal_pi": 56.2,
+        "mean_crawl_pi": 54.54,
+        "breakout_rate_pct": 0.55,
+        "trap_rate_pct": 7.32,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -3.46,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:invulnerable_rager_dr",
+        "sample_count": 1030,
+        "elite_share_pct": 0.98,
+        "mean_normal_pi": 57.41,
+        "mean_crawl_pi": 56.02,
+        "breakout_rate_pct": 0.29,
+        "trap_rate_pct": 4.95,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online immediately at Level 1; scales smoothly via Superstition (L2), Spell Sunder (L6), Greater Rage (L11), Come and Get Me (L12), and Mighty Rage / DR 10/- (L20). Non-Lawful gate prevents cross-class Paladin 2 scaling.",
+      "verdict": "Premier Middle-bound frontline bruiser with huge HP/DR buffers and spell resistance via Superstition, naturally capped in the Upper bound by AC-penalty mechanics and non-Lawful alignment exclusion from Paladin 2."
+    },
+    {
+      "name": "Bane & Judgment (Inquisitor / Sanctified Slayer)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Swift-action flexible attack/damage/AC/save buffs (Judgment) plus on-demand Bane (+2 enhancement, +2d6 damage against any creature type) rescue 3/4-BAB accuracy and punch straight through varied monster DR.",
+      "evidence_middle": "Ranks #2 in Standard 30 (std_14 Inquisitor 12 Archer: 62.77 Short / 62.33 Normal / 62.06 Crawl PI, 0.71 vol, ALL_DAY_WORKHORSE): 119.4 Short / 115.8 Normal / 112.8 Crawl DPR (125.7 peak), +13 Initiative (Cunning Initiative), and Stalwart negating half-damage on Fort/Will saves. Strong even in tight 3-PC squads (balanced_3).",
+      "evidence_upper": "QD inquisitor_sanctified reaches 64.9 PI (1PP, Fighter 1 dip, 125.8 DPR) and 63.1 PI (EitR, pure, 139.3 DPR), both HEALTHY_TABLE_VIABLE, but shifts to FIFTEEN_MINUTE_NOVA (7.2-7.3 mean volatility) when pushed for maximum burst because Bane rounds (1/level) and short-duration spells thin out in 32-round Grueling Crawls.",
+      "dna_delta_1pp": {
+        "delta_pi": 0.51,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_inquisitor_sanctified_1pp",
+        "empirical_proxy": "inquisitor_sanctified MAP-Elites (n=24): floor 39.5, mean 56.98 (+0.51 vs archive 56.47), ceiling 64.9, mean vol 7.3. Standard 30 Inquisitor Archer is #2 at 62.33 PI (+5.95 above Standard 30 mean)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 0.66,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_inquisitor_sanctified_eitr",
+        "empirical_proxy": "inquisitor_sanctified MAP-Elites (n=24): floor 39.9, mean 57.61 (+0.66 vs archive 56.95), ceiling 65.2, mean vol 7.2."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Steady from Levels 1-4; spikes sharply at Level 5 (Bane), Level 8 (Second Judgment), and Level 12 (Greater Bane 4d6). Continues scaling cleanly to Level 20 via Exploit Weakness (L14), Third Judgment (L16), and 6th-level spells.",
+      "verdict": "Elite Middle-bound striker-hybrid (#2 in Standard 30) that delivers near-Fighter ranged DPR with superior saves and skills, bounded at the top by swift-action competition and finite Bane rounds in Grueling Crawls."
+    },
+    {
+      "name": "Fervor Swift Self-Buff (Warpriest)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Eliminates the classic Cleric 'waste Round 1 buffing' trap: casting Divine Favor, Shield of Faith, or Righteous Might as a swift action without provoking AoOs lets average players engage immediately and self-heal on demand.",
+      "evidence_middle": "Standard 30 Warpriest 12 (std_17: Falchion + Fate's Favored Divine Favor) scores 61.6 Short / 61.2 Normal / 60.7 Crawl PI (0.9 vol, ALL_DAY_WORKHORSE), 114.4 / 111.0 / 108.1 DPR, AC 28, Will +15, and 0.0 encounters dry. Ranks #5 in Standard 30 and outdamages standard 2H Fighter (111.0 vs 82.6 Normal DPR).",
+      "evidence_upper": "Remains a healthy workhorse rather than an upper-bound breaker because 6th-level spell cap, 3/4 BAB (offset by Fighter-equivalent bonus feats), and finite Fervor uses (1/2 level + Wis) prevent Vivisectionist-tier AC/miss breakouts.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_benchmark_vs_mean",
+        "empirical_proxy": "Not in 15-chassis QD genome. Standard 30 Warpriest 12 scores 61.2 Normal PI (+4.82 above Standard 30 mean 56.38) with 111.0 Normal DPR and only 0.9 regime volatility."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_benchmark_vs_mean",
+        "empirical_proxy": "Not in 15-chassis QD genome. Retains identical swift self-buff action economy under EitR 2021."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Comes online immediately at Level 2 (swift Divine Favor); scales smoothly through Level 20 via Sacred Weapon dice (up to 2d8), Fighter bonus combat feats, and 6th-level Cleric self-buffs (Righteous Might, Heal, Divine Power).",
+      "verdict": "Best self-contained action-economy gish feature in the Middle bound. Solves Round 1 buff tax cleanly from Level 2 to 20 without breaking game math."
+    },
+    {
+      "name": "Paced Standard Bombs (1-2 Touch-AC Bombs/Round + Debuff Discoveries)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Targets Touch AC, exploiting the empirically verified Bestiary 1-6 AC gap: 6.8 pts at CR 5-8 (19.2 vs 12.4), 11.4 pts at CR 9-12 (24.2 vs 12.8), and 16.3 pts at CR 13-16 (29.2 vs 12.8). Low-op players hit reliably where full-AC martials miss.",
+      "evidence_middle": "Standard 30 Paced Bomber (std_15 Elf Alchemist 12, 27 bombs/day via Elf FCB) scores 52.9 Short / 52.9 Normal / 47.4 Crawl PI (5.5 vol, ALL_DAY_WORKHORSE, AC 32, Ref +17/+19). Outscores Fast Bombs Nova by +13.6 Normal PI (52.9 vs 39.3) and +11.6 Crawl PI (47.4 vs 35.8) while delivering Blinding/Frost debuffs and Infusion extracts.",
+      "evidence_upper": "Pacing 1-2 bombs/round caps raw single-round DPR at 43.4 (Normal) / 35.9 (Crawl), well below Upper martial ceilings (115-155 DPR), so pure bomb-focused Alchemists shift into ranged debuff/control rather than DPR carries.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_vs_fast_bombs_ablation",
+        "empirical_proxy": "Paced Standard Bombs (std_15: 52.9 Normal / 47.4 Crawl, vol 5.5) beats Fast Bombs Nova (39.3 Normal / 35.8 Crawl, vol 18.4) by +13.6 Normal PI and +11.6 Crawl PI under strict daily bomb conservation."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_vs_fast_bombs_ablation",
+        "empirical_proxy": "Same +13.6 Normal / +11.6 Crawl PI advantage over EitR Fast Bombs Nova (39.3 Normal / 35.8 Crawl)."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Effective from Levels 1-2 with Precise Bombs; scales linearly to 10d6 + Force/Cursed/Blinding bombs and Persistent Mutagen (L14) through Level 20. Pair with Targeted Bomb Admixture (2nd extract) on solo bosses.",
+      "verdict": "Reliable, high-accuracy ranged debuff workhorse when paced at 1-2 bombs/round. Completely outperforms Fast Bombs nova in Normal Days and Grueling Crawls."
+    },
+    {
+      "name": "Sneak Attack & Debilitating Injury (Unchained Rogue / Slayer / Vivisectionist)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "High variance in low-op play: requires flanking or flat-footed setup and is completely negated by precision-immune enemies (oozes, elementals, incorporeal). Undertuned Rogues die rapidly in roguelike tests (26.7-26.9% KO rate).",
+      "evidence_middle": "Shines cleanly in coordinated Middle-bound parties: Standard 30 Unchained Rogue 12 (std_10: 59.88 PI, 0.0 vol, 73.4 routine / 100.0 flank DPR, Debilitating Injury Bewildered -2 AC to party / -6 AC vs Rogue) and Slayer 12 (std_09: 59.98 PI, 0.0 vol, 95.9 routine / 130.0 flank DPR) are zero-attrition workhorses.",
+      "evidence_upper": "Diverges dramatically by chassis: Unchained Rogue 3 multiclass dips fail (-7.45 1PP / -6.93 EitR vs pure), whereas Vivisectionist Alchemist stacks full 6d6 Sneak Attack onto Beast Shape natural-attack Pounce + Mutagen + AA to reach #1 QD chassis ceiling in both rulesets (75.7 1PP / 75.8 EitR, 150.7-154.9 DPR).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "chassis_split_vivisectionist_vs_urogue3",
+        "empirical_proxy": "Huge chassis divergence: alchemist_vivisectionist MAP-Elites mean 66.6 PI (ceiling 75.7, 19/50 1PP HOF), while split_urogue3 dip averages 48.1 PI (-7.45 vs pure). Standard 30 U.Rogue/Slayer score 59.88-59.98 PI."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "chassis_split_vivisectionist_vs_urogue3",
+        "empirical_proxy": "alchemist_vivisectionist MAP-Elites mean 66.8 PI (ceiling 75.8), while split_urogue3 averages 48.1 PI (-6.93 vs pure)."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Unchained Rogue spikes at Level 3 (Dex-to-damage) and Level 4 (Debilitating Injury); 3/4 BAB delays ITWF to L9 and GTWF to L15. Vivisectionist scales full 10d6 SA to Level 20 without sacrificing Alchemist spell/Mutagen power.",
+      "verdict": "Excellent zero-attrition Middle-bound striker mechanic when paired with Debilitating Injury or Slayer full BAB, and an Upper ceiling engine specifically on Vivisectionist natural-attack builds."
+    },
+    {
+      "name": "Studied Target (Slayer / Sanctified Slayer)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Unconditional, alignment-agnostic, creature-type-agnostic untyped attack, damage, and skill bonus (+1 to +5) with zero daily limit. Eliminates Ranger Favored Enemy guesswork for newer players.",
+      "evidence_middle": "Powers Standard 30 Slayer 12 (std_09 TWF Kukri) to 59.98 PI across Short/Normal/Crawl (0.0 volatility, ALL_DAY_WORKHORSE) with 95.9 routine / 130.0 full-flank DPR (highest zero-buff melee DPR among Standard 30 pure martials) and AC 28.",
+      "evidence_upper": "Combines with Inquisitor Bane on Sanctified Slayer (64.9 PI 1PP / 65.2 PI EitR ceiling), keeping healthy table balance without triggering upper-bound breakouts. High hit-count TWF Slayers still need aligned weapons/oils vs DR 10/-.",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_and_sanctified_slayer",
+        "empirical_proxy": "Standard 30 Slayer 12 scores 59.98 PI (+3.60 above Standard 30 mean 56.38) with 0.0 volatility and 95.9 routine DPR; QD inquisitor_sanctified reaches 64.9 PI ceiling."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "standard_30_and_sanctified_slayer",
+        "empirical_proxy": "QD inquisitor_sanctified reaches 65.2 PI ceiling in EitR MAP-Elites; EitR TWF compression reduces Slayer feat pressure."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online at Level 1 as a move action (free on Sneak Attack); hits major action-economy spike at Level 7 when it upgrades to a swift action (+2/+2 -> +3/+3 at L10 -> +5/+5 at L20). Scales smoothly to Level 20.",
+      "verdict": "Rock-solid, always-on Middle-bound offensive stabilizer. Trades Paladin Smite's massive burst spike for universal reliability against every alignment and creature type."
+    },
+    {
+      "name": "Witch & Shaman Hexes (Slumber / Evil Eye / Cackle-Chant / Misfortune)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Strongest Level 1-4 full-caster floor raiser in PF1e: unlimited Supernatural save-or-lose (Slumber) and debuffs (Evil Eye, Misfortune) rescue fragile early casters when 1st-level spell slots run dry after two rooms.",
+      "evidence_middle": "Both Standard 30 Witch 12 (std_21: 51.3 Short / 47.4 Normal / 41.6 Crawl PI, online L2, Split Hex Slumber/Misfortune DC 24) and Shaman 12 (std_29: 54.8 / 51.1 / 45.1 PI, +12 Init, DC 24 Evil Eye + Chant + Misfortune) maintain effective control through Grueling Crawls while ignoring the 29.66% Bestiary Spell Resistance rate.",
+      "evidence_upper": "Force-reroll mechanics break boss save math: dual_cursed_misfortune posts a massive 40.43% (1PP) / 38.43% (EitR) breakout rate in QD (ceiling 65.2 / 65.1 PI with Paladin 2 dip), even though solo-DPR scoring assigns it -5.44 / -6.33 solo DNA delta. Caveat: Slumber fails against mind-affecting/sleep-immune foes (undead, constructs, elves).",
+      "dna_delta_1pp": {
+        "delta_pi": -5.44,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:dual_cursed_misfortune",
+        "sample_count": 1071,
+        "elite_share_pct": 7.26,
+        "mean_normal_pi": 54.58,
+        "mean_crawl_pi": 50.21,
+        "breakout_rate_pct": 40.43,
+        "trap_rate_pct": 5.04,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -6.33,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:dual_cursed_misfortune",
+        "sample_count": 994,
+        "elite_share_pct": 7.17,
+        "mean_normal_pi": 54.54,
+        "mean_crawl_pi": 50.16,
+        "breakout_rate_pct": 38.43,
+        "trap_rate_pct": 5.03,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online at Levels 1-2 (Evil Eye, Slumber, Cackle); surges at Level 10 (Split Hex doubles target throughput) and scales to Level 20 via Major/Grand Hexes and 9th-level spells. At-will hexes suffer zero slot exhaustion.",
+      "verdict": "Best early-game caster floor raiser and Grueling Crawl stabilizer in PF1e. Supernatural SR bypass and Split Hex keep hexes relevant to Level 20, while Misfortune rerolls scale cleanly into Upper-bound boss encounters."
+    },
+    {
+      "name": "Channel Energy, Lay on Hands & Life Link (In-Combat Triage & Recovery)",
+      "kind": "class_feature",
+      "category": "floor_raising_mid_hero",
+      "evidence_lower": "Prevents TPK attrition spirals across multi-fight dungeons. In the 360-campaign roguelike, surviving squads burn 33.9-83.3 Cure Light Wounds wand charges per campaign between rooms, while undertuned teams without triage die in Act 1.",
+      "evidence_middle": "Action economy separates winners from traps: standard-action in-combat healing stalls tempo, whereas swift Lay on Hands + Fey Foundling (std_05 Paladin: 38.5 avg swift HP, 9/day) and passive Life Link + Quick Selective Channel (std_28 Life Oracle: 52.5/49.0/43.3 PI; std_26 Cleric: 52.2/48.6/42.8 PI) preserve offensive actions while keeping allies upright.",
+      "evidence_upper": "Fey Foundling (which amplifies Lay on Hands and self-healing by +2/die) posts +1.52 (1PP) / +1.29 (EitR) DNA delta with 41.91% (1PP) / 30.62% (EitR) elite share across 9,008-11,858 samples. Swift self-healing pairs with Paladin 2 dips to raise frontline effective HP without spending standard actions.",
+      "dna_delta_1pp": {
+        "delta_pi": 1.52,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:fey_foundling",
+        "sample_count": 11858,
+        "elite_share_pct": 41.91,
+        "mean_normal_pi": 61.54,
+        "mean_crawl_pi": 59.32,
+        "breakout_rate_pct": 18.24,
+        "trap_rate_pct": 2.49,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 1.29,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:fey_foundling",
+        "sample_count": 9008,
+        "elite_share_pct": 30.62,
+        "mean_normal_pi": 62.15,
+        "mean_crawl_pi": 60.61,
+        "breakout_rate_pct": 20.56,
+        "trap_rate_pct": 2.19,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Lay on Hands unlocks at Level 2 (swift self-heal), Life Link + Selective Channel online by Level 3, and Quick Channel online by Level 5. Scales cleanly through Level 20 alongside Heal and Mass Heal; out-of-combat recovery should stay on 750 gp CLW wands.",
+      "verdict": "High-value Middle-bound survival engine ONLY when compressed off the standard action (swift Lay on Hands, passive Life Link, Quick Channel). Standard-action in-combat cure casting remains an action-economy trap."
+    },
+    {
+      "name": "Paladin 2 Dip (Divine Grace Cross-Class Splashing)",
+      "kind": "dip",
+      "category": "ceiling_breaking_upper_enabler",
+      "evidence_lower": "Restricted to Lawful Good characters and punishes CHA-dumpers or INT-based full casters (ceteris paribus drops Exploiter Wizard by -2.76 PI due to lost 6th-level casting and low CHA).",
+      "evidence_middle": "Rarely needed at standard tables (0/30 Standard 30 builds dip Paladin 2), where single-class Cloak of Resistance + Indomitable Faith covers normal CR-12 save DCs cleanly.",
+      "evidence_upper": "Dominant cross-class dip across the entire 14.35M QD dataset: divine_grace_pal2 posts +2.75 (1PP, n=19,968, 39.27% elite share) and +2.84 (EitR, n=20,883, 38.76% elite share) DNA delta. Appears in 49/50 1PP Healthy Workhorses, 32/50 1PP HOF, 50/50 EitR HOF, and 50/50 EitR Healthy Workhorses. Ceteris paribus adds +7.17 PI to Dual-Cursed Oracle (min save 10->19), +5.31 PI to Inspired Blade Swashbuckler (min save 11->17), and +2.00 PI to 2H Fighter.",
+      "dna_delta_1pp": {
+        "delta_pi": 2.75,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:divine_grace_pal2",
+        "sample_count": 19968,
+        "elite_share_pct": 39.27,
+        "mean_normal_pi": 62.77,
+        "mean_crawl_pi": 60.88,
+        "breakout_rate_pct": 23.83,
+        "trap_rate_pct": 1.68,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 2.84,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:divine_grace_pal2",
+        "sample_count": 20883,
+        "elite_share_pct": 38.76,
+        "mean_normal_pi": 63.7,
+        "mean_crawl_pi": 61.85,
+        "breakout_rate_pct": 27.7,
+        "trap_rate_pct": 1.31,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Fully online after just 2 levels (Divine Grace + Lay on Hands + Smite 1/day + full BAB + heavy armor + martial weapons). Scales automatically with CHA headbands through Level 20 without ever taking Paladin 3.",
+      "verdict": "Single most pervasive cross-class upper-bound enabler in PF1e. Converts a 2-level Lawful Good dip into +5 to +9 on every saving throw plus full BAB and swift self-healing, dominating both 1PP and EitR leaderboards."
+    },
+    {
+      "name": "Opportune Parry & Riposte (Swashbuckler 12 / Inspired Blade)",
+      "kind": "class_feature",
+      "category": "ceiling_breaking_upper_enabler",
+      "evidence_lower": "Gives light-armored duelists immediate active melee negation from Level 1, though low-op players who burn their last Panache point lose Precise Strike (+level damage) and take -2 per size category penalty against Huge+ monsters.",
+      "evidence_middle": "Standard 30 Pure Swashbuckler 12 (std_12) scores 61.52 PI across all regimes (0.0 vol, ALL_DAY_WORKHORSE, #4 in Standard 30) with 85.8 base / 124.5 Riposte DPR, AC 31 / Touch 21, and 5 Panache + Combat Reflexes.",
+      "evidence_upper": "Posts +2.22 PI DNA delta in 1PP (37.58% breakout, 0.64% trap, n=4,218) and SURGES to +4.11 PI DNA delta in EitR (29.35% breakout, 0.22% trap, n=10,090) because EitR Risky Strike removes 1PP's Piranha Strike light-weapon block on Rapiers! Inspired Blade Swashbuckler 9-10 / Paladin 2 (/ Fighter 1) sweeps 50/50 EitR Hall of Fame (72.12-73.30 PI) and 50/50 EitR Healthy Workhorses (71.15-71.90 PI) at 132.8 DPR and 1.9 mean volatility.",
+      "dna_delta_1pp": {
+        "delta_pi": 2.22,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:swashbuckler_parry_finesse",
+        "sample_count": 4218,
+        "elite_share_pct": 5.94,
+        "mean_normal_pi": 62.24,
+        "mean_crawl_pi": 61.27,
+        "breakout_rate_pct": 37.58,
+        "trap_rate_pct": 0.64,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 4.11,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:swashbuckler_parry_finesse",
+        "sample_count": 10090,
+        "elite_share_pct": 7.17,
+        "mean_normal_pi": 64.97,
+        "mean_crawl_pi": 64.11,
+        "breakout_rate_pct": 29.35,
+        "trap_rate_pct": 0.22,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online at Level 1 (Inspired Blade grants Weapon Focus + Finesse Rapier + INT+CHA Panache); hits peak stride at Level 3 (Precise Strike) and Level 5 (15-20 Rapier crit Panache refill loop). Size penalties vs Huge+ bosses and 1H iterative cap create a soft late-game melee ceiling without Paladin 2 / Fighter 1 multiclassing.",
+      "verdict": "Top melee ceiling breaker under EitR 2021 (sweeping 100% of EitR HOF and Healthy Workhorses) and a high-breakout 1PP duelist engine. Strictly requires a light or one-handed piercing melee weapon (CEGAR Batch 2 sealed 2H/Longbow Parry)."
+    },
+    {
+      "name": "Alchemical Allocation (2nd-Level Extract Reusable Potion Engine)",
+      "kind": "class_feature",
+      "category": "ceiling_breaking_upper_enabler",
+      "evidence_lower": "Unused by casual low-op Alchemists who drink standard extracts and never invest in CL 12-20 masterwork potions (Barkskin +5, Greater Magic Fang +5, Displacement, Heroism, Shield of Faith +5).",
+      "evidence_middle": "Absent from Standard 30 (0/30 builds use AA loops), keeping std_15 Standard Bomber cleanly inside the healthy middle band (52.9 PI) without breaking WBL or spell-list boundaries.",
+      "evidence_upper": "#1 highest DNA delta in BOTH 1PP (+5.41 PI, mean 65.43, 52.09% breakout, 1.31% trap, n=3,667, TWEAK_OR_BAN_CANDIDATE) and EitR (+4.19 PI, mean 65.05, 54.86% breakout, 1.73% trap, n=3,354, TWEAK_OR_BAN_CANDIDATE). Powers Vivisectionist to #1 overall QD ceiling in both rulesets (75.7 1PP / 75.8 EitR, 150.7-154.9 DPR, 50% miss) and all 3 certified Valet/Vivisectionist Champions (71.7-72.6 PI). Cross-class Alchemist 4 dip drops to +0.97 (1PP) / -0.98 (EitR) due to strict 2nd-level extract slot conservation and 4-level chassis dilution.",
+      "dna_delta_1pp": {
+        "delta_pi": 5.41,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:alchemical_allocation",
+        "sample_count": 3667,
+        "elite_share_pct": 22.77,
+        "mean_normal_pi": 65.43,
+        "mean_crawl_pi": 58.14,
+        "breakout_rate_pct": 52.09,
+        "trap_rate_pct": 1.31,
+        "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 4.19,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:alchemical_allocation",
+        "sample_count": 3354,
+        "elite_share_pct": 22.48,
+        "mean_normal_pi": 65.05,
+        "mean_crawl_pi": 57.94,
+        "breakout_rate_pct": 54.86,
+        "trap_rate_pct": 1.73,
+        "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Unlocks at Alchemist Level 4 (2nd-level extract); scales explosively as WBL buys permanent high-CL potions (e.g., CL 12 Barkskin +5, CL 15 Greater Magic Fang, Displacement) reused daily via 2nd-level slots and Boro Beads through Level 20. Moderate Crawl attrition (-7.0 to -7.4 PI) as 2nd-level extract slots deplete.",
+      "verdict": "Most potent single class-feature ceiling breaker in the 14.35M QD search (#1 DNA delta in both 1PP and EitR). Converts one-shot potion gold into permanent reusable multi-class buff access, making it a primary GM tweak/ban candidate."
+    },
+    {
+      "name": "Accelerated Drinker (Move-Action Combat Potion Economy)",
+      "kind": "trait",
+      "category": "ceiling_breaking_upper_enabler",
+      "evidence_lower": "Literally a dead trait on non-potion builds and raw Alchemist extracts per Paizo FAQ 2013 (extracts are NOT potions). Ceteris paribus drops non-potion Fighter 2H (-0.12 PI), Exploiter Wizard (-0.12 PI), and Paladin (-0.51 PI).",
+      "evidence_middle": "Unused in Standard 30 (0/30 builds), where standard tables rely on pre-combat long buffs and spells rather than mid-combat potion drinking.",
+      "evidence_upper": "#2 highest DNA delta in 1PP (+4.68 PI, 56.04% breakout rate, 19.47% elite share, n=2,079, TWEAK_OR_BAN_CANDIDATE) and #3 in EitR (+3.55 PI, 50.83% breakout rate, 22.80% elite share, n=2,603, TWEAK_OR_BAN_CANDIDATE) when strictly gated to actual combat-potion users. Present in 19/50 1PP HOF and all 3 certified Valet/Vivisectionist Champions (71.7-72.6 PI), cutting mid-combat Displacement/Shield of Faith action tax in half.",
+      "dna_delta_1pp": {
+        "delta_pi": 4.68,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:accelerated_drinker",
+        "sample_count": 2079,
+        "elite_share_pct": 19.47,
+        "mean_normal_pi": 64.7,
+        "mean_crawl_pi": 58.39,
+        "breakout_rate_pct": 56.04,
+        "trap_rate_pct": 5.82,
+        "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 3.55,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:accelerated_drinker",
+        "sample_count": 2603,
+        "elite_share_pct": 22.8,
+        "mean_normal_pi": 64.41,
+        "mean_crawl_pi": 57.82,
+        "breakout_rate_pct": 50.83,
+        "trap_rate_pct": 2.77,
+        "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Active from Level 1 whenever holding a potion in hand, but only becomes game-warping from Level 4+ once paired with Alchemical Allocation and Sipping Jacket / Displacement potions. Zero value without combat potions.",
+      "verdict": "Textbook upper-bound combo enabler: zero benefit on standard builds (strictly barred from Alchemist extracts), but a top-3 TWEAK_OR_BAN_CANDIDATE breakout multiplier when paired with Alchemical Allocation potion engines."
+    },
+    {
+      "name": "Hedge Magician (+ Craft Wondrous Item / Valet Familiar Crafting Engine)",
+      "kind": "trait",
+      "category": "ceiling_breaking_upper_enabler",
+      "evidence_lower": "Gives 0 gp and -0.19 PI ceteris paribus on non-crafters or campaigns without downtime. Across general QD builds that spend feats poorly on crafting, craft_cost_trait posts -0.65 (1PP) / -0.54 (EitR) mean DNA delta.",
+      "evidence_middle": "Unused in Standard 30 (0/30 builds), keeping standard table gear strictly anchored at 1.0x WBL (108,000 gp at L12) without downtime economy distortion.",
+      "evidence_upper": "When paired with Craft Wondrous Item (present in 49.83% 1PP / 57.98% EitR of elites), Master Craftsman, and Valet Tumor Familiar (4x speed = 4,000 gp/day), Hedge Magician (-5% cost) unlocks ~1.93x effective WBL on all 3 certified Valet Vivisectionist Champions (72.0 PI 1PP / 72.6 PI EitR, economy_leverage 67.29) and adds +1,550 to +1,625 gp effective market value ceteris paribus on CWI crafters.",
+      "dna_delta_1pp": {
+        "delta_pi": -0.65,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:craft_cost_trait",
+        "sample_count": 4559,
+        "elite_share_pct": 13.53,
+        "mean_normal_pi": 59.37,
+        "mean_crawl_pi": 57.59,
+        "breakout_rate_pct": 11.14,
+        "trap_rate_pct": 5.51,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -0.54,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:craft_cost_trait",
+        "sample_count": 4480,
+        "elite_share_pct": 12.38,
+        "mean_normal_pi": 60.32,
+        "mean_crawl_pi": 58.67,
+        "breakout_rate_pct": 19.49,
+        "trap_rate_pct": 5.76,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Comes online at Level 3-5 with Craft Wondrous Item (or Level 5+ Master Craftsman for non-casters); scales proportionally with WBL all the way to Level 20. Completely gated by GM downtime availability.",
+      "verdict": "Campaign-downtime-gated WBL multiplier. Harmless or suboptimal in isolation (-0.65/-0.54 DNA delta), but paired with Craft Wondrous Item and Valet Familiar it breaks WBL ceilings (~1.93x effective wealth) permanently across all regimes."
+    },
+    {
+      "name": "Cave Druid Ooze Wild Shape (Archetype + Unchained Monk 1 Pairing)",
+      "kind": "archetype",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Severe build-execution trap if built naively: Cave Druid delays Wild Shape to Level 6 and Ooze Shape to Level 10 (sealed in CEGAR Batch 2). In the 14.35M QD search (which omits WIS-to-AC Unchained Monk 1 + Strong Jaw + Companion), cave_druid_ooze_shape has the WORST DNA delta in both 1PP (-10.23, 17.52% trap rate) and EitR (-11.08, 19.96% trap rate), and dipping 4 levels (split_alchemist4) crashes PI by -8.80 (55.7 -> 46.9) by losing Ooze Shape entirely.",
+      "evidence_middle": "Even a pure Level 12 Cave Druid without WIS-to-AC or Strong Jaw stalls at 55.7 PI (46.8 DPR, AC 25), trailing standard Druid 12 (std_27: 56.12 PI, 66.1 DPR, AC 28) because ooze forms lose armor bonuses and multi-attack Pounce.",
+      "evidence_upper": "When assembled with exact synergy \u2014 Half-Orc Sacred Tattoo + Fate's Favored + Unchained Monk 1 (WIS-to-AC) + Cave Druid 11 + Boon Companion + Strong Jaw + Vital Strike \u2014 certified anchor druid12_cave_ooze_shaper leaps +13.6 PI to 69.3 PI (67.7 Crawl, 1.6 vol), 124.7 DPR, AC 30 / Touch 22, saves +18/+14/+19, and 24/7 crit/sneak/poison immunity! In disprop_1carry_4_ooze roguelike ablation, removing Ooze Wild Shape crashes Act 1 clear 40% -> 20% and nodes 7.4 -> 4.5; in CR 12-14 all_verified_4 gauntlet it quadruples KOs (0.04 -> 0.17).",
+      "dna_delta_1pp": {
+        "delta_pi": -10.23,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:cave_druid_ooze_shape",
+        "sample_count": 1033,
+        "elite_share_pct": 10.89,
+        "mean_normal_pi": 49.79,
+        "mean_crawl_pi": 49.33,
+        "breakout_rate_pct": 0.0,
+        "trap_rate_pct": 17.52,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -11.08,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:cave_druid_ooze_shape",
+        "sample_count": 1007,
+        "elite_share_pct": 10.75,
+        "mean_normal_pi": 49.79,
+        "mean_crawl_pi": 49.31,
+        "breakout_rate_pct": 0.0,
+        "trap_rate_pct": 19.96,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Animal Companion carries Levels 1-5; Wild Shape unlocks late at Level 6 (Cave Druid delay) and Carnivorous Crystal Ooze Shape unlocks at Druid 10 (character Level 11 with Monk 1 dip). Peaks in melee at L15 (42d8 Strong Jaw Improved Vital Strike = 163.1 DPR) before pivoting to crit-immune 9th-level casting at L18-20.",
+      "verdict": "Sharpest execution-dependent split in PF1e: worst trap in naive QD (-10.23/-11.08 DNA delta), yet a 69.3 PI all-axis healthy titan when paired specifically with Unchained Monk 1 WIS-AC, Strong Jaw, Vital Strike, and Boon Companion."
+    },
+    {
+      "name": "Swashbuckler 1 Dip (Standalone Cross-Class Splash)",
+      "kind": "dip",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Strict weapon and stat gate: Opportune Parry & Riposte ONLY works with light or one-handed piercing melee weapons (CEGAR Batch 2 blocked 2H Falchions and Longbows). Without CHA investment, a 1-level dip gives only 1 Panache.",
+      "evidence_middle": "Standalone dip_swashbuckler1 (without Paladin 2) underperforms pure builds across MAP-Elites: averages 51.9 PI (1PP, -6.12 vs pure across shared chassis, -11.59 ceiling) and 53.5 PI (EitR, -3.40 vs pure). Ceteris paribus drops Fighter Archer (-0.84), Fighter 2H (-1.09), Dual-Cursed Oracle (-1.34), and Vivisectionist (-4.03).",
+      "evidence_upper": "Becomes valuable ONLY in two specific contexts: (1) paired with Paladin 2 on Fighter/2H builds as dbl_swash1_pal2 to patch Reflex saves (+2 base Ref + full BAB, pushing Fighter Archer +1.40 PI to 71.15 and Fighter 2H +2.90 PI to 68.7), or (2) on dedicated CHA-invested light/1H piercing duelists who invest in Fencing Grace and Panache refill.",
+      "dna_delta_1pp": {
+        "delta_pi": -6.12,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:1pp",
+        "empirical_proxy": "n=9 builds across 4 shared chassis; mean delta vs pure -6.12 PI, ceiling delta -11.59 PI.",
+        "sample_count": 9,
+        "shared_chassis_count": 4,
+        "ceiling_delta_vs_pure": -11.59
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -3.4,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:eitr",
+        "empirical_proxy": "n=6 builds across 3 shared chassis; mean delta vs pure -3.40 PI, ceiling delta -9.60 PI.",
+        "sample_count": 6,
+        "shared_chassis_count": 3,
+        "ceiling_delta_vs_pure": -9.6
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Front-loaded at Level 1 (+2 Reflex, full BAB, Weapon Finesse, Parry/Riposte), with zero further scaling unless taking Swashbuckler 3+ for Precise Strike and Nimble.",
+      "verdict": "Highly situational dip: actively loses -3.4 to -6.1 PI as a standalone splash on mismatched weapons or casters, but adds +1.4 to +2.9 PI as a Reflex-save + full-BAB rider paired with Paladin 2 on Fighter chassis."
+    },
+    {
+      "name": "Unarmored Stat-to-AC Dip (Unchained Monk 1 WIS-AC vs. Scaled Fist 1 CHA-AC)",
+      "kind": "dip",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Catastrophic trap on armored martials because Monk AC bonus disappears immediately in any armor or shield. Ceteris paribus crashes Paladin (-7.21 PI, AC 30->27, DPR 107->64), Fighter Archer (-6.61 PI, AC 28->23), Fighter 2H (-6.15 PI, AC 30->23), and Vivisectionist (-4.10 PI, AC 32->27). Overall scaled_fist_cha_ac DNA delta is -5.83 (1PP, 15.72% trap rate) and -4.69 (EitR, 8.41% trap rate).",
+      "evidence_middle": "Requires Lawful alignment plus high WIS (Unchained Monk 1) or CHA (Scaled Fist 1) and unarmored/polymorph AC synergy (Mage Armor or Bracers of Armor). Unused in Standard 30 single-class builds.",
+      "evidence_upper": "On matching unarmored stat-stacked chassis, delivers massive Touch AC and save resilience: Unchained Monk 1 WIS-to-AC unlocks AC 30 / Touch 22 on druid12_cave_ooze_shaper (69.3 PI), while Scaled Fist 1 CHA-to-AC lifts Dual-Cursed Oracle ceteris paribus by +1.63 PI (AC 26->29), Kensai Magus by +1.8 PI in EitR (65.7 PI), and Exploiter Wizard by +0.30 PI (61.5 PI).",
+      "dna_delta_1pp": {
+        "delta_pi": -5.83,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:scaled_fist_cha_ac",
+        "sample_count": 1247,
+        "elite_share_pct": 5.28,
+        "mean_normal_pi": 54.19,
+        "mean_crawl_pi": 51.31,
+        "breakout_rate_pct": 5.69,
+        "trap_rate_pct": 15.72,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -4.69,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:scaled_fist_cha_ac",
+        "sample_count": 1652,
+        "elite_share_pct": 4.23,
+        "mean_normal_pi": 56.18,
+        "mean_crawl_pi": 53.01,
+        "breakout_rate_pct": 4.36,
+        "trap_rate_pct": 8.41,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online immediately at Level 1 (+2/+2/+2 good saves, full BAB, Improved Unarmed Strike, Stunning Fist/bonus feat, and stat-to-AC + Touch AC). Scales passively with WIS/CHA headbands and Monk's Robe through Level 20.",
+      "verdict": "Textbook chassis-specific dip: destroys armored builds (-4.1 to -7.2 PI) and drags archive averages down (-5.83/-4.69), yet turns unarmored WIS/CHA casters and Wild Shapers into Touch-AC tanks."
+    },
+    {
+      "name": "Fighter 1 / Fighter 2 Dip (Bonus Combat Feats & Heavy Armor Proficiency)",
+      "kind": "dip",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Helps feat-starved martials qualify for combat chains early, but delays spellcasting and class features on casters and hybrids. Overall QD deduped pool delta for Fighter 1 vs pure is -3.02 PI (1PP) / -4.08 PI (EitR).",
+      "evidence_middle": "Ceteris paribus harms pure casters and scaling hybrids: Exploiter Wizard (-0.65 Ftr1 / -3.13 Ftr2), Vivisectionist (-1.02 / -1.20), and Paladin (-0.45 / -0.67). Unused in Standard 30 single-class tables.",
+      "evidence_upper": "Produces huge surgical gains on specific feat- or armor-starved chassis: Fighter 2 lifts Invulnerable Rager Barbarian +3.33 PI (64.7 -> 68.0, AC 23 -> 26, DPR 102.6 -> 111.0, 1PP per-chassis winner); Fighter 1 lifts Evangelist Cleric to 60.6-61.2 PI (per-chassis winner); and Swashbuckler 9 / Paladin 2 / Fighter 1 sweeps 45/50 EitR HOF (73.3 PI) and 45/50 EitR Healthy Workhorses!",
+      "dna_delta_1pp": {
+        "delta_pi": -3.02,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:1pp",
+        "empirical_proxy": "n=16 builds across 7 shared chassis; mean delta vs pure -3.02 PI, ceiling delta -2.80 PI.",
+        "sample_count": 16,
+        "shared_chassis_count": 7,
+        "ceiling_delta_vs_pure": -2.8
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -4.08,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:eitr",
+        "empirical_proxy": "n=18 builds across 7 shared chassis; mean delta vs pure -4.08 PI, ceiling delta -3.42 PI.",
+        "sample_count": 18,
+        "shared_chassis_count": 7,
+        "ceiling_delta_vs_pure": -3.42
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Front-loaded at Levels 1-2 (+1/+2 bonus combat feats, full BAB, +2/+3 Fort, heavy armor + martial weapons). Never take Fighter 2 on full casters unless targeting Eldritch Knight.",
+      "verdict": "Surgical chassis tool: net drag across generic builds (-3.0 to -4.1 PI), but an elite ceiling optimizer on armor-starved Barbarians (+3.33 PI), battle Clerics, and EitR Swashbuckler/Paladin hybrids."
+    },
+    {
+      "name": "Spell Combat & Spellstrike (Magus / Kensai)",
+      "kind": "class_feature",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "High complexity floor risk: incurs -2 attack penalty, requires Concentration checks (defensive casting), demands a free off-hand, and stalls completely if a low-op player loads only Shocking Grasp against electricity-immune foes.",
+      "evidence_middle": "Standard 30 Scimitar Magus 12 (std_13) hits 57.95 Short / 57.54 Normal / 57.27 Crawl PI (0.68 vol, ALL_DAY_WORKHORSE), 88.9 routine / 99.2 Shocking Grasp burst DPR, AC 28, and +13 Initiative by mixing Spell Combat Mirror Image/Shield with Magical Lineage Intensified Shocking Grasp.",
+      "evidence_upper": "QD Kensai Magus reaches 65.1 PI (1PP, pure, 87.2 DPR, AC 31) and 65.7 PI (EitR, Scaled Fist 1, 125.6 DPR, AC 31), both HEALTHY_TABLE_VIABLE, with 7.0-7.4 mean volatility and only 0 (1PP) / 1 (EitR) Upper-band archive cells. CEGAR Batch 2 sealed Barbarian Rage-casting on Kensai Magus.",
+      "dna_delta_1pp": {
+        "delta_pi": -2.84,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_magus_kensai_1pp",
+        "empirical_proxy": "magus_kensai MAP-Elites (n=39): floor 46.3, mean 53.63 (-2.84 vs archive 56.47), ceiling 65.1, mean vol 7.0, 0 Upper cells."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -1.77,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_magus_kensai_eitr",
+        "empirical_proxy": "magus_kensai MAP-Elites (n=39): floor 47.3, mean 55.18 (-1.77 vs archive 56.95), ceiling 66.8, mean vol 7.4, 1 Upper cell."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Light melee damage at Levels 1-2; comes online at Level 3 (Dervish Dance) and spikes at Level 5 (Intensified Shocking Grasp in 1st slot). Scales to Level 20 via Greater Spell Combat (L14) and Greater Spell Access (L19), requiring Frigid Touch / Force Punch fallbacks vs electricity immunity.",
+      "verdict": "Iconic action-economy gish engine that delivers strong single-target spikes and Mirror Image tempo in the Middle bound, while remaining balanced below Upper ceilings due to touch-spell attrition and resistance counterplay."
+    },
+    {
+      "name": "Kinetic Burn & Gather Power (Kineticist)",
+      "kind": "class_feature",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Unhealable nonlethal burn damage (level HP per burn point) severely punishes careless low-op players who overspend burn in early fights. At Level 15, 5 burn strips 39% of max HP (116/190 remaining, effective_hp_ratio 0.61).",
+      "evidence_middle": "When paced around 3 morning burn into Flesh of Stone + Supercharge zero-burn blasts, Standard 30 Earth/Air Kineticist 12 (std_24) achieves 54.69 PI across all regimes (0.0 volatility, ALL_DAY_WORKHORSE), 54.0 zero-burn / 81.0 Empowered DPR, DR 6/adamantine, Flight, and Fort +18 / Ref +16.",
+      "evidence_upper": "Tier-4 mechanics benchmark (pf1_tier4_mechanics_report.json) reveals sharp matchup polarity: at Level 15, physical composite move-Gather blast reaches 89.8 DPR (vs 53.9 simple), while energy touch blasts collapse from 53.9 to 20.9 DPR against SR 26. In Tier-4 Spatial Shapley, Kineticist lifts party win rate +33.3 pp vs High-AC Juggernauts, yet the Tier-4 specialist party trails the Core Fighter/Wizard/Cleric/Rogue party overall (41.7% vs 58.3% win rate).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "tier4_mechanics_and_spatial_shapley",
+        "empirical_proxy": "Standard 30 Kineticist scores 54.69 PI (0.0 vol). Tier-4 Shapley: +33.3 pp party win lift vs High-AC Juggernauts, but -16.7 pp overall specialist party win rate vs Core baseline; L15 energy DPR drops 53.9->20.9 vs SR 26."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "tier4_mechanics_and_spatial_shapley",
+        "empirical_proxy": "Kineticist blasts bypass standard weapon feat trees, showing minimal shift under EitR 2021."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "At-will ranged damage from Level 1; major efficiency spikes at Level 5 (Infusion Specialization 1 + Metakinesis Empower) and Level 11 (Supercharge enables 0-burn Composite Blasts). Scales to Level 20 via Wall, Deadly Earth, and Cloud infusions.",
+      "verdict": "Durable zero-attrition ranged specialist when respecting Gather Power and safe Elemental Overflow thresholds, but bounded by unhealable burn HP penalties, single-blast action rigidity, and SR against energy blasts."
+    },
+    {
+      "name": "Strong Jaw (Double Effective Size Dice for Natural Attacks)",
+      "kind": "spell",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Zero utility on manufactured-weapon martials or pure casters. Requires a natural-attack body (Wild Shape, Animal Companion, Eidolon, or Feral Mutagen) and a 4th-level Druid/Ranger/Hunter slot.",
+      "evidence_middle": "Doubles effective natural weapon damage dice (+2 size steps) for 1 min/lvl, boosting Standard 30 Dire Tiger Druid (std_27) and Big Cat Animal Companions during boss encounters without consuming extra rounds once pre-cast.",
+      "evidence_upper": "Primary offensive multiplier on certified anchor druid12_cave_ooze_shaper: lifts zero-spell Carnivorous Crystal Vital Strike slam from 72.3 DPR to 115.5-124.7 DPR at Level 12 (and scales to 42d8 / 163.1 DPR at Level 15!). In the CR 12-14 paired gauntlet on all_verified_4, stripping Strong Jaw lowers party HP remaining from 0.856 to 0.847 (-0.9 pp).",
+      "dna_delta_1pp": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "certified_cave_druid_and_gauntlet",
+        "empirical_proxy": "Boosts certified Cave Druid DPR from 72.3 to 115.5-124.7 (+60% to +72% DPR); CR 12-14 gauntlet ablation cuts all_verified_4 HP rem -0.9 pp (0.856->0.847)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": null,
+        "tracked_in_dna_table": false,
+        "source": "certified_cave_druid_and_gauntlet",
+        "empirical_proxy": "Identical +2 size-step natural-weapon scaling under EitR 2021."
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Unlocks at Druid Level 7 (character Level 8 with Monk 1 dip) and Hunter Level 10. 1 min/lvl duration covers 1-2 adjacent rooms; scales multiplicatively with Vital Strike and Improved Natural Attack through Level 20.",
+      "verdict": "Massive force multiplier strictly restricted to natural-attack chassis. Converts single-slam Ooze forms and Pounce big cats into Upper-bound damage dealers, while remaining irrelevant to weapon-wielding classes."
+    },
+    {
+      "name": "Fate's Favored (+ Half-Orc Sacred Tattoo / Divine Favor Synergy)",
+      "kind": "trait",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Complete dead trait on any character lacking luck bonuses. Ceteris paribus drops non-luck Fighter 2H by -0.51 PI and Vivisectionist by -1.07 PI. Across all QD builds, fates_favored posts -1.81 (1PP, 7.40% trap) and -1.98 (EitR, 5.60% trap) DNA delta because generic genomes lack luck sources.",
+      "evidence_middle": "Explodes in value on exact luck-bonus chassis in Standard 30: powers #2 Inquisitor Archer (std_14: 62.33 PI, Divine Favor), #3 Half-Orc Invulnerable Rager (std_04: 61.90 PI, Sacred Tattoo +2 all saves), and #5 Warpriest (std_17: 61.20 PI, swift +4/+4 Divine Favor). All 3 builds land in the top 5 of Standard 30!",
+      "evidence_upper": "Core defensive trait on certified anchor druid12_cave_ooze_shaper (69.3 PI, Half-Orc Sacred Tattoo -> permanent +2 luck to Fort/Ref/Will) and on QD EitR per-chassis winners Paladin Oath of Vengeance (70.8 PI), Invulnerable Rager (66.7 PI), and Zen Archer (65.5 PI). Ceteris paribus adds +0.20 PI on luck-compatible Paladin.",
+      "dna_delta_1pp": {
+        "delta_pi": -1.81,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:fates_favored",
+        "sample_count": 1933,
+        "elite_share_pct": 5.61,
+        "mean_normal_pi": 58.21,
+        "mean_crawl_pi": 56.27,
+        "breakout_rate_pct": 15.05,
+        "trap_rate_pct": 7.4,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -1.98,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:fates_favored",
+        "sample_count": 2784,
+        "elite_share_pct": 7.82,
+        "mean_normal_pi": 58.89,
+        "mean_crawl_pi": 57.19,
+        "breakout_rate_pct": 20.01,
+        "trap_rate_pct": 5.6,
+        "governance_tier": "HEALTHY_SYNERGY"
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Online immediately at Level 1 with Half-Orc Sacred Tattoo (+2 all saves all day) or Divine Favor (+2/+2 at L1, +4/+4 at L9). Zero scaling cap; worth +1 all saves on Jingasa/Luckstone even late game.",
+      "verdict": "Pure conditional synergy trait: trap/dead slot without luck bonuses (-1.81/-1.98 QD DNA delta), yet an S-tier flat multiplier on Half-Orcs (Sacred Tattoo), Warpriests, Inquisitors, and Archaeologist Bards."
+    },
+    {
+      "name": "Magical Lineage + Wayang Spellhunter (Dual-Trait -2 Metamagic Compression)",
+      "kind": "trait",
+      "category": "situational_chassis_specific",
+      "evidence_lower": "Completely useless on pure martials and non-metamagic builds: ceteris paribus drops Fighter 2H (-0.63 PI) and Vivisectionist (-1.34 PI). Across all QD builds (heavy martial share), magical_lineage_wayang posts -1.50 (1PP) / +0.34 (EitR) DNA delta.",
+      "evidence_middle": "Magical Lineage alone unlocks Intensified Shocking Grasp in a 1st-level slot for Standard 30 Magus (std_13: 57.54 PI, 99.2 burst DPR), while dual-trait compression enables certified anchor wizard12_metamagic_fireball_compressor (50.2 Short / 47.9 Normal / 41.0 Crawl PI, Empowered Maximized Fireball in a 6th-level slot).",
+      "evidence_upper": "Ceteris paribus lifts Exploiter Wizard DPR by +12.4% (55.8 -> 62.7 DPR, +0.17 PI over save traits) and scales metamagic blasters in the 360-campaign roguelike (all_verified_4 Metamagic Wizard casts Empowered Fireball in a 3rd-level slot from Level 6, driving 70% 1PP / 60% EitR 3-Act clear rates). Also stacks legally with Spell Perfection at L15.",
+      "dna_delta_1pp": {
+        "delta_pi": -1.5,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:magical_lineage_wayang",
+        "sample_count": 5016,
+        "elite_share_pct": 15.84,
+        "mean_normal_pi": 58.52,
+        "mean_crawl_pi": 56.11,
+        "breakout_rate_pct": 19.52,
+        "trap_rate_pct": 6.88,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": 0.34,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:magical_lineage_wayang",
+        "sample_count": 9247,
+        "elite_share_pct": 23.78,
+        "mean_normal_pi": 61.2,
+        "mean_crawl_pi": 59.42,
+        "breakout_rate_pct": 19.44,
+        "trap_rate_pct": 3.49,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Zero combat effect at Levels 1-2 until the signature spell and metamagic feats arrive (L3-5 for Magus Shocking Grasp, L6+ for Wizard Empowered Fireball); hits peak compression at Level 15 with Spell Perfection.",
+      "verdict": "Mandatory enabler for dedicated blaster-casters and Shocking Grasp Magi (+12.4% Wizard DPR, -2 slot compression), but a wasted trait slot on martials and pure non-metamagic controllers."
+    },
+    {
+      "name": "Mutagen Dip (Alchemist 1-2 10-min/lvl Clock vs. Full Alchemist)",
+      "kind": "dip",
+      "category": "pacing_regime_trap",
+      "evidence_lower": "Classic spreadsheet-vs-table trap sealed in CEGAR Batch 1: a 1-level Alchemist dip grants ONLY a 10-minute Mutagen (1 encounter, NOT carried across dungeon travel!). Across QD builds, mutagen has near-zero/negative DNA delta (+0.06 1PP, -1.10 EitR) and 5.84-6.52% trap rate despite appearing in 43-45% of elites.",
+      "evidence_middle": "In MAP-Elites, dip_alchemist1 averages 8.3 (1PP) / 6.5 (EitR) volatility and dip_alchemist2 hits 11.8 (1PP) / 7.2 (EitR) volatility. Ceteris paribus on Fighter Archer, Alchemist 1-2 dips LOSE -1.46 to -1.69 PI (vol triples from 1.1 to 2.5-2.8); on Swashbuckler they LOSE -1.19 to -4.42 PI while cutting Will save to +9.",
+      "evidence_upper": "Splits sharply between dip and full class: Alchemist 2 dip works narrowly on Oath of Vengeance Paladin (+2.63 PI, 68.2 -> 70.9, AC 30->32, vol 0.0->1.8), while FULL Alchemist 12 gets a 120-minute Greater Mutagen (+6/+4/+4 NA) that survives multi-room wings and powers Vivisectionist (74.8 PI) and std_15 Bomber (AC 32).",
+      "dna_delta_1pp": {
+        "delta_pi": 0.06,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:mutagen",
+        "sample_count": 10194,
+        "elite_share_pct": 44.55,
+        "mean_normal_pi": 60.08,
+        "mean_crawl_pi": 55.6,
+        "breakout_rate_pct": 23.37,
+        "trap_rate_pct": 5.84,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -1.1,
+        "tracked_in_dna_table": true,
+        "source": "cross_class_brokenness_dna:mutagen",
+        "sample_count": 9117,
+        "elite_share_pct": 43.32,
+        "mean_normal_pi": 59.77,
+        "mean_crawl_pi": 55.35,
+        "breakout_rate_pct": 24.55,
+        "trap_rate_pct": 6.52,
+        "governance_tier": "FORCE_MULTIPLIER_WATCH"
+      },
+      "regime_sensitivity": "high_burnout",
+      "online_and_cap_note": "10 min/lvl scaling means Level 1-2 dips expire after a single fight (1-hour re-brew required) and suffer heavy Grueling Crawl decay; full Alchemist solves duration by Level 6+ (1 hr) and Level 12 (2 hrs) -> Persistent Mutagen at L14 (1 hr/lvl).",
+      "verdict": "Pacing regime trap as a 1-2 level dip: looks huge in 1-fight Short Day sheets (+4 Str/Dex, +2 NA), but collapses in Normal/Crawl days under strict 10-min/lvl duration and -2 mental save penalty. Full Alchemist 12 avoids the trap."
+    },
+    {
+      "name": "Fast Bombs Nova (5-6 Bombs/Round TWF + Rapid Shot)",
+      "kind": "class_feature",
+      "category": "pacing_regime_trap",
+      "evidence_lower": "Most extreme 15-minute-adventuring-day collapse in the entire benchmark. Certified anchors alchemist12_fast_bombs_nova (1PP) and alchemist12_fast_bombs_eitr (EitR) are formally classified UNDERPOWERED_TRAP / FIFTEEN_MINUTE_NOVA with only 3.8 sustainable rounds/day (<6.0 floor failure) out of a 22-bomb daily pool.",
+      "evidence_middle": "Scores 54.2 PI (100.22 DPR, HEALTHY_TABLE_VIABLE) in Short Day (6 rounds), then craters -18.4 points to 39.29 Normal (42.39 DPR) and 35.8 Grueling Crawl (26.48 DPR \u2014 a 74% DPR collapse with 7.04/8 encounters completely dry!). Loses by -13.6 Normal PI and -11.6 Crawl PI to Paced Standard Bombs (std_15: 52.9 / 47.4).",
+      "evidence_upper": "In the 14.35M QD search, alchemist_grenadier shows the HIGHEST regime volatility of all 15 chassis: 17.7 mean vol in 1PP and 17.6 mean vol in EitR! Its per-chassis best spikes to 69.6-70.0 in Short Day (COMICALLY_OP_OUTLIER), then plunges -24.3 to -24.7 points to 45.3-45.4 in Grueling Crawl.",
+      "dna_delta_1pp": {
+        "delta_pi": -7.57,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_alchemist_grenadier_1pp",
+        "empirical_proxy": "alchemist_grenadier MAP-Elites (n=36): mean Normal 48.90 (-7.57 vs archive 56.47), ceiling 56.0, mean vol 17.7! Certified anchor crashes 54.2 Short -> 39.3 Normal -> 35.8 Crawl (74% DPR collapse, 7.04/8 rooms dry).",
+        "mean_volatility": 17.7,
+        "short_to_crawl_drop": 18.4
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -7.96,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_chassis_alchemist_grenadier_eitr",
+        "empirical_proxy": "alchemist_grenadier MAP-Elites (n=36): mean Normal 48.99 (-7.96 vs archive 56.95), ceiling 56.5, mean vol 17.6! Short 70.0 -> Crawl 45.4 (-24.6 pts).",
+        "mean_volatility": 17.6,
+        "short_to_crawl_drop": 18.4
+      },
+      "regime_sensitivity": "high_burnout",
+      "online_and_cap_note": "Unlocks at Alchemist Level 8 (Fast Bombs discovery); immediately empties an entire day's bomb pool in 3.5-4.0 rounds once paired with Rapid Shot + TWF/ITWF. Viable ONLY if held strictly in reserve for 1-round boss kills while pacing 1-2 bombs/rd normally.",
+      "verdict": "Poster child of the PF1e pacing regime trap. Delivers exhilarating 1-fight Touch-AC burst (100+ DPR) that fools white-room DPR spreadsheets, then leaves the PC functionally empty for 7 of 8 encounters in real dungeon crawls."
+    },
+    {
+      "name": "Barbarian 1 Dip (4+Con Rounds/Day Rage Splash)",
+      "kind": "dip",
+      "category": "pacing_regime_trap",
+      "evidence_lower": "Grants only 4 + Con mod (~6-7) rounds/day of Rage, inflicts post-combat Fatigue, reduces AC by -2, blocks spellcasting and Concentration skills (CEGAR Batch 2 sealed Rage-casting on Kensai Magus), and forces non-Lawful alignment.",
+      "evidence_middle": "Across MAP-Elites, actual barbarian1 dips average 49.4 PI in 1PP (-5.18 mean / -8.11 ceiling vs pure; 8.2 volatility, n=12) and 53.3 PI in EitR (-3.14 mean / -7.84 ceiling vs pure; 6.0 volatility, n=8). Only helps pure non-Lawful 2H Fighters ceteris paribus (+1.49 PI, DPR 127.5 -> 144.3) while failing to unlock Extra Rage Power scaling.",
+      "evidence_upper": "Strictly dominated in the Upper bound because non-Lawful alignment permanently locks out Paladin 2 Divine Grace (+2.75/+2.84 DNA delta) and Monk 1 dips, while 6-7 daily Rage rounds collapse across 16-round Normal Days and 32-round Grueling Crawls. Ceteris paribus loses -1.58 PI on Vivisectionist and -0.68 PI on Wizard.",
+      "dna_delta_1pp": {
+        "delta_pi": -5.18,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:1pp",
+        "empirical_proxy": "n=12 builds across 6 shared chassis; mean delta vs pure -5.18 PI, ceiling delta -8.11 PI.",
+        "sample_count": 12,
+        "shared_chassis_count": 6,
+        "ceiling_delta_vs_pure": -8.11
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -3.14,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:eitr",
+        "empirical_proxy": "n=8 builds across 5 shared chassis; mean delta vs pure -3.14 PI, ceiling delta -7.84 PI.",
+        "sample_count": 8,
+        "shared_chassis_count": 5,
+        "ceiling_delta_vs_pure": -7.84
+      },
+      "regime_sensitivity": "high_burnout",
+      "online_and_cap_note": "Gives +4 Str/+4 Con/+2 Will/+10 ft speed for ~6-7 rounds/day at Level 1, then never scales in rounds, Rage Powers, or Greater Rage while permanently blocking Lawful dips.",
+      "verdict": "Short-day pacing trap as a 1-level dip (-5.18 1PP / -3.14 EitR vs pure). Runs dry after two encounters, blocks casting and Lawful dips, and is strictly inferior to either full Barbarian 12 or Fighter/Paladin dips."
+    },
+    {
+      "name": "One-Shot Combat Potion Spam (Non-AA Gold-Bleed Strategy)",
+      "kind": "archetype",
+      "category": "universally_bad_or_trap",
+      "evidence_lower": "Destroys party wealth and action economy simultaneously: drinking paid Displacement (750 gp) and Shield of Faith (300 gp) potions every fight without Alchemical Allocation burns >100% of encounter loot and imposes a 6-12% mid-combat action-economy DPR tax.",
+      "evidence_middle": "Calibration anchor CALIB_ONE_SHOT_POTION_BURNER is formally flagged UNDERPOWERED_TRAP / GOLD_BLEED_BURNER, crashing -22.48 to -23.68 PI from Short Day to Grueling Crawl! Excluded by rule from top_50_healthy_workhorses.",
+      "evidence_upper": "In EitR MAP-Elites, one_shot_potion_spam (n=40) averages only 55.04 Normal / 49.91 Crawl PI (-1.91 vs archive mean, 8.52 vol, 16/40 UNDERPOWERED_TRAP cells vs only 3 Upper cells); in 1PP (n=39) it drops to 51.73 Crawl (8.12 vol, 10/39 traps). Strictly dominated by either permanent Big Six gear or Alchemical Allocation.",
+      "dna_delta_1pp": {
+        "delta_pi": 0.12,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_consumable_one_shot_potion_spam_1pp",
+        "empirical_proxy": "n=39 MAP-Elites cells: Short 59.85 -> Normal 56.58 -> Crawl 51.73 (vol 8.12, 10/39 traps). Calibration trap CALIB_ONE_SHOT_POTION_BURNER drops -22.48 to -23.68 PI (GOLD_BLEED_BURNER).",
+        "crawl_pi": 51.73,
+        "volatility": 8.12
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -1.91,
+        "tracked_in_dna_table": false,
+        "source": "map_elites_consumable_one_shot_potion_spam_eitr",
+        "empirical_proxy": "n=40 MAP-Elites cells: Short 58.43 -> Normal 55.04 (-1.91 vs archive) -> Crawl 49.91 (vol 8.52, 16/40 traps).",
+        "crawl_pi": 49.91,
+        "volatility": 8.52
+      },
+      "regime_sensitivity": "high_burnout",
+      "online_and_cap_note": "Fails at every level: unaffordable at Levels 1-6 (750 gp potion > entire encounter share), and obsolete at Levels 7-20 compared to spellcasting, permanent Big Six items, or reusable Alchemical Allocation.",
+      "verdict": "Universally bad gold-bleed trap across all bounds. Burning single-use mid-tier combat potions bankrupts WBL and loses standard actions without matching permanent items or AA loops."
+    },
+    {
+      "name": "Unchained Rogue 3 Dip (Multiclass Finesse-Training Splash)",
+      "kind": "dip",
+      "category": "universally_bad_or_trap",
+      "evidence_lower": "WORST multiclass dip in the entire 14.35M QD dataset. Spending 3 levels for Dex-to-damage and 2d6 Sneak Attack sacrifices 1 BAB, 3 levels of primary class scaling/casting, and Fort/Will saves when a single feat (Fencing Grace, Slashing Grace, or Dervish Dance) grants Dex-to-damage at Level 1-3.",
+      "evidence_middle": "In 1PP MAP-Elites (n=10), split_urogue3 averages 48.1 Normal / 45.9 Crawl PI with 7/10 lower-band UNDERPOWERED_TRAP cells, 0 Middle cells, and 0 Upper cells (-7.45 mean / -13.12 ceiling vs pure across 5 shared chassis).",
+      "evidence_upper": "Identical collapse under EitR 2021 (n=10): averages 48.1 Normal / 45.5 Crawl PI with 6/10 traps, 0 Upper cells, and -6.93 mean / -12.92 ceiling delta vs pure (crashing Monk Zen Archer by -21.6 PI and Mutation Warrior by -17.7 PI). Even more obsolete under EitR where Weapon Finesse is free!",
+      "dna_delta_1pp": {
+        "delta_pi": -7.45,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:1pp",
+        "empirical_proxy": "n=10 builds across 5 shared chassis; mean delta vs pure -7.45 PI, ceiling delta -13.12 PI.",
+        "sample_count": 10,
+        "shared_chassis_count": 5,
+        "ceiling_delta_vs_pure": -13.12
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -6.93,
+        "tracked_in_dna_table": false,
+        "source": "qd_deduped_within_chassis_vs_pure:eitr",
+        "empirical_proxy": "n=10 builds across 5 shared chassis; mean delta vs pure -6.93 PI, ceiling delta -12.92 PI.",
+        "sample_count": 10,
+        "shared_chassis_count": 5,
+        "ceiling_delta_vs_pure": -12.92
+      },
+      "regime_sensitivity": "moderate",
+      "online_and_cap_note": "Delays core build power for 3 full levels (online L3-5) only to deliver Dex-to-damage that 1 feat replicates at zero level cost, permanently capping primary class features and spell levels.",
+      "verdict": "Universally bad multiclass trap in both 1PP and EitR (-6.93 to -7.45 mean PI, -13 PI ceiling loss, 0 Upper builds). Play Unchained Rogue 12 cleanly (std_10: 59.88 PI) or take a single Dex-to-damage feat \u2014 never dip Rogue 3."
+    },
+    {
+      "name": "11-Class Multiclass Save-Dip Stacking (Franken-Save Monoculture)",
+      "kind": "dip",
+      "category": "universally_bad_or_trap",
+      "evidence_lower": "Extreme white-room parody trap that exploits CRB p. 30's +2 first-level good-save multiclass stacking at the cost of total combat irrelevance: loses iterative BAB (+6 at L12 vs +12), armor synergy, class features, and spell progression.",
+      "evidence_middle": "Z3+Lean certified anchor l12_11class_franken_save_dip (Paladin 2 + 10 one-level dips) formally proves the trap: despite +96 combined saves (Fort +37 / Ref +28 / Will +31; +69 under Fractional Base Bonuses), overall PI collapses to 36.29 (SKEWED_SPECIALIST) with 1.86 DPR (84.5-round solo TTK!) and AC 12.",
+      "evidence_upper": "Even though saves hit a 94.72 ceiling breakout (95% pass rate vs DC 21, failing only on Natural 1), enemies simply ignore the 1.86-DPR character and kill the other 3 party members. Proves that one-axis extreme optimization without offense or defense floors fails at every table tier.",
+      "dna_delta_1pp": {
+        "delta_pi": -20.09,
+        "tracked_in_dna_table": false,
+        "source": "certified_anchor_l12_11class_franken_save_dip",
+        "empirical_proxy": "Scores 36.29 PI (-20.09 below Standard 30 mean 56.38): offense axis 1.30 (1.86 DPR, 84.5-rd TTK), AC 12, saves axis 94.72 (+96 combined saves vs +69 Fractional)."
+      },
+      "dna_delta_eitr": {
+        "delta_pi": -20.09,
+        "tracked_in_dna_table": false,
+        "source": "certified_anchor_l12_11class_franken_save_dip",
+        "empirical_proxy": "EitR feat relief does not rescue BAB +6 or 1.86 DPR across 11 one-level classes."
+      },
+      "regime_sensitivity": "flat",
+      "online_and_cap_note": "Never comes online offensively at any level from 1 to 20. Demonstrates why Pathfinder Unchained p. 88 Fractional Base Bonuses (+27 combined save inflation removed) fixes multiclass save math cleanly.",
+      "verdict": "Universally bad trap benchmark proving that over-dipping destroys a character. Limit dips to 1-2 high-synergy levels (such as Paladin 2 or Unchained Monk 1) that preserve primary offense and scaling."
+    }
+  ]
+}

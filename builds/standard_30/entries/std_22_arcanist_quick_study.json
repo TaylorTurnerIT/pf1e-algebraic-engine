@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_22_arcanist_quick_study",
+  "name": "Quick Study Exploiter (Arcanist 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Prepared-Spontaneous Versatile Controller",
+  "tags": [
+    "arcanist",
+    "quick-study",
+    "potent-magic",
+    "dimensional-slide",
+    "controller",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Arcanist 12 leveraging Quick Study, Potent Magic (+2 DC or +2 CL), and Dimensional Slide (120 ft no-AoO teleport) to combine Wizard spellbook breadth with Sorcerer spontaneous slot flexibility, Persistent control spells, and Winged Boots mobility.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:arcanist": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "int": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 18,
+    "wis": 10,
+    "cha": 12
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "int": 6,
+    "con": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to seize turn-1 battlefield control"
+    },
+    {
+      "level": 1,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC on Conjuration control spells (Human bonus feat)"
+    },
+    {
+      "level": 3,
+      "feat": "Extra Arcanist Exploit",
+      "purpose": "Brings Potent Magic, Quick Study, and Dimensional Slide online together by Level 3"
+    },
+    {
+      "level": 5,
+      "feat": "Toughness",
+      "purpose": "+12 HP durability buffer at Level 12"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL checks vs SR (+16 total with Potent Magic)"
+    },
+    {
+      "level": 9,
+      "feat": "Greater Spell Focus",
+      "purpose": "+2 total Save DC on Conjuration spells"
+    },
+    {
+      "level": 11,
+      "feat": "Persistent Spell",
+      "purpose": "Force double saving throws on high-impact control spells"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Knowledge (planes)": 12,
+    "Perception": 12,
+    "Fly": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "int": 6
+      },
+      "notes": "Raises Int to 27 (+8 mod) for Save DCs and bonus daily slots"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Winged Boots",
+      "slot": "feet",
+      "cost_gp": 16000,
+      "notes": "3/day Fly (5 min/use) to complement Dimensional Slide kiting"
+    },
+    {
+      "name": "Metamagic Rod, Persistent, Lesser",
+      "slot": "slotless",
+      "cost_gp": 9000,
+      "notes": "3/day Persistent on <= 3rd-level spells (Glitterdust, Slow, Stinking Cloud) without full-round delay"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Con to 16 (+3 mod) for +12 HP and +1 Fortitude"
+    },
+    {
+      "name": "Metamagic Rod, Extend, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day doubled duration on Mage Armor, Haste, or See Invisibility"
+    },
+    {
+      "name": "Metamagic Rod, Reach, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day extended range on touch or close-range utility/debuffs"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception to prevent ambushes"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores spellbooks, scrolls, and metamagic rods"
+    },
+    {
+      "name": "Cracked Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "+1 competence bonus to Initiative"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "DC 28 Potent Magic 6th-lvl Conjuration / Persistent control (0.52 lockdown) + Quick Study silver-bullet swapping",
+    "hp": "104 avg (6 + 11d6 + 36 Con + 12 FCB + 12 Toughness; 110 PFS avg)",
+    "ac": "16 base (20 with Mage Armor, 24 with Shield, Touch 14, Flat-Footed 14 base / 22 buffed)",
+    "saves": "Fort +11, Ref +10, Will +13",
+    "initiative": "+9 (+2 Dex, +4 Improved Initiative, +2 Reactionary, +1 Cracked Dusty Rose Prism)",
+    "casting_stat": "Int 27 (+8 mod), Cha 12 (+1 mod) | Potent Magic: +2 DC or +2 CL (SR Check up to +16)",
+    "dpr_vs_ac27": "36.0 routine (spontaneous Chains of Light / Acid Pit / Cone of Cold / Summon Monster; 54.0 nova with Potent Magic CL 14 Chain Lightning)",
+    "control_lockdown_rate": 0.52,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "kiting_damage_denial": 0.2,
+    "sustainable_rounds": 20.0
+  },
+  "tactics": [
+    "Spend 1 Arcane Reservoir point with Potent Magic to push key control spells (Chains of Light, Glitterdust, Slow, Hungry Pit) to DC 25-28.",
+    "Use Dimensional Slide as part of a move action (120 ft, no AoO) to escape encirclement or line up optimal spell angles.",
+    "Use Quick Study out of combat (or in round 1 when facing unexpected immunities) to swap any prepared spell for the exact counter from the spellbook."
+  ],
+  "raw_notes": [
+    "Arcanist prepares a flexible daily slate of spells from a spellbook and casts them spontaneously like a Sorcerer, advancing on the Sorcerer spell-level table (6th-level spells at Level 12).",
+    "Selected Arcanist Exploits (6 class + 1 Extra Arcanist Exploit): Potent Magic, Quick Study, Dimensional Slide, Counterspell, Energy Shield, See Magic, Greater Counterspell (L11).",
+    "Arcane Reservoir starts each day with 3 + half level = 9 points (max 15), fueling Potent Magic, Dimensional Slide, and Quick Study without external consumables."
+  ],
+  "progression_curve": {
+    "tactical_role": "controller",
+    "online_level": 4,
+    "early_vs_late_tradeoff": "Unlocks new spell levels one level behind Wizard, but Potent Magic (+2 DC/CL), Dimensional Slide, and Quick Study deliver top-tier versatility from Level 3-4 onward.",
+    "cap_before_20": "Continues scaling to Level 20 with Greater Exploits and 7th-9th level spells."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 108000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:45Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 48.44,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.22,
+    "normal_day_power_index": 48.44,
+    "grueling_crawl_power_index": 42.12,
+    "regime_volatility": 10.1,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 52.2 -> Normal 48.4 -> Grueling 42.1 (-10.1 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.22,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 34.32,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 48.44,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 27.05,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 42.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 20.66,
+        "effective_ac": 22,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 41.82,
+      "defense": 52.68,
+      "saves": 53.0,
+      "action_sustainability": 55.84,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 50.23
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

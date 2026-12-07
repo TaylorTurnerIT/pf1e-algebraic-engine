@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_24_kineticist_earth_blaster",
+  "name": "Earth/Air Gather-Power Blaster (Kineticist 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Sustained Ranged Elemental Blaster",
+  "tags": [
+    "kineticist",
+    "earth",
+    "air",
+    "gather-power",
+    "ranged",
+    "blaster",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Dwarf Kineticist 12 (Earth primary, Air expanded element) built as an all-day zero-burn ranged blaster. Combines Level 11 Supercharge Gather Power (-2 burn as a move action), Infusion Specialization 3, Flesh of Stone DR 6/adamantine, and Wings of Air flight to fire free Composite Blasts or Empowered Touch Blasts all day.",
+  "level": 12,
+  "race": "Dwarf",
+  "alignment": "LN",
+  "class_levels": {
+    "class:kineticist": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "con": 2,
+    "wis": 2,
+    "cha": -2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 16,
+    "con": 17,
+    "int": 10,
+    "wis": 14,
+    "cha": 9
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "con",
+    "level_12": "con"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "con": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 attack and +1 damage within 30 ft; Precise Shot prerequisite"
+    },
+    {
+      "level": 3,
+      "feat": "Precise Shot",
+      "purpose": "Removes -4 penalty when firing kinetic blasts into melee"
+    },
+    {
+      "level": 5,
+      "feat": "Weapon Focus (Kinetic Blast)",
+      "purpose": "+1 attack on all physical and energy kinetic blasts"
+    },
+    {
+      "level": 7,
+      "feat": "Deadly Aim",
+      "purpose": "-3 attack / +6 damage option on physical Earth and Composite blasts vs moderate AC"
+    },
+    {
+      "level": 9,
+      "feat": "Iron Will",
+      "purpose": "+2 Will to shore up Kineticist poor Will progression"
+    },
+    {
+      "level": 11,
+      "feat": "Toughness",
+      "purpose": "+12 HP durability buffer to offset daily Elemental Overflow burn"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Acrobatics": 12,
+    "Stealth": 12,
+    "Knowledge (dungeoneering)": 12
+  },
+  "items": [
+    {
+      "name": "Belt of Physical Might +4 (Dex/Con)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "dex": 4,
+        "con": 4
+      },
+      "notes": "Raises Dex to 20 (+5) and Con to 24 (+7) for accuracy, blast damage, burn cap, and HP"
+    },
+    {
+      "name": "Kineticist's Diadem, Lesser",
+      "slot": "headband",
+      "cost_gp": 18000,
+      "notes": "Adds +1d6 damage to Earth/Air kinetic blasts"
+    },
+    {
+      "name": "+3 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 10100,
+      "base_enhancement": 3,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+7 AC, +6 Max Dex, 0 ACP; Kineticist is proficient in light armor"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Boots of Striding and Springing",
+      "slot": "feet",
+      "cost_gp": 5500,
+      "notes": "Raises Dwarf base land speed from 20 ft to 30 ft"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception"
+    },
+    {
+      "name": "Ring of Feather Falling",
+      "slot": "ring",
+      "cost_gp": 2200,
+      "notes": "Safety fallback if Wings of Air is dispelled mid-flight"
+    },
+    {
+      "name": "Gloves of Reconnaissance",
+      "slot": "hands",
+      "cost_gp": 2000,
+      "notes": "10 rounds/day see and hear through 5 ft of solid stone or walls"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Convenient gear storage while keeping both hands free for Gather Power"
+    },
+    {
+      "name": "Cracked Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "+1 competence bonus to Initiative"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "54.0 zero-burn Supercharged Composite Blast DPR (53.1 Electric Touch; 81.0 Empowered nova) + DR 6/adamantine & Flight",
+    "hp": "135 net HP after 3 morning burn (165 base max + 24 Overflow Con - 36 nonlethal burn; 171 PFS base)",
+    "ac": "26 base (27 with Elemental Overflow Dex, Touch 17, Flat-Footed 21; DR 6/adamantine via Flesh of Stone)",
+    "saves": "Fort +18, Ref +16, Will +12 (+2 Hardy vs spells, SLAs, and poison)",
+    "initiative": "+8 (+5 Dex, +2 Reactionary, +1 Cracked Dusty Rose Prism; +9 with Overflow)",
+    "casting_stat": "Con 24 (+7 mod; Con 28 / Dex 22 with 3-burn Elemental Overflow) | Daily Burn Cap: 10",
+    "dpr_vs_ac27": "54.0 routine (0-burn move-action Supercharged Composite Sandstorm/Metal Blast; 53.1 0-burn Empowered Electric Touch Blast; 81.0 1-burn Empowered Composite nova)",
+    "control_lockdown_rate": 0.22,
+    "bypasses_sr": true,
+    "bypasses_dr": true,
+    "amf_resilient": false,
+    "kiting_damage_denial": 0.25,
+    "sustainable_rounds": 32.0
+  },
+  "tactics": [
+    "Accept 3 points of morning burn into Flesh of Stone defense (36 nonlethal HP) to activate Elemental Overflow (+3 atk, +6 dmg, +4 size Con, +2 size Dex) and DR 6/adamantine all day.",
+    "Keep both hands empty and use Level 11 Supercharge move-action Gather Power (-2 burn) every turn to fire 0-burn Composite Sandstorm/Metal Blasts (SR: no) or 0-burn Empowered Electric Touch Blasts.",
+    "Use Wings of Air (at-will Flight) and Air's Reach (doubled blast range) to kite melee bruisers while layering free Bowling or Entangling infusions via Infusion Specialization 3."
+  ],
+  "raw_notes": [
+    "Gather Power requires both hands free and does not provoke attacks of opportunity; Supercharge (Level 11) improves move-action Gather Power reduction from -1 burn to -2 burn.",
+    "Infusion Specialization 3 (Level 11) reduces infusion burn costs by 3, enabling free Extended Range, Entangling, or Bowling infusions on routine blasts.",
+    "Kinetic Blasts are Spell-Like Abilities (Sp) and are suppressed inside an Antimagic Field, so amf_resilient is honestly marked false."
+  ],
+  "progression_curve": {
+    "tactical_role": "ranged",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Solid at-will ranged damage from Level 1; hits major efficiency spikes at Level 5 (Infusion Specialization 1 + Metakinesis Empower) and Level 11 (Supercharge enabling zero-burn Composite Blasts).",
+    "cap_before_20": "Continues scaling to Level 20 with Maximized/Quickened blasts, Greater Infusions (Wall, Deadly Earth, Cloud), and higher Composite dice."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107800,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:48Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 54.69,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 54.69,
+    "normal_day_power_index": 54.69,
+    "grueling_crawl_power_index": 54.69,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 54.7 -> Normal 54.7 -> Grueling 54.7 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 54.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 54.0,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 54.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 54.0,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 54.69,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 54.0,
+        "effective_ac": 26,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 40.12,
+      "defense": 67.41,
+      "saves": 66.5,
+      "action_sustainability": 64.52,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 66.14
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

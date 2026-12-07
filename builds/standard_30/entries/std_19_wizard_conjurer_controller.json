@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_19_wizard_conjurer_controller",
+  "name": "Conjurer Battlefield Controller (Wizard 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Full Arcane Battlefield Controller",
+  "tags": [
+    "wizard",
+    "conjuration",
+    "teleportation-subschool",
+    "controller",
+    "summoning",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Wizard 12 (Conjuration school, Teleportation subschool) built as a classic God Wizard controller. Uses high Initiative, Spell Focus and Greater Spell Focus (Conjuration), Augment Summoning, Persistent Spell, and Lesser Quicken and Extend metamagic rods to control encounters with Grease, Glitterdust, Haste, Black Tentacles, Wall of Stone, and Summon Monster VI.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:wizard": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "int": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 19,
+    "wis": 11,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "int": 6,
+    "con": 2
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to reshape the battlefield before enemies act"
+    },
+    {
+      "level": 1,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC on Conjuration control spells (Human bonus feat)"
+    },
+    {
+      "level": 3,
+      "feat": "Augment Summoning",
+      "purpose": "+4 Str and +4 Con on Summon Monster creatures"
+    },
+    {
+      "level": 5,
+      "feat": "Greater Spell Focus",
+      "purpose": "+2 total Save DC on Conjuration spells"
+    },
+    {
+      "level": 5,
+      "feat": "Extend Spell",
+      "purpose": "Double buff and summon durations (Wizard L5 bonus feat)"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL checks against Spell Resistance on non-Conjuration spells"
+    },
+    {
+      "level": 9,
+      "feat": "Toughness",
+      "purpose": "+12 HP durability buffer at Level 12"
+    },
+    {
+      "level": 10,
+      "feat": "Quicken Spell",
+      "purpose": "Swift-action casting option for Grease, Vanish, or Shield (Wizard L10 bonus feat)"
+    },
+    {
+      "level": 11,
+      "feat": "Persistent Spell",
+      "purpose": "Force targets to roll twice on Glitterdust, Slow, and Create Pit saves"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Knowledge (planes)": 12,
+    "Perception": 12,
+    "Fly": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "int": 6
+      },
+      "notes": "Raises Int to 28 (+9 mod) for Save DCs and bonus slots"
+    },
+    {
+      "name": "Metamagic Rod, Quicken, Lesser",
+      "slot": "slotless",
+      "cost_gp": 35000,
+      "notes": "3/day swift-action casting for <= 3rd-level spells (Grease, Glitterdust, Haste)"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Con to 16 (+3 mod) for +12 HP and +1 Fortitude"
+    },
+    {
+      "name": "Metamagic Rod, Extend, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day doubled duration on Mage Armor, Haste, Fly, or See Invisibility"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Extradimensional pack for spellbook backups, scrolls, and rods"
+    },
+    {
+      "name": "Pearl of Power (1st)",
+      "slot": "slotless",
+      "cost_gp": 1000,
+      "notes": "Recalls one expended 1st-level slot (Grease, Shield, or Feather Fall)"
+    },
+    {
+      "name": "Cracked Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "+1 competence bonus to Initiative"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "DC 27 6th-lvl Conjuration / Persistent Glitterdust DC 23 (0.52 lockdown) + 34.5 routine summon/spell DPR",
+    "hp": "104 avg (6 + 11d6 + 36 Con + 12 FCB + 12 Toughness; 110 PFS avg)",
+    "ac": "15 base (19 with Mage Armor, 23 with Shield, Touch 14, Flat-Footed 13 base / 21 buffed)",
+    "saves": "Fort +11, Ref +10, Will +13",
+    "initiative": "+9 (+2 Dex, +4 Improved Initiative, +2 Reactionary, +1 Cracked Dusty Rose Prism)",
+    "casting_stat": "Int 28 (+9 mod) | Spell Resistance Check: +14 (+2 SP; core Conjuration spells ignore SR)",
+    "dpr_vs_ac27": "34.5 routine (Augmented Summon Monster V/VI attacks + low-slot follow-up; 52.0 nova with Lesser Quicken Rod)",
+    "control_lockdown_rate": 0.52,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "kiting_damage_denial": 0.15,
+    "sustainable_rounds": 20.0
+  },
+  "tactics": [
+    "Act first with +9 Initiative and split encounters immediately using Wall of Stone, Persistent Glitterdust, Black Tentacles, or Slow.",
+    "Layer party Haste via Lesser Quicken Rod alongside a standard-action Summon Monster VI or control spell on round 1.",
+    "Use the Teleportation subschool Shift power (swift-action 30 ft jump, 12/day) to escape grapples and melee threats without provoking attacks of opportunity."
+  ],
+  "raw_notes": [
+    "Standard Conjuration (Teleportation subschool) Wizard 12 with no multiclass dips, no crafting WBL multipliers, and no dual-trait metamagic reduction.",
+    "Conjuration (Creation) and Conjuration (Summoning) spells such as Grease, Glitterdust, Black Tentacles, Wall of Stone, and Summon Monster ignore Spell Resistance (SR: no).",
+    "Wizard bonus feat at Level 1 (Scribe Scroll) is granted automatically by class features and omitted from general slot counting."
+  ],
+  "progression_curve": {
+    "tactical_role": "controller",
+    "online_level": 5,
+    "early_vs_late_tradeoff": "Fragile at Levels 1-3 with limited slots; dominates action economy from Level 5 (Haste, Stinking Cloud, Create Pit) onward.",
+    "cap_before_20": "Scales smoothly all the way to Level 20 with 7th-9th level spells (Maze, Planar Binding, Time Stop, Gate)."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 107500,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:48:42Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 48.46,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 52.5,
+    "normal_day_power_index": 48.46,
+    "grueling_crawl_power_index": 41.84,
+    "regime_volatility": 10.66,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 52.5 -> Normal 48.5 -> Grueling 41.8 (-10.7 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 52.5,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 41.64,
+        "effective_ac": 23,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 48.46,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 29.2,
+        "effective_ac": 23,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 41.84,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 21.66,
+        "effective_ac": 21,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 42.66,
+      "defense": 49.57,
+      "saves": 53.0,
+      "action_sustainability": 61.44,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 44.23
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

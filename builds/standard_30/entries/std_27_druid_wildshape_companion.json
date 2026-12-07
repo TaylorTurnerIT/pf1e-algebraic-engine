@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_27_druid_wildshape_companion",
+  "name": "Apex Wild-Shaper & Pack Companion (Druid 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Wild Shape Frontliner, Companion Flanker & Nature Controller (Druid 12)",
+  "tags": [
+    "druid",
+    "wild-shape",
+    "animal-companion",
+    "big-cat",
+    "natural-spell",
+    "frontliner",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy pure Human Druid 12 pairing standard Big Cat (Large Dire Tiger) and Air Elemental Wild Shape (5-6 uses/day, 12 hours each) with a full 12-HD Tiger Animal Companion. Wears nonmetal +1 Wild Dragonhide Breastplate that retains its +7 armor bonus while shifted without spending a Heavy Armor feat, pounces with Power Attack + Greater Magic Fang, and casts Entangle, Call Lightning Storm, Wall of Thorns, and Heal via Natural Spell.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:druid": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 13,
+    "con": 14,
+    "int": 10,
+    "wis": 14,
+    "cha": 10
+  },
+  "level_up_bumps": {
+    "level_4": "wis",
+    "level_8": "wis",
+    "level_12": "wis"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+6 in Large Dire Tiger, +7 base) to open with Wall of Thorns or Pounce"
+    },
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP (106 avg) for sustained melee frontline pressure"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "+6 damage per primary Bite/Claw/Rake attack at BAB +9 (legal from Druid 2 BAB +1)"
+    },
+    {
+      "level": 5,
+      "feat": "Natural Spell",
+      "purpose": "Cast full Druid spell list (Wall of Thorns, Call Lightning Storm, Heal, Entangle) while Wild Shaped (Wild Shape unlocks L4)"
+    },
+    {
+      "level": 7,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC (Conjuration) for Entangle, Wall of Thorns, Tar Pool, and Sirocco while shifted"
+    },
+    {
+      "level": 9,
+      "feat": "Lightning Reflexes",
+      "purpose": "+2 Reflex save to patch Druid's poor Reflex progression and Large-form Dex penalty"
+    },
+    {
+      "level": 11,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL (+14 total) for Call Lightning Storm, Sirocco, and Flame Strike vs CR 12 SR"
+    }
+  ],
+  "skill_ranks": {
+    "Perception": 12,
+    "Knowledge (nature)": 12,
+    "Spellcraft": 12,
+    "Handle Animal": 12,
+    "Survival": 6,
+    "Fly": 6
+  },
+  "items": [
+    {
+      "name": "+1 Wild Dragonhide Breastplate",
+      "slot": "armor",
+      "cost_gp": 16700,
+      "base_enhancement": 1,
+      "special_equiv": 3,
+      "special_abilities": [
+        "Wild"
+      ],
+      "armor_weight": "medium",
+      "notes": "Nonmetal Dragonhide medium armor obeys Druid oath (CRB p. 50); Wild (+3) preserves full +7 armor AC in Beast/Elemental form"
+    },
+    {
+      "name": "Amulet of Mighty Fists (+1 Frost)",
+      "slot": "neck",
+      "cost_gp": 16000,
+      "base_enhancement": 1,
+      "special_equiv": 1,
+      "special_abilities": [
+        "Frost"
+      ],
+      "notes": "Constant passive bonus active while melded (CRB p. 212): adds +1d6 cold to every natural attack alongside 12h Greater Magic Fang +3"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Constant passive bonus active while melded: Str 21 base -> Str 25 (+7) in Large Dire Tiger form"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Constant passive bonus active while melded: Wis 21 (+5) for 6th-level Druid spells"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "Constant passive +4 resistance to all saves while melded"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "Constant passive +2 deflection AC and Touch AC while melded"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight AC and Touch AC (orbits outside Wild Shape meld)"
+    },
+    {
+      "name": "Pearl of Power (2nd level)",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Used before shifting to recall Barkskin for full 8-hour dungeon coverage with Lesser Extend Rod"
+    },
+    {
+      "name": "Druid's Vestment",
+      "slot": "body",
+      "cost_gp": 3750,
+      "notes": "+1 daily Wild Shape use (6 x 12h = 72h/day total coverage)"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "Used before shifting to double Barkskin (+5 nat AC, 4 hours) and Longstrider"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores out-of-combat scrolls, wands, and animal companion supplies"
+    }
+  ],
+  "companion": {
+    "claimed_edl": 12,
+    "has_boon_companion": false,
+    "companion_int": 2,
+    "body_form": "quadruped"
+  },
+  "inherited_rule_claim": {
+    "is_polymorphed_melded_gear": true,
+    "claims_melded_armor_ac": false,
+    "claims_activated_melded_item": false,
+    "claims_continuous_non_armor_item": true,
+    "stacks_polymorph_with_enlarge_person": false
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 4,
+    "early_vs_late_tradeoff": "Full Animal Companion and Entangle carry Levels 1-3 cleanly; Wild Shape (L4), Natural Spell (L5), and Large Pounce forms (L6+) come online early and stay strong all campaign.",
+    "cap_before_20": "No hard cap before 20; melee Wild Shape plateaus softly after Level 14 while 7th-9th-level Druid spells (Heal, Sunburst, Shapechange) take over."
+  },
+  "combat_summary": {
+    "headline_metric": "66.1 mean CR 12 DPR (Dire Tiger + Tiger Companion; 95.0 Pounce) + Natural Spell Control & Heal",
+    "hp": "106 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; backed by 10-HD Tiger Companion ~85 HP)",
+    "ac": "28 in Large Dire Tiger form with Extended Barkskin (23 unbuffed; Touch 12, Flat-Footed 28)",
+    "saves": "Fort +14, Ref +10, Will +18 (+2 Lightning Reflexes, +1 Indomitable Faith; Ref +11 unshifted)",
+    "initiative": "+6 in Large Dire Tiger (+0 Dex, +4 Improved Initiative, +2 Reactionary; +7 unshifted)",
+    "attack_line": "Large Dire Tiger (flanking w/ Companion, GMF +3, PA): Bite +17 (2d6+16+1d6 cold), 2 Claws +17 (1d8+16+1d6 cold), +2 Rakes on Pounce",
+    "dpr_vs_ac27": "57.7 (Dire Tiger 3-attack + Companion) | 84.1 (Pounce + 2 Rakes + Companion)",
+    "dpr_vs_artemis_cr12_mean": "66.1 mean across CR 12 cohort (48.2 Druid + 17.9 Companion) | 95.0 Pounce",
+    "control_lockdown_rate": 0.22,
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 30
+  },
+  "tactics": [
+    "Pre-buff before entering a dungeon with 12-hour Greater Magic Fang (+3 on Druid, +1/+2 on Companion), Extended Barkskin (+5 enhancement to natural armor, 4 hours each via Lesser Extend Rod + Pearl of Power), and 12-hour Wild Shape into a Large Dire Tiger.",
+    "Open outdoor or mobile fights with Wall of Thorns, Entangle, or Call Lightning Storm via Natural Spell, then Pounce-flank priority foes alongside the 10-HD Tiger Animal Companion.",
+    "Shift into a Large Air Elemental (100 ft perfect fly, +4 Dex, Whirlwind) against flying bosses or casters, retaining full spellcasting via Natural Spell and +7 Wild Dragonhide armor AC."
+  ],
+  "raw_notes": [
+    "Standard Core Druid 12 with zero archetype cheese, zero Monk dips, and zero Vital Strike / Ooze exploits.",
+    "Nonmetal +1 Wild Dragonhide Breastplate complies with the Druid metal armor oath (CRB p. 50) and Druid native medium armor proficiency while retaining its +7 armor bonus during Wild Shape (CRB p. 463).",
+    "Every worn magic item other than the pre-shift Lesser Extend Rod and Pearl of Power provides a continuous passive bonus that remains functional while melded (CRB p. 212)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106450,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16700,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:50:00Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 56.12,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 56.12,
+    "normal_day_power_index": 56.12,
+    "grueling_crawl_power_index": 56.12,
+    "regime_volatility": 0.0,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 56.1 -> Normal 56.1 -> Grueling 56.1 (only 0.0 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 56.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.1,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 56.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.1,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 56.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 66.1,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 49.2,
+      "defense": 55.41,
+      "saves": 59.0,
+      "action_sustainability": 72.59,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 71.15
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}

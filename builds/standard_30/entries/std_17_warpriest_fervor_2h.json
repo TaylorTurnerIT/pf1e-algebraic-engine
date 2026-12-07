@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "std_17_warpriest_fervor_2h",
+  "name": "Fervor Heavy-Armor 2H Striker (Warpriest 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "frontliner",
+  "tags": [
+    "warpriest",
+    "fervor",
+    "fates-favored",
+    "divine-favor",
+    "falchion",
+    "heavy-armor",
+    "frontliner",
+    "20-point-buy",
+    "standard-30"
+  ],
+  "summary": "20-point-buy Human Warpriest 12 in +3 Full Plate wielding a +3 Falchion (1d10 Sacred Weapon, 15-20/x2) that pairs swift-action Fervor casting (Fate's Favored Divine Favor +4/+4 and Righteous Might) with full Fighter-equivalent Weapon Focus/Specialization scaling and Power Attack + Furious Focus.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:warpriest": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 18,
+    "dex": 12,
+    "con": 14,
+    "int": 10,
+    "wis": 14,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "str",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "wis": 4
+  },
+  "traits": [
+    "Fate's Favored",
+    "Reactionary"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP for heavy-armor front-line durability (BAB +0 legal at L1)"
+    },
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 initiative to land swift Fervor buff and engage early"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+9 at BAB +9; BAB +2 legal at L3)"
+    },
+    {
+      "level": 3,
+      "feat": "Weapon Focus",
+      "purpose": "Warpriest 3 bonus combat feat; +1 attack with Falchion and specialization prereq"
+    },
+    {
+      "level": 5,
+      "feat": "Furious Focus",
+      "purpose": "Negates Power Attack penalty on first swing each round"
+    },
+    {
+      "level": 6,
+      "feat": "Weapon Specialization",
+      "purpose": "Warpriest 6 bonus combat feat (Fighter-equiv 6); +2 damage"
+    },
+    {
+      "level": 7,
+      "feat": "Lightning Reflexes",
+      "purpose": "+2 Reflex to reinforce Warpriest's poor Reflex save"
+    },
+    {
+      "level": 9,
+      "feat": "Lunge",
+      "purpose": "Extends melee reach to 10 ft when needed (BAB +6 legal at L9)"
+    },
+    {
+      "level": 9,
+      "feat": "Greater Weapon Focus",
+      "purpose": "Warpriest 9 bonus combat feat (Fighter-equiv 9); +1 attack"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Critical",
+      "purpose": "Falchion threat range 18-20/x2 -> 15-20/x2 (BAB +8 legal at L11)"
+    },
+    {
+      "level": 12,
+      "feat": "Greater Weapon Specialization",
+      "purpose": "Warpriest 12 bonus combat feat (Fighter-equiv 12); +2 damage"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Sense Motive": 12,
+    "Knowledge (religion)": 12
+  },
+  "items": [
+    {
+      "name": "+3 Falchion",
+      "slot": "weapon",
+      "cost_gp": 18375,
+      "base_enhancement": 3,
+      "notes": "1d10 Sacred Weapon die, 15-20/x2; bypasses Cold Iron & Silver DR; Sacred Weapon adds +3 more for 12 rds/day"
+    },
+    {
+      "name": "+3 Full Plate",
+      "slot": "armor",
+      "cost_gp": 10650,
+      "base_enhancement": 3,
+      "armor_weight": "heavy",
+      "is_mithral": false,
+      "notes": "+12 armor AC, Max Dex +1; Sacred Armor adds +3 enh or Fortification for 12 min/day"
+    },
+    {
+      "name": "Belt of Giant Strength +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "str": 4
+      },
+      "notes": "Raises Str from 21 to 25 (+7; 29/+9 with Righteous Might)"
+    },
+    {
+      "name": "Headband of Inspired Wisdom +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "wis": 4
+      },
+      "notes": "Raises Wis from 14 to 18 (+4) for 10 Fervor/day, Will save, and bonus 1st-4th spells"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (50 ft speed in Full Plate + extra full-BAB swing)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 enhancement bonus to natural armor"
+    },
+    {
+      "name": "Lesser Metamagic Rod of Extend",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day extends Air Walk, Freedom of Movement, or Magic Vestment"
+    },
+    {
+      "name": "Pearl of Power (1st-level) x2",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Recalls two extra 1st-level Divine Favor or Shield of Faith slots per day"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Standard adventuring pack, holy symbol, and backup ranged javelins"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 3
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "114.4 mean CR 12 DPR (Fervor Divine Favor) / 151.6 boss Righteous Might vs AC 27",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 111 PFS avg)",
+    "ac": "28 hasted (27 base, 30 w/ Sacred Armor, Touch 14, Flat-Footed 26)",
+    "saves": "Fort +13, Ref +10 (+11 hasted), Will +15",
+    "initiative": "+7 (+1 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "speed": "20 ft in Full Plate / 50 ft hasted (Air Walk 4th-level spell for flyers)",
+    "attack_line_df_hasted": "+26 (1st Furious Focus) / +23 (Haste) / +18 (iterative); 1d10+30 (35.5 avg, 15-20/x2)",
+    "dpr_vs_ac27": "110.8 (Divine Favor +3 Falchion hasted) | 126.8 (+ Sacred Weapon +5) | 151.6 (+ Righteous Might boss burst)",
+    "dpr_vs_artemis_cr12_mean": "114.4 mean across 150 Artemis CR 12 creatures (Divine Favor +3 Falchion hasted; 153.7 w/ Righteous Might)",
+    "bypasses_dr": true,
+    "bypasses_sr": true,
+    "amf_resilient": true,
+    "sustainable_rounds": 24,
+    "blessings_and_fervor": "10 Fervor/day (4d6 swift self-heal or swift self-buff); War + Strength/Good blessings (9/day)"
+  },
+  "progression_curve": {
+    "tactical_role": "frontliner",
+    "online_level": 2,
+    "early_vs_late_tradeoff": "Comes online immediately at L2 once Fervor unlocks swift Divine Favor; gains rapid momentum through L6-L12 with Fighter-equivalent specialization and 4th-level self-buffs.",
+    "cap_before_20": "Stays competitive through L20 with 6th-level Cleric-list buffs (Righteous Might, Heal, Divine Power) and 2d8 Sacred Weapon dice."
+  },
+  "tactics": [
+    "Round 1: spend swift action Fervor to cast Fate's Favored Divine Favor (+4 luck attack and damage, 1 minute, no AoO) plus free-action Boots of Speed Haste, then close or full-attack.",
+    "On boss fights, use Round 2 swift Fervor for Righteous Might (Large size, +4 size Str, +2 size Con, DR 5/evil, 2d8 weapon die) or Sacred Weapon (+2 enh -> +5 + Flaming) without ever giving up a full attack.",
+    "Keep Freedom of Movement, Air Walk, Delay Poison, and emergency 4d6 swift Fervor self-heals ready so the frontliner stays upright through punishing encounters."
+  ],
+  "raw_notes": [
+    "Power Attack and Weapon Focus are scheduled at Level 3 (BAB +2) rather than Level 1 because Warpriest 1 has BAB +0; Warpriest L1 class-feature Weapon Focus is treated conservatively without assuming an extra prover slot.",
+    "Routine DPR uses only +3 Falchion + Fervor Divine Favor (avoiding double-swift action claims on Round 1); Sacred Weapon +5 and Righteous Might are listed separately for Round 2+ boss bursts.",
+    "Uses strict-RAW 150% Str and 150% Power Attack on a two-handed Falchion with Furious Focus exempting only the first attack (A_ATTACK_ECONOMY_01)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 105025,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 18375,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "4e253c5",
+    "verified_at_utc": "2026-12-07T18:54:51Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 61.19,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 61.65,
+    "normal_day_power_index": 61.19,
+    "grueling_crawl_power_index": 60.72,
+    "regime_volatility": 0.93,
+    "endurance_archetype": "ALL_DAY_WORKHORSE",
+    "gm_pacing_diagnosis": "Flat all-day endurance curve: Short 61.6 -> Normal 61.2 -> Grueling 60.7 (only 0.9 pt drop across 32 rounds, 0.0% loot burn).",
+    "regimes": {
+      "short_day": {
+        "power_index": 61.65,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 114.4,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "normal_day": {
+        "power_index": 61.19,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 110.97,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      },
+      "grueling_crawl": {
+        "power_index": 60.72,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 108.11,
+        "effective_ac": 28,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 0.0,
+        "gp_burn_pct_of_loot": 0.0
+      }
+    },
+    "axis_scores": {
+      "offense": 67.04,
+      "defense": 55.15,
+      "saves": 56.0,
+      "action_sustainability": 79.19,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 70.83
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}
