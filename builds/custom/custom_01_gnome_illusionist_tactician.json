@@ -1,0 +1,352 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "custom_01_gnome_illusionist_tactician",
+  "name": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Tactical Illusionist & Action-Economy Manipulator",
+  "tags": [
+    "wizard",
+    "illusion",
+    "gnome",
+    "shadow-magic",
+    "figments",
+    "controller",
+    "creative-play",
+    "20-point-buy",
+    "custom-request"
+  ],
+  "summary": "20-point-buy Gnome Wizard 12 (Base Illusion arcane school; Evocation and Necromancy opposition schools) built around tactical spell usage and battlefield deception rather than raw DC or DPR stacking. Combines Extended Illusions with Effortless Trickery (swift-action concentration), Magical Lineage (Silent Image) + Threatening Illusion (1st-level flanking figments), Shadow Gambit (turning ignored figments into real hazards), Conceal Spell + Clever Wordplay (Int-based Bluff to hide casting tells), Solid Shadows (+20% shadow reality), and Fleeting Spell (+0 swift-action illusion dismissal).",
+  "level": 12,
+  "race": "Gnome",
+  "alignment": "CG",
+  "class_levels": {
+    "class:wizard": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": -2,
+    "con": 2,
+    "cha": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 17,
+    "wis": 10,
+    "cha": 12
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "int": 4,
+    "con": 2
+  },
+  "traits": [
+    "Magical Lineage",
+    "Clever Wordplay"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Effortless Trickery",
+      "purpose": "Maintain concentration on one illusion spell as a swift action every round"
+    },
+    {
+      "level": 3,
+      "feat": "Spell Focus",
+      "purpose": "Spell Focus (Illusion); gateway for Threatening Illusion, Shadow Gambit, and Solid Shadows"
+    },
+    {
+      "level": 5,
+      "feat": "Shadow Gambit",
+      "purpose": "Snap any active figment into a real instantaneous attack/hazard when foes ignore it"
+    },
+    {
+      "level": 5,
+      "feat": "Threatening Illusion",
+      "purpose": "Wizard L5 bonus feat; figments threaten and flank (+0 net level on Silent Image via Magical Lineage)"
+    },
+    {
+      "level": 7,
+      "feat": "Deceitful",
+      "purpose": "Boosts Bluff and Disguise to sell illusions; prerequisite for Conceal Spell"
+    },
+    {
+      "level": 9,
+      "feat": "Conceal Spell",
+      "purpose": "Mask verbal, somatic, and material casting tells in social and combat encounters"
+    },
+    {
+      "level": 10,
+      "feat": "Solid Shadows",
+      "purpose": "Wizard L10 bonus feat; adds +20% shadow reality to Shadow Conjuration and Shadow Evocation"
+    },
+    {
+      "level": 11,
+      "feat": "Fleeting Spell",
+      "purpose": "+0 metamagic; dismiss illusions as a swift action to drop walls on allies' turns or vanish fake bridges"
+    }
+  ],
+  "skill_ranks": {
+    "Bluff": 12,
+    "Sleight of Hand": 12,
+    "Stealth": 12,
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Disguise": 10
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "int": 4
+      },
+      "notes": "Raises Int to 24 (+7 mod) and grants full 12-rank bonus skills in Perception and Knowledge (planes)"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance bonus to all saving throws"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection bonus to AC"
+    },
+    {
+      "name": "Belt of Mighty Constitution +2",
+      "slot": "belt",
+      "cost_gp": 4000,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "notes": "Raises Con to 16 (+3 mod) for +12 HP and +1 Fortitude"
+    },
+    {
+      "name": "Dusty Rose Prism Ioun Stone",
+      "slot": "slotless",
+      "cost_gp": 5000,
+      "notes": "+1 insight bonus to AC and CMD"
+    },
+    {
+      "name": "Metamagic Rod, Persistent, Lesser",
+      "slot": "slotless",
+      "cost_gp": 9000,
+      "notes": "3/day force double Will rolls on critical <= 3rd-level illusions or Glitterdust"
+    },
+    {
+      "name": "Metamagic Rod, Silent, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day cast Silent Image, Minor Image, Major Image, or Invisibility silently while hidden"
+    },
+    {
+      "name": "Metamagic Rod, Extend, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day double duration on Mage Armor, Invisibility, Mirror Image, Blur, or Haste"
+    },
+    {
+      "name": "Metamagic Rod, Reach, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day cast touch illusions (Invisibility, Displacement, Blur, Disguise Other) at Close range"
+    },
+    {
+      "name": "Metamagic Rod, Bouncing, Lesser",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "3/day redirect a resisted Shadow Enchantment, Isolate, or Blindness to a second target"
+    },
+    {
+      "name": "Gloves of Reconnaissance",
+      "slot": "hands",
+      "cost_gp": 2000,
+      "notes": "10 rounds/day see and hear through solid walls/doors to pre-stage accurate illusions"
+    },
+    {
+      "name": "Hat of Disguise",
+      "slot": "head",
+      "cost_gp": 1800,
+      "notes": "At-will Disguise Self without spending spell slots"
+    },
+    {
+      "name": "Eyes of the Eagle",
+      "slot": "eyes",
+      "cost_gp": 2500,
+      "notes": "+5 competence bonus to Perception to scout terrain and ambush lines"
+    },
+    {
+      "name": "Ring of Sustenance",
+      "slot": "ring",
+      "cost_gp": 2500,
+      "notes": "2-hour rest leaves 6 hours nightly for Illusory Wall, Magic Mouth, and scroll scribing"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Quick-access pack for metamagic rods, pearls, and tactical scrolls"
+    },
+    {
+      "name": "Pearl of Power (1st) x4",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Recalls 4 extra 1st-level slots for Threatening Silent Image, Illusion of Calm, and Vanish"
+    },
+    {
+      "name": "Pearl of Power (2nd) x2",
+      "slot": "slotless",
+      "cost_gp": 8000,
+      "notes": "Recalls 2 extra 2nd-level slots for Minor Image, Mirror Image, and Invisibility"
+    },
+    {
+      "name": "Pearl of Power (3rd)",
+      "slot": "slotless",
+      "cost_gp": 9000,
+      "notes": "Recalls 1 extra 3rd-level slot for Major Image, Displacement, or Shadow Enchantment"
+    },
+    {
+      "name": "Tactical Illusion Scroll Library",
+      "slot": "slotless",
+      "cost_gp": 3500,
+      "notes": "Pocket scrolls of Magic Mouth, Magic Aura, Illusory Script, Misdirection, Hallucinatory Terrain, Illusory Wall, False Vision, Seeming"
+    },
+    {
+      "name": "Wand of Mage Armor (50 charges)",
+      "slot": "slotless",
+      "cost_gp": 750,
+      "notes": "Conserves 1st-level slots for Silent Image while keeping +4 armor AC up"
+    },
+    {
+      "name": "Wand of Cure Light Wounds (50 charges)",
+      "slot": "slotless",
+      "cost_gp": 750,
+      "notes": "Between-fight party recovery"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "Swift-piloted Silent/Major Images + 1st-lvl Flanking Figments + Concealed Casting (+26 Int Bluff / +17 Sleight) + 40%-real Solid Shadow Toolbox",
+    "hp": "92 avg (6 + 11d6 + 36 Con + 12 FCB; 98 PFS avg)",
+    "ac": "16 base (20 with Mage Armor, 24 with Shield; Touch 16, Flat-Footed 18 with Mage Armor; +Mirror Image / Invisibility Field / Displacement)",
+    "saves": "Fort +11, Ref +10, Will +12 (+14 vs illusions via Gnome Illusion Resistance)",
+    "initiative": "+2 (+2 Dex; +6 if Bonded Object swapped for Compsognathus Familiar)",
+    "casting_stat": "Int 24 (+7 mod) | Illusion DC = 19 + spell level (modest non-DC-rocket; wins via LOS denial, action-tax figments, Conceal Spell, and Solid Shadows)",
+    "dpr_vs_ac27": "22.0 routine (Shadow Gambit / Shadow Conjuration / Threatening Illusion flank-enabling; primary value is enemy action denial rather than raw DPR)",
+    "control_lockdown_rate": 0.56,
+    "bypasses_sr": true,
+    "amf_resilient": false,
+    "kiting_damage_denial": 0.3,
+    "sustainable_rounds": 24.0
+  },
+  "tactics": [
+    "Action-tax figments: drop Silent Image or Major Image opaque walls, fake pits, or fake reinforcements so enemies lose line of sight or burn standard actions interacting to earn a Will save.",
+    "Dual-illusion juggling: pilot one Threatening Silent Image (1st-level via Magical Lineage) as a swift action with Effortless Trickery while Extended Illusions keeps a second figment running for +6 rounds on autopilot.",
+    "Bluff punishment loop: if foes ignore a figment, snap Shadow Gambit for real damage or use Threatening Illusion to hand melee allies instant flanking.",
+    "Timing traps with Fleeting Spell: cast Fleeting Silent Image as a false bridge over a real pit or a one-way sight blocker, then swift-dismiss it right before allies shoot or as a foe steps onto it.",
+    "Invisible or plain-sight setup: scout through walls with Gloves of Reconnaissance, cast unseen via Conceal Spell (+26 Int Bluff, +17 Sleight of Hand via Fey Thoughts + Clever Wordplay + Deceitful), and reposition with swift-action Invisibility Field.",
+    "No-save and Solid Shadows toolbox: fall back on Mirror Image, Displacement, Greater Invisibility, Illusory Wall, Hallucinatory Terrain, Mirage Arcana, and Solid Shadows Shadow Conjuration/Evocation (40% real on disbelief; 100% real on willing allies)."
+  ],
+  "raw_notes": [
+    "Gnome Illusionist Wizard 12 (Base Illusion arcane school; Evocation and Necromancy opposition schools; Arcane Bond: Bonded Object for 1/day spontaneous spellbook recall, or Raven/Thrush familiar swap).",
+    "Alternate racial trait: Fey Thoughts (replaces Weapon Familiarity) makes Bluff and Sleight of Hand permanent class skills; keeps Gnome Magic (+1 Illusion DC + dancing lights, ghost sound, prestidigitation, speak with animals 1/day) and Illusion Resistance (+2 vs illusions).",
+    "Magical Lineage (Silent Image) reduces Threatening Illusion (+1) to a +0 adjustment on Silent Image; Clever Wordplay (Bluff) keys Bluff off Intelligence (+26 at Level 12: 12 ranks + 3 class + 7 Int + 4 Deceitful).",
+    "70 natural skill ranks fit inside the strict non-retroactive AMF budget; Headband of Vast Intelligence +4 supplies two additional maxed bonus skills (Perception +19 with Eyes of the Eagle + Keen Senses; Knowledge (planes) +22).",
+    "Wizard bonus feat Scribe Scroll (L1) is auto-granted by class features and omitted from general slot counting.",
+    "RAW counters handled explicitly: True Seeing, Blindsight, Tremorsense, and Mindless foes counter pure visual figments \u2014 pivot to Solid Shadows Shadow Conjuration/Evocation (real partial effects), Conceal Spell + Obscuring Mist/Web/Sleet Storm, or party buffs (Haste, Fly)."
+  ],
+  "progression_curve": {
+    "tactical_role": "controller",
+    "online_level": 1,
+    "early_vs_late_tradeoff": "Online immediately at Level 1 with Effortless Trickery + Extended Illusions + Silent Image + racial Ghost Sound, hitting its signature loop at Level 5 (Shadow Gambit + Threatening Illusion + Major Image); trades raw Save DC height and early blasting DPR for unmatched spell-usage flexibility and zero-save tactical traps.",
+    "cap_before_20": "No hard spellcasting cap before Level 20 (scales into Project Image, Greater Shadow Conjuration at 80% reality, Subjective Reality, Simulacrum, and Shades at 100% reality), though pure visual figments face a soft tactical ceiling around Levels 13-17 as True Seeing and Blindsight spread among bosses and push play toward Shadow spells, Conceal Spell, and Conjuration/buff hybrids."
+  },
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 106800,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "ac1979d",
+    "verified_at_utc": "2026-12-07T21:37:27Z",
+    "original_book_verified": false
+  },
+  "value_evaluation": {
+    "overall_power_index": 47.52,
+    "balance_band": "HEALTHY_TABLE_VIABLE",
+    "short_day_power_index": 51.19,
+    "normal_day_power_index": 47.52,
+    "grueling_crawl_power_index": 41.42,
+    "regime_volatility": 9.77,
+    "endurance_archetype": "MODERATE_ATTRITION",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 51.2 -> Normal 47.5 -> Grueling 41.4 (-9.8 pts across 32 rounds as short buffs or spell slots thin out).",
+    "regimes": {
+      "short_day": {
+        "power_index": 51.19,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 20.97,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 50.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "normal_day": {
+        "power_index": 47.52,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 16.53,
+        "effective_ac": 24,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 0.0,
+        "consumable_gp_burned": 100.0,
+        "gp_burn_pct_of_loot": 1.1
+      },
+      "grueling_crawl": {
+        "power_index": 41.42,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "effective_dpr": 14.67,
+        "effective_ac": 22,
+        "effective_miss_chance": 0.0,
+        "encounters_dry_of_primary": 3.0,
+        "consumable_gp_burned": 200.0,
+        "gp_burn_pct_of_loot": 1.1
+      }
+    },
+    "axis_scores": {
+      "offense": 41.66,
+      "defense": 52.95,
+      "saves": 52.25,
+      "action_sustainability": 47.92,
+      "economy_leverage": 50.0,
+      "versatility_resilience": 52.1
+    },
+    "floor_failures": [],
+    "ceiling_breakouts": [],
+    "benchmark_cr": 12,
+    "original_book_verified": false
+  }
+}
