@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Tier-1 Discovery Test Suite (Exploit-DNA Hypergraph & QD Build Illumination).
+
+(`tests/test_discovery_tier1.py`):
+- Group 1: `test_exploit_dna_hypergraph_census_and_hubs`
+  Verifies `out/pf1_exploit_dna_hypergraph.json` metadata scale, all 8 Exploit-DNA
+  primitives, 40 descending brokenness hubs, and `Smite Evil` in the top 5.
+- Group 2: `test_hypergraph_3hop_cliques_and_cli_queries`
+  Verifies 30 cross-subsystem 3-hop cliques (diversity, bonus stacking, orthogonal
+  action slots, max 2 node appearances), 15 rule-conflict watchlist items, 20 macro-genes,
+  and `--search ooze` / `--dna action_downgrade,non_consumable_reuse` CLI invocations.
+- Group 3: `test_qd_unsat_repair_beats_blind_search_1pp`
+  Verifies `out/pf1_qd_build_archive.json` (paizo_1pp, Level 12) repair telemetry,
+  MAP-Elites vs. blind random search ablation, and 100% Z3 + Lean certification.
+- Group 4: `test_qd_eitr_2021_archive_and_a_eitr_01_repairs`
+  Verifies `out/pf1_qd_build_archive_eitr.json` (elephant_in_the_room_2021, Level 12)
+  A_EITR_01 repairs, yield ablation, 10 chassis, and 100% Z3 + Lean elite certification.
+- Group 5: `test_cross_class_brokenness_dna_convergence`
+  Verifies cross-class brokenness DNA convergence across both rulesets (`alchemical_allocation`
+  and `feral_mutagen_vivisectionist` flagged `TWEAK_OR_BAN_CANDIDATE`) plus Z3 + Lean
+  certification of `top_5_surprising_discoveries` and `top_5_healthy_all_day_workhorses`.
+- Group 6: `test_cegar_sealed_axiom_cracks_and_zero_archive_leaks`
+  Verifies the 3 newly sealed Z3 prover axiom cracks (`Druid_MetalArmor -> A_EQUIP_03`,
+  `Fighter_BoroBead -> A_ITEM_01`, `Kensai_Armor -> A_EQUIP_03`) return `PROVEN_ILLEGAL_UNSAT`
+  and asserts zero rule-crack leaks across every elite in both hardened MAP-Elites archives.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import subprocess
+import sys
+from collections import Counter
+from typing import Any, Dict, List
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "out"
+MINER_SCRIPT = ROOT / "pf1_sys" / "ir_hypergraph_miner.py"
+
+DNA_PRIMITIVES = (
+    "stat_substitution",
+    "action_downgrade",
+    "non_consumable_reuse",
+    "cost_compression",
+    "multiplier_or_dice_scaling",
+    "trigger_chain",
+    "body_multiplication",
+    "defeasible_exception",
+)
+
+
+def _load_json(path: pathlib.Path) -> Dict[str, Any]:
+    assert path.exists(), f"Missing output JSON: {path}"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_exploit_dna_hypergraph_census_and_hubs() -> None:
+    data = _load_json(OUT_DIR / "pf1_exploit_dna_hypergraph.json")
+    assert data["original_book_verified"] is False
+
+    meta = data["metadata"]
+    assert meta["total_entities"] >= 10000, f"Expected >= 10000 entities, got {meta['total_entities']}"
+    assert meta["psrd_prose_matches"]["total"] >= 2500, (
+        f"Expected >= 2500 PSRD prose matches, got {meta['psrd_prose_matches']['total']}"
+    )
+    assert meta["total_edges"] >= 10000, f"Expected >= 10000 edges, got {meta['total_edges']}"
+    assert len(data["edges"]) == meta["total_edges"]
+
+    primitive_totals = data["dna_census"]["primitive_totals"]
+    for prim in DNA_PRIMITIVES:
+        assert prim in primitive_totals, f"Missing DNA primitive {prim} in dna_census"
+        assert primitive_totals[prim] > 0, f"DNA primitive {prim} count must be > 0, got {primitive_totals[prim]}"
+
+    hubs: List[Dict[str, Any]] = data["brokenness_hubs"]
+    assert len(hubs) == 40, f"Expected 40 brokenness hubs, got {len(hubs)}"
+
+    for i in range(len(hubs) - 1):
+        cur, nxt = hubs[i], hubs[i + 1]
+        cur_score = (
+            cur["dna_count"],
+            len(cur["structured_hooks"]),
+            cur["degree"],
+            len(cur["target_domains"]),
+        )
+        nxt_score = (
+            nxt["dna_count"],
+            len(nxt["structured_hooks"]),
+            nxt["degree"],
+            len(nxt["target_domains"]),
+        )
+        assert cur["dna_count"] >= nxt["dna_count"], (
+            f"Hub rank {cur['rank']} dna_count {cur['dna_count']} < rank {nxt['rank']} {nxt['dna_count']}"
+        )
+        assert cur_score >= nxt_score, f"Hub ordering violation between rank {cur['rank']} and {nxt['rank']}"
+
+    top5_names = [h["name"] for h in hubs[:5]]
+    assert "Smite Evil" in top5_names, f"Expected 'Smite Evil' in top 5 brokenness hubs, got {top5_names}"
+
+
+def test_hypergraph_3hop_cliques_and_cli_queries() -> None:
+    data = _load_json(OUT_DIR / "pf1_exploit_dna_hypergraph.json")
+
+    cliques: List[Dict[str, Any]] = data["cross_subsystem_cliques"]
+    assert len(cliques) == 30, f"Expected 30 cross_subsystem_cliques, got {len(cliques)}"
+
+    node_appearances: Counter[str] = Counter()
+    for clique in cliques:
+        assert clique["distinct_subsystems"] == 3, f"Clique {clique['rank']} distinct_subsystems != 3"
+        assert len(clique["nodes"]) == 3, f"Clique {clique['rank']} nodes len != 3"
+        assert len(clique["dna_primitives"]) >= 2, f"Clique {clique['rank']} dna_primitives < 2"
+        assert clique["disjoint_bonus_stack"] is True, f"Clique {clique['rank']} disjoint_bonus_stack is not True"
+        assert clique["orthogonal_action_slots"] is True, (
+            f"Clique {clique['rank']} orthogonal_action_slots is not True"
+        )
+        for node in clique["nodes"]:
+            node_appearances[node["id"]] += 1
+
+    over_used = {nid: cnt for nid, cnt in node_appearances.items() if cnt > 2}
+    assert not over_used, f"Nodes appeared > 2 times across 30 cliques: {over_used}"
+
+    assert len(data["rule_conflict_watchlist"]) == 15, (
+        f"Expected 15 rule_conflict_watchlist entries, got {len(data['rule_conflict_watchlist'])}"
+    )
+    assert len(data["macro_genes"]) == 20, f"Expected 20 macro_genes, got {len(data['macro_genes'])}"
+
+    res_search = subprocess.run(
+        [sys.executable, str(MINER_SCRIPT), "--search", "ooze"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_search.returncode == 0, f"--search ooze failed ({res_search.returncode}): {res_search.stderr}"
+    assert "Cave Druid" in res_search.stdout, (
+        f"Expected 'Cave Druid' in --search ooze output, got:\n{res_search.stdout[:500]}"
+    )
+
+    res_dna = subprocess.run(
+        [sys.executable, str(MINER_SCRIPT), "--dna", "action_downgrade,non_consumable_reuse"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_dna.returncode == 0, f"--dna filter failed ({res_dna.returncode}): {res_dna.stderr}"
+    assert "DNA Filter:" in res_dna.stdout, f"Unexpected --dna stdout:\n{res_dna.stdout[:500]}"
+
+
+def test_qd_unsat_repair_beats_blind_search_1pp() -> None:
+    data = _load_json(OUT_DIR / "pf1_qd_build_archive.json")
+    assert data["ruleset"] == "paizo_1pp"
+    assert data["level"] == 12
+    assert data["original_book_verified"] is False
+
+    rt = data["repair_telemetry"]
+    assert rt["repair_success_rate_pct"] >= 90.0, f"Expected >= 90% repair rate, got {rt['repair_success_rate_pct']}"
+    assert rt["repaired_to_legal"] >= 100, f"Expected >= 100 repaired_to_legal, got {rt['repaired_to_legal']}"
+
+    ab = data["ablation_comparison"]
+    blind = ab["blind_random_search"]
+    qd = ab["unsat_repaired_map_elites"]
+    assert qd["legal_yield_pct"] - blind["legal_yield_pct"] >= 60.0, (
+        f"Expected >= 60pt yield gain, got qd={qd['legal_yield_pct']} vs blind={blind['legal_yield_pct']}"
+    )
+    assert qd["archive_cells_filled"] >= 2 * blind["archive_cells_filled"], (
+        f"Expected >= 2x cells filled, got qd={qd['archive_cells_filled']} vs blind={blind['archive_cells_filled']}"
+    )
+    assert qd["distinct_chassis_discovered"] >= 8, (
+        f"Expected >= 8 distinct chassis, got {qd['distinct_chassis_discovered']}"
+    )
+
+    lc = data["lean_certification"]
+    assert lc["all_elites_z3_verified"] is True
+    assert lc["all_elites_lean_verified"] is True
+
+    archive = data["map_elites_archive"]
+    assert len(archive) == qd["archive_cells_filled"]
+    assert len(archive) >= 20, f"Expected >= 20 elites in 1PP archive, got {len(archive)}"
+    for elite in archive:
+        assert elite["z3_status"] == "PROVEN_LEGAL", f"{elite['build_id']} z3_status={elite['z3_status']}"
+        assert elite["lean_kernel_verified"] is True, f"{elite['build_id']} lean_kernel_verified is not True"
+
+
+def test_qd_eitr_2021_archive_and_a_eitr_01_repairs() -> None:
+    data = _load_json(OUT_DIR / "pf1_qd_build_archive_eitr.json")
+    assert data["ruleset"] == "elephant_in_the_room_2021"
+    assert data["level"] == 12
+    assert data["original_book_verified"] is False
+
+    rt = data["repair_telemetry"]
+    a_eitr_01_repairs = rt["repaired_axioms_histogram"].get("A_EITR_01", 0)
+    assert a_eitr_01_repairs >= 50, f"Expected A_EITR_01 repairs >= 50, got {a_eitr_01_repairs}"
+
+    ab = data["ablation_comparison"]
+    blind = ab["blind_random_search"]
+    qd = ab["unsat_repaired_map_elites"]
+    assert qd["legal_yield_pct"] >= 95.0, f"Expected EITR QD yield >= 95%, got {qd['legal_yield_pct']}"
+    assert blind["legal_yield_pct"] <= 15.0, f"Expected EITR blind yield <= 15%, got {blind['legal_yield_pct']}"
+    assert qd["distinct_chassis_discovered"] == 10, (
+        f"Expected 10 distinct chassis in EITR archive, got {qd['distinct_chassis_discovered']}"
+    )
+
+    lc = data["lean_certification"]
+    assert lc["all_elites_z3_verified"] is True
+    assert lc["all_elites_lean_verified"] is True
+
+    archive = data["map_elites_archive"]
+    assert len(archive) >= 20, f"Expected >= 20 elites in EITR archive, got {len(archive)}"
+    for elite in archive:
+        assert elite["z3_status"] == "PROVEN_LEGAL", f"{elite['build_id']} z3_status={elite['z3_status']}"
+        assert elite["lean_kernel_verified"] is True, f"{elite['build_id']} lean_kernel_verified is not True"
+
+
+def test_cross_class_brokenness_dna_convergence() -> None:
+    archive_files = (
+        OUT_DIR / "pf1_qd_build_archive.json",
+        OUT_DIR / "pf1_qd_build_archive_eitr.json",
+    )
+    for path in archive_files:
+        data = _load_json(path)
+        by_ability = {row["ability"]: row for row in data["cross_class_brokenness_dna"]}
+        for ability in ("alchemical_allocation", "feral_mutagen_vivisectionist"):
+            assert ability in by_ability, f"{path.name}: missing {ability} in cross_class_brokenness_dna"
+            row = by_ability[ability]
+            assert row["governance_tier"] == "TWEAK_OR_BAN_CANDIDATE", (
+                f"{path.name} {ability}: expected TWEAK_OR_BAN_CANDIDATE, got {row['governance_tier']}"
+            )
+            assert row["mean_delta_power_index"] > 4.0, (
+                f"{path.name} {ability}: expected mean_delta_power_index > 4.0, got {row['mean_delta_power_index']}"
+            )
+        assert by_ability["alchemical_allocation"]["mean_delta_power_index"] > 10.0, (
+            f"{path.name}: expected alchemical_allocation dIdx > 10.0, "
+            f"got {by_ability['alchemical_allocation']['mean_delta_power_index']}"
+        )
+
+        surprising = data["top_5_surprising_discoveries"]
+        workhorses = data["top_5_healthy_all_day_workhorses"]
+        assert len(surprising) == 5, f"{path.name}: expected 5 surprising discoveries, got {len(surprising)}"
+        assert len(workhorses) == 5, f"{path.name}: expected 5 healthy workhorses, got {len(workhorses)}"
+        for row in surprising + workhorses:
+            assert row["z3_status"] == "PROVEN_LEGAL", f"{path.name} {row['build_id']} z3_status={row['z3_status']}"
+            assert row["lean_kernel_verified"] is True, (
+                f"{path.name} {row['build_id']} lean_kernel_verified is not True"
+            )
+
+
+def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
+    from pf1_sys.qd_build_illuminator import BuildGenome, _build_items_and_economy
+    from pf1_sys.z3_legality_prover import BuildSpec, EquipmentClaim, PF1Catalog, verify_build_z3
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "Druid_MetalArmor",
+            "A_EQUIP_03",
+            BuildSpec(
+                "Trap_Druid_MetalArmor",
+                12,
+                {"class:druid": 12},
+                alignment="N",
+                items=[
+                    EquipmentClaim(
+                        "+2 Mithral Breastplate",
+                        slot="armor",
+                        cost_gp=8350,
+                        base_enhancement=2,
+                        armor_weight="medium",
+                        is_mithral=True,
+                    )
+                ],
+            ),
+        ),
+        (
+            "Fighter_BoroBead",
+            "A_ITEM_01",
+            BuildSpec(
+                "Trap_Fighter_BoroBead",
+                12,
+                {"class:fighter": 12},
+                alignment="N",
+                items=[EquipmentClaim("Boro Bead (2nd)", slot="slotless", cost_gp=4000)],
+            ),
+        ),
+        (
+            "Kensai_Armor",
+            "A_EQUIP_03",
+            BuildSpec(
+                "Trap_Kensai_Armor",
+                12,
+                {"class:magus": 12},
+                alignment="N",
+                archetypes=["Kensai"],
+                items=[
+                    EquipmentClaim(
+                        "+2 Mithral Chain Shirt",
+                        slot="armor",
+                        cost_gp=5100,
+                        base_enhancement=2,
+                        armor_weight="light",
+                        is_mithral=True,
+                    )
+                ],
+            ),
+        ),
+    ]
+    for label, expected_axiom, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res.get("unsat_core") or []}
+        assert expected_axiom in core_ids, f"{label}: expected {expected_axiom} in {core_ids}"
+
+    # Verify zero rule-crack leaks across every elite in both hardened archives
+    for path in (OUT_DIR / "pf1_qd_build_archive.json", OUT_DIR / "pf1_qd_build_archive_eitr.json"):
+        data = _load_json(path)
+        for elite in data["map_elites_archive"]:
+            g = elite["genome"]
+            ch = g["chassis"]
+            dip = g["dip_module"]
+            align = g["alignment"]
+            tags = set(elite["abilities_used"])
+            clvls = elite["class_levels"]
+
+            if "alchemical_allocation" in tags:
+                assert ch.startswith("alchemist"), f"{path.name}: non-Alchemist AA leak in {elite['build_id']}"
+            if ch == "paladin_oath_vengeance" or dip == "dip_paladin2":
+                assert align == "LG", f"{path.name}: non-LG Paladin leak in {elite['build_id']}"
+            if ch == "monk_zen_archer" or dip == "dip_monk_scaled_fist1":
+                assert align.startswith("L"), f"{path.name}: non-Lawful Monk leak in {elite['build_id']}"
+            if ch == "druid_cave_ooze":
+                assert "N" in align, f"{path.name}: non-Neutral Druid leak in {elite['build_id']}"
+
+            obj = BuildGenome(
+                chassis=ch,
+                dip_module=dip,
+                alignment=align,
+                trait_pair=tuple(g["trait_pair"]),
+                feat_package=g["feat_package"],
+                consumable_mode=g["consumable_mode"],
+                wbl_profile=g["wbl_profile"],
+                level=g["level"],
+                ruleset=g["ruleset"],
+            )
+            econ = _build_items_and_economy(obj, clvls, elite["feats"], overbudget_override=True)
+            item_names = [it.name for it in econ["items"]]
+            armor_items = [it.name for it in econ["items"] if it.slot == "armor"]
+
+            if not ch.startswith("alchemist"):
+                assert not any("boro bead" in n.lower() for n in item_names), (
+                    f"{path.name}: non-Alchemist Boro Bead leak in {elite['build_id']}"
+                )
+            if "class:druid" in clvls:
+                for an in armor_items:
+                    al = an.lower()
+                    assert any(nm in al for nm in ("dragonhide", "darkleaf", "ironwood", "wooden", "leather", "hide")), (
+                        f"{path.name}: Druid metal armor leak in {elite['build_id']} -> {an}"
+                    )
+            if ch == "magus_kensai":
+                assert not armor_items, f"{path.name}: Kensai armor leak in {elite['build_id']} -> {armor_items}"
+            if ch == "monk_zen_archer" or dip == "dip_monk_scaled_fist1":
+                assert not armor_items, f"{path.name}: Monk/Scaled Fist armor leak in {elite['build_id']} -> {armor_items}"
+
+
+if __name__ == "__main__":
+    tests = [
+        ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
+        ("test_hypergraph_3hop_cliques_and_cli_queries", test_hypergraph_3hop_cliques_and_cli_queries),
+        ("test_qd_unsat_repair_beats_blind_search_1pp", test_qd_unsat_repair_beats_blind_search_1pp),
+        ("test_qd_eitr_2021_archive_and_a_eitr_01_repairs", test_qd_eitr_2021_archive_and_a_eitr_01_repairs),
+        ("test_cross_class_brokenness_dna_convergence", test_cross_class_brokenness_dna_convergence),
+        ("test_cegar_sealed_axiom_cracks_and_zero_archive_leaks", test_cegar_sealed_axiom_cracks_and_zero_archive_leaks),
+    ]
+    for name, fn in tests:
+        fn()
+        print(f"PASS: {name}")
+    print(f"\nALL {len(tests)} TIER-1 DISCOVERY TEST GROUPS: PASS")

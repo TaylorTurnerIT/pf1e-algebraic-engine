@@ -3604,9 +3604,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # ------------------------------------------------------------------
     slot_counts: Dict[str, List[Tuple[str, z3.BoolRef]]] = {}
     cost_terms: List[z3.ArithRef] = []
+    is_kensai_arch = any(a.get("id") == "archetype:magus:kensai" for a in resolved_archs)
     has_heavy_prof = (
         any(cid in HEAVY_ARMOR_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
-        or norm_levels.get("class:magus", 0) >= 13
+        or (norm_levels.get("class:magus", 0) >= 13 and not is_kensai_arch)
         or "feat:armor_proficiency_heavy" in seen_feat_ids
         or "armor proficiency, heavy" in spec_feat_lowers
         or "heavy armor proficiency" in spec_feat_lowers
@@ -3614,14 +3615,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     has_medium_prof = (
         has_heavy_prof
         or any(cid in MEDIUM_ARMOR_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
-        or norm_levels.get("class:magus", 0) >= 7
+        or (norm_levels.get("class:magus", 0) >= 7 and not is_kensai_arch)
         or "feat:armor_proficiency_medium" in seen_feat_ids
         or "armor proficiency, medium" in spec_feat_lowers
         or "medium armor proficiency" in spec_feat_lowers
     )
     has_light_prof = (
         has_medium_prof
-        or any(cid in LIGHT_ARMOR_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
+        or any(
+            cid in LIGHT_ARMOR_CLASSES and lvl > 0 and not (cid == "class:magus" and is_kensai_arch)
+            for cid, lvl in norm_levels.items()
+        )
         or "feat:armor_proficiency_light" in seen_feat_ids
         or "armor proficiency, light" in spec_feat_lowers
         or "light armor proficiency" in spec_feat_lowers
@@ -3650,7 +3654,26 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         lean_slots.append(sl)
         cost_terms.append(z3.If(ev, eq.cost_gp, 0))
 
-        for req_cf in eq.required_class_features:
+        # Auto-hydrate class-feature dependencies from items_dependent.jsonl / canonical dependent item prefixes
+        # so EquipmentClaim by name cannot bypass A_ITEM_01 / A_ARCH_02!
+        eq_nl = eq.name.strip().lower()
+        hydrated_req_cfs: List[str] = list(eq.required_class_features)
+        cat_eq_rec = catalog.resolve_item(eq.name)
+        if cat_eq_rec:
+            for d_cf in (cat_eq_rec.get("required_class_features") or cat_eq_rec.get("depends_on") or []):
+                if d_cf not in hydrated_req_cfs:
+                    hydrated_req_cfs.append(d_cf)
+        for prefix_kw, dep_cf in (
+            ("boro bead", "class_feature:alchemist:extracts"),
+            ("preserving flask", "class_feature:alchemist:extracts"),
+            ("admixture vial", "class_feature:alchemist:discoveries"),
+            ("sash of the war champion", "class_feature:fighter:armor_training"),
+            ("bombchucker", "class_feature:alchemist:bombs"),
+        ):
+            if prefix_kw in eq_nl and dep_cf not in hydrated_req_cfs:
+                hydrated_req_cfs.append(dep_cf)
+
+        for req_cf in hydrated_req_cfs:
             lean_req_features.append(req_cf)
             fv = get_feature_var(req_cf)
             ax_id = "A_ARCH_02" if req_cf in replaced_by_archs else "A_ITEM_01"
@@ -3686,6 +3709,27 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 )
             else:
                 track(z3.BoolVal(has_shield_prof), "A_EQUIP_03", f"'{eq.name}' requires Shield Proficiency.")
+
+        # CRB p. 50 Druid Metal Armor & Shield Oath: Druids cannot wear metal armor or metal shields.
+        if norm_levels.get("class:druid", 0) >= 1 and (sl in ("armor", "shield") or aw in ("light", "medium", "heavy")):
+            nonmetal_markers = (
+                "dragonhide", "darkleaf", "ironwood", "stoneplate", "wooden", "wood",
+                "leather", "hide", "padded", "leaf", "bone", "chitin", "eel hide",
+            )
+            metal_markers = (
+                "full plate", "half-plate", "half plate", "breastplate", "chain",
+                "scale", "splint", "banded", "mithral", "adamantine", "steel", "iron",
+                "buckler", "tower", "agile breastplate",
+            )
+            is_metal_piece = (eq.is_mithral or any(mk in eq_nl for mk in metal_markers)) and not any(
+                nm in eq_nl for nm in nonmetal_markers
+            )
+            if is_metal_piece:
+                track(
+                    z3.BoolVal(False),
+                    "A_EQUIP_03",
+                    f"Druid prohibited from wearing metal armor/shield '{eq.name}' (CRB p. 50).",
+                )
         if eq.claims_courageous_non_fear_morale:
             track(z3.BoolVal(False), "A_EQUIP_04", f"'{eq.name}' illegally applies Courageous bonus to non-fear morale.")
 

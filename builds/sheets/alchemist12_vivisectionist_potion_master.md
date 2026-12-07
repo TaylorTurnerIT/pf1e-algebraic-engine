@@ -89,7 +89,7 @@ Craft (alchemy) `12`, Perception `12`, Spellcraft `12`, Stealth `12`, Use Magic 
 - **Hp:** ~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; +24 with Greater Mutagen)
 - **Ac:** 33 potion-buffed (37 with Shield extract) + 50% Displacement miss chance
 - **Saves:** Fort +17, Ref +14, Will +11 (Cloak +3, Heroism +2, Iron Will +2, Greater Con Mutagen +2)
-- **Discoveries:** Feral Mutagen (L2), Enhance Potion (L4), Vestigial Arm (L5 Extra), Extend Potion (L6), Infusion (L8), Greater Mutagen (L10), Preserve Organs (L12)
+- **Discoveries:** Feral Mutagen (L2), Enhance Potion (L4), Vestigial Arm (L5 Extra), Extend Potion (L6), Infusion (L8), Preserve Organs (L10), Greater Mutagen (L12)
 - **Action Economy:** Swift (Sipping Jacket Displacement/Haste) + Move (Accelerated Drinker potion held in Vestigial Arm) + Standard/Full-Attack (Bite + 2 Claws + 6d6 Sneak Attack)
 
 ## Build Value & Balance Band

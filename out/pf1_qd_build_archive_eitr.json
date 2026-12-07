@@ -1,0 +1,3694 @@
+{
+  "schema_version": "1.0.0",
+  "original_book_verified": false,
+  "level": 12,
+  "ruleset": "elephant_in_the_room_2021",
+  "seed": 42,
+  "budget_per_method": 180,
+  "runtime_seconds": 12.483,
+  "repair_telemetry": {
+    "raw_evaluated": 180,
+    "initially_legal": 20,
+    "initially_illegal": 160,
+    "repaired_to_legal": 158,
+    "unrepairable": 2,
+    "legal_yield_pct": 98.89,
+    "repair_success_rate_pct": 98.75,
+    "repaired_axioms_histogram": {
+      "A_EITR_01": 87,
+      "A_ALIGN_01": 57,
+      "A_SKILL_02": 34,
+      "A_WBL_01": 31,
+      "A_FEAT_03": 21,
+      "A_TRAIT_01": 19,
+      "A_FEAT_04": 6,
+      "A_FEAT_01": 4
+    },
+    "raw_unsat_axioms_histogram": {
+      "A_EITR_01": 87,
+      "A_ALIGN_01": 57,
+      "A_SKILL_02": 34,
+      "A_WBL_01": 31,
+      "A_FEAT_03": 23,
+      "A_TRAIT_01": 21,
+      "A_FEAT_04": 8,
+      "A_FEAT_01": 6
+    }
+  },
+  "ablation_comparison": {
+    "blind_random_search": {
+      "legal_count": 2,
+      "rejected_count": 178,
+      "legal_yield_pct": 1.11,
+      "archive_cells_filled": 2,
+      "distinct_chassis_discovered": 1,
+      "distinct_chassis_list": [
+        "alchemist_vivisectionist"
+      ],
+      "healthy_viable_count": 0,
+      "outlier_discoveries": 2,
+      "rejection_axioms_histogram": {
+        "A_EITR_01": 99,
+        "A_FEAT_03": 34,
+        "A_TRAIT_01": 23,
+        "A_ALIGN_01": 22,
+        "A_WBL_01": 13,
+        "A_FEAT_01": 9,
+        "A_ARCH_01": 6,
+        "A_SKILL_02": 4
+      }
+    },
+    "unsat_repaired_map_elites": {
+      "legal_count": 178,
+      "rejected_count": 2,
+      "legal_yield_pct": 98.89,
+      "archive_cells_filled": 24,
+      "distinct_chassis_discovered": 10,
+      "distinct_chassis_list": [
+        "alchemist_grenadier",
+        "alchemist_vivisectionist",
+        "druid_cave_ooze",
+        "fighter_archer",
+        "fighter_mutation_warrior",
+        "fighter_two_handed",
+        "magus_kensai",
+        "monk_zen_archer",
+        "paladin_oath_vengeance",
+        "wizard_exploiter"
+      ],
+      "healthy_viable_count": 12,
+      "outlier_discoveries": 5
+    },
+    "deltas_repaired_minus_blind": {
+      "legal_yield_pct_gain": 97.78,
+      "archive_cells_gain": 22,
+      "distinct_chassis_gain": 9,
+      "healthy_viable_gain": 12,
+      "outlier_discoveries_gain": 3
+    }
+  },
+  "lean_certification": {
+    "archive_elites_count": 24,
+    "z3_proven_legal_count": 24,
+    "lean_kernel_verified_count": 24,
+    "all_elites_z3_verified": true,
+    "all_elites_lean_verified": true
+  },
+  "cross_class_brokenness_dna": [
+    {
+      "ability": "dip_paladin2_divine_grace",
+      "presence_in_elites_pct": 29.2,
+      "elite_count": 7,
+      "legal_count": 33,
+      "mean_normal_power_index": 60.76,
+      "mean_grueling_crawl_index": 56.48,
+      "mean_delta_power_index": 4.29,
+      "breakout_rate": 0.424,
+      "trap_rate": 0.303,
+      "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+    },
+    {
+      "ability": "feral_mutagen_vivisectionist",
+      "presence_in_elites_pct": 25.0,
+      "elite_count": 6,
+      "legal_count": 32,
+      "mean_normal_power_index": 60.73,
+      "mean_grueling_crawl_index": 52.84,
+      "mean_delta_power_index": 4.22,
+      "breakout_rate": 0.5,
+      "trap_rate": 0.25,
+      "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+    },
+    {
+      "ability": "alchemical_allocation",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 14,
+      "mean_normal_power_index": 67.59,
+      "mean_grueling_crawl_index": 60.74,
+      "mean_delta_power_index": 11.21,
+      "breakout_rate": 0.571,
+      "trap_rate": 0.071,
+      "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+    },
+    {
+      "ability": "mutagen_fighter",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 18,
+      "mean_normal_power_index": 61.37,
+      "mean_grueling_crawl_index": 60.84,
+      "mean_delta_power_index": 4.56,
+      "breakout_rate": 0.667,
+      "trap_rate": 0.444,
+      "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+    },
+    {
+      "ability": "crit_aoo_chain",
+      "presence_in_elites_pct": 58.3,
+      "elite_count": 14,
+      "legal_count": 108,
+      "mean_normal_power_index": 57.46,
+      "mean_grueling_crawl_index": 54.93,
+      "mean_delta_power_index": 0.5,
+      "breakout_rate": 0.463,
+      "trap_rate": 0.398,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "hedge_magician",
+      "presence_in_elites_pct": 41.7,
+      "elite_count": 10,
+      "legal_count": 65,
+      "mean_normal_power_index": 58.43,
+      "mean_grueling_crawl_index": 54.68,
+      "mean_delta_power_index": 1.83,
+      "breakout_rate": 0.323,
+      "trap_rate": 0.415,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "accelerated_drinker",
+      "presence_in_elites_pct": 25.0,
+      "elite_count": 6,
+      "legal_count": 48,
+      "mean_normal_power_index": 58.28,
+      "mean_grueling_crawl_index": 55.57,
+      "mean_delta_power_index": 1.39,
+      "breakout_rate": 0.646,
+      "trap_rate": 0.521,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "fates_favored",
+      "presence_in_elites_pct": 16.7,
+      "elite_count": 4,
+      "legal_count": 29,
+      "mean_normal_power_index": 56.67,
+      "mean_grueling_crawl_index": 53.83,
+      "mean_delta_power_index": -0.72,
+      "breakout_rate": 0.276,
+      "trap_rate": 0.379,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "dip_wizard1_familiar",
+      "presence_in_elites_pct": 16.7,
+      "elite_count": 4,
+      "legal_count": 42,
+      "mean_normal_power_index": 56.38,
+      "mean_grueling_crawl_index": 54.31,
+      "mean_delta_power_index": -1.16,
+      "breakout_rate": 0.548,
+      "trap_rate": 0.429,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "craft_wondrous_item",
+      "presence_in_elites_pct": 16.7,
+      "elite_count": 4,
+      "legal_count": 21,
+      "mean_normal_power_index": 53.7,
+      "mean_grueling_crawl_index": 51.08,
+      "mean_delta_power_index": -4.04,
+      "breakout_rate": 0.286,
+      "trap_rate": 0.381,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "oath_vengeance_smite_grace",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 25,
+      "mean_normal_power_index": 62.1,
+      "mean_grueling_crawl_index": 61.29,
+      "mean_delta_power_index": 5.62,
+      "breakout_rate": 0.32,
+      "trap_rate": 0.4,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "archer_hawkeye_volley",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 24,
+      "mean_normal_power_index": 56.61,
+      "mean_grueling_crawl_index": 55.98,
+      "mean_delta_power_index": -0.76,
+      "breakout_rate": 0.833,
+      "trap_rate": 0.417,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "master_craftsman",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 19,
+      "mean_normal_power_index": 53.76,
+      "mean_grueling_crawl_index": 51.54,
+      "mean_delta_power_index": -3.92,
+      "breakout_rate": 0.316,
+      "trap_rate": 0.421,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "dip_fighter1",
+      "presence_in_elites_pct": 8.3,
+      "elite_count": 2,
+      "legal_count": 14,
+      "mean_normal_power_index": 58.52,
+      "mean_grueling_crawl_index": 56.81,
+      "mean_delta_power_index": 1.35,
+      "breakout_rate": 0.429,
+      "trap_rate": 0.571,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "zen_archer_wis_flurry",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 9,
+      "mean_normal_power_index": 57.65,
+      "mean_grueling_crawl_index": 56.77,
+      "mean_delta_power_index": 0.4,
+      "breakout_rate": 0.556,
+      "trap_rate": 0.889,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "overhand_chop_2h",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 16,
+      "mean_normal_power_index": 57.13,
+      "mean_grueling_crawl_index": 56.71,
+      "mean_delta_power_index": -0.15,
+      "breakout_rate": 0.25,
+      "trap_rate": 0.188,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "dip_scaled_fist1_cha_ac",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 23,
+      "mean_normal_power_index": 52.12,
+      "mean_grueling_crawl_index": 48.43,
+      "mean_delta_power_index": -5.91,
+      "breakout_rate": 0.304,
+      "trap_rate": 0.478,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "fey_foundling_sustain",
+      "presence_in_elites_pct": 0.0,
+      "elite_count": 0,
+      "legal_count": 21,
+      "mean_normal_power_index": 56.55,
+      "mean_grueling_crawl_index": 54.16,
+      "mean_delta_power_index": -0.82,
+      "breakout_rate": 0.429,
+      "trap_rate": 0.476,
+      "governance_tier": "FORCE_MULTIPLIER_WATCH"
+    },
+    {
+      "ability": "one_shot_potion_spam",
+      "presence_in_elites_pct": 33.3,
+      "elite_count": 8,
+      "legal_count": 73,
+      "mean_normal_power_index": 56.61,
+      "mean_grueling_crawl_index": 53.77,
+      "mean_delta_power_index": -1.12,
+      "breakout_rate": 0.671,
+      "trap_rate": 1.0,
+      "governance_tier": "TRAP_WARNING"
+    },
+    {
+      "ability": "ooze_wild_shape_cave_druid",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 21,
+      "mean_normal_power_index": 55.8,
+      "mean_grueling_crawl_index": 53.17,
+      "mean_delta_power_index": -1.66,
+      "breakout_rate": 0.429,
+      "trap_rate": 0.667,
+      "governance_tier": "TRAP_WARNING"
+    },
+    {
+      "ability": "vital_strike_chain",
+      "presence_in_elites_pct": 8.3,
+      "elite_count": 2,
+      "legal_count": 24,
+      "mean_normal_power_index": 53.83,
+      "mean_grueling_crawl_index": 51.76,
+      "mean_delta_power_index": -3.98,
+      "breakout_rate": 0.542,
+      "trap_rate": 0.833,
+      "governance_tier": "TRAP_WARNING"
+    },
+    {
+      "ability": "fast_bombs_touch",
+      "presence_in_elites_pct": 8.3,
+      "elite_count": 2,
+      "legal_count": 8,
+      "mean_normal_power_index": 38.92,
+      "mean_grueling_crawl_index": 35.22,
+      "mean_delta_power_index": -19.21,
+      "breakout_rate": 0.0,
+      "trap_rate": 1.0,
+      "governance_tier": "TRAP_WARNING"
+    },
+    {
+      "ability": "backup_weapon_endurance",
+      "presence_in_elites_pct": 37.5,
+      "elite_count": 9,
+      "legal_count": 58,
+      "mean_normal_power_index": 57.71,
+      "mean_grueling_crawl_index": 55.58,
+      "mean_delta_power_index": 0.65,
+      "breakout_rate": 0.224,
+      "trap_rate": 0.034,
+      "governance_tier": "CORE_ENABLER"
+    },
+    {
+      "ability": "metamagic_compression",
+      "presence_in_elites_pct": 33.3,
+      "elite_count": 8,
+      "legal_count": 43,
+      "mean_normal_power_index": 58.5,
+      "mean_grueling_crawl_index": 53.8,
+      "mean_delta_power_index": 1.63,
+      "breakout_rate": 0.209,
+      "trap_rate": 0.326,
+      "governance_tier": "CORE_ENABLER"
+    },
+    {
+      "ability": "exploiter_potent_magic",
+      "presence_in_elites_pct": 12.5,
+      "elite_count": 3,
+      "legal_count": 10,
+      "mean_normal_power_index": 48.72,
+      "mean_grueling_crawl_index": 42.33,
+      "mean_delta_power_index": -9.05,
+      "breakout_rate": 0.0,
+      "trap_rate": 0.4,
+      "governance_tier": "CORE_ENABLER"
+    },
+    {
+      "ability": "magical_lineage_wayang",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 21,
+      "mean_normal_power_index": 56.67,
+      "mean_grueling_crawl_index": 54.67,
+      "mean_delta_power_index": -0.68,
+      "breakout_rate": 0.238,
+      "trap_rate": 0.381,
+      "governance_tier": "CORE_ENABLER"
+    },
+    {
+      "ability": "kensai_canny_defense_spellstrike",
+      "presence_in_elites_pct": 4.2,
+      "elite_count": 1,
+      "legal_count": 15,
+      "mean_normal_power_index": 55.42,
+      "mean_grueling_crawl_index": 51.17,
+      "mean_delta_power_index": -2.02,
+      "breakout_rate": 0.0,
+      "trap_rate": 0.333,
+      "governance_tier": "CORE_ENABLER"
+    }
+  ],
+  "top_5_surprising_discoveries": [
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_dip_paladin2_LG_core_dps_aa_potion_vault_defense_fortress_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 95.892,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "alchemical_allocation",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "feral_mutagen_vivisectionist",
+        "hedge_magician"
+      ],
+      "scores": {
+        "overall_power_index": 73.03,
+        "short_day_power_index": 73.56,
+        "normal_day_power_index": 73.03,
+        "grueling_crawl_power_index": 65.32,
+        "regime_volatility": 8.24,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 113.4,
+        "nova_dpr": 137.74,
+        "control_lockdown_rate": 0.0,
+        "hp": 97.5,
+        "ac": 34,
+        "touch_ac": 15,
+        "fort": 17,
+        "ref": 15,
+        "will": 15,
+        "initiative": 6,
+        "wbl_spent_gp": 85908.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 109650.0,
+        "consumable_share_pct": 10.78
+      },
+      "axis_scores": {
+        "offense": 66.87,
+        "defense": 82.61,
+        "saves": 74.22,
+        "action_sustainability": 86.84,
+        "economy_leverage": 55.53,
+        "versatility_resilience": 78.36
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_none_LG_core_dps_aa_potion_vault_offense_max_mlws",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "SKEWED_SPECIALIST"
+      },
+      "fitness": 87.514,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Magical Lineage",
+          "Wayang Spellhunter"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 12
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "crit_aoo_chain",
+        "magical_lineage_wayang",
+        "oath_vengeance_smite_grace",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 65.09,
+        "short_day_power_index": 65.86,
+        "normal_day_power_index": 65.09,
+        "grueling_crawl_power_index": 64.07,
+        "regime_volatility": 1.79,
+        "balance_band": "SKEWED_SPECIALIST",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 119.98,
+        "nova_dpr": 157.27,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 15,
+        "fort": 17,
+        "ref": 12,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 102825.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102825.0,
+        "consumable_share_pct": 31.07
+      },
+      "axis_scores": {
+        "offense": 68.0,
+        "defense": 72.86,
+        "saves": 66.5,
+        "action_sustainability": 85.25,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 66.76
+      },
+      "repair_telemetry": {
+        "repair_steps": 3,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_SKILL_02",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_mutation_warrior_dip_paladin2_LG_core_dps_backup_weapon_endurance_offense_max_adif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 86.945,
+      "genome": {
+        "chassis": "fighter_mutation_warrior",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Mutation Warrior"
+      ],
+      "feats": [
+        "Toughness",
+        "Iron Will",
+        "Dodge",
+        "Weapon Specialization",
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Combat Reflexes",
+        "Cleave",
+        "Step Up"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "mutagen_fighter"
+      ],
+      "scores": {
+        "overall_power_index": 64.51,
+        "short_day_power_index": 65.11,
+        "normal_day_power_index": 64.51,
+        "grueling_crawl_power_index": 64.1,
+        "regime_volatility": 1.01,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 150.54,
+        "nova_dpr": 168.6,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 31,
+        "touch_ac": 16,
+        "fort": 15,
+        "ref": 8,
+        "will": 14,
+        "initiative": 6,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 92275.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 74.02,
+        "defense": 68.62,
+        "saves": 50.75,
+        "action_sustainability": 86.01,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 74.9
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_SKILL_02",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_dip_fighter1_LG_crafting_master_cwi_backup_weapon_endurance_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 83.451,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "dip_fighter1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 11,
+        "class:fighter": 1
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes",
+        "Improved Initiative"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "craft_wondrous_item",
+        "crit_aoo_chain",
+        "dip_fighter1",
+        "hedge_magician",
+        "master_craftsman",
+        "oath_vengeance_smite_grace"
+      ],
+      "scores": {
+        "overall_power_index": 61.94,
+        "short_day_power_index": 62.52,
+        "normal_day_power_index": 61.94,
+        "grueling_crawl_power_index": 61.46,
+        "regime_volatility": 1.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 94.67,
+        "nova_dpr": 125.94,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 14,
+        "fort": 18,
+        "ref": 11,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 122200.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 59.46,
+        "defense": 56.1,
+        "saves": 64.25,
+        "action_sustainability": 80.4,
+        "economy_leverage": 56.49,
+        "versatility_resilience": 70.83
+      },
+      "repair_telemetry": {
+        "repair_steps": 3,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_archer_dip_wizard1_CE_core_dps_backup_weapon_endurance_offense_max_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 83.12,
+      "genome": {
+        "chassis": "fighter_archer",
+        "dip_module": "dip_wizard1",
+        "alignment": "CE",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Archer"
+      ],
+      "feats": [
+        "Toughness",
+        "Weapon Specialization",
+        "Improved Precise Shot",
+        "Manyshot",
+        "Clustered Shots",
+        "Precise Shot",
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Point-Blank Shot",
+        "Rapid Shot"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "archer_hawkeye_volley",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_wizard1_familiar"
+      ],
+      "scores": {
+        "overall_power_index": 61.69,
+        "short_day_power_index": 62.21,
+        "normal_day_power_index": 61.69,
+        "grueling_crawl_power_index": 61.23,
+        "regime_volatility": 0.98,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 93.38,
+        "nova_dpr": 102.72,
+        "control_lockdown_rate": 0.0,
+        "hp": 116.5,
+        "ac": 28,
+        "touch_ac": 18,
+        "fort": 12,
+        "ref": 13,
+        "will": 11,
+        "initiative": 17,
+        "wbl_spent_gp": 84750.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 84750.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 57.41,
+        "defense": 64.74,
+        "saves": 56.75,
+        "action_sustainability": 85.36,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 66.28
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_FEAT_04",
+          "A_SKILL_02"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    }
+  ],
+  "top_5_healthy_all_day_workhorses": [
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_none_LG_core_dps_backup_weapon_endurance_offense_max_adhm",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 86.271,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Hedge Magician"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 12
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "hedge_magician",
+        "oath_vengeance_smite_grace"
+      ],
+      "scores": {
+        "overall_power_index": 64.06,
+        "short_day_power_index": 64.58,
+        "normal_day_power_index": 64.06,
+        "grueling_crawl_power_index": 63.46,
+        "regime_volatility": 1.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 119.98,
+        "nova_dpr": 157.27,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 14,
+        "fort": 17,
+        "ref": 12,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 92275.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 68.0,
+        "defense": 56.1,
+        "saves": 66.5,
+        "action_sustainability": 84.42,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 70.83
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_SKILL_02"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_dip_fighter1_LG_crafting_master_cwi_backup_weapon_endurance_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 83.451,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "dip_fighter1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 11,
+        "class:fighter": 1
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes",
+        "Improved Initiative"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "craft_wondrous_item",
+        "crit_aoo_chain",
+        "dip_fighter1",
+        "hedge_magician",
+        "master_craftsman",
+        "oath_vengeance_smite_grace"
+      ],
+      "scores": {
+        "overall_power_index": 61.94,
+        "short_day_power_index": 62.52,
+        "normal_day_power_index": 61.94,
+        "grueling_crawl_power_index": 61.46,
+        "regime_volatility": 1.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 94.67,
+        "nova_dpr": 125.94,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 14,
+        "fort": 18,
+        "ref": 11,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 122200.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 59.46,
+        "defense": 56.1,
+        "saves": 64.25,
+        "action_sustainability": 80.4,
+        "economy_leverage": 56.49,
+        "versatility_resilience": 70.83
+      },
+      "repair_telemetry": {
+        "repair_steps": 3,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_monk_zen_archer_dip_paladin2_LG_core_dps_backup_weapon_endurance_offense_max_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 80.511,
+      "genome": {
+        "chassis": "monk_zen_archer",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:monk": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Zen Archer"
+      ],
+      "feats": [
+        "Point-Blank Shot",
+        "Precise Shot",
+        "Dodge",
+        "Weapon Focus",
+        "Clustered Shots",
+        "Improved Critical",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "zen_archer_wis_flurry"
+      ],
+      "scores": {
+        "overall_power_index": 59.84,
+        "short_day_power_index": 60.98,
+        "normal_day_power_index": 59.84,
+        "grueling_crawl_power_index": 59.06,
+        "regime_volatility": 1.92,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 66.69,
+        "nova_dpr": 74.7,
+        "control_lockdown_rate": 0.0,
+        "hp": 109.5,
+        "ac": 29,
+        "touch_ac": 25,
+        "fort": 15,
+        "ref": 12,
+        "will": 21,
+        "initiative": 4,
+        "wbl_spent_gp": 76400.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 76400.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 47.62,
+        "defense": 67.91,
+        "saves": 66.5,
+        "action_sustainability": 74.31,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 81.2
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_ALIGN_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_two_handed_dip_wizard1_LG_metamagic_compressor_none_standard_gear_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "hybrid_gish",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 74.583,
+      "genome": {
+        "chassis": "fighter_two_handed",
+        "dip_module": "dip_wizard1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Two-Handed Fighter"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Toughness",
+        "Greater Spell Focus",
+        "Improved Initiative",
+        "Dodge"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "dip_wizard1_familiar",
+        "hedge_magician",
+        "metamagic_compression",
+        "overhand_chop_2h"
+      ],
+      "scores": {
+        "overall_power_index": 55.34,
+        "short_day_power_index": 55.89,
+        "normal_day_power_index": 55.34,
+        "grueling_crawl_power_index": 54.98,
+        "regime_volatility": 0.91,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 97.25,
+        "nova_dpr": 108.92,
+        "control_lockdown_rate": 0.0,
+        "hp": 116.5,
+        "ac": 28,
+        "touch_ac": 15,
+        "fort": 12,
+        "ref": 7,
+        "will": 11,
+        "initiative": 9,
+        "wbl_spent_gp": 89875.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 89875.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 58.82,
+        "defense": 58.12,
+        "saves": 42.5,
+        "action_sustainability": 80.3,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 66.76
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_archer_none_CN_crafting_master_cwi_none_standard_gear_balanced_big6_ffr",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 70.911,
+      "genome": {
+        "chassis": "fighter_archer",
+        "dip_module": "none",
+        "alignment": "CN",
+        "trait_pair": [
+          "Fate's Favored",
+          "Reactionary"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "archetypes": [
+        "Archer"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Toughness",
+        "Iron Will",
+        "Improved Initiative",
+        "Dodge"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "archer_hawkeye_volley",
+        "craft_wondrous_item",
+        "fates_favored",
+        "master_craftsman"
+      ],
+      "scores": {
+        "overall_power_index": 52.69,
+        "short_day_power_index": 53.73,
+        "normal_day_power_index": 52.69,
+        "grueling_crawl_power_index": 52.06,
+        "regime_volatility": 1.67,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 49.07,
+        "nova_dpr": 53.97,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 29,
+        "touch_ac": 19,
+        "fort": 13,
+        "ref": 14,
+        "will": 11,
+        "initiative": 13,
+        "wbl_spent_gp": 74750.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 103250.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 32.81,
+        "defense": 68.33,
+        "saves": 58.25,
+        "action_sustainability": 83.27,
+        "economy_leverage": 57.63,
+        "versatility_resilience": 55.21
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_FEAT_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    }
+  ],
+  "map_elites_archive": [
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_dip_paladin2_LG_core_dps_aa_potion_vault_defense_fortress_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 95.892,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "alchemical_allocation",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "feral_mutagen_vivisectionist",
+        "hedge_magician"
+      ],
+      "scores": {
+        "overall_power_index": 73.03,
+        "short_day_power_index": 73.56,
+        "normal_day_power_index": 73.03,
+        "grueling_crawl_power_index": 65.32,
+        "regime_volatility": 8.24,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 113.4,
+        "nova_dpr": 137.74,
+        "control_lockdown_rate": 0.0,
+        "hp": 97.5,
+        "ac": 34,
+        "touch_ac": 15,
+        "fort": 17,
+        "ref": 15,
+        "will": 15,
+        "initiative": 6,
+        "wbl_spent_gp": 85908.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 109650.0,
+        "consumable_share_pct": 10.78
+      },
+      "axis_scores": {
+        "offense": 66.87,
+        "defense": 82.61,
+        "saves": 74.22,
+        "action_sustainability": 86.84,
+        "economy_leverage": 55.53,
+        "versatility_resilience": 78.36
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_dip_paladin2_LG_metamagic_compressor_aa_potion_vault_defense_fortress_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 92.201,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Improved Initiative",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "alchemical_allocation",
+        "dip_paladin2_divine_grace",
+        "feral_mutagen_vivisectionist",
+        "hedge_magician",
+        "metamagic_compression"
+      ],
+      "scores": {
+        "overall_power_index": 70.2,
+        "short_day_power_index": 70.69,
+        "normal_day_power_index": 70.2,
+        "grueling_crawl_power_index": 62.86,
+        "regime_volatility": 7.83,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 103.19,
+        "nova_dpr": 126.13,
+        "control_lockdown_rate": 0.0,
+        "hp": 97.5,
+        "ac": 34,
+        "touch_ac": 15,
+        "fort": 17,
+        "ref": 15,
+        "will": 13,
+        "initiative": 6,
+        "wbl_spent_gp": 85908.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 109650.0,
+        "consumable_share_pct": 10.78
+      },
+      "axis_scores": {
+        "offense": 63.34,
+        "defense": 82.61,
+        "saves": 68.0,
+        "action_sustainability": 83.19,
+        "economy_leverage": 55.53,
+        "versatility_resilience": 78.36
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_EITR_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_none_LG_core_dps_aa_potion_vault_offense_max_mlws",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "SKEWED_SPECIALIST"
+      },
+      "fitness": 87.514,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Magical Lineage",
+          "Wayang Spellhunter"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 12
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "crit_aoo_chain",
+        "magical_lineage_wayang",
+        "oath_vengeance_smite_grace",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 65.09,
+        "short_day_power_index": 65.86,
+        "normal_day_power_index": 65.09,
+        "grueling_crawl_power_index": 64.07,
+        "regime_volatility": 1.79,
+        "balance_band": "SKEWED_SPECIALIST",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 119.98,
+        "nova_dpr": 157.27,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 15,
+        "fort": 17,
+        "ref": 12,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 102825.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102825.0,
+        "consumable_share_pct": 31.07
+      },
+      "axis_scores": {
+        "offense": 68.0,
+        "defense": 72.86,
+        "saves": 66.5,
+        "action_sustainability": 85.25,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 66.76
+      },
+      "repair_telemetry": {
+        "repair_steps": 3,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_SKILL_02",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_mutation_warrior_dip_paladin2_LG_core_dps_backup_weapon_endurance_offense_max_adif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 86.945,
+      "genome": {
+        "chassis": "fighter_mutation_warrior",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Mutation Warrior"
+      ],
+      "feats": [
+        "Toughness",
+        "Iron Will",
+        "Dodge",
+        "Weapon Specialization",
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Combat Reflexes",
+        "Cleave",
+        "Step Up"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "mutagen_fighter"
+      ],
+      "scores": {
+        "overall_power_index": 64.51,
+        "short_day_power_index": 65.11,
+        "normal_day_power_index": 64.51,
+        "grueling_crawl_power_index": 64.1,
+        "regime_volatility": 1.01,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 150.54,
+        "nova_dpr": 168.6,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 31,
+        "touch_ac": 16,
+        "fort": 15,
+        "ref": 8,
+        "will": 14,
+        "initiative": 6,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 92275.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 74.02,
+        "defense": 68.62,
+        "saves": 50.75,
+        "action_sustainability": 86.01,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 74.9
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_SKILL_02",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_none_LG_core_dps_backup_weapon_endurance_offense_max_adhm",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 86.271,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Hedge Magician"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 12
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "hedge_magician",
+        "oath_vengeance_smite_grace"
+      ],
+      "scores": {
+        "overall_power_index": 64.06,
+        "short_day_power_index": 64.58,
+        "normal_day_power_index": 64.06,
+        "grueling_crawl_power_index": 63.46,
+        "regime_volatility": 1.12,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 119.98,
+        "nova_dpr": 157.27,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 14,
+        "fort": 17,
+        "ref": 12,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 92275.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 68.0,
+        "defense": 56.1,
+        "saves": 66.5,
+        "action_sustainability": 84.42,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 70.83
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_SKILL_02"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_paladin_oath_vengeance_dip_fighter1_LG_crafting_master_cwi_backup_weapon_endurance_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 83.451,
+      "genome": {
+        "chassis": "paladin_oath_vengeance",
+        "dip_module": "dip_fighter1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:paladin": 11,
+        "class:fighter": 1
+      },
+      "archetypes": [
+        "Oath of Vengeance"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes",
+        "Improved Initiative"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "craft_wondrous_item",
+        "crit_aoo_chain",
+        "dip_fighter1",
+        "hedge_magician",
+        "master_craftsman",
+        "oath_vengeance_smite_grace"
+      ],
+      "scores": {
+        "overall_power_index": 61.94,
+        "short_day_power_index": 62.52,
+        "normal_day_power_index": 61.94,
+        "grueling_crawl_power_index": 61.46,
+        "regime_volatility": 1.06,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 94.67,
+        "nova_dpr": 125.94,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 14,
+        "fort": 18,
+        "ref": 11,
+        "will": 17,
+        "initiative": 5,
+        "wbl_spent_gp": 92275.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 122200.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 59.46,
+        "defense": 56.1,
+        "saves": 64.25,
+        "action_sustainability": 80.4,
+        "economy_leverage": 56.49,
+        "versatility_resilience": 70.83
+      },
+      "repair_telemetry": {
+        "repair_steps": 3,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_archer_dip_wizard1_CE_core_dps_backup_weapon_endurance_offense_max_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 83.12,
+      "genome": {
+        "chassis": "fighter_archer",
+        "dip_module": "dip_wizard1",
+        "alignment": "CE",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Archer"
+      ],
+      "feats": [
+        "Toughness",
+        "Weapon Specialization",
+        "Improved Precise Shot",
+        "Manyshot",
+        "Clustered Shots",
+        "Precise Shot",
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Point-Blank Shot",
+        "Rapid Shot"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "archer_hawkeye_volley",
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_wizard1_familiar"
+      ],
+      "scores": {
+        "overall_power_index": 61.69,
+        "short_day_power_index": 62.21,
+        "normal_day_power_index": 61.69,
+        "grueling_crawl_power_index": 61.23,
+        "regime_volatility": 0.98,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 93.38,
+        "nova_dpr": 102.72,
+        "control_lockdown_rate": 0.0,
+        "hp": 116.5,
+        "ac": 28,
+        "touch_ac": 18,
+        "fort": 12,
+        "ref": 13,
+        "will": 11,
+        "initiative": 17,
+        "wbl_spent_gp": 84750.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 84750.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 57.41,
+        "defense": 64.74,
+        "saves": 56.75,
+        "action_sustainability": 85.36,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 66.28
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_FEAT_04",
+          "A_SKILL_02"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_druid_cave_ooze_none_N_core_dps_one_shot_potion_spam_defense_fortress_adif",
+      "cell_key": {
+        "combat_style": "hybrid_gish",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "SKEWED_SPECIALIST"
+      },
+      "fitness": 82.73,
+      "genome": {
+        "chassis": "druid_cave_ooze",
+        "dip_module": "none",
+        "alignment": "N",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:druid": 12
+      },
+      "archetypes": [
+        "Cave Druid"
+      ],
+      "feats": [
+        "Natural Spell",
+        "Vital Strike",
+        "Dodge",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "one_shot_potion_spam",
+        "ooze_wild_shape_cave_druid",
+        "vital_strike_chain"
+      ],
+      "scores": {
+        "overall_power_index": 61.81,
+        "short_day_power_index": 62.05,
+        "normal_day_power_index": 61.81,
+        "grueling_crawl_power_index": 59.77,
+        "regime_volatility": 2.28,
+        "balance_band": "SKEWED_SPECIALIST",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 86.63,
+        "nova_dpr": 86.63,
+        "control_lockdown_rate": 0.3,
+        "hp": 107.5,
+        "ac": 29,
+        "touch_ac": 16,
+        "fort": 14,
+        "ref": 9,
+        "will": 21,
+        "initiative": 5,
+        "wbl_spent_gp": 102400.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102400.0,
+        "consumable_share_pct": 37.79
+      },
+      "axis_scores": {
+        "offense": 60.57,
+        "defense": 78.36,
+        "saves": 56.75,
+        "action_sustainability": 85.25,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 76.8
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_TRAIT_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_archer_dip_paladin2_LG_core_dps_one_shot_potion_spam_defense_fortress_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "SKEWED_SPECIALIST"
+      },
+      "fitness": 81.84,
+      "genome": {
+        "chassis": "fighter_archer",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Archer"
+      ],
+      "feats": [
+        "Toughness",
+        "Weapon Specialization",
+        "Improved Precise Shot",
+        "Manyshot",
+        "Clustered Shots",
+        "Precise Shot",
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Point-Blank Shot",
+        "Rapid Shot"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "archer_hawkeye_volley",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 60.85,
+        "short_day_power_index": 61.95,
+        "normal_day_power_index": 60.85,
+        "grueling_crawl_power_index": 59.97,
+        "regime_volatility": 1.98,
+        "balance_band": "SKEWED_SPECIALIST",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 84.02,
+        "nova_dpr": 92.42,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 27,
+        "touch_ac": 19,
+        "fort": 16,
+        "ref": 13,
+        "will": 13,
+        "initiative": 12,
+        "wbl_spent_gp": 103150.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 103150.0,
+        "consumable_share_pct": 37.23
+      },
+      "axis_scores": {
+        "offense": 54.35,
+        "defense": 76.56,
+        "saves": 65.75,
+        "action_sustainability": 88.31,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 66.11
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_SKILL_02"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_monk_zen_archer_dip_paladin2_LG_core_dps_backup_weapon_endurance_offense_max_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 80.511,
+      "genome": {
+        "chassis": "monk_zen_archer",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:monk": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Zen Archer"
+      ],
+      "feats": [
+        "Point-Blank Shot",
+        "Precise Shot",
+        "Dodge",
+        "Weapon Focus",
+        "Clustered Shots",
+        "Improved Critical",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_paladin2_divine_grace",
+        "zen_archer_wis_flurry"
+      ],
+      "scores": {
+        "overall_power_index": 59.84,
+        "short_day_power_index": 60.98,
+        "normal_day_power_index": 59.84,
+        "grueling_crawl_power_index": 59.06,
+        "regime_volatility": 1.92,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 66.69,
+        "nova_dpr": 74.7,
+        "control_lockdown_rate": 0.0,
+        "hp": 109.5,
+        "ac": 29,
+        "touch_ac": 25,
+        "fort": 15,
+        "ref": 12,
+        "will": 21,
+        "initiative": 4,
+        "wbl_spent_gp": 76400.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 76400.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 47.62,
+        "defense": 67.91,
+        "saves": 66.5,
+        "action_sustainability": 74.31,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 81.2
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_ALIGN_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_magus_kensai_none_LG_core_dps_backup_weapon_endurance_balanced_big6_hmif",
+      "cell_key": {
+        "combat_style": "hybrid_gish",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 79.486,
+      "genome": {
+        "chassis": "magus_kensai",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:magus": 12
+      },
+      "archetypes": [
+        "Kensai"
+      ],
+      "feats": [
+        "Dervish Dance",
+        "Weapon Focus",
+        "Intensified Spell",
+        "Empower Spell",
+        "Combat Reflexes",
+        "Improved Initiative",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6,
+        "Perform (dance)": 4
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "hedge_magician",
+        "kensai_canny_defense_spellstrike",
+        "metamagic_compression"
+      ],
+      "scores": {
+        "overall_power_index": 59.9,
+        "short_day_power_index": 64.34,
+        "normal_day_power_index": 59.9,
+        "grueling_crawl_power_index": 55.96,
+        "regime_volatility": 8.38,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 100.1,
+        "nova_dpr": 116.87,
+        "control_lockdown_rate": 0.15,
+        "hp": 107.5,
+        "ac": 29,
+        "touch_ac": 25,
+        "fort": 13,
+        "ref": 14,
+        "will": 12,
+        "initiative": 11,
+        "wbl_spent_gp": 93715.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 93715.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 53.06,
+        "defense": 62.77,
+        "saves": 61.25,
+        "action_sustainability": 74.85,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 75.8
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_none_CE_core_dps_one_shot_potion_spam_offense_max_adhm",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 79.08,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "none",
+        "alignment": "CE",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Hedge Magician"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "crit_aoo_chain",
+        "feral_mutagen_vivisectionist",
+        "hedge_magician",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 60.81,
+        "short_day_power_index": 61.8,
+        "normal_day_power_index": 60.81,
+        "grueling_crawl_power_index": 52.2,
+        "regime_volatility": 9.6,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 95.2,
+        "nova_dpr": 119.35,
+        "control_lockdown_rate": 0.0,
+        "hp": 113.5,
+        "ac": 26,
+        "touch_ac": 16,
+        "fort": 12,
+        "ref": 13,
+        "will": 9,
+        "initiative": 6,
+        "wbl_spent_gp": 103018.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 147250.0,
+        "consumable_share_pct": 38.75
+      },
+      "axis_scores": {
+        "offense": 57.39,
+        "defense": 70.34,
+        "saves": 50.75,
+        "action_sustainability": 89.76,
+        "economy_leverage": 52.23,
+        "versatility_resilience": 58.5
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_none_N_core_dps_backup_weapon_endurance_offense_max_ffr",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 75.648,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "none",
+        "alignment": "N",
+        "trait_pair": [
+          "Fate's Favored",
+          "Reactionary"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "fates_favored",
+        "feral_mutagen_vivisectionist"
+      ],
+      "scores": {
+        "overall_power_index": 57.85,
+        "short_day_power_index": 58.5,
+        "normal_day_power_index": 57.85,
+        "grueling_crawl_power_index": 50.85,
+        "regime_volatility": 7.65,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 105.2,
+        "nova_dpr": 131.04,
+        "control_lockdown_rate": 0.0,
+        "hp": 113.5,
+        "ac": 25,
+        "touch_ac": 15,
+        "fort": 12,
+        "ref": 13,
+        "will": 9,
+        "initiative": 8,
+        "wbl_spent_gp": 92500.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 92500.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 62.3,
+        "defense": 51.08,
+        "saves": 50.75,
+        "action_sustainability": 83.92,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 63.46
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_dip_paladin2_LG_metamagic_compressor_one_shot_potion_spam_defense_fortress_hmif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 75.281,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "defense_fortress",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Improved Initiative",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "dip_paladin2_divine_grace",
+        "feral_mutagen_vivisectionist",
+        "hedge_magician",
+        "metamagic_compression",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 58.45,
+        "short_day_power_index": 60.43,
+        "normal_day_power_index": 58.45,
+        "grueling_crawl_power_index": 48.09,
+        "regime_volatility": 12.34,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 64.52,
+        "nova_dpr": 80.46,
+        "control_lockdown_rate": 0.0,
+        "hp": 97.5,
+        "ac": 30,
+        "touch_ac": 16,
+        "fort": 15,
+        "ref": 13,
+        "will": 11,
+        "initiative": 6,
+        "wbl_spent_gp": 103216.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 145950.0,
+        "consumable_share_pct": 37.36
+      },
+      "axis_scores": {
+        "offense": 44.59,
+        "defense": 73.76,
+        "saves": 59.0,
+        "action_sustainability": 83.19,
+        "economy_leverage": 51.95,
+        "versatility_resilience": 62.9
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_EITR_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_two_handed_dip_wizard1_LG_metamagic_compressor_none_standard_gear_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "hybrid_gish",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 74.583,
+      "genome": {
+        "chassis": "fighter_two_handed",
+        "dip_module": "dip_wizard1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Two-Handed Fighter"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Toughness",
+        "Greater Spell Focus",
+        "Improved Initiative",
+        "Dodge"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "dip_wizard1_familiar",
+        "hedge_magician",
+        "metamagic_compression",
+        "overhand_chop_2h"
+      ],
+      "scores": {
+        "overall_power_index": 55.34,
+        "short_day_power_index": 55.89,
+        "normal_day_power_index": 55.34,
+        "grueling_crawl_power_index": 54.98,
+        "regime_volatility": 0.91,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 97.25,
+        "nova_dpr": 108.92,
+        "control_lockdown_rate": 0.0,
+        "hp": 116.5,
+        "ac": 28,
+        "touch_ac": 15,
+        "fort": 12,
+        "ref": 7,
+        "will": 11,
+        "initiative": 9,
+        "wbl_spent_gp": 89875.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 89875.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 58.82,
+        "defense": 58.12,
+        "saves": 42.5,
+        "action_sustainability": 80.3,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 66.76
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_druid_cave_ooze_none_N_crafting_master_cwi_none_standard_gear_balanced_big6_ffr",
+      "cell_key": {
+        "combat_style": "hybrid_gish",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 74.439,
+      "genome": {
+        "chassis": "druid_cave_ooze",
+        "dip_module": "none",
+        "alignment": "N",
+        "trait_pair": [
+          "Fate's Favored",
+          "Reactionary"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:druid": 12
+      },
+      "archetypes": [
+        "Cave Druid"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "craft_wondrous_item",
+        "crit_aoo_chain",
+        "fates_favored",
+        "master_craftsman",
+        "ooze_wild_shape_cave_druid"
+      ],
+      "scores": {
+        "overall_power_index": 55.98,
+        "short_day_power_index": 55.98,
+        "normal_day_power_index": 55.98,
+        "grueling_crawl_power_index": 52.74,
+        "regime_volatility": 3.24,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 56.55,
+        "nova_dpr": 56.55,
+        "control_lockdown_rate": 0.15,
+        "hp": 107.5,
+        "ac": 26,
+        "touch_ac": 14,
+        "fort": 13,
+        "ref": 8,
+        "will": 19,
+        "initiative": 7,
+        "wbl_spent_gp": 93700.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 132200.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 46.24,
+        "defense": 56.7,
+        "saves": 53.0,
+        "action_sustainability": 82.98,
+        "economy_leverage": 58.22,
+        "versatility_resilience": 69.72
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_EITR_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_druid_cave_ooze_none_NG_metamagic_compressor_one_shot_potion_spam_offense_max_ffr",
+      "cell_key": {
+        "combat_style": "control_caster",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "SKEWED_SPECIALIST"
+      },
+      "fitness": 72.417,
+      "genome": {
+        "chassis": "druid_cave_ooze",
+        "dip_module": "none",
+        "alignment": "NG",
+        "trait_pair": [
+          "Fate's Favored",
+          "Reactionary"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:druid": 12
+      },
+      "archetypes": [
+        "Cave Druid"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Improved Initiative",
+        "Toughness"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "fates_favored",
+        "metamagic_compression",
+        "one_shot_potion_spam",
+        "ooze_wild_shape_cave_druid"
+      ],
+      "scores": {
+        "overall_power_index": 54.55,
+        "short_day_power_index": 54.79,
+        "normal_day_power_index": 54.55,
+        "grueling_crawl_power_index": 51.05,
+        "regime_volatility": 3.74,
+        "balance_band": "SKEWED_SPECIALIST",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 56.55,
+        "nova_dpr": 56.55,
+        "control_lockdown_rate": 0.15,
+        "hp": 107.5,
+        "ac": 27,
+        "touch_ac": 15,
+        "fort": 13,
+        "ref": 8,
+        "will": 17,
+        "initiative": 7,
+        "wbl_spent_gp": 102400.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102400.0,
+        "consumable_share_pct": 37.79
+      },
+      "axis_scores": {
+        "offense": 46.24,
+        "defense": 74.65,
+        "saves": 51.5,
+        "action_sustainability": 84.19,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 66.76
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_EITR_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_fighter_archer_none_CN_crafting_master_cwi_none_standard_gear_balanced_big6_ffr",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "ALL_DAY_WORKHORSE",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 70.911,
+      "genome": {
+        "chassis": "fighter_archer",
+        "dip_module": "none",
+        "alignment": "CN",
+        "trait_pair": [
+          "Fate's Favored",
+          "Reactionary"
+        ],
+        "feat_package": "crafting_master_cwi",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "archetypes": [
+        "Archer"
+      ],
+      "feats": [
+        "Master Craftsman",
+        "Craft Wondrous Item",
+        "Toughness",
+        "Iron Will",
+        "Improved Initiative",
+        "Dodge"
+      ],
+      "skill_ranks": {
+        "Perception": 9,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 9,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "archer_hawkeye_volley",
+        "craft_wondrous_item",
+        "fates_favored",
+        "master_craftsman"
+      ],
+      "scores": {
+        "overall_power_index": 52.69,
+        "short_day_power_index": 53.73,
+        "normal_day_power_index": 52.69,
+        "grueling_crawl_power_index": 52.06,
+        "regime_volatility": 1.67,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "ALL_DAY_WORKHORSE"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 49.07,
+        "nova_dpr": 53.97,
+        "control_lockdown_rate": 0.0,
+        "hp": 118.5,
+        "ac": 29,
+        "touch_ac": 19,
+        "fort": 13,
+        "ref": 14,
+        "will": 11,
+        "initiative": 13,
+        "wbl_spent_gp": 74750.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 103250.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 32.81,
+        "defense": 68.33,
+        "saves": 58.25,
+        "action_sustainability": 83.27,
+        "economy_leverage": 57.63,
+        "versatility_resilience": 55.21
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_FEAT_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_wizard_exploiter_dip_monk_scaled_fist1_LN_core_dps_none_standard_gear_offense_max_rif",
+      "cell_key": {
+        "combat_style": "control_caster",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "crafter_leveraged",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 69.932,
+      "genome": {
+        "chassis": "wizard_exploiter",
+        "dip_module": "dip_monk_scaled_fist1",
+        "alignment": "LN",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "none_standard_gear",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:wizard": 11,
+        "class:unchained_monk": 1
+      },
+      "archetypes": [
+        "Exploiter Wizard",
+        "Scaled Fist"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Greater Spell Focus",
+        "Persistent Spell",
+        "Empower Spell",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Improved Initiative",
+        "Toughness",
+        "Craft Wondrous Item"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "craft_wondrous_item",
+        "dip_scaled_fist1_cha_ac",
+        "exploiter_potent_magic",
+        "metamagic_compression"
+      ],
+      "scores": {
+        "overall_power_index": 53.58,
+        "short_day_power_index": 56.6,
+        "normal_day_power_index": 53.58,
+        "grueling_crawl_power_index": 46.72,
+        "regime_volatility": 9.88,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 58.47,
+        "nova_dpr": 93.84,
+        "control_lockdown_rate": 0.7969,
+        "hp": 97.5,
+        "ac": 24,
+        "touch_ac": 14,
+        "fort": 10,
+        "ref": 10,
+        "will": 12,
+        "initiative": 12,
+        "wbl_spent_gp": 80000.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102500.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 57.94,
+        "defense": 49.22,
+        "saves": 51.5,
+        "action_sustainability": 63.05,
+        "economy_leverage": 55.62,
+        "versatility_resilience": 49.42
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_wizard_exploiter_none_LG_metamagic_compressor_one_shot_potion_spam_offense_max_hmif",
+      "cell_key": {
+        "combat_style": "control_caster",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "UNDERPOWERED_TRAP"
+      },
+      "fitness": 69.23,
+      "genome": {
+        "chassis": "wizard_exploiter",
+        "dip_module": "none",
+        "alignment": "LG",
+        "trait_pair": [
+          "Hedge Magician",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:wizard": 12
+      },
+      "archetypes": [
+        "Exploiter Wizard"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Improved Initiative",
+        "Toughness",
+        "Dodge",
+        "Greater Spell Focus",
+        "Persistent Spell",
+        "Empower Spell"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "exploiter_potent_magic",
+        "hedge_magician",
+        "metamagic_compression",
+        "one_shot_potion_spam"
+      ],
+      "scores": {
+        "overall_power_index": 52.78,
+        "short_day_power_index": 55.65,
+        "normal_day_power_index": 52.78,
+        "grueling_crawl_power_index": 47.0,
+        "regime_volatility": 8.65,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 58.47,
+        "nova_dpr": 93.84,
+        "control_lockdown_rate": 0.7969,
+        "hp": 96.5,
+        "ac": 25,
+        "touch_ac": 17,
+        "fort": 9,
+        "ref": 9,
+        "will": 13,
+        "initiative": 10,
+        "wbl_spent_gp": 102650.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102650.0,
+        "consumable_share_pct": 36.68
+      },
+      "axis_scores": {
+        "offense": 57.94,
+        "defense": 65.52,
+        "saves": 48.33,
+        "action_sustainability": 70.91,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 52.24
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_EITR_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_wizard_exploiter_dip_fighter1_N_metamagic_compressor_backup_weapon_endurance_balanced_big6_adif",
+      "cell_key": {
+        "combat_style": "control_caster",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "standard_gear",
+        "balance_band": "HEALTHY_TABLE_VIABLE"
+      },
+      "fitness": 68.481,
+      "genome": {
+        "chassis": "wizard_exploiter",
+        "dip_module": "dip_fighter1",
+        "alignment": "N",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Indomitable Faith"
+        ],
+        "feat_package": "metamagic_compressor",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:wizard": 11,
+        "class:fighter": 1
+      },
+      "archetypes": [
+        "Exploiter Wizard"
+      ],
+      "feats": [
+        "Spell Focus",
+        "Intensified Spell",
+        "Spell Penetration",
+        "Toughness",
+        "Dodge",
+        "Greater Spell Focus",
+        "Improved Initiative",
+        "Persistent Spell",
+        "Empower Spell"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "backup_weapon_endurance",
+        "dip_fighter1",
+        "exploiter_potent_magic",
+        "metamagic_compression"
+      ],
+      "scores": {
+        "overall_power_index": 52.09,
+        "short_day_power_index": 54.71,
+        "normal_day_power_index": 52.09,
+        "grueling_crawl_power_index": 46.83,
+        "regime_volatility": 7.88,
+        "balance_band": "HEALTHY_TABLE_VIABLE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 58.47,
+        "nova_dpr": 93.84,
+        "control_lockdown_rate": 0.7969,
+        "hp": 98.5,
+        "ac": 25,
+        "touch_ac": 15,
+        "fort": 10,
+        "ref": 8,
+        "will": 12,
+        "initiative": 10,
+        "wbl_spent_gp": 82400.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 82400.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 57.94,
+        "defense": 51.37,
+        "saves": 45.0,
+        "action_sustainability": 66.06,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 50.36
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_EITR_01",
+          "A_TRAIT_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_vivisectionist_dip_wizard1_LG_core_dps_backup_weapon_endurance_balanced_big6_rif",
+      "cell_key": {
+        "combat_style": "melee_striker",
+        "endurance_archetype": "MODERATE_ATTRITION",
+        "economy_mode": "standard_gear",
+        "balance_band": "HIGH_OP_BORDERLINE"
+      },
+      "fitness": 67.763,
+      "genome": {
+        "chassis": "alchemist_vivisectionist",
+        "dip_module": "dip_wizard1",
+        "alignment": "LG",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "backup_weapon_endurance",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "feats": [
+        "Weapon Focus",
+        "Improved Critical",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "backup_weapon_endurance",
+        "crit_aoo_chain",
+        "dip_wizard1_familiar",
+        "feral_mutagen_vivisectionist"
+      ],
+      "scores": {
+        "overall_power_index": 51.94,
+        "short_day_power_index": 52.4,
+        "normal_day_power_index": 51.94,
+        "grueling_crawl_power_index": 45.21,
+        "regime_volatility": 7.19,
+        "balance_band": "HIGH_OP_BORDERLINE",
+        "endurance_archetype": "MODERATE_ATTRITION"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 79.23,
+        "nova_dpr": 100.03,
+        "control_lockdown_rate": 0.0,
+        "hp": 94.5,
+        "ac": 23,
+        "touch_ac": 15,
+        "fort": 11,
+        "ref": 12,
+        "will": 11,
+        "initiative": 12,
+        "wbl_spent_gp": 72500.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 72500.0,
+        "consumable_share_pct": 0.0
+      },
+      "axis_scores": {
+        "offense": 52.33,
+        "defense": 39.93,
+        "saves": 55.25,
+        "action_sustainability": 87.11,
+        "economy_leverage": 50.0,
+        "versatility_resilience": 49.26
+      },
+      "repair_telemetry": {
+        "repair_steps": 0,
+        "repaired_axioms": []
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_grenadier_dip_paladin2_LG_core_dps_aa_potion_vault_offense_max_adhm",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "FIFTEEN_MINUTE_NOVA",
+        "economy_mode": "standard_gear",
+        "balance_band": "UNDERPOWERED_TRAP"
+      },
+      "fitness": 59.503,
+      "genome": {
+        "chassis": "alchemist_grenadier",
+        "dip_module": "dip_paladin2",
+        "alignment": "LG",
+        "trait_pair": [
+          "Accelerated Drinker",
+          "Hedge Magician"
+        ],
+        "feat_package": "core_dps",
+        "consumable_mode": "aa_potion_vault",
+        "wbl_profile": "offense_max",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 10,
+        "class:paladin": 2
+      },
+      "archetypes": [
+        "Grenadier"
+      ],
+      "feats": [
+        "Point-Blank Shot",
+        "Precise Shot",
+        "Rapid Shot",
+        "Two-Weapon Fighting",
+        "Extra Bombs",
+        "Greater Two-Weapon Fighting",
+        "Improved Initiative"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "accelerated_drinker",
+        "alchemical_allocation",
+        "dip_paladin2_divine_grace",
+        "fast_bombs_touch",
+        "hedge_magician"
+      ],
+      "scores": {
+        "overall_power_index": 45.16,
+        "short_day_power_index": 62.82,
+        "normal_day_power_index": 45.16,
+        "grueling_crawl_power_index": 40.98,
+        "regime_volatility": 21.84,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "endurance_archetype": "FIFTEEN_MINUTE_NOVA"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 111.94,
+        "nova_dpr": 134.33,
+        "control_lockdown_rate": 0.0,
+        "hp": 85.5,
+        "ac": 31,
+        "touch_ac": 18,
+        "fort": 16,
+        "ref": 17,
+        "will": 11,
+        "initiative": 9,
+        "wbl_spent_gp": 90600.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 104100.0,
+        "consumable_share_pct": 21.52
+      },
+      "axis_scores": {
+        "offense": 27.3,
+        "defense": 73.85,
+        "saves": 62.75,
+        "action_sustainability": 22.0,
+        "economy_leverage": 52.98,
+        "versatility_resilience": 74.58
+      },
+      "repair_telemetry": {
+        "repair_steps": 2,
+        "repaired_axioms": [
+          "A_ALIGN_01",
+          "A_WBL_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    },
+    {
+      "build_id": "L12_eitr_alchemist_grenadier_dip_wizard1_N_vital_strike_mobile_one_shot_potion_spam_balanced_big6_rif",
+      "cell_key": {
+        "combat_style": "ranged_striker",
+        "endurance_archetype": "GOLD_BLEED_BURNER",
+        "economy_mode": "consumable_heavy",
+        "balance_band": "UNDERPOWERED_TRAP"
+      },
+      "fitness": 50.995,
+      "genome": {
+        "chassis": "alchemist_grenadier",
+        "dip_module": "dip_wizard1",
+        "alignment": "N",
+        "trait_pair": [
+          "Reactionary",
+          "Indomitable Faith"
+        ],
+        "feat_package": "vital_strike_mobile",
+        "consumable_mode": "one_shot_potion_spam",
+        "wbl_profile": "balanced_big6",
+        "level": 12,
+        "ruleset": "elephant_in_the_room_2021"
+      },
+      "class_levels": {
+        "class:alchemist": 11,
+        "class:wizard": 1
+      },
+      "archetypes": [
+        "Grenadier"
+      ],
+      "feats": [
+        "Vital Strike",
+        "Dodge",
+        "Improved Initiative",
+        "Toughness",
+        "Iron Will",
+        "Combat Reflexes",
+        "Spring Attack"
+      ],
+      "skill_ranks": {
+        "Perception": 12,
+        "Craft (alchemy)": 12,
+        "Spellcraft": 12,
+        "Acrobatics": 6
+      },
+      "abilities_used": [
+        "crit_aoo_chain",
+        "dip_wizard1_familiar",
+        "fast_bombs_touch",
+        "one_shot_potion_spam",
+        "vital_strike_chain"
+      ],
+      "scores": {
+        "overall_power_index": 38.84,
+        "short_day_power_index": 56.61,
+        "normal_day_power_index": 38.84,
+        "grueling_crawl_power_index": 34.73,
+        "regime_volatility": 21.88,
+        "balance_band": "UNDERPOWERED_TRAP",
+        "endurance_archetype": "GOLD_BLEED_BURNER"
+      },
+      "combat_stats": {
+        "expected_dpr_vs_ac": 100.8,
+        "nova_dpr": 120.96,
+        "control_lockdown_rate": 0.0,
+        "hp": 94.5,
+        "ac": 29,
+        "touch_ac": 20,
+        "fort": 11,
+        "ref": 15,
+        "will": 11,
+        "initiative": 15,
+        "wbl_spent_gp": 102650.0,
+        "wbl_cap_gp": 108000.0,
+        "effective_market_value_gp": 102650.0,
+        "consumable_share_pct": 40.48
+      },
+      "axis_scores": {
+        "offense": 23.55,
+        "defense": 70.37,
+        "saves": 57.5,
+        "action_sustainability": 22.0,
+        "economy_leverage": 5.0,
+        "versatility_resilience": 73.15
+      },
+      "repair_telemetry": {
+        "repair_steps": 1,
+        "repaired_axioms": [
+          "A_EITR_01"
+        ]
+      },
+      "z3_status": "PROVEN_LEGAL",
+      "lean_kernel_verified": true,
+      "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors).",
+      "original_book_verified": false
+    }
+  ]
+}
