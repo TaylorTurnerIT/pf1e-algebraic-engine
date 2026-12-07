@@ -1087,7 +1087,7 @@
         "build_name": "T10",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_05",
@@ -1426,6 +1426,24 @@
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_04",
+            "detail": "At character level 12, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Power Attack' (combat) requires STR >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
             "detail": "Feat 'Eldritch Heritage' (general) requires CHA >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
@@ -1435,16 +1453,7 @@
           },
           {
             "axiom_id": "A_FEAT_04",
-            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 17, p. 112",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_04",
-            "detail": "At character level 12, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "detail": "At character level 16, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1453,7 +1462,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Power Attack' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1471,6 +1480,15 @@
           },
           {
             "axiom_id": "A_FEAT_04",
+            "detail": "At character level 4, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
             "detail": "Feat 'Eldritch Heritage' requires character level 3 at acquisition.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
@@ -1480,7 +1498,7 @@
           },
           {
             "axiom_id": "A_FEAT_04",
-            "detail": "At character level 16, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "detail": "Feat 'Power Attack' requires BAB +1 (earliest level 1).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1544,15 +1562,6 @@
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Lightning Reflexes' (general) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_02",
             "detail": "Feat 'Iron Will' (general) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
@@ -1581,6 +1590,15 @@
           {
             "axiom_id": "A_FEAT_02",
             "detail": "Feat 'Spell Focus' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Lightning Reflexes' (general) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1767,21 +1785,21 @@
         "tracked_assertions_count": 19,
         "unsat_core": [
           {
-            "axiom_id": "A_SPELL_04",
-            "detail": "Good-aligned Cleric cannot cast [Evil] spell 'Desecrate' (CRB p. 40).",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 40, p. 50, p. 214",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_ALIGN_01",
             "detail": "Pinned alignment LG",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
             "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_SPELL_04",
+            "detail": "Good-aligned Cleric cannot cast [Evil] spell 'Desecrate' (CRB p. 40).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 40, p. 50, p. 214",
+            "errata_url": null,
+            "lean_theorem": null,
             "original_book_verified": false
           }
         ],
@@ -1887,7 +1905,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Optional archetype 'Qinggong Monk' cannot swap non-swappable feature 'class_feature:monk:flurry_of_blows'.",
+            "detail": "Selected archetype archetype:monk:qinggong-monk",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -1896,7 +1914,7 @@
           },
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:monk:qinggong-monk",
+            "detail": "Optional archetype 'Qinggong Monk' cannot swap non-swappable feature 'class_feature:monk:flurry_of_blows'.",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -1951,7 +1969,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Improved Grapple' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Scorpion Style' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1960,7 +1978,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Scorpion Style' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Improved Grapple' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -2454,6 +2472,15 @@
             "original_book_verified": false
           },
           {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Point-Blank Shot' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "original_book_verified": false
+          },
+          {
             "axiom_id": "A_FEAT_02",
             "detail": "Feat 'Point-Blank Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
@@ -2469,15 +2496,6 @@
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
             "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Point-Blank Shot' pinned at level 1.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -3438,7 +3456,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
+            "detail": "Pinned alignment N",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3447,7 +3465,7 @@
           },
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Pinned alignment N",
+            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3478,21 +3496,21 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_LEVEL_01",
-            "detail": "class:ninja level == 1",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_CLASS_01",
             "detail": "Cannot take both class:unchained_rogue and class:ninja (Unchained Rogue and Ninja are alternate versions of the same class).",
             "source_book": "Pathfinder Unchained / APG / UC",
             "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
             "errata_url": null,
             "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:ninja level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
             "original_book_verified": false
           }
         ],

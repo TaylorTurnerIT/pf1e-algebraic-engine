@@ -408,10 +408,13 @@ CONSUMABLE_STRATEGIES: Tuple[str, ...] = (
     "quicken_rod_focus",
 )
 CRAFT_MODES: Tuple[str, ...] = ("none", "cwi_discount", "brew_and_cwi")
+MODEL_VERSION = "v2.3_generalized_shapes"
 SENTINEL_FLAG_PREFIXES: Tuple[str, ...] = (
     "HIGH_AC", "HIGH_DPR", "HIGH_NORM", "HIGH_MINSAVE", "HIGH_CTRL", "HIGH_EFF_MV",
 )
 _RE_CASTER_LVL = re.compile(r"caster level\s+(\d+)")
+_RE_FTR_LVL = re.compile(r"(?:fighter\s+level\s+(\d+)|(\d+)(?:st|nd|rd|th)-level\s+fighter)")
+_RE_BAB_OR_FTR = re.compile(r"base attack bonus\s+\+(\d+)\s+or\s+(?:fighter\s+level|(?:\d+)(?:st|nd|rd|th)-level\s+fighter)")
 
 # Classes with inherent proficiency in light/medium/heavy armor and shields
 _LIGHT_PROF_CLASSES = {
@@ -708,8 +711,9 @@ def _pre_sanitize_feats_and_skills(
         if rem_now >= 6:
             skills["Intimidate"] = min(genome.level, 6)
 
-    # Filter class-gated feats early
-    if "Natural Spell" in feats and class_levels.get("class:druid", 0) < 4:
+    # Filter class-gated feats early (Cave Druid delays Wild Shape to Druid 6 per APG p. 99!)
+    _ws_req = 6 if "Cave Druid" in archetypes else 4
+    if "Natural Spell" in feats and class_levels.get("class:druid", 0) < _ws_req:
         feats = [f for f in feats if f != "Natural Spell"]
     if "Extra Bombs" in feats and (class_levels.get("class:alchemist", 0) < 1 or "Vivisectionist" in archetypes):
         feats = [f for f in feats if f != "Extra Bombs"]
@@ -731,6 +735,17 @@ def _pre_sanitize_feats_and_skills(
             rem_sk -= add_r
 
     craft_ranks = skills.get("Craft (alchemy)", 0)
+    eff_ftr_lvl = (
+        class_levels.get("class:fighter", 0)
+        + class_levels.get("class:swashbuckler", 0)
+        + class_levels.get("class:brawler", 0)
+        + class_levels.get("class:warpriest", 0)
+    )
+    _mag_l = class_levels.get("class:magus", 0)
+    if _mag_l >= 7 and "Kensai" in archetypes:
+        eff_ftr_lvl += max(0, _mag_l - 3)
+    elif _mag_l >= 10:
+        eff_ftr_lvl += _mag_l // 2
 
     def _feat_ok(fname: str, pool_l: Set[str]) -> bool:
         frec = catalog.resolve_feat_eitr(fname) if is_eitr else catalog.resolve_feat(fname)
@@ -784,6 +799,16 @@ def _pre_sanitize_feats_and_skills(
                     and craft_ranks >= max(5, req_cl)
                 )
                 if not mc_ok and max_cl < req_cl:
+                    return False
+        if "fighter" in ptxt:
+            mf = _RE_FTR_LVL.search(ptxt)
+            if mf:
+                req_ftr = int(mf.group(1) or mf.group(2))
+                mbo = _RE_BAB_OR_FTR.search(ptxt)
+                if mbo:
+                    if bab < int(mbo.group(1)) and eff_ftr_lvl < req_ftr:
+                        return False
+                elif eff_ftr_lvl < req_ftr:
                     return False
         if fl == "master craftsman" and craft_ranks < 5:
             return False
@@ -1150,18 +1175,28 @@ def _build_granular_equipment(
         if try_add(EquipmentClaim("Sipping Jacket", "chest", 5000), wbl_cap):
             has_sipping = True
 
-    # 8. Crafting multipliers (P3 fix: Forge Ring != CWI; 3rd-lvl potion brewing requires CL 5+ / Alch 7+!)
+    # 8. Crafting multipliers (CRB p. 549: potions CANNOT bypass spell prereqs!)
     has_cwi = "Craft Wondrous Item" in feats
     has_brew_feat = "Brew Potion" in feats or (alch_lvl >= 1 and genome.chassis != "alchemist_grenadier")
-    can_brew_lvl3_potions = has_brew_feat and (alch_lvl >= 7 or class_levels.get("class:wizard", 0) >= 5 or class_levels.get("class:magus", 0) >= 7)
+    can_brew_lvl3_potions = has_brew_feat and (
+        alch_lvl >= 7 or class_levels.get("class:wizard", 0) >= 5 or class_levels.get("class:magus", 0) >= 7
+    )
+    can_brew_sof_potion = has_brew_feat and (
+        class_levels.get("class:cleric", 0) >= 1
+        or class_levels.get("class:oracle", 0) >= 1
+        or class_levels.get("class:inquisitor", 0) >= 1
+        or class_levels.get("class:paladin", 0) >= 4
+    )
     has_hm = "Hedge Magician" in traits or "Spark of Creation" in traits
     wondrous_mult = (0.475 if has_hm else 0.50) if has_cwi else 1.0
     potion_mult = (0.475 if has_hm else 0.50) if can_brew_lvl3_potions else 1.0
-    has_brew = can_brew_lvl3_potions
+    sof_mult = (0.475 if has_hm else 0.50) if can_brew_sof_potion else 1.0
+    has_brew = can_brew_lvl3_potions or can_brew_sof_potion
 
     cons_cost = 0
     reusable_mkt = 0.0
     burnable_mkt = 0.0
+    burnable_brewed_mkt = 0.0
     has_boro_bead = False
     has_barkskin_pot = False
     has_heroism_pot = False
@@ -1169,6 +1204,7 @@ def _build_granular_equipment(
     has_haste_pot = False
     haste_potion_qty = 0
     disp_potion_qty = 0
+    sof_potion_qty = 0
     has_sof_pot = False
 
     if genome.consumable_strategy == "aa_potion_vault" and can_use_aa:
@@ -1177,7 +1213,11 @@ def _build_granular_equipment(
         vault = (
             ("barkskin", "Potion of Barkskin (CL 12)", 1200),
             ("heroism", "Potion of Heroism (CL 12)", 1800),
-            ("gmf", "Potion of Greater Magic Fang +5 (CL 20)", 3000),
+            *(
+                (("gmf", "Potion of Greater Magic Fang +5 (CL 20)", 3000),)
+                if wkind in ("natural_feral", "natural_ooze")
+                else ()
+            ),
             ("haste", "Potion of Haste (CL 10)", 1500),
             ("fly", "Potion of Fly (CL 10)", 1500),
         )
@@ -1194,26 +1234,31 @@ def _build_granular_equipment(
                     has_gmf_pot = True
                 elif tag == "haste":
                     has_haste_pot = True
-        rem_cash = max(0, wbl_cap - spent)
+        rem_cash = min(cons_reserve, max(0, wbl_cap - spent))
         if rem_cash >= 1500:
             disp_u = max(1, int(round(750 * potion_mult)))
             qty = min(14, (rem_cash // 2) // disp_u)
             if qty > 0 and try_add(EquipmentClaim(f"{qty}x Potion of Displacement (CL 5)", "slotless", qty * disp_u), wbl_cap):
                 cons_cost += qty * disp_u
                 burnable_mkt += qty * 750
+                if can_brew_lvl3_potions:
+                    burnable_brewed_mkt += qty * 750
                 disp_potion_qty = qty
     elif genome.consumable_strategy in ("one_shot_potion_spam", "aa_potion_vault"):
-        rem_cash = max(0, wbl_cap - spent)
-        for tag, pn, pm, sh in (
-            ("disp", "Potion of Displacement (CL 5)", 750, 0.40),
-            ("haste", "Potion of Haste (CL 5)", 750, 0.30),
-            ("sof", "Potion of Shield of Faith (CL 6)", 300, 0.20),
+        # Cap one-shot consumable spending strictly at cons_reserve (no 74% WBL phantom-potion dumps!)
+        rem_cash = min(cons_reserve, max(0, wbl_cap - spent))
+        for tag, pn, pm, sh, mult_t in (
+            ("disp", "Potion of Displacement (CL 5)", 750, 0.45, potion_mult),
+            ("haste", "Potion of Haste (CL 5)", 750, 0.25, potion_mult),
+            ("sof", "Potion of Shield of Faith (CL 6)", 300, 0.20, sof_mult),
         ):
-            uc = max(1, int(round(pm * potion_mult)))
-            qty = max(0, int(rem_cash * sh) // uc)
+            uc = max(1, int(round(pm * mult_t)))
+            qty = min(20, max(0, int(rem_cash * sh) // uc))
             if qty > 0 and try_add(EquipmentClaim(f"{qty}x {pn}", "slotless", qty * uc), wbl_cap):
                 cons_cost += qty * uc
                 burnable_mkt += qty * pm
+                if mult_t < 1.0:
+                    burnable_brewed_mkt += qty * pm
                 if tag == "disp":
                     disp_potion_qty = qty
                 elif tag == "haste":
@@ -1221,6 +1266,7 @@ def _build_granular_equipment(
                     haste_potion_qty = qty
                 elif tag == "sof":
                     has_sof_pot = True
+                    sof_potion_qty = qty
     elif genome.consumable_strategy == "backup_weapon_endurance" and not has_backup_bow and wkind != "bow":
         if try_add(EquipmentClaim("+1 Composite Longbow (Backup)", "slotless", 2400), wbl_cap):
             has_backup_bow = True
@@ -1244,12 +1290,19 @@ def _build_granular_equipment(
         if it.slot in ("belt", "headband", "shoulders", "neck", "feet", "chest", "wrists")
     )
     craft_savings = wondrous_cost * (1.0 - wondrous_mult) if has_cwi else 0.0
-    downtime_days = (wondrous_cost / 1000.0 if has_cwi else 0.0) + ((burnable_mkt + reusable_mkt) / 1000.0 if has_brew else 0.0)
+    downtime_days = (wondrous_cost / 1000.0 if has_cwi else 0.0) + ((burnable_brewed_mkt + (reusable_mkt if can_brew_lvl3_potions else 0.0)) / 1000.0)
     eff_mv = perm_cost + craft_savings + burnable_mkt + reusable_mkt
     if aa_vials:
         # Scale AA reuse multiplier honestly by available daily 2nd-level extract slots (cap 1.5x at >=6 slots)
         reuse_mult = min(1.50, 0.25 * aa_daily_slots)
         eff_mv += reuse_mult * reusable_mkt
+
+    # Strict AA 2nd-level extract slot conservation:
+    # Barkskin (2h) takes 2 slots/4h; Heroism (2h) + Barkskin requires >=4 slots; AA Haste requires >=5 slots!
+    # Raw 1-shot Potion of Haste (CL 5) requires a full standard action in combat (sacrificing R1 full attack!),
+    # so ONLY Boots of Speed (free action) or AA + CL 10 Potion of Haste (>=5 AA slots) gives reliable Haste!
+    aa_has_haste = aa_vials and has_haste_pot and aa_daily_slots >= 5
+    reliable_haste_rds = (10.0 if has_boots else 0.0) + (10.0 if aa_has_haste else 0.0)
 
     return {
         "items": items,
@@ -1269,14 +1322,17 @@ def _build_granular_equipment(
         "has_sipping": has_sipping,
         "has_aa_vials": aa_vials,
         "aa_daily_slots": aa_daily_slots,
-        "has_haste": has_boots or has_haste_pot,
-        "haste_rounds_total": (10.0 if has_boots else 0.0) + (10.0 if (aa_vials and has_haste_pot and aa_daily_slots >= 4) else (5.0 * min(3, haste_potion_qty))),
+        "can_brew_lvl3_potions": can_brew_lvl3_potions,
+        "can_brew_sof_potion": can_brew_sof_potion,
+        "has_haste": has_boots or aa_has_haste,
+        "haste_rounds_total": reliable_haste_rds,
         "has_displacement": disp_potion_qty > 0,
         "disp_potion_qty": disp_potion_qty,
         "has_shield_of_faith": has_sof_pot,
-        "has_gmf": aa_vials and has_gmf_pot and aa_daily_slots >= 2,
-        "has_heroism": aa_vials and has_heroism_pot and aa_daily_slots >= 2,
-        "has_barkskin": aa_vials and has_barkskin_pot and aa_daily_slots >= 1,
+        "sof_potion_qty": sof_potion_qty,
+        "has_gmf": aa_vials and has_gmf_pot and wkind in ("natural_feral", "natural_ooze") and aa_daily_slots >= 2,
+        "has_heroism": aa_vials and has_heroism_pot and aa_daily_slots >= 4,
+        "has_barkskin": aa_vials and has_barkskin_pot and aa_daily_slots >= 2,
         "has_backup_bow": has_backup_bow,
         "has_quicken_rod": has_quicken_rod,
     }
@@ -1429,9 +1485,16 @@ def _evaluate_combat_and_value(
     urogue_lvl = clvls.get("class:unchained_rogue", 0)
     wiz_lvl = clvls.get("class:wizard", 0)
 
-    # Rage uptime weighting for 1-level Barbarian dips (P3 fix: 4 + Con rounds != always-on!)
-    rage_rounds_total = (4 + max(0, mods["con"]) + 2 * max(0, barb_lvl - 1) + (6 if "Extra Rage" in feats else 0)) if barb_lvl >= 1 else 0
-    rage_uptime = min(1.0, rage_rounds_total / 16.0) if barb_lvl >= 1 else 0.0
+    # Rage uptime weighting for 1-level Barbarian dips (CRB p. 32: CANNOT cast spells while raging!)
+    is_caster_combat_chassis = genome.chassis in (
+        "magus_kensai", "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed",
+    )
+    rage_rounds_total = (
+        (4 + max(0, mods["con"]) + 2 * max(0, barb_lvl - 1) + (6 if "Extra Rage" in feats else 0))
+        if (barb_lvl >= 1 and not is_caster_combat_chassis)
+        else 0
+    )
+    rage_uptime = min(1.0, rage_rounds_total / 16.0) if rage_rounds_total > 0 else 0.0
     # Mutagen duration scales linearly with Alchemist level (10 min/lvl; Mutation Warrior = Fighter lvl * 10 min)
     mut_lvl = max(alch_lvl, ftr_lvl if genome.chassis == "fighter_mutation_warrior" else 0)
     mut_hours = (mut_lvl * 10.0) / 60.0 if mut_lvl >= 1 else 0.0
@@ -1449,14 +1512,20 @@ def _evaluate_combat_and_value(
     if genome.chassis == "alchemist_vivisectionist" and main_lvl >= 12:
         hp += 1.5 * genome.level
 
-    # Saves (strict non-stacking + honest uptime)
+    # Saves (strict non-stacking + honest uptime + APG p. 28 Mutagen -2 mental penalty!)
+    # Dex Mutagen imposes -2 Wis (-1 Will save); Str Mutagen imposes -2 Int (no Will loss).
+    uses_dex_mutagen = mut_lvl >= 1 and genome.chassis in (
+        "fighter_archer", "alchemist_grenadier", "magus_kensai", "swashbuckler_inspired",
+        "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed",
+    )
+    mut_will_pen = -1 if uses_dex_mutagen else 0
     cloak = econ["cloak"]
     heroism_sv = 2 if econ["has_heroism"] else 0
     divine_grace = max(0, mods["cha"]) if pal_lvl >= 2 else 0
     rage_will = int(round(2 * rage_uptime)) if barb_lvl >= 1 else 0
     fort = int(base_sv["fort"]) + mods["con"] + cloak + divine_grace + heroism_sv + (2 if "Great Fortitude" in feats else 0) + (1 if "Resilient" in traits else 0)
     ref = int(base_sv["ref"]) + mods["dex"] + cloak + divine_grace + heroism_sv + (2 if "Lightning Reflexes" in feats else 0) + (1 if "Deft Dodger" in traits else 0)
-    will = int(base_sv["will"]) + mods["wis"] + cloak + divine_grace + max(heroism_sv, rage_will) + (2 if "Iron Will" in feats else 0) + (1 if "Indomitable Faith" in traits else 0)
+    will = int(base_sv["will"]) + mods["wis"] + cloak + divine_grace + max(heroism_sv, rage_will) + (2 if "Iron Will" in feats else 0) + (1 if "Indomitable Faith" in traits else 0) + mut_will_pen
 
     # AC & Max Dex strictly from ACTUAL equipped armor item (P3 fix: non-Wild armor melds in Ooze Shape!)
     armor_item = next((it for it in spec.items if it.slot == "armor"), None)
@@ -1496,8 +1565,15 @@ def _evaluate_combat_and_value(
     touch_ac = 10 + dex_to_ac + canny_int_ac + monk_wis_ac + scaled_cha_ac + deflect_ac + dodge_ac + rage_ac_pen
     flat_ac = ac - max(0, dex_to_ac) - dodge_ac
 
+    # ACG p. 57: Opportune Parry & Riposte ONLY works with a light or one-handed piercing melee weapon
+    # (NEVER with 2H Falchions, Longbows, bombs, natural slams, or casters) and consumes Cha-based panache!
+    swash_parry_miss = (
+        round(0.12 * min(1.0, max(1, mods["cha"]) / 4.0), 3)
+        if (has_swash and cspec["weapon_kind"] == "rapier_finesse" and mods["cha"] >= 1)
+        else 0.0
+    )
     base_miss = 0.20 if genome.chassis in ("wizard_exploiter", "magus_kensai") else (
-        0.25 if genome.chassis == "oracle_dual_cursed" else (0.15 if has_swash else 0.0)
+        0.25 if genome.chassis == "oracle_dual_cursed" else swash_parry_miss
     )
     miss_chance = 0.50 if econ["has_displacement"] else base_miss
 
@@ -1640,7 +1716,7 @@ def _evaluate_combat_and_value(
             fallback_dpr=round(expected_dpr * 0.52, 2),
             haste_rounds_per_day=econ["haste_rounds_total"],
             haste_dpr_bonus_fraction=0.20 if haste_reliable else 0.0,
-            hour_buff_duration_hours=max(0.5, mut_hours),
+            hour_buff_duration_hours=max(0.1667, mut_hours),
             hour_buff_daily_charges=2.0 if (has_aa and econ["aa_daily_slots"] >= 4) else 1.0,
             hour_buff_breather_bonus=1.0,
             hour_buff_dpr_fraction=0.35,
@@ -1688,8 +1764,9 @@ def _evaluate_combat_and_value(
             dmg_per_ammo=round(hit_p * bomb_dmg, 3),
             haste_rounds_per_day=econ["haste_rounds_total"],
             haste_dpr_bonus_fraction=0.18 if haste_reliable else 0.0,
-            hour_buff_duration_hours=max(0.5, mut_hours),
+            hour_buff_duration_hours=max(0.1667, mut_hours),
             hour_buff_daily_charges=2.0 if econ["has_aa_vials"] else 1.0,
+            hour_buff_dpr_fraction=0.14,
             hour_buff_ac_bonus=float(barkskin_enh + mutagen_nat),
             encounter_ac_free_charges=5.0,
             miss_chance_peak=miss_chance,
@@ -1702,21 +1779,23 @@ def _evaluate_combat_and_value(
         sustainable_rounds = float(daily_bombs) / max(1.0, float(bombs_rd))
 
     elif genome.chassis == "druid_cave_ooze":
-        ooze_str = final_ab["str"] + (6 if main_lvl >= 10 else 4) + mut_str + rage_str
+        # APG p. 99: Cave Druid unlocks Wild Shape at Druid 6 and Ooze Shape (Large/Medium ooze + acid) at Druid 10!
+        has_ooze_shape = main_lvl >= 10
+        ooze_str = final_ab["str"] + (6 if has_ooze_shape else 2) + mut_str + rage_str
         str_mod = _ability_mod(ooze_str)
         pa_d = (2 * pa_pen) if has_pa else 0
         pa_p = pa_pen if has_pa else 0
-        atk = bab + str_mod + max(w_enh, 2) + wf + haste_atk + heroism_atk - pa_p - 1
-        slam_dice = 7.0 if main_lvl >= 10 else 4.5
-        acid_dice = 7.0
+        atk = bab + str_mod + max(w_enh, 2) + wf + haste_atk + heroism_atk - pa_p - (1 if has_ooze_shape else 0)
+        slam_dice = 7.0 if has_ooze_shape else 4.5
+        acid_dice = 7.0 if has_ooze_shape else 0.0
         vs_mult = 3.0 if "Improved Vital Strike" in feats else (2.0 if "Vital Strike" in feats else 1.0)
         # P3 fix: Furious Focus does NOT apply to natural slam attacks (APG p. 161 requires 2H weapon!)
         full_dpr = (3 if haste_reliable else 2) * _d20_hit_prob(atk, bm.mean_ac) * (slam_dice + acid_dice + str_mod + max(w_enh, 2) + pa_d)
         vs_dpr = _d20_hit_prob(atk, bm.mean_ac) * (vs_mult * slam_dice + acid_dice + str_mod + max(w_enh, 2) + pa_d)
-        expected_dpr = max(full_dpr, vs_dpr) * (1.0 + (0.20 if main_lvl >= 10 else 0.10))
+        expected_dpr = max(full_dpr, vs_dpr) * (1.20 if has_ooze_shape else 1.0)
         nova_dpr = expected_dpr * 1.10
-        control_lockdown = 0.35 if "Natural Spell" in feats else 0.18
-        bypasses_dr = True
+        control_lockdown = (0.35 if has_ooze_shape else 0.25) if "Natural Spell" in feats else 0.14
+        bypasses_dr = has_ooze_shape or w_enh >= 3
         rspec = ResourceEnduranceSpec(
             offense_pool_kind="unlimited",
             full_tempo_dpr=round(expected_dpr, 2),
@@ -1737,16 +1816,39 @@ def _evaluate_combat_and_value(
         sf = (2 if "Greater Spell Focus" in feats else (1 if "Spell Focus" in feats else 0))
         sp_pen = (4 if "Greater Spell Penetration" in feats else (2 if "Spell Penetration" in feats else 0))
         exploit_dc = 2 if genome.chassis == "wizard_exploiter" else 0
-        top_sl = min(6, (main_lvl + 1) // 2)
-        dc = 10 + top_sl + cast_stat + sf + exploit_dc
-        fail_p = max(0.20, min(0.92, (dc - bm.mean_will - 1) / 20.0))
-        if "Persistent Spell" in feats:
-            fail_p = 1.0 - (1.0 - fail_p) ** 2
-        if genome.chassis == "oracle_dual_cursed":
-            fail_p = 1.0 - (1.0 - fail_p) ** 1.4
-        control_lockdown = fail_p * (0.94 if "Dazing Spell" in feats else 0.88)
+        # APG p. 43: Spontaneous full casters (Oracle) unlock spell level N at 2*N (main_lvl // 2);
+        # Prepared full casters (Wizard/Cleric) unlock at 2*N - 1 ((main_lvl + 1) // 2).
+        top_sl = min(6, main_lvl // 2) if genome.chassis == "oracle_dual_cursed" else min(6, (main_lvl + 1) // 2)
+        has_lin = ("Magical Lineage" in traits or "Wayang Spellhunter" in traits)
+        lin_red = 1 if has_lin else 0
+
+        def _ctrl_for_sl(base_sl: int, persist: bool, daze: bool) -> Tuple[float, float]:
+            dc_v = 10 + base_sl + cast_stat + sf + exploit_dc
+            fp = max(0.18, min(0.90, (dc_v - bm.mean_will - 1) / 20.0))
+            if persist:
+                fp = 1.0 - (1.0 - fp) ** 2
+            if genome.chassis == "oracle_dual_cursed":
+                fp = 1.0 - (1.0 - fp) ** 1.35
+            return fp, fp * (0.93 if daze else 0.86)
+
+        # Evaluate ONLY legal metamagic slot reductions (CRB p. 113: Persistent +2, Dazing +3)
+        best_fp, control_lockdown = _ctrl_for_sl(max(1, top_sl), persist=False, daze=False)
+        if "Persistent Spell" in feats and top_sl - max(1, 2 - lin_red) >= 1:
+            fp_p, ctrl_p = _ctrl_for_sl(top_sl - max(1, 2 - lin_red), persist=True, daze=False)
+            if ctrl_p > control_lockdown:
+                best_fp, control_lockdown = fp_p, ctrl_p
+        if "Dazing Spell" in feats and top_sl - max(2, 3 - lin_red) >= 1:
+            fp_d, ctrl_d = _ctrl_for_sl(top_sl - max(2, 3 - lin_red), persist=False, daze=True)
+            if ctrl_d > control_lockdown:
+                best_fp, control_lockdown = fp_d, ctrl_d
+        if "Persistent Spell" in feats and "Dazing Spell" in feats and top_sl - max(4, 5 - lin_red) >= 1:
+            fp_pd, ctrl_pd = _ctrl_for_sl(top_sl - max(4, 5 - lin_red), persist=True, daze=True)
+            if ctrl_pd > control_lockdown:
+                best_fp, control_lockdown = fp_pd, ctrl_pd
+        fail_p = best_fp
+
         meta_mult = 1.0 + (0.35 if "Empower Spell" in feats else 0.0) + (0.20 if "Intensified Spell" in feats else 0.0) + (0.20 if econ["has_quicken_rod"] or "Quicken Spell" in feats else 0.0)
-        lin_bonus = 1.12 if ("Magical Lineage" in traits or "Wayang Spellhunter" in traits) else 1.0
+        lin_bonus = 1.10 if has_lin else 1.0
         base_blast = (min(10, main_lvl) * 3.5) * meta_mult * lin_bonus
         if genome.chassis == "cleric_evangelist":
             base_blast *= 1.10
@@ -1755,12 +1857,12 @@ def _evaluate_combat_and_value(
         nova_dpr = expected_dpr * (1.60 if econ["has_quicken_rod"] else 1.35)
         targets_touch = True
         bypasses_dr = True
-        bypasses_sr = sp_pen >= 2
+        bypasses_sr = sp_pen >= 2 and (genome.level - main_lvl) <= 1
         kiting_denial = 0.45
         amf_resilient = False
-        hi_slots = max(4, main_lvl // 2 + 2)
-        mid_slots = max(6, main_lvl + 1)
-        lo_slots = max(8, main_lvl + 4)
+        hi_slots = max(3, (main_lvl - 2) // 2 + 2)
+        mid_slots = max(5, main_lvl)
+        lo_slots = max(8, main_lvl + 3)
         rspec = ResourceEnduranceSpec(
             offense_pool_kind="spell_slots",
             full_tempo_dpr=round(expected_dpr, 2),
@@ -1796,26 +1898,25 @@ def _evaluate_combat_and_value(
         per_hit_base = 5.5 + int(str_mod * 1.5) + w_enh + pa_d
         smite_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit_smite * (1.0 + crit_m) for a in it_smite)
         base_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit_base * (1.0 + crit_m) for a in it_base)
-        # P3 fix: Smite is a finite daily pool (3 + pal_lvl//3 + Oath of Vengeance channels) -> NOT always-on!
+        # Mixed-alignment Bestiary CR 12 reality (~72% Evil targets, ~28% Neutral constructs/oozes/beasts)
+        smite_mixed_dpr = 0.72 * smite_dpr + 0.28 * base_dpr
         smites_per_day = (1 + main_lvl // 3) + max(0, (main_lvl // 2 + cha_mod) // 2) + (1 if "Extra Lay on Hands" in feats else 0)
-        expected_dpr = smite_dpr
-        nova_dpr = smite_dpr * 1.20
+        expected_dpr = smite_mixed_dpr
+        nova_dpr = smite_dpr * 1.15
         bypasses_dr = True
         rspec = ResourceEnduranceSpec(
             offense_pool_kind="daily_ammo",
-            full_tempo_dpr=round(smite_dpr, 2),
+            full_tempo_dpr=round(smite_mixed_dpr, 2),
             nova_dpr=round(nova_dpr, 2),
             fallback_dpr=round(base_dpr, 2),
-            daily_ammo_pool=float(smites_per_day * 4),  # 1 Smite covers ~4 combat rounds (1 boss/encounter)
+            daily_ammo_pool=float(smites_per_day * 4),  # 1 Smite covers ~4 combat rounds (1 encounter)
             routine_ammo_per_round=1.0,
             nova_ammo_per_round=1.0,
-            dmg_per_ammo=round(smite_dpr, 2),
+            dmg_per_ammo=round(smite_mixed_dpr, 2),
             haste_rounds_per_day=econ["haste_rounds_total"],
             haste_dpr_bonus_fraction=0.18 if haste_reliable else 0.0,
-            encounter_ac_free_charges=float(smites_per_day),
-            encounter_ac_bonus=float(cha_mod),
             carried_consumable_pool_gp=float(econ["consumable_cost_gp"]),
-            buff_dependent_fraction=0.30,
+            buff_dependent_fraction=0.25,
             amf_resilient=True,
         )
         sustainable_rounds = float(smites_per_day * 4)
@@ -1930,8 +2031,11 @@ def _evaluate_combat_and_value(
         dmg_stat = dex_mod if has_grace else mods["str"]
         prec_strike = main_lvl
         wt = 1 + (main_lvl - 1) // 4
-        pa_d = (2 * pa_pen) if ("Piranha Strike" in feats or has_pa) else 0
-        pa_p = pa_pen if ("Piranha Strike" in feats or has_pa) else 0
+        # RAW (Sargava p. 16): Piranha Strike requires a LIGHT weapon — Rapier is ONE-HANDED piercing!
+        # In Paizo 1PP, ONLY Power Attack (requires Str 13) applies to a Rapier; in EitR 2021, Risky Strike applies!
+        can_pa_rapier = is_eitr or ("Power Attack" in feats)
+        pa_d = (2 * pa_pen) if can_pa_rapier else 0
+        pa_p = pa_pen if can_pa_rapier else 0
         atk = bab + dex_mod + w_enh + wt + wf + haste_atk + heroism_atk - pa_p
         it_atks = [atk] + ([atk] if haste_reliable else []) + [atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
         crit_m = 0.30 if ("Improved Critical" in feats or any("keen" in it.name.lower() for it in spec.items)) else 0.15
@@ -1953,24 +2057,46 @@ def _evaluate_combat_and_value(
             amf_resilient=True,
         )
 
-    # Honest Mutagen / Alchemist-dip duration clock on NON-Alchemist chassis (e.g., Alchemist 4 dip = 40 min!)
-    if rspec is not None and not genome.chassis.startswith("alchemist") and (alch_lvl >= 1 or econ["has_aa_vials"]):
-        rspec.hour_buff_duration_hours = max(0.5, mut_hours if mut_hours > 0 else 2.0)
-        rspec.hour_buff_daily_charges = float(max(1, min(3, econ["aa_daily_slots"] // 2 if econ["has_aa_vials"] else 1)))
+    # Exact Mutagen / Alchemist-dip duration & DPR decay clock on NON-Alchemist chassis!
+    # (Alch 1 = 0.167h = 10 min -> covers 1/8 Crawl encounters; Mutation Warrior 12 = 2.0h!)
+    if rspec is not None and not genome.chassis.startswith("alchemist") and (mut_lvl >= 1 or econ["has_aa_vials"]):
+        rspec.hour_buff_duration_hours = max(0.1667, mut_hours if mut_hours > 0 else 2.0)
+        rspec.hour_buff_daily_charges = 1.0 if mut_lvl >= 1 else float(max(1, min(3, econ["aa_daily_slots"] // 2)))
         rspec.hour_buff_breather_bonus = 1.0
         rspec.hour_buff_ac_bonus = max(rspec.hour_buff_ac_bonus, float(barkskin_enh + mutagen_nat))
+        mut_dpr_frac = (
+            0.0 if genome.chassis in ("wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed")
+            else ((0.16 if mut_lvl >= 1 else 0.0) + (0.10 if econ["has_aa_vials"] else 0.0))
+        )
+        rspec.hour_buff_dpr_fraction = max(rspec.hour_buff_dpr_fraction, mut_dpr_frac)
         rspec.buff_dependent_fraction = max(rspec.buff_dependent_fraction, 0.55 if econ["has_aa_vials"] else 0.35)
 
-    # Strict finite potion burnout & GP burn enforcement for ALL potion users
+    # Strict finite potion burnout, exact Brew Potion gating, Shield of Faith decay & action-economy tax!
     is_non_aa_potion_user = (
         genome.consumable_strategy == "one_shot_potion_spam"
         or (genome.consumable_strategy == "aa_potion_vault" and not econ["has_aa_vials"])
     )
     if rspec is not None and is_non_aa_potion_user:
-        hm_mult = 0.475 if (("Hedge Magician" in traits or "Spark of Creation" in traits) and ("Brew Potion" in feats or alch_lvl >= 1)) else 1.0
+        # Only apply crafting discount if the build can ACTUALLY legally brew 3rd-level potions!
+        can_brew_3 = bool(econ.get("can_brew_lvl3_potions"))
+        hm_mult = (0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50) if can_brew_3 else 1.0
+        # Drinking raw combat potions (Displacement/SoF) outside the 1/day Sipping Jacket costs combat actions!
+        action_tax_mult = 0.94 if "Accelerated Drinker" in traits else 0.88
+        expected_dpr *= action_tax_mult
+        rspec.full_tempo_dpr = round(rspec.full_tempo_dpr * action_tax_mult, 2)
+        if rspec.offense_pool_kind == "daily_ammo" and rspec.dmg_per_ammo > 0:
+            rspec.dmg_per_ammo = round(rspec.dmg_per_ammo * action_tax_mult, 3)
         if rspec.mandatory_gp_burn_per_encounter < 500.0:
             rspec.mandatory_gp_burn_per_encounter = round(1150.0 * hm_mult, 2)
         rspec.carried_consumable_pool_gp = float(econ["consumable_cost_gp"])
+        if econ["has_shield_of_faith"]:
+            sof_delta = max(0, 3 - econ["ring_deflect"])
+            if sof_delta > 0:
+                sof_m = (0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50) if econ.get("can_brew_sof_potion") else 1.0
+                rspec.encounter_ac_bonus = max(rspec.encounter_ac_bonus, float(sof_delta))
+                rspec.encounter_ac_free_charges = 0.0
+                rspec.encounter_ac_paid_charges = float(econ.get("sof_potion_qty", 0))
+                rspec.encounter_ac_paid_gp = round(300.0 * sof_m, 2)
         if econ["has_displacement"]:
             rspec.miss_chance_peak = miss_chance
             rspec.miss_chance_free_rounds = 5.0 if econ["has_sipping"] else 0.0
@@ -1978,7 +2104,8 @@ def _evaluate_combat_and_value(
             rspec.miss_chance_rounds_per_potion = 5.0
             rspec.miss_chance_potion_gp = round(750.0 * hm_mult, 2)
     elif rspec is not None and econ["has_displacement"] and rspec.miss_chance_peak == 0.0:
-        hm_mult = 0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50
+        can_brew_3 = bool(econ.get("can_brew_lvl3_potions"))
+        hm_mult = (0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50) if can_brew_3 else 1.0
         rspec.miss_chance_peak = miss_chance
         rspec.miss_chance_free_rounds = 5.0 if econ["has_sipping"] else 0.0
         rspec.miss_chance_paid_potions = float(min(3, econ["disp_potion_qty"]))
@@ -1987,12 +2114,14 @@ def _evaluate_combat_and_value(
         if rspec.mandatory_gp_burn_per_encounter < 100.0:
             rspec.mandatory_gp_burn_per_encounter = round(220.0 * hm_mult, 2)
 
+    # Paizo FAQ (2013): Accelerated Drinker ONLY applies to actual combat potions (NOT extracts, NOT zero-potion builds!)
+    uses_combat_potions = (econ["disp_potion_qty"] > 0 or econ["sof_potion_qty"] > 0)
     actions_equiv = min(
         3.5,
         round(
             2.0
-            + (0.35 if "Accelerated Drinker" in traits else 0.0)
-            + (0.45 if econ["has_sipping"] else 0.0)
+            + (0.25 if ("Accelerated Drinker" in traits and uses_combat_potions) else 0.0)
+            + (0.45 if (econ["has_sipping"] and uses_combat_potions) else 0.0)
             + (0.35 if haste_reliable else 0.0)
             + (0.35 if ("Combat Reflexes" in feats or econ["has_quicken_rod"]) else 0.0),
             2,
@@ -2032,9 +2161,9 @@ def _evaluate_combat_and_value(
         abilities.append("fates_favored")
     if "Hedge Magician" in traits or "Spark of Creation" in traits:
         abilities.append("craft_cost_trait")
-    if "Accelerated Drinker" in traits:
+    if "Accelerated Drinker" in traits and uses_combat_potions:
         abilities.append("accelerated_drinker")
-    if has_swash:
+    if has_swash and swash_parry_miss > 0.0:
         abilities.append("swashbuckler_parry_finesse")
     if wiz_lvl >= 1 and genome.chassis != "wizard_exploiter":
         abilities.append("wizard1_familiar_init")
@@ -2381,7 +2510,10 @@ def _worker_run_batch(task: Dict[str, Any]) -> Dict[str, Any]:
         ev = _evaluate_combat_and_value(g, spec, meta, bm)
         fit = ev["fitness"]
         ck = ev["cell_key"]
-        is_healthy = ev["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE"
+        is_healthy = (
+            ev["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE"
+            and ev["scores"]["endurance_archetype"] in ("ALL_DAY_WORKHORSE", "MODERATE_ATTRITION")
+        )
 
         beats_cell = fit > cell_floors.get(ck, -1.0) + 0.05
         beats_chassis = fit > chassis_floors.get(g.chassis, -1.0) + 0.05
@@ -2419,7 +2551,10 @@ def _worker_run_batch(task: Dict[str, Any]) -> Dict[str, Any]:
         z3_legal += 1
         fit = ev["fitness"]
         ck = ev["cell_key"]
-        is_healthy = ev["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE"
+        is_healthy = (
+            ev["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE"
+            and ev["scores"]["endurance_archetype"] in ("ALL_DAY_WORKHORSE", "MODERATE_ATTRITION")
+        )
 
         if dna_audit:
             dna_records.append((
@@ -2700,7 +2835,10 @@ def run_overnight_search(
             st["per_chassis"][ch] = rec
         sk = _skeleton_key(rec)
         _insert_top_k(st["hof"], rec, sk, 50)
-        if rec["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE":
+        if (
+            rec["scores"]["balance_band"] == "HEALTHY_TABLE_VIABLE"
+            and rec["scores"]["endurance_archetype"] in ("ALL_DAY_WORKHORSE", "MODERATE_ATTRITION")
+        ):
             _insert_top_k(st["healthy_hof"], rec, sk, 50)
         if rec.get("anomaly_flags"):
             _insert_anomaly(st, rec)
@@ -2725,7 +2863,7 @@ def run_overnight_search(
             for ax, cnt in (tel.get("top_unsat_axioms") or []):
                 st["unsat_hist"][ax] += int(cnt)
             raw_dna = prev_data.get("dna_raw_state")
-            if isinstance(raw_dna, dict):
+            if isinstance(raw_dna, dict) and prev_data.get("model_version") == MODEL_VERSION:
                 st["dna_stats"] = raw_dna.get("dna_stats") or {}
                 st["dna_samples"] = int(raw_dna.get("dna_samples", 0))
                 st["dna_norm_sum"] = float(raw_dna.get("dna_norm_sum", 0.0))
@@ -2932,6 +3070,7 @@ def run_overnight_search(
             tot_el = elapsed + st["prior_elapsed_seconds"]
             payload = {
                 "schema_version": "pf1_overnight_qd_v2.0",
+                "model_version": MODEL_VERSION,
                 "original_book_verified": False,
                 "ruleset": rs,
                 "level": level,

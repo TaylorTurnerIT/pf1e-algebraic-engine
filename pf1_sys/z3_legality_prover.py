@@ -519,6 +519,190 @@ SNEAK_ATTACK_CLASSES: Dict[str, Tuple[int, int]] = {
     "class:assassin": (1, 2),
 }
 
+# ============================================================================
+# Generalized Data-Driven IR Prerequisite Rule-Shape Registries (510+ feats)
+# ============================================================================
+_BASE_CLASS_LVL_NAMES: Tuple[str, ...] = (
+    "alchemist", "antipaladin", "arcanist", "barbarian", "bard", "bloodrager", "brawler",
+    "cavalier", "cleric", "druid", "fighter", "gunslinger", "hunter", "inquisitor",
+    "investigator", "kineticist", "magus", "medium", "mesmerist", "monk", "ninja",
+    "occultist", "oracle", "paladin", "psychic", "ranger", "rogue", "samurai", "shaman",
+    "shifter", "skald", "slayer", "sorcerer", "spiritualist", "summoner", "swashbuckler",
+    "vigilante", "warpriest", "witch", "wizard",
+)
+_CLS_LVL_PAT_ALT = "|".join(sorted(_BASE_CLASS_LVL_NAMES, key=len, reverse=True))
+_RE_GEN_CLS_LVL = re.compile(
+    rf"\b(?:({_CLS_LVL_PAT_ALT})\s+level\s+(\d+)(?:st|nd|rd|th)?|(\d+)(?:st|nd|rd|th)-level\s+({_CLS_LVL_PAT_ALT}))\b"
+)
+_RE_GEN_BAB = re.compile(r"\bbase attack bonus\s+\+(\d+)\b")
+_RE_GEN_CLS_FEAT = re.compile(r"([a-z][a-z\s'\-]{1,34}?)\s+class\s+feature\b")
+_RE_GEN_CAST_LVL = re.compile(
+    r"\bability to cast\s+(\d+)(?:st|nd|rd|th)-level\s+(?:(arcane|divine|psychic)\s+)?spells?\b"
+)
+_RE_GEN_ALIGN_CLAUSE = re.compile(r"\balignment\b")
+
+# Canonical PF1e class-feature providers: feature_key -> tuple of (class_id, unlock_lvl, feature_slug)
+# Automatically interacts with IR archetype `replaces_features`, `alters_features`, and `adds_features.min_level`.
+GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
+    "channel energy": (
+        ("class:cleric", 1, "channel_energy"),
+        ("class:paladin", 4, "channel_positive_energy"),
+        ("class:antipaladin", 4, "channel_negative_energy"),
+        ("class:warpriest", 4, "channel_energy"),
+        ("class:oracle", 1, "channel_energy"),
+        ("class:shaman", 1, "channel_energy"),
+    ),
+    "channel positive energy": (
+        ("class:cleric", 1, "channel_energy"),
+        ("class:paladin", 4, "channel_positive_energy"),
+        ("class:warpriest", 4, "channel_energy"),
+        ("class:oracle", 1, "channel_energy"),
+        ("class:shaman", 1, "channel_energy"),
+    ),
+    "rage": (
+        ("class:barbarian", 1, "rage"),
+        ("class:unchained_barbarian", 1, "rage"),
+        ("class:bloodrager", 4, "bloodrage"),
+        ("class:skald", 1, "raging_song"),
+    ),
+    "weapon training": (("class:fighter", 5, "weapon_training"),),
+    "armor training": (("class:fighter", 3, "armor_training"),),
+    "bravery": (("class:fighter", 2, "bravery"),),
+    "ki pool": (
+        ("class:monk", 4, "ki_pool"),
+        ("class:unchained_monk", 3, "ki_pool"),
+        ("class:ninja", 2, "ki_pool"),
+    ),
+    "bardic performance": (
+        ("class:bard", 1, "bardic_performance"),
+        ("class:skald", 1, "raging_song"),
+    ),
+    "lay on hands": (("class:paladin", 2, "lay_on_hands"),),
+    "mercy": (("class:paladin", 3, "mercy"),),
+    "smite evil": (("class:paladin", 1, "smite_evil"),),
+    "bane": (("class:inquisitor", 5, "bane"),),
+    "wild shape": (
+        ("class:druid", 4, "wild_shape"),
+        ("class:shifter", 4, "wild_shape"),
+    ),
+    "wild empathy": (
+        ("class:druid", 1, "wild_empathy"),
+        ("class:ranger", 1, "wild_empathy"),
+        ("class:hunter", 1, "wild_empathy"),
+    ),
+    "favored enemy": (("class:ranger", 1, "favored_enemy"),),
+    "favored terrain": (("class:ranger", 3, "favored_terrain"),),
+    "grit": (
+        ("class:gunslinger", 1, "grit"),
+        ("class:swashbuckler", 1, "panache"),  # ACG p. 56: Panache counts as Grit for feats
+    ),
+    "panache": (
+        ("class:swashbuckler", 1, "panache"),
+        ("class:gunslinger", 1, "grit"),
+    ),
+    "sneak attack": (
+        ("class:rogue", 1, "sneak_attack"),
+        ("class:unchained_rogue", 1, "sneak_attack"),
+        ("class:ninja", 1, "sneak_attack"),
+        ("class:slayer", 3, "sneak_attack"),
+        ("class:arcane_trickster", 2, "sneak_attack"),
+        ("class:assassin", 1, "sneak_attack"),
+    ),
+    "hex": (
+        ("class:witch", 1, "hex"),
+        ("class:shaman", 2, "hex"),
+    ),
+    "bomb": (("class:alchemist", 1, "bombs"),),
+    "bombs": (("class:alchemist", 1, "bombs"),),
+    "mutagen": (("class:alchemist", 1, "mutagen"),),
+    "eidolon": (
+        ("class:summoner", 1, "eidolon"),
+        ("class:unchained_summoner", 1, "eidolon"),
+    ),
+    "animal companion": (
+        ("class:druid", 1, "nature_bond"),
+        ("class:ranger", 4, "hunters_bond"),
+        ("class:hunter", 1, "animal_companion"),
+        ("class:cavalier", 1, "mount"),
+        ("class:samurai", 1, "mount"),
+    ),
+    "domain": (
+        ("class:cleric", 1, "domains"),
+        ("class:druid", 1, "nature_bond"),
+        ("class:inquisitor", 1, "domain"),
+    ),
+    "evasion": (
+        ("class:rogue", 2, "evasion"),
+        ("class:unchained_rogue", 2, "evasion"),
+        ("class:monk", 2, "evasion"),
+        ("class:unchained_monk", 2, "evasion"),
+        ("class:ninja", 2, "evasion"),
+        ("class:ranger", 9, "evasion"),
+        ("class:slayer", 10, "evasion"),
+    ),
+    "poison use": (
+        ("class:alchemist", 2, "poison_use"),
+        ("class:investigator", 2, "poison_use"),
+        ("class:ninja", 1, "poison_use"),
+        ("class:assassin", 1, "poison_use"),
+        ("class:antipaladin", 3, "poison_use"),
+    ),
+    "painful stare": (("class:mesmerist", 1, "painful_stare"),),
+    "hypnotic stare": (("class:mesmerist", 1, "hypnotic_stare"),),
+    "mesmerist trick": (("class:mesmerist", 1, "mesmerist_tricks"),),
+    "phantom": (("class:spiritualist", 1, "phantom"),),
+    "kinetic blast": (("class:kineticist", 1, "kinetic_blast"),),
+    "studied target": (("class:slayer", 1, "studied_target"),),
+    "flurry of blows": (
+        ("class:monk", 1, "flurry_of_blows"),
+        ("class:unchained_monk", 1, "flurry_of_blows"),
+        ("class:brawler", 2, "brawlers_flurry"),
+    ),
+}
+
+_ALIGN_TOKENS: Tuple[Tuple[str, Set[str]], ...] = (
+    ("lawful good", {"LG"}),
+    ("neutral good", {"NG"}),
+    ("chaotic good", {"CG"}),
+    ("lawful neutral", {"LN"}),
+    ("true neutral", {"N"}),
+    ("chaotic neutral", {"CN"}),
+    ("lawful evil", {"LE"}),
+    ("neutral evil", {"NE"}),
+    ("chaotic evil", {"CE"}),
+    ("nonlawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
+    ("non-lawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
+    ("nonchaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
+    ("non-chaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
+    ("nongood", {"LN", "N", "CN", "LE", "NE", "CE"}),
+    ("non-good", {"LN", "N", "CN", "LE", "NE", "CE"}),
+    ("nonevil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("non-evil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("lawful", {"LG", "LN", "LE"}),
+    ("chaotic", {"CG", "CN", "CE"}),
+    ("good", {"LG", "NG", "CG"}),
+    ("evil", {"LE", "NE", "CE"}),
+    ("neutral", {"NG", "LN", "N", "CN", "NE"}),
+)
+
+
+def _parse_alignment_clause_allowed(clause: str) -> Optional[Set[str]]:
+    """Parse an alignment prerequisite clause into its exact allowed alignment set (or None)."""
+    c = clause.strip().lower()
+    if "alignment" not in c:
+        return None
+    # Strip trailing prose after "alignment"
+    c = c.split("alignment", 1)[0] + " alignment"
+    # Match compound 2-word tokens first, masking matched spans so single-axis tokens don't double-match
+    allowed: Set[str] = set()
+    masked = c
+    for tok, aset in _ALIGN_TOKENS:
+        pat = rf"\b{re.escape(tok)}\b"
+        if re.search(pat, masked):
+            allowed |= aset
+            masked = re.sub(pat, " ", masked)
+    return allowed if allowed else None
+
 # Monk bonus feat list (CRB p. 58 + APG/UC core additions)
 MONK_BONUS_FEATS: Set[str] = {
     "catch off-guard", "combat reflexes", "deflect arrows", "dodge", "improved grapple",
@@ -3241,6 +3425,167 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         return best_cl + (pr_adv if best_cl > 0 else 0)
 
     cl_at_lvl = {k: _max_cl_at_char_level(k) for k in range(1, 21)}
+
+    # =========================================================================
+    # Generalized IR Rule-Shape Evaluators (Class Level, Class Feature + IR
+    # Archetype Propagation, Spell-Level Casting, and Feat Alignment)
+    # =========================================================================
+    has_kensai_arch = any(a["id"] == "archetype:magus:kensai" for a in resolved_archs)
+    _FTR_EQUIV_CLASSES = {"class:fighter", "class:brawler", "class:swashbuckler", "class:warpriest", "class:magus"}
+    _CLS_EQUIV_MAP: Dict[str, Tuple[str, ...]] = {
+        "monk": ("class:monk", "class:unchained_monk"),
+        "rogue": ("class:rogue", "class:unchained_rogue", "class:ninja"),
+        "barbarian": ("class:barbarian", "class:unchained_barbarian"),
+        "summoner": ("class:summoner", "class:unchained_summoner"),
+    }
+
+    def _eff_class_lvl_from_cmap(cls_name: str, cmap: Dict[str, int]) -> int:
+        if cls_name == "fighter":
+            tot = (
+                cmap.get("class:fighter", 0)
+                + cmap.get("class:brawler", 0)
+                + cmap.get("class:swashbuckler", 0)
+                + cmap.get("class:warpriest", 0)
+            )
+            m_lvl = cmap.get("class:magus", 0)
+            if m_lvl > 0:
+                if has_kensai_arch and m_lvl >= 7:
+                    tot += max(0, m_lvl - 3)
+                elif m_lvl >= 10:
+                    tot += m_lvl // 2
+            return tot
+        if cls_name in _CLS_EQUIV_MAP:
+            return sum(cmap.get(c, 0) for c in _CLS_EQUIV_MAP[cls_name])
+        return cmap.get(f"class:{cls_name}", 0)
+
+    def _min_char_lvl_for_class_lvl(cls_name: str, req_lvl: int) -> int:
+        if norm_progression is not None:
+            for k in range(1, spec.level + 1):
+                if _eff_class_lvl_from_cmap(cls_name, prefix_cls.get(min(k, len(norm_progression)), {})) >= req_lvl:
+                    return k
+            return spec.level + 1
+        # No explicit order: optimal front-loading of equivalent classes
+        equiv_set = (
+            _FTR_EQUIV_CLASSES if cls_name == "fighter"
+            else (set(_CLS_EQUIV_MAP[cls_name]) if cls_name in _CLS_EQUIV_MAP else {f"class:{cls_name}"})
+        )
+        prio = sorted(
+            [(c, l) for c, l in norm_levels.items() if l > 0],
+            key=lambda x: (0 if x[0] in equiv_set else 1, -x[1]),
+        )
+        for k in range(1, spec.level + 1):
+            rem_k = k
+            cm: Dict[str, int] = {}
+            for c_k, l_k in prio:
+                tk = min(rem_k, l_k)
+                if tk > 0:
+                    cm[c_k] = tk
+                rem_k -= tk
+                if rem_k <= 0:
+                    break
+            if _eff_class_lvl_from_cmap(cls_name, cm) >= req_lvl:
+                return k
+        return spec.level + 1
+
+    # Data-driven IR Archetype Propagation: builds active feature unlock delays & archetype-added features
+    # directly from `replaces_features`, `alters_features`, and `adds_features.min_level`.
+    arch_feature_delays: Dict[Tuple[str, str], int] = {}
+    arch_added_features: Dict[str, List[Tuple[str, int]]] = {}
+    for arec in resolved_archs:
+        base_cid = f"class:{_slug(str(arec.get('base_class') or ''))}"
+        alt_set = set(arec.get("alters_features") or [])
+        for af in (arec.get("adds_features") or []):
+            aname = str(af.get("name") or "").lower()
+            amin = int(af.get("min_level") or 1)
+            for fkey, provs in GENERALIZED_CLASS_FEATURES.items():
+                if fkey in aname:
+                    # Check if this archetype alters the base class's own version of this feature (e.g. Cave Druid Wild Shape -> L6)
+                    altered_base = False
+                    for p_cid, _, p_slug in provs:
+                        if p_cid == base_cid:
+                            fid_full = f"class_feature:{base_cid.split(':')[1]}:{p_slug}"
+                            if fid_full in alt_set:
+                                arch_feature_delays[(base_cid, p_slug)] = max(arch_feature_delays.get((base_cid, p_slug), 0), amin)
+                                altered_base = True
+                    if not altered_base:
+                        arch_added_features.setdefault(fkey, []).append((base_cid, amin))
+
+    def _min_char_lvl_for_class_feature(fkey: str) -> int:
+        provs = GENERALIZED_CLASS_FEATURES.get(fkey)
+        if provs is None:
+            return 1
+        active_providers: List[Tuple[str, int]] = []
+        for p_cid, base_ulvl, p_slug in provs:
+            fid_full = f"class_feature:{p_cid.split(':')[1]}:{p_slug}"
+            if fid_full in all_replaced_features:
+                continue
+            ulvl = max(base_ulvl, arch_feature_delays.get((p_cid, p_slug), 0))
+            active_providers.append((p_cid, ulvl))
+        for a_cid, a_ulvl in arch_added_features.get(fkey, []):
+            active_providers.append((a_cid, a_ulvl))
+
+        best = spec.level + 1
+        for p_cid, ulvl in active_providers:
+            if norm_levels.get(p_cid, 0) < ulvl:
+                continue
+            if norm_progression is not None:
+                for k in range(1, spec.level + 1):
+                    if prefix_cls.get(min(k, len(norm_progression)), {}).get(p_cid, 0) >= ulvl:
+                        best = min(best, k)
+                        break
+            else:
+                best = min(best, ulvl)
+        return best
+
+    def _min_char_lvl_for_spell_level(req_sl: int, kind_filter: Optional[str]) -> int:
+        def _msl_at(k: int) -> int:
+            if norm_progression is not None:
+                cm = prefix_cls.get(min(k, len(norm_progression)), {})
+            else:
+                prio = sorted(
+                    [(c, l) for c, l in norm_levels.items() if l > 0],
+                    key=lambda x: (
+                        1 if resolved_classes[x[0]].get("is_prestige") else 0,
+                        0 if (x[0] in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[x[0]][2] != "alchemy") else 1,
+                        -x[1],
+                    ),
+                )
+                rem_k = k
+                cm = {}
+                for c_k, l_k in prio:
+                    tk = min(rem_k, l_k)
+                    if tk > 0:
+                        cm[c_k] = tk
+                    rem_k -= tk
+                    if rem_k <= 0:
+                        break
+            best_sl = 0
+            pr_adv = 0
+            for pc_k, pl_k in cm.items():
+                pcrec_k = resolved_classes.get(pc_k) or {}
+                if pcrec_k.get("is_prestige") and isinstance(pcrec_k.get("casting_advancement"), dict):
+                    adv_ls = [int(x) for x in (pcrec_k["casting_advancement"].get("levels") or [])]
+                    pr_adv += sum(1 for lv in adv_ls if lv <= pl_k)
+            for c_k, l_k in cm.items():
+                prof_c = CLASS_CASTING_PROFILE.get(c_k)
+                if not prof_c or l_k <= 0 or resolved_classes[c_k].get("is_prestige"):
+                    continue
+                kind_c, unlocks_c = prof_c[2], prof_c[3]
+                if kind_c == "alchemy":
+                    continue  # Paizo FAQ 2013: Alchemist extracts are NOT spells!
+                if kind_filter and not kind_c.startswith(kind_filter):
+                    continue
+                eff_l = l_k + pr_adv
+                msl = max((sl for sl, ul in unlocks_c.items() if eff_l >= ul), default=0)
+                if msl > best_sl:
+                    best_sl = msl
+            return best_sl
+
+        for k in range(1, spec.level + 1):
+            if _msl_at(k) >= req_sl:
+                return k
+        return spec.level + 1
+
     has_abundant_or_dd = (
         norm_levels.get("class:monk", 0) >= 12
         or norm_levels.get("class:unchained_monk", 0) >= 12
@@ -3471,6 +3816,127 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_FEAT_04",
                 f"Feat '{frec['name']}' requires character level {req_char_lvl} at acquisition.",
             )
+
+        # Generalized IR Rule-Shape Clauses (Shapes 1-4 across all 2,928 feats):
+        # Split prerequisites_text into atomic comma/semicolon clauses while keeping "or" disjuncts intact.
+        ptxt_clauses = [c.strip() for c in re.split(r"[,;]+", ptxt.rstrip(".")) if c.strip()]
+        has_see_special = "see special" in ptxt
+
+        # Shape 1: "<class> level Nth" / "Nth-level <class>" (210+ feats, disjunctive `or` aware)
+        for clause in ptxt_clauses:
+            cls_matches = list(_RE_GEN_CLS_LVL.finditer(clause))
+            if not cls_matches:
+                continue
+            bab_matches = list(_RE_GEN_BAB.finditer(clause))
+            has_or = " or " in f" {clause} "
+            n_or_parts = len(clause.split(" or ")) if has_or else 1
+            # Only enforce disjunctive `or` clauses when every branch is a parsed class-level or BAB alternative
+            if has_or and (len(cls_matches) + len(bab_matches)) < n_or_parts:
+                continue
+            min_lvls: List[int] = []
+            for cm_i in cls_matches:
+                c_nm = cm_i.group(1) or cm_i.group(4)
+                c_rq = int(cm_i.group(2) or cm_i.group(3))
+                min_lvls.append(_min_char_lvl_for_class_lvl(c_nm, c_rq))
+            for bm_i in bab_matches:
+                b_rq = int(bm_i.group(1))
+                min_lvls.append(next((k for k in range(1, spec.level + 1) if bab_at_lvl.get(k, 0) >= b_rq), spec.level + 1))
+            eff_min = min(min_lvls) if has_or else max(min_lvls)
+            track(
+                fv >= eff_min,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' class-level prerequisite ('{clause}') earliest legal level={eff_min}.",
+            )
+
+        # Shape 2: "<X> class feature" with automatic IR archetype replaces/alters/adds propagation (240+ feats)
+        checked_fkeys: Set[str] = set()
+        if not has_see_special:
+            for clause in ptxt_clauses:
+                if "class feature" not in clause:
+                    continue
+                if " or " in f" {clause} ":
+                    parts = [p.strip() for p in clause.split(" or ") if p.strip()]
+                    matched_keys: List[str] = []
+                    for p in parts:
+                        p_clean = re.sub(r"\s+class\s+feature.*$", "", p).strip()
+                        for fk in GENERALIZED_CLASS_FEATURES:
+                            if p_clean == fk or p_clean.endswith(f" {fk}"):
+                                matched_keys.append(fk)
+                                break
+                    if len(matched_keys) == len(parts) and matched_keys:
+                        eff_min = min(_min_char_lvl_for_class_feature(fk) for fk in matched_keys)
+                        checked_fkeys.update(matched_keys)
+                        track(
+                            fv >= eff_min,
+                            "A_FEAT_04",
+                            f"Feat '{frec['name']}' requires one of {matched_keys} class features (earliest level={eff_min}).",
+                        )
+                else:
+                    for fm in _RE_GEN_CLS_FEAT.finditer(clause):
+                        lbl = fm.group(1).strip()
+                        for fk in sorted(GENERALIZED_CLASS_FEATURES, key=len, reverse=True):
+                            if lbl == fk or lbl.endswith(f" {fk}"):
+                                if fk not in checked_fkeys:
+                                    checked_fkeys.add(fk)
+                                    eff_min = _min_char_lvl_for_class_feature(fk)
+                                    track(
+                                        fv >= eff_min,
+                                        "A_FEAT_04",
+                                        f"Feat '{frec['name']}' requires '{fk}' class feature at acquisition (earliest level={eff_min}).",
+                                    )
+                                break
+        # Explicit fallback map for iconic class-feature feats whose catalog text omits "class feature"
+        _EXPLICIT_FEAT_TO_FKEY = {
+            "natural spell": "wild shape",
+            "extra bombs": "bombs",
+            "extra rage": "rage",
+            "raging vitality": "rage",
+            "extra lay on hands": "lay on hands",
+        }
+        if fn_l in _EXPLICIT_FEAT_TO_FKEY and _EXPLICIT_FEAT_TO_FKEY[fn_l] not in checked_fkeys:
+            fk_ex = _EXPLICIT_FEAT_TO_FKEY[fn_l]
+            eff_min = _min_char_lvl_for_class_feature(fk_ex)
+            track(
+                fv >= eff_min,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires '{fk_ex}' class feature at acquisition (earliest level={eff_min}).",
+            )
+
+        # Shape 3: "ability to cast Nth-level [arcane|divine|psychic] spells" (17 feats, excludes Alchemist extracts!)
+        for clause in ptxt_clauses:
+            m_cast = _RE_GEN_CAST_LVL.search(clause)
+            if not m_cast:
+                continue
+            req_sl = int(m_cast.group(1))
+            k_filt = m_cast.group(2)
+            sl_min = _min_char_lvl_for_spell_level(req_sl, k_filt)
+            if " or " in f" {clause} ":
+                m_bab_alt = _RE_GEN_BAB.search(clause)
+                if m_bab_alt:
+                    b_rq = int(m_bab_alt.group(1))
+                    bab_min = next((k for k in range(1, spec.level + 1) if bab_at_lvl.get(k, 0) >= b_rq), spec.level + 1)
+                    sl_min = min(sl_min, bab_min)
+                else:
+                    # e.g., "or use a 3rd-level spell-like ability" -> skip if unparsed disjunct
+                    continue
+            track(
+                fv >= sl_min,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires ability to cast {req_sl}th-level {k_filt or 'any'} spells (earliest level={sl_min}).",
+            )
+
+        # Shape 4: Feat alignment prerequisites ("<X> alignment", 43 feats)
+        if _RE_GEN_ALIGN_CLAUSE.search(ptxt) and not has_see_special:
+            # Handle both single-clause ("good alignment") and multi-comma union ("lawful neutral, neutral, or chaotic neutral alignment")
+            m_al_seg = re.search(r"((?:(?:lawful|chaotic|neutral|good|evil|true|non-?lawful|non-?chaotic|non-?good|non-?evil|any|or|,)\s+)+alignment)", ptxt)
+            if m_al_seg:
+                allowed_al = _parse_alignment_clause_allowed(m_al_seg.group(1))
+                if allowed_al and len(allowed_al) < len(ALIGN_IDX):
+                    track(
+                        z3.Or([align_var == _iv(ALIGN_IDX[a]) for a in sorted(allowed_al)]),
+                        "A_ALIGN_01",
+                        f"Feat '{frec['name']}' requires alignment in {sorted(allowed_al)}.",
+                    )
         if "skill focus" in ptxt and "skill focus" not in spec_feat_lowers and not any(f.startswith("skill focus") for f in spec_feat_lowers):
             track(z3.BoolVal(False), "A_FEAT_01", f"Feat '{frec['name']}' requires Skill Focus (missing from build).")
         if ("abundant step" in ptxt and "dimension door" in ptxt) and not has_abundant_or_dd:

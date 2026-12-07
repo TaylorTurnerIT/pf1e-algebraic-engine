@@ -1,0 +1,5290 @@
+{
+  "schema_version": "pf1_cegar_multi_batch_summary_v1.0",
+  "model_version": "v2.3_generalized_shapes",
+  "original_book_verified": false,
+  "cumulative_builds_evaluated": 11333000,
+  "cegar_progression": [
+    {
+      "batch": 1,
+      "cumulative_evals": 1597500,
+      "top_1pp": 100.34,
+      "top_eitr": 100.8,
+      "sentinel_anomalies": 151,
+      "note": "Exposed Alch-1 mutagen floor/no-decay, Greater Weapon Focus Fighter-8 Z3 crack, one-shot potion Haste/Brew Potion cracks, Oracle spontaneous/metamagic slot cost, GOLD_BLEED_BURNER in healthy bucket."
+    },
+    {
+      "batch": 2,
+      "cumulative_evals": 6110500,
+      "top_1pp": 95.49,
+      "top_eitr": 96.72,
+      "sentinel_anomalies": 115,
+      "note": "Exposed Swashbuckler-1 Parry on 2H Falchions/Longbows, Barbarian Rage while casting on Kensai Magus, Cave Druid Wild Shape (L6) & Ooze Shape (L10) gates, AA 2nd-level extract slot conservation, Accelerated Drinker zero-potion bonus."
+    },
+    {
+      "batch": 3,
+      "cumulative_evals": 10645000,
+      "top_1pp": 96.63,
+      "top_eitr": 98.23,
+      "sentinel_anomalies": 98,
+      "note": "Exposed Paizo 1PP Piranha Strike light-weapon rule on Rapier Swashbuckler (legal in EitR via Risky Strike) and motivated generalizing 4 data-driven IR prerequisite rule-shape engines across all 2,928 feats."
+    },
+    {
+      "batch": 4,
+      "cumulative_evals": 11333000,
+      "top_1pp": 95.5,
+      "top_eitr": 98.23,
+      "sentinel_anomalies": 82,
+      "cegar_evicted_by_generalized_rules": {
+        "paizo_1pp": 10,
+        "elephant_in_the_room_2021": 2
+      },
+      "note": "Generalized IR rule shapes automatically evicted 12 prior elites (10 in 1PP, 2 in EitR); 120/120 parallel Lean 4 v1.3.0 certs verified with 0 errors."
+    }
+  ],
+  "generalized_ir_rule_shapes": {
+    "shape_1_class_level_prereqs": "Parses '<class> level Nth' / 'Nth-level <class>' across 25 base classes (~210+ feats) with disjunctive 'or' clauses and Unchained/Fighter equivalences.",
+    "shape_2_class_feature_and_archetype_ir": "Parses '<X> class feature' across 34 canonical class features (~240+ feats) with live propagation from IR archetype replaces_features, alters_features, and adds_features.min_level.",
+    "shape_3_spell_level_casting": "Parses 'ability to cast Nth-level [arcane|divine|psychic] spells' (17 feats) at acquisition level, excluding Alchemist extracts per Paizo FAQ 2013.",
+    "shape_4_feat_alignment": "Parses compound and single-axis '<X> alignment' prerequisites (43 feats) directly onto Z3 alignment variable."
+  },
+  "sentinel_counts_by_flag": {
+    "1pp:HIGH_AC": 20,
+    "1pp:HIGH_CTRL": 0,
+    "1pp:HIGH_DPR": 0,
+    "1pp:HIGH_EFF_MV": 0,
+    "1pp:HIGH_MINSAVE": 3,
+    "1pp:HIGH_NORM": 20,
+    "eitr:HIGH_AC": 20,
+    "eitr:HIGH_CTRL": 0,
+    "eitr:HIGH_DPR": 0,
+    "eitr:HIGH_EFF_MV": 0,
+    "eitr:HIGH_MINSAVE": 2,
+    "eitr:HIGH_NORM": 20
+  },
+  "rulesets": {
+    "paizo_1pp": {
+      "telemetry": {
+        "candidates_evaluated": 5667000,
+        "pruned_dominated": 5536137,
+        "z3_live_calls": 120881,
+        "z3_cache_hits": 9982,
+        "z3_proven_legal": 121141,
+        "z3_rejected_unsat": 9722,
+        "evals_per_sec": 10122.0,
+        "archive_cells_filled": 305,
+        "distinct_chassis_in_archive": 14,
+        "lean_certified_elites": 60,
+        "cegar_evicted_on_resume": 10,
+        "top_unsat_axioms": [
+          [
+            "A_FEAT_01",
+            7451
+          ],
+          [
+            "A_FEAT_04",
+            2590
+          ],
+          [
+            "A_FEAT_02",
+            2154
+          ],
+          [
+            "A_FEAT_03",
+            727
+          ]
+        ]
+      },
+      "top_10_hall_of_fame": [
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_cb8789d797",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 95.501,
+          "scores": {
+            "short_day_power_index": 71.73,
+            "normal_day_power_index": 71.15,
+            "grueling_crawl_power_index": 70.46,
+            "regime_volatility": 1.27,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 28,
+            "touch_ac": 17,
+            "fort": 16,
+            "ref": 17,
+            "will": 16,
+            "miss_chance": 0.0,
+            "initiative": 11,
+            "wbl_spent_gp": 107600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Toughness",
+            "Iron Will",
+            "Weapon Focus",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Rapid Shot",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Adaptive Composite Longbow",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_4e1d0a35bf",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 95.407,
+          "scores": {
+            "short_day_power_index": 75.12,
+            "normal_day_power_index": 74.85,
+            "grueling_crawl_power_index": 67.8,
+            "regime_volatility": 7.32,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 32,
+            "touch_ac": 16,
+            "fort": 17,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Improved Critical",
+            "Power Attack",
+            "Iron Will",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Dodge"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_005a38dc6a",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 95.177,
+          "scores": {
+            "short_day_power_index": 75.37,
+            "normal_day_power_index": 75.1,
+            "grueling_crawl_power_index": 67.34,
+            "regime_volatility": 8.03,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 19,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Great Fortitude",
+            "Improved Critical",
+            "Power Attack",
+            "Iron Will",
+            "Combat Reflexes",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_LE_0eb4241ee0",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "LE",
+          "fitness": 95.102,
+          "scores": {
+            "short_day_power_index": 75.07,
+            "normal_day_power_index": 74.79,
+            "grueling_crawl_power_index": 67.46,
+            "regime_volatility": 7.61,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 32,
+            "touch_ac": 16,
+            "fort": 19,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 2,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Great Fortitude",
+            "Improved Critical",
+            "Combat Reflexes",
+            "Dodge",
+            "Power Attack",
+            "Iron Will"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_d4f7769003",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 95.065,
+          "scores": {
+            "short_day_power_index": 75.21,
+            "normal_day_power_index": 74.94,
+            "grueling_crawl_power_index": 67.31,
+            "regime_volatility": 7.9,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 113.5,
+            "ac": 32,
+            "touch_ac": 16,
+            "fort": 19,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Great Fortitude",
+            "Improved Critical",
+            "Power Attack",
+            "Iron Will",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Dodge"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_dip_alchemist1_CN_ab7b7f7d3e",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "dip_alchemist1",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 95.04,
+          "scores": {
+            "short_day_power_index": 75.56,
+            "normal_day_power_index": 74.85,
+            "grueling_crawl_power_index": 67.34,
+            "regime_volatility": 8.22,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 33,
+            "touch_ac": 17,
+            "fort": 17,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 91850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 115100.0,
+            "consumable_share_pct": 10.62
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Dodge",
+            "Improved Initiative",
+            "Power Attack",
+            "Improved Critical",
+            "Combat Reflexes",
+            "Iron Will"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +3",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_swashbuckler_inspired_dbl_pal2_ftr1_LG_04112b668a",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.04,
+          "scores": {
+            "short_day_power_index": 72.42,
+            "normal_day_power_index": 71.04,
+            "grueling_crawl_power_index": 69.96,
+            "regime_volatility": 2.46,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 111.05,
+            "nova_dpr": 138.82,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 17,
+            "miss_chance": 0.12,
+            "initiative": 7,
+            "wbl_spent_gp": 107520.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 141520.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Toughness",
+            "Combat Reflexes",
+            "Iron Will",
+            "Fencing Grace",
+            "Improved Critical",
+            "Weapon Focus",
+            "Dodge"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +4",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_swashbuckler_inspired_dbl_pal2_ftr1_LG_1f9282efb4",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 94.996,
+          "scores": {
+            "short_day_power_index": 72.34,
+            "normal_day_power_index": 70.99,
+            "grueling_crawl_power_index": 69.94,
+            "regime_volatility": 2.4,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 111.05,
+            "nova_dpr": 138.82,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 18,
+            "fort": 18,
+            "ref": 21,
+            "will": 17,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 104520.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 137020.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Toughness",
+            "Outflank",
+            "Fencing Grace",
+            "Combat Reflexes",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_f03ec26ef7",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 94.951,
+          "scores": {
+            "short_day_power_index": 74.94,
+            "normal_day_power_index": 74.66,
+            "grueling_crawl_power_index": 67.36,
+            "regime_volatility": 7.58,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 133.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 19,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 2,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Toughness",
+            "Great Fortitude",
+            "Improved Critical",
+            "Power Attack",
+            "Iron Will",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_db9d65e194",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 94.886,
+          "scores": {
+            "short_day_power_index": 75.32,
+            "normal_day_power_index": 75.05,
+            "grueling_crawl_power_index": 67.01,
+            "regime_volatility": 8.31,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 19,
+            "ref": 19,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 2,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Great Fortitude",
+            "Improved Critical",
+            "Power Attack",
+            "Lightning Reflexes",
+            "Iron Will",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        }
+      ],
+      "top_10_healthy_workhorses": [
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_e4bda8a1bb",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.886,
+          "scores": {
+            "short_day_power_index": 71.48,
+            "normal_day_power_index": 70.73,
+            "grueling_crawl_power_index": 69.98,
+            "regime_volatility": 1.5,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 17,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 105600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Great Fortitude",
+            "Iron Will",
+            "Weapon Focus",
+            "Rapid Shot",
+            "Weapon Specialization",
+            "Greater Weapon Focus",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Dodge",
+            "Improved Critical",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_3fa1ce7581",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.804,
+          "scores": {
+            "short_day_power_index": 71.21,
+            "normal_day_power_index": 70.64,
+            "grueling_crawl_power_index": 69.94,
+            "regime_volatility": 1.27,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 28,
+            "touch_ac": 17,
+            "fort": 16,
+            "ref": 17,
+            "will": 16,
+            "miss_chance": 0.0,
+            "initiative": 11,
+            "wbl_spent_gp": 107600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Toughness",
+            "Iron Will",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Rapid Shot",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Improved Initiative",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Adaptive Composite Longbow",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_b0e27f68f0",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.653,
+          "scores": {
+            "short_day_power_index": 71.09,
+            "normal_day_power_index": 70.51,
+            "grueling_crawl_power_index": 69.84,
+            "regime_volatility": 1.25,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 29,
+            "touch_ac": 18,
+            "fort": 15,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 133600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Rapid Shot",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Combat Reflexes",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dip_paladin2_LG_fc19b88512",
+          "chassis": "fighter_archer",
+          "dip_split": "dip_paladin2",
+          "class_levels": {
+            "class:fighter": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.612,
+          "scores": {
+            "short_day_power_index": 71.06,
+            "normal_day_power_index": 70.48,
+            "grueling_crawl_power_index": 69.81,
+            "regime_volatility": 1.25,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 29,
+            "touch_ac": 18,
+            "fort": 18,
+            "ref": 14,
+            "will": 14,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 135000.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Great Fortitude",
+            "Iron Will",
+            "Weapon Specialization",
+            "Rapid Shot",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Combat Reflexes",
+            "Improved Critical",
+            "Deadly Aim",
+            "Weapon Focus",
+            "Greater Weapon Focus"
+          ],
+          "traits": [
+            "Hedge Magician",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_72bc6fe9f2",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.454,
+          "scores": {
+            "short_day_power_index": 71.36,
+            "normal_day_power_index": 70.41,
+            "grueling_crawl_power_index": 69.66,
+            "regime_volatility": 1.7,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 17,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 105600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Great Fortitude",
+            "Iron Will",
+            "Rapid Shot",
+            "Weapon Specialization",
+            "Greater Weapon Focus",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Dodge",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dip_paladin2_LG_67acc509ac",
+          "chassis": "fighter_archer",
+          "dip_split": "dip_paladin2",
+          "class_levels": {
+            "class:fighter": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.409,
+          "scores": {
+            "short_day_power_index": 70.91,
+            "normal_day_power_index": 70.33,
+            "grueling_crawl_power_index": 69.66,
+            "regime_volatility": 1.25,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 29,
+            "touch_ac": 18,
+            "fort": 16,
+            "ref": 14,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 133600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Rapid Shot",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Combat Reflexes",
+            "Improved Critical",
+            "Vital Strike",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dip_paladin2_LG_99e35bf024",
+          "chassis": "fighter_archer",
+          "dip_split": "dip_paladin2",
+          "class_levels": {
+            "class:fighter": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.267,
+          "scores": {
+            "short_day_power_index": 70.8,
+            "normal_day_power_index": 70.23,
+            "grueling_crawl_power_index": 69.55,
+            "regime_volatility": 1.25,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 29,
+            "touch_ac": 18,
+            "fort": 16,
+            "ref": 14,
+            "will": 14,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 135000.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Maximize Spell",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Combat Reflexes",
+            "Improved Critical",
+            "Weapon Focus",
+            "Rapid Shot"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Spark of Creation"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_6908c9b742",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.238,
+          "scores": {
+            "short_day_power_index": 70.92,
+            "normal_day_power_index": 70.25,
+            "grueling_crawl_power_index": 69.5,
+            "regime_volatility": 1.42,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 29,
+            "touch_ac": 18,
+            "fort": 15,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 133600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Rapid Shot",
+            "Greater Weapon Focus",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Improved Critical",
+            "Weapon Focus",
+            "Weapon Specialization"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_24c6065f9a",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.189,
+          "scores": {
+            "short_day_power_index": 70.97,
+            "normal_day_power_index": 70.22,
+            "grueling_crawl_power_index": 69.46,
+            "regime_volatility": 1.51,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 17,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 105600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Great Fortitude",
+            "Iron Will",
+            "Quicken Spell",
+            "Rapid Shot",
+            "Weapon Specialization",
+            "Greater Weapon Focus",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Dodge",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_334dc1614b",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 94.189,
+          "scores": {
+            "short_day_power_index": 70.97,
+            "normal_day_power_index": 70.22,
+            "grueling_crawl_power_index": 69.46,
+            "regime_volatility": 1.51,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 106.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 17,
+            "ref": 16,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 105600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 105600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Great Fortitude",
+            "Iron Will",
+            "Spell Penetration",
+            "Rapid Shot",
+            "Weapon Specialization",
+            "Greater Weapon Focus",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Dodge",
+            "Improved Critical",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "+4 Adaptive Composite Longbow",
+            "+2 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        }
+      ],
+      "per_chassis_best": {
+        "fighter_archer": {
+          "build_id": "L12_1pp_fighter_archer_dbl_swash1_pal2_LG_cb8789d797",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 95.501,
+          "scores": {
+            "short_day_power_index": 71.73,
+            "normal_day_power_index": 71.15,
+            "grueling_crawl_power_index": 70.46,
+            "regime_volatility": 1.27,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 28,
+            "touch_ac": 17,
+            "fort": 16,
+            "ref": 17,
+            "will": 16,
+            "miss_chance": 0.0,
+            "initiative": 11,
+            "wbl_spent_gp": 107600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Toughness",
+            "Iron Will",
+            "Weapon Focus",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Rapid Shot",
+            "Manyshot",
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Adaptive Composite Longbow",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "alchemist_vivisectionist": {
+          "build_id": "L12_1pp_alchemist_vivisectionist_pure_CN_4e1d0a35bf",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CN",
+          "fitness": 95.407,
+          "scores": {
+            "short_day_power_index": 75.12,
+            "normal_day_power_index": 74.85,
+            "grueling_crawl_power_index": 67.8,
+            "regime_volatility": 7.32,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 154.87,
+            "nova_dpr": 198.23,
+            "control_lockdown_rate": 0.0,
+            "hp": 121.5,
+            "ac": 32,
+            "touch_ac": 16,
+            "fort": 17,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 93850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 117100.0,
+            "consumable_share_pct": 10.39
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Fey Foundling",
+            "Improved Critical",
+            "Power Attack",
+            "Iron Will",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Dodge"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +1",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +2",
+            "Boots of Speed",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "swashbuckler_inspired": {
+          "build_id": "L12_1pp_swashbuckler_inspired_dbl_pal2_ftr1_LG_04112b668a",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.04,
+          "scores": {
+            "short_day_power_index": 72.42,
+            "normal_day_power_index": 71.04,
+            "grueling_crawl_power_index": 69.96,
+            "regime_volatility": 2.46,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 111.05,
+            "nova_dpr": 138.82,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 17,
+            "miss_chance": 0.12,
+            "initiative": 7,
+            "wbl_spent_gp": 107520.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 141520.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Toughness",
+            "Combat Reflexes",
+            "Iron Will",
+            "Fencing Grace",
+            "Improved Critical",
+            "Weapon Focus",
+            "Dodge"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +4",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "paladin_oath_vengeance": {
+          "build_id": "L12_1pp_paladin_oath_vengeance_dip_alchemist2_LG_5838158815",
+          "chassis": "paladin_oath_vengeance",
+          "dip_split": "dip_alchemist2",
+          "class_levels": {
+            "class:paladin": 10,
+            "class:alchemist": 2
+          },
+          "archetypes": [
+            "Oath of Vengeance"
+          ],
+          "alignment": "LG",
+          "fitness": 94.145,
+          "scores": {
+            "short_day_power_index": 70.91,
+            "normal_day_power_index": 70.91,
+            "grueling_crawl_power_index": 68.93,
+            "regime_volatility": 1.98,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 119.21,
+            "nova_dpr": 160.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 124.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 21,
+            "ref": 18,
+            "will": 17,
+            "miss_chance": 0.0,
+            "initiative": 1,
+            "wbl_spent_gp": 106875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106875.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Improved Critical",
+            "Toughness",
+            "Weapon Focus",
+            "Lightning Reflexes",
+            "Power Attack",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +4",
+            "+2 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +3",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "fighter_mutation_warrior": {
+          "build_id": "L12_1pp_fighter_mutation_warrior_dbl_swash1_pal2_LG_c039985754",
+          "chassis": "fighter_mutation_warrior",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Mutation Warrior"
+          ],
+          "alignment": "LG",
+          "fitness": 93.438,
+          "scores": {
+            "short_day_power_index": 72.43,
+            "normal_day_power_index": 70.73,
+            "grueling_crawl_power_index": 68.17,
+            "regime_volatility": 4.26,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 142.97,
+            "nova_dpr": 171.56,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 32,
+            "touch_ac": 16,
+            "fort": 17,
+            "ref": 15,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 105875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 138375.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Lightning Reflexes",
+            "Power Attack",
+            "Weapon Specialization",
+            "Improved Initiative",
+            "Improved Critical",
+            "Dodge",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "fighter_two_handed": {
+          "build_id": "L12_1pp_fighter_two_handed_dbl_swash1_pal2_LG_0cb729418e",
+          "chassis": "fighter_two_handed",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Two-Handed Fighter"
+          ],
+          "alignment": "LG",
+          "fitness": 92.415,
+          "scores": {
+            "short_day_power_index": 69.35,
+            "normal_day_power_index": 68.74,
+            "grueling_crawl_power_index": 68.26,
+            "regime_volatility": 1.09,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 127.53,
+            "nova_dpr": 153.04,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 30,
+            "touch_ac": 16,
+            "fort": 17,
+            "ref": 15,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 105875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 138375.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Iron Will",
+            "Lightning Reflexes",
+            "Power Attack",
+            "Craft Wondrous Item",
+            "Weapon Specialization",
+            "Improved Initiative",
+            "Improved Critical",
+            "Dodge",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "barbarian_invulnerable": {
+          "build_id": "L12_1pp_barbarian_invulnerable_dip_fighter2_N_9bddf08a56",
+          "chassis": "barbarian_invulnerable",
+          "dip_split": "dip_fighter2",
+          "class_levels": {
+            "class:barbarian": 10,
+            "class:fighter": 2
+          },
+          "archetypes": [
+            "Invulnerable Rager"
+          ],
+          "alignment": "N",
+          "fitness": 90.309,
+          "scores": {
+            "short_day_power_index": 68.01,
+            "normal_day_power_index": 68.01,
+            "grueling_crawl_power_index": 66.13,
+            "regime_volatility": 1.88,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 110.97,
+            "nova_dpr": 133.16,
+            "control_lockdown_rate": 0.0,
+            "hp": 181.5,
+            "ac": 26,
+            "touch_ac": 13,
+            "fort": 18,
+            "ref": 13,
+            "will": 13,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 105875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 140000.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Improved Critical",
+            "Lightning Reflexes",
+            "Weapon Focus",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Power Attack"
+          ],
+          "traits": [
+            "Hedge Magician",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+3 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "monk_zen_archer": {
+          "build_id": "L12_1pp_monk_zen_archer_pure_LG_95d9dea8cb",
+          "chassis": "monk_zen_archer",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:monk": 12
+          },
+          "archetypes": [
+            "Zen Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 85.097,
+          "scores": {
+            "short_day_power_index": 64.3,
+            "normal_day_power_index": 63.42,
+            "grueling_crawl_power_index": 62.77,
+            "regime_volatility": 1.53,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 84.36,
+            "nova_dpr": 97.01,
+            "control_lockdown_rate": 0.0,
+            "hp": 107.5,
+            "ac": 30,
+            "touch_ac": 25,
+            "fort": 12,
+            "ref": 12,
+            "will": 19,
+            "miss_chance": 0.0,
+            "initiative": 8,
+            "wbl_spent_gp": 105400.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 105400.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Point-Blank Shot",
+            "Deadly Aim",
+            "Vital Strike",
+            "Improved Initiative",
+            "Improved Critical",
+            "Toughness",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Reactionary",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Headband of Inspired Wisdom +6",
+            "Cloak of Resistance +2",
+            "+4 Adaptive Composite Longbow",
+            "Bracers of Armor +4",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "oracle_dual_cursed": {
+          "build_id": "L12_1pp_oracle_dual_cursed_dip_paladin2_LG_d6fe82eb64",
+          "chassis": "oracle_dual_cursed",
+          "dip_split": "dip_paladin2",
+          "class_levels": {
+            "class:oracle": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Dual-Cursed Oracle"
+          ],
+          "alignment": "LG",
+          "fitness": 84.152,
+          "scores": {
+            "short_day_power_index": 67.54,
+            "normal_day_power_index": 65.12,
+            "grueling_crawl_power_index": 60.42,
+            "regime_volatility": 7.12,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 49.46,
+            "nova_dpr": 66.77,
+            "control_lockdown_rate": 0.7768,
+            "hp": 97.5,
+            "ac": 29,
+            "touch_ac": 15,
+            "fort": 20,
+            "ref": 19,
+            "will": 22,
+            "miss_chance": 0.25,
+            "initiative": 10,
+            "wbl_spent_gp": 106500.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106500.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Noble Scion",
+            "Empower Spell",
+            "Spell Focus",
+            "Lightning Reflexes",
+            "Persistent Spell",
+            "Combat Reflexes",
+            "Greater Spell Focus"
+          ],
+          "traits": [
+            "Reactionary",
+            "Wayang Spellhunter"
+          ],
+          "items": [
+            "Headband of Alluring Charisma +6",
+            "Cloak of Resistance +4",
+            "Metamagic Rod, Lesser Empower",
+            "+3 Mithral Full Plate",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +2"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "magus_kensai": {
+          "build_id": "L12_1pp_magus_kensai_pure_LN_443203f8d1",
+          "chassis": "magus_kensai",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:magus": 12
+          },
+          "archetypes": [
+            "Kensai"
+          ],
+          "alignment": "LN",
+          "fitness": 83.416,
+          "scores": {
+            "short_day_power_index": 65.51,
+            "normal_day_power_index": 65.12,
+            "grueling_crawl_power_index": 59.5,
+            "regime_volatility": 6.01,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 87.2,
+            "nova_dpr": 126.44,
+            "control_lockdown_rate": 0.2,
+            "hp": 95.5,
+            "ac": 31,
+            "touch_ac": 25,
+            "fort": 17,
+            "ref": 16,
+            "will": 16,
+            "miss_chance": 0.2,
+            "initiative": 7,
+            "wbl_spent_gp": 107320.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107320.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Intensified Spell",
+            "Empower Spell",
+            "Iron Will",
+            "Improved Critical",
+            "Toughness",
+            "Weapon Focus",
+            "Great Fortitude",
+            "Dodge",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Resilient"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Vast Intelligence +2",
+            "Cloak of Resistance +5",
+            "+3 Scimitar",
+            "Bracers of Armor +4",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "inquisitor_sanctified": {
+          "build_id": "L12_1pp_inquisitor_sanctified_dip_fighter1_N_3dcaf9909d",
+          "chassis": "inquisitor_sanctified",
+          "dip_split": "dip_fighter1",
+          "class_levels": {
+            "class:inquisitor": 11,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Sanctified Slayer"
+          ],
+          "alignment": "N",
+          "fitness": 83.11,
+          "scores": {
+            "short_day_power_index": 66.66,
+            "normal_day_power_index": 64.68,
+            "grueling_crawl_power_index": 59.42,
+            "regime_volatility": 7.24,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "FIFTEEN_MINUTE_NOVA"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 125.78,
+            "nova_dpr": 157.23,
+            "control_lockdown_rate": 0.15,
+            "hp": 108.5,
+            "ac": 30,
+            "touch_ac": 15,
+            "fort": 16,
+            "ref": 12,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 106875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 137375.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Craft Wondrous Item",
+            "Improved Critical",
+            "Lightning Reflexes",
+            "Weapon Focus",
+            "Combat Reflexes",
+            "Toughness",
+            "Improved Initiative",
+            "Power Attack"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Rich Parents"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Cloak of Resistance +5",
+            "+3 Falchion",
+            "+3 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "druid_cave_ooze": {
+          "build_id": "L12_1pp_druid_cave_ooze_dip_barbarian1_N_bf981acb3f",
+          "chassis": "druid_cave_ooze",
+          "dip_split": "dip_barbarian1",
+          "class_levels": {
+            "class:druid": 11,
+            "class:barbarian": 1
+          },
+          "archetypes": [
+            "Cave Druid"
+          ],
+          "alignment": "N",
+          "fitness": 82.458,
+          "scores": {
+            "short_day_power_index": 61.08,
+            "normal_day_power_index": 61.08,
+            "grueling_crawl_power_index": 61.08,
+            "regime_volatility": 0.0,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 74.88,
+            "nova_dpr": 82.37,
+            "control_lockdown_rate": 0.35,
+            "hp": 124.5,
+            "ac": 27,
+            "touch_ac": 15,
+            "fort": 17,
+            "ref": 11,
+            "will": 18,
+            "miss_chance": 0.0,
+            "initiative": 1,
+            "wbl_spent_gp": 106700.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 142700.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Natural Spell",
+            "Lightning Reflexes",
+            "Craft Wondrous Item",
+            "Great Fortitude",
+            "Iron Will",
+            "Toughness"
+          ],
+          "traits": [
+            "Deft Dodger",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +4",
+            "Amulet of Mighty Fists +3",
+            "+1 Wild Dragonhide Breastplate",
+            "Ring of Protection +3",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "wizard_exploiter": {
+          "build_id": "L12_1pp_wizard_exploiter_dip_scaled_fist1_LG_93c0887220",
+          "chassis": "wizard_exploiter",
+          "dip_split": "dip_scaled_fist1",
+          "class_levels": {
+            "class:wizard": 11,
+            "class:unchained_monk": 1
+          },
+          "archetypes": [
+            "Exploiter Wizard",
+            "Scaled Fist"
+          ],
+          "alignment": "LG",
+          "fitness": 80.19,
+          "scores": {
+            "short_day_power_index": 64.22,
+            "normal_day_power_index": 61.45,
+            "grueling_crawl_power_index": 57.99,
+            "regime_volatility": 6.23,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "GOLD_BLEED_BURNER"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 52.23,
+            "nova_dpr": 75.02,
+            "control_lockdown_rate": 0.7416,
+            "hp": 85.5,
+            "ac": 23,
+            "touch_ac": 15,
+            "fort": 14,
+            "ref": 14,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 94000.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 144000.0,
+            "consumable_share_pct": 22.34
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Craft Wondrous Item",
+            "Lightning Reflexes",
+            "Spell Penetration",
+            "Great Fortitude",
+            "Intensified Spell",
+            "Iron Will",
+            "Brew Potion",
+            "Empower Spell",
+            "Persistent Spell"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Wayang Spellhunter"
+          ],
+          "items": [
+            "Headband of Vast Intelligence +6",
+            "Cloak of Resistance +5",
+            "Metamagic Rod, Lesser Extend",
+            "Bracers of Armor +2",
+            "Sipping Jacket",
+            "20x Potion of Displacement (CL 5)",
+            "20x Potion of Haste (CL 5)",
+            "20x Potion of Shield of Faith (CL 6)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "cleric_evangelist": {
+          "build_id": "L12_1pp_cleric_evangelist_dip_fighter1_LG_8b42e12b85",
+          "chassis": "cleric_evangelist",
+          "dip_split": "dip_fighter1",
+          "class_levels": {
+            "class:cleric": 11,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Evangelist"
+          ],
+          "alignment": "LG",
+          "fitness": 78.973,
+          "scores": {
+            "short_day_power_index": 64.3,
+            "normal_day_power_index": 60.59,
+            "grueling_crawl_power_index": 57.06,
+            "regime_volatility": 7.24,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 56.73,
+            "nova_dpr": 90.77,
+            "control_lockdown_rate": 0.6266,
+            "hp": 104.5,
+            "ac": 26,
+            "touch_ac": 13,
+            "fort": 16,
+            "ref": 12,
+            "will": 19,
+            "miss_chance": 0.0,
+            "initiative": 5,
+            "wbl_spent_gp": 106500.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 131000.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "quicken_rod_focus",
+          "feats": [
+            "Fey Foundling",
+            "Craft Wondrous Item",
+            "Lightning Reflexes",
+            "Power Attack",
+            "Empower Spell",
+            "Persistent Spell",
+            "Spell Penetration",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Headband of Inspired Wisdom +4",
+            "Cloak of Resistance +5",
+            "Metamagic Rod, Lesser Quicken",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "alchemist_grenadier": {
+          "build_id": "L12_1pp_alchemist_grenadier_dip_alchemist2_CN_77b72bf6c9",
+          "chassis": "alchemist_grenadier",
+          "dip_split": "dip_alchemist2",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Grenadier"
+          ],
+          "alignment": "CN",
+          "fitness": 67.035,
+          "scores": {
+            "short_day_power_index": 69.6,
+            "normal_day_power_index": 56.05,
+            "grueling_crawl_power_index": 45.26,
+            "regime_volatility": 24.34,
+            "balance_band": "COMICALLY_OP_OUTLIER",
+            "endurance_archetype": "FIFTEEN_MINUTE_NOVA"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 74.1,
+            "nova_dpr": 87.44,
+            "control_lockdown_rate": 0.0,
+            "hp": 95.5,
+            "ac": 37,
+            "touch_ac": 21,
+            "fort": 17,
+            "ref": 21,
+            "will": 13,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 98350.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 133350.0,
+            "consumable_share_pct": 14.49
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Toughness",
+            "Vital Strike",
+            "Extra Bombs",
+            "Iron Will",
+            "Dodge"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Resilient"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +2",
+            "Headband of Vast Intelligence +4",
+            "Cloak of Resistance +5",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +1",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "11x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        }
+      },
+      "cross_class_brokenness_dna_top_12": [
+        {
+          "ability": "alchemical_allocation",
+          "sample_count": 721,
+          "elite_share_pct": 22.62,
+          "mean_normal_index": 65.46,
+          "mean_crawl_index": 58.2,
+          "mean_delta_power_index": 5.44,
+          "breakout_rate_pct": 53.81,
+          "trap_rate_pct": 0.97,
+          "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+        },
+        {
+          "ability": "accelerated_drinker",
+          "sample_count": 428,
+          "elite_share_pct": 20.66,
+          "mean_normal_index": 64.76,
+          "mean_crawl_index": 58.6,
+          "mean_delta_power_index": 4.74,
+          "breakout_rate_pct": 54.91,
+          "trap_rate_pct": 5.37,
+          "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+        },
+        {
+          "ability": "oath_vengeance_smite",
+          "sample_count": 857,
+          "elite_share_pct": 6.56,
+          "mean_normal_index": 63.56,
+          "mean_crawl_index": 62.32,
+          "mean_delta_power_index": 3.55,
+          "breakout_rate_pct": 22.4,
+          "trap_rate_pct": 0.7,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "divine_grace_pal2",
+          "sample_count": 3765,
+          "elite_share_pct": 37.05,
+          "mean_normal_index": 62.69,
+          "mean_crawl_index": 60.77,
+          "mean_delta_power_index": 2.68,
+          "breakout_rate_pct": 24.04,
+          "trap_rate_pct": 1.7,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "crit_aoo_chain",
+          "sample_count": 2862,
+          "elite_share_pct": 41.64,
+          "mean_normal_index": 62.53,
+          "mean_crawl_index": 60.25,
+          "mean_delta_power_index": 2.51,
+          "breakout_rate_pct": 28.16,
+          "trap_rate_pct": 1.54,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "swashbuckler_parry_finesse",
+          "sample_count": 753,
+          "elite_share_pct": 5.57,
+          "mean_normal_index": 61.93,
+          "mean_crawl_index": 60.92,
+          "mean_delta_power_index": 1.92,
+          "breakout_rate_pct": 35.59,
+          "trap_rate_pct": 0.53,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "noble_scion_cha_init",
+          "sample_count": 229,
+          "elite_share_pct": 7.54,
+          "mean_normal_index": 61.94,
+          "mean_crawl_index": 60.04,
+          "mean_delta_power_index": 1.92,
+          "breakout_rate_pct": 29.26,
+          "trap_rate_pct": 0.44,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "fey_foundling",
+          "sample_count": 2355,
+          "elite_share_pct": 43.28,
+          "mean_normal_index": 61.83,
+          "mean_crawl_index": 59.68,
+          "mean_delta_power_index": 1.81,
+          "breakout_rate_pct": 16.9,
+          "trap_rate_pct": 2.38,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "alchemist4_crossclass_aa",
+          "sample_count": 175,
+          "elite_share_pct": 11.15,
+          "mean_normal_index": 61.46,
+          "mean_crawl_index": 56.94,
+          "mean_delta_power_index": 1.45,
+          "breakout_rate_pct": 23.43,
+          "trap_rate_pct": 2.29,
+          "governance_tier": "HEALTHY_SYNERGY"
+        },
+        {
+          "ability": "mutagen",
+          "sample_count": 2020,
+          "elite_share_pct": 44.26,
+          "mean_normal_index": 60.09,
+          "mean_crawl_index": 55.68,
+          "mean_delta_power_index": 0.08,
+          "breakout_rate_pct": 24.55,
+          "trap_rate_pct": 5.2,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "craft_cost_trait",
+          "sample_count": 825,
+          "elite_share_pct": 13.44,
+          "mean_normal_index": 59.44,
+          "mean_crawl_index": 57.83,
+          "mean_delta_power_index": -0.57,
+          "breakout_rate_pct": 11.64,
+          "trap_rate_pct": 4.73,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "master_craftsman",
+          "sample_count": 2508,
+          "elite_share_pct": 26.56,
+          "mean_normal_index": 59.15,
+          "mean_crawl_index": 57.16,
+          "mean_delta_power_index": -0.86,
+          "breakout_rate_pct": 17.42,
+          "trap_rate_pct": 4.98,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        }
+      ]
+    },
+    "elephant_in_the_room_2021": {
+      "telemetry": {
+        "candidates_evaluated": 5666000,
+        "pruned_dominated": 5533108,
+        "z3_live_calls": 120507,
+        "z3_cache_hits": 12385,
+        "z3_proven_legal": 122918,
+        "z3_rejected_unsat": 9974,
+        "evals_per_sec": 10120.2,
+        "archive_cells_filled": 309,
+        "distinct_chassis_in_archive": 15,
+        "lean_certified_elites": 60,
+        "cegar_evicted_on_resume": 2,
+        "top_unsat_axioms": [
+          [
+            "A_FEAT_01",
+            7734
+          ],
+          [
+            "A_FEAT_04",
+            2807
+          ],
+          [
+            "A_FEAT_02",
+            2200
+          ],
+          [
+            "A_FEAT_03",
+            913
+          ]
+        ]
+      },
+      "top_10_hall_of_fame": [
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_19d5fbe988",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 98.227,
+          "scores": {
+            "short_day_power_index": 74.03,
+            "normal_day_power_index": 73.3,
+            "grueling_crawl_power_index": 72.39,
+            "regime_volatility": 1.64,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Improved Critical",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Dodge"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_6ad9dd1078",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.768,
+          "scores": {
+            "short_day_power_index": 73.53,
+            "normal_day_power_index": 72.8,
+            "grueling_crawl_power_index": 72.16,
+            "regime_volatility": 1.37,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Iron Will",
+            "Great Fortitude",
+            "Improved Critical",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Dodge"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_5aac068d05",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.603,
+          "scores": {
+            "short_day_power_index": 73.39,
+            "normal_day_power_index": 72.66,
+            "grueling_crawl_power_index": 72.05,
+            "regime_volatility": 1.34,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 18,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_67dca020c8",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.582,
+          "scores": {
+            "short_day_power_index": 73.37,
+            "normal_day_power_index": 72.65,
+            "grueling_crawl_power_index": 72.03,
+            "regime_volatility": 1.34,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 19,
+            "ref": 20,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 97920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 97920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Iron Will",
+            "Great Fortitude",
+            "Combat Reflexes",
+            "Toughness",
+            "Greater Weapon Focus",
+            "Fencing Grace",
+            "Weapon Focus",
+            "Dodge",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +4",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_61fccb0f5d",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.48,
+          "scores": {
+            "short_day_power_index": 73.37,
+            "normal_day_power_index": 72.64,
+            "grueling_crawl_power_index": 71.91,
+            "regime_volatility": 1.46,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Dodge",
+            "Improved Critical",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Outflank",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_a70029fa08",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.206,
+          "scores": {
+            "short_day_power_index": 73.41,
+            "normal_day_power_index": 72.65,
+            "grueling_crawl_power_index": 71.56,
+            "regime_volatility": 1.85,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 17,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 141045.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Toughness",
+            "Improved Critical",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Hedge Magician",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_53c4eed217",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.088,
+          "scores": {
+            "short_day_power_index": 73.19,
+            "normal_day_power_index": 72.45,
+            "grueling_crawl_power_index": 71.55,
+            "regime_volatility": 1.64,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Dazing Spell",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Weapon Focus",
+            "Dodge",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_swash1_pal2_LG_507c25ce13",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:swashbuckler": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.034,
+          "scores": {
+            "short_day_power_index": 73.18,
+            "normal_day_power_index": 72.44,
+            "grueling_crawl_power_index": 71.49,
+            "regime_volatility": 1.69,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 136.79,
+            "nova_dpr": 170.99,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 22,
+            "will": 17,
+            "miss_chance": 0.09,
+            "initiative": 9,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Combat Reflexes",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Improved Critical",
+            "Dodge"
+          ],
+          "traits": [
+            "Reactionary",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_swash1_pal2_LG_891708a0b4",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:swashbuckler": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 97.006,
+          "scores": {
+            "short_day_power_index": 73.09,
+            "normal_day_power_index": 72.39,
+            "grueling_crawl_power_index": 71.49,
+            "regime_volatility": 1.6,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 127.82,
+            "nova_dpr": 159.78,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 19,
+            "ref": 22,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Dodge",
+            "Improved Critical",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Fencing Grace",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Fate's Favored",
+            "Resilient"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_ae1dac607d",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 96.868,
+          "scores": {
+            "short_day_power_index": 73.29,
+            "normal_day_power_index": 72.37,
+            "grueling_crawl_power_index": 71.33,
+            "regime_volatility": 1.96,
+            "balance_band": "COMICALLY_OP_OUTLIER",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 30,
+            "touch_ac": 19,
+            "fort": 19,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 11,
+            "wbl_spent_gp": 104520.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 138645.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Improved Critical",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Improved Initiative",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Resilient",
+            "Spark of Creation"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        }
+      ],
+      "top_10_healthy_workhorses": [
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_d72da0b511",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 96.262,
+          "scores": {
+            "short_day_power_index": 72.42,
+            "normal_day_power_index": 71.69,
+            "grueling_crawl_power_index": 71.04,
+            "regime_volatility": 1.38,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Iron Will",
+            "Craft Magic Arms and Armor",
+            "Combat Reflexes",
+            "Greater Weapon Focus",
+            "Fencing Grace",
+            "Weapon Focus",
+            "Improved Critical",
+            "Dodge"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_ca0b695e77",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 96.15,
+          "scores": {
+            "short_day_power_index": 72.93,
+            "normal_day_power_index": 71.88,
+            "grueling_crawl_power_index": 70.77,
+            "regime_volatility": 2.16,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Toughness",
+            "Improved Critical",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_0db287dce0",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 96.15,
+          "scores": {
+            "short_day_power_index": 72.93,
+            "normal_day_power_index": 71.88,
+            "grueling_crawl_power_index": 70.77,
+            "regime_volatility": 2.16,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Weapon Focus",
+            "Toughness",
+            "Fencing Grace",
+            "Improved Critical",
+            "Dodge",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_f515c367be",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.955,
+          "scores": {
+            "short_day_power_index": 72.24,
+            "normal_day_power_index": 71.51,
+            "grueling_crawl_power_index": 70.78,
+            "regime_volatility": 1.46,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Craft Magic Arms and Armor",
+            "Iron Will",
+            "Toughness",
+            "Greater Weapon Focus",
+            "Fencing Grace",
+            "Improved Critical",
+            "Dodge",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_45d09b2d2a",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.928,
+          "scores": {
+            "short_day_power_index": 72.6,
+            "normal_day_power_index": 71.71,
+            "grueling_crawl_power_index": 70.61,
+            "regime_volatility": 1.99,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Toughness",
+            "Improved Critical",
+            "Fencing Grace",
+            "Weapon Specialization",
+            "Dodge",
+            "Combat Reflexes",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Defender of the Society",
+            "Bred for War"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_4242f27cb5",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.842,
+          "scores": {
+            "short_day_power_index": 72.44,
+            "normal_day_power_index": 71.64,
+            "grueling_crawl_power_index": 70.55,
+            "regime_volatility": 1.89,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 104520.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 137020.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Iron Will",
+            "Improved Critical",
+            "Craft Wondrous Item",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Lunge",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_e058cc8e19",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.828,
+          "scores": {
+            "short_day_power_index": 72.43,
+            "normal_day_power_index": 71.63,
+            "grueling_crawl_power_index": 70.54,
+            "regime_volatility": 1.89,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Noble Scion",
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_5fbe7968f3",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.828,
+          "scores": {
+            "short_day_power_index": 72.43,
+            "normal_day_power_index": 71.63,
+            "grueling_crawl_power_index": 70.54,
+            "regime_volatility": 1.89,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Spell Penetration",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_d50917f831",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.828,
+          "scores": {
+            "short_day_power_index": 72.43,
+            "normal_day_power_index": 71.63,
+            "grueling_crawl_power_index": 70.54,
+            "regime_volatility": 1.89,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Extend Spell",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_bff15b7d77",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 95.828,
+          "scores": {
+            "short_day_power_index": 72.43,
+            "normal_day_power_index": 71.63,
+            "grueling_crawl_power_index": 70.54,
+            "regime_volatility": 1.89,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 124.12,
+            "nova_dpr": 155.15,
+            "control_lockdown_rate": 0.0,
+            "hp": 114.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 18,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139420.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Craft Magic Arms and Armor",
+            "Weapon Focus",
+            "Fencing Grace",
+            "Dodge",
+            "Combat Reflexes",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        }
+      ],
+      "per_chassis_best": {
+        "swashbuckler_inspired": {
+          "build_id": "L12_eitr_swashbuckler_inspired_dbl_pal2_ftr1_LG_19d5fbe988",
+          "chassis": "swashbuckler_inspired",
+          "dip_split": "dbl_pal2_ftr1",
+          "class_levels": {
+            "class:swashbuckler": 9,
+            "class:paladin": 2,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Inspired Blade"
+          ],
+          "alignment": "LG",
+          "fitness": 98.227,
+          "scores": {
+            "short_day_power_index": 74.03,
+            "normal_day_power_index": 73.3,
+            "grueling_crawl_power_index": 72.39,
+            "regime_volatility": 1.64,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 132.83,
+            "nova_dpr": 166.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 126.5,
+            "ac": 31,
+            "touch_ac": 19,
+            "fort": 20,
+            "ref": 21,
+            "will": 16,
+            "miss_chance": 0.09,
+            "initiative": 7,
+            "wbl_spent_gp": 106920.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106920.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Fey Foundling",
+            "Iron Will",
+            "Great Fortitude",
+            "Toughness",
+            "Improved Critical",
+            "Fencing Grace",
+            "Greater Weapon Focus",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Dodge"
+          ],
+          "traits": [
+            "Magical Lineage",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+3 Rapier",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "fighter_archer": {
+          "build_id": "L12_eitr_fighter_archer_dbl_swash1_pal2_LG_646b811c8d",
+          "chassis": "fighter_archer",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 95.501,
+          "scores": {
+            "short_day_power_index": 71.73,
+            "normal_day_power_index": 71.15,
+            "grueling_crawl_power_index": 70.46,
+            "regime_volatility": 1.27,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 131.13,
+            "nova_dpr": 150.8,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 28,
+            "touch_ac": 17,
+            "fort": 16,
+            "ref": 17,
+            "will": 16,
+            "miss_chance": 0.0,
+            "initiative": 11,
+            "wbl_spent_gp": 107600.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107600.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Toughness",
+            "Iron Will",
+            "Point-Blank Shot",
+            "Rapid Shot",
+            "Greater Weapon Focus",
+            "Weapon Specialization",
+            "Manyshot",
+            "Combat Reflexes",
+            "Improved Initiative",
+            "Weapon Focus",
+            "Improved Critical",
+            "Precise Shot"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Defender of the Society"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Adaptive Composite Longbow",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "alchemist_vivisectionist": {
+          "build_id": "L12_eitr_alchemist_vivisectionist_dip_alchemist1_CE_d03db0985b",
+          "chassis": "alchemist_vivisectionist",
+          "dip_split": "dip_alchemist1",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Vivisectionist"
+          ],
+          "alignment": "CE",
+          "fitness": 95.075,
+          "scores": {
+            "short_day_power_index": 75.47,
+            "normal_day_power_index": 74.77,
+            "grueling_crawl_power_index": 67.44,
+            "regime_volatility": 8.03,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 150.69,
+            "nova_dpr": 192.88,
+            "control_lockdown_rate": 0.0,
+            "hp": 125.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 17,
+            "ref": 17,
+            "will": 14,
+            "miss_chance": 0.5,
+            "initiative": 2,
+            "wbl_spent_gp": 95850.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 154100.0,
+            "consumable_share_pct": 10.17
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Toughness",
+            "Improved Critical",
+            "Weapon Focus",
+            "Dodge",
+            "Iron Will"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +3",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +1",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Greater Magic Fang +5 (CL 20)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "14x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "fighter_mutation_warrior": {
+          "build_id": "L12_eitr_fighter_mutation_warrior_dbl_swash1_pal2_LG_900b4b7392",
+          "chassis": "fighter_mutation_warrior",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Mutation Warrior"
+          ],
+          "alignment": "LG",
+          "fitness": 95.064,
+          "scores": {
+            "short_day_power_index": 73.29,
+            "normal_day_power_index": 71.71,
+            "grueling_crawl_power_index": 69.53,
+            "regime_volatility": 3.76,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 142.97,
+            "nova_dpr": 171.56,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 29,
+            "touch_ac": 15,
+            "fort": 18,
+            "ref": 16,
+            "will": 16,
+            "miss_chance": 0.0,
+            "initiative": 8,
+            "wbl_spent_gp": 107875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107875.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Toughness",
+            "Lightning Reflexes",
+            "Vital Strike",
+            "Iron Will",
+            "Weapon Specialization",
+            "Improved Vital Strike",
+            "Spring Attack",
+            "Improved Critical",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Dodge",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Reactionary",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +5",
+            "+4 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "fighter_two_handed": {
+          "build_id": "L12_eitr_fighter_two_handed_dbl_swash1_pal2_LG_150f9b5acb",
+          "chassis": "fighter_two_handed",
+          "dip_split": "dbl_swash1_pal2",
+          "class_levels": {
+            "class:fighter": 9,
+            "class:swashbuckler": 1,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Two-Handed Fighter"
+          ],
+          "alignment": "LG",
+          "fitness": 95.034,
+          "scores": {
+            "short_day_power_index": 71.32,
+            "normal_day_power_index": 70.65,
+            "grueling_crawl_power_index": 70.22,
+            "regime_volatility": 1.1,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 140.72,
+            "nova_dpr": 168.86,
+            "control_lockdown_rate": 0.0,
+            "hp": 118.5,
+            "ac": 27,
+            "touch_ac": 15,
+            "fort": 17,
+            "ref": 15,
+            "will": 15,
+            "miss_chance": 0.0,
+            "initiative": 8,
+            "wbl_spent_gp": 107875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 107875.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Toughness",
+            "Lightning Reflexes",
+            "Vital Strike",
+            "Iron Will",
+            "Weapon Specialization",
+            "Improved Vital Strike",
+            "Spring Attack",
+            "Improved Critical",
+            "Combat Reflexes",
+            "Weapon Focus",
+            "Dodge",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Reactionary",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Headband of Alluring Charisma +2",
+            "Cloak of Resistance +5",
+            "+4 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "paladin_oath_vengeance": {
+          "build_id": "L12_eitr_paladin_oath_vengeance_dip_alchemist2_LG_29e5387bee",
+          "chassis": "paladin_oath_vengeance",
+          "dip_split": "dip_alchemist2",
+          "class_levels": {
+            "class:paladin": 10,
+            "class:alchemist": 2
+          },
+          "archetypes": [
+            "Oath of Vengeance"
+          ],
+          "alignment": "LG",
+          "fitness": 94.055,
+          "scores": {
+            "short_day_power_index": 70.79,
+            "normal_day_power_index": 70.79,
+            "grueling_crawl_power_index": 68.9,
+            "regime_volatility": 1.89,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 119.21,
+            "nova_dpr": 160.03,
+            "control_lockdown_rate": 0.0,
+            "hp": 116.5,
+            "ac": 31,
+            "touch_ac": 15,
+            "fort": 21,
+            "ref": 18,
+            "will": 18,
+            "miss_chance": 0.0,
+            "initiative": 7,
+            "wbl_spent_gp": 106875.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 139875.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Noble Scion",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Lightning Reflexes",
+            "Toughness",
+            "Weapon Focus",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Reactionary",
+            "Fate's Favored"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +4",
+            "+2 Falchion",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +3",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "barbarian_invulnerable": {
+          "build_id": "L12_eitr_barbarian_invulnerable_dip_scaled_fist1_CN_c0dda6540d",
+          "chassis": "barbarian_invulnerable",
+          "dip_split": "dip_scaled_fist1",
+          "class_levels": {
+            "class:barbarian": 12
+          },
+          "archetypes": [
+            "Invulnerable Rager"
+          ],
+          "alignment": "CN",
+          "fitness": 89.434,
+          "scores": {
+            "short_day_power_index": 66.65,
+            "normal_day_power_index": 66.65,
+            "grueling_crawl_power_index": 65.97,
+            "regime_volatility": 0.68,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 110.97,
+            "nova_dpr": 133.16,
+            "control_lockdown_rate": 0.0,
+            "hp": 201.5,
+            "ac": 24,
+            "touch_ac": 13,
+            "fort": 18,
+            "ref": 14,
+            "will": 14,
+            "miss_chance": 0.0,
+            "initiative": 2,
+            "wbl_spent_gp": 106575.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106575.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Iron Will",
+            "Toughness",
+            "Improved Critical",
+            "Weapon Focus",
+            "Combat Reflexes",
+            "Lightning Reflexes",
+            "Great Fortitude"
+          ],
+          "traits": [
+            "Fate's Favored",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Falchion",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "monk_zen_archer": {
+          "build_id": "L12_eitr_monk_zen_archer_pure_LG_4d76f14545",
+          "chassis": "monk_zen_archer",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:monk": 12
+          },
+          "archetypes": [
+            "Zen Archer"
+          ],
+          "alignment": "LG",
+          "fitness": 87.854,
+          "scores": {
+            "short_day_power_index": 66.24,
+            "normal_day_power_index": 65.48,
+            "grueling_crawl_power_index": 64.8,
+            "regime_volatility": 1.44,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 73.5,
+            "nova_dpr": 84.52,
+            "control_lockdown_rate": 0.0,
+            "hp": 95.5,
+            "ac": 29,
+            "touch_ac": 24,
+            "fort": 17,
+            "ref": 18,
+            "will": 20,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 106400.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 141900.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Master Craftsman",
+            "Craft Wondrous Item",
+            "Improved Initiative",
+            "Great Fortitude",
+            "Lightning Reflexes",
+            "Weapon Focus",
+            "Improved Critical"
+          ],
+          "traits": [
+            "Fate's Favored",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Headband of Inspired Wisdom +4",
+            "Cloak of Resistance +5",
+            "+4 Adaptive Composite Longbow",
+            "Bracers of Armor +4",
+            "Ring of Protection +1",
+            "Amulet of Natural Armor +1",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "oracle_dual_cursed": {
+          "build_id": "L12_eitr_oracle_dual_cursed_dip_paladin2_LG_096f0fec86",
+          "chassis": "oracle_dual_cursed",
+          "dip_split": "dip_paladin2",
+          "class_levels": {
+            "class:oracle": 10,
+            "class:paladin": 2
+          },
+          "archetypes": [
+            "Dual-Cursed Oracle"
+          ],
+          "alignment": "LG",
+          "fitness": 84.138,
+          "scores": {
+            "short_day_power_index": 69.66,
+            "normal_day_power_index": 65.08,
+            "grueling_crawl_power_index": 60.43,
+            "regime_volatility": 9.23,
+            "balance_band": "HIGH_OP_BORDERLINE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 62.96,
+            "nova_dpr": 100.74,
+            "control_lockdown_rate": 0.7474,
+            "hp": 97.5,
+            "ac": 28,
+            "touch_ac": 15,
+            "fort": 19,
+            "ref": 16,
+            "will": 21,
+            "miss_chance": 0.25,
+            "initiative": 7,
+            "wbl_spent_gp": 107500.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 127500.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "quicken_rod_focus",
+          "feats": [
+            "Noble Scion",
+            "Craft Wondrous Item",
+            "Intensified Spell",
+            "Empower Spell",
+            "Persistent Spell",
+            "Spell Focus",
+            "Greater Spell Focus"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Wayang Spellhunter"
+          ],
+          "items": [
+            "Headband of Alluring Charisma +4",
+            "Cloak of Resistance +4",
+            "Metamagic Rod, Lesser Quicken",
+            "+2 Mithral Full Plate",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +2"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": true,
+          "original_book_verified": false
+        },
+        "druid_cave_ooze": {
+          "build_id": "L12_eitr_druid_cave_ooze_dip_barbarian1_NG_7ac13a6c2e",
+          "chassis": "druid_cave_ooze",
+          "dip_split": "dip_barbarian1",
+          "class_levels": {
+            "class:druid": 11,
+            "class:barbarian": 1
+          },
+          "archetypes": [
+            "Cave Druid"
+          ],
+          "alignment": "NG",
+          "fitness": 83.943,
+          "scores": {
+            "short_day_power_index": 62.18,
+            "normal_day_power_index": 62.18,
+            "grueling_crawl_power_index": 62.18,
+            "regime_volatility": 0.0,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "ALL_DAY_WORKHORSE"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 80.64,
+            "nova_dpr": 88.7,
+            "control_lockdown_rate": 0.35,
+            "hp": 116.5,
+            "ac": 27,
+            "touch_ac": 15,
+            "fort": 16,
+            "ref": 12,
+            "will": 17,
+            "miss_chance": 0.0,
+            "initiative": 5,
+            "wbl_spent_gp": 107700.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 146025.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Craft Wondrous Item",
+            "Lightning Reflexes",
+            "Toughness",
+            "Improved Initiative",
+            "Natural Spell",
+            "Weapon Focus",
+            "Combat Reflexes"
+          ],
+          "traits": [
+            "Hedge Magician",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Belt of Giant Strength +4",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "Amulet of Mighty Fists +2",
+            "+1 Wild Dragonhide Breastplate",
+            "Ring of Protection +3",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "magus_kensai": {
+          "build_id": "L12_eitr_magus_kensai_dbl_pal2_sf1_LG_4786d267cf",
+          "chassis": "magus_kensai",
+          "dip_split": "dbl_pal2_sf1",
+          "class_levels": {
+            "class:magus": 9,
+            "class:paladin": 2,
+            "class:unchained_monk": 1
+          },
+          "archetypes": [
+            "Kensai",
+            "Scaled Fist"
+          ],
+          "alignment": "LG",
+          "fitness": 82.721,
+          "scores": {
+            "short_day_power_index": 67.48,
+            "normal_day_power_index": 64.99,
+            "grueling_crawl_power_index": 58.72,
+            "regime_volatility": 8.76,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 117.88,
+            "nova_dpr": 170.92,
+            "control_lockdown_rate": 0.2,
+            "hp": 94.5,
+            "ac": 29,
+            "touch_ac": 25,
+            "fort": 16,
+            "ref": 17,
+            "will": 16,
+            "miss_chance": 0.2,
+            "initiative": 12,
+            "wbl_spent_gp": 106320.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 146320.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "none_standard",
+          "feats": [
+            "Fey Foundling",
+            "Craft Wondrous Item",
+            "Improved Critical",
+            "Intensified Spell",
+            "Iron Will",
+            "Empower Spell",
+            "Dervish Dance",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Indomitable Faith",
+            "Killer"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +6",
+            "Headband of Vast Intelligence +2",
+            "Cloak of Resistance +4",
+            "+3 Scimitar",
+            "Bracers of Armor +2",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "inquisitor_sanctified": {
+          "build_id": "L12_eitr_inquisitor_sanctified_pure_LG_260cf7c47f",
+          "chassis": "inquisitor_sanctified",
+          "dip_split": "pure",
+          "class_levels": {
+            "class:inquisitor": 12
+          },
+          "archetypes": [
+            "Sanctified Slayer"
+          ],
+          "alignment": "LG",
+          "fitness": 82.691,
+          "scores": {
+            "short_day_power_index": 64.7,
+            "normal_day_power_index": 63.06,
+            "grueling_crawl_power_index": 60.01,
+            "regime_volatility": 4.69,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "FIFTEEN_MINUTE_NOVA"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 139.34,
+            "nova_dpr": 174.18,
+            "control_lockdown_rate": 0.15,
+            "hp": 107.5,
+            "ac": 27,
+            "touch_ac": 16,
+            "fort": 15,
+            "ref": 14,
+            "will": 17,
+            "miss_chance": 0.0,
+            "initiative": 6,
+            "wbl_spent_gp": 106575.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 106575.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Combat Reflexes",
+            "Improved Critical",
+            "Dodge",
+            "Lightning Reflexes",
+            "Toughness",
+            "Improved Initiative",
+            "Weapon Focus"
+          ],
+          "traits": [
+            "Deft Dodger",
+            "Rich Parents"
+          ],
+          "items": [
+            "Belt of Giant Strength +2",
+            "Headband of Inspired Wisdom +2",
+            "Cloak of Resistance +5",
+            "+4 Falchion",
+            "+3 Mithral Breastplate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "Boots of Speed"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "wizard_exploiter": {
+          "build_id": "L12_eitr_wizard_exploiter_dip_scaled_fist1_LG_dc3039349e",
+          "chassis": "wizard_exploiter",
+          "dip_split": "dip_scaled_fist1",
+          "class_levels": {
+            "class:wizard": 11,
+            "class:unchained_monk": 1
+          },
+          "archetypes": [
+            "Exploiter Wizard",
+            "Scaled Fist"
+          ],
+          "alignment": "LG",
+          "fitness": 80.322,
+          "scores": {
+            "short_day_power_index": 64.09,
+            "normal_day_power_index": 61.56,
+            "grueling_crawl_power_index": 58.08,
+            "regime_volatility": 6.01,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 55.57,
+            "nova_dpr": 88.91,
+            "control_lockdown_rate": 0.7416,
+            "hp": 105.5,
+            "ac": 25,
+            "touch_ac": 15,
+            "fort": 12,
+            "ref": 12,
+            "will": 14,
+            "miss_chance": 0.2,
+            "initiative": 8,
+            "wbl_spent_gp": 106000.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 132500.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "quicken_rod_focus",
+          "feats": [
+            "Fey Foundling",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Spell Penetration",
+            "Dazing Spell",
+            "Toughness",
+            "Spell Focus",
+            "Persistent Spell",
+            "Empower Spell"
+          ],
+          "traits": [
+            "Reactionary",
+            "Magical Lineage"
+          ],
+          "items": [
+            "Headband of Vast Intelligence +4",
+            "Cloak of Resistance +5",
+            "Metamagic Rod, Lesser Quicken",
+            "Bracers of Armor +2",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +2"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "cleric_evangelist": {
+          "build_id": "L12_eitr_cleric_evangelist_dip_fighter1_N_1e8a4417f7",
+          "chassis": "cleric_evangelist",
+          "dip_split": "dip_fighter1",
+          "class_levels": {
+            "class:cleric": 11,
+            "class:fighter": 1
+          },
+          "archetypes": [
+            "Evangelist"
+          ],
+          "alignment": "N",
+          "fitness": 79.912,
+          "scores": {
+            "short_day_power_index": 63.48,
+            "normal_day_power_index": 61.25,
+            "grueling_crawl_power_index": 57.78,
+            "regime_volatility": 5.7,
+            "balance_band": "HEALTHY_TABLE_VIABLE",
+            "endurance_archetype": "MODERATE_ATTRITION"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 52.11,
+            "nova_dpr": 70.34,
+            "control_lockdown_rate": 0.7076,
+            "hp": 96.5,
+            "ac": 27,
+            "touch_ac": 13,
+            "fort": 16,
+            "ref": 12,
+            "will": 20,
+            "miss_chance": 0.0,
+            "initiative": 5,
+            "wbl_spent_gp": 107900.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 142400.0,
+            "consumable_share_pct": 0.0
+          },
+          "consumable_strategy": "backup_weapon_endurance",
+          "feats": [
+            "Craft Wondrous Item",
+            "Spell Penetration",
+            "Persistent Spell",
+            "Spell Focus",
+            "Lightning Reflexes",
+            "Combat Reflexes",
+            "Empower Spell",
+            "Improved Initiative"
+          ],
+          "traits": [
+            "Wayang Spellhunter",
+            "Deft Dodger"
+          ],
+          "items": [
+            "Headband of Inspired Wisdom +6",
+            "Cloak of Resistance +5",
+            "Metamagic Rod, Lesser Empower",
+            "+3 Mithral Full Plate",
+            "Ring of Protection +2",
+            "Amulet of Natural Armor +2",
+            "+1 Composite Longbow (Backup)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        },
+        "alchemist_grenadier": {
+          "build_id": "L12_eitr_alchemist_grenadier_split_alchemist4_CN_e2895601a7",
+          "chassis": "alchemist_grenadier",
+          "dip_split": "split_alchemist4",
+          "class_levels": {
+            "class:alchemist": 12
+          },
+          "archetypes": [
+            "Grenadier"
+          ],
+          "alignment": "CN",
+          "fitness": 67.387,
+          "scores": {
+            "short_day_power_index": 70.05,
+            "normal_day_power_index": 56.5,
+            "grueling_crawl_power_index": 45.39,
+            "regime_volatility": 24.66,
+            "balance_band": "COMICALLY_OP_OUTLIER",
+            "endurance_archetype": "FIFTEEN_MINUTE_NOVA"
+          },
+          "combat_stats": {
+            "expected_dpr_vs_ac": 74.1,
+            "nova_dpr": 87.44,
+            "control_lockdown_rate": 0.0,
+            "hp": 95.5,
+            "ac": 37,
+            "touch_ac": 21,
+            "fort": 18,
+            "ref": 21,
+            "will": 13,
+            "miss_chance": 0.5,
+            "initiative": 6,
+            "wbl_spent_gp": 98350.0,
+            "wbl_cap_gp": 108000.0,
+            "effective_market_value_gp": 133350.0,
+            "consumable_share_pct": 14.49
+          },
+          "consumable_strategy": "aa_potion_vault",
+          "feats": [
+            "Master Craftsman",
+            "Toughness",
+            "Dodge",
+            "Great Fortitude",
+            "Craft Wondrous Item",
+            "Iron Will",
+            "Extra Bombs"
+          ],
+          "traits": [
+            "Accelerated Drinker",
+            "Indomitable Faith"
+          ],
+          "items": [
+            "Belt of Incredible Dexterity +2",
+            "Headband of Vast Intelligence +4",
+            "Cloak of Resistance +5",
+            "+3 Mithral Chain Shirt",
+            "Ring of Protection +3",
+            "Amulet of Natural Armor +1",
+            "Sipping Jacket",
+            "Boro Bead (2nd)",
+            "Potion of Barkskin (CL 12)",
+            "Potion of Heroism (CL 12)",
+            "Potion of Haste (CL 10)",
+            "Potion of Fly (CL 10)",
+            "11x Potion of Displacement (CL 5)"
+          ],
+          "z3_status": "PROVEN_LEGAL",
+          "lean_kernel_verified": false,
+          "original_book_verified": false
+        }
+      },
+      "cross_class_brokenness_dna_top_12": [
+        {
+          "ability": "alchemical_allocation",
+          "sample_count": 635,
+          "elite_share_pct": 22.33,
+          "mean_normal_index": 65.05,
+          "mean_crawl_index": 57.83,
+          "mean_delta_power_index": 4.08,
+          "breakout_rate_pct": 54.96,
+          "trap_rate_pct": 0.31,
+          "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+        },
+        {
+          "ability": "accelerated_drinker",
+          "sample_count": 514,
+          "elite_share_pct": 22.65,
+          "mean_normal_index": 64.7,
+          "mean_crawl_index": 58.01,
+          "mean_delta_power_index": 3.73,
+          "breakout_rate_pct": 50.78,
+          "trap_rate_pct": 1.17,
+          "governance_tier": "TWEAK_OR_BAN_CANDIDATE"
+        },
+        {
+          "ability": "swashbuckler_parry_finesse",
+          "sample_count": 1786,
+          "elite_share_pct": 6.47,
+          "mean_normal_index": 64.63,
+          "mean_crawl_index": 63.77,
+          "mean_delta_power_index": 3.66,
+          "breakout_rate_pct": 29.12,
+          "trap_rate_pct": 0.39,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "divine_grace_pal2",
+          "sample_count": 3892,
+          "elite_share_pct": 38.51,
+          "mean_normal_index": 63.72,
+          "mean_crawl_index": 61.88,
+          "mean_delta_power_index": 2.76,
+          "breakout_rate_pct": 28.67,
+          "trap_rate_pct": 0.87,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "oath_vengeance_smite",
+          "sample_count": 686,
+          "elite_share_pct": 5.5,
+          "mean_normal_index": 63.61,
+          "mean_crawl_index": 62.83,
+          "mean_delta_power_index": 2.65,
+          "breakout_rate_pct": 31.63,
+          "trap_rate_pct": 0.73,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "crit_aoo_chain",
+          "sample_count": 3365,
+          "elite_share_pct": 29.77,
+          "mean_normal_index": 63.59,
+          "mean_crawl_index": 62.15,
+          "mean_delta_power_index": 2.62,
+          "breakout_rate_pct": 28.05,
+          "trap_rate_pct": 0.89,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "noble_scion_cha_init",
+          "sample_count": 246,
+          "elite_share_pct": 2.91,
+          "mean_normal_index": 62.66,
+          "mean_crawl_index": 60.63,
+          "mean_delta_power_index": 1.69,
+          "breakout_rate_pct": 38.21,
+          "trap_rate_pct": 1.63,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "fey_foundling",
+          "sample_count": 2036,
+          "elite_share_pct": 35.28,
+          "mean_normal_index": 62.62,
+          "mean_crawl_index": 61.14,
+          "mean_delta_power_index": 1.65,
+          "breakout_rate_pct": 22.5,
+          "trap_rate_pct": 1.18,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "master_craftsman",
+          "sample_count": 3257,
+          "elite_share_pct": 33.66,
+          "mean_normal_index": 61.56,
+          "mean_crawl_index": 59.29,
+          "mean_delta_power_index": 0.59,
+          "breakout_rate_pct": 24.93,
+          "trap_rate_pct": 3.5,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "magical_lineage_wayang",
+          "sample_count": 1695,
+          "elite_share_pct": 21.68,
+          "mean_normal_index": 61.29,
+          "mean_crawl_index": 59.64,
+          "mean_delta_power_index": 0.32,
+          "breakout_rate_pct": 21.83,
+          "trap_rate_pct": 2.83,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        },
+        {
+          "ability": "vital_strike_chain",
+          "sample_count": 543,
+          "elite_share_pct": 6.15,
+          "mean_normal_index": 61.03,
+          "mean_crawl_index": 59.2,
+          "mean_delta_power_index": 0.06,
+          "breakout_rate_pct": 8.47,
+          "trap_rate_pct": 5.71,
+          "governance_tier": "HEALTHY_SYNERGY"
+        },
+        {
+          "ability": "craft_cost_trait",
+          "sample_count": 1006,
+          "elite_share_pct": 15.53,
+          "mean_normal_index": 60.83,
+          "mean_crawl_index": 59.34,
+          "mean_delta_power_index": -0.14,
+          "breakout_rate_pct": 25.75,
+          "trap_rate_pct": 4.67,
+          "governance_tier": "FORCE_MULTIPLIER_WATCH"
+        }
+      ]
+    }
+  }
+}

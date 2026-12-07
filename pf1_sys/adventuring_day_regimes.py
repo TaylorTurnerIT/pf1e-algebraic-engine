@@ -261,8 +261,10 @@ def simulate_regime(
     H = float(regime.elapsed_hours)
     warnings: List[str] = []
 
-    # 1. Hour-scale buff uptime (e.g., Greater Mutagen 2h, Barkskin 2h, Heroism 2h)
-    hour_activations_needed = math.ceil(H / max(0.5, spec.hour_buff_duration_hours))
+    # 1. Hour-scale / 10-min-per-level buff uptime (e.g., Greater Mutagen 2h, Alch-1 dip Mutagen 10 min)
+    # Short-duration buffs (< 1h) are drunk right before encounters, so at most E activations are needed.
+    hour_activations_needed = min(int(E), math.ceil(H / max(0.1, spec.hour_buff_duration_hours)))
+    hour_activations_needed = max(1, hour_activations_needed)
     hour_avail = float(spec.hour_buff_daily_charges) + (
         float(spec.hour_buff_breather_bonus) if regime.allows_one_hour_breather else 0.0
     )
@@ -331,6 +333,7 @@ def simulate_regime(
 
     # 5. Offense Pool Conservation across `R` total combat rounds
     haste_uptime = _clamp(spec.haste_rounds_per_day / max(1.0, R), 0.0, 1.0)
+    hour_dpr_mult_global = (1.0 - spec.hour_buff_dpr_fraction) + spec.hour_buff_dpr_fraction * hour_uptime
     effective_control = spec.control_lockdown_peak
 
     if spec.offense_pool_kind == "daily_ammo":
@@ -363,13 +366,20 @@ def simulate_regime(
         paced_total_dmg = (paced_ammo_used * dmg_each) + (paced_dry_rounds * spec.fallback_dpr)
         paced_avg_dpr = paced_total_dmg / max(1.0, R)
 
-        effective_dpr = round(0.60 * unpaced_avg_dpr + 0.40 * paced_avg_dpr, 2)
-        effective_nova = round(spec.nova_dpr if pool >= nova_tempo else max(spec.fallback_dpr, pool * dmg_each), 2)
+        effective_dpr = round((0.60 * unpaced_avg_dpr + 0.40 * paced_avg_dpr) * hour_dpr_mult_global, 2)
+        effective_nova = round(
+            (spec.nova_dpr if pool >= nova_tempo else max(spec.fallback_dpr, pool * dmg_each)) * hour_dpr_mult_global,
+            2,
+        )
         # Never double-count spent ammo as a free 25% nova multiplier across a 32-round crawl!
         nova_weight = round(0.25 * _clamp(rounds_full_power / max(1.0, R), 0.0, 1.0), 4)
         encounters_dry = round(max(0.0, E - (rounds_full_power / max(1.0, float(regime.rounds_per_encounter)))), 2)
         effective_sust_rounds = round(rounds_full_power, 2)
 
+        if spec.hour_buff_dpr_fraction > 0.0 and hour_uptime < 0.75:
+            warnings.append(
+                f"Hour-scale buff lapse (Mutagen/Barkskin): only {hour_uptime*100:.0f}% uptime across {H:.1f}h without safe 1-hour rest."
+            )
         if rounds_fallback >= R * 0.50:
             warnings.append(
                 f"Severe ammo burnout: {pool:.0f} daily uses dry after {rounds_full_power:.1f}/{int(R)} full-tempo rounds "
@@ -443,15 +453,20 @@ def simulate_regime(
             )
 
     else:
-        # "unlimited": Fighter / martial chassis. Only Boots of Speed / Haste decay over long crawls.
+        # "unlimited": Fighter / martial chassis. Decay Haste AND any dip hour-buffs (e.g., Mutagen).
         haste_mult = 1.0 - spec.haste_dpr_bonus_fraction * (1.0 - haste_uptime)
-        effective_dpr = round(max(spec.fallback_dpr, spec.full_tempo_dpr * haste_mult), 2)
-        effective_nova = round(max(effective_dpr, spec.nova_dpr * (0.65 + 0.35 * haste_uptime)), 2)
+        eff_mult = haste_mult * hour_dpr_mult_global
+        effective_dpr = round(max(spec.fallback_dpr * hour_dpr_mult_global, spec.full_tempo_dpr * eff_mult), 2)
+        effective_nova = round(max(effective_dpr, spec.nova_dpr * (0.65 + 0.35 * haste_uptime) * hour_dpr_mult_global), 2)
         nova_weight = 0.25
         rounds_full_power = R
         rounds_fallback = 0.0
         encounters_dry = 0.0
         effective_sust_rounds = max(24.0, R)
+        if spec.hour_buff_dpr_fraction > 0.0 and hour_uptime < 0.75:
+            warnings.append(
+                f"Hour-scale buff lapse (Mutagen/Barkskin): only {hour_uptime*100:.0f}% uptime across {H:.1f}h without safe 1-hour rest."
+            )
 
     full_power_uptime_pct = round(100.0 * _clamp(rounds_full_power / max(1.0, R), 0.0, 1.0), 1)
     buff_uptime_pct = round(100.0 * _clamp(0.45 * hour_uptime + 0.35 * ac_uptime + 0.20 * miss_uptime, 0.0, 1.0), 1)

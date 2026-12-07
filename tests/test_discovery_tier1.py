@@ -334,12 +334,102 @@ def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
                 alchemist_bomb_claim=AlchemistBombClaim(bombs_per_round=5, uses_fast_bombs=True),
             ),
         ),
+        (
+            "Paladin11_Alch1_GreaterWeaponFocus",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_Paladin11_Alch1_GWF",
+                12,
+                {"class:paladin": 11, "class:alchemist": 1},
+                alignment="LG",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                feats=["Weapon Focus", "Greater Weapon Focus"],
+            ),
+        ),
+        (
+            "Paladin12_WeaponSpecialization",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_Paladin12_WS",
+                12,
+                {"class:paladin": 12},
+                alignment="LG",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                feats=["Weapon Focus", "Weapon Specialization"],
+            ),
+        ),
+        (
+            "CaveDruid5_NaturalSpell_DelayedWildShape",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_CaveDruid5_NaturalSpell",
+                5,
+                {"class:druid": 5},
+                alignment="N",
+                archetypes=["Cave Druid"],
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 10},
+                feats=["Natural Spell"],
+            ),
+        ),
+        (
+            "Vivisectionist12_ExtraBombs",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_Vivisectionist12_ExtraBombs",
+                12,
+                {"class:alchemist": 12},
+                alignment="N",
+                archetypes=["Vivisectionist"],
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 14, "wis": 10, "cha": 8},
+                feats=["Extra Bombs"],
+            ),
+        ),
+        (
+            "Fighter12_ExtraRage",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_Fighter12_ExtraRage",
+                12,
+                {"class:fighter": 12},
+                alignment="N",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Extra Rage"],
+            ),
+        ),
     ]
     for label, expected_axiom, spec in traps:
         res = verify_build_z3(spec, cat, check_lean=False)
         assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
         core_ids = {c["axiom_id"] for c in res.get("unsat_core") or []}
         assert expected_axiom in core_ids, f"{label}: expected {expected_axiom} in {core_ids}"
+
+    # Positive Fighter-level equivalence checks (Fighter 8 and Swashbuckler 8 legally qualify for GWF!)
+    for label, spec in (
+        (
+            "Fighter8_Paladin4_GWF",
+            BuildSpec(
+                "Legal_Fighter8_Paladin4_GWF",
+                12,
+                {"class:fighter": 8, "class:paladin": 4},
+                alignment="LG",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 14},
+                feats=["Weapon Focus", "Weapon Specialization", "Greater Weapon Focus"],
+            ),
+        ),
+        (
+            "Swashbuckler8_Paladin4_GWF",
+            BuildSpec(
+                "Legal_Swash8_Paladin4_GWF",
+                12,
+                {"class:swashbuckler": 8, "class:paladin": 4},
+                alignment="LG",
+                base_abilities={"str": 12, "dex": 18, "con": 14, "int": 10, "wis": 10, "cha": 14},
+                feats=["Weapon Focus", "Weapon Specialization", "Greater Weapon Focus"],
+            ),
+        ),
+    ):
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
     # Verify zero rule-crack leaks across every elite in both hardened archives
     for path in (OUT_DIR / "pf1_qd_build_archive.json", OUT_DIR / "pf1_qd_build_archive_eitr.json"):
@@ -392,6 +482,220 @@ def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
                 assert not armor_items, f"{path.name}: Monk/Scaled Fist armor leak in {elite['build_id']} -> {armor_items}"
 
 
+def test_generalized_ir_rule_shapes() -> None:
+    """Verify the 4 data-driven generalized IR prerequisite rule-shape engines across unrelated classes."""
+    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+
+    cat = PF1Catalog()
+
+    # Negative traps (expected UNSAT + exact axiom_id)
+    traps = [
+        # Shape 1: Generic "<class> level Nth"
+        (
+            "Wizard12_SplitHex_RequiresWitch10",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape1_Wizard12_SplitHex",
+                12,
+                {"class:wizard": 12},
+                alignment="N",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Split Hex"],
+            ),
+        ),
+        (
+            "Druid5_WildSpeech_RequiresDruid6",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape1_Druid5_WildSpeech",
+                5,
+                {"class:druid": 5},
+                alignment="N",
+                base_abilities={"str": 12, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 10},
+                feats=["Wild Speech"],
+            ),
+        ),
+        # Shape 2: Generic "<X> class feature" + IR archetype replaces_features / alters_features
+        (
+            "TwoHandedFighter12_AdvancedArmorTraining_ReplacedFeature",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape2_THF12_AdvArmorTraining",
+                12,
+                {"class:fighter": 12},
+                alignment="N",
+                archetypes=["Two-Handed Fighter"],
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Advanced Armor Training"],
+            ),
+        ),
+        (
+            "StandardCleric12_LingeringPerformance_NoBardicPerf",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape2_Cleric12_LingeringPerf",
+                12,
+                {"class:cleric": 12},
+                alignment="NG",
+                base_abilities={"str": 12, "dex": 10, "con": 14, "int": 10, "wis": 18, "cha": 12},
+                feats=["Lingering Performance"],
+            ),
+        ),
+        # Shape 3: Generic "ability to cast Nth-level [arcane|divine|psychic] spells" (excludes Alchemist!)
+        (
+            "Alchemist12_MinorSpellExpertise_ExtractsNotSpells",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape3_Alch12_MinorSpellExp",
+                12,
+                {"class:alchemist": 12},
+                alignment="N",
+                base_abilities={"str": 12, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 8},
+                feats=["Minor Spell Expertise"],
+            ),
+        ),
+        (
+            "Wizard12_BlessedHammer_RequiresDivineSpells",
+            "A_FEAT_04",
+            BuildSpec(
+                "Trap_GenShape3_Wizard12_BlessedHammer",
+                12,
+                {"class:wizard": 12},
+                alignment="LG",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Blessed Hammer"],
+            ),
+        ),
+        # Shape 4: Generic "<X> alignment" feat prerequisite
+        (
+            "LE_Fighter6_ChargeOfTheRighteous_RequiresGood",
+            "A_ALIGN_01",
+            BuildSpec(
+                "Trap_GenShape4_LE_ChargeRighteous",
+                6,
+                {"class:fighter": 6},
+                alignment="LE",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Charge Of The Righteous"],
+            ),
+        ),
+        (
+            "NG_Wizard6_Verify_RequiresLawfulEvil",
+            "A_ALIGN_01",
+            BuildSpec(
+                "Trap_GenShape4_NG_Wizard6_Verify",
+                6,
+                {"class:wizard": 6},
+                alignment="NG",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Verify"],
+            ),
+        ),
+    ]
+    for label, expected_axiom, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res.get("unsat_core") or []}
+        assert expected_axiom in core_ids, f"{label}: expected {expected_axiom} in {core_ids}"
+
+    # Positive boundary, class-equivalence, and IR archetype-grant tests (must be PROVEN_LEGAL!)
+    legals = [
+        (
+            "Witch10_Fighter2_SplitHex",
+            BuildSpec(
+                "Legal_GenShape1_Witch10_SplitHex",
+                12,
+                {"class:witch": 10, "class:fighter": 2},
+                alignment="N",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Split Hex"],
+            ),
+        ),
+        (
+            "StandardFighter12_AdvancedArmorTraining",
+            BuildSpec(
+                "Legal_GenShape2_Fighter12_AdvArmorTraining",
+                12,
+                {"class:fighter": 12},
+                alignment="N",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Advanced Armor Training"],
+            ),
+        ),
+        (
+            "EvangelistCleric12_LingeringPerformance_ArchetypeGrant",
+            BuildSpec(
+                "Legal_GenShape2_EvangelistCleric12_LingeringPerf",
+                12,
+                {"class:cleric": 12},
+                alignment="NG",
+                archetypes=["Evangelist"],
+                base_abilities={"str": 12, "dex": 10, "con": 14, "int": 10, "wis": 18, "cha": 12},
+                feats=["Lingering Performance"],
+            ),
+        ),
+        (
+            "CaveDruid7_NaturalSpell_AtL7",
+            BuildSpec(
+                "Legal_GenShape2_CaveDruid7_NaturalSpell",
+                7,
+                {"class:druid": 7},
+                alignment="N",
+                archetypes=["Cave Druid"],
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 10},
+                feats=["Natural Spell"],
+            ),
+        ),
+        (
+            "Wizard8_MinorSpellExpertise",
+            BuildSpec(
+                "Legal_GenShape3_Wizard8_MinorSpellExp",
+                8,
+                {"class:wizard": 8},
+                alignment="N",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Minor Spell Expertise"],
+            ),
+        ),
+        (
+            "Cleric6_BlessedHammer",
+            BuildSpec(
+                "Legal_GenShape3_Cleric6_BlessedHammer",
+                6,
+                {"class:cleric": 6},
+                alignment="LG",
+                base_abilities={"str": 12, "dex": 10, "con": 14, "int": 10, "wis": 18, "cha": 12},
+                feats=["Blessed Hammer"],
+            ),
+        ),
+        (
+            "LG_Fighter6_ChargeOfTheRighteous",
+            BuildSpec(
+                "Legal_GenShape4_LG_ChargeRighteous",
+                6,
+                {"class:fighter": 6},
+                alignment="LG",
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Charge Of The Righteous"],
+            ),
+        ),
+        (
+            "LE_Wizard6_Verify",
+            BuildSpec(
+                "Legal_GenShape4_LE_Wizard6_Verify",
+                6,
+                {"class:wizard": 6},
+                alignment="LE",
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
+                feats=["Verify"],
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -400,6 +704,7 @@ if __name__ == "__main__":
         ("test_qd_eitr_2021_archive_and_a_eitr_01_repairs", test_qd_eitr_2021_archive_and_a_eitr_01_repairs),
         ("test_cross_class_brokenness_dna_convergence", test_cross_class_brokenness_dna_convergence),
         ("test_cegar_sealed_axiom_cracks_and_zero_archive_leaks", test_cegar_sealed_axiom_cracks_and_zero_archive_leaks),
+        ("test_generalized_ir_rule_shapes", test_generalized_ir_rule_shapes),
     ]
     for name, fn in tests:
         fn()
