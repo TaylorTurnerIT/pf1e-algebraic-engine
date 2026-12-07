@@ -484,7 +484,14 @@ def test_cegar_sealed_axiom_cracks_and_zero_archive_leaks() -> None:
 
 def test_generalized_ir_rule_shapes() -> None:
     """Verify the 4 data-driven generalized IR prerequisite rule-shape engines across unrelated classes."""
-    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+    from pf1_sys.z3_legality_prover import (
+        BuildSpec,
+        CombatRoutineClaim,
+        EquipmentClaim,
+        InheritedRuleClaim,
+        PF1Catalog,
+        verify_build_z3,
+    )
 
     cat = PF1Catalog()
 
@@ -591,6 +598,41 @@ def test_generalized_ir_rule_shapes() -> None:
                 feats=["Verify"],
             ),
         ),
+        # Polymorph Melded-Item Activation (CRB p. 212) & Natural-Attack Furious Focus (APG p. 161 FAQ)
+        (
+            "CaveDruid12_MeldedActivatedItem_BootsOfSpeed",
+            "A_INHERIT_01",
+            BuildSpec(
+                "Trap_GenShape5_MeldedActivatedItem",
+                12,
+                {"class:druid": 12},
+                alignment="N",
+                archetypes=["Cave Druid"],
+                items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
+                inherited_rule_claim=InheritedRuleClaim(
+                    is_polymorphed_melded_gear=True,
+                    claims_activated_melded_item=True,
+                ),
+            ),
+        ),
+        (
+            "CaveDruid12_FuriousFocus_OnNaturalSlam",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "Trap_GenShape6_FuriousFocusNaturalSlam",
+                12,
+                {"class:druid": 12},
+                alignment="N",
+                archetypes=["Cave Druid"],
+                base_abilities={"str": 18, "dex": 12, "con": 14, "int": 10, "wis": 15, "cha": 7},
+                feats=["Power Attack", "Furious Focus"],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=False,
+                    total_natural_attacks=1,
+                    furious_focus_exempt_attacks=1,
+                ),
+            ),
+        ),
     ]
     for label, expected_axiom, spec in traps:
         res = verify_build_z3(spec, cat, check_lean=False)
@@ -688,6 +730,24 @@ def test_generalized_ir_rule_shapes() -> None:
                 alignment="LE",
                 base_abilities={"str": 10, "dex": 12, "con": 12, "int": 18, "wis": 10, "cha": 10},
                 feats=["Verify"],
+            ),
+        ),
+        (
+            "UMonk1_CaveDruid11_MonksRobe_UnchainedAlias",
+            BuildSpec(
+                "Legal_GenShape5_UMonk1_CaveDruid11_MonksRobe",
+                12,
+                {"class:unchained_monk": 1, "class:druid": 11},
+                alignment="LN",
+                race="Half-Orc",
+                archetypes=["Cave Druid"],
+                base_abilities={"str": 17, "dex": 14, "con": 14, "int": 10, "wis": 15, "cha": 7},
+                items=[EquipmentClaim("Monk's Robe", slot="body", cost_gp=13000)],
+                inherited_rule_claim=InheritedRuleClaim(
+                    is_polymorphed_melded_gear=True,
+                    claims_activated_melded_item=False,
+                    claims_continuous_non_armor_item=True,
+                ),
             ),
         ),
     ]

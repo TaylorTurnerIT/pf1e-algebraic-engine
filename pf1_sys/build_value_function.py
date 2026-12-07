@@ -1203,9 +1203,9 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
         sustainable_rounds = 12.0
 
     elif "Cave Druid" in archetypes or (druid_lvl >= 10 and "Vital Strike" in feats):
-        # Cave Druid 12 Ooze Wild Shaper: Medium Carnivorous Crystal (7d8 slam, +4 Str BS III) +
-        # Vital Strike (14d8 zero-spell / 28d8 Strong Jaw), Furious Focus, Greater Magic Fang +3 (12h),
-        # Corrosive AoMF (+1d6 acid), Air Walk + Standard-Action Vital Strike mobility, and 6th-lvl ooze control.
+        # Cave Druid Ooze Wild Shaper: Medium Carnivorous Crystal (7d8 slam, +4 Str BS III) +
+        # Vital Strike (14d8 zero-spell / 28d8 Strong Jaw), Greater Magic Fang, Corrosive AoMF (+1d6 acid).
+        # Strict RAW (APG p. 161 FAQ): Furious Focus does NOT apply to natural attacks; Weapon Focus (Slam) gives +1.
         bypasses_dr = (druid_lvl // 4) >= 3  # Greater Magic Fang +3 bypasses DR/magic, cold iron, silver
         bypasses_sr = True
         str_ooze = abilities["str"] + 4  # Beast Shape III Medium magical beast (+4 Str)
@@ -1213,8 +1213,11 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
         gmf = max(1, druid_lvl // 4)
         pa_pen = 1 + (bab // 4)
         pa_dmg = 3 * pa_pen  # 1.5x sole natural attack
-        atk_pen = 0 if "Furious Focus" in feats else pa_pen
-        hit_atk = bab + str_mod_o + gmf - atk_pen
+        wf_slam = 1 if any(f.lower().startswith("weapon focus") for f in feats) else 0
+        has_companion = bool(entry.get("companion"))
+        flank_b = 2 if has_companion else 0
+        comp_dpr = 12.0 if has_companion else 0.0
+        hit_atk = bab + str_mod_o + gmf + wf_slam + flank_b - pa_pen
         hit_p = _d20_hit_prob(hit_atk, bm.mean_ac)
         has_corrosive = any("corrosive" in str(it.get("name", "")).lower() for it in items)
         acid_bonus = 3.5 if has_corrosive else 0.0
@@ -1224,19 +1227,21 @@ def profile_from_inventory_entry(entry: Dict[str, Any]) -> BuildCombatProfile:
         base_dice_avg = 31.5  # Carnivorous Crystal 7d8 slam (strict RAW 20/x2)
         zero_spell_hit = base_dice_avg * vs_mult + static_dmg + acid_bonus
         zero_spell_crit = 0.05 * hit_p * (base_dice_avg + static_dmg)
-        zero_spell_dpr = hit_p * zero_spell_hit + zero_spell_crit
+        zero_spell_dpr = hit_p * zero_spell_hit + zero_spell_crit + comp_dpr
 
         sj_base_avg = 63.0  # Strong Jaw (+2 size steps: 7d8 -> 14d8 base)
         sj_hit = sj_base_avg * vs_mult + static_dmg + acid_bonus
         sj_crit = 0.05 * hit_p * (sj_base_avg + static_dmg)
-        sj_dpr = hit_p * sj_hit + sj_crit
+        sj_dpr = hit_p * sj_hit + sj_crit + comp_dpr
 
-        # Strong Jaw is 4th-level (12 min/cast): ~3-4 casts/day cover Short/Normal boss rounds; zero-spell fills rest
+        # Strong Jaw is 4th-level (11-12 min/cast): ~3-4 casts/day cover Short/Normal boss rounds; zero-spell fills rest
         expected_dpr = sj_dpr
         nova_dpr = sj_dpr
-        control_lockdown = 0.25  # Secondary Acid Pit / Tar Pool / Wall of Thorns / Large Ooze Grab-Constrict
-        kiting_denial = 0.18  # Air Walk + Tunnelrunner + Standard-Action Vital Strike skirmish + Crit/Sneak immunity
-        sustainable_rounds = 32.0  # 50 hrs/day Ooze Wild Shape + zero-spell 75.5 DPR baseline
+        control_lockdown = 0.28 if druid_lvl >= 11 else 0.22
+        kiting_denial = 0.20 if has_companion else 0.18
+        if has_companion:
+            actions_per_round = min(3.5, actions_per_round + 0.3)
+        sustainable_rounds = 32.0
 
     elif "dpr_vs_artemis_cr12_mean" in cs or "dpr_vs_ac27" in cs:
         # Parse empirical DPR directly from combat_summary

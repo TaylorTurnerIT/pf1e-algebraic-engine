@@ -1,29 +1,50 @@
 {
   "schema_version": "1.0.0",
   "build_id": "druid12_cave_ooze_shaper",
-  "name": "Living Crystalline & Acidic Ooze (Cave Druid 12)",
+  "name": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
   "category": "player_viable",
   "ruleset": "paizo_1pp",
-  "role": "24/7 Ooze Wild-Shaper / Vital-Strike Bruiser & Acid Controller",
+  "role": "24/7 Unarmored Ooze Wild-Shaper / Vital-Strike Tank, Flanker & 6th-Level Controller",
   "tags": [
     "druid",
     "cave-druid",
+    "unchained-monk",
+    "half-orc",
+    "sacred-tattoo",
     "ooze",
     "wild-shape",
     "carnivorous-crystal",
-    "deathtrap-ooze",
+    "animal-companion",
+    "boon-companion",
     "vital-strike",
     "natural-spell",
-    "powerful-shape",
     "20-point-buy"
   ],
-  "summary": "20-point-buy Human Cave Druid 12 (Caves Subdomain) that lives permanently in Ooze Wild Shape (5 uses/day x 10 hours = 50 hours/day with Druid's Vestment), gaining no discernible anatomy and full immunity to critical hits, sneak attacks, and poison. Switches seamlessly between Medium Carnivorous Crystal (Beast Shape III: 7d8 slam -> 14d8 Vital Strike -> 28d8 with Strong Jaw, zero Furious Focus Power Attack penalty) and Large Deathtrap Ooze (Beast Shape IV: 10-ft reach Grab + Constrict treated as Huge via Powerful Shape, Resist Acid 20, Blindsense 60 ft) while casting Resinous Skin, Touch of Slime, Acid Pit, and Tar Pool via Natural Spell.",
+  "summary": "20-point-buy Half-Orc (Sacred Tattoo) Unchained Monk 1 / Cave Druid 11 (Lawful Neutral, Animal Companion + Boon Companion) optimized for all-axis well-roundedness under strict RAW polymorph rules. Solves every historical weakness of pure Cave Druid: Unchained Monk 1 adds Wisdom to AC, Touch AC, Flat-Footed AC, and CMD while unarmored in Ooze form (AC 30 / Touch 22 with Bracers +4, Monk's Robe, Dodge, Barkskin +4, Ring +2, Dusty Rose Ioun), Sacred Tattoo + Fate's Favored adds +2 luck to all saves (Fort +18 / Ref +14 / Will +19), and a full-HD Animal Companion eliminates the Levels 1-5 early trough while providing reliable +2 flanking for strict-RAW Carnivorous Crystal 14d8/28d8 Vital Strike slams (zero illegal Furious Focus, zero melded activated items, zero consumable gold burn, and 6th-level Druid spells).",
   "level": 12,
-  "race": "Human",
-  "alignment": "N",
+  "race": "Half-Orc",
+  "alternate_racial_traits": [
+    "Sacred Tattoo"
+  ],
+  "alignment": "LN",
   "class_levels": {
-    "class:druid": 12
+    "class:unchained_monk": 1,
+    "class:druid": 11
   },
+  "class_progression": [
+    "class:unchained_monk",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid",
+    "class:druid"
+  ],
   "archetypes": [
     "Cave Druid"
   ],
@@ -31,8 +52,8 @@
     "str": 2
   },
   "base_abilities": {
-    "str": 18,
-    "dex": 12,
+    "str": 17,
+    "dex": 14,
     "con": 14,
     "int": 10,
     "wis": 15,
@@ -41,72 +62,72 @@
   "level_up_bumps": {
     "level_4": "wis",
     "level_8": "str",
-    "level_12": "str"
+    "level_12": "wis"
   },
   "gear_ability_bonuses": {
-    "str": 4,
+    "str": 2,
     "wis": 4
   },
   "traits": [
     "Reactionary",
-    "Indomitable Faith"
+    "Fate's Favored"
   ],
   "feats_by_level": [
     {
       "level": 1,
-      "feat": "Toughness",
-      "purpose": "+12 HP to anchor front-line d8 ooze melee chassis"
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative (+8 total) so the ooze acts first with Air Walk, Wall of Thorns, or Tar Pool"
     },
     {
       "level": 1,
-      "feat": "Improved Initiative",
-      "purpose": "+4 Initiative so the slow ooze form acts first with Air Walk or Tar Pool"
+      "feat": "Dodge",
+      "purpose": "Unchained Monk 1 bonus feat (+1 AC and Touch AC while unarmored in Ooze form)"
     },
     {
       "level": 3,
-      "feat": "Power Attack",
-      "purpose": "Earliest legal BAB +2 (+9 damage with 1.5x sole natural slam scaling at BAB +9)"
+      "feat": "Boon Companion",
+      "purpose": "Restores Cave Druid Animal Companion to full character HD (12 HD at L12), erasing the Levels 1-5 early trough and providing permanent +2 flanking"
     },
     {
       "level": 5,
-      "feat": "Furious Focus",
-      "purpose": "Eliminates Power Attack penalty on the single giant Vital Strike ooze slam"
+      "feat": "Power Attack",
+      "purpose": "Legal at BAB +4 (+9 damage with 1.5x sole natural slam scaling at BAB +9; full -3 penalty honestly applied)"
     },
     {
       "level": 7,
       "feat": "Natural Spell",
-      "purpose": "Casts Resinous Skin, Strong Jaw, Touch of Slime, Acid Pit, and Tar Pool while in Ooze form (Wild Shape unlocks at Cave Druid 6)"
+      "purpose": "Taken at exact Cave Druid 6 Wild Shape unlock (char level 7); casts Strong Jaw, Resinous Skin, Wall of Thorns, and Tar Pool in Ooze form"
     },
     {
       "level": 9,
       "feat": "Vital Strike",
-      "purpose": "Doubles Carnivorous Crystal 7d8 slam to 14d8 (28d8 with Strong Jaw) on a Standard Action, keeping Move Action free"
+      "purpose": "Doubles Carnivorous Crystal 7d8 slam to 14d8 zero-spell (28d8 with Strong Jaw) on a Standard Action, keeping Move Action free"
     },
     {
       "level": 11,
-      "feat": "Powerful Shape",
-      "purpose": "Treats Large Deathtrap Ooze or Ochre Jelly as Huge for CMB, CMD, and Grab/Constrict"
+      "feat": "Weapon Focus",
+      "purpose": "Weapon Focus (Slam): strict-RAW +1 attack replacing non-RAW Furious Focus (APG p. 161 FAQ excludes natural attacks)"
     }
   ],
   "skill_ranks": {
-    "Knowledge (dungeoneering)": 12,
-    "Knowledge (nature)": 12,
+    "Knowledge (dungeoneering)": 11,
+    "Knowledge (nature)": 11,
     "Perception": 12,
-    "Spellcraft": 12,
-    "Survival": 12
+    "Spellcraft": 11,
+    "Survival": 3
   },
   "items": [
     {
-      "name": "+1 Wild Dragonhide Breastplate",
-      "slot": "armor",
-      "cost_gp": 16700,
-      "base_enhancement": 1,
-      "special_equiv": 3,
-      "special_abilities": [
-        "Wild"
-      ],
-      "armor_weight": "medium",
-      "notes": "Nonmetal Druid-legal armor (+7 AC) retained in full while melded in Ooze Wild Shape"
+      "name": "Bracers of Armor +4",
+      "slot": "wrists",
+      "cost_gp": 16000,
+      "notes": "Constant passive +4 armor AC active while melded (CRB p. 212) without breaking Monk unarmored AC Bonus"
+    },
+    {
+      "name": "Monk's Robe",
+      "slot": "body",
+      "cost_gp": 13000,
+      "notes": "Constant passive +1 untyped AC and Touch AC while unarmored in Ooze form (no Druid's Vestment conflict; 3 x 9h = 27h/day Wild Shape already exceeds 24h)"
     },
     {
       "name": "Amulet of Mighty Fists (+1 Corrosive)",
@@ -117,16 +138,16 @@
       "special_abilities": [
         "Corrosive"
       ],
-      "notes": "Constant passive bonus active while melded (CRB p. 212): adds +1d6 acid damage to every Ooze slam and constrict"
+      "notes": "Constant passive bonus active while melded (CRB p. 212): adds +1d6 acid damage to every Ooze slam"
     },
     {
-      "name": "Belt of Giant Strength +4",
+      "name": "Belt of Giant Strength +2",
       "slot": "belt",
-      "cost_gp": 16000,
+      "cost_gp": 4000,
       "ability_bonuses": {
-        "str": 4
+        "str": 2
       },
-      "notes": "Constant passive Str 24 -> Str 28 (+9) in Medium Carnivorous Crystal or Str 30 (+10) in Large Deathtrap Ooze"
+      "notes": "Constant passive Str 20 -> Str 24 (+7) in Medium Carnivorous Crystal (upgrade to +4 Belt at L13)"
     },
     {
       "name": "Headband of Inspired Wisdom +4",
@@ -135,73 +156,74 @@
       "ability_bonuses": {
         "wis": 4
       },
-      "notes": "Constant passive Wis 20 (+5) for 6th-level Druid spells (DC 21) and Will save"
+      "notes": "Constant passive Wis 21 (+5) powering Monk AC/Touch AC, Will save, and 6th-level Druid spell DCs"
     },
     {
-      "name": "Cloak of Resistance +4",
+      "name": "Cloak of Resistance +5",
       "slot": "shoulders",
-      "cost_gp": 16000,
-      "notes": "Constant passive +4 resistance to all saves while melded"
+      "cost_gp": 25000,
+      "notes": "Constant passive +5 resistance to all saves while melded"
     },
     {
       "name": "Ring of Protection +2",
       "slot": "ring",
       "cost_gp": 8000,
-      "notes": "Constant passive +2 deflection AC while melded"
+      "notes": "Constant passive +2 deflection AC and Touch AC while melded"
     },
     {
       "name": "Dusty Rose Prism Ioun Stone",
       "slot": "slotless",
       "cost_gp": 5000,
-      "notes": "+1 insight AC (orbits outside Wild Shape meld)"
-    },
-    {
-      "name": "Druid's Vestment",
-      "slot": "body",
-      "cost_gp": 3750,
-      "notes": "+1 Wild Shape use/day (5 uses x 10 hours = 50 hours/day permanent ooze form)"
+      "notes": "+1 insight AC and Touch AC (orbits outside Wild Shape meld)"
     },
     {
       "name": "Lesser Metamagic Rod of Extend",
       "slot": "slotless",
       "cost_gp": 3000,
-      "notes": "Used before shifting to double Barkskin (+5 nat AC, 4 hrs) and Resinous Skin (DR 5/piercing, 4 hrs)"
+      "notes": "Used BEFORE shifting (never while melded) to double Barkskin (+4 nat AC, 3.6h) and Resinous Skin (DR 5/piercing, 3.6h)"
     },
     {
       "name": "Handy Haversack",
       "slot": "slotless",
       "cost_gp": 2000,
-      "notes": "Stores backup scrolls, wands, and components"
-    },
-    {
-      "name": "Cracked Dusty Rose Prism Ioun Stone",
-      "slot": "slotless",
-      "cost_gp": 500,
-      "notes": "+1 competence bonus to Initiative"
+      "notes": "Stores out-of-combat scrolls, wands, and components"
     }
   ],
+  "companion": {
+    "claimed_edl": 12,
+    "has_boon_companion": true,
+    "companion_int": 2,
+    "body_form": "quadruped"
+  },
+  "inherited_rule_claim": {
+    "is_polymorphed_melded_gear": true,
+    "claims_melded_armor_ac": false,
+    "claims_activated_melded_item": false,
+    "claims_continuous_non_armor_item": true,
+    "stacks_polymorph_with_enlarge_person": false
+  },
   "single_item_half_wbl_cap": true,
   "check_amf_no_gear": true,
   "combat_summary": {
-    "headline_metric": "24/7 Ooze Wild Shape (Crit/Sneak/Poison Immune) | 75.5 zero-spell DPR (127.8 Strong-Jawed 28d8 Vital Strike) | AC 26 + DR 5/piercing",
-    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; 117 HP in Large Deathtrap Ooze form)",
-    "ac": "26 in Carnivorous Crystal form (+7 Wild Breastplate, +5 Barkskin, +2 Ring, +1 Dex, +1 Ioun; Touch 14, Flat-Footed 25) + DR 5/piercing (Resinous Skin) + Crit/Sneak/Poison immunity",
-    "saves": "Fort +14, Ref +9, Will +18 (+2 vs oozes and aberrations)",
-    "initiative": "+8 (+1 Dex, +4 Improved Initiative, +2 Reactionary, +1 Cracked Dusty Rose)",
-    "ooze_forms": "Medium Carnivorous Crystal (Beast Shape III: +4 Str, Blindsense 30 ft, 7d8 slam -> 14d8 Vital Strike -> 28d8 Strong Jaw) | Large Deathtrap Ooze / Ochre Jelly (Beast Shape IV: +6 Str, -2 Dex, +2 Con, 10-ft reach, Blindsense 60 ft, Resist Acid 20, Grab + Constrict treated as Huge via Powerful Shape)",
-    "signature_ooze_spells": "Greater Magic Fang +3 (12h), Longstrider (12h), Barkskin +5 (4h Extended), Resinous Skin (4h Extended: DR 5/piercing + sticky weapon trap + +2 grapple), Air Walk (2h), Strong Jaw (12m), Touch of Slime (green slime Con drain), Acid Pit & Hungry Pit (Caves Subdomain), Tar Pool (6th), Wall of Thorns (5th)"
+    "headline_metric": "24/7 Unarmored Ooze (AC 30 / Touch 22, Sv +18/+14/+19) | 72.3 zero-spell / 115.5 Strong-Jaw DPR + Full-HD Companion",
+    "hp": "96 avg (10 + 11d8 + 24 Con + 12 FCB; backed by full 12-HD Animal Companion HP pool)",
+    "ac": "30 in Carnivorous Crystal form (+4 Bracers, +2 Dex, +5 Monk Wis, +1 Monk's Robe, +1 Dodge, +4 Extended Barkskin, +2 Ring, +1 Ioun; Touch 22, Flat-Footed 27) + DR 5/piercing (Resinous Skin) + Crit/Sneak/Poison immunity",
+    "saves": "Fort +18, Ref +14, Will +19 (+2 luck from Sacred Tattoo + Fate's Favored; +2 vs oozes and aberrations)",
+    "initiative": "+8 (+2 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "ooze_forms": "L11-12: Medium Carnivorous Crystal (Beast Shape III: +4 Str, Blindsense 30 ft, 7d8 slam -> 14d8 Vital Strike -> 28d8 Strong Jaw) | L13+: unlocks Large Deathtrap Ooze / Ochre Jelly (Beast Shape IV: +6 Str, -2 Dex, +2 Con, 10-ft reach, Blindsense 60 ft, Resist Acid 20, Grab + Constrict, paired with Powerful Shape at L13)",
+    "signature_ooze_spells": "Greater Magic Fang +2 (+3 at L13, 11-12h), Longstrider (11h), Barkskin +4 (+5 at L13, Extended), Resinous Skin (DR 5/piercing, Extended), Air Walk (110m), Strong Jaw (11m), Wall of Thorns (5th), Tar Pool & Sirocco (6th), Shapechange (9th at L18)"
   },
   "tactics": [
-    "Pre-buff before shifting using Lesser Extend Rod on Barkskin (+5 nat AC, 4 hrs) and Resinous Skin (DR 5/piercing + sticky weapon trap, 4 hrs), plus 12-hour Greater Magic Fang +3 and Longstrider, then enter 10-hour Ooze Wild Shape.",
-    "Default combat form is Medium Carnivorous Crystal: move freely with Air Walk or Tunnelrunner (squeeze through cracks with zero penalty) and strike as a Standard Action with Furious Focus + Vital Strike (75.5 expected DPR with zero spell slots spent; 127.8 DPR with Strong Jaw active).",
-    "Against casters, flyers, or Large/Huge grapplable foes, shift to Large Deathtrap Ooze (Beast Shape IV: Resist Acid 20, 10-ft reach, Blindsense 60 ft) and lock them down with Powerful Shape Grab + Constrict (+2 Resinous Skin grapple) or drop Acid Pit, Hungry Pit, Touch of Slime, and Tar Pool via Natural Spell."
+    "Pre-buff before shifting using Lesser Extend Rod on Barkskin (+4 nat AC, +5 at L13) and Resinous Skin (DR 5/piercing), plus 11-hour Greater Magic Fang and Longstrider, then enter 9-hour Ooze Wild Shape (3 uses/day = 27 hours/day permanent ooze).",
+    "Pair Medium Carnivorous Crystal with your full-HD Animal Companion (Badger, Boar, Giant Centipede, or Giant Gecko per APG p. 99) for permanent +2 flanking, opening with Air Walk or Wall of Thorns / Tar Pool at +8 Initiative and striking for 14d8/28d8 Vital Strike slams at AC 30 / Touch 22.",
+    "At Level 13 (Cave Druid 12), unlock Large Deathtrap Ooze (Beast Shape IV) + Powerful Shape + GMF +3; peak in melee at Level 15 with Improved Vital Strike (42d8 Strong Jaw = 163.1 DPR); pivot at Levels 18-20 into a crit/sneak/poison-immune 9th-level caster (Shapechange, Foresight, Polar Midnight) as single-slam melee hits the BAB +15 cap."
   ],
   "raw_notes": [
-    "Cave Druid (APG) Wild Shape gives 0 base natural armor in ooze form, which this build explicitly solves via +1 Wild Dragonhide Breastplate (+7 armor AC) and Extended Barkskin (+5 natural armor enhancement).",
-    "Strict RAW Polymorph discipline: Carnivorous Crystal form uses ONLY its base 7d8 slam (20/x2) plus Beast Shape III Blindsense 30 ft and Climb 10 ft; it intentionally does NOT claim illegal Supernatural Subsonic Hum, Crystallize, Razor Sharp 18-20 crit range, or Split.",
-    "Powerful Shape (Ultimate Magic FAQ) does NOT increase weapon damage dice; it applies strictly to CMB, CMD, carrying capacity, and size-dependent Grab/Constrict in Large Ooze form.",
-    "All worn combat gear provides constant passive bonuses (CRB p. 212) so every bonus remains active while melded in Ooze form without needing activated items like Boots of Speed.",
-    "Carnivorous Crystal has a sonic vulnerability on its base statblock; tables applying Beast Shape IV vulnerability inheritance to Beast Shape III should track sonic vulnerability in Crystal form and switch to Deathtrap Ooze vs sonic foes."
+    "Strict RAW Polymorph discipline (CRB p. 212): zero activated items (no Boots of Speed, no Sipping Jacket) are used while melded; every defensive and offensive item provides a constant passive bonus that remains active in Ooze form.",
+    "Strict RAW Natural Attack discipline (APG p. 161 FAQ): Furious Focus does NOT apply to natural slams; replaced with Weapon Focus (Slam) and full Power Attack penalty (-3) honestly subtracted.",
+    "Monk's Robe (body slot) replaces Druid's Vestment (no slot conflict) because Cave Druid 11 already provides 3 x 9h = 27h/day Wild Shape.",
+    "Level 1-20 Power Curve: Online at L1 (Monk Flurry + Wis AC) and L3 (full-HD Companion via Boon Companion, lifting L5 from 19.3% to 42.3% CR HP); Medium Ooze online at L11 (88.4% CR HP); Large Ooze + GMF +3 at L13; Melee Peak at L15 (Improved Vital Strike 42d8, 78.5% CR HP); Ooze melee plateaus L16-20 due to L12/L13 form cap and BAB +15 cap (missing Greater Vital Strike BAB +16), while 9th-level spells unlock at L18.",
+    "Pure-Class Alternative: Half-Orc Pure Cave Druid 12 (Neutral, Animal Companion, +1 Wild Dragonhide Breastplate) reaches Medium Ooze 1 level earlier (L10), Large Ooze 1 level earlier (L12), and 9th-level spells 1 level earlier (L17), trading away Monk Touch AC (16 vs 22) and Saves (+17/+13/+19 vs +18/+14/+19)."
   ],
   "original_book_verified": false,
   "verification": {
@@ -212,55 +234,55 @@
     "amf_no_gear_legal": true,
     "computed_bab": 9,
     "computed_saves": {
-      "fort": 8,
-      "ref": 4,
-      "will": 8
+      "fort": 9,
+      "ref": 5,
+      "will": 7
     },
-    "total_cost_gp": 102950,
+    "total_cost_gp": 108000,
     "wbl_cap_gp": 108000,
-    "max_single_item_gp": 16700,
+    "max_single_item_gp": 25000,
     "single_item_half_wbl_ok": true,
     "point_buy_verified": 20,
     "unsat_axioms": [],
-    "verified_at_commit": "01a7d04",
-    "verified_at_utc": "2026-12-07T17:06:53Z",
+    "verified_at_commit": "671897c",
+    "verified_at_utc": "2026-12-07T17:42:46Z",
     "original_book_verified": false
   },
   "value_evaluation": {
-    "overall_power_index": 62.68,
+    "overall_power_index": 69.33,
     "balance_band": "HEALTHY_TABLE_VIABLE",
-    "short_day_power_index": 62.68,
-    "normal_day_power_index": 62.68,
-    "grueling_crawl_power_index": 61.22,
-    "regime_volatility": 1.46,
+    "short_day_power_index": 69.33,
+    "normal_day_power_index": 69.33,
+    "grueling_crawl_power_index": 67.68,
+    "regime_volatility": 1.65,
     "endurance_archetype": "MODERATE_ATTRITION",
-    "gm_pacing_diagnosis": "Gradual daily attrition: Short 62.7 -> Normal 62.7 -> Grueling 61.2 (-1.5 pts across 32 rounds as short buffs or spell slots thin out).",
+    "gm_pacing_diagnosis": "Gradual daily attrition: Short 69.3 -> Normal 69.3 -> Grueling 67.7 (-1.6 pts across 32 rounds as short buffs or spell slots thin out).",
     "regimes": {
       "short_day": {
-        "power_index": 62.68,
+        "power_index": 69.33,
         "balance_band": "HEALTHY_TABLE_VIABLE",
-        "effective_dpr": 139.91,
-        "effective_ac": 26,
+        "effective_dpr": 124.74,
+        "effective_ac": 30,
         "effective_miss_chance": 0.0,
         "encounters_dry_of_primary": 0.0,
         "consumable_gp_burned": 0.0,
         "gp_burn_pct_of_loot": 0.0
       },
       "normal_day": {
-        "power_index": 62.68,
+        "power_index": 69.33,
         "balance_band": "HEALTHY_TABLE_VIABLE",
-        "effective_dpr": 139.91,
-        "effective_ac": 26,
+        "effective_dpr": 124.74,
+        "effective_ac": 30,
         "effective_miss_chance": 0.0,
         "encounters_dry_of_primary": 0.0,
         "consumable_gp_burned": 0.0,
         "gp_burn_pct_of_loot": 0.0
       },
       "grueling_crawl": {
-        "power_index": 61.22,
+        "power_index": 67.68,
         "balance_band": "HEALTHY_TABLE_VIABLE",
-        "effective_dpr": 111.23,
-        "effective_ac": 26,
+        "effective_dpr": 99.17,
+        "effective_ac": 30,
         "effective_miss_chance": 0.0,
         "encounters_dry_of_primary": 0.0,
         "consumable_gp_burned": 0.0,
@@ -268,12 +290,12 @@
       }
     },
     "axis_scores": {
-      "offense": 75.43,
-      "defense": 56.03,
-      "saves": 56.0,
-      "action_sustainability": 74.52,
+      "offense": 71.93,
+      "defense": 65.88,
+      "saves": 75.0,
+      "action_sustainability": 78.72,
       "economy_leverage": 50.0,
-      "versatility_resilience": 69.72
+      "versatility_resilience": 73.42
     },
     "floor_failures": [],
     "ceiling_breakouts": [],

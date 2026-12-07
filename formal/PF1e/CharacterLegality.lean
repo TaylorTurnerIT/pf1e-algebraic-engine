@@ -141,11 +141,26 @@ def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : Lis
        (c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk")) &&
       (!(c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk") || a.unchainedMonkCompatible)
 
+/-- Pathfinder Unchained base-class equivalence for dependent class-feature items
+    (e.g., Monk's Robe on Unchained Monk, Furious/Rage items on Unchained Barbarian). -/
+def unchainedBaseClassId : String → Option String
+  | "class:unchained_monk" => some "class:monk"
+  | "class:unchained_rogue" => some "class:rogue"
+  | "class:unchained_barbarian" => some "class:barbarian"
+  | "class:unchained_summoner" => some "class:summoner"
+  | _ => none
+
 /-- APG p. 71 (LEAN-CERTIFICATE-FEATURE-SPOOF closed): Base features are derived strictly from
     `catalogFeaturesForClass c.classId c.levels` inside the Lean kernel, NEVER trusting caller-supplied
     `c.grantedFeatures` strings! Unknown classes grant empty features. -/
 def derivedBaseFeatures (classes : List ClassLevelEntry) : List String :=
-  classes.foldl (fun acc c => if c.levels > 0 then acc ++ catalogFeaturesForClass c.classId c.levels else acc) []
+  classes.foldl (fun acc c =>
+    if c.levels > 0 then
+      let own := catalogFeaturesForClass c.classId c.levels
+      match unchainedBaseClassId c.classId with
+      | some baseCid => acc ++ own ++ catalogFeaturesForClass baseCid c.levels
+      | none => acc ++ own
+    else acc) []
 
 def hasActiveFeature (baseFeatures : List String) (archs : List ArchetypeSpec) (fid : String) : Bool :=
   baseFeatures.contains fid &&

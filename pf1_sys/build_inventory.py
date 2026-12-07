@@ -30,7 +30,9 @@ from pf1_sys.z3_legality_prover import (
     AlchemistBombClaim,
     BuildSpec,
     CombatRoutineClaim,
+    CompanionClaim,
     EquipmentClaim,
+    InheritedRuleClaim,
     MetamagicClaim,
     PF1Catalog,
     WBL_TABLE,
@@ -204,12 +206,22 @@ def entry_to_build_spec(
     if entry.get("alchemist_bomb_claim"):
         bomb_claim = AlchemistBombClaim(**entry["alchemist_bomb_claim"])
 
+    companion_claim = None
+    if entry.get("companion"):
+        companion_claim = CompanionClaim(**entry["companion"])
+
+    inherited_claim = None
+    if entry.get("inherited_rule_claim") and not strip_gear_for_amf:
+        inherited_claim = InheritedRuleClaim(**entry["inherited_rule_claim"])
+
     return BuildSpec(
         name=str(entry["name"]),
         level=int(entry["level"]),
         class_levels={k: int(v) for k, v in entry["class_levels"].items()},
+        class_progression=list(entry["class_progression"]) if entry.get("class_progression") else None,
         alignment=str(entry["alignment"]),
         race=str(entry["race"]),
+        alternate_racial_traits=list(entry.get("alternate_racial_traits") or []),
         archetypes=list(entry.get("archetypes") or []),
         base_abilities={k: int(v) for k, v in entry["base_abilities"].items()},
         gear_ability_bonuses={} if strip_gear_for_amf else {k: int(v) for k, v in (entry.get("gear_ability_bonuses") or {}).items()},
@@ -220,9 +232,11 @@ def entry_to_build_spec(
         drawbacks=list(entry.get("drawbacks") or []),
         skill_ranks={k: int(v) for k, v in (entry.get("skill_ranks") or {}).items()},
         items=items,
+        companion=companion_claim,
         combat_routine=combat_routine,
         metamagic_claims=metamagic_claims,
         alchemist_bomb_claim=bomb_claim,
+        inherited_rule_claim=inherited_claim,
         use_fractional_bonuses=bool(entry.get("use_fractional_bonuses", False)),
         single_item_half_wbl_cap=bool(entry.get("single_item_half_wbl_cap", False)),
         use_elephant_in_the_room=(_entry_ruleset(entry) == "elephant_in_the_room_2021"),

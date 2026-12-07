@@ -46,8 +46,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:48Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:35Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -148,8 +148,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:49Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:36Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -254,8 +254,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:51Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:38Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -361,8 +361,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:54Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:41Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -465,8 +465,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:55Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:42Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -528,29 +528,33 @@
     },
     {
       "build_id": "druid12_cave_ooze_shaper",
-      "name": "Living Crystalline & Acidic Ooze (Cave Druid 12)",
+      "name": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
       "category": "player_viable",
       "ruleset": "paizo_1pp",
-      "role": "24/7 Ooze Wild-Shaper / Vital-Strike Bruiser & Acid Controller",
+      "role": "24/7 Unarmored Ooze Wild-Shaper / Vital-Strike Tank, Flanker & 6th-Level Controller",
       "level": 12,
-      "race": "Human",
-      "alignment": "N",
+      "race": "Half-Orc",
+      "alignment": "LN",
       "class_levels": {
-        "class:druid": 12
+        "class:unchained_monk": 1,
+        "class:druid": 11
       },
       "tags": [
         "druid",
         "cave-druid",
+        "unchained-monk",
+        "half-orc",
+        "sacred-tattoo",
         "ooze",
         "wild-shape",
         "carnivorous-crystal",
-        "deathtrap-ooze",
+        "animal-companion",
+        "boon-companion",
         "vital-strike",
         "natural-spell",
-        "powerful-shape",
         "20-point-buy"
       ],
-      "headline_metric": "24/7 Ooze Wild Shape (Crit/Sneak/Poison Immune) | 75.5 zero-spell DPR (127.8 Strong-Jawed 28d8 Vital Strike) | AC 26 + DR 5/piercing",
+      "headline_metric": "24/7 Unarmored Ooze (AC 30 / Touch 22, Sv +18/+14/+19) | 72.3 zero-spell / 115.5 Strong-Jaw DPR + Full-HD Companion",
       "entry_path": "builds/entries/druid12_cave_ooze_shaper.json",
       "sheet_path": "builds/sheets/druid12_cave_ooze_shaper.md",
       "verification": {
@@ -561,55 +565,55 @@
         "amf_no_gear_legal": true,
         "computed_bab": 9,
         "computed_saves": {
-          "fort": 8,
-          "ref": 4,
-          "will": 8
+          "fort": 9,
+          "ref": 5,
+          "will": 7
         },
-        "total_cost_gp": 102950,
+        "total_cost_gp": 108000,
         "wbl_cap_gp": 108000,
-        "max_single_item_gp": 16700,
+        "max_single_item_gp": 25000,
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:58Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:46Z",
         "original_book_verified": false
       },
       "value_evaluation": {
-        "overall_power_index": 62.68,
+        "overall_power_index": 69.33,
         "balance_band": "HEALTHY_TABLE_VIABLE",
-        "short_day_power_index": 62.68,
-        "normal_day_power_index": 62.68,
-        "grueling_crawl_power_index": 61.22,
-        "regime_volatility": 1.46,
+        "short_day_power_index": 69.33,
+        "normal_day_power_index": 69.33,
+        "grueling_crawl_power_index": 67.68,
+        "regime_volatility": 1.65,
         "endurance_archetype": "MODERATE_ATTRITION",
-        "gm_pacing_diagnosis": "Gradual daily attrition: Short 62.7 -> Normal 62.7 -> Grueling 61.2 (-1.5 pts across 32 rounds as short buffs or spell slots thin out).",
+        "gm_pacing_diagnosis": "Gradual daily attrition: Short 69.3 -> Normal 69.3 -> Grueling 67.7 (-1.6 pts across 32 rounds as short buffs or spell slots thin out).",
         "regimes": {
           "short_day": {
-            "power_index": 62.68,
+            "power_index": 69.33,
             "balance_band": "HEALTHY_TABLE_VIABLE",
-            "effective_dpr": 139.91,
-            "effective_ac": 26,
+            "effective_dpr": 124.74,
+            "effective_ac": 30,
             "effective_miss_chance": 0.0,
             "encounters_dry_of_primary": 0.0,
             "consumable_gp_burned": 0.0,
             "gp_burn_pct_of_loot": 0.0
           },
           "normal_day": {
-            "power_index": 62.68,
+            "power_index": 69.33,
             "balance_band": "HEALTHY_TABLE_VIABLE",
-            "effective_dpr": 139.91,
-            "effective_ac": 26,
+            "effective_dpr": 124.74,
+            "effective_ac": 30,
             "effective_miss_chance": 0.0,
             "encounters_dry_of_primary": 0.0,
             "consumable_gp_burned": 0.0,
             "gp_burn_pct_of_loot": 0.0
           },
           "grueling_crawl": {
-            "power_index": 61.22,
+            "power_index": 67.68,
             "balance_band": "HEALTHY_TABLE_VIABLE",
-            "effective_dpr": 111.23,
-            "effective_ac": 26,
+            "effective_dpr": 99.17,
+            "effective_ac": 30,
             "effective_miss_chance": 0.0,
             "encounters_dry_of_primary": 0.0,
             "consumable_gp_burned": 0.0,
@@ -617,12 +621,12 @@
           }
         },
         "axis_scores": {
-          "offense": 75.43,
-          "defense": 56.03,
-          "saves": 56.0,
-          "action_sustainability": 74.52,
+          "offense": 71.93,
+          "defense": 65.88,
+          "saves": 75.0,
+          "action_sustainability": 78.72,
           "economy_leverage": 50.0,
-          "versatility_resilience": 69.72
+          "versatility_resilience": 73.42
         },
         "floor_failures": [],
         "ceiling_breakouts": [],
@@ -672,8 +676,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:29:59Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:47Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -775,8 +779,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:30:05Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:53Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -875,8 +879,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:30:06Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:54Z",
         "original_book_verified": false
       },
       "value_evaluation": {
@@ -985,8 +989,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 32,
         "unsat_axioms": [],
-        "verified_at_commit": "58dd871",
-        "verified_at_utc": "2026-12-07T08:30:07Z",
+        "verified_at_commit": "671897c",
+        "verified_at_utc": "2026-12-07T17:42:55Z",
         "original_book_verified": false
       },
       "value_evaluation": {

@@ -1164,14 +1164,14 @@ def _build_granular_equipment(
                 nat_amulet = b
                 break
 
-    # 7. Boots of Speed / Sipping Jacket
+    # 7. Boots of Speed / Sipping Jacket (CRB p. 212: activated items CANNOT be used while melded in polymorph!)
     has_boots = False
-    if genome.boots_of_speed and wkind not in ("spells", "divine_spells"):
+    if genome.boots_of_speed and wkind not in ("spells", "divine_spells", "natural_ooze"):
         if try_add(EquipmentClaim("Boots of Speed", "feet", 12000), perm_budget):
             has_boots = True
 
     has_sipping = False
-    if genome.consumable_strategy in ("aa_potion_vault", "one_shot_potion_spam"):
+    if genome.consumable_strategy in ("aa_potion_vault", "one_shot_potion_spam") and wkind != "natural_ooze":
         if try_add(EquipmentClaim("Sipping Jacket", "chest", 5000), wbl_cap):
             has_sipping = True
 
@@ -1487,7 +1487,7 @@ def _evaluate_combat_and_value(
 
     # Rage uptime weighting for 1-level Barbarian dips (CRB p. 32: CANNOT cast spells while raging!)
     is_caster_combat_chassis = genome.chassis in (
-        "magus_kensai", "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed",
+        "magus_kensai", "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed", "druid_cave_ooze",
     )
     rage_rounds_total = (
         (4 + max(0, mods["con"]) + 2 * max(0, barb_lvl - 1) + (6 if "Extra Rage" in feats else 0))
@@ -1552,7 +1552,15 @@ def _evaluate_combat_and_value(
         dex_cap = 99
     dex_to_ac = min(dex_cap, mods["dex"])
     canny_int_ac = min(main_lvl, max(0, mods["int"])) if genome.chassis == "magus_kensai" else 0
-    monk_wis_ac = (max(0, mods["wis"]) + max(0, main_lvl // 4)) if genome.chassis == "monk_zen_archer" else 0
+    has_std_monk = (
+        ("class:monk" in clvls or "class:unchained_monk" in clvls)
+        and not monk_sf
+        and armor_item is None
+    )
+    monk_wis_ac = (
+        (max(0, mods["wis"]) + max(0, main_lvl // 4)) if genome.chassis == "monk_zen_archer"
+        else (max(0, mods["wis"]) if has_std_monk else 0)
+    )
     scaled_cha_ac = max(0, mods["cha"]) if monk_sf and armor_item is None else 0
     # Strict A_STACKING_01: Amulet of Natural Armor and Barkskin do NOT stack
     barkskin_enh = 5 if (econ["has_barkskin"] or (genome.chassis == "druid_cave_ooze" and main_lvl >= 10)) else 0

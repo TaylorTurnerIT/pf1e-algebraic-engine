@@ -1722,6 +1722,7 @@ class InheritedRuleClaim:
     # Polymorph Melded Gear
     is_polymorphed_melded_gear: bool = False
     claims_melded_armor_ac: bool = False
+    claims_activated_melded_item: bool = False
     claims_continuous_non_armor_item: bool = False
     stacks_polymorph_with_enlarge_person: bool = False
 
@@ -2274,7 +2275,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     base_feature_min_lvl: Dict[str, Tuple[str, int]] = {}
     for cid, crec in resolved_classes.items():
         for fobj in crec.get("features", []):
-            base_feature_min_lvl[fobj["id"]] = (cid, int(fobj.get("min_level", 1)))
+            ml_f = int(fobj.get("min_level", 1))
+            base_feature_min_lvl[fobj["id"]] = (cid, ml_f)
+            # Generalized Pathfinder Unchained feature equivalence (Unchained Monk/Rogue/Barbarian/Summoner
+            # count as their base class for dependent items unless an archetype replaces the feature!)
+            if cid.startswith("class:unchained_"):
+                base_slug = cid.split("class:unchained_", 1)[1]
+                f_parts = fobj["id"].split(":")
+                if len(f_parts) == 3:
+                    alias_fid = f"class_feature:{base_slug}:{f_parts[2]}"
+                    base_feature_min_lvl.setdefault(alias_fid, (cid, ml_f))
 
     # A_ARCH_01: Optional archetype swaps (e.g. Qinggong Monk) must satisfy base feature min_level and swappable list
     for arec in resolved_archs:
@@ -5435,6 +5445,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_ATTACK_ECONOMY_01",
                 "Furious Focus Power Attack penalty exemption requires owning Furious Focus feat (APG p. 161).",
             )
+            ff_valid_grip = (cr.has_manufactured or cr.total_natural_attacks == 0) and (
+                cr.weapon_grip not in ("light", "natural", "one_handed_one_hand")
+            )
+            track_bool(
+                ff_valid_grip,
+                "A_ATTACK_ECONOMY_01",
+                f"Furious Focus requires wielding a two-handed weapon (or one-handed in two hands), not natural/light attacks (has_manufactured={cr.has_manufactured}, weapon_grip='{cr.weapon_grip}'; APG p. 161 FAQ).",
+            )
         if cr.manyshot_extra_arrows > 0:
             track(
                 z3.BoolVal(cr.manyshot_extra_arrows <= 1 and cr.action_kind == "full_attack" and "manyshot" in spec_feat_lowers),
@@ -6117,12 +6135,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "Wands use the wand's fixed caster level and minimum ability DC, not the wielder's CL/DC (CRB p. 459, p. 496).",
                 )
 
-            # 6. Polymorph Melded Gear
+            # 6. Polymorph Melded Gear (CRB p. 211-212)
             if irc.is_polymorphed_melded_gear:
                 track(
                     z3.Not(z3.BoolVal(irc.claims_melded_armor_ac)),
                     "A_INHERIT_01",
                     "Armor and shields melded into a polymorphed form lose their AC and enhancement bonuses (CRB p. 211-212).",
+                )
+                track(
+                    z3.Not(z3.BoolVal(irc.claims_activated_melded_item)),
+                    "A_INHERIT_01",
+                    "Items requiring activation (e.g., Boots of Speed, Sipping Jacket, rods, wands, potions) cannot be activated while melded in a polymorphed form (CRB p. 212).",
                 )
                 track(
                     z3.Not(z3.BoolVal(irc.stacks_polymorph_with_enlarge_person)),
@@ -6593,6 +6616,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             for cid, lvl in norm_levels.items():
                 crec = resolved_classes[cid]
                 granted = [fobj["id"] for fobj in crec.get("features", []) if int(fobj.get("min_level", 1)) <= lvl]
+                if cid.startswith("class:unchained_"):
+                    base_slug = cid.split("class:unchained_", 1)[1]
+                    for fobj in crec.get("features", []):
+                        if int(fobj.get("min_level", 1)) <= lvl:
+                            f_parts = fobj["id"].split(":")
+                            if len(f_parts) == 3:
+                                alias_fid = f"class_feature:{base_slug}:{f_parts[2]}"
+                                if alias_fid not in granted:
+                                    granted.append(alias_fid)
                 br_raw = (crec.get("bab_rate") or "med").lower()
                 lean_br = ".full" if br_raw in ("full", "high") else (".low" if br_raw in ("low", "half") else ".med")
                 lean_class_entries.append({
