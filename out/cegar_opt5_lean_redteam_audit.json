@@ -1,0 +1,3275 @@
+{
+  "audit": "CEGAR_Auditor_5_Lean4_RedTeam_Soundness_And_Vacuity",
+  "lean_scope": "formal/PF1e/*.lean + formal/Main.lean + formal/AxiomAudit.lean",
+  "theorem_inventory_summary": {
+    "total_exported_theorems": 150,
+    "total_private_helper_theorems": 9,
+    "classification_counts": {
+      "universal_quantified_invariant": 89,
+      "finite_case_or_decide_witness": 46,
+      "tautological_or_thin_wrapper": 15
+    },
+    "by_file": {
+      "formal/PF1e/AbilityTypes.lean": {
+        "total": 8,
+        "universal_quantified_invariant": 0,
+        "finite_case_or_decide_witness": 8,
+        "tautological_or_thin_wrapper": 0
+      },
+      "formal/PF1e/BonusAlgebra.lean": {
+        "total": 15,
+        "universal_quantified_invariant": 14,
+        "finite_case_or_decide_witness": 0,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/CharacterLegality.lean": {
+        "total": 18,
+        "universal_quantified_invariant": 7,
+        "finite_case_or_decide_witness": 11,
+        "tautological_or_thin_wrapper": 0
+      },
+      "formal/PF1e/CombatRules.lean": {
+        "total": 14,
+        "universal_quantified_invariant": 9,
+        "finite_case_or_decide_witness": 4,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/FeatSchedule.lean": {
+        "total": 8,
+        "universal_quantified_invariant": 6,
+        "finite_case_or_decide_witness": 1,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/InheritedRules.lean": {
+        "total": 12,
+        "universal_quantified_invariant": 3,
+        "finite_case_or_decide_witness": 6,
+        "tautological_or_thin_wrapper": 3
+      },
+      "formal/PF1e/MultiBody.lean": {
+        "total": 12,
+        "universal_quantified_invariant": 5,
+        "finite_case_or_decide_witness": 6,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/PowerAlgebra.lean": {
+        "total": 9,
+        "universal_quantified_invariant": 8,
+        "finite_case_or_decide_witness": 1,
+        "tautological_or_thin_wrapper": 0
+      },
+      "formal/PF1e/RuleOverride.lean": {
+        "total": 6,
+        "universal_quantified_invariant": 5,
+        "finite_case_or_decide_witness": 1,
+        "tautological_or_thin_wrapper": 0
+      },
+      "formal/PF1e/Tier2Systems.lean": {
+        "total": 10,
+        "universal_quantified_invariant": 5,
+        "finite_case_or_decide_witness": 4,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/Tier3Systems.lean": {
+        "total": 12,
+        "universal_quantified_invariant": 11,
+        "finite_case_or_decide_witness": 0,
+        "tautological_or_thin_wrapper": 1
+      },
+      "formal/PF1e/Tier4Systems.lean": {
+        "total": 12,
+        "universal_quantified_invariant": 9,
+        "finite_case_or_decide_witness": 0,
+        "tautological_or_thin_wrapper": 3
+      },
+      "formal/PF1e/Tier5Unified.lean": {
+        "total": 10,
+        "universal_quantified_invariant": 7,
+        "finite_case_or_decide_witness": 0,
+        "tautological_or_thin_wrapper": 3
+      },
+      "formal/Main.lean": {
+        "total": 4,
+        "universal_quantified_invariant": 0,
+        "finite_case_or_decide_witness": 4,
+        "tautological_or_thin_wrapper": 0
+      }
+    }
+  },
+  "axiom_audit": {
+    "axiom_audit_returncode": 0,
+    "printed_axioms_count": 150,
+    "missing_from_axiom_audit": [],
+    "extra_in_axiom_audit": [],
+    "sorryAx_count": 0,
+    "uses_only_standard_axioms": true
+  },
+  "vacuity_audit": {
+    "implication_theorems_checked": 81,
+    "vacuously_true_theorems_found": 0,
+    "theorems_with_unused_params_or_hypotheses": [
+      {
+        "name": "actual_size_spells_never_stack",
+        "file": "formal/PF1e/CombatRules.lean",
+        "line": 99
+      },
+      {
+        "name": "effective_size_effects_never_stack",
+        "file": "formal/PF1e/CombatRules.lean",
+        "line": 105
+      },
+      {
+        "name": "kineticist_nonlethal_ko_threshold",
+        "file": "formal/PF1e/Tier5Unified.lean",
+        "line": 79
+      },
+      {
+        "name": "campaign_prior_convex_ev_bounds",
+        "file": "formal/PF1e/Tier5Unified.lean",
+        "line": 176
+      }
+    ],
+    "note": "Every implication theorem across all 150 exported theorems has a non-empty satisfying witness (0 vacuous contradictions), though 4 theorems discard `_`-prefixed or unused hypotheses."
+  },
+  "findings_summary": {
+    "total_findings": 19,
+    "by_severity": {
+      "critical": 7,
+      "high": 8,
+      "medium": 3,
+      "low": 1
+    }
+  },
+  "ranked_findings": [
+    {
+      "id": "CRACK-01",
+      "severity": "critical",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "57-81, 306",
+      "lean_symbols": [
+        "ClassLevelEntry.alignmentReq",
+        "buildCertificateLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1401-1414",
+      "title": "Caller-spoofable `ClassLevelEntry.alignmentReq` allows Chaotic Evil Paladin + Barbarian multiclass",
+      "raw_citation": "CRB p. 60 (Paladin must be Lawful Good); CRB p. 31 (Barbarian must be non-lawful).",
+      "description": "`GeneratedClassFeatures.ClassCatalogEntry` stores `babRate`, `isPrestige`, `maxLevel`, and `features`, but omits `alignmentReq`. `buildCertificateLegal` trusts caller-supplied `c.alignmentReq` directly, so passing `alignmentReq := .any` lets a Chaotic Evil Paladin (or Paladin + Barbarian) pass the Lean kernel.",
+      "falsifying_counterexample": {
+        "lean_probe": "cePaladin (alignment := .CE, classId := \"class:paladin\", alignmentReq := .any)",
+        "lean_kernel_accepted_illegal_build": true
+      },
+      "wave2_upgrade": "Add `alignmentReq : AlignmentReq` to `ClassCatalogEntry` in `GeneratedClassFeatures.lean` (populated from `classes.jsonl`), add `resolvedAlignmentReq` in `CharacterLegality.lean`, and prove `spoofed_paladin_alignment_rejected`."
+    },
+    {
+      "id": "CRACK-02",
+      "severity": "critical",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "278-318",
+      "lean_symbols": [
+        "BuildCertificate.prestigeEntries",
+        "buildCertificateLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1246, 1578-1763",
+      "title": "Prestige entry checks are uncoupled from `classLevels`, and duplicate `ClassLevelEntry` rows bypass prestige `maxLevel`",
+      "raw_citation": "CRB p. 374-390 (Prestige classes require meeting entry prerequisites and cap at maxLevel 10).",
+      "description": "`buildCertificateLegal` never checks `noDupList (activeClasses.map (\u00b7.classId))` and never checks that every prestige class with `levels > 0` in `classLevels` has a corresponding entry in `prestigeEntries`. Passing two `class:eldritch_knight` entries of 10 levels each with `prestigeEntries := []` makes a level-20 Eldritch Knight legal.",
+      "falsifying_counterexample": {
+        "lean_probe": "fakeEK (2x class:eldritch_knight lvl 10 = L20 EK, 0 base classes, prestigeEntries := [])",
+        "lean_kernel_accepted_illegal_build": true
+      },
+      "wave2_upgrade": "Enforce `noDupList (activeClasses.map (\u00b7.classId))` and require every prestige `ClassLevelEntry` with `levels > 0` to match a verified `PrestigeEntryData` linked to `classLevels` and `scheduledFeats`, plus chronological pre-entry validation."
+    },
+    {
+      "id": "CRACK-03",
+      "severity": "critical",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "182-209",
+      "lean_symbols": [
+        "PrestigeEntryData",
+        "prestigeEntryLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1641-1657",
+      "title": "`prestigeEntryLegal` bypasses skill-rank verification when `buildSkillRanks := []`, and ignores `hasSlaOnly`/`preEntryBab`/`preEntryHitDice`",
+      "raw_citation": "CRB p. 374 (Prestige class skill rank prerequisites must actually be trained).",
+      "description": "Line 206 writes `(p.buildSkillRanks.isEmpty || lookupSkillRank p.buildSkillRanks sk >= reqR)`, so omitting `buildSkillRanks` skips skill verification completely. By contrast, `z3_legality_prover.py:1641` explicitly forbids omitted skill ranks (`actual_r = int(spec.skill_ranks.get(sk_name, 0))`). Additionally, `prestigeEntryLegal` never reads `p.hasSlaOnly`, `p.preEntryBab`, or `p.preEntryHitDice`.",
+      "falsifying_counterexample": {
+        "lean_probe": "prestigeEntryLegal .N 5 5 { requiredSkillRanks := [(\"spellcraft\", 5)], buildSkillRanks := [] }",
+        "lean_kernel_accepted_zero_skills": true
+      },
+      "wave2_upgrade": "Remove `p.buildSkillRanks.isEmpty ||` from `prestigeEntryLegal`, require `p.hasTrueSpellLevel && !p.hasSlaOnly` or tie `hasTrueSpellLevel` to non-prestige casting classes, and prove `omitted_skill_ranks_rejected`."
+    },
+    {
+      "id": "CRACK-04",
+      "severity": "critical",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/Tier3Systems.lean; formal/PF1e/MultiBody.lean",
+      "line_numbers": "Tier3Systems.lean:64-65; MultiBody.lean:54-58",
+      "lean_symbols": [
+        "unchainedEvolutionPool",
+        "eidolonBuildLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:397-400, 2336-2340",
+      "title": "`unchainedEvolutionPool` (`lvl - lvl / 4`) disagrees with Pathfinder Unchained Table 1-6 & Z3 at 18/20 levels, and `eidolonBuildLegal` ignores `isUnchained` for EP cap",
+      "raw_citation": "Pathfinder Unchained p. 26 Table 1-6 (Unchained Eidolon Base Evolution Pool: 3 at L1 up to 15 at L17-20).",
+      "description": "`Tier3Systems.unchainedEvolutionPool` uses `lvl - lvl / 4`, yielding 1 at L1, 3 at L4, 8 at L10, 14 at L18\u2014disagreeing with Pathfinder Unchained Table 1-6 and `z3_legality_prover.py:397-400` at 18 out of 20 levels (L1..L18). Worse, `MultiBody.eidolonBuildLegal` checks `eidolonApgEvolutionPool` (14 EP at L10, 26 at L20) even when `e.isUnchained = true`, and ignores Master Summoner's half-level Eidolon EP reduction.",
+      "falsifying_counterexample": {
+        "mismatched_level_count": 18,
+        "sample_mismatches": [
+          {
+            "level": 1,
+            "lean_ep": 1,
+            "z3_raw_ep": 3
+          },
+          {
+            "level": 2,
+            "lean_ep": 2,
+            "z3_raw_ep": 4
+          },
+          {
+            "level": 3,
+            "lean_ep": 3,
+            "z3_raw_ep": 5
+          },
+          {
+            "level": 4,
+            "lean_ep": 3,
+            "z3_raw_ep": 5
+          },
+          {
+            "level": 5,
+            "lean_ep": 4,
+            "z3_raw_ep": 6
+          },
+          {
+            "level": 6,
+            "lean_ep": 5,
+            "z3_raw_ep": 7
+          }
+        ],
+        "unchained_l10_14ep_accepted_by_eidolonBuildLegal": true
+      },
+      "wave2_upgrade": "Replace `lvl - lvl / 4` in `Tier3Systems.unchainedEvolutionPool` with the exact 20-entry Unchained Table 1-6 lookup matching `EIDOLON_UNCHAINED_EVOLUTION_POOL`, and route `MultiBody.eidolonBuildLegal` through it when `e.isUnchained = true` (plus Master Summoner half-level cap)."
+    },
+    {
+      "id": "CRACK-05",
+      "severity": "critical",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/Tier4Systems.lean",
+      "line_numbers": "55-57",
+      "lean_symbols": [
+        "maxBurnPerRound",
+        "kineticist_burn_round_and_daily_caps"
+      ],
+      "python_counterpart": "engine/occult_kineticist.py:63; pf1_sys/z3_legality_prover.py:2627-2628",
+      "title": "`maxBurnPerRound 20` evaluates to `6` instead of `7` (`(20 - 6) / 3 = 4`, `2 + 4 = 6`), breaking OA Table 1-1 & Python parity",
+      "raw_citation": "Occult Adventures p. 10-11 Table 1-1 (Kineticist max burn per round is 6 at L18-19 and 7 at L20).",
+      "description": "`Tier4Systems.maxBurnPerRound` computes `if lvl < 6 then 1 else min 7 (2 + (lvl - 6) / 3)`. At `lvl = 20`, `2 + (20 - 6) / 3 = 2 + 4 = 6`, so the cap never reaches 7 in `1..20`. Both `engine/occult_kineticist.py:63` and `pf1_sys/z3_legality_prover.py:2628` return `7` at level 20.",
+      "falsifying_counterexample": {
+        "lean_maxBurnPerRound_20": 6,
+        "python_occult_kineticist_20": 7,
+        "lean_theorem_maxBurnPerRound_20_eq_6_proved": true
+      },
+      "wave2_upgrade": "Fix `maxBurnPerRound` to return `7` for `lvl >= 20` (and add `lvl >= 1` guard in `kineticistTurnLegal`), and prove `maxBurnPerRound 20 = 7` explicitly."
+    },
+    {
+      "id": "CRACK-06",
+      "severity": "critical",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/BonusAlgebra.lean",
+      "line_numbers": "101-106, 256-263",
+      "lean_symbols": [
+        "sumPenaltiesFor",
+        "penalties_always_stack",
+        "resolveLedger"
+      ],
+      "python_counterpart": "pf1_sys/rules_compiler.py:147-153",
+      "title": "`sumPenaltiesFor` & `penalties_always_stack` stack penalties from the SAME named source, violating CRB p. 208 and diverging from `BonusLedger`",
+      "raw_citation": "CRB p. 208 (Penalties from different sources stack, but penalties from the same source do not stack).",
+      "description": "`BonusAlgebra.sumPenaltiesFor` sums every entry with `value < 0` unconditionally, and `penalties_always_stack` claims even same-source penalties (`s1 = s2`) sum to `a + b` (e.g., two `-4` penalties from `Ray of Enfeeblement` = `-8`). `pf1_sys/rules_compiler.py:148-153` explicitly deduplicates same-source penalties via `min(vals)` (`-4`).",
+      "falsifying_counterexample": {
+        "lean_same_source_two_minus4": -8,
+        "python_BonusLedger_same_source_two_minus4": -4.0
+      },
+      "wave2_upgrade": "Model `negativeBucketsFor` keyed by `(source, abilityDerivation)` taking `min` per source and summing across distinct sources, replacing `penalties_always_stack` with `penalties_different_sources_stack` and `same_source_penalty_takes_worst`."
+    },
+    {
+      "id": "CRACK-08",
+      "severity": "critical",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "166-167, 298-318",
+      "lean_symbols": [
+        "traitsLegal",
+        "buildCertificateLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1850-1916, 2028-2033",
+      "title": "`buildCertificateLegal` allows 10 traits (missing 2-trait cap) and ignores `FeatSchedule` slot budget, `requiredBab`, and `requiredBaseAbility`",
+      "raw_citation": "APG p. 326 / UC p. 65 (max 2 traits, or 3 with 1 drawback); CRB p. 30, 112 (feat slot counts, BAB, ability prereqs).",
+      "description": "`traitsLegal` only checks distinct trait IDs and distinct categories, never enforcing `traits.length <= 2` (or `<= 3` with 1 drawback). Furthermore, `buildCertificateLegal` never calls `FeatSchedule.featScheduleLegal`\u2014it ignores `f.requiredBab`, `f.requiredBaseAbility`, and the level-by-level feat slot budget, allowing a Level 1 Wizard with 4 feats requiring BAB +16 and Str 25 plus 10 traits.",
+      "falsifying_counterexample": {
+        "lean_probe": "tenTraitOverfeatedWiz (L1 Wizard, 10 traits, 4 feats needing BAB +16 / Stat 25)",
+        "lean_kernel_accepted_illegal_build": true
+      },
+      "wave2_upgrade": "Wire `drawbackCount` and `maxTraitsAllowed` into `BuildCertificate`, and enforce `featsTakenByLevel`, `requiredBab <= babAtLevel`, and `requiredBaseAbility <= baseAbilityAtLevel` inside `buildCertificateLegal`."
+    },
+    {
+      "id": "CRACK-07",
+      "severity": "high",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/BonusAlgebra.lean",
+      "line_numbers": "74-80, 227-240",
+      "lean_symbols": [
+        "bonusBucketOf",
+        "same_ability_untyped_never_stacks"
+      ],
+      "python_counterpart": "pf1_sys/rules_compiler.py:155-165",
+      "title": "Same-source untyped bonuses stack in `bonusBucketOf` when one has `.untypedAbilityMod` and another has `.none`",
+      "raw_citation": "CRB p. 208 (Bonuses from the same source never stack, even untyped) & FAQ #v5748eaic9sgk.",
+      "description": "`bonusBucketOf` maps `.untypedAbilityMod ab` to `.untypedAbility ab` and `.none` to `.stackingSource btype source`, discarding `source` for `.untypedAbilityMod`. Thus two untyped bonuses from the EXACT same `source` (`\"Monk_AC\"`) or an untyped ability bonus + dodge ability bonus collide or bypass same-source deduplication. In addition, `inherent_ability_bonus_capped_at_five` only proves the `+5` cap on a 1-element list.",
+      "falsifying_counterexample": {
+        "lean_same_source_monk_ac_plus_4_and_4": 8
+      },
+      "wave2_upgrade": "Enforce BOTH same-source deduplication AND same-ability untyped deduplication (e.g., reject or merge conflicting buckets sharing `source`), and generalize `inherent_ability_bonus_capped_at_five` to arbitrary lists."
+    },
+    {
+      "id": "CRACK-09",
+      "severity": "high",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "112-126",
+      "lean_symbols": [
+        "archetypePairLegal",
+        "archetypesMatchSelectedClasses"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1313-1355",
+      "title": "`archetypePairLegal` compares `a1.baseClass != a2.baseClass` case-sensitively and ignores `baseClassId` and Unchained Monk compatibility",
+      "raw_citation": "APG p. 71 (Archetype stacking); Pathfinder Unchained p. 14 FAQ (Core Monk archetypes vs Unchained Monk).",
+      "description": "`archetypePairLegal` treats two archetypes with `baseClass := \"Monk\"` and `\"monk\"` (or `baseClassId := \"class:unchained_monk\"`) as belonging to different classes, bypassing overlap detection even when both replace `flurry_of_blows`. It also omits `z3_legality_prover.py:1315-1321`'s `unchained_monk_compatible` check (`A_ARCH_03`).",
+      "falsifying_counterexample": {
+        "lean_probe": "archetypePairLegal with baseClass 'Monk' vs 'monk' both replacing flurry_of_blows",
+        "lean_kernel_accepted_conflict": true
+      },
+      "wave2_upgrade": "Normalize/compare canonical `baseClassId` (falling back to lowercased `baseClass`) in `archetypePairLegal`, and enforce `unchained_monk_compatible` when attached to `class:unchained_monk`."
+    },
+    {
+      "id": "CRACK-10",
+      "severity": "high",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/InheritedRules.lean",
+      "line_numbers": "113-117, 257-262",
+      "lean_symbols": [
+        "unarmedAcceptsMagicWeapon",
+        "monk_unarmed_accepts_both_magic_weapon_and_magic_fang"
+      ],
+      "python_counterpart": "engine/inherited_rules.py:253, 753-796",
+      "title": "Direct Lean <-> Python contradiction on `Magic Weapon` for non-Monk unarmed strikes",
+      "raw_citation": "CRB p. 308 (Magic Weapon: 'You can't cast this spell on a natural weapon, such as an unarmed strike'); CRB p. 57 (Monk exception).",
+      "description": "`InheritedRules.lean:114, 261` proves `unarmedAcceptsMagicWeapon false = false` (matching CRB p. 308), whereas `engine/inherited_rules.py:253` sets `BASE_UNARMED_MAGIC_WEAPON_LEGAL = True` so `resolve_unarmed_strike_rule(is_monk=False).magic_weapon_legal` returns `True`.",
+      "falsifying_counterexample": {
+        "lean_unarmedAcceptsMagicWeapon_false": false,
+        "python_resolve_unarmed_strike_rule_false_magic_weapon_legal": true
+      },
+      "wave2_upgrade": "Align `engine/inherited_rules.py:253` with CRB p. 308 (`False` by default, overridden to `True` for Monk), or document and reconcile both with `pf1_sys/z3_legality_prover.py`."
+    },
+    {
+      "id": "CRACK-11",
+      "severity": "high",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/InheritedRules.lean",
+      "line_numbers": "149-153, 292-305",
+      "lean_symbols": [
+        "weaponBonusAppliesToManeuver",
+        "maneuver_weapon_bonus_restricted_to_weapon_maneuvers"
+      ],
+      "python_counterpart": "engine/inherited_rules.py:337-345; engine/maneuvers.py:53; pf1_sys/z3_legality_prover.py:2882",
+      "title": "`weaponBonusAppliesToManeuver` rejects `hasTrait = true` for `bullRush`/`overrun`/`steal`/`dirtyTrick`/`reposition`, contradicting all 3 Python modules",
+      "raw_citation": "CRB p. 198; Paizo Combat Maneuver FAQ; Ultimate Equipment (weapon maneuver qualities apply weapon bonuses to matching maneuvers).",
+      "description": "`InheritedRules.lean:153` hardcodes `.bullRush | .overrun | .steal | .dirtyTrick | .reposition => false` regardless of `hasTrait`, whereas `engine/inherited_rules.py:337`, `engine/maneuvers.py:53`, and `pf1_sys/z3_legality_prover.py:2882` ALL allow weapon-specific bonuses on any maneuver when `weapon_has_matching_maneuver_quality=True`.",
+      "falsifying_counterexample": {
+        "lean_weaponBonusAppliesToManeuver_bullRush_true": false,
+        "python_inherited_rules_bull_rush_with_quality": true,
+        "python_maneuvers_effective_cmb": 14
+      },
+      "wave2_upgrade": "Update `weaponBonusAppliesToManeuver m hasTrait` to `hasTrait || match m with | .trip | .disarm | .sunder => true | _ => false` (or model `usesWeapon : Bool` separately from `hasManeuverQuality : Bool`)."
+    },
+    {
+      "id": "CRACK-12",
+      "severity": "high",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/CombatRules.lean",
+      "line_numbers": "44-61",
+      "lean_symbols": [
+        "limbExclusivityLegal",
+        "naturalAttackStrMultPct"
+      ],
+      "python_counterpart": "engine/sim.py:1598-1628",
+      "title": "`limbExclusivityLegal` fails to mark `.manufactured` limbs in `routine` as occupied, and `CombatRules.lean` omits Power Attack/Piranha Strike & Lance rules",
+      "raw_citation": "CRB p. 302 (A limb holding a manufactured weapon cannot make a natural attack); CRB p. 131 / UC p. 113.",
+      "description": "`CombatRules.limbExclusivityLegal` only checks `!occupiedLimbs.contains a.limbId` against a static caller list, never collecting `limbId` from `.manufactured` attacks in `routine` itself (unlike `engine/sim.py:1599-1607`) and never forbidding duplicate natural attacks on the same limb. Additionally, `naturalAttackStrMultPct` ignores two-handed 1.5x Str, off-hand 0.5x Str, Lance mounted one-handed vs two-handed Str, and Power Attack / Piranha Strike mutual exclusion.",
+      "falsifying_counterexample": {
+        "lean_probe": "limbExclusivityLegal [] [manufactured right_hand, naturalPrimary right_hand]",
+        "lean_kernel_accepted_conflict": true
+      },
+      "wave2_upgrade": "Derive `effOccupied := occupiedLimbs ++ manufacturedLimbs routine` inside `limbExclusivityLegal`, enforce `noDupList` on natural attack limbs, and model Power Attack vs Piranha Strike + two-handed/off-hand/Lance Str multipliers."
+    },
+    {
+      "id": "CRACK-13",
+      "severity": "high",
+      "category": "missing_pf1e_mechanic",
+      "lean_file": "formal/PF1e/Tier4Systems.lean; formal/PF1e/Tier5Unified.lean",
+      "line_numbers": "Tier4Systems.lean:98-116, 183-226; Tier5Unified.lean:62-70",
+      "lean_symbols": [
+        "targetsTouchAC",
+        "effectiveMisfireRange",
+        "kineticistTotalNetBurn",
+        "effectiveRoll",
+        "mythic_reactive_surge_strictly_improves_miss_window"
+      ],
+      "python_counterpart": "engine/mythic_and_pools.py:215, 430-450; engine/sim.py:434, 770-776",
+      "title": "Tier 4/5 omits Firearm reload economy, Alchemical Cartridge +1 misfire, max range (`5x`/`10x`), Gather Power free-hand/action cap, and Nat-1 Surge immunity",
+      "raw_citation": "UC pp. 136-141 (Firearm range/reload/cartridges); OA p. 11 (Gather Power both hands free + max -3); MA p. 15 & CRB (Nat 1 auto-fails).",
+      "description": "1) `Tier4Systems.targetsTouchAC` has no max range check (`5*inc` early, `10*inc` advanced) or `-2` range penalty; 2) `effectiveMisfireRange` ignores Alchemical Cartridges (`+1` misfire, faster reload) and reload action economy; 3) `kineticistTotalNetBurn` accepts unbounded `gatherReduction : Nat` and `infusionSpec : Nat` without checking free hands, move/full-round cost, or AoO/concentration; 4) `Tier5Unified.effectiveRoll` allows Mythic Reactive Surge on `base = 1`, contradicting `engine/sim.py:434` (`d20_roll == 1` cannot Surge).",
+      "falsifying_counterexample": {
+        "lean_nat1_plus_surge6_eq_7_and_zero_inc_accepted": true
+      },
+      "wave2_upgrade": "Add `GatherMode` (`none/move/fullRound/fullPlusMove`), `hasBothHandsFree`, `isAlchemicalCartridge`, `maxRangeIncrements`, and `d20Roll != 1` guard in `effectiveRoll` / `surgeConvertible`."
+    },
+    {
+      "id": "CRACK-15",
+      "severity": "high",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/CharacterLegality.lean",
+      "line_numbers": "233-243, 317",
+      "lean_symbols": [
+        "SpellCastClaim",
+        "spellCastClaimLegal",
+        "buildCertificateLegal"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:2208-2318",
+      "title": "`SpellCastClaim` trusts caller-supplied `castingStat`, `effectiveCasterLevel`, and `requiredCasterLevel`, letting a Level 1 Fighter legally cast 9th-level *Wish*",
+      "raw_citation": "CRB p. 11, p. 30, p. 40 (Spellcasting requires levels in a casting class, sufficient CL, spell list membership, and daily slots).",
+      "description": "`spellCastClaimLegal` only checks `castingStat >= 10 + spellLevel` and `effectiveCasterLevel >= requiredCasterLevel` on unverified caller integers, with zero link to `b.classLevels`, spell list membership, daily slot limits, or alignment descriptors.",
+      "falsifying_counterexample": {
+        "lean_probe": "l1FighterCastingWish (L1 Fighter claiming Wish L9 with effectiveCL=17)",
+        "lean_kernel_accepted_illegal_build": true
+      },
+      "wave2_upgrade": "Attach `classId` and `baseAbilityScore` to `SpellCastClaim` and verify casting class levels & unlock CL in Lean, matching `z3_legality_prover.py`."
+    },
+    {
+      "id": "CRACK-16",
+      "severity": "high",
+      "category": "tautological_or_weak_theorem",
+      "lean_file": "formal/PF1e/InheritedRules.lean; Tier5Unified.lean; Tier4Systems.lean; Tier3Systems.lean; Tier2Systems.lean; CombatRules.lean; MultiBody.lean; FeatSchedule.lean; BonusAlgebra.lean",
+      "line_numbers": "15 exported theorems (see theorem_inventory)",
+      "lean_symbols": [
+        "boon_companion_never_exceeds_hd",
+        "broken_firearm_misfire_expands_by_4_and_explodes",
+        "corpus_union_coverage_monotone",
+        "magus_spell_combat_and_spellstrike_crit",
+        "monk_unarmed_never_stacks_as_secondary_natural",
+        "mythic_hard_to_kill_doubles_death_threshold",
+        "mythic_reactive_surge_strictly_improves_miss_window",
+        "party_force_multiplier_superadditivity",
+        "polymorph_melded_gear_disables_armor_keeps_continuous",
+        "polymorph_size_bonus_no_stack_with_enlarge",
+        "polymorph_suppresses_size_spell",
+        "psychic_center_self_reduces_dc_by_10",
+        "psychic_emotion_component_blocked_by_fear",
+        "synthesist_fused_stats_physical_eidolon_mental_pc",
+        "wild_armor_retains_acp_asf_and_speed"
+      ],
+      "python_counterpart": null,
+      "title": "15/150 exported Lean 4 theorems are tautological or thin wrappers (constant/identity functions, record projections, or trivial arithmetic)",
+      "raw_citation": "N/A (Formal verification rigor audit).",
+      "description": "15 theorems prove properties of constant/identity/ignored-arg definitions (`_isMonk := false`, `_melded := true`, `_enlargeSize`, `_silenced`, `spellCombatLegal x := x`, `effectiveRoll base s := base + s`), record-constructor field projections (`wild_armor_retains_acp_asf_and_speed`, `synthesist_fused_stats_physical_eidolon_mental_pc`), or pure arithmetic identities (`Nat.min_le_left`, `base + delta >= base`, `con < 2 * con`).",
+      "falsifying_counterexample": {
+        "tautological_theorem_count": 15,
+        "tautological_theorems": {
+          "polymorph_suppresses_size_spell": "Unfolds `effectiveSizeDelta true polyDelta sizeSpellDelta` which is `if true then polyDelta else ...`; proved by `rfl` without linking to `BonusAlgebra` ledger or `CombatRules.resolveSizeIncreaseSteps`.",
+          "wild_armor_retains_acp_asf_and_speed": "Proves `{ armorBonus := ac, armorCheckPenalty := acp, ... }.armorCheckPenalty = acp` by `exact <rfl, rfl, rfl>`; projects fields straight back out of a record literal.",
+          "boon_companion_never_exceeds_hd": "`effectiveDruidLevel hd base boon := min hd (base + boon)`; theorem proves `min hd (base + boon) <= hd` via `Nat.min_le_left`, ignoring the `+4` Boon Companion cap and `base >= 1` requirement.",
+          "magus_spell_combat_and_spellstrike_crit": "`spellCombatLegal x := x` (identity) and `spellstrikeCritMult _ := 2` (constant); proved by `exact <rfl, rfl>` without modeling `-2` penalty, free-hand state transitions, or concentration.",
+          "party_force_multiplier_superadditivity": "Pure integer arithmetic: `v1234 > s -> v1234 - s > 0 /\\ s + (v1234 - s) = v1234` via `omega`, referencing zero PF1e domain definitions.",
+          "synthesist_fused_stats_physical_eidolon_mental_pc": "Projects `.str/.dex/.con` and `.int/.wis/.cha` back out of record constructor `synthesistFusedAbilities`; holds by `simp` with no derived AC/HP/saves/CMB consequences.",
+          "psychic_emotion_component_blocked_by_fear": "`psychicCastSucceeds` discards `_silenced` and `_arcaneSpellFailurePct`, so equality across `silenced1/silenced2` and `asf1/asf2` reduces to `true = true` by `simp`.",
+          "mythic_hard_to_kill_doubles_death_threshold": "`standardDeathThreshold con := con` and `mythicDeathThreshold con := 2 * con`; proves `con < 2 * con /\\ 2 * con = 2 * con` by `omega`, omitting negative-HP sign and automatic stabilization.",
+          "broken_firearm_misfire_expands_by_4_and_explodes": "`effectiveMisfireRange base b := base + (if b then 4 else 0)` and `misfireExplodes b := b`; proves `base + 4 = base + 0 + 4 /\\ true = true /\\ false = false` by `simp`.",
+          "corpus_union_coverage_monotone": "`mergedCorpusCount base delta := base + delta`; proves `base + delta >= base` and `dedupUnion` length monotonicity purely from `Nat.add` and `List.append`.",
+          "mythic_reactive_surge_strictly_improves_miss_window": "`effectiveRoll base s := base + s`; proves `base <= base + s` and `base < base + s` for `s >= 1` by `omega`, ignoring Natural 1 auto-fail immunity to Surge.",
+          "psychic_center_self_reduces_dc_by_10": "Proves `psychicConcentrationDC baseDC true true + 10 = psychicConcentrationDC baseDC true false` by `simp`, reducing directly to `baseDC + 10 = baseDC + 10`.",
+          "monk_unarmed_never_stacks_as_secondary_natural": "`unarmedStacksAsSecondaryNatural _isMonk := false`; proves `forall isMonk, false = false` by `rfl`.",
+          "polymorph_melded_gear_disables_armor_keeps_continuous": "`continuousItemActive _ := true` (constant) and includes tautological conjunct `armorBonus > 0 -> 0 < armorBonus` alongside `if true then 0 else armorBonus = 0`.",
+          "polymorph_size_bonus_no_stack_with_enlarge": "`effectivePolymorphSizeBonus polySize _enlargeSize := polySize` (ignores `_enlargeSize`); proves `polySize = polySize` and `polySize <= polySize + enlargeSize` (only the last conjunct touches `resolveSizeIncreaseSteps`)."
+        }
+      },
+      "wave2_upgrade": "Replace each thin wrapper with a relational invariant over full state (e.g., connect `InheritedRules` to `RuleOverride.resolveRules` and `CombatRules`, enforce `+4` Boon Companion cap, `-2` Spell Combat penalty, and Nat-1 Surge exclusion)."
+    },
+    {
+      "id": "CRACK-14",
+      "severity": "medium",
+      "category": "python_lean_divergence",
+      "lean_file": "formal/PF1e/Tier4Systems.lean; formal/PF1e/AbilityTypes.lean",
+      "line_numbers": "Tier4Systems.lean:150-163; AbilityTypes.lean:139-142",
+      "lean_symbols": [
+        "amazingInitiativeActionLegal",
+        "amazingInitiativeAllowsKind"
+      ],
+      "python_counterpart": "engine/sim.py:1177-1255; pf1_sys/z3_legality_prover.py:2703-2709",
+      "title": "Internal Lean divergence: `Tier4Systems.amazingInitiativeActionLegal` omits SLA policy & once-per-round cap vs `AbilityTypes.lean` and Python",
+      "raw_citation": "Mythic Adventures p. 15 (Amazing Initiative: 1/round extra standard action, cannot cast a spell; strict RAI also blocks SLAs).",
+      "description": "`Tier4Systems.amazingInitiativeActionLegal` only takes `isSpellCast : Bool`, silently allowing SLAs even though `AbilityTypes.lean`, `engine/sim.py:1203`, and `z3_legality_prover.py:2703` default to `strictBlockSpellAndSLA`.",
+      "falsifying_counterexample": {
+        "lean_internal_policy_split_verified": true
+      },
+      "wave2_upgrade": "Parameterize `Tier4Systems.amazingInitiativeActionLegal` by `AmazingInitPolicy` and `AbilityKind` from `AbilityTypes.lean` plus `usedThisRound : Bool`."
+    },
+    {
+      "id": "CRACK-17",
+      "severity": "medium",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/Tier5Unified.lean",
+      "line_numbers": "76-87",
+      "lean_symbols": [
+        "isUnconscious",
+        "kineticist_nonlethal_ko_threshold"
+      ],
+      "python_counterpart": "engine/sim.py:326, 351",
+      "title": "Both Lean (`isUnconscious`) and `sim.py` knock Kineticists unconscious at `nl == hp`, whereas CRB p. 191 RAW makes `nl == hp` *staggered* and `nl > hp` *unconscious*",
+      "raw_citation": "CRB p. 191 (Nonlethal Damage: when nonlethal equals current HP you are staggered; only when it exceeds current HP do you fall unconscious).",
+      "description": "`Tier5Unified.isUnconscious hp nl := nl >= hp` and `engine/sim.py:326` (`nl >= unit.hp`) treat exact equality `nl == hp` as unconsciousness rather than staggered.",
+      "falsifying_counterexample": {
+        "hp": 20,
+        "nl": 20,
+        "lean_and_sim_state": "unconscious",
+        "pf1e_raw_state": "staggered (unconscious only at nl >= 21)"
+      },
+      "wave2_upgrade": "Model `NonlethalState` (`conscious`, `staggered` when `nl == hp`, `unconscious` when `nl > hp`) in both `Tier5Unified.lean` and `engine/sim.py`."
+    },
+    {
+      "id": "CRACK-18",
+      "severity": "medium",
+      "category": "vacuity_or_unused_hypothesis",
+      "lean_file": "formal/PF1e/Tier5Unified.lean; CombatRules.lean; Tier3Systems.lean; Tier2Systems.lean",
+      "line_numbers": "Tier5Unified.lean:80, 178; CombatRules.lean:99, 105; Tier3Systems.lean:160, 182",
+      "lean_symbols": [
+        "kineticist_nonlethal_ko_threshold",
+        "campaign_prior_convex_ev_bounds",
+        "actual_size_spells_never_stack",
+        "effective_size_effects_never_stack",
+        "maxTraitsAllowed",
+        "disjointReplacements",
+        "teamworkFlankAttackBonus"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:1984-1988, 2052-2054",
+      "title": "Unused/discarded hypotheses (`hlvl`, `hpos`, `_ha`, `_hb`), missing `drawbacks <= 1` and duplicate ART checks, and Pack Flanking / Outflank ally checks",
+      "raw_citation": "UC p. 65 (max 1 drawback); ARG (no duplicate alternate racial traits); ACG p. 153 / APG p. 165 (both allies need Outflank & Pack Flanking).",
+      "description": "1) `kineticist_nonlethal_ko_threshold` (`have _ := hlvl`) and `campaign_prior_convex_ev_bounds` (`have _ := hpos`) declare hypotheses ignored by the proof; `actual_size_spells_never_stack` and `effective_size_effects_never_stack` discard `_ha` and `_hb` because `maxPosInt` already clamps negatives to `0` (meaning *Reduce Person* `-1` is erased!). 2) `Tier3Systems.maxTraitsAllowed` allows `drawbacks = 5` without rejecting `drawbacks > 1`, and `disjointReplacements` does not reject duplicate `a.id == b.id` when `replaces = []`. 3) `Tier2Systems.teamworkFlankAttackBonus` models `hasOutflank` as a single Bool rather than verifying both flankers possess Outflank.",
+      "falsifying_counterexample": {
+        "unused_hypotheses_count": 4,
+        "reduce_plus_enlarge_in_resolveSizeIncreaseSteps": "resolveSizeIncreaseSteps false 0 [-1, 1] [] = 1 (should cancel to 0)"
+      },
+      "wave2_upgrade": "Remove dead hypotheses or require them meaningfully (e.g., handle negative size decreases in `CombatRules`), enforce `drawbacks <= 1` and `a.id != b.id` in `Tier3Systems`, and model paired ally feat ownership in `Tier2Systems`."
+    },
+    {
+      "id": "CRACK-19",
+      "severity": "low",
+      "category": "model_to_raw_soundness",
+      "lean_file": "formal/PF1e/Citations.lean",
+      "line_numbers": "10, 106-122",
+      "lean_symbols": [
+        "RuleCitation.originalBookVerified",
+        "allCitations"
+      ],
+      "python_counterpart": "pf1_sys/z3_legality_prover.py:62-295",
+      "title": "`allCitations` only covers 15 Tier-1 rules (omitting Tier 2-5, AbilityTypes, InheritedRules) and all 15 have `originalBookVerified = false`",
+      "raw_citation": "Provenance metadata audit.",
+      "description": "`Citations.allCitations` stops at the 15 Tier-1 axioms while `z3_legality_prover.py:AXIOM_REGISTRY` has 43 axioms; all `RuleCitation` entries carry `originalBookVerified := false` (PRD/AoN-modeled).",
+      "falsifying_counterexample": {
+        "lean_allCitations_len": 15,
+        "z3_axiom_registry_len": 43
+      },
+      "wave2_upgrade": "Register `RuleCitation` entries for all Tier 2-5, `AbilityTypes`, and `InheritedRules` axioms in `Citations.lean`."
+    }
+  ],
+  "exported_theorems": [
+    {
+      "name": "crb_special_ability_table_verified",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 147,
+      "line_end": 160,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem crb_special_ability_table_verified :     (subjectToDispel .extraordinary = false \u2227       subjectToSR .extraordinary = false \u2227       suppressedByAMF .extraordinary = false \u2227"
+    },
+    {
+      "name": "sla_not_counterspellable_and_no_standard_metamagic",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 163,
+      "line_end": 172,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sla_not_counterspellable_and_no_standard_metamagic :     (canBeCounterspelled .spellLike = false \u2227       canUseStandardMetamagic .spellLike = false) \u2227     (canBeCounterspelled .spellArcane = true \u2227"
+    },
+    {
+      "name": "sla_ignores_silence_and_asf_unlike_arcane_spell",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 175,
+      "line_end": 178,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sla_ignores_silence_and_asf_unlike_arcane_spell :     (subjectToASF .spellLike = false \u2227 blockedBySilence .spellLike = false) \u2227     (subjectToASF .spellArcane = true \u2227 blockedBySilence .spellArcane = true) := by   decide"
+    },
+    {
+      "name": "sla_satisfies_named_prereq_only_not_category_prereq",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 181,
+      "line_end": 190,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sla_satisfies_named_prereq_only_not_category_prereq :     (satisfiesNamedSpellPrereq .spellLike = true \u2227       satisfiesCategorySpellPrereq .spellLike = false) \u2227     (satisfiesNamedSpellPrereq .spellArcane = true \u2227"
+    },
+    {
+      "name": "ex_survives_antimagic_while_magical_types_suppressed",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 193,
+      "line_end": 202,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "rfl",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem ex_survives_antimagic_while_magical_types_suppressed :     (\u2200 k : AbilityKind, suppressedByAMF k = isMagical k) \u2227     suppressedByAMF .extraordinary = false \u2227     suppressedByAMF .natural = false \u2227"
+    },
+    {
+      "name": "physical_kinetic_blast_specific_overrides_general_sla_sr",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 206,
+      "line_end": 236,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide",
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem physical_kinetic_blast_specific_overrides_general_sla_sr :     subjectToSR .spellLike = true \u2227     resolveRules [generalSlaSrRule, physicalKineticBlastSrOverride true] =       .resolved classFeatureSpecific false \u2227"
+    },
+    {
+      "name": "amazing_initiative_policy_blocks_sla_under_strict_rai",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 240,
+      "line_end": 255,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem amazing_initiative_policy_blocks_sla_under_strict_rai :     (amazingInitiativeAllowsKind .strictBlockSpellAndSLA .spellArcane = false \u2227       amazingInitiativeAllowsKind .strictBlockSpellAndSLA .spellDivine = false \u2227       amazingInitiativeAllowsKind .strictBlockSpellAndSLA .spellPsychic = false \u2227"
+    },
+    {
+      "name": "supernatural_bypasses_sr_aoo_and_dispel",
+      "file": "formal/PF1e/AbilityTypes.lean",
+      "line_start": 258,
+      "line_end": 265,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem supernatural_bypasses_sr_aoo_and_dispel :     subjectToSR .supernatural = false \u2227     provokesAoO .supernatural = false \u2227     subjectToDispel .supernatural = false \u2227"
+    },
+    {
+      "name": "other_target_entry_irrelevant",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 127,
+      "line_end": 132,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem other_target_entry_irrelevant     (tgt : StatTarget) (e : BonusEntry) (rest : List BonusEntry)     (hdiff : e.target \u2260 tgt) :     resolveLedger tgt (e :: rest) = resolveLedger tgt rest := by"
+    },
+    {
+      "name": "typed_bonus_takes_max",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 135,
+      "line_end": 148,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem typed_bonus_takes_max     (tgt : StatTarget) (t : BonusType)     (ht : stacksWithSameType t = false) (hni : t \u2260 .inherent)     (s1 s2 : String) (a b : Int) (ha : a > 0) (hb : b > 0) :"
+    },
+    {
+      "name": "typed_bonus_idempotent",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 151,
+      "line_end": 159,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem typed_bonus_idempotent     (tgt : StatTarget) (t : BonusType)     (ht : stacksWithSameType t = false) (hni : t \u2260 .inherent)     (s1 s2 : String) (v : Int) (hv : v > 0) :"
+    },
+    {
+      "name": "inherent_ability_bonus_capped_at_five",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 162,
+      "line_end": 169,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem inherent_ability_bonus_capped_at_five     (tgt : StatTarget) (hab : isAbilityTarget tgt = true)     (src : String) (v : Int) (hv : v > 0) :     resolveLedger tgt [{ target := tgt, source := src, btype := .inherent, value := v }] \u2264 5 := by"
+    },
+    {
+      "name": "dodge_different_sources_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 172,
+      "line_end": 184,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem dodge_different_sources_stack     (tgt : StatTarget) (s1 s2 : String) (hneq : s1 \u2260 s2) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger tgt       [ { target := tgt, source := s1, btype := .dodge, value := a }"
+    },
+    {
+      "name": "racial_different_sources_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 187,
+      "line_end": 199,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem racial_different_sources_stack     (tgt : StatTarget) (s1 s2 : String) (hneq : s1 \u2260 s2) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger tgt       [ { target := tgt, source := s1, btype := .racial, value := a }"
+    },
+    {
+      "name": "natural_armor_and_enhancement_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 202,
+      "line_end": 212,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem natural_armor_and_enhancement_stack     (s1 s2 : String) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger .ac       [ { target := .ac, source := s1, btype := .naturalArmor, value := a }"
+    },
+    {
+      "name": "same_source_dodge_never_stacks",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 215,
+      "line_end": 225,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem same_source_dodge_never_stacks     (tgt : StatTarget) (s : String) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger tgt       [ { target := tgt, source := s, btype := .dodge, value := a }"
+    },
+    {
+      "name": "same_ability_untyped_never_stacks",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 229,
+      "line_end": 239,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem same_ability_untyped_never_stacks     (tgt : StatTarget) (s1 s2 ab : String) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger tgt       [ { target := tgt, source := s1, derivation := .untypedAbilityMod ab, btype := .untyped, value := a }"
+    },
+    {
+      "name": "deflection_cha_and_untyped_cha_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 243,
+      "line_end": 253,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem deflection_cha_and_untyped_cha_stack     (tgt : StatTarget) (s1 s2 ab : String) (a b : Int) (ha : a > 0) (hb : b > 0) :     resolveLedger tgt       [ { target := tgt, source := s1, derivation := .typedFromAbility ab, btype := .deflection, value := a }"
+    },
+    {
+      "name": "penalties_always_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 256,
+      "line_end": 263,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem penalties_always_stack     (tgt : StatTarget) (s1 s2 : String) (a b : Int) (ha : a < 0) (hb : b < 0) :     resolveLedger tgt       [ { target := tgt, source := s1, btype := .untyped, value := a }"
+    },
+    {
+      "name": "resolveLedger_comm_pair",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 266,
+      "line_end": 286,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "by_cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem resolveLedger_comm_pair (tgt : StatTarget) (e1 e2 : BonusEntry) :     resolveLedger tgt [e1, e2] = resolveLedger tgt [e2, e1] := by   by_cases h1t : e1.target = tgt <;> by_cases h2t : e2.target = tgt <;>   by_cases h1p : 0 < e1.value <;> by_cases h2p : 0 < e2.value <;>"
+    },
+    {
+      "name": "resolveLedger_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 457,
+      "line_end": 460,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem resolveLedger_perm (tgt : StatTarget) {l1 l2 : List BonusEntry} (hp : l1.Perm l2) :     resolveLedger tgt l1 = resolveLedger tgt l2 := by   unfold resolveLedger   rw [sumValues_perm (positiveBucketsFor_perm tgt hp), sumPenaltiesFor_perm tgt hp]"
+    },
+    {
+      "name": "keen_improved_crit_no_stack",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 463,
+      "line_end": 466,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem keen_improved_crit_no_stack (baseRange : Nat) :     effectiveThreatRange baseRange true true = effectiveThreatRange baseRange true false \u2227     effectiveThreatRange baseRange true true = effectiveThreatRange baseRange false true := by   simp [effectiveThreatRange]"
+    },
+    {
+      "name": "polymorph_suppresses_size_spell",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 469,
+      "line_end": 473,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "Unfolds `effectiveSizeDelta true polyDelta sizeSpellDelta` which is `if true then polyDelta else ...`; proved by `rfl` without linking to `BonusAlgebra` ledger or `CombatRules.resolveSizeIncreaseSteps`.",
+      "signature_preview": "theorem polymorph_suppresses_size_spell (polyDelta sizeSpellDelta : Int) :     effectiveSizeDelta true polyDelta sizeSpellDelta = polyDelta := by   rfl"
+    },
+    {
+      "name": "paladin_barbarian_alignment_impossible",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 323,
+      "line_end": 325,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "rfl",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem paladin_barbarian_alignment_impossible :     \u2200 a : Alignment, allAlignmentsValid a [.lawfulGoodOnly, .nonLawful] = false := by   intro a; cases a <;> rfl"
+    },
+    {
+      "name": "paladin_antipaladin_alignment_impossible",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 328,
+      "line_end": 330,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "rfl",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem paladin_antipaladin_alignment_impossible :     \u2200 a : Alignment, allAlignmentsValid a [.lawfulGoodOnly, .chaoticEvilOnly] = false := by   intro a; cases a <;> rfl"
+    },
+    {
+      "name": "monk_barbarian_alignment_impossible",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 333,
+      "line_end": 335,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "rfl",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem monk_barbarian_alignment_impossible :     \u2200 a : Alignment, allAlignmentsValid a [.anyLawful, .nonLawful] = false := by   intro a; cases a <;> rfl"
+    },
+    {
+      "name": "unchained_barbarian_conflict",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 338,
+      "line_end": 340,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem unchained_barbarian_conflict :     classesMutuallyExclusiveLegal [\"class:barbarian\", \"class:unchained_barbarian\"] = false := by   decide"
+    },
+    {
+      "name": "unchained_monk_conflict",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 343,
+      "line_end": 345,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem unchained_monk_conflict :     classesMutuallyExclusiveLegal [\"class:monk\", \"class:unchained_monk\"] = false := by   decide"
+    },
+    {
+      "name": "rogue_ninja_conflict",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 348,
+      "line_end": 350,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem rogue_ninja_conflict :     classesMutuallyExclusiveLegal [\"class:rogue\", \"class:ninja\"] = false := by   decide"
+    },
+    {
+      "name": "archetype_overlap_rejected",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 353,
+      "line_end": 367,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "by_cases",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem archetype_overlap_rejected     (a1 a2 : ArchetypeSpec) (f : String)     (hsame : a1.baseClass = a2.baseClass)     (h1 : f \u2208 effectiveTouched a1)"
+    },
+    {
+      "name": "qinggong_unselected_compatible",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 371,
+      "line_end": 380,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "by_cases",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem qinggong_unselected_compatible     (q other : ArchetypeSpec)     (hopt : q.optionalReplacement = true)     (hempty : q.selectedSwaps = [])"
+    },
+    {
+      "name": "replaced_feature_unavailable",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 383,
+      "line_end": 387,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem replaced_feature_unavailable     (baseFeatures : List String) (a : ArchetypeSpec) (rest : List ArchetypeSpec) (f : String)     (hrep : f \u2208 effectiveReplaced a) :     hasActiveFeature baseFeatures (a :: rest) f = false := by"
+    },
+    {
+      "name": "sla_never_qualifies_prestige",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 390,
+      "line_end": 395,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sla_never_qualifies_prestige     (align : Alignment) (bab hd : Nat) (p : PrestigeEntryData)     (hreq : p.requiresTrueSpellcasting = true)     (hnotrue : p.hasTrueSpellLevel = false) :"
+    },
+    {
+      "name": "special_ability_requires_plus_one",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 398,
+      "line_end": 402,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem special_ability_requires_plus_one (eqv : Nat) (heqv : eqv > 0) :     enchantSpecLegal { baseEnhancement := 0, specialEquiv := eqv } = false := by   unfold enchantSpecLegal   have hneq : (eqv == 0) = false := by simp [Nat.ne_of_gt heqv]"
+    },
+    {
+      "name": "weapon_enchant_cap_ten",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 405,
+      "line_end": 409,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem weapon_enchant_cap_ten (base eqv : Nat) (hover : base + eqv > 10) :     enchantSpecLegal { baseEnhancement := base, specialEquiv := eqv } = false := by   unfold enchantSpecLegal   have hle : \u00ac (base + eqv \u2264 10) := by omega"
+    },
+    {
+      "name": "duplicate_trait_category_rejected",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 412,
+      "line_end": 414,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem duplicate_trait_category_rejected (id1 id2 : String) (cat : TraitCategory) :     traitsLegal [{ id := id1, category := cat }, { id := id2, category := cat }] = false := by   simp [traitsLegal, noDupList]"
+    },
+    {
+      "name": "fear_escalation_monotone",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 417,
+      "line_end": 419,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem fear_escalation_monotone (a b : FearLevel) :     fearRank a \u2264 fearRank (escalateFear a b) \u2227 fearRank b \u2264 fearRank (escalateFear a b) := by   cases a <;> cases b <;> decide"
+    },
+    {
+      "name": "uncanny_dodge_prevents_flat_footed_dex_loss",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 422,
+      "line_end": 424,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem uncanny_dodge_prevents_flat_footed_dex_loss :     isDeniedDexToAC true false false false true = false := by   decide"
+    },
+    {
+      "name": "three_rings_illegal",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 427,
+      "line_end": 429,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem three_rings_illegal :     slotsLegal [.ring, .ring, .ring] = false := by   decide"
+    },
+    {
+      "name": "two_belts_illegal",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 432,
+      "line_end": 434,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem two_belts_illegal :     slotsLegal [.belt, .belt] = false := by   decide"
+    },
+    {
+      "name": "spoofed_granted_feature_rejected",
+      "file": "formal/PF1e/CharacterLegality.lean",
+      "line_start": 438,
+      "line_end": 457,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem spoofed_granted_feature_rejected :     buildCertificateLegal       { alignment := .LG         classLevels :="
+    },
+    {
+      "name": "actual_size_spells_never_stack",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 99,
+      "line_end": 102,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": true,
+      "thin_rationale": null,
+      "signature_preview": "theorem actual_size_spells_never_stack (a b : Int) (_ha : a \u2265 0) (_hb : b \u2265 0) :     resolveSizeIncreaseSteps false 0 [a, b] [] = max a b := by   simp [resolveSizeIncreaseSteps, maxPosInt]   omega"
+    },
+    {
+      "name": "effective_size_effects_never_stack",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 105,
+      "line_end": 108,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": true,
+      "thin_rationale": null,
+      "signature_preview": "theorem effective_size_effects_never_stack (a b : Int) (_ha : a \u2265 0) (_hb : b \u2265 0) :     resolveSizeIncreaseSteps false 0 [] [a, b] = max a b := by   simp [resolveSizeIncreaseSteps, maxPosInt]   omega"
+    },
+    {
+      "name": "one_actual_plus_one_effective_stacks",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 111,
+      "line_end": 114,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem one_actual_plus_one_effective_stacks (a e : Int) (ha : a \u2265 0) (he : e \u2265 0) :     resolveSizeIncreaseSteps false 0 [a] [e] = a + e := by   simp [resolveSizeIncreaseSteps, maxPosInt]   omega"
+    },
+    {
+      "name": "polymorph_suppresses_actual_keeps_effective",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 117,
+      "line_end": 120,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem polymorph_suppresses_actual_keeps_effective (p s e : Int) (hp : p \u2265 0) (he : e \u2265 0) :     resolveSizeIncreaseSteps true p [s] [e] = p + e := by   simp [resolveSizeIncreaseSteps, maxPosInt]   omega"
+    },
+    {
+      "name": "mixed_routine_demotes_natural_to_secondary",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 123,
+      "line_end": 126,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem mixed_routine_demotes_natural_to_secondary     (m n : RoutineAttack) (hm : m.kind = .manufactured) (hn : n.kind = .naturalPrimary) :     normalizeAttackKind [m, n] n = .naturalSecondary := by   simp [normalizeAttackKind, hasManufactured, hm, hn]"
+    },
+    {
+      "name": "occupied_limb_cannot_natural_attack",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 129,
+      "line_end": 131,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem occupied_limb_cannot_natural_attack (limb : String) :     limbExclusivityLegal [limb] [{ kind := .naturalPrimary, limbId := limb }] = false := by   simp [limbExclusivityLegal]"
+    },
+    {
+      "name": "haste_never_adds_secondary_natural",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 134,
+      "line_end": 136,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem haste_never_adds_secondary_natural :     hasteExtraAttackEligible .naturalSecondary = false := by   decide"
+    },
+    {
+      "name": "sole_primary_natural_gets_150_str",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 139,
+      "line_end": 143,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sole_primary_natural_gets_150_str :     naturalAttackStrMultPct 1 .naturalPrimary = 150 \u2227     naturalAttackStrMultPct 2 .naturalPrimary = 100 \u2227     naturalAttackStrMultPct 1 .naturalSecondary = 50 := by"
+    },
+    {
+      "name": "pf1e_additive_multipliers",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 146,
+      "line_end": 148,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem pf1e_additive_multipliers :     combineMultipliers 2 2 = 3 \u2227 combineMultipliers 3 3 = 5 := by   decide"
+    },
+    {
+      "name": "precision_and_bonus_dice_never_multiply",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 151,
+      "line_end": 154,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem precision_and_bonus_dice_never_multiply (base m prec bonus : Nat) :     computeHitDamage base m prec bonus - base * m = prec + bonus := by   unfold computeHitDamage   omega"
+    },
+    {
+      "name": "sneak_attack_subject_to_dr",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 157,
+      "line_end": 160,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sneak_attack_subject_to_dr (w s dr : Nat) (h : w + s \u2264 dr) :     physicalDamageAfterDR w s dr = 0 := by   unfold physicalDamageAfterDR   omega"
+    },
+    {
+      "name": "vital_strike_action_restrictions",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 163,
+      "line_end": 169,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem vital_strike_action_restrictions :     vitalStrikeLegalOn .standardAttack = true \u2227     vitalStrikeLegalOn .charge = false \u2227     vitalStrikeLegalOn .fullAttack = false \u2227"
+    },
+    {
+      "name": "immediate_action_consumes_next_turn_swift",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 172,
+      "line_end": 176,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem immediate_action_consumes_next_turn_swift (req : Nat) (h : req \u2265 1) :     swiftBudgetLegal true req = false := by   unfold swiftBudgetLegal   simp only [\u2193reduceIte, decide_eq_false_iff_not]"
+    },
+    {
+      "name": "magus_spell_combat_and_spellstrike_crit",
+      "file": "formal/PF1e/CombatRules.lean",
+      "line_start": 179,
+      "line_end": 183,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`spellCombatLegal x := x` (identity) and `spellstrikeCritMult _ := 2` (constant); proved by `exact <rfl, rfl>` without modeling `-2` penalty, free-hand state transitions, or concentration.",
+      "signature_preview": "theorem magus_spell_combat_and_spellstrike_crit (wMult : Nat) :     spellCombatLegal false = false \u2227 spellstrikeCritMult wMult = 2 := by   exact \u27e8rfl, rfl\u27e9"
+    },
+    {
+      "name": "first_level_only_rejects_later_level",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 108,
+      "line_end": 113,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem first_level_only_rejects_later_level     (f : ScheduledFeat) (hfirst : f.firstLevelOnly = true) (hgt : f.takenLevel > 1) :     firstLevelConstraintOk f = false := by   unfold firstLevelConstraintOk"
+    },
+    {
+      "name": "acquiredStrictlyBefore_irrefl",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 116,
+      "line_end": 119,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem acquiredStrictlyBefore_irrefl (f : ScheduledFeat) :     acquiredStrictlyBefore f f = false := by   unfold acquiredStrictlyBefore   simp"
+    },
+    {
+      "name": "acquiredStrictlyBefore_asymm",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 122,
+      "line_end": 134,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem acquiredStrictlyBefore_asymm (a b : ScheduledFeat)     (hab : acquiredStrictlyBefore a b = true) :     acquiredStrictlyBefore b a = false := by   unfold acquiredStrictlyBefore at *"
+    },
+    {
+      "name": "duplicate_non_repeatable_feat_rejected",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 137,
+      "line_end": 140,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem duplicate_non_repeatable_feat_rejected     (f1 f2 : ScheduledFeat) (hrep : f1.repeatable = false) (hsame : f1.id = f2.id) :     noDuplicateNonRepeatable [f1, f2] = false := by   simp [noDuplicateNonRepeatable, hrep, hsame]"
+    },
+    {
+      "name": "low_casting_stat_blocks_spell",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 143,
+      "line_end": 147,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem low_casting_stat_blocks_spell (stat lvl : Nat) (hlow : stat < 10 + lvl) :     spellCastableByStat stat lvl = false := by   unfold spellCastableByStat   simp only [decide_eq_false_iff_not]"
+    },
+    {
+      "name": "courageous_never_boosts_non_fear",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 150,
+      "line_end": 156,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem courageous_never_boosts_non_fear (enh : Nat) (t : MoraleTarget) (h : t \u2260 .fearSave) :     courageousBonusDelta enh t = 0 := by   cases t with   | fearSave => exact absurd rfl h"
+    },
+    {
+      "name": "mithral_heavy_still_requires_heavy_proficiency",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 159,
+      "line_end": 162,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem mithral_heavy_still_requires_heavy_proficiency :     requiredProficiencyWeight .heavy true = .heavy \u2227     effectiveMovementWeight .heavy true = .medium := by   exact \u27e8rfl, rfl\u27e9"
+    },
+    {
+      "name": "wild_armor_retains_acp_asf_and_speed",
+      "file": "formal/PF1e/FeatSchedule.lean",
+      "line_start": 165,
+      "line_end": 171,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "Proves `{ armorBonus := ac, armorCheckPenalty := acp, ... }.armorCheckPenalty = acp` by `exact <rfl, rfl, rfl>`; projects fields straight back out of a record literal.",
+      "signature_preview": "theorem wild_armor_retains_acp_asf_and_speed (ac : Nat) (acp : Int) (asf : Nat) (spd : Bool) :     (wildShapeArmorState ac acp asf spd true).armorCheckPenalty = acp \u2227     (wildShapeArmorState ac acp asf spd true).arcaneSpellFailure = asf \u2227     (wildShapeArmorState ac acp asf spd true).reducesSpeed = spd := by"
+    },
+    {
+      "name": "alchemist_extract_not_spell_for_item_creation_or_metamagic",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 209,
+      "line_end": 224,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem alchemist_extract_not_spell_for_item_creation_or_metamagic :     (sourceDispellable .alchemistExtract = true \u2227       sourceSuppressedByAMF .alchemistExtract = true \u2227       sourceSatisfiesItemCreationCL .alchemistExtract = false \u2227"
+    },
+    {
+      "name": "alchemist_extract_not_potion_and_requires_infusion_for_allies",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 227,
+      "line_end": 234,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem alchemist_extract_not_potion_and_requires_infusion_for_allies :     canUseAlchemicalAllocationOn .alchemistExtract = false \u2227     canUseAlchemicalAllocationOn .potion = true \u2227     canUseAlchemicalAllocationOn .elixir = true \u2227"
+    },
+    {
+      "name": "ray_forbids_deadly_aim_unlike_firearm_touch_ac",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 237,
+      "line_end": 243,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem ray_forbids_deadly_aim_unlike_firearm_touch_ac :     isTouchAttackMode .ray = true \u2227     isTouchAttackMode .firearm = true \u2227     deadlyAimAllowed .ray = false \u2227"
+    },
+    {
+      "name": "volley_spell_precision_applies_once_le_per_ray",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 246,
+      "line_end": 254,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem volley_spell_precision_applies_once_le_per_ray     (numRays : Nat) (hge : numRays \u2265 1) :     volleyPrecisionApps numRays = 1 \u2227     volleyPrecisionApps numRays \u2264 numRays \u2227"
+    },
+    {
+      "name": "monk_unarmed_accepts_both_magic_weapon_and_magic_fang",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 257,
+      "line_end": 262,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem monk_unarmed_accepts_both_magic_weapon_and_magic_fang :     unarmedAcceptsMagicWeapon true = true \u2227     unarmedAcceptsMagicFang true = true \u2227     unarmedAcceptsMagicFang false = false \u2227"
+    },
+    {
+      "name": "monk_unarmed_never_stacks_as_secondary_natural",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 265,
+      "line_end": 268,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`unarmedStacksAsSecondaryNatural _isMonk := false`; proves `forall isMonk, false = false` by `rfl`.",
+      "signature_preview": "theorem monk_unarmed_never_stacks_as_secondary_natural :     \u2200 isMonk : Bool, unarmedStacksAsSecondaryNatural isMonk = false := by   intro isMonk   rfl"
+    },
+    {
+      "name": "maneuver_inherits_general_attack_bonuses_always",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 272,
+      "line_end": 288,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "cases",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem maneuver_inherits_general_attack_bonuses_always :     (\u2200 m : CombatManeuver, \u2200 b : GeneralAttackBonusKind, generalBonusAppliesToManeuver m b = true) \u2227     (\u2200 m : CombatManeuver, \u2200 hasTrait : Bool, \u2200 baseCMB g1 g2 weaponBonus : Int,       g1 \u2264 g2 \u2192"
+    },
+    {
+      "name": "maneuver_weapon_bonus_restricted_to_weapon_maneuvers",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 292,
+      "line_end": 305,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem maneuver_weapon_bonus_restricted_to_weapon_maneuvers :     (\u2200 hasTrait : Bool,       weaponBonusAppliesToManeuver .trip hasTrait = true \u2227       weaponBonusAppliesToManeuver .disarm hasTrait = true \u2227"
+    },
+    {
+      "name": "wand_no_aoo_and_usable_before_slots_unlike_scroll",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 309,
+      "line_end": 313,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem wand_no_aoo_and_usable_before_slots_unlike_scroll :     (itemProvokesAoO .scroll = true \u2227 usableBeforeSpellSlots .scroll = false) \u2227     (itemProvokesAoO .wand = false \u2227 usableBeforeSpellSlots .wand = true) \u2227     (itemProvokesAoO .staff = false \u2227 usableBeforeSpellSlots .staff = true) := by"
+    },
+    {
+      "name": "staff_inherits_max_wielder_cl_and_dc_ge_wand",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 317,
+      "line_end": 328,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem staff_inherits_max_wielder_cl_and_dc_ge_wand     (itemCL userCL baseDC userDC : Nat) :     staffEffectiveCL itemCL userCL = max itemCL userCL \u2227     staffEffectiveCL itemCL userCL \u2265 itemCL \u2227"
+    },
+    {
+      "name": "polymorph_melded_gear_disables_armor_keeps_continuous",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 332,
+      "line_end": 343,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`continuousItemActive _ := true` (constant) and includes tautological conjunct `armorBonus > 0 -> 0 < armorBonus` alongside `if true then 0 else armorBonus = 0`.",
+      "signature_preview": "theorem polymorph_melded_gear_disables_armor_keeps_continuous     (armorBonus : Nat) :     effectiveMeldedArmorAC armorBonus true = 0 \u2227     effectiveMeldedArmorAC armorBonus false = armorBonus \u2227"
+    },
+    {
+      "name": "polymorph_size_bonus_no_stack_with_enlarge",
+      "file": "formal/PF1e/InheritedRules.lean",
+      "line_start": 346,
+      "line_end": 363,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`effectivePolymorphSizeBonus polySize _enlargeSize := polySize` (ignores `_enlargeSize`); proves `polySize = polySize` and `polySize <= polySize + enlargeSize` (only the last conjunct touches `resolveSizeIncreaseSteps`).",
+      "signature_preview": "theorem polymorph_size_bonus_no_stack_with_enlarge     (polySize enlargeSize : Nat) :     effectivePolymorphSizeBonus polySize enlargeSize = polySize \u2227     effectivePolymorphSizeBonus polySize enlargeSize \u2264 polySize + enlargeSize \u2227"
+    },
+    {
+      "name": "multibody_wbl_cannot_double_budget",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 85,
+      "line_end": 89,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem multibody_wbl_cannot_double_budget (pcGold compGold wbl : Nat) (h : pcGold + compGold > wbl) :     sharedWblLegal pcGold compGold wbl = false := by   unfold sharedWblLegal   simp only [decide_eq_false_iff_not]"
+    },
+    {
+      "name": "summoner_eidolon_two_belts_illegal",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 92,
+      "line_end": 94,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem summoner_eidolon_two_belts_illegal :     summonerEidolonSlotsLegal [.belt] [.belt] = false := by   decide"
+    },
+    {
+      "name": "summoner_eidolon_three_rings_illegal",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 97,
+      "line_end": 99,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem summoner_eidolon_three_rings_illegal :     summonerEidolonSlotsLegal [.ring, .ring] [.ring] = false := by   decide"
+    },
+    {
+      "name": "standard_summoner_eidolon_and_sla_exclusive",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 102,
+      "line_end": 106,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem standard_summoner_eidolon_and_sla_exclusive (k : Nat) (hk : k > 0) :     summonerConcurrencyLegal false true k = false := by   unfold summonerConcurrencyLegal   have hne : (k == 0) = false := by simp [Nat.ne_of_gt hk]"
+    },
+    {
+      "name": "master_summoner_eidolon_plus_one_sla_cap",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 109,
+      "line_end": 112,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem master_summoner_eidolon_plus_one_sla_cap :     summonerConcurrencyLegal true true 1 = true \u2227     summonerConcurrencyLegal true true 2 = false := by   decide"
+    },
+    {
+      "name": "eidolon_exceeding_max_attacks_illegal",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 115,
+      "line_end": 120,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem eidolon_exceeding_max_attacks_illegal (e : EidolonBuild)     (hover : e.naturalAttackCount > eidolonMaxNaturalAttacks e.summonerLevel) :     eidolonBuildLegal e = false := by   unfold eidolonBuildLegal"
+    },
+    {
+      "name": "non_quadruped_apg_pounce_illegal",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 123,
+      "line_end": 131,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "cases",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem non_quadruped_apg_pounce_illegal (e : EidolonBuild)     (hpounce : e.hasPounceEvolution = true)     (hapg : e.isUnchained = false)     (hform : e.baseForm \u2260 .quadruped) :"
+    },
+    {
+      "name": "boon_companion_never_exceeds_hd",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 134,
+      "line_end": 137,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`effectiveDruidLevel hd base boon := min hd (base + boon)`; theorem proves `min hd (base + boon) <= hd` via `Nat.min_le_left`, ignoring the `+4` Boon Companion cap and `base >= 1` requirement.",
+      "signature_preview": "theorem boon_companion_never_exceeds_hd (hd base boon : Nat) :     effectiveDruidLevel hd base boon \u2264 hd := by   unfold effectiveDruidLevel   exact Nat.min_le_left hd (base + boon)"
+    },
+    {
+      "name": "low_int_companion_blocks_non_animal_feat",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 140,
+      "line_end": 144,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem low_int_companion_blocks_non_animal_feat (ci : Nat) (hlow : ci < 3) :     companionFeatEligible ci false = false := by   unfold companionFeatEligible   simp only [Bool.or_false, decide_eq_false_iff_not]"
+    },
+    {
+      "name": "quadruped_no_ring_without_extra_slot",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 147,
+      "line_end": 149,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem quadruped_no_ring_without_extra_slot :     quadrupedSlotAllowed .ring false = false := by   decide"
+    },
+    {
+      "name": "superior_summoning_never_boosts_single_creature",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 152,
+      "line_end": 154,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem superior_summoning_never_boosts_single_creature :     effectiveSummonCount 1 true = 1 \u2227 effectiveSummonCount 2 true = 3 := by   decide"
+    },
+    {
+      "name": "eidolon_bypasses_pfe_regular_summon_hedged",
+      "file": "formal/PF1e/MultiBody.lean",
+      "line_start": 157,
+      "line_end": 162,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem eidolon_bypasses_pfe_regular_summon_hedged :     canMeleeAttackWardedTarget true true false = true \u2227     canMeleeAttackWardedTarget false true false = false := by   decide"
+    },
+    {
+      "name": "shapley2_efficiency",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 28,
+      "line_end": 31,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley2_efficiency (v0 v1 v2 v12 : Int) :     shapley2PcX2 v0 v1 v2 v12 + shapley2CompX2 v0 v1 v2 v12 = 2 * (v12 - v0) := by   unfold shapley2PcX2 shapley2CompX2   omega"
+    },
+    {
+      "name": "shapley2_symmetry",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 34,
+      "line_end": 37,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley2_symmetry (v0 v1 v2 v12 : Int) (heq : v1 = v2) :     shapley2PcX2 v0 v1 v2 v12 = shapley2CompX2 v0 v1 v2 v12 := by   unfold shapley2PcX2 shapley2CompX2   omega"
+    },
+    {
+      "name": "shapley2_null_companion",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 40,
+      "line_end": 43,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley2_null_companion (v0 v1 v2 v12 : Int) (h1 : v2 = v0) (h2 : v12 = v1) :     shapley2CompX2 v0 v1 v2 v12 = 0 := by   unfold shapley2CompX2   omega"
+    },
+    {
+      "name": "pair_interaction_exact_decomposition",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 46,
+      "line_end": 49,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem pair_interaction_exact_decomposition (v0 v1 v2 v12 : Int) :     v12 - v0 = (v1 - v0) + (v2 - v0) + pairInteraction v0 v1 v2 v12 := by   unfold pairInteraction   omega"
+    },
+    {
+      "name": "shapley3_efficiency",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 52,
+      "line_end": 57,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley3_efficiency (v0 v1 v2 v3 v12 v13 v23 v123 : Int) :     shapley3FirstX6 v0 v1 v2 v3 v12 v13 v23 v123 +     shapley3SecondX6 v0 v1 v2 v3 v12 v13 v23 v123 +     shapley3ThirdX6 v0 v1 v2 v3 v12 v13 v23 v123 = 6 * (v123 - v0) := by"
+    },
+    {
+      "name": "jensen_toolbox_option_value_nonneg",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 60,
+      "line_end": 70,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem jensen_toolbox_option_value_nonneg (a1 b1 a2 b2 : Int) :     (max a1 b1 + max a2 b2) - max (a1 + a2) (b1 + b2) \u2265 0 := by   omega"
+    },
+    {
+      "name": "situational_spell_mode_inversion",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 75,
+      "line_end": 78,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem situational_spell_mode_inversion :     situationalNetEvX1000 10 900 20000 < 0 \u2227     situationalNetEvX1000 10 900 500 > 0 := by   decide"
+    },
+    {
+      "name": "situational_spell_rescues_worst_case_tail",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 82,
+      "line_end": 85,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem situational_spell_rescues_worst_case_tail (baseNormal baseTail condLift : Int)     (hnorm : baseNormal \u2265 baseTail + condLift) (hpos : condLift > 0) :     min baseNormal (baseTail + condLift) > min baseNormal baseTail := by   omega"
+    },
+    {
+      "name": "situational_ev_monotone_in_prevalence",
+      "file": "formal/PF1e/PowerAlgebra.lean",
+      "line_start": 88,
+      "line_end": 95,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem situational_ev_monotone_in_prevalence (p1 p2 lift cost : Int)     (hp : p1 \u2264 p2) (hlift : lift \u2265 0) :     situationalNetEvX1000 p1 lift cost \u2264 situationalNetEvX1000 p2 lift cost := by   unfold situationalNetEvX1000"
+    },
+    {
+      "name": "specific_overrides_general",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 81,
+      "line_end": 93,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem specific_overrides_general [DecidableEq \u03b1]     (g s : ScopedRule \u03b1)     (hg : g.applies = true) (hs : s.applies = true)     (hgt : tierRank g.tier < tierRank s.tier) :"
+    },
+    {
+      "name": "scoped_override_leaves_unrelated_general_intact",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 96,
+      "line_end": 100,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem scoped_override_leaves_unrelated_general_intact [DecidableEq \u03b1]     (g s : ScopedRule \u03b1)     (hg : g.applies = true) (hs : s.applies = false) :     resolveRules [g, s] = .resolved g.tier g.value := by"
+    },
+    {
+      "name": "same_tier_conflict_flags_ambiguity",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 104,
+      "line_end": 110,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem same_tier_conflict_flags_ambiguity [DecidableEq \u03b1]     (r1 r2 : ScopedRule \u03b1)     (h1 : r1.applies = true) (h2 : r2.applies = true)     (htier : r1.tier = r2.tier) (hdiff : r1.value \u2260 r2.value) :"
+    },
+    {
+      "name": "same_tier_agreement_resolves_cleanly",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 113,
+      "line_end": 118,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem same_tier_agreement_resolves_cleanly [DecidableEq \u03b1]     (r1 r2 : ScopedRule \u03b1)     (h1 : r1.applies = true) (h2 : r2.applies = true)     (htier : r1.tier = r2.tier) (heq : r1.value = r2.value) :"
+    },
+    {
+      "name": "explicit_prohibition_beats_lower_tiers",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 121,
+      "line_end": 131,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem explicit_prohibition_beats_lower_tiers [DecidableEq \u03b1]     (low high : ScopedRule \u03b1)     (hlow : low.applies = true) (hhigh : high.applies = true)     (h6 : high.tier = .explicitProhibitionOrErrata)"
+    },
+    {
+      "name": "pf1e_specific_overrides_witnesses",
+      "file": "formal/PF1e/RuleOverride.lean",
+      "line_start": 140,
+      "line_end": 172,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem pf1e_specific_overrides_witnesses :     resolveRules       [ { ruleId := \"CRB_CHARGE_SINGLE\", tier := .coreGeneral, applies := true, value := \"single_attack\" }       , { ruleId := \"POUNCE_FULL_ATTACK\", tier := .featOrSpellException, applies := true, value := \"full_attack\" } ]"
+    },
+    {
+      "name": "dependent_ko_lifecycle_split",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 27,
+      "line_end": 37,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem dependent_ko_lifecycle_split :     banishesOnOwnerKO .eidolon = true \u2227     banishesOnOwnerKO .animalCompanion = false \u2227     banishesOnOwnerKO .familiar = false \u2227"
+    },
+    {
+      "name": "share_spells_requires_linked_dependent",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 39,
+      "line_end": 53,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem share_spells_requires_linked_dependent     (casterId targetId ownerId : Nat) (hdiff : casterId \u2260 targetId) :     shareSpellsLegal casterId targetId ownerId false true = false \u2227     shareSpellsLegal casterId targetId ownerId true false = false \u2227"
+    },
+    {
+      "name": "pack_flanking_outflank_bonus",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 55,
+      "line_end": 66,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem pack_flanking_outflank_bonus :     teamworkFlankAttackBonus false true true true true = 4 \u2227     teamworkFlankAttackBonus false false true true true = 0 \u2227     teamworkFlankAttackBonus false true true false true = 0 \u2227"
+    },
+    {
+      "name": "animate_dead_hd_pool_cap",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 68,
+      "line_end": 80,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem animate_dead_hd_pool_cap (cl usedHd newHd : Nat) (desecrate : Bool)     (h : animateDeadLegal cl usedHd newHd desecrate = true) :     usedHd + newHd \u2264 4 * cl := by   unfold animateDeadLegal at h"
+    },
+    {
+      "name": "celestial_fiendish_dr_monotone",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 82,
+      "line_end": 85,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "by_cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem celestial_fiendish_dr_monotone (hd1 hd2 : Nat) (hle : hd1 \u2264 hd2) :     templateDR hd1 \u2264 templateDR hd2 := by   by_cases h1 : hd1 \u2264 4 <;> by_cases h2 : hd1 \u2264 10 <;> by_cases h3 : hd2 \u2264 4 <;> by_cases h4 : hd2 \u2264 10 <;>     simp [templateDR, h1, h2, h3, h4] <;> omega"
+    },
+    {
+      "name": "celestial_fiendish_resist_monotone",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 87,
+      "line_end": 94,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "by_cases"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem celestial_fiendish_resist_monotone (hd1 hd2 : Nat) (hle : hd1 \u2264 hd2) :     templateEnergyResist hd1 \u2264 templateEnergyResist hd2 := by   by_cases h1 : hd1 \u2264 4 <;> by_cases h2 : hd1 \u2264 10 <;> by_cases h3 : hd2 \u2264 4 <;> by_cases h4 : hd2 \u2264 10 <;>     simp [templateEnergyResist, h1, h2, h3, h4] <;> omega"
+    },
+    {
+      "name": "maneuver_margin_scaling_exact",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 96,
+      "line_end": 102,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem maneuver_margin_scaling_exact :     maneuverMarginSteps (-1) = 0 \u2227     maneuverMarginSteps 0 = 1 \u2227     maneuverMarginSteps 4 = 1 \u2227"
+    },
+    {
+      "name": "fom_blocks_grab_and_swallow_whole",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 105,
+      "line_end": 130,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem fom_blocks_grab_and_swallow_whole :     resolveRules       [ { ruleId := \"UMR_GRAB_CONSTRICT\", tier := .coreGeneral, applies := true, value := true }       , { ruleId := \"CRB_FOM_IMMUNITY\", tier := .featOrSpellException, applies := true, value := false } ]"
+    },
+    {
+      "name": "shapley4_efficiency",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 133,
+      "line_end": 138,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley4_efficiency     (v0 v1 v2 v3 v4 v12 v13 v14 v23 v24 v34 v123 v124 v134 v234 v1234 : Int) :     let (p1, p2, p3, p4) := shapley4_scaled24 v0 v1 v2 v3 v4 v12 v13 v14 v23 v24 v34 v123 v124 v134 v234 v1234     p1 + p2 + p3 + p4 = 24 * (v1234 - v0) := by"
+    },
+    {
+      "name": "party_force_multiplier_superadditivity",
+      "file": "formal/PF1e/Tier2Systems.lean",
+      "line_start": 142,
+      "line_end": 150,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "Pure integer arithmetic: `v1234 > s -> v1234 - s > 0 /\\ s + (v1234 - s) = v1234` via `omega`, referencing zero PF1e domain definitions.",
+      "signature_preview": "theorem party_force_multiplier_superadditivity     (v1 v2 v3 v4 v1234 : Int)     (hsuper : v1234 > v1 + v2 + v3 + v4) :     let partySynergy := v1234 - (v1 + v2 + v3 + v4)"
+    },
+    {
+      "name": "large_evolution_requires_level_8",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 37,
+      "line_end": 43,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem large_evolution_requires_level_8 (s : EidolonSizeSelection)     (hvalid : eidolonSizeEvolutionValid s = true)     (hlarge : s.hasLarge = true) :     s.summonerLevel \u2265 8 := by"
+    },
+    {
+      "name": "huge_evolution_requires_level_13_and_large",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 45,
+      "line_end": 69,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem huge_evolution_requires_level_13_and_large (s : EidolonSizeSelection)     (hvalid : eidolonSizeEvolutionValid s = true)     (hhuge : s.hasHuge = true) :     s.summonerLevel \u2265 13 \u2227 s.hasLarge = true \u2227 eidolonSizeEvolutionCost s \u2265 10 := by"
+    },
+    {
+      "name": "apg_pool_ge_unchained_pool",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 71,
+      "line_end": 109,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "decide",
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem apg_pool_ge_unchained_pool (lvl : Nat) (h1 : 1 \u2264 lvl) (h2 : lvl \u2264 20) :     apgEvolutionPool lvl \u2265 unchainedEvolutionPool lvl \u2227     (\u2200 spentEp : Nat, evolutionPoolSpentValid true lvl spentEp = true \u2192       spentEp \u2264 unchainedEvolutionPool lvl \u2227"
+    },
+    {
+      "name": "synthesist_fused_stats_physical_eidolon_mental_pc",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 111,
+      "line_end": 138,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "Projects `.str/.dex/.con` and `.int/.wis/.cha` back out of record constructor `synthesistFusedAbilities`; holds by `simp` with no derived AC/HP/saves/CMB consequences.",
+      "signature_preview": "theorem synthesist_fused_stats_physical_eidolon_mental_pc     (pc1 pc2 eid1 eid2 : AbilityBlock)     (heqEidPhys : eid1.str = eid2.str \u2227 eid1.dex = eid2.dex \u2227 eid1.con = eid2.con)     (heqPcMent : pc1.int = pc2.int \u2227 pc1.wis = pc2.wis \u2227 pc1.cha = pc2.cha) :"
+    },
+    {
+      "name": "sacred_summons_requires_exact_subtype_match",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 140,
+      "line_end": 162,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem sacred_summons_requires_exact_subtype_match     (casterAura creatureSubtypes : AlignmentSubtypes)     (hasTemplate : Bool) :     (sacredSummonsStandardAction casterAura creatureSubtypes hasTemplate = true \u2194"
+    },
+    {
+      "name": "drawback_grants_at_most_one_extra_trait",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 164,
+      "line_end": 183,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem drawback_grants_at_most_one_extra_trait (drawbacks : Nat) :     maxTraitsAllowed 0 = 2 \u2227     (drawbacks \u2265 1 \u2192 maxTraitsAllowed drawbacks = 3) \u2227     maxTraitsAllowed drawbacks \u2264 3 := by"
+    },
+    {
+      "name": "alternate_racial_trait_conflict_rejected",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 185,
+      "line_end": 199,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem alternate_racial_trait_conflict_rejected     (a b : AlternateRacialTrait) (t : Nat)     (ha : t \u2208 a.replaces) (hb : t \u2208 b.replaces) :     disjointReplacements a b = false := by"
+    },
+    {
+      "name": "fractional_bab_ge_standard_multiclass",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 201,
+      "line_end": 218,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem fractional_bab_ge_standard_multiclass (a b : Nat) :     a / 4 + b / 4 \u2264 (a + b) / 4 \u2227     (\u2200 r1 r2 : BabRate, \u2200 l1 l2 : Nat,       babForLevels r1 l1 + babForLevels r2 l2 \u2264"
+    },
+    {
+      "name": "fractional_save_prevents_good_save_dip_stacking",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 220,
+      "line_end": 230,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem fractional_save_prevents_good_save_dip_stacking (k : Nat) (hk : k \u2265 2) :     fractionalGoodSaveDipBonus k = 2 \u2227     fractionalGoodSaveDipBonus k < standardGoodSaveDipBonus k := by   unfold fractionalGoodSaveDipBonus standardGoodSaveDipBonus"
+    },
+    {
+      "name": "paragon_surge_locks_daily_feat",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 232,
+      "line_end": 251,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem paragon_surge_locks_daily_feat (distinctFeatsPerDay : Nat)     (hclaim : distinctFeatsPerDay \u2265 2) :     paragonSurgeDailyValid distinctFeatsPerDay = false := by   unfold paragonSurgeDailyValid"
+    },
+    {
+      "name": "exploit_loop_bounds_enforced",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 253,
+      "line_end": 278,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem exploit_loop_bounds_enforced     (recursionDepth targetHD casterLevel covenCLBonus : Nat) :     bloodMoneyPermanentCrafting true = false \u2227     (recursionDepth > 0 \u2192 simulacrumValid recursionDepth targetHD casterLevel = false) \u2227"
+    },
+    {
+      "name": "shadow_disbelief_ev_bounds_and_monotone",
+      "file": "formal/PF1e/Tier3Systems.lean",
+      "line_start": 280,
+      "line_end": 317,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shadow_disbelief_ev_bounds_and_monotone     (V r p : Nat) (hr : r \u2264 100) (hp : p \u2264 100) :     (r * 100 * V \u2264 shadowEV V r p \u2227 shadowEV V r p \u2264 100 * 100 * V) \u2227     (\u2200 r1 r2 : Nat, r1 \u2264 r2 \u2192 shadowEV V r1 p \u2264 shadowEV V r2 p) := by"
+    },
+    {
+      "name": "psychic_emotion_component_blocked_by_fear",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 32,
+      "line_end": 43,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`psychicCastSucceeds` discards `_silenced` and `_arcaneSpellFailurePct`, so equality across `silenced1/silenced2` and `asf1/asf2` reduces to `true = true` by `simp`.",
+      "signature_preview": "theorem psychic_emotion_component_blocked_by_fear     (hasEmotion silenced1 silenced2 : Bool) (asf1 asf2 : Nat) :     psychicCastSucceeds true true silenced1 asf1 = false \u2227     psychicCastSucceeds hasEmotion false silenced1 asf1 = true \u2227"
+    },
+    {
+      "name": "psychic_thought_component_adds_10_dc_unless_centered",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 45,
+      "line_end": 65,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem psychic_thought_component_adds_10_dc_unless_centered     (baseDC : Nat) (hasThought : Bool) :     psychicConcentrationDC baseDC true false = baseDC + 10 \u2227     psychicConcentrationDC baseDC true true = baseDC \u2227"
+    },
+    {
+      "name": "kineticist_burn_round_and_daily_caps",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 67,
+      "line_end": 84,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem kineticist_burn_round_and_daily_caps     (lvl conMod priorBurn burnThisRound : Nat)     (hlegal : kineticistTurnLegal lvl conMod priorBurn burnThisRound = true) :     burnThisRound \u2264 maxBurnPerRound lvl \u2227"
+    },
+    {
+      "name": "kineticist_burn_nonlethal_scales_linearly",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 86,
+      "line_end": 104,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem kineticist_burn_nonlethal_scales_linearly     (lvl b1 b2 l1 l2 burn : Nat) :     (lvl \u2265 1 \u2192 b1 < b2 \u2192 kineticistNonlethal lvl b1 < kineticistNonlethal lvl b2) \u2227     (l1 \u2264 l2 \u2192 kineticistNonlethal l1 burn \u2264 kineticistNonlethal l2 burn) := by"
+    },
+    {
+      "name": "kineticist_gather_power_infusion_net_burn_floor",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 106,
+      "line_end": 122,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem kineticist_gather_power_infusion_net_burn_floor     (rawInfusion infusionSpec extraBurn g1 g2 : Nat) :     kineticistTotalNetBurn rawInfusion infusionSpec extraBurn g1 \u2264 rawInfusion + extraBurn \u2227     (g1 \u2264 g2 \u2192"
+    },
+    {
+      "name": "mythic_power_pool_exact_scaling",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 124,
+      "line_end": 139,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "rfl",
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem mythic_power_pool_exact_scaling (t1 t2 : Nat) :     mythicPowerPool 1 = 5 \u2227     mythicPowerPool 10 = 23 \u2227     (t1 < t2 \u2192 mythicPowerPool t1 < mythicPowerPool t2) := by"
+    },
+    {
+      "name": "mythic_surge_die_monotone",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 141,
+      "line_end": 151,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem mythic_surge_die_monotone (t1 t2 : Nat) (hle : t1 \u2264 t2) :     mythicSurgeMax t1 \u2264 mythicSurgeMax t2 := by   unfold mythicSurgeMax   split <;> split <;> try omega"
+    },
+    {
+      "name": "amazing_initiative_forbids_spellcasting",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 153,
+      "line_end": 170,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem amazing_initiative_forbids_spellcasting     (mythicTier mythicPowerAvailable : Nat) (isSpellCast : Bool) :     amazingInitiativeActionLegal mythicTier mythicPowerAvailable true = false \u2227     (amazingInitiativeActionLegal mythicTier mythicPowerAvailable isSpellCast = true \u2192"
+    },
+    {
+      "name": "mythic_hard_to_kill_doubles_death_threshold",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 172,
+      "line_end": 190,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`standardDeathThreshold con := con` and `mythicDeathThreshold con := 2 * con`; proves `con < 2 * con /\\ 2 * con = 2 * con` by `omega`, omitting negative-HP sign and automatic stabilization.",
+      "signature_preview": "theorem mythic_hard_to_kill_doubles_death_threshold     (con : Nat) (hcon : con > 0) :     standardDeathThreshold con < mythicDeathThreshold con \u2227     mythicDeathThreshold con = 2 * standardDeathThreshold con := by"
+    },
+    {
+      "name": "early_firearm_touch_ac_within_first_increment",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 192,
+      "line_end": 220,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem early_firearm_touch_ac_within_first_increment     (dist rangeInc baseTouchAC armorBonus shieldBonus naturalArmorBonus : Nat) :     (targetsTouchAC false dist rangeInc = true \u2194 dist \u2264 rangeInc) \u2227     (rangeInc > 0 \u2192"
+    },
+    {
+      "name": "broken_firearm_misfire_expands_by_4_and_explodes",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 222,
+      "line_end": 232,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`effectiveMisfireRange base b := base + (if b then 4 else 0)` and `misfireExplodes b := b`; proves `base + 4 = base + 0 + 4 /\\ true = true /\\ false = false` by `simp`.",
+      "signature_preview": "theorem broken_firearm_misfire_expands_by_4_and_explodes (base : Nat) :     effectiveMisfireRange base true = effectiveMisfireRange base false + 4 \u2227     misfireExplodes true = true \u2227     misfireExplodes false = false := by"
+    },
+    {
+      "name": "rage_cycling_requires_fatigue_immunity",
+      "file": "formal/PF1e/Tier4Systems.lean",
+      "line_start": 234,
+      "line_end": 242,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem rage_cycling_requires_fatigue_immunity     (fatigueRemaining : Nat) (fatigueImmune : Bool)     (hfatigued : fatigueRemaining > 0) :     canEnterRage fatigueRemaining fatigueImmune = true \u2194 fatigueImmune = true := by"
+    },
+    {
+      "name": "corpus_union_coverage_monotone",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 31,
+      "line_end": 49,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`mergedCorpusCount base delta := base + delta`; proves `base + delta >= base` and `dedupUnion` length monotonicity purely from `Nat.add` and `List.append`.",
+      "signature_preview": "theorem corpus_union_coverage_monotone     {\u03b1 : Type} [BEq \u03b1] (baseCount deltaCount : Nat) (base extra : List \u03b1) :     mergedCorpusCount baseCount deltaCount \u2265 baseCount \u2227     (deltaCount > 0 \u2192 mergedCorpusCount baseCount deltaCount > baseCount) \u2227"
+    },
+    {
+      "name": "touch_ac_gap_nonneg_implies_hit_prob_monotone",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 51,
+      "line_end": 63,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem touch_ac_gap_nonneg_implies_hit_prob_monotone     (atk touchAC fullAC : Int) (hle : touchAC \u2264 fullAC) :     1 \u2264 hitCount20 atk fullAC \u2227     hitCount20 atk fullAC \u2264 hitCount20 atk touchAC \u2227"
+    },
+    {
+      "name": "mythic_reactive_surge_strictly_improves_miss_window",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 65,
+      "line_end": 77,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "`effectiveRoll base s := base + s`; proves `base <= base + s` and `base < base + s` for `s >= 1` by `omega`, ignoring Natural 1 auto-fail immunity to Surge.",
+      "signature_preview": "theorem mythic_reactive_surge_strictly_improves_miss_window     (base target s : Nat) (hs : s \u2265 1) :     base \u2264 effectiveRoll base s \u2227     base < effectiveRoll base s \u2227"
+    },
+    {
+      "name": "kineticist_nonlethal_ko_threshold",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 79,
+      "line_end": 93,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": true,
+      "thin_rationale": null,
+      "signature_preview": "theorem kineticist_nonlethal_ko_threshold     (lvl burn hp : Nat) (hlvl : lvl \u2265 1) (hhp : hp > 0)     (hko : kineticistNonlethal lvl burn \u2265 hp) :     isUnconscious hp (kineticistNonlethal lvl burn) = true \u2227"
+    },
+    {
+      "name": "shadow_solid_shadows_dominates_base_reality",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 95,
+      "line_end": 114,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "unfold"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shadow_solid_shadows_dominates_base_reality     (V r p : Nat) (hr : r \u2264 100) :     shadowEV V r p \u2264 shadowEV V (solidReality r) p \u2227     (r < 100 \u2192 p > 0 \u2192 V > 0 \u2192 shadowEV V r p < shadowEV V (solidReality r) p) := by"
+    },
+    {
+      "name": "psychic_center_self_reduces_dc_by_10",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 118,
+      "line_end": 121,
+      "kind": "theorem",
+      "private": false,
+      "classification": "tautological_or_thin_wrapper",
+      "tactics": [
+        "simp"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": "Proves `psychicConcentrationDC baseDC true true + 10 = psychicConcentrationDC baseDC true false` by `simp`, reducing directly to `baseDC + 10 = baseDC + 10`.",
+      "signature_preview": "theorem psychic_center_self_reduces_dc_by_10 (baseDC : Nat) :     psychicConcentrationDC baseDC true true + 10 =     psychicConcentrationDC baseDC true false := by   simp [psychicConcentrationDC]"
+    },
+    {
+      "name": "firearm_early_vs_advanced_range_dominance",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 125,
+      "line_end": 142,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega",
+        "simp"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem firearm_early_vs_advanced_range_dominance     (rangeInc dist : Nat) (hrange : rangeInc > 0) :     rangeInc < 5 * rangeInc \u2227     (rangeInc < dist \u2192 dist \u2264 5 * rangeInc \u2192"
+    },
+    {
+      "name": "mythic_power_conservation_across_rounds",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 144,
+      "line_end": 163,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "decide",
+        "simp",
+        "unfold"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem mythic_power_conservation_across_rounds     (tier spendPerRound rounds : Nat) :     (mythicSpendSustainable tier spendPerRound rounds = true \u2194       spendPerRound * rounds \u2264 3 + 2 * tier) \u2227"
+    },
+    {
+      "name": "shapley4_efficiency_preserves_tier4_party_total",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 165,
+      "line_end": 172,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem shapley4_efficiency_preserves_tier4_party_total (v : Nat \u2192 Int) :     let (phi0, phi1, phi2, phi3) := tier4PartyShapley24 v     phi0 + phi1 + phi2 + phi3 = 24 * (v 15 - v 0) := by   exact shapley4_efficiency"
+    },
+    {
+      "name": "campaign_prior_convex_ev_bounds",
+      "file": "formal/PF1e/Tier5Unified.lean",
+      "line_start": 176,
+      "line_end": 196,
+      "kind": "theorem",
+      "private": false,
+      "classification": "universal_quantified_invariant",
+      "tactics": [
+        "omega"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": true,
+      "thin_rationale": null,
+      "signature_preview": "theorem campaign_prior_convex_ev_bounds     (w1 w2 : Nat) (v1 v2 lo hi : Int)     (hpos : w1 + w2 > 0)     (hv1 : lo \u2264 v1 \u2227 v1 \u2264 hi)"
+    },
+    {
+      "name": "witness_qinggong_zen_archer_legal",
+      "file": "formal/Main.lean",
+      "line_start": 61,
+      "line_end": 63,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem witness_qinggong_zen_archer_legal :     buildCertificateLegal sampleLegalQinggongZenArcher = true := by   decide"
+    },
+    {
+      "name": "witness_vivisectionist_bombchucker_illegal",
+      "file": "formal/Main.lean",
+      "line_start": 65,
+      "line_end": 67,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem witness_vivisectionist_bombchucker_illegal :     buildCertificateLegal sampleIllegalVivisectionistBombchucker = false := by   decide"
+    },
+    {
+      "name": "witness_qinggong_conflicting_swap_illegal",
+      "file": "formal/Main.lean",
+      "line_start": 69,
+      "line_end": 91,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem witness_qinggong_conflicting_swap_illegal :     buildCertificateLegal sampleIllegalQinggongConflictSwap = false := by   decide"
+    },
+    {
+      "name": "witness_spoofed_wizard_smite_illegal",
+      "file": "formal/Main.lean",
+      "line_start": 93,
+      "line_end": 103,
+      "kind": "theorem",
+      "private": false,
+      "classification": "finite_case_or_decide_witness",
+      "tactics": [
+        "decide"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "theorem witness_spoofed_wizard_smite_illegal :     buildCertificateLegal sampleSpoofedWizardSmite = false := by   decide"
+    }
+  ],
+  "private_helper_theorems": [
+    {
+      "name": "mem_insertMax_key",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 288,
+      "line_end": 309,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "rfl",
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem mem_insertMax_key [DecidableEq \u03b1] (k : \u03b1) (v : Int) (acc : List (\u03b1 \u00d7 Int))     (kv : \u03b1 \u00d7 Int) (h : kv \u2208 insertMax k v acc) :     kv.1 = k \u2228 \u2203 kv' \u2208 acc, kv'.1 = kv.1 := by   induction acc with"
+    },
+    {
+      "name": "insertMax_preserves_keysUnique",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 311,
+      "line_end": 327,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem insertMax_preserves_keysUnique [DecidableEq \u03b1] (k : \u03b1) (v : Int)     (acc : List (\u03b1 \u00d7 Int)) (hu : keysUnique acc) :     keysUnique (insertMax k v acc) := by   induction acc with"
+    },
+    {
+      "name": "positiveBucketsFor_keysUnique",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 329,
+      "line_end": 337,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem positiveBucketsFor_keysUnique (tgt : StatTarget) (l : List BonusEntry) :     keysUnique (positiveBucketsFor tgt l) := by   induction l with   | nil => simp [positiveBucketsFor, keysUnique]"
+    },
+    {
+      "name": "insertMax_swap_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 339,
+      "line_end": 363,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "omega",
+        "simp",
+        "induction",
+        "by_cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem insertMax_swap_perm [DecidableEq \u03b1] (k1 k2 : \u03b1) (v1 v2 : Int)     (acc : List (\u03b1 \u00d7 Int)) :     (insertMax k1 v1 (insertMax k2 v2 acc)).Perm (insertMax k2 v2 (insertMax k1 v1 acc)) := by   induction acc with"
+    },
+    {
+      "name": "keysUnique_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 365,
+      "line_end": 387,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "rfl",
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": true,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem keysUnique_perm [DecidableEq \u03b1] {l1 l2 : List (\u03b1 \u00d7 Int)} (hp : l1.Perm l2) :     keysUnique l1 \u2192 keysUnique l2 := by   induction hp with   | nil => exact id"
+    },
+    {
+      "name": "insertMax_perm_nodup",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 389,
+      "line_end": 417,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "simp",
+        "induction",
+        "by_cases"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem insertMax_perm_nodup [DecidableEq \u03b1] {l1 l2 : List (\u03b1 \u00d7 Int)}     (hp : l1.Perm l2) (hu : keysUnique l1) (k : \u03b1) (v : Int) :     (insertMax k v l1).Perm (insertMax k v l2) := by   induction hp with"
+    },
+    {
+      "name": "positiveBucketsFor_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 419,
+      "line_end": 436,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem positiveBucketsFor_perm (tgt : StatTarget) {l1 l2 : List BonusEntry}     (hp : l1.Perm l2) :     (positiveBucketsFor tgt l1).Perm (positiveBucketsFor tgt l2) := by   induction hp with"
+    },
+    {
+      "name": "sumValues_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 438,
+      "line_end": 444,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem sumValues_perm {\u03b1 : Type} {l1 l2 : List (\u03b1 \u00d7 Int)} (hp : l1.Perm l2) :     sumValues l1 = sumValues l2 := by   induction hp with   | nil => rfl"
+    },
+    {
+      "name": "sumPenaltiesFor_perm",
+      "file": "formal/PF1e/BonusAlgebra.lean",
+      "line_start": 446,
+      "line_end": 453,
+      "kind": "theorem",
+      "private": true,
+      "classification": "private_helper_lemma",
+      "tactics": [
+        "rfl",
+        "omega",
+        "simp",
+        "induction"
+      ],
+      "has_implication_hypotheses": false,
+      "has_unused_parameter_or_hypothesis": false,
+      "thin_rationale": null,
+      "signature_preview": "private theorem sumPenaltiesFor_perm (tgt : StatTarget) {l1 l2 : List BonusEntry}     (hp : l1.Perm l2) :     sumPenaltiesFor tgt l1 = sumPenaltiesFor tgt l2 := by   induction hp with"
+    }
+  ]
+}

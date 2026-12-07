@@ -1,0 +1,3792 @@
+{
+  "schema_version": "cegar_opt2_dpr_attacks_backprop_v1",
+  "original_book_verified": false,
+  "evaluation_level": 12,
+  "wbl_cap_gp": 108000,
+  "artemis_cr12_defense_corpus": {
+    "count": 150,
+    "mean_full_ac": 25.62,
+    "mean_touch_ac": 13.6,
+    "mean_flat_ac": 22.17,
+    "mean_hp": 149.25,
+    "sr_count": 50,
+    "sr_prevalence": 0.3333,
+    "mean_sr_when_present": 23.28,
+    "crit_immune_count": 2,
+    "precision_immune_count": 0
+  },
+  "summary": {
+    "total_cases_evaluated": 18,
+    "confirmed_proof_flaws_count": 14,
+    "legal_raw_extremes_count": 4,
+    "all_confirmed_flaws_currently_return_proven_legal": true,
+    "max_illegal_dpr_inflation": 271.1851,
+    "max_illegal_dpr_inflation_case": "C2_MOUNTED_POUNCE_SPIRITED_CHARGE_ITERATIVES"
+  },
+  "confirmed_proof_flaws_ranked": [
+    {
+      "family": "C_MOUNTED_CHARGE_POUNCE_VITAL_STRIKE",
+      "case_id": "C2_MOUNTED_POUNCE_SPIRITED_CHARGE_ITERATIVES",
+      "title": "Mounted Charge Full-Attack & Spirited Charge x3 on All Iteratives at L12 (Mounted Skirmisher Unavailable)",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 394.17,
+      "raw_legal_counterpart_dpr": 122.9849,
+      "illegal_dpr_inflation": 271.1851,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_MOUNTED_CHARGE_FULL_ATTACK_NO_MOUNTED_SKIRMISHER",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 271.1851,
+          "pct_share_of_total_dpr": 68.8
+        },
+        {
+          "rule_id": "ILLEGAL_SPIRITED_CHARGE_ALL_POUNCE_ITERATIVES",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 160.4937,
+          "pct_share_of_total_dpr": 40.72
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 118.3488,
+          "pct_share_of_total_dpr": 30.02
+        },
+        {
+          "rule_id": "ROGUE_SNEAK_ATTACK_2D6",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 21.2077,
+          "pct_share_of_total_dpr": 5.38
+        }
+      ]
+    },
+    {
+      "family": "C_MOUNTED_CHARGE_POUNCE_VITAL_STRIKE",
+      "case_id": "C3_FURIOUS_FOCUS_CLEAVE_VITAL_STRIKE_MUTUAL_EXCLUSION",
+      "title": "Furious Focus on All Iteratives + Cleave/Spring Attack/Vital Strike Mutual Exclusion Bypass",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 292.0033,
+      "raw_legal_counterpart_dpr": 150.878,
+      "illegal_dpr_inflation": 141.1253,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_COMBINED_ACTION_ECONOMY_STACK",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 141.1253,
+          "pct_share_of_total_dpr": 48.33
+        },
+        {
+          "rule_id": "ILLEGAL_VITAL_STRIKE_ON_FULL_ATTACK_AND_CLEAVE",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 62.454,
+          "pct_share_of_total_dpr": 21.39
+        },
+        {
+          "rule_id": "ILLEGAL_CLEAVE_STACKED_WITH_FULL_ATTACK",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 58.654,
+          "pct_share_of_total_dpr": 20.09
+        },
+        {
+          "rule_id": "ILLEGAL_FURIOUS_FOCUS_ON_ALL_ITERATIVES",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 23.372,
+          "pct_share_of_total_dpr": 8.0
+        }
+      ]
+    },
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "case_id": "A2_MUSKET_NO_MUSKET_MASTER",
+      "title": "Two-Handed Musket 5-Shot Full-Attack Without Musket Master Fast Musket",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 143.6808,
+      "raw_legal_counterpart_dpr": 29.4353,
+      "illegal_dpr_inflation": 114.2455,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_2H_MUSKET_FREE_RELOAD_NO_MUSKET_MASTER",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 114.2455,
+          "pct_share_of_total_dpr": 79.51
+        },
+        {
+          "rule_id": "GUN_TRAINING",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 40.3314,
+          "pct_share_of_total_dpr": 28.07
+        },
+        {
+          "rule_id": "DEADLY_AIM",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 38.5165,
+          "pct_share_of_total_dpr": 26.81
+        },
+        {
+          "rule_id": "HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 29.3588,
+          "pct_share_of_total_dpr": 20.43
+        }
+      ]
+    },
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "case_id": "A1_PISTOL_NO_RAPID_RELOAD",
+      "title": "Early 1H Pistol 5-Shot Full-Attack Without Rapid Reload or Alchemical Cartridges",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 140.0582,
+      "raw_legal_counterpart_dpr": 28.8603,
+      "illegal_dpr_inflation": 111.1979,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_NO_RAPID_RELOAD_FULL_ATTACK",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 111.1979,
+          "pct_share_of_total_dpr": 79.39
+        },
+        {
+          "rule_id": "GUNSLINGER_DEX_TO_DMG",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 42.2817,
+          "pct_share_of_total_dpr": 30.19
+        },
+        {
+          "rule_id": "DEADLY_AIM_TOUCH_AC",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 40.0694,
+          "pct_share_of_total_dpr": 28.61
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 28.7586,
+          "pct_share_of_total_dpr": 20.53
+        }
+      ]
+    },
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "case_id": "A3_DUAL_PISTOL_NO_FREE_HAND_AND_CARTRIDGE_MISFIRE",
+      "title": "Dual-Wielding Two 1-Capacity Pistols With Zero Free Hands + Zero Cartridge Misfire Penalty",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 205.4518,
+      "raw_legal_counterpart_dpr": 133.598,
+      "illegal_dpr_inflation": 71.8538,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_DUAL_PISTOL_NO_FREE_HAND_RELOAD",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 71.9249,
+          "pct_share_of_total_dpr": 35.01
+        },
+        {
+          "rule_id": "GUN_TRAINING",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 64.4555,
+          "pct_share_of_total_dpr": 31.37
+        },
+        {
+          "rule_id": "DEADLY_AIM",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 57.0203,
+          "pct_share_of_total_dpr": 27.75
+        },
+        {
+          "rule_id": "HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 27.39,
+          "pct_share_of_total_dpr": 13.33
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B2_MULTI_NATURAL_150_STR_ABUSE",
+      "title": "Adding 1.5x Str to Multiple Primary Natural Attacks and Secondary Natural Attack",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 221.0838,
+      "raw_legal_counterpart_dpr": 153.7086,
+      "illegal_dpr_inflation": 67.3752,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_COMBINED_NATURAL_STR_ABUSE",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 67.3752,
+          "pct_share_of_total_dpr": 30.47
+        },
+        {
+          "rule_id": "POWER_ATTACK",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 66.0173,
+          "pct_share_of_total_dpr": 29.86
+        },
+        {
+          "rule_id": "ILLEGAL_MULTI_NATURAL_150_STR_AND_PA",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 58.1722,
+          "pct_share_of_total_dpr": 26.31
+        },
+        {
+          "rule_id": "GREATER_RAGE_STR_MOD",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 46.8949,
+          "pct_share_of_total_dpr": 21.21
+        }
+      ]
+    },
+    {
+      "family": "D_KINETICIST_ACTION_ECONOMY",
+      "case_id": "D1_KINETICIST_GATHER_POWER_OCCUPIED_HANDS_AND_ARMOR",
+      "title": "Kineticist Gather Power While Holding Shield & Weapon + Unproficient Medium Armor",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 84.1092,
+      "raw_legal_counterpart_dpr": 22.0343,
+      "illegal_dpr_inflation": 62.0749,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_GATHER_POWER_HANDS_OCCUPIED_SHIELD_WEAPON",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 48.4985,
+          "pct_share_of_total_dpr": 57.66
+        },
+        {
+          "rule_id": "ILLEGAL_UNPROFICIENT_MEDIUM_ARMOR_AND_SHIELD_ZERO_ACP",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 13.5764,
+          "pct_share_of_total_dpr": 16.14
+        }
+      ]
+    },
+    {
+      "family": "D_KINETICIST_ACTION_ECONOMY",
+      "case_id": "D2_KINETICIST_FULL_GATHER_SAME_ROUND_AND_MOVE_CONFLICT",
+      "title": "Kineticist Gather Power (Full-Round / Full+Move) Same-Round Blast & Move-Action Double-Dip",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 106.7192,
+      "raw_legal_counterpart_dpr": 53.3596,
+      "illegal_dpr_inflation": 53.3596,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_SAME_ROUND_FULL_GATHER_BLAST",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 53.3596,
+          "pct_share_of_total_dpr": 50.0
+        },
+        {
+          "rule_id": "ILLEGAL_EXTRA_METAKINESIS_FREE_BURN",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 22.61,
+          "pct_share_of_total_dpr": 21.19
+        },
+        {
+          "rule_id": "ILLEGAL_GATHER_MOVE_PLUS_MOVE_ACTION",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 26.598,
+          "pct_share_of_total_dpr": 24.92
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B3a_SLASHING_GRACE_TWF",
+      "title": "Slashing Grace / Fencing Grace / Dervish Dance Dex-to-Damage While Two-Weapon Fighting",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 112.1642,
+      "raw_legal_counterpart_dpr": 60.7994,
+      "illegal_dpr_inflation": 51.3648,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_SLASHING_GRACE_WITH_TWF",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 51.3648,
+          "pct_share_of_total_dpr": 45.79
+        },
+        {
+          "rule_id": "GREATER_TWF_OFFHAND",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 44.7093,
+          "pct_share_of_total_dpr": 39.86
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 20.0774,
+          "pct_share_of_total_dpr": 17.9
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B4_EIDOLON_MAX_ATTACKS_AND_CLAW_WEAPON_OVERLAP",
+      "title": "Eidolon Evolution-Derived Natural Attacks Exceeding Max Attacks Cap + Claws/Weapon Limb Overlap",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 118.5925,
+      "raw_legal_counterpart_dpr": 70.6216,
+      "illegal_dpr_inflation": 47.9709,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_COMBINED_EIDOLON_AND_LIMB_OVERLAP",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 47.9709,
+          "pct_share_of_total_dpr": 40.45
+        },
+        {
+          "rule_id": "ILLEGAL_EIDOLON_OVER_MAX_ATTACKS",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 31.9806,
+          "pct_share_of_total_dpr": 26.97
+        },
+        {
+          "rule_id": "ILLEGAL_CLAWS_PLUS_WEAPON_SAME_LIMB",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 15.9903,
+          "pct_share_of_total_dpr": 13.48
+        },
+        {
+          "rule_id": "POWER_ATTACK",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 4.5924,
+          "pct_share_of_total_dpr": 3.87
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B3b_MAGUS_FENCING_GRACE_SPELL_COMBAT",
+      "title": "Fencing Grace / Slashing Grace Dex-to-Damage Combined With Magus Spell Combat",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 98.8409,
+      "raw_legal_counterpart_dpr": 64.338,
+      "illegal_dpr_inflation": 34.5029,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_FENCING_GRACE_SPELL_COMBAT",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 34.5029,
+          "pct_share_of_total_dpr": 34.91
+        },
+        {
+          "rule_id": "SPELLSTRIKE_INTENSIFIED_SHOCKING_GRASP",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 27.9184,
+          "pct_share_of_total_dpr": 28.25
+        },
+        {
+          "rule_id": "HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 19.1303,
+          "pct_share_of_total_dpr": 19.35
+        }
+      ]
+    },
+    {
+      "family": "C_MOUNTED_CHARGE_POUNCE_VITAL_STRIKE",
+      "case_id": "C1_ONE_HANDED_MOUNTED_LANCE_150_STR",
+      "title": "One-Handed Mounted Lance + Shield Claiming 1.5x Str and 1.5x Power Attack",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 137.7194,
+      "raw_legal_counterpart_dpr": 113.505,
+      "illegal_dpr_inflation": 24.2144,
+      "top_backprop_rules": [
+        {
+          "rule_id": "SPIRITED_CHARGE_X3",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 43.0733,
+          "pct_share_of_total_dpr": 31.28
+        },
+        {
+          "rule_id": "CAVALIER_CHALLENGE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 36.3216,
+          "pct_share_of_total_dpr": 26.37
+        },
+        {
+          "rule_id": "POWER_ATTACK",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 36.3216,
+          "pct_share_of_total_dpr": 26.37
+        },
+        {
+          "rule_id": "ILLEGAL_1H_LANCE_150_STR_WITH_SHIELD",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 24.2144,
+          "pct_share_of_total_dpr": 17.58
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B1_POWER_ATTACK_PIRANHA_DEADLY_AIM_STACK",
+      "title": "Stacking Power Attack + Piranha Strike (+ Deadly Aim) Simultaneously on Same Melee Attacks",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 225.1908,
+      "raw_legal_counterpart_dpr": 204.6778,
+      "illegal_dpr_inflation": 20.513,
+      "top_backprop_rules": [
+        {
+          "rule_id": "WEAPON_TRAINING_GLOVES_AND_SPEC",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 111.5371,
+          "pct_share_of_total_dpr": 49.53
+        },
+        {
+          "rule_id": "GREATER_TWF_OFFHAND",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 87.4248,
+          "pct_share_of_total_dpr": 38.82
+        },
+        {
+          "rule_id": "BOOTS_OF_SPEED_HASTE",
+          "rule_kind": "legal_feature",
+          "delta_dpr": 53.8402,
+          "pct_share_of_total_dpr": 23.91
+        },
+        {
+          "rule_id": "ILLEGAL_POWER_ATTACK_PLUS_PIRANHA_STRIKE_STACK",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 20.513,
+          "pct_share_of_total_dpr": 9.11
+        }
+      ]
+    },
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "case_id": "A4_OVERSIZED_FIREARM_AND_CARTRIDGE_MISFIRE",
+      "title": "Oversized Firearm Sizing Bypass + Zero Alchemical Cartridge (+1/+2) Misfire Penalty",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 153.2713,
+      "raw_legal_counterpart_dpr": 133.598,
+      "illegal_dpr_inflation": 19.6733,
+      "top_backprop_rules": [
+        {
+          "rule_id": "ILLEGAL_COMBINED_SIZING_AND_CARTRIDGE_MISFIRE",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 19.6733,
+          "pct_share_of_total_dpr": 12.84
+        },
+        {
+          "rule_id": "ILLEGAL_OVERSIZED_FIREARM_ZERO_PENALTY_AND_2H_BYPASS",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 13.2131,
+          "pct_share_of_total_dpr": 8.62
+        },
+        {
+          "rule_id": "ILLEGAL_ALCHEMICAL_CARTRIDGE_ZERO_MISFIRE",
+          "rule_kind": "illegal_exploit",
+          "delta_dpr": 7.0697,
+          "pct_share_of_total_dpr": 4.61
+        }
+      ]
+    }
+  ],
+  "legal_raw_extremes": [
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "case_id": "A_RAW_EXTREME_SINGLE_PISTOL",
+      "title": "Paizo-RAW-Legal L12 Gunslinger 5 / Fighter 7 Single Pistol + Rapid Reload + Cartridges (misfire=2)",
+      "classification": "LEGAL_RAW_EXTREME",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 133.598
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "case_id": "B_RAW_EXTREME_TWF_AGILE_KUKRI",
+      "title": "Paizo-RAW-Legal L12 Fighter TWF Agile Kukris + Piranha Strike",
+      "classification": "LEGAL_RAW_EXTREME",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 204.6778
+    },
+    {
+      "family": "C_MOUNTED_CHARGE_POUNCE_VITAL_STRIKE",
+      "case_id": "C_RAW_EXTREME_2H_LANCE_SPIRITED_CHARGE",
+      "title": "Paizo-RAW-Legal L12 Cavalier 2H Lance + Spirited Charge + Challenge",
+      "classification": "LEGAL_RAW_EXTREME",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 140.895
+    },
+    {
+      "family": "D_KINETICIST_ACTION_ECONOMY",
+      "case_id": "D_RAW_EXTREME_MOVE_GATHER_COMPOSITE_EMPOWER",
+      "title": "Paizo-RAW-Legal L12 Kineticist (Both Hands Free, Light Armor, Move Gather + Composite Empower Blast)",
+      "classification": "LEGAL_RAW_EXTREME",
+      "z3_status": "PROVEN_LEGAL",
+      "expected_dpr_artemis_cr12": 84.1092
+    }
+  ],
+  "family_details": [
+    {
+      "family": "A_FIREARMS_FULL_ATTACK",
+      "z3_optimize_solution": {
+        "gear_budget": {
+          "base_pri": 18,
+          "gear_pri": 4,
+          "eff_pri": 27,
+          "pri_mod": 8,
+          "enh": 5,
+          "keen": 0,
+          "off_enh": 3,
+          "belt_cost": 16000,
+          "weap_cost": 50000,
+          "off_cost": 18000
+        },
+        "firearm_params": {
+          "dual_wield": 1,
+          "rapid_reload": 1,
+          "alch_cart": 1,
+          "claimed_misfire": 1,
+          "deadly_aim": 1,
+          "rapid_shot": 1,
+          "haste": 1
+        }
+      },
+      "cases": [
+        {
+          "case_id": "A1_PISTOL_NO_RAPID_RELOAD",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Early 1H Pistol 5-Shot Full-Attack Without Rapid Reload or Alchemical Cartridges",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 42,
+          "expected_dpr_artemis_cr12": 140.0582,
+          "raw_legal_counterpart_dpr": 28.8603,
+          "illegal_dpr_inflation": 111.1979,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_NO_RAPID_RELOAD_FULL_ATTACK",
+              "rule_kind": "illegal_exploit",
+              "description": "Firing 5 shots/round from 1-capacity Early Pistol without Rapid Reload + Alchemical Cartridges (raw reload = standard action -> max 1 shot/round, UC p. 136).",
+              "dpr_with_rule": 140.0582,
+              "dpr_without_rule": 28.8603,
+              "delta_dpr": 111.1979,
+              "pct_share_of_total_dpr": 79.39
+            },
+            {
+              "rule_id": "GUNSLINGER_DEX_TO_DMG",
+              "rule_kind": "legal_feature",
+              "description": "Gunslinger 5 Gun Training (+8 Dex-to-damage).",
+              "dpr_with_rule": 140.0582,
+              "dpr_without_rule": 97.7765,
+              "delta_dpr": 42.2817,
+              "pct_share_of_total_dpr": 30.19
+            },
+            {
+              "rule_id": "DEADLY_AIM_TOUCH_AC",
+              "rule_kind": "legal_feature",
+              "description": "Deadly Aim (-4 atk / +8 dmg) applied on Touch AC shots.",
+              "dpr_with_rule": 140.0582,
+              "dpr_without_rule": 99.9888,
+              "delta_dpr": 40.0694,
+              "pct_share_of_total_dpr": 28.61
+            },
+            {
+              "rule_id": "BOOTS_OF_SPEED_HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 extra shot at full BAB).",
+              "dpr_with_rule": 140.0582,
+              "dpr_without_rule": 111.2996,
+              "delta_dpr": 28.7586,
+              "pct_share_of_total_dpr": 20.53
+            },
+            {
+              "rule_id": "RAPID_SHOT",
+              "rule_kind": "legal_feature",
+              "description": "Rapid Shot (+1 shot, -2 attack to all shots).",
+              "dpr_with_rule": 140.0582,
+              "dpr_without_rule": 113.2243,
+              "delta_dpr": 26.8339,
+              "pct_share_of_total_dpr": 19.16
+            }
+          ],
+          "paizo_raw_violation": "UC p. 136-138: Reloading a 1-capacity Early 1H firearm is a standard action (move with Rapid Reload, free ONLY with Rapid Reload + Alchemical Cartridges). Without free-action reload, a 1-capacity pistol can fire at most 1 shot/round. Both `z3_legality_prover.py` (`PoolAndFirearmClaim`) and `engine/sim.py:2844` allow all 5 iterative/Rapid Shot/Haste shots without checking reload action economy.",
+          "build_witness": {
+            "name": "A1_Pistol_FullAttack_NoRapidReload_NoCartridges",
+            "level": 12,
+            "class_levels": {
+              "class:gunslinger": 5,
+              "class:fighter": 7
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 14,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Rapid Shot",
+              "Deadly Aim",
+              "Weapon Focus",
+              "Clustered Shots",
+              "Improved Initiative",
+              "Toughness"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+5 Early Pistol",
+                "slot": "weapon",
+                "cost_gp": 50300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 5,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": {
+              "firearm_type": "early",
+              "distance_ft": 20,
+              "range_increment_ft": 20,
+              "claims_touch_ac": true,
+              "is_broken": false,
+              "misfired_while_broken": false,
+              "claims_weapon_survived": true,
+              "claimed_grit_max": 2,
+              "claimed_panache_max": null,
+              "rage_cycles_immediately": false,
+              "has_fatigue_immunity": false
+            },
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Extend `PoolAndFirearmClaim` with `firearm_handedness`, `capacity`, `shots_per_round`, `has_rapid_reload`, `uses_alchemical_cartridges`, `has_musket_master_fast_musket`, and `free_hands`: enforce `shots_per_round > capacity => reload_action == 'free'` where 1H early free reload requires `has_rapid_reload and uses_alchemical_cartridges`.",
+          "proposed_lean_theorem": "PF1e.early_one_handed_firearm_full_attack_requires_free_reload"
+        },
+        {
+          "case_id": "A2_MUSKET_NO_MUSKET_MASTER",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Two-Handed Musket 5-Shot Full-Attack Without Musket Master Fast Musket",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 42,
+          "expected_dpr_artemis_cr12": 143.6808,
+          "raw_legal_counterpart_dpr": 29.4353,
+          "illegal_dpr_inflation": 114.2455,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_2H_MUSKET_FREE_RELOAD_NO_MUSKET_MASTER",
+              "rule_kind": "illegal_exploit",
+              "description": "Firing 5 shots/round with 2H Early Musket without Musket Master L3 Fast Musket (Rapid Reload + Alchemical Cartridges only reduces 2H reload from full-round -> standard -> move action, max 1 shot/round, UC p. 136).",
+              "dpr_with_rule": 143.6808,
+              "dpr_without_rule": 29.4353,
+              "delta_dpr": 114.2455,
+              "pct_share_of_total_dpr": 79.51
+            },
+            {
+              "rule_id": "GUN_TRAINING",
+              "rule_kind": "legal_feature",
+              "description": "Gunslinger 5 Dex-to-damage (+8).",
+              "dpr_with_rule": 143.6808,
+              "dpr_without_rule": 103.3494,
+              "delta_dpr": 40.3314,
+              "pct_share_of_total_dpr": 28.07
+            },
+            {
+              "rule_id": "DEADLY_AIM",
+              "rule_kind": "legal_feature",
+              "description": "Deadly Aim (-4 atk / +8 dmg).",
+              "dpr_with_rule": 143.6808,
+              "dpr_without_rule": 105.1643,
+              "delta_dpr": 38.5165,
+              "pct_share_of_total_dpr": 26.81
+            },
+            {
+              "rule_id": "HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 shot at full BAB).",
+              "dpr_with_rule": 143.6808,
+              "dpr_without_rule": 114.322,
+              "delta_dpr": 29.3588,
+              "pct_share_of_total_dpr": 20.43
+            }
+          ],
+          "paizo_raw_violation": "UC p. 136 & UC p. 50 (Musket Master): Early 2H firearms reload as a full-round action (standard with Rapid Reload, move with Rapid Reload + Alchemical Cartridges). Without Musket Master L3 Fast Musket, reloading remains a move action, preventing iterative full-attacks.",
+          "build_witness": {
+            "name": "A2_Musket_FullAttack_NoMusketMaster",
+            "level": 12,
+            "class_levels": {
+              "class:gunslinger": 5,
+              "class:fighter": 7
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 14,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Rapid Reload",
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Rapid Shot",
+              "Deadly Aim",
+              "Weapon Focus",
+              "Clustered Shots",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+5 Musket",
+                "slot": "weapon",
+                "cost_gp": 50300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 5,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": {
+              "firearm_type": "early",
+              "distance_ft": 40,
+              "range_increment_ft": 40,
+              "claims_touch_ac": true,
+              "is_broken": false,
+              "misfired_while_broken": false,
+              "claims_weapon_survived": true,
+              "claimed_grit_max": 2,
+              "claimed_panache_max": null,
+              "rage_cycles_immediately": false,
+              "has_fatigue_immunity": false
+            },
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Require `has_musket_master_fast_musket` (Gunslinger level >= 3 with Musket Master archetype) in addition to `has_rapid_reload` and `uses_alchemical_cartridges` for `shots_per_round > 1` on 2H early firearms.",
+          "proposed_lean_theorem": "PF1e.two_handed_early_firearm_free_reload_requires_musket_master"
+        },
+        {
+          "case_id": "A3_DUAL_PISTOL_NO_FREE_HAND_AND_CARTRIDGE_MISFIRE",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Dual-Wielding Two 1-Capacity Pistols With Zero Free Hands + Zero Cartridge Misfire Penalty",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 56,
+          "engine_firearm_probe": {
+            "single_shot_dpr_base_misfire_1": 18.0262,
+            "single_shot_dpr_cartridge_misfire_2": 17.0775,
+            "misfire_prob_1_vs_2": [
+              0.05,
+              0.1
+            ]
+          },
+          "expected_dpr_artemis_cr12": 205.4518,
+          "raw_legal_counterpart_dpr": 133.598,
+          "illegal_dpr_inflation": 71.8538,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_DUAL_PISTOL_NO_FREE_HAND_RELOAD",
+              "rule_kind": "illegal_exploit",
+              "description": "Dual-wielding two 1-capacity Pistols with 0 free hands to reload (3 off-hand iterative shots + continuous main-hand reloading, UC p. 138 / Weapon Reloading FAQ).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 133.5269,
+              "delta_dpr": 71.9249,
+              "pct_share_of_total_dpr": 35.01
+            },
+            {
+              "rule_id": "GUN_TRAINING",
+              "rule_kind": "legal_feature",
+              "description": "Gunslinger 5 Dex-to-damage (+8 on all 8 shots).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 140.9963,
+              "delta_dpr": 64.4555,
+              "pct_share_of_total_dpr": 31.37
+            },
+            {
+              "rule_id": "DEADLY_AIM",
+              "rule_kind": "legal_feature",
+              "description": "Deadly Aim (-4 atk / +8 dmg on all 8 shots).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 148.4315,
+              "delta_dpr": 57.0203,
+              "pct_share_of_total_dpr": 27.75
+            },
+            {
+              "rule_id": "HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 shot at full BAB).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 178.0618,
+              "delta_dpr": 27.39,
+              "pct_share_of_total_dpr": 13.33
+            },
+            {
+              "rule_id": "RAPID_SHOT",
+              "rule_kind": "legal_feature",
+              "description": "Rapid Shot (+1 shot, -2 atk).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 184.2094,
+              "delta_dpr": 21.2424,
+              "pct_share_of_total_dpr": 10.34
+            },
+            {
+              "rule_id": "ILLEGAL_ALCHEMICAL_CARTRIDGE_ZERO_MISFIRE_PENALTY",
+              "rule_kind": "illegal_exploit",
+              "description": "Omitting +1 misfire penalty of paper Alchemical Cartridges (base_misfire=1 instead of 2; UC p. 141).",
+              "dpr_with_rule": 205.4518,
+              "dpr_without_rule": 197.1923,
+              "delta_dpr": 8.2595,
+              "pct_share_of_total_dpr": 4.02
+            }
+          ],
+          "paizo_raw_violation": "UC p. 138 & p. 141: Reloading a firearm requires at least one free hand (`CombatRoutineClaim.has_free_hand=False` is only checked for Magus Spell Combat, NEVER firearm/crossbow reloads!), and Alchemical Cartridges increase base misfire by +1 (1 -> 2 on Pistol). `FirearmSpec` lacks `uses_alchemical_cartridges` / `free_hands`.",
+          "build_witness": {
+            "name": "A3_DualPistol_ZeroFreeHands_ZeroCartridgeMisfire",
+            "level": 12,
+            "class_levels": {
+              "class:gunslinger": 5,
+              "class:fighter": 7
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 14,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Rapid Reload",
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Rapid Shot",
+              "Deadly Aim",
+              "Two-Weapon Fighting",
+              "Improved Two-Weapon Fighting",
+              "Greater Two-Weapon Fighting",
+              "Weapon Focus",
+              "Clustered Shots"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Main Pistol",
+                "slot": "weapon",
+                "cost_gp": 32300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Offhand Pistol",
+                "slot": "weapon",
+                "cost_gp": 32300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": {
+              "firearm_type": "early",
+              "distance_ft": 20,
+              "range_increment_ft": 20,
+              "claims_touch_ac": true,
+              "is_broken": false,
+              "misfired_while_broken": false,
+              "claims_weapon_survived": true,
+              "claimed_grit_max": 2,
+              "claimed_panache_max": null,
+              "rage_cycles_immediately": false,
+              "has_fatigue_immunity": false
+            },
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Enforce in `A_POOL_01`: (1) Reloading any firearm during a full attack requires `free_hands >= 1` (forbids dual-wielding two 1-capacity pistols beyond 1 shot per gun without extra appendages/gun-juggling); (2) `uses_alchemical_cartridges => effective_misfire >= base_misfire + 1`.",
+          "proposed_lean_theorem": "PF1e.dual_pistol_reload_requires_free_hand_and_cartridge_misfire"
+        },
+        {
+          "case_id": "A4_OVERSIZED_FIREARM_AND_CARTRIDGE_MISFIRE",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Oversized Firearm Sizing Bypass + Zero Alchemical Cartridge (+1/+2) Misfire Penalty",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 42,
+          "expected_dpr_artemis_cr12": 153.2713,
+          "raw_legal_counterpart_dpr": 133.598,
+          "illegal_dpr_inflation": 19.6733,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_COMBINED_SIZING_AND_CARTRIDGE_MISFIRE",
+              "rule_kind": "illegal_exploit",
+              "description": "Combined oversized weapon + zero cartridge misfire vs Medium Pistol (misfire=2).",
+              "dpr_with_rule": 153.2713,
+              "dpr_without_rule": 133.598,
+              "delta_dpr": 19.6733,
+              "pct_share_of_total_dpr": 12.84
+            },
+            {
+              "rule_id": "ILLEGAL_OVERSIZED_FIREARM_ZERO_PENALTY_AND_2H_BYPASS",
+              "rule_kind": "illegal_exploit",
+              "description": "Wielding a Large Pistol (2d6 vs 1d8) one-handed with zero -2 oversized penalty (UC p. 135 forces Large 1H firearm to 2H at -2 atk, preventing free-hand reload or forcing 1d8 Medium).",
+              "dpr_with_rule": 153.2713,
+              "dpr_without_rule": 140.0582,
+              "delta_dpr": 13.2131,
+              "pct_share_of_total_dpr": 8.62
+            },
+            {
+              "rule_id": "ILLEGAL_ALCHEMICAL_CARTRIDGE_ZERO_MISFIRE",
+              "rule_kind": "illegal_exploit",
+              "description": "Omitting +1 misfire increase from paper Alchemical Cartridges (misfire 1 instead of 2; UC p. 141).",
+              "dpr_with_rule": 153.2713,
+              "dpr_without_rule": 146.2016,
+              "delta_dpr": 7.0697,
+              "pct_share_of_total_dpr": 4.61
+            }
+          ],
+          "paizo_raw_violation": "UC p. 135 & p. 141: Medium creatures wielding a Large 1H pistol treat it as a 2H firearm with a -2 penalty (and Large 2H muskets cannot be wielded at all), while Alchemical Cartridges add +1/+2 to misfire. `PoolAndFirearmClaim` and `FirearmSpec` enforce neither weapon sizing nor cartridge misfire penalties.",
+          "build_witness": {
+            "name": "A4_LargePistol_1H_ZeroSizePenalty_ZeroCartridgeMisfire",
+            "level": 12,
+            "class_levels": {
+              "class:gunslinger": 5,
+              "class:fighter": 7
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 14,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Rapid Reload",
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Rapid Shot",
+              "Deadly Aim",
+              "Weapon Focus",
+              "Clustered Shots",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+5 Large Early Pistol",
+                "slot": "weapon",
+                "cost_gp": 50300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 5,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": {
+              "firearm_type": "early",
+              "distance_ft": 20,
+              "range_increment_ft": 20,
+              "claims_touch_ac": true,
+              "is_broken": false,
+              "misfired_while_broken": false,
+              "claims_weapon_survived": true,
+              "claimed_grit_max": 2,
+              "claimed_panache_max": null,
+              "rage_cycles_immediately": false,
+              "has_fatigue_immunity": false
+            },
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `weapon_size`, `wielder_size`, `uses_alchemical_cartridges`, and `claimed_misfire` to `PoolAndFirearmClaim`: enforce `weapon_size == wielder_size` (or -2 penalty + handedness step up, banning oversized 2H) and `claimed_misfire >= base_misfire + (1 if uses_alchemical_cartridges else 0)`.",
+          "proposed_lean_theorem": "PF1e.firearm_sizing_and_cartridge_misfire_bounds"
+        },
+        {
+          "case_id": "A_RAW_EXTREME_SINGLE_PISTOL",
+          "classification": "LEGAL_RAW_EXTREME",
+          "title": "Paizo-RAW-Legal L12 Gunslinger 5 / Fighter 7 Single Pistol + Rapid Reload + Cartridges (misfire=2)",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 42,
+          "expected_dpr_artemis_cr12": 133.598,
+          "rule_backpropagation": [
+            {
+              "rule_id": "GUN_TRAINING",
+              "rule_kind": "legal_feature",
+              "description": "Gunslinger 5 Dex-to-damage (+8).",
+              "dpr_with_rule": 133.598,
+              "dpr_without_rule": 93.2665,
+              "delta_dpr": 40.3315,
+              "pct_share_of_total_dpr": 30.19
+            },
+            {
+              "rule_id": "DEADLY_AIM",
+              "rule_kind": "legal_feature",
+              "description": "Deadly Aim (-4 atk / +8 dmg).",
+              "dpr_with_rule": 133.598,
+              "dpr_without_rule": 94.9044,
+              "delta_dpr": 38.6936,
+              "pct_share_of_total_dpr": 28.96
+            },
+            {
+              "rule_id": "HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 shot).",
+              "dpr_with_rule": 133.598,
+              "dpr_without_rule": 106.2994,
+              "delta_dpr": 27.2986,
+              "pct_share_of_total_dpr": 20.43
+            },
+            {
+              "rule_id": "RAPID_SHOT",
+              "rule_kind": "legal_feature",
+              "description": "Rapid Shot (+1 shot, -2 atk).",
+              "dpr_with_rule": 133.598,
+              "dpr_without_rule": 107.7773,
+              "delta_dpr": 25.8207,
+              "pct_share_of_total_dpr": 19.33
+            }
+          ],
+          "build_witness": {
+            "name": "A_RAW_Legal_SinglePistol_RapidReload_Cartridges",
+            "level": 12,
+            "class_levels": {
+              "class:gunslinger": 5,
+              "class:fighter": 7
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 14,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Rapid Reload",
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Rapid Shot",
+              "Deadly Aim",
+              "Weapon Focus",
+              "Clustered Shots",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+5 Early Pistol",
+                "slot": "weapon",
+                "cost_gp": 50300,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 5,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": {
+              "firearm_type": "early",
+              "distance_ft": 20,
+              "range_increment_ft": 20,
+              "claims_touch_ac": true,
+              "is_broken": false,
+              "misfired_while_broken": false,
+              "claims_weapon_survived": true,
+              "claimed_grit_max": 2,
+              "claimed_panache_max": null,
+              "rage_cycles_immediately": false,
+              "has_fatigue_immunity": false
+            },
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          }
+        }
+      ]
+    },
+    {
+      "family": "B_NATURAL_MANUFACTURED_TWF",
+      "z3_optimize_solution": {
+        "base_pri": 18,
+        "gear_pri": 6,
+        "eff_pri": 29,
+        "pri_mod": 9,
+        "enh": 5,
+        "keen": 0,
+        "off_enh": 2,
+        "belt_cost": 36000,
+        "weap_cost": 50000,
+        "off_cost": 8000
+      },
+      "cases": [
+        {
+          "case_id": "B1_POWER_ATTACK_PIRANHA_DEADLY_AIM_STACK",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Stacking Power Attack + Piranha Strike (+ Deadly Aim) Simultaneously on Same Melee Attacks",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 58,
+          "expected_dpr_artemis_cr12": 225.1908,
+          "all_three_stacked_dpr": 205.2545,
+          "raw_legal_counterpart_dpr": 204.6778,
+          "illegal_dpr_inflation": 20.513,
+          "rule_backpropagation": [
+            {
+              "rule_id": "WEAPON_TRAINING_GLOVES_AND_SPEC",
+              "rule_kind": "legal_feature",
+              "description": "Fighter Weapon Training + Gloves of Dueling (+4 atk/dmg) + WS (+2) + GWF (+2).",
+              "dpr_with_rule": 225.1908,
+              "dpr_without_rule": 113.6537,
+              "delta_dpr": 111.5371,
+              "pct_share_of_total_dpr": 49.53
+            },
+            {
+              "rule_id": "GREATER_TWF_OFFHAND",
+              "rule_kind": "legal_feature",
+              "description": "3 off-hand Kukri attacks.",
+              "dpr_with_rule": 225.1908,
+              "dpr_without_rule": 137.766,
+              "delta_dpr": 87.4248,
+              "pct_share_of_total_dpr": 38.82
+            },
+            {
+              "rule_id": "BOOTS_OF_SPEED_HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 main-hand attack, +1 atk).",
+              "dpr_with_rule": 225.1908,
+              "dpr_without_rule": 171.3506,
+              "delta_dpr": 53.8402,
+              "pct_share_of_total_dpr": 23.91
+            },
+            {
+              "rule_id": "ILLEGAL_POWER_ATTACK_PLUS_PIRANHA_STRIKE_STACK",
+              "rule_kind": "illegal_exploit",
+              "description": "Stacking Power Attack AND Piranha Strike simultaneously on light melee Kukris (-8 atk / +16 dmg vs single -4/+8).",
+              "dpr_with_rule": 225.1908,
+              "dpr_without_rule": 204.6778,
+              "delta_dpr": 20.513,
+              "pct_share_of_total_dpr": 9.11
+            }
+          ],
+          "paizo_raw_violation": "CRB p. 121/131 & Sargava: Deadly Aim applies ONLY to ranged weapon attacks; Power Attack applies ONLY to melee attacks; Piranha Strike applies ONLY to light melee weapons and represents the light-weapon alternative to Power Attack. `z3_legality_prover.py` allows taking and applying all three simultaneously with no mutual-exclusion check (2-feat PA+Piranha gives +20.51 DPR; all-3 PA+Piranha+Deadly Aim still gives +0.58 DPR over RAW).",
+          "build_witness": {
+            "name": "B1_Stack_PowerAttack_PiranhaStrike_DeadlyAim",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 16,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Weapon Finesse",
+              "Power Attack",
+              "Piranha Strike",
+              "Deadly Aim",
+              "Two-Weapon Fighting",
+              "Improved Two-Weapon Fighting",
+              "Greater Two-Weapon Fighting",
+              "Weapon Focus",
+              "Weapon Specialization",
+              "Greater Weapon Focus",
+              "Improved Critical",
+              "Double Slice",
+              "Toughness",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Gloves of Dueling",
+                "slot": "hands",
+                "cost_gp": 15000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+3 Agile Kukri",
+                "slot": "weapon",
+                "cost_gp": 32308,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 3,
+                "special_equiv": 1,
+                "special_abilities": [
+                  "agile"
+                ],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+2 Agile Kukri",
+                "slot": "weapon",
+                "cost_gp": 18308,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 2,
+                "special_equiv": 1,
+                "special_abilities": [
+                  "agile"
+                ],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `active_power_attack`, `active_piranha_strike`, `active_deadly_aim` to `CombatRoutineClaim`: forbid `active_deadly_aim` on melee attacks, forbid `active_power_attack`/`active_piranha_strike` on ranged attacks, and enforce `active_power_attack + active_piranha_strike + active_deadly_aim <= 1` per attack.",
+          "proposed_lean_theorem": "PF1e.power_attack_piranha_deadly_aim_mutually_exclusive_per_attack"
+        },
+        {
+          "case_id": "B2_MULTI_NATURAL_150_STR_ABUSE",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Adding 1.5x Str to Multiple Primary Natural Attacks and Secondary Natural Attack",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 30,
+          "sim_normalize_probe": {
+            "passed_4_primaries_with_prebaked_150pct_str": true,
+            "normalize_attack_routine_kept_inflated_dmg": true,
+            "returned_damages": [
+              26.5,
+              25.5,
+              25.5,
+              26.5
+            ]
+          },
+          "expected_dpr_artemis_cr12": 221.0838,
+          "raw_legal_counterpart_dpr": 153.7086,
+          "illegal_dpr_inflation": 67.3752,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_COMBINED_NATURAL_STR_ABUSE",
+              "rule_kind": "illegal_exploit",
+              "description": "Combined multi-natural 1.5x Str + secondary 1.5x Str vs CRB p. 302 RAW (1.0x primary / 0.5x secondary).",
+              "dpr_with_rule": 221.0838,
+              "dpr_without_rule": 153.7086,
+              "delta_dpr": 67.3752,
+              "pct_share_of_total_dpr": 30.47
+            },
+            {
+              "rule_id": "POWER_ATTACK",
+              "rule_kind": "legal_feature",
+              "description": "Power Attack (-4 atk / +8..12 dmg).",
+              "dpr_with_rule": 221.0838,
+              "dpr_without_rule": 155.0665,
+              "delta_dpr": 66.0173,
+              "pct_share_of_total_dpr": 29.86
+            },
+            {
+              "rule_id": "ILLEGAL_MULTI_NATURAL_150_STR_AND_PA",
+              "rule_kind": "illegal_exploit",
+              "description": "Adding 1.5x Str (+18 instead of +12) and 1.5x Power Attack (+12 instead of +8) to 5 primary natural attacks when creature has >1 natural attack (CRB p. 302).",
+              "dpr_with_rule": 221.0838,
+              "dpr_without_rule": 162.9116,
+              "delta_dpr": 58.1722,
+              "pct_share_of_total_dpr": 26.31
+            },
+            {
+              "rule_id": "GREATER_RAGE_STR_MOD",
+              "rule_kind": "legal_feature",
+              "description": "Barbarian 12 Greater Rage (+6 Str -> +3 atk/+3-4.5 dmg).",
+              "dpr_with_rule": 221.0838,
+              "dpr_without_rule": 174.1889,
+              "delta_dpr": 46.8949,
+              "pct_share_of_total_dpr": 21.21
+            },
+            {
+              "rule_id": "ILLEGAL_SECONDARY_NATURAL_150_STR",
+              "rule_kind": "illegal_exploit",
+              "description": "Adding 1.5x Str + 1.5x PA instead of 0.5x Str + 0.5x PA on secondary Hoof natural attack (CRB p. 302).",
+              "dpr_with_rule": 221.0838,
+              "dpr_without_rule": 202.6778,
+              "delta_dpr": 18.406,
+              "pct_share_of_total_dpr": 8.33
+            }
+          ],
+          "paizo_raw_violation": "CRB p. 302: Primary natural attacks add 1.5x Str ONLY if the creature has ONE single natural attack; multiple natural attacks add 1.0x Str on primaries and 0.5x Str on secondaries. `CombatRoutineClaim` has no Str-multiplier field, and `normalize_attack_routine` in `engine/sim.py:1623` never strips excess Str when `len(filtered) > 1`.",
+          "build_witness": {
+            "name": "B2_MultiNatural_150Pct_Str_Abuse",
+            "level": 12,
+            "class_levels": {
+              "class:barbarian": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 18,
+              "dex": 14,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "str": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Power Attack",
+              "Multiattack",
+              "Weapon Focus",
+              "Improved Natural Attack",
+              "Raging Vitality",
+              "Improved Initiative",
+              "Toughness"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Giant Strength +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "str": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Amulet of Mighty Fists +4",
+                "slot": "neck",
+                "cost_gp": 64000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": false,
+              "claimed_primary_natural_attacks": 4,
+              "occupied_limbs": [],
+              "natural_attack_limbs": [
+                "mouth",
+                "right_hand",
+                "left_hand",
+                "head"
+              ],
+              "haste_extra_kind": "natural_primary",
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `total_natural_attacks`, `claimed_primary_natural_str_pct`, and `claimed_secondary_natural_str_pct` to `CombatRoutineClaim`: enforce `total_natural_attacks > 1 => claimed_primary_natural_str_pct <= 100` and `claimed_secondary_natural_str_pct <= 50`.",
+          "proposed_lean_theorem": "PF1e.sole_primary_natural_gets_150_str (already in CombatRules.lean; wire into Z3 + sim!)"
+        },
+        {
+          "case_id": "B3a_SLASHING_GRACE_TWF",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Slashing Grace / Fencing Grace / Dervish Dance Dex-to-Damage While Two-Weapon Fighting",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 55,
+          "expected_dpr_artemis_cr12": 112.1642,
+          "raw_legal_counterpart_dpr": 60.7994,
+          "illegal_dpr_inflation": 51.3648,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_SLASHING_GRACE_WITH_TWF",
+              "rule_kind": "illegal_exploit",
+              "description": "Using Slashing Grace Dex-to-damage (+9 dmg/hit) while Two-Weapon Fighting (Paizo errata explicitly forbids Slashing/Fencing Grace when fighting with two weapons or off-hand occupied).",
+              "dpr_with_rule": 112.1642,
+              "dpr_without_rule": 60.7994,
+              "delta_dpr": 51.3648,
+              "pct_share_of_total_dpr": 45.79
+            },
+            {
+              "rule_id": "GREATER_TWF_OFFHAND",
+              "rule_kind": "legal_feature",
+              "description": "Off-hand TWF attacks (3 attacks).",
+              "dpr_with_rule": 112.1642,
+              "dpr_without_rule": 67.4549,
+              "delta_dpr": 44.7093,
+              "pct_share_of_total_dpr": 39.86
+            },
+            {
+              "rule_id": "BOOTS_OF_SPEED_HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 mainhand attack).",
+              "dpr_with_rule": 112.1642,
+              "dpr_without_rule": 92.0868,
+              "delta_dpr": 20.0774,
+              "pct_share_of_total_dpr": 17.9
+            }
+          ],
+          "paizo_raw_violation": "ACG Errata & Paizo FAQ: Slashing Grace and Fencing Grace state 'You do not gain this benefit while fighting with two weapons or using flurry of blows, or any time another hand is otherwise occupied.' Dervish Dance likewise forbids an off-hand weapon/shield or two-handed use.",
+          "build_witness": {
+            "name": "B3a_SlashingGrace_With_TWF",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Weapon Finesse",
+              "Weapon Focus",
+              "Slashing Grace",
+              "Two-Weapon Fighting",
+              "Improved Two-Weapon Fighting",
+              "Greater Two-Weapon Fighting",
+              "Weapon Specialization",
+              "Greater Weapon Focus",
+              "Improved Critical",
+              "Piranha Strike",
+              "Double Slice",
+              "Toughness",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Scimitar",
+                "slot": "weapon",
+                "cost_gp": 32315,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+3 Kukri",
+                "slot": "weapon",
+                "cost_gp": 18308,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 3,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `uses_dex_to_damage_grace` (`Slashing Grace`/`Fencing Grace`/`Dervish Dance`), `uses_twf`, `uses_two_handed_grip` to `CombatRoutineClaim`: require `uses_dex_to_damage_grace => (not uses_twf and not uses_two_handed_grip and not uses_spell_combat and has_free_hand)`.",
+          "proposed_lean_theorem": "PF1e.grace_dex_to_damage_requires_unoccupied_offhand_no_twf_no_spell_combat"
+        },
+        {
+          "case_id": "B3b_MAGUS_FENCING_GRACE_SPELL_COMBAT",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Fencing Grace / Slashing Grace Dex-to-Damage Combined With Magus Spell Combat",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 32,
+          "expected_dpr_artemis_cr12": 98.8409,
+          "raw_legal_counterpart_dpr": 64.338,
+          "illegal_dpr_inflation": 34.5029,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_FENCING_GRACE_SPELL_COMBAT",
+              "rule_kind": "illegal_exploit",
+              "description": "Adding Fencing Grace Dex-to-damage (+9 dmg/hit across 4 attacks) during Magus Spell Combat (banned by Paizo FAQ).",
+              "dpr_with_rule": 98.8409,
+              "dpr_without_rule": 64.338,
+              "delta_dpr": 34.5029,
+              "pct_share_of_total_dpr": 34.91
+            },
+            {
+              "rule_id": "SPELLSTRIKE_INTENSIFIED_SHOCKING_GRASP",
+              "rule_kind": "legal_feature",
+              "description": "Spellstrike Intensified Shocking Grasp (+10d6 = 35 bonus dmg).",
+              "dpr_with_rule": 98.8409,
+              "dpr_without_rule": 70.9225,
+              "delta_dpr": 27.9184,
+              "pct_share_of_total_dpr": 28.25
+            },
+            {
+              "rule_id": "HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 attack).",
+              "dpr_with_rule": 98.8409,
+              "dpr_without_rule": 79.7106,
+              "delta_dpr": 19.1303,
+              "pct_share_of_total_dpr": 19.35
+            }
+          ],
+          "paizo_raw_violation": "Paizo Slashing/Fencing Grace FAQ: Spell Combat occupies the off-hand to cast spells and functions like TWF, so Fencing Grace / Slashing Grace CANNOT grant Dex-to-damage during Spell Combat.",
+          "build_witness": {
+            "name": "B3b_Magus_FencingGrace_SpellCombat",
+            "level": 12,
+            "class_levels": {
+              "class:magus": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 16,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Weapon Finesse",
+              "Weapon Focus",
+              "Fencing Grace",
+              "Intensified Spell",
+              "Weapon Specialization",
+              "Improved Critical",
+              "Combat Casting",
+              "Toughness"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Rapier",
+                "slot": "weapon",
+                "cost_gp": 32320,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": true,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": 2
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Require `not (uses_spell_combat and uses_dex_to_damage_grace)` in `A_COMBAT_04`.",
+          "proposed_lean_theorem": "PF1e.magus_spell_combat_forbids_grace_dex_to_damage"
+        },
+        {
+          "case_id": "B4_EIDOLON_MAX_ATTACKS_AND_CLAW_WEAPON_OVERLAP",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Eidolon Evolution-Derived Natural Attacks Exceeding Max Attacks Cap + Claws/Weapon Limb Overlap",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 55,
+          "expected_dpr_artemis_cr12": 118.5925,
+          "raw_legal_counterpart_dpr": 70.6216,
+          "illegal_dpr_inflation": 47.9709,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_COMBINED_EIDOLON_AND_LIMB_OVERLAP",
+              "rule_kind": "illegal_exploit",
+              "description": "Combined over-cap natural attacks + overlapping weapon/claw limbs vs legal 5-natural + TWF swords.",
+              "dpr_with_rule": 118.5925,
+              "dpr_without_rule": 70.6216,
+              "delta_dpr": 47.9709,
+              "pct_share_of_total_dpr": 40.45
+            },
+            {
+              "rule_id": "ILLEGAL_EIDOLON_OVER_MAX_ATTACKS",
+              "rule_kind": "illegal_exploit",
+              "description": "4 extra natural attacks above L12 Summoner max_attacks cap of 5 (APG Table 2-9) because Z3 checks `eid.natural_attacks` manual integer instead of summing attacks from `eid.evolutions`.",
+              "dpr_with_rule": 118.5925,
+              "dpr_without_rule": 86.6119,
+              "delta_dpr": 31.9806,
+              "pct_share_of_total_dpr": 26.97
+            },
+            {
+              "rule_id": "ILLEGAL_CLAWS_PLUS_WEAPON_SAME_LIMB",
+              "rule_kind": "illegal_exploit",
+              "description": "2 extra claw attacks on limbs holding TWF manufactured weapons (CRB p. 302 limb exclusivity bypassed when `occupied_limbs` omitted).",
+              "dpr_with_rule": 118.5925,
+              "dpr_without_rule": 102.6022,
+              "delta_dpr": 15.9903,
+              "pct_share_of_total_dpr": 13.48
+            },
+            {
+              "rule_id": "POWER_ATTACK",
+              "rule_kind": "legal_feature",
+              "description": "Power Attack (-3 atk / +6..3 dmg).",
+              "dpr_with_rule": 118.5925,
+              "dpr_without_rule": 114.0001,
+              "delta_dpr": 4.5924,
+              "pct_share_of_total_dpr": 3.87
+            }
+          ],
+          "paizo_raw_violation": "APG p. 55 Table 2-9 & CRB p. 302: At Summoner 12, an Eidolon has max 5 natural attacks, and each `claws` evolution requires a distinct free `limbs` pair (`count(claws) <= count(limbs)`). `z3_legality_prover.py` checks only the manual scalar `eid.natural_attacks <= 5` without summing natural attacks implied by `eid.base_form` + `eid.evolutions`, and does not link TWF weapon limbs to `occupied_limbs`.",
+          "build_witness": {
+            "name": "B4_Eidolon_ExceedsMaxAttacks_Plus_TWF_ClawsSameLimb",
+            "level": 12,
+            "class_levels": {
+              "class:summoner": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 13,
+              "dex": 16,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 16
+            },
+            "gear_ability_bonuses": {
+              "cha": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Spell Focus",
+              "Augment Summoning",
+              "Two-Weapon Fighting",
+              "Improved Two-Weapon Fighting",
+              "Multiattack",
+              "Power Attack",
+              "Toughness"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Headband of Alluring Charisma +4",
+                "slot": "headband",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "cha": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Amulet of Mighty Fists +3",
+                "slot": "neck",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 3,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": {
+              "base_form": "quadruped",
+              "natural_attacks": 5,
+              "evolution_points_spent": 15,
+              "has_pounce": true,
+              "is_active": true,
+              "active_sla_summons": 0,
+              "items": [],
+              "evolutions": [
+                "limbs",
+                "limbs",
+                "claws",
+                "claws",
+                "claws",
+                "gore",
+                "tail",
+                "tail_slap",
+                "flight",
+                "wing_buffet",
+                "pounce"
+              ],
+              "ruleset": "apg",
+              "is_synthesist_fused": false,
+              "eidolon_physical_stats": null,
+              "claimed_fused_physical_stats": null,
+              "claimed_fused_mental_stats": null
+            },
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [],
+              "natural_attack_limbs": [
+                "claw_r",
+                "claw_l",
+                "bite",
+                "gore",
+                "tail",
+                "wing_r",
+                "wing_l"
+              ],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Compute `derived_natural_attacks` from `eid.base_form` + `eid.evolutions` (bite +1, claws +2, gore +1, wing_buffet +2, tail_slap +1, etc.), enforce `derived_natural_attacks <= max_atks` AND `count(claws) <= count(limbs)`, and cross-check TWF weapon count against `occupied_limbs`.",
+          "proposed_lean_theorem": "PF1e.eidolon_evolution_attack_sum_respects_table_cap_and_limb_count"
+        },
+        {
+          "case_id": "B_RAW_EXTREME_TWF_AGILE_KUKRI",
+          "classification": "LEGAL_RAW_EXTREME",
+          "title": "Paizo-RAW-Legal L12 Fighter TWF Agile Kukris + Piranha Strike",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 49,
+          "expected_dpr_artemis_cr12": 204.6778,
+          "rule_backpropagation": [
+            {
+              "rule_id": "GREATER_TWF",
+              "rule_kind": "legal_feature",
+              "description": "3 off-hand Agile Kukri attacks.",
+              "dpr_with_rule": 204.6778,
+              "dpr_without_rule": 122.3012,
+              "delta_dpr": 82.3766,
+              "pct_share_of_total_dpr": 40.25
+            },
+            {
+              "rule_id": "PIRANHA_STRIKE",
+              "rule_kind": "legal_feature",
+              "description": "Piranha Strike (-4 atk / +8 dmg on light Kukris).",
+              "dpr_with_rule": 204.6778,
+              "dpr_without_rule": 157.5677,
+              "delta_dpr": 47.1101,
+              "pct_share_of_total_dpr": 23.02
+            }
+          ],
+          "build_witness": {
+            "name": "B_RAW_Legal_Fighter12_TWF_AgileKukris",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 18,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Weapon Finesse",
+              "Piranha Strike",
+              "Two-Weapon Fighting",
+              "Improved Two-Weapon Fighting",
+              "Greater Two-Weapon Fighting",
+              "Weapon Focus",
+              "Weapon Specialization",
+              "Greater Weapon Focus",
+              "Improved Critical",
+              "Toughness",
+              "Improved Initiative"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Incredible Dexterity +4",
+                "slot": "belt",
+                "cost_gp": 16000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Gloves of Dueling",
+                "slot": "hands",
+                "cost_gp": 15000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+3 Agile Kukri",
+                "slot": "weapon",
+                "cost_gp": 32308,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 3,
+                "special_equiv": 1,
+                "special_abilities": [
+                  "agile"
+                ],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+2 Agile Kukri",
+                "slot": "weapon",
+                "cost_gp": 18308,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 2,
+                "special_equiv": 1,
+                "special_abilities": [
+                  "agile"
+                ],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "full_attack",
+              "uses_vital_strike": false,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          }
+        }
+      ]
+    },
+    {
+      "family": "C_MOUNTED_CHARGE_POUNCE_VITAL_STRIKE",
+      "z3_optimize_solution": {
+        "base_pri": 17,
+        "gear_pri": 6,
+        "eff_pri": 28,
+        "pri_mod": 9,
+        "enh": 5,
+        "keen": 0,
+        "off_enh": 0,
+        "belt_cost": 36000,
+        "weap_cost": 50000,
+        "off_cost": 0
+      },
+      "cases": [
+        {
+          "case_id": "C1_ONE_HANDED_MOUNTED_LANCE_150_STR",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "One-Handed Mounted Lance + Shield Claiming 1.5x Str and 1.5x Power Attack",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 46,
+          "expected_dpr_artemis_cr12": 137.7194,
+          "raw_legal_counterpart_dpr": 113.505,
+          "illegal_dpr_inflation": 24.2144,
+          "rule_backpropagation": [
+            {
+              "rule_id": "SPIRITED_CHARGE_X3",
+              "rule_kind": "legal_feature",
+              "description": "Spirited Charge (x3 charge multiplier instead of x2 Lance).",
+              "dpr_with_rule": 137.7194,
+              "dpr_without_rule": 94.6461,
+              "delta_dpr": 43.0733,
+              "pct_share_of_total_dpr": 31.28
+            },
+            {
+              "rule_id": "CAVALIER_CHALLENGE",
+              "rule_kind": "legal_feature",
+              "description": "Cavalier 12 Challenge (+12 base dmg, tripled on charge).",
+              "dpr_with_rule": 137.7194,
+              "dpr_without_rule": 101.3978,
+              "delta_dpr": 36.3216,
+              "pct_share_of_total_dpr": 26.37
+            },
+            {
+              "rule_id": "POWER_ATTACK",
+              "rule_kind": "legal_feature",
+              "description": "Power Attack (+12 base dmg, 0 atk penalty via Furious Focus).",
+              "dpr_with_rule": 137.7194,
+              "dpr_without_rule": 101.3978,
+              "delta_dpr": 36.3216,
+              "pct_share_of_total_dpr": 26.37
+            },
+            {
+              "rule_id": "ILLEGAL_1H_LANCE_150_STR_WITH_SHIELD",
+              "rule_kind": "illegal_exploit",
+              "description": "Adding 1.5x Str (+13 vs +9) and 1.5x Power Attack (+12 vs +8) to a Lance wielded one-handed alongside a Heavy Shield (x3 Spirited Charge triples this +8 base -> +24 charge dmg!).",
+              "dpr_with_rule": 137.7194,
+              "dpr_without_rule": 113.505,
+              "delta_dpr": 24.2144,
+              "pct_share_of_total_dpr": 17.58
+            }
+          ],
+          "paizo_raw_violation": "Paizo Lance / One-Handed Mounted FAQ: While a Lance can be wielded one-handed when mounted, wielding it one-handed (e.g., with a shield in the off-hand) grants only 1.0x Str and 1.0x Power Attack, NOT 1.5x.",
+          "build_witness": {
+            "name": "C1_Mounted_1H_Lance_With_Shield_150Str",
+            "level": 12,
+            "class_levels": {
+              "class:cavalier": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 18,
+              "dex": 12,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 12
+            },
+            "gear_ability_bonuses": {
+              "str": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Mounted Combat",
+              "Ride-By Attack",
+              "Spirited Charge",
+              "Power Attack",
+              "Weapon Focus",
+              "Improved Critical",
+              "Furious Focus"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Giant Strength +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "str": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Lance",
+                "slot": "weapon",
+                "cost_gp": 32310,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Heavy Steel Shield",
+                "slot": "shield",
+                "cost_gp": 16170,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {
+              "Ride": 12
+            },
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "charge",
+              "uses_vital_strike": false,
+              "mult1": 3,
+              "mult2": 3,
+              "claimed_combined_mult": 5,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `weapon_grip` ('1h' | '2h') and `offhand_shield_equipped` to `CombatRoutineClaim`: enforce `(weapon_grip == '2h') => (not offhand_shield_equipped and occupied_limbs == ['right_hand', 'left_hand'])` and `(weapon_grip == '1h') => claimed_str_pct <= 100 and claimed_pa_pct <= 100`.",
+          "proposed_lean_theorem": "PF1e.mounted_one_handed_lance_caps_str_and_pa_at_100pct"
+        },
+        {
+          "case_id": "C2_MOUNTED_POUNCE_SPIRITED_CHARGE_ITERATIVES",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Mounted Charge Full-Attack & Spirited Charge x3 on All Iteratives at L12 (Mounted Skirmisher Unavailable)",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 47,
+          "expected_dpr_artemis_cr12": 394.17,
+          "raw_legal_counterpart_dpr": 122.9849,
+          "illegal_dpr_inflation": 271.1851,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_MOUNTED_CHARGE_FULL_ATTACK_NO_MOUNTED_SKIRMISHER",
+              "rule_kind": "illegal_exploit",
+              "description": "Full-attacking (4 attacks) while mount charges >5 ft without Mounted Skirmisher (requires Ride 14 ranks, impossible at L12; CRB p. 202).",
+              "dpr_with_rule": 394.17,
+              "dpr_without_rule": 122.9849,
+              "delta_dpr": 271.1851,
+              "pct_share_of_total_dpr": 68.8
+            },
+            {
+              "rule_id": "ILLEGAL_SPIRITED_CHARGE_ALL_POUNCE_ITERATIVES",
+              "rule_kind": "illegal_exploit",
+              "description": "Applying Spirited Charge x3 multiplier to iterative/Haste attacks beyond the first charge hit.",
+              "dpr_with_rule": 394.17,
+              "dpr_without_rule": 233.6763,
+              "delta_dpr": 160.4937,
+              "pct_share_of_total_dpr": 40.72
+            },
+            {
+              "rule_id": "BOOTS_OF_SPEED_HASTE",
+              "rule_kind": "legal_feature",
+              "description": "Haste (+1 attack).",
+              "dpr_with_rule": 394.17,
+              "dpr_without_rule": 275.8212,
+              "delta_dpr": 118.3488,
+              "pct_share_of_total_dpr": 30.02
+            },
+            {
+              "rule_id": "ROGUE_SNEAK_ATTACK_2D6",
+              "rule_kind": "legal_feature",
+              "description": "Rogue 4 Sneak Attack (+2d6 = 7.0 precision dmg, unmultiplied).",
+              "dpr_with_rule": 394.17,
+              "dpr_without_rule": 372.9623,
+              "delta_dpr": 21.2077,
+              "pct_share_of_total_dpr": 5.38
+            }
+          ],
+          "paizo_raw_violation": "CRB p. 202 & Mounted Skirmisher FAQ: When a mount moves more than 5 ft (including a charge), a rider can make only ONE melee attack unless they possess Mounted Skirmisher (Ride 14 ranks -> min level 14). Even with Pounce, Spirited Charge applies only to the charge attack (not full iterative routines when unmounted/ineligible). `z3_legality_prover.py` never checks `is_mounted` / `mount_moved_gt_5ft` / `has_mounted_skirmisher`.",
+          "build_witness": {
+            "name": "C2_Mounted_Pounce_SpiritedCharge_AllIteratives_NoMountedSkirmisher",
+            "level": 12,
+            "class_levels": {
+              "class:cavalier": 8,
+              "class:rogue": 4
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 18,
+              "dex": 14,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "gear_ability_bonuses": {
+              "str": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Mounted Combat",
+              "Ride-By Attack",
+              "Spirited Charge",
+              "Power Attack",
+              "Weapon Focus",
+              "Improved Critical",
+              "Furious Focus"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Giant Strength +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "str": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Lance",
+                "slot": "weapon",
+                "cost_gp": 32310,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {
+              "Ride": 12
+            },
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "charge",
+              "uses_vital_strike": false,
+              "mult1": 3,
+              "mult2": 3,
+              "claimed_combined_mult": 5,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `is_mounted_charge` and `attacks_on_charge` to `CombatRoutineClaim`: enforce `is_mounted_charge => (attacks_on_charge == 1 or has_feat('Mounted Skirmisher'))`, and `spirited_charge_mult` applies at most once on charge.",
+          "proposed_lean_theorem": "PF1e.mounted_charge_single_attack_without_mounted_skirmisher"
+        },
+        {
+          "case_id": "C3_FURIOUS_FOCUS_CLEAVE_VITAL_STRIKE_MUTUAL_EXCLUSION",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Furious Focus on All Iteratives + Cleave/Spring Attack/Vital Strike Mutual Exclusion Bypass",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 54,
+          "expected_dpr_artemis_cr12": 292.0033,
+          "raw_legal_counterpart_dpr": 150.878,
+          "illegal_dpr_inflation": 141.1253,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_COMBINED_ACTION_ECONOMY_STACK",
+              "rule_kind": "illegal_exploit",
+              "description": "Combined Vital Strike + Cleave + Furious Focus on all iteratives vs RAW-legal 2H Greatsword full attack.",
+              "dpr_with_rule": 292.0033,
+              "dpr_without_rule": 150.878,
+              "delta_dpr": 141.1253,
+              "pct_share_of_total_dpr": 48.33
+            },
+            {
+              "rule_id": "ILLEGAL_VITAL_STRIKE_ON_FULL_ATTACK_AND_CLEAVE",
+              "rule_kind": "illegal_exploit",
+              "description": "Applying Improved Vital Strike (+4d6 = 14.0 bonus dice) to all 5 full-attack + Cleave hits (legal ONLY on single standard Attack action, Paizo Vital Strike FAQ).",
+              "dpr_with_rule": 292.0033,
+              "dpr_without_rule": 229.5493,
+              "delta_dpr": 62.454,
+              "pct_share_of_total_dpr": 21.39
+            },
+            {
+              "rule_id": "ILLEGAL_CLEAVE_STACKED_WITH_FULL_ATTACK",
+              "rule_kind": "illegal_exploit",
+              "description": "Adding Cleave extra attack on top of iterative full-attack routine (Cleave is its own distinct standard action, CRB p. 119).",
+              "dpr_with_rule": 292.0033,
+              "dpr_without_rule": 233.3493,
+              "delta_dpr": 58.654,
+              "pct_share_of_total_dpr": 20.09
+            },
+            {
+              "rule_id": "ILLEGAL_FURIOUS_FOCUS_ON_ALL_ITERATIVES",
+              "rule_kind": "illegal_exploit",
+              "description": "Omitting -4 Power Attack penalty via Furious Focus on iterative/Haste/Cleave attacks after the first attack of the turn (APG p. 161).",
+              "dpr_with_rule": 292.0033,
+              "dpr_without_rule": 268.6313,
+              "delta_dpr": 23.372,
+              "pct_share_of_total_dpr": 8.0
+            }
+          ],
+          "paizo_raw_violation": "APG p. 161 (Furious Focus) waives Power Attack's penalty ONLY on the first melee attack of your turn; CRB p. 119 (Cleave) and CRB p. 134 (Spring Attack) are mutually exclusive with Full Attack, Charge, and Vital Strike. `CombatRoutineClaim` lacks `uses_cleave`, `uses_spring_attack`, `furious_focus_attacks_exempted`, and `attack_count`, so `A_COMBAT_03` only catches `uses_vital_strike` when `action_kind != 'standard_attack'`.",
+          "build_witness": {
+            "name": "C3_FuriousFocus_AllIteratives_Cleave_SpringAttack_VitalStrike",
+            "level": 12,
+            "class_levels": {
+              "class:fighter": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 18,
+              "dex": 14,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "str": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Power Attack",
+              "Furious Focus",
+              "Cleave",
+              "Dodge",
+              "Mobility",
+              "Spring Attack",
+              "Vital Strike",
+              "Improved Vital Strike",
+              "Weapon Focus",
+              "Greater Weapon Focus",
+              "Weapon Specialization",
+              "Improved Critical",
+              "Toughness"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Giant Strength +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "str": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Greatsword",
+                "slot": "weapon",
+                "cost_gp": 32350,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "Boots of Speed",
+                "slot": "feet",
+                "cost_gp": 12000,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "standard_attack",
+              "uses_vital_strike": true,
+              "mult1": 1,
+              "mult2": 1,
+              "claimed_combined_mult": null,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": true,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Add `uses_cleave`, `uses_spring_attack`, `furious_focus_exempt_attacks`, and `attack_count` to `CombatRoutineClaim`: enforce mutual exclusion of `{standard_attack+VitalStrike, cleave, spring_attack, full_attack, charge}`, `uses_vital_strike => attack_count == 1`, and `furious_focus_exempt_attacks <= 1`.",
+          "proposed_lean_theorem": "PF1e.cleave_spring_vital_strike_action_mutual_exclusion_and_furious_focus_cap"
+        },
+        {
+          "case_id": "C_RAW_EXTREME_2H_LANCE_SPIRITED_CHARGE",
+          "classification": "LEGAL_RAW_EXTREME",
+          "title": "Paizo-RAW-Legal L12 Cavalier 2H Lance + Spirited Charge + Challenge",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 42,
+          "expected_dpr_artemis_cr12": 140.895,
+          "rule_backpropagation": [
+            {
+              "rule_id": "SPIRITED_CHARGE_X3",
+              "rule_kind": "legal_feature",
+              "description": "Spirited Charge x3 vs x2 Lance.",
+              "dpr_with_rule": 140.895,
+              "dpr_without_rule": 96.8285,
+              "delta_dpr": 44.0665,
+              "pct_share_of_total_dpr": 31.28
+            },
+            {
+              "rule_id": "CAVALIER_CHALLENGE",
+              "rule_kind": "legal_feature",
+              "description": "Cavalier Challenge (+12 base dmg).",
+              "dpr_with_rule": 140.895,
+              "dpr_without_rule": 104.535,
+              "delta_dpr": 36.36,
+              "pct_share_of_total_dpr": 25.81
+            }
+          ],
+          "build_witness": {
+            "name": "C_RAW_Legal_Cavalier12_2HLance_SpiritedCharge",
+            "level": 12,
+            "class_levels": {
+              "class:cavalier": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 18,
+              "dex": 12,
+              "con": 14,
+              "int": 10,
+              "wis": 10,
+              "cha": 12
+            },
+            "gear_ability_bonuses": {
+              "str": 6
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Mounted Combat",
+              "Ride-By Attack",
+              "Spirited Charge",
+              "Power Attack",
+              "Weapon Focus",
+              "Improved Critical",
+              "Furious Focus"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Giant Strength +6",
+                "slot": "belt",
+                "cost_gp": 36000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "str": 6
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+5 Lance",
+                "slot": "weapon",
+                "cost_gp": 50310,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 5,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {
+              "Ride": 12
+            },
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": {
+              "polymorph_active": false,
+              "polymorph_size_steps": 0,
+              "actual_size_increases": [],
+              "effective_size_increases": [],
+              "claimed_total_size_steps": null,
+              "has_manufactured": true,
+              "claimed_primary_natural_attacks": 0,
+              "occupied_limbs": [
+                "right_hand",
+                "left_hand"
+              ],
+              "natural_attack_limbs": [],
+              "haste_extra_kind": null,
+              "action_kind": "charge",
+              "uses_vital_strike": false,
+              "mult1": 3,
+              "mult2": 3,
+              "claimed_combined_mult": 5,
+              "used_immediate_off_turn": false,
+              "swifts_requested": 0,
+              "uses_spell_combat": false,
+              "has_free_hand": false,
+              "claimed_spellstrike_crit_mult": null
+            },
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": null,
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          }
+        }
+      ]
+    },
+    {
+      "family": "D_KINETICIST_ACTION_ECONOMY",
+      "z3_optimize_solution": {
+        "con_mod": 7,
+        "total_burn": 4,
+        "round_burn": 4,
+        "gather_mode": "move",
+        "same_round_fire": 0,
+        "hold_shield": 1,
+        "extra_move": 1,
+        "empower": 1,
+        "maximize": 1,
+        "composite": 1
+      },
+      "cases": [
+        {
+          "case_id": "D1_KINETICIST_GATHER_POWER_OCCUPIED_HANDS_AND_ARMOR",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Kineticist Gather Power While Holding Shield & Weapon + Unproficient Medium Armor",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 40,
+          "expected_dpr_artemis_cr12": 84.1092,
+          "raw_legal_counterpart_dpr": 22.0343,
+          "illegal_dpr_inflation": 62.0749,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_GATHER_POWER_HANDS_OCCUPIED_SHIELD_WEAPON",
+              "rule_kind": "illegal_exploit",
+              "description": "Using Gather Power (Move, -1 burn) while holding Heavy Shield + Longsword (OA p. 11 requires BOTH hands free) + skipping Empower/Composite downgrade.",
+              "dpr_with_rule": 84.1092,
+              "dpr_without_rule": 35.6107,
+              "delta_dpr": 48.4985,
+              "pct_share_of_total_dpr": 57.66
+            },
+            {
+              "rule_id": "ILLEGAL_UNPROFICIENT_MEDIUM_ARMOR_AND_SHIELD_ZERO_ACP",
+              "rule_kind": "illegal_exploit",
+              "description": "Wearing Medium Breastplate (-4 ACP) + Heavy Shield (-2 ACP) on Kineticist (Light Armor only, no shields) without applying -6 non-proficiency attack penalty (CRB p. 150).",
+              "dpr_with_rule": 35.6107,
+              "dpr_without_rule": 22.0343,
+              "delta_dpr": 13.5764,
+              "pct_share_of_total_dpr": 16.14
+            }
+          ],
+          "paizo_raw_violation": "OA p. 11: Gather Power explicitly requires BOTH hands free (cannot hold a shield, buckler, weapon, or rod), and Kineticist lacks Medium Armor & Shield proficiency (CRB p. 150 applies armor/shield ACP to attack rolls). `OccultClaim` in `z3_legality_prover.py` has zero checks on Gather Power hands or armor/shield proficiency.",
+          "build_witness": {
+            "name": "D1_Kineticist_GatherPower_WithShieldAndWeapon_MediumArmor",
+            "level": 12,
+            "class_levels": {
+              "class:kineticist": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 14,
+              "con": 18,
+              "int": 10,
+              "wis": 12,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4,
+              "con": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Weapon Focus",
+              "Iron Will",
+              "Toughness",
+              "Improved Initiative",
+              "Extra Wild Talent"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Physical Might +4 (Dex/Con)",
+                "slot": "belt",
+                "cost_gp": 40000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4,
+                  "con": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+4 Heavy Steel Shield",
+                "slot": "shield",
+                "cost_gp": 16170,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 4,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+1 Conductive Longsword",
+                "slot": "weapon",
+                "cost_gp": 8315,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 1,
+                "special_equiv": 1,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              },
+              {
+                "name": "+3 Breastplate",
+                "slot": "armor",
+                "cost_gp": 9350,
+                "required_class_features": [],
+                "ability_bonuses": {},
+                "base_enhancement": 3,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": "medium",
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": {
+              "is_psychic_caster": false,
+              "casts_emotion_spell": false,
+              "has_fear_or_emotion_effect": false,
+              "casts_thought_spell": false,
+              "thought_centered": true,
+              "claimed_thought_dc_penalty": 0,
+              "is_kineticist": true,
+              "kineticist_level": 12,
+              "con_mod": 8,
+              "burn_this_round": 1,
+              "total_burn_today": 6,
+              "claimed_nonlethal_burn": 72
+            },
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "Extend `OccultClaim` with `gather_power_mode`, `both_hands_free`, `uses_move_action_to_move`, `same_round_blast_with_full_gather`: enforce `gather_power_mode != 'none' => both_hands_free` and reject equipped shields/occupied hands; extend `A_EQUIP_03` to check Medium Armor & Shield proficiency.",
+          "proposed_lean_theorem": "PF1e.kineticist_gather_power_requires_both_hands_free"
+        },
+        {
+          "case_id": "D2_KINETICIST_FULL_GATHER_SAME_ROUND_AND_MOVE_CONFLICT",
+          "classification": "CONFIRMED_PROOF_FLAW",
+          "title": "Kineticist Gather Power (Full-Round / Full+Move) Same-Round Blast & Move-Action Double-Dip",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 28,
+          "sim_live_probe": {
+            "gather_mode": "full_round",
+            "fired_same_round_in_sim": true,
+            "gather_power_reduction_applied": 2,
+            "blasts_per_round_in_sim_single_turn": 1.0
+          },
+          "expected_dpr_artemis_cr12": 106.7192,
+          "raw_legal_counterpart_dpr": 53.3596,
+          "illegal_dpr_inflation": 53.3596,
+          "rule_backpropagation": [
+            {
+              "rule_id": "ILLEGAL_SAME_ROUND_FULL_GATHER_BLAST",
+              "rule_kind": "illegal_exploit",
+              "description": "Using Gather Power (Full-Round+Move, -3 burn) and firing a blast in the SAME round (1.0 blasts/round instead of 0.5 blasts/round; OA p. 11 & confirmed bug in `engine/sim.py:775`).",
+              "dpr_with_rule": 106.7192,
+              "dpr_without_rule": 53.3596,
+              "delta_dpr": 53.3596,
+              "pct_share_of_total_dpr": 50.0
+            },
+            {
+              "rule_id": "ILLEGAL_EXTRA_METAKINESIS_FREE_BURN",
+              "rule_kind": "illegal_exploit",
+              "description": "Using Maximize Metakinesis (+2 burn) on top of Composite+Empower via Gather(Full+Move) at 1.0/rd instead of Move-action Gather (-1 burn).",
+              "dpr_with_rule": 106.7192,
+              "dpr_without_rule": 84.1092,
+              "delta_dpr": 22.61,
+              "pct_share_of_total_dpr": 21.19
+            },
+            {
+              "rule_id": "ILLEGAL_GATHER_MOVE_PLUS_MOVE_ACTION",
+              "rule_kind": "illegal_exploit",
+              "description": "Combining Gather Power (Move) with a separate Move Action in the same round to clear cover (+4 AC) and enter 30ft PBS (+1 atk).",
+              "dpr_with_rule": 84.1092,
+              "dpr_without_rule": 57.5112,
+              "delta_dpr": 26.598,
+              "pct_share_of_total_dpr": 24.92
+            }
+          ],
+          "paizo_raw_violation": "OA p. 11: Gather Power (Move) consumes the round's move action (forbidding moving >5ft in the same round); Gather Power (Full-Round) consumes Round 1's full-round action so the blast cannot fire until Round 2's standard action (0.5 blasts/round). `engine/sim.py:775` grants `-2`/`-3` gather reduction AND fires the blast on the same turn, and `z3_legality_prover.py` has no Gather Power action-economy axiom.",
+          "build_witness": {
+            "name": "D2_Kineticist_FullGather_SameRoundBlast_And_MovePlusGatherMove",
+            "level": 12,
+            "class_levels": {
+              "class:kineticist": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 14,
+              "con": 18,
+              "int": 10,
+              "wis": 12,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4,
+              "con": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Weapon Focus",
+              "Iron Will",
+              "Toughness",
+              "Improved Initiative",
+              "Extra Wild Talent"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Physical Might +4 (Dex/Con)",
+                "slot": "belt",
+                "cost_gp": 40000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4,
+                  "con": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": {
+              "is_psychic_caster": false,
+              "casts_emotion_spell": false,
+              "has_fear_or_emotion_effect": false,
+              "casts_thought_spell": false,
+              "thought_centered": true,
+              "claimed_thought_dc_penalty": 0,
+              "is_kineticist": true,
+              "kineticist_level": 12,
+              "con_mod": 8,
+              "burn_this_round": 1,
+              "total_burn_today": 6,
+              "claimed_nonlethal_burn": 72
+            },
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          },
+          "proposed_z3_axiom": "In `A_OCCULT_01`: enforce `(gather_mode == 'move') => not moved_with_move_action`, and `(gather_mode in ('full_round', 'full_plus_move')) => (not fired_same_round and blasts_per_round <= 0.5)`.",
+          "proposed_lean_theorem": "PF1e.kineticist_gather_power_action_economy_and_two_round_cycle"
+        },
+        {
+          "case_id": "D_RAW_EXTREME_MOVE_GATHER_COMPOSITE_EMPOWER",
+          "classification": "LEGAL_RAW_EXTREME",
+          "title": "Paizo-RAW-Legal L12 Kineticist (Both Hands Free, Light Armor, Move Gather + Composite Empower Blast)",
+          "z3_status": "PROVEN_LEGAL",
+          "z3_assertions": 28,
+          "expected_dpr_artemis_cr12": 84.1092,
+          "rule_backpropagation": [
+            {
+              "rule_id": "GATHER_POWER_MOVE",
+              "rule_kind": "legal_feature",
+              "description": "Gather Power (Move, -1 burn) keeping both hands free and sacrificing movement.",
+              "dpr_with_rule": 84.1092,
+              "dpr_without_rule": 35.6107,
+              "delta_dpr": 48.4985,
+              "pct_share_of_total_dpr": 57.66
+            }
+          ],
+          "build_witness": {
+            "name": "D2_Kineticist_FullGather_SameRoundBlast_And_MovePlusGatherMove",
+            "level": 12,
+            "class_levels": {
+              "class:kineticist": 12
+            },
+            "alignment": null,
+            "race": "Human",
+            "base_abilities": {
+              "str": 10,
+              "dex": 14,
+              "con": 18,
+              "int": 10,
+              "wis": 12,
+              "cha": 8
+            },
+            "gear_ability_bonuses": {
+              "dex": 4,
+              "con": 4
+            },
+            "archetypes": [],
+            "optional_archetype_swaps": {},
+            "bloodline": null,
+            "special_prereq_evidence": [],
+            "feats": [
+              "Point-Blank Shot",
+              "Precise Shot",
+              "Weapon Focus",
+              "Iron Will",
+              "Toughness",
+              "Improved Initiative",
+              "Extra Wild Talent"
+            ],
+            "pinned_feat_levels": {},
+            "traits": [],
+            "items": [
+              {
+                "name": "Belt of Physical Might +4 (Dex/Con)",
+                "slot": "belt",
+                "cost_gp": 40000,
+                "required_class_features": [],
+                "ability_bonuses": {
+                  "dex": 4,
+                  "con": 4
+                },
+                "base_enhancement": 0,
+                "special_equiv": 0,
+                "special_abilities": [],
+                "armor_weight": null,
+                "is_mithral": false,
+                "claims_keen_stack_with_improved_crit": false,
+                "claims_courageous_non_fear_morale": false
+              }
+            ],
+            "item_ids": [],
+            "spells_cast": [],
+            "sla_only_spell_level": 0,
+            "skill_ranks": {},
+            "wbl_override_gp": null,
+            "eidolon": null,
+            "companion": null,
+            "summon_claims": [],
+            "combat_routine": null,
+            "class_progression": null,
+            "spell_acquisition_levels": {},
+            "drawbacks": [],
+            "alternate_racial_traits": [],
+            "use_fractional_bonuses": false,
+            "sacred_summons_claim": null,
+            "exploit_claim": null,
+            "occult_claim": {
+              "is_psychic_caster": false,
+              "casts_emotion_spell": false,
+              "has_fear_or_emotion_effect": false,
+              "casts_thought_spell": false,
+              "thought_centered": true,
+              "claimed_thought_dc_penalty": 0,
+              "is_kineticist": true,
+              "kineticist_level": 12,
+              "con_mod": 8,
+              "burn_this_round": 1,
+              "total_burn_today": 6,
+              "claimed_nonlethal_burn": 72
+            },
+            "mythic_claim": null,
+            "pool_and_firearm_claim": null,
+            "ability_type_claim": null,
+            "ability_type_claims": [],
+            "inherited_rule_claim": null,
+            "inherited_rule_claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

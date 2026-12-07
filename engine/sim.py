@@ -35,6 +35,7 @@ from engine.dependents import (
     handle_owner_ko_dependents,
     resolve_teamwork_flank_bonus,
     validate_summon_placement,
+    validate_summoner_eidolon_sla_concurrency,
 )
 from engine.maneuvers import resolve_umr_grab_and_constrict
 from engine.mythic_and_pools import (
@@ -102,6 +103,11 @@ SIZE_RANK: Dict[str, int] = {
     "Medium": 0, "Large": 1, "Huge": 2, "Gargantuan": 3, "Colossal": 4,
 }
 
+SIZE_AC_MOD: Dict[str, int] = {
+    "Fine": 8, "Diminutive": 4, "Tiny": 2, "Small": 1,
+    "Medium": 0, "Large": -1, "Huge": -2, "Gargantuan": -4, "Colossal": -8,
+}
+
 _MISSING = object()
 
 SPELL_ABILITY_KINDS = frozenset(
@@ -143,7 +149,7 @@ class Tier4CombatConfig:
     resource_pool: Optional[ResourcePoolState] = None
     # 6. Inherited-Rules Enforcement (strictly opt-in; all None/False by default)
     enforce_inherited_rules: bool = False
-    polymorph_melds_gear: bool = False
+    polymorph_melds_gear: bool = True
     melded_armor_bonus: Optional[int] = None
     melded_shield_bonus: Optional[int] = None
     continuous_deflection_bonus: Optional[int] = None
@@ -293,7 +299,19 @@ def _init_unit_tier4_state(unit: UnitV2) -> None:
     if kstate is not None and not unit.__dict__.get("_kineticist_initialized", False):
         unit.kineticist_current_burn = int(kstate.current_burn)
         unit.kineticist_unhealable_nl = int(kstate.level * kstate.current_burn)
-        unit.kineticist_unconscious = bool(unit.hp > 0 and unit.kineticist_unhealable_nl >= unit.hp)
+        nl = unit.kineticist_unhealable_nl
+        if unit.hp > 0 and nl > unit.hp:
+            unit.kineticist_unconscious = True
+            unit.kineticist_nl_staggered = False
+            unit.prone = True
+            unit.conditions.apply("helpless", turns=999, is_magical=False)
+        elif unit.hp > 0 and nl == unit.hp:
+            unit.kineticist_unconscious = False
+            unit.kineticist_nl_staggered = True
+            unit.conditions.apply("staggered", turns=999, is_magical=False)
+        else:
+            unit.kineticist_unconscious = False
+            unit.kineticist_nl_staggered = False
         unit._kineticist_initialized = True
 
     mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
@@ -306,12 +324,14 @@ def _init_unit_tier4_state(unit: UnitV2) -> None:
         unit.death_hp_threshold = hard_to_kill_death_hp(mprof.con_score, is_mythic=mprof.has_hard_to_kill)
         unit.is_dead = False
         unit.amazing_initiative_used_round = -1
+        unit.mythic_surge_used_round = -1
         unit._mythic_initialized = True
 
     fspec: Optional[FirearmSpec] = _get_t4_attr(unit, "firearm_spec", None)
     if fspec is not None and not unit.__dict__.get("_firearm_initialized", False):
         unit.firearm_broken = bool(fspec.is_broken)
         unit.firearm_destroyed = False
+        unit.firearm_ammo_loaded = max(0, int(getattr(fspec, "capacity", 1)))
         unit._firearm_initialized = True
 
 
@@ -321,36 +341,54 @@ def _apply_kineticist_unconsciousness(
     boards: Optional[Dict[int, BeliefBoardV2]],
     stats: Optional[Dict[str, Any]],
 ) -> bool:
-    """Knock a Kineticist unconscious if unhealable nonlethal damage >= current HP (OA p. 10)."""
+    """CRB p. 191 & OA p. 10: nl == hp -> staggered; nl > hp -> unconscious (helpless + prone)."""
     nl = int(unit.__dict__.get("kineticist_unhealable_nl", 0))
-    if unit.hp > 0 and nl >= unit.hp and not unit.__dict__.get("kineticist_unconscious", False):
-        unit.kineticist_unconscious = True
-        unit.prone = True
-        unit.conditions.apply("helpless", turns=999, is_magical=False)
-        if stats is not None:
-            stats["kineticist_unconscious_events"] = stats.get("kineticist_unconscious_events", 0) + 1
-        if boards:
-            _broadcast_event(
-                CombatEvent(
-                    round_num=round_num,
-                    kind="condition",
-                    actor_uid=unit.uid,
-                    target_uid=unit.uid,
-                    detail="kineticist_unconscious_nonlethal",
-                ),
-                boards,
-            )
-        return True
+    if unit.hp > 0 and nl > unit.hp:
+        if not unit.__dict__.get("kineticist_unconscious", False):
+            unit.kineticist_unconscious = True
+            unit.kineticist_nl_staggered = False
+            unit.prone = True
+            unit.conditions.durations.pop("staggered", None)
+            unit.conditions.apply("helpless", turns=999, is_magical=False)
+            if stats is not None:
+                stats["kineticist_unconscious_events"] = stats.get("kineticist_unconscious_events", 0) + 1
+            if boards:
+                _broadcast_event(
+                    CombatEvent(
+                        round_num=round_num,
+                        kind="condition",
+                        actor_uid=unit.uid,
+                        target_uid=unit.uid,
+                        detail="kineticist_unconscious_nonlethal",
+                    ),
+                    boards,
+                )
+            return True
+    elif unit.hp > 0 and nl == unit.hp:
+        unit.kineticist_unconscious = False
+        unit.kineticist_nl_staggered = True
+        unit.conditions.apply("staggered", turns=999, is_magical=False)
     return False
 
 
 def _sync_kineticist_consciousness_on_heal(unit: UnitV2) -> None:
-    """Wake a Kineticist if HP is healed above unhealable nonlethal burn damage."""
-    if unit.__dict__.get("kineticist_unconscious", False):
-        nl = int(unit.__dict__.get("kineticist_unhealable_nl", 0))
-        if unit.hp > nl:
+    """Wake or un-stagger a Kineticist if HP is healed above unhealable nonlethal burn damage (CRB p. 191)."""
+    nl = int(unit.__dict__.get("kineticist_unhealable_nl", 0))
+    if nl <= 0:
+        return
+    if unit.hp > nl:
+        if unit.__dict__.get("kineticist_unconscious", False):
             unit.kineticist_unconscious = False
             unit.conditions.durations.pop("helpless", None)
+        if unit.__dict__.get("kineticist_nl_staggered", False):
+            unit.kineticist_nl_staggered = False
+            unit.conditions.durations.pop("staggered", None)
+    elif unit.hp == nl:
+        if unit.__dict__.get("kineticist_unconscious", False):
+            unit.kineticist_unconscious = False
+            unit.conditions.durations.pop("helpless", None)
+        unit.kineticist_nl_staggered = True
+        unit.conditions.apply("staggered", turns=999, is_magical=False)
 
 
 def _normalize_shadow_spec(
@@ -428,14 +466,25 @@ def try_mythic_reactive_surge(
 ) -> Tuple[bool, int, int]:
     """Attempt Mythic Reactive Surge when a d20 roll misses by 1..surge_die_sides (MA p. 15).
 
-    Returns `(converted, surge_roll, new_total)`. Never triggers on a natural 1.
+    Enforces alive, can_act(), not flat-footed, d20_roll >= 2, and 1/round swift/immediate budget.
     """
     mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
-    if mprof is None or d20_roll == 1:
+    if mprof is None or d20_roll < 2:
         return False, 0, total_before_surge
-    if not resolve_ability_amf_check("su", unit, None, stats=stats, boards=boards, round_num=round_num):
+    if not unit.alive or not unit.conditions.can_act() or unit.conditions.flat_footed:
         return False, 0, total_before_surge
     _init_unit_tier4_state(unit)
+    if unit.__dict__.get("mythic_surge_used_round", -1) == round_num:
+        return False, 0, total_before_surge
+    is_off_turn = context_label in ("save", "shadow_disbelief")
+    if is_off_turn:
+        if unit.action_budget.immediate_debt_next_turn:
+            return False, 0, total_before_surge
+    elif not unit.action_budget.can_spend_swift():
+        return False, 0, total_before_surge
+
+    if not resolve_ability_amf_check("su", unit, None, stats=stats, boards=boards, round_num=round_num):
+        return False, 0, total_before_surge
     mp_rem = int(unit.__dict__.get("mythic_power_remaining", 0))
     if mp_rem < 1:
         return False, 0, total_before_surge
@@ -445,6 +494,13 @@ def try_mythic_reactive_surge(
     if not (1 <= miss_margin <= sides):
         return False, 0, total_before_surge
 
+    if is_off_turn:
+        if not unit.action_budget.spend_off_turn_immediate():
+            return False, 0, total_before_surge
+    else:
+        if not unit.action_budget.spend_swift():
+            return False, 0, total_before_surge
+    unit.mythic_surge_used_round = round_num
     unit.mythic_power_remaining = mp_rem - 1
     surge_roll = int(rng.integers(1, sides + 1))
     new_total = total_before_surge + surge_roll
@@ -509,20 +565,29 @@ def resolve_live_shadow_cast(
     )
     eff_reality = effective_reality_fraction(spell_key, solid_shadows=params["solid_shadows"])
 
+    is_object = ("object" in target.spec.tags) or (target.spec.ctype.strip().lower() == "object")
     tgt_will = target.spec.will + target.conditions.combat_penalties()["saves"]
-    d20 = int(rng.integers(1, 21))
-    is_nat1 = d20 == 1
-    is_nat20 = d20 == 20
-    total = d20 + tgt_will
-    disbelieved = is_nat20 or ((not is_nat1) and (total >= dc))
+    if is_object:
+        # CRB pp. 340-341: Objects automatically succeed on Will saves to disbelieve illusions
+        d20 = 20
+        is_nat1 = False
+        is_nat20 = True
+        total = 20 + tgt_will
+        disbelieved = True
+    else:
+        d20 = int(rng.integers(1, 21))
+        is_nat1 = d20 == 1
+        is_nat20 = d20 == 20
+        total = d20 + tgt_will
+        disbelieved = is_nat20 or ((not is_nat1) and (total >= dc))
 
-    if not disbelieved and not is_nat1:
-        converted, _, surged_total = try_mythic_reactive_surge(
-            target, d20, total, dc, rng, round_num, boards, stats, context_label="shadow_disbelief"
-        )
-        if converted:
-            disbelieved = True
-            total = surged_total
+        if not disbelieved and not is_nat1:
+            converted, _, surged_total = try_mythic_reactive_surge(
+                target, d20, total, dc, rng, round_num, boards, stats, context_label="shadow_disbelief"
+            )
+            if converted:
+                disbelieved = True
+                total = surged_total
 
     reality_mult = eff_reality if disbelieved else 1.0
     sec_mult = float(secondary_partial_mult) if secondary_save_passed else 1.0
@@ -759,21 +824,50 @@ def resolve_live_kinetic_blast(
         raise ValueError(f"Unit {attacker.spec.name!r} has no kineticist_state attached")
     if not target.alive or not attacker.alive:
         return {"fired": False, "damage": 0, "reason": "target_or_attacker_dead"}
+    _init_unit_tier4_state(attacker)
+    if (
+        attacker.__dict__.get("kineticist_unconscious", False)
+        or not attacker.conditions.can_act()
+        or "nauseated" in attacker.conditions.active_set()
+    ):
+        return {"fired": False, "damage": 0, "blocked_reason": "unconscious_or_incapacitated"}
     # Kinetic Blast is (Sp): cannot be activated inside an Antimagic Field (CRB p. 244)
     if not resolve_ability_amf_check("sp", attacker, None, stats=stats, boards=boards, round_num=round_num):
         return {"fired": False, "damage": 0, "amf_blocked": True, "blocked_reason": "antimagic_field"}
 
-    _init_unit_tier4_state(attacker)
     kcfg: Dict[str, Any] = dict(blast_config_override or _get_t4_attr(attacker, "kinetic_blast_config", None) or {})
     current_burn = int(attacker.__dict__.get("kineticist_current_burn", kstate.current_burn))
 
     desired_gather = str(kcfg.get("gather_mode", kstate.gather_mode))
+    resolved_gather = bool(kcfg.get("_resolved_gather", False))
+    has_free_hands = attacker.action_budget.free_hand_available and not bool(attacker.spec.occupied_limbs)
+    is_staggered = "staggered" in attacker.conditions.active_set()
     eff_gather = "none"
-    if desired_gather == "move" and not moved_this_turn and attacker.action_budget.can_spend_move():
-        if attacker.action_budget.spend_move():
-            eff_gather = "move"
-    elif desired_gather in ("full_round", "full_plus_move") and not moved_this_turn and attacker.action_budget.can_spend_full_round():
-        eff_gather = desired_gather
+    if has_free_hands:
+        if desired_gather == "move":
+            if (
+                not moved_this_turn
+                and not is_staggered
+                and attacker.action_budget.can_spend_standard()
+                and attacker.action_budget.spend_move()
+            ):
+                eff_gather = "move"
+        elif desired_gather in ("full_round", "full_plus_move"):
+            if resolved_gather:
+                eff_gather = desired_gather
+            elif not moved_this_turn and not is_staggered and attacker.action_budget.spend_full_round():
+                attacker.pending_cast = PendingCastSpec(
+                    kind="kinetic_gather",
+                    ability_idx=0,
+                    spell_level=max(1, min(9, int(kstate.level) // 2)),
+                    anchor=(target.uid, 0),
+                    damage_taken=0,
+                    casting_time=desired_gather,
+                )
+                stats["kinetic_gather_power_uses"] = stats.get("kinetic_gather_power_uses", 0) + 1
+                return {"fired": False, "damage": 0, "reason": "gathering_full_round_until_next_turn"}
+            elif not moved_this_turn and not is_staggered and desired_gather == "full_plus_move":
+                return {"fired": False, "damage": 0, "reason": "cannot_gather_full_round"}
 
     eff_state = replace(
         kstate,
@@ -816,7 +910,7 @@ def resolve_live_kinetic_blast(
         stats["kinetic_burn_blocked"] = stats.get("kinetic_burn_blocked", 0) + 1
         return {"fired": False, "damage": 0, "blocked_reason": kres.blocked_reason, "resolution": kres}
 
-    if eff_gather != "none":
+    if eff_gather != "none" and not resolved_gather:
         stats["kinetic_gather_power_uses"] = stats.get("kinetic_gather_power_uses", 0) + 1
 
     # Apply live burn and unhealable nonlethal damage
@@ -978,9 +1072,12 @@ def resolve_live_firearm_attack(
     """Resolve a live PF1e Firearm shot: real BattleMap distance, Touch AC window, misfire, and explosion."""
     if not attacker.alive or not target.alive:
         return 0
+    if attacker.prone or not attacker.conditions.can_act() or "nauseated" in attacker.conditions.active_set():
+        return 0
     _init_unit_tier4_state(attacker)
     if attacker.__dict__.get("firearm_destroyed", False):
         return 0
+    attacker.firearm_ammo_loaded = max(0, int(attacker.__dict__.get("firearm_ammo_loaded", 1)) - 1)
 
     base_spec: Optional[FirearmSpec] = firearm_spec_override or _get_t4_attr(attacker, "firearm_spec", None)
     if base_spec is None:
@@ -1170,6 +1267,8 @@ def resolve_live_amazing_initiative(
     mprof: Optional[MythicProfile] = _get_t4_attr(unit, "mythic_profile", None)
     if mprof is None or not unit.alive or not target.alive:
         return 0
+    if not unit.conditions.can_act() or "nauseated" in unit.conditions.active_set():
+        return 0
     _init_unit_tier4_state(unit)
     if unit.__dict__.get("amazing_initiative_used_round", -1) == round_num:
         return 0
@@ -1262,6 +1361,32 @@ def resolve_live_amazing_initiative(
 
     if not resolve_ability_amf_check(effective_kind, unit, target, stats=stats, boards=boards, round_num=round_num):
         return 0
+
+    if is_firearm:
+        if unit.prone:
+            return 0
+        fspec_ai = _get_t4_attr(unit, "firearm_spec", None)
+        ammo_ai = int(unit.__dict__.get("firearm_ammo_loaded", 1))
+        if ammo_ai <= 0 and fspec_ai is not None:
+            r_act = str(getattr(fspec_ai, "reload_action", "standard")).lower()
+            cap_ai = max(1, int(getattr(fspec_ai, "capacity", 1)))
+            has_free_hand = unit.action_budget.free_hand_available and len(unit.spec.occupied_limbs) < 2
+            if r_act == "free" and has_free_hand:
+                unit.firearm_ammo_loaded = cap_ai
+            elif r_act in ("move", "standard"):
+                # Extra standard action reloads the firearm instead of firing an unloaded weapon
+                unit.mythic_power_remaining = m_res.mythic_power_after
+                unit.amazing_initiative_used_round = round_num
+                unit.firearm_ammo_loaded = cap_ai
+                stats["amazing_initiative_uses"] = stats.get("amazing_initiative_uses", 0) + 1
+                stats["mythic_power_spent"] = stats.get("mythic_power_spent", 0) + 1
+                stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                return 0
+            else:
+                return 0
+    elif chosen_atk is not None and not chosen_atk.is_spell and unit.prone:
+        if not can_melee_reach(unit, target, bmap) and "crossbow" not in chosen_atk.name.lower():
+            return 0
 
     unit.mythic_power_remaining = m_res.mythic_power_after
     unit.amazing_initiative_used_round = round_num
@@ -1607,7 +1732,14 @@ def normalize_attack_routine(
         filtered.append(a)
 
     has_manufactured = any(a.attack_kind == "manufactured" for a in filtered)
-    has_natural = any(a.attack_kind == "natural" for a in filtered)
+    natural_count = sum(1 for a in filtered if a.attack_kind == "natural")
+    spec_natural_count = sum(1 for a in attacker.spec.melee_full if a.attack_kind == "natural")
+    is_sole_natural = (
+        len(filtered) == 1
+        and natural_count == 1
+        and not has_manufactured
+        and spec_natural_count <= 1
+    )
     normalized: List[AttackSpec] = []
 
     for a in filtered:
@@ -1616,13 +1748,27 @@ def normalize_attack_routine(
             eff_primary = a.is_primary and not has_manufactured
             atk_adj = 0
             dmg_adj = 0.0
-            if demoted:
-                atk_adj = -2 if attacker.spec.has_multiattack else -5
+            explicit_mult = getattr(a, "str_mult", None)
+            if explicit_mult is None:
+                nm_l = a.name.lower()
+                if "1.5x str" in nm_l or "1.5x_str" in nm_l or "150%" in nm_l:
+                    explicit_mult = 1.5
+            if demoted or not eff_primary:
+                if demoted:
+                    atk_adj = -2 if attacker.spec.has_multiattack else -5
                 if a.str_mod > 0:
-                    dmg_adj = -(a.str_mod - (a.str_mod // 2))
-            elif eff_primary and len(filtered) == 1 and not has_manufactured and a.str_mod > 0:
+                    if explicit_mult is not None and float(explicit_mult) > 0.5:
+                        dmg_adj = -float(int(math.floor(a.str_mod * float(explicit_mult))) - (a.str_mod // 2))
+                    elif demoted:
+                        dmg_adj = -(a.str_mod - (a.str_mod // 2))
+            elif eff_primary and is_sole_natural and a.str_mod > 0:
                 # Sole natural attack gets 1.5x Str bonus!
-                dmg_adj = float((a.str_mod * 3) // 2 - a.str_mod)
+                if explicit_mult is None or float(explicit_mult) < 1.5:
+                    dmg_adj = float((a.str_mod * 3) // 2 - a.str_mod)
+            elif eff_primary and not is_sole_natural and a.str_mod > 0:
+                # Multiple natural attacks: primary gets at most 1.0x Str (CRB p. 302)
+                if explicit_mult is not None and float(explicit_mult) > 1.0:
+                    dmg_adj = -float(int(math.floor(a.str_mod * float(explicit_mult))) - a.str_mod)
             normalized.append(replace(a, is_primary=eff_primary, atk=a.atk + atk_adj, dmg=max(1.0, a.dmg + dmg_adj)))
         else:
             normalized.append(a)
@@ -1714,6 +1860,14 @@ def spawn_summon_units(
     stats: Dict[str, Any],
 ) -> List[UnitV2]:
     """Spawns live summoned CreatureV2 tokens onto open tiles near `anchor` and registers zero-leak beliefs."""
+    if sspec.is_summoner_sla:
+        is_master = bool("master_summoner" in caster.spec.tags or _get_t4_attr(caster, "is_master_summoner", False))
+        sla_ok, _, _ = validate_summoner_eidolon_sla_concurrency(
+            caster.uid, units, is_master_summoner=is_master, incoming_is_sla=True, override_engine=DEFAULT_OVERRIDE_ENGINE
+        )
+        if not sla_ok:
+            stats["summoner_sla_blocked_by_eidolon"] = stats.get("summoner_sla_blocked_by_eidolon", 0) + 1
+            return []
     spec = _resolve_summon_spec(sspec)
     # APG p. 167 (fixes ExtremeRT-1 EG-02): Superior Summoning adds +1 ONLY when base count > 1!
     n_spawn = sspec.count + (1 if (sspec.superior_summoning and sspec.count > 1) else 0)
@@ -1777,6 +1931,17 @@ def apply_polymorph_to_unit(
         if not caster.size_ledger.apply_actual_size(step_delta):
             return False
     else:
+        if caster.polymorphed_turns > 0 and caster.original_spec is not None:
+            # Replace active polymorph cleanly: restore base spec & clamp HP/aoe_uses (no double-poly HP stacking!)
+            orig = caster.original_spec
+            caster.spec = orig
+            caster.hp = min(caster.hp, orig.hp)
+            n_orig_aoe = len(orig.aoes)
+            caster.aoe_uses = caster.aoe_uses[:n_orig_aoe]
+            caster.aoe_cds = caster.aoe_cds[:n_orig_aoe]
+            caster.polymorphed_turns = 0
+            caster.polymorph_form = ""
+            caster.size_ledger.clear_polymorph()
         caster.size_ledger.apply_polymorph(step_delta)
     if caster.original_spec is None:
         caster.original_spec = caster.spec
@@ -1801,7 +1966,8 @@ def apply_polymorph_to_unit(
     d_str = pspec.str_bonus // 2
     d_dex = pspec.dex_bonus // 2
     d_con = pspec.con_bonus // 2
-    sz_ac_pen = -1 if (eff_fp > base.footprint) else 0
+    actual_new_size = pspec.target_size if eff_fp == target_fp else base.size
+    sz_ac_pen = SIZE_AC_MOD.get(actual_new_size, 0) - SIZE_AC_MOD.get(base.size, 0)
     d_ac = pspec.nac_bonus + d_dex + sz_ac_pen
     d_tac = d_dex + sz_ac_pen
     lvl = max(1, int(round(base.cr)))
@@ -1827,9 +1993,11 @@ def apply_polymorph_to_unit(
         caster.aoe_cds.append(0)
 
     caster.x, caster.y = new_x, new_y
+    is_humanoid_poly = ("alter self" in pspec.name.lower()) or ("humanoid" in pspec.form_name.lower())
     use_meld = bool(
-        _get_t4_attr(caster, "polymorph_melds_gear", False)
+        _get_t4_attr(caster, "polymorph_melds_gear", True)
         or _get_t4_attr(caster, "enforce_inherited_rules", False)
+        or (not pspec.is_size_only and not is_humanoid_poly)
     )
     melded_arm = int(_get_t4_attr(caster, "melded_armor_bonus", 0) or 0)
     melded_shd = int(_get_t4_attr(caster, "melded_shield_bonus", 0) or 0)
@@ -1853,14 +2021,14 @@ def apply_polymorph_to_unit(
     caster.spec = replace(
         base,
         name=f"{base.name} [{pspec.form_name}]",
-        size=pspec.target_size if eff_fp == target_fp else base.size,
+        size=actual_new_size,
         footprint=eff_fp,
         hp=base.hp + hp_add,
         ac=new_poly_ac,
         touch_ac=max(5, base.touch_ac + d_tac),
         fort=base.fort + d_con,
         ref=base.ref + d_dex,
-        cmd=base.cmd + d_str + d_dex + (1 if eff_fp > base.footprint else 0),
+        cmd=base.cmd + d_str + d_dex - sz_ac_pen,
         fly_sq=max(base.fly_sq, pspec.fly_sq),
         reach_sq=max(base.reach_sq, pspec.reach_sq),
         melee_full=new_melee,
@@ -2136,6 +2304,8 @@ def _resolve_single_attack(
             return 0
 
     is_ranged_atk = atk_spec.is_spell or (unit_dist_3d(attacker, target) > max(1, attacker.spec.reach_sq))
+    if attacker.prone and is_ranged_atk and not atk_spec.is_spell and "crossbow" not in atk_spec.name.lower():
+        return 0
     tgt_pfe_active = ("protection_from_evil" in target.active_wards) and not target.in_antimagic_field
     # Tier 0 Override: Protection from Evil hedges summoned melee (CRB p. 327), EXCEPT Eidolons (PZO1131 p. 25)!
     if tgt_pfe_active and attacker.is_summon and not is_ranged_atk:
@@ -2251,13 +2421,18 @@ def _resolve_single_attack(
     non_prec_dmg, prec_dmg = compute_hit_damage(
         base_roll, mults, precision_dmg=sneak_extra, bonus_dice_dmg=atk_spec.bonus_dice_dmg
     )
+    shadow_disbelieved_atk = False
+    shadow_reality_mult = 1.0
     if atk_spec.is_spell:
         s_spec = _should_apply_shadow_magic(attacker, atk_spec.name)
         if s_spec is not None:
             sh_res = resolve_live_shadow_cast(
                 attacker, target, s_spec, base_value=1.0, rng=rng, round_num=round_num, boards=boards, stats=stats
             )
-            non_prec_dmg *= sh_res["reality_multiplier"]
+            shadow_disbelieved_atk = bool(sh_res["disbelieved"])
+            shadow_reality_mult = float(sh_res["reality_multiplier"])
+            non_prec_dmg *= shadow_reality_mult
+            prec_dmg *= shadow_reality_mult
     if confirmed_crit and outflank_crit_aoo:
         # Outflank (APG p. 165): confirmed crit grants linked flanking ally an immediate AoO!
         non_prec_dmg += base_roll * 0.65
@@ -2267,20 +2442,21 @@ def _resolve_single_attack(
         attacker, target, non_prec_dmg, atk_spec.dmg_type, atk_spec.materials,
         prec_dmg, round_num, boards, rng, stats, units=units
     )
-    if dealt > 0 and atk_spec.energy_drain_levels > 0 and target.alive:
+    eff_drain_levels = int(atk_spec.energy_drain_levels * shadow_reality_mult) if shadow_disbelieved_atk else atk_spec.energy_drain_levels
+    if dealt > 0 and eff_drain_levels > 0 and target.alive:
         nl = target.conditions.apply_negative_levels(
-            atk_spec.energy_drain_levels,
+            eff_drain_levels,
             active_wards=target.active_wards,
             in_antimagic_field=target.in_antimagic_field,
         )
         if nl > 0:
             target.hp = max(0, target.hp - 5 * nl)
             stats["negative_levels_inflicted"] = stats.get("negative_levels_inflicted", 0) + nl
-    if dealt > 0 and atk_spec.has_grab and target.alive and target.grappled_turns == 0:
+    if dealt > 0 and atk_spec.has_grab and not shadow_disbelieved_atk and target.alive and target.grappled_turns == 0:
         g_out, c_dealt = resolve_umr_grab_and_constrict(attacker, target, rng, constrict_dmg=attacker.spec.constrict_dmg)
         if c_dealt > 0:
             stats["constrict_dmg_dealt"] = stats.get("constrict_dmg_dealt", 0) + c_dealt
-    if dealt > 0 and atk_spec.has_trip and target.alive and not target.prone and target.z == 0:
+    if dealt > 0 and atk_spec.has_trip and not shadow_disbelieved_atk and target.alive and not target.prone and target.z == 0:
         if int(rng.integers(1, 21)) + atk_spec.atk >= target.spec.cmd:
             target.prone = True
             stats["trips_landed"] = stats.get("trips_landed", 0) + 1
@@ -2344,15 +2520,16 @@ def _trigger_aoos(
     stats: Dict[str, Any],
     max_aoos: int = 99,
     is_movement: bool = True,
-) -> None:
+) -> int:
     enemy_team = 1 - provoker.team
     cand_uids = threat_grid.threateners_at(
         enemy_team, prev_pos[0], prev_pos[1], provoker.spec.footprint, prev_z, require_aoo_ready=True
     )
     if not cand_uids:
-        return
+        return 0
     u_by_id = {u.uid: u for u in units}
     taken = 0
+    total_dmg = 0
     for ruid in sorted(cand_uids):
         if taken >= max_aoos or not provoker.alive:
             break
@@ -2370,13 +2547,15 @@ def _trigger_aoos(
             threat_grid.update_unit(reactor)
             taken += 1
             stats["aoos_taken"] += 1
-            _resolve_single_attack(
+            dealt = _resolve_single_attack(
                 reactor, reactor.spec.melee_single, provoker, units, bmap, boards, rng, round_num, stats
             )
+            total_dmg += dealt
             if not provoker.alive:
                 threat_grid.update_unit(provoker)
         else:
             stats["aoos_held"] += 1
+    return total_dmg
 
 
 def _place_team(
@@ -2670,20 +2849,24 @@ def run_battle_v2(
             u.conditions.clear_flat_footed()
             u.action_budget.start_turn()
 
-            # Tier 1.1: Resolve pending 1-round cast (e.g., Summon Monster) at start of caster's NEXT turn!
+            # Tier 1.1: Resolve pending 1-round cast (e.g., Summon Monster or Kineticist full-round gather) at start of caster's NEXT turn!
             if u.pending_cast is not None:
                 pc = u.pending_cast
                 u.pending_cast = None
                 interrupted = False
                 if pc.damage_taken > 0:
-                    cl = max(1, int(round(u.spec.cr)))
+                    if pc.kind == "kinetic_gather":
+                        kstate_pc = _get_t4_attr(u, "kineticist_state", None)
+                        conc_bonus = (int(kstate_pc.level) + int(kstate_pc.con_mod)) if kstate_pc is not None else (max(1, int(round(u.spec.cr))) + 4)
+                    else:
+                        conc_bonus = max(1, int(round(u.spec.cr))) + 4
                     thought_pen = 0
-                    if _get_t4_attr(u, "is_psychic_caster", False):
+                    if pc.kind != "kinetic_gather" and _get_t4_attr(u, "is_psychic_caster", False):
                         has_thought = bool(_get_t4_attr(u, "psychic_has_thought_component", True))
                         has_logical = bool(_get_t4_attr(u, "psychic_has_logical_spell", False))
                         if has_thought and not has_logical:
                             thought_pen = 10
-                    conc_roll = int(rng.integers(1, 21)) + cl + 4
+                    conc_roll = int(rng.integers(1, 21)) + conc_bonus
                     if conc_roll < 10 + pc.damage_taken + max(1, pc.spell_level) + thought_pen:
                         interrupted = True
                         stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
@@ -2694,6 +2877,39 @@ def run_battle_v2(
                     for su in spawned:
                         base_order.append(su.uid)
                         queue.insert(0, (su.uid, False))
+                elif (
+                    (not interrupted)
+                    and pc.kind == "kinetic_gather"
+                    and u.alive
+                    and u.conditions.can_act()
+                    and "nauseated" not in u.conditions.active_set()
+                    and not u.__dict__.get("kineticist_unconscious", False)
+                ):
+                    tgt_pc = u_by_id.get(pc.anchor[0])
+                    if tgt_pc is None or not tgt_pc.alive:
+                        opp_cands = [
+                            e for e in units
+                            if e.alive and e.team != u.team
+                            and (u.spec.ranged_range_sq <= 0 or unit_dist_3d(u, e) <= u.spec.ranged_range_sq)
+                        ]
+                        tgt_pc = min(opp_cands, key=lambda e: unit_dist_3d(u, e)) if opp_cands else None
+                    if tgt_pc is not None and tgt_pc.alive:
+                        is_stag_pc = "staggered" in u.conditions.active_set()
+                        if pc.casting_time == "full_plus_move" and (not is_stag_pc) and u.action_budget.spend_move():
+                            ready_gather = "full_plus_move"
+                        else:
+                            ready_gather = "full_round"
+                        if u.action_budget.spend_standard():
+                            cov_pc = has_cover(bm, u.x, u.y, u.spec.footprint, tgt_pc.x, tgt_pc.y, tgt_pc.spec.footprint, units, {u.uid, tgt_pc.uid})
+                            kcfg_ov = dict(_get_t4_attr(u, "kinetic_blast_config", None) or {})
+                            kcfg_ov["gather_mode"] = ready_gather
+                            kcfg_ov["_resolved_gather"] = True
+                            resolve_live_kinetic_blast(
+                                u, tgt_pc, units, bm, boards, rng, rnd, stats,
+                                moved_this_turn=True, cover=cov_pc, blast_config_override=kcfg_ov,
+                            )
+                            if not tgt_pc.alive:
+                                threat_grid.update_unit(tgt_pc)
 
             # Tier 1.2: Tick active poisons/diseases/curses & check negative-level death threshold (CRB p. 562)
             if u.conditions.afflictions:
@@ -2768,15 +2984,25 @@ def run_battle_v2(
                     _broadcast_event(CombatEvent(round_num=rnd, kind="fly", actor_uid=u.uid), boards)
                 threat_grid.update_unit(u)
 
-            # Execute Action Payload
+            # Execute Action Payload (strictly enforcing nauseated, staggered, prone, and action budget)
+            active_conds = u.conditions.active_set()
+            is_nauseated = "nauseated" in active_conds
+            is_staggered = "staggered" in active_conds
+            standard_blocked = (
+                is_nauseated
+                or (is_staggered and moved_action)
+                or (not u.action_budget.can_spend_standard())
+            )
+
             if act.kind == "stand_up":
                 if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
                     _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
-                if u.alive:
+                if u.alive and u.action_budget.spend_move():
                     u.prone = False
-                    if act.target_uid >= 0 and u.spec.melee_single is not None:
+                    if (not is_nauseated) and (not is_staggered) and u.action_budget.can_spend_standard() and act.target_uid >= 0 and u.spec.melee_single is not None:
                         tgt = u_by_id.get(act.target_uid)
                         if tgt and tgt.alive and can_melee_reach(u, tgt, bm):
+                            u.action_budget.spend_standard()
                             flk = is_flanking_v2(u, tgt, units, bm)
                             stats["total_melee_attacks"] += 1
                             if flk:
@@ -2785,42 +3011,52 @@ def run_battle_v2(
                             if not tgt.alive:
                                 threat_grid.update_unit(tgt)
 
-            elif act.kind == "ready_interrupt":
+            elif act.kind == "ready_interrupt" and not standard_blocked:
+                u.action_budget.spend_standard()
                 u.ready_interrupt = True
 
-            elif act.kind in ("full_melee", "move_melee", "charge"):
-                if u.hidden and not any("greater invisibility" in ab.name.lower() for ab in u.active_buffs):
-                    u.hidden = False
-                    _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=u.uid, detail=f"{u.x},{u.y},{u.z}"), boards)
-                tgt = u_by_id.get(act.target_uid)
-                if tgt and tgt.alive and can_melee_reach(u, tgt, bm):
-                    flk = is_flanking_v2(u, tgt, units, bm)
-                    if act.kind == "charge":
-                        u.charge_ac_pen = 2
-                    # Tier 0 Override: Charge single attack vs Pounce full attack; Tier 1.3 Routine Normalization + Haste check!
-                    charge_mode_res = DEFAULT_OVERRIDE_ENGINE.resolve(
-                        "charge_attack_mode", {"has_pounce": u.spec.has_pounce}
-                    )
-                    is_full_atk = (
-                        u.conditions.can_full_attack()
-                        and (act.kind == "full_melee" or (act.kind == "charge" and charge_mode_res.value == "full_attack"))
-                    )
-                    raw_routine = u.spec.melee_full if is_full_atk else ((u.spec.melee_single,) if u.spec.melee_single else ())
-                    routine = normalize_attack_routine(u, raw_routine, is_full_attack=is_full_atk)
-                    for a in routine:
-                        if not tgt.alive:
-                            break
-                        stats["total_melee_attacks"] += 1
-                        if flk:
-                            stats["flank_attacks"] += 1
-                        _resolve_single_attack(
-                            u, a, tgt, units, bm, boards, rng, rnd, stats,
-                            flanking=flk, charge=(act.kind == "charge")
+            elif act.kind in ("full_melee", "move_melee", "charge") and not standard_blocked:
+                if (u.prone or is_staggered) and act.kind == "charge":
+                    pass
+                else:
+                    if u.hidden and not any("greater invisibility" in ab.name.lower() for ab in u.active_buffs):
+                        u.hidden = False
+                        _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=u.uid, detail=f"{u.x},{u.y},{u.z}"), boards)
+                    tgt = u_by_id.get(act.target_uid)
+                    if tgt and tgt.alive and can_melee_reach(u, tgt, bm):
+                        flk = is_flanking_v2(u, tgt, units, bm)
+                        if act.kind == "charge":
+                            u.charge_ac_pen = 2
+                        # Tier 0 Override: Charge single attack vs Pounce full attack; Tier 1.3 Routine Normalization + Haste check!
+                        charge_mode_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+                            "charge_attack_mode", {"has_pounce": u.spec.has_pounce}
                         )
-                    if not tgt.alive:
-                        threat_grid.update_unit(tgt)
+                        is_full_atk = (
+                            u.conditions.can_full_attack()
+                            and not moved_action
+                            and u.action_budget.can_spend_full_round()
+                            and (act.kind == "full_melee" or (act.kind == "charge" and charge_mode_res.value == "full_attack"))
+                        )
+                        if is_full_atk:
+                            u.action_budget.spend_full_round()
+                        else:
+                            u.action_budget.spend_standard()
+                        raw_routine = u.spec.melee_full if is_full_atk else ((u.spec.melee_single,) if u.spec.melee_single else ())
+                        routine = normalize_attack_routine(u, raw_routine, is_full_attack=is_full_atk)
+                        for a in routine:
+                            if not tgt.alive:
+                                break
+                            stats["total_melee_attacks"] += 1
+                            if flk:
+                                stats["flank_attacks"] += 1
+                            _resolve_single_attack(
+                                u, a, tgt, units, bm, boards, rng, rnd, stats,
+                                flanking=flk, charge=(act.kind == "charge")
+                            )
+                        if not tgt.alive:
+                            threat_grid.update_unit(tgt)
 
-            elif act.kind in ("ranged", "probe"):
+            elif act.kind in ("ranged", "probe") and not standard_blocked:
                 if u.hidden and not any("greater invisibility" in ab.name.lower() for ab in u.active_buffs):
                     u.hidden = False
                     _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=u.uid, detail=f"{u.x},{u.y},{u.z}"), boards)
@@ -2829,39 +3065,117 @@ def run_battle_v2(
                     if act.kind == "probe":
                         stats["probes_used"] += 1
                     # Provoke AoO if firing ranged in melee threat
+                    aoo_dmg = 0
                     if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
-                        _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
+                        aoo_dmg = _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
                     if u.alive:
                         cov = has_cover(bm, u.x, u.y, u.spec.footprint, tgt.x, tgt.y, tgt.spec.footprint, units, {u.uid, tgt.uid})
-                        if _get_t4_attr(u, "kineticist_state", None) is not None:
-                            resolve_live_kinetic_blast(
-                                u, tgt, units, bm, boards, rng, rnd, stats,
-                                moved_this_turn=moved_action, cover=cov,
-                            )
-                        elif _get_t4_attr(u, "firearm_spec", None) is not None:
-                            if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
-                                routine = (u.spec.ranged_full[act.ability_idx],)
-                            elif not moved and len(u.spec.ranged_full) > 1 and not u.spec.ranged_full[0].is_spell:
-                                routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
-                            else:
-                                routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
-                            for a in routine:
-                                if not tgt.alive or u.__dict__.get("firearm_destroyed", False):
-                                    break
-                                resolve_live_firearm_attack(
+                        kstate_u = _get_t4_attr(u, "kineticist_state", None)
+                        if kstate_u is not None:
+                            blast_fizzled = False
+                            if aoo_dmg > 0:
+                                eff_sl = max(1, min(9, int(kstate_u.level) // 2))
+                                conc_dc = 10 + aoo_dmg + eff_sl
+                                conc_roll = int(rng.integers(1, 21)) + int(kstate_u.level) + int(kstate_u.con_mod)
+                                if conc_roll < conc_dc:
+                                    blast_fizzled = True
+                                    stats["spells_interrupted"] = stats.get("spells_interrupted", 0) + 1
+                            if not blast_fizzled:
+                                resolve_live_kinetic_blast(
                                     u, tgt, units, bm, boards, rng, rnd, stats,
-                                    atk_spec=a, cover=cov,
+                                    moved_this_turn=moved_action, cover=cov,
                                 )
+                        elif _get_t4_attr(u, "firearm_spec", None) is not None:
+                            if not u.prone:
+                                fspec_u = _get_t4_attr(u, "firearm_spec", None)
+                                cap_u = max(1, int(getattr(fspec_u, "capacity", 1)))
+                                reload_act = str(getattr(fspec_u, "reload_action", "standard")).lower()
+                                has_free_hand = u.action_budget.free_hand_available and len(u.spec.occupied_limbs) < 2
+                                ammo_u = int(u.__dict__.get("firearm_ammo_loaded", cap_u))
+                                can_shoot_now = True
+                                if ammo_u <= 0:
+                                    if reload_act == "free" and has_free_hand:
+                                        u.firearm_ammo_loaded = cap_u
+                                        stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                                    elif reload_act == "move" and (not moved_action) and u.action_budget.spend_move():
+                                        u.firearm_ammo_loaded = cap_u
+                                        stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                                        if is_staggered:
+                                            can_shoot_now = False
+                                    elif reload_act == "standard" and u.action_budget.spend_standard():
+                                        u.firearm_ammo_loaded = cap_u
+                                        stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                                        can_shoot_now = False
+                                    elif reload_act == "full_round" and (not moved_action) and (not is_staggered) and u.action_budget.spend_full_round():
+                                        u.firearm_ammo_loaded = cap_u
+                                        stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                                        can_shoot_now = False
+                                    else:
+                                        can_shoot_now = False
+                                if can_shoot_now and int(u.__dict__.get("firearm_ammo_loaded", 0)) > 0:
+                                    can_full_firearm = (
+                                        u.conditions.can_full_attack()
+                                        and (not moved)
+                                        and (not moved_action)
+                                        and u.action_budget.can_spend_full_round()
+                                        and (act.kind != "probe")
+                                        and len(u.spec.ranged_full) > 1
+                                        and not u.spec.ranged_full[0].is_spell
+                                    )
+                                    if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
+                                        routine = (u.spec.ranged_full[act.ability_idx],)
+                                        u.action_budget.spend_standard()
+                                    elif can_full_firearm and (reload_act == "free" or int(u.__dict__.get("firearm_ammo_loaded", 0)) > 1):
+                                        u.action_budget.spend_full_round()
+                                        routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                                    else:
+                                        u.action_budget.spend_standard()
+                                        routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
+                                    for a in routine:
+                                        if not tgt.alive or u.__dict__.get("firearm_destroyed", False):
+                                            break
+                                        if int(u.__dict__.get("firearm_ammo_loaded", 0)) <= 0:
+                                            if reload_act == "free" and has_free_hand:
+                                                u.firearm_ammo_loaded = cap_u
+                                                stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
+                                            else:
+                                                break
+                                        resolve_live_firearm_attack(
+                                            u, tgt, units, bm, boards, rng, rnd, stats,
+                                            atk_spec=a, cover=cov,
+                                        )
+                                    # Standard-action single shot can be followed by move-action reload if move unused and not staggered
+                                    if (
+                                        int(u.__dict__.get("firearm_ammo_loaded", 0)) <= 0
+                                        and reload_act == "move"
+                                        and (not is_staggered)
+                                        and (not moved_action)
+                                        and u.action_budget.spend_move()
+                                    ):
+                                        u.firearm_ammo_loaded = cap_u
+                                        stats["firearm_reloads"] = stats.get("firearm_reloads", 0) + 1
                         else:
                             if act.kind == "probe" and act.ability_idx < len(u.spec.ranged_full):
                                 routine = (u.spec.ranged_full[act.ability_idx],)
-                            elif not moved and len(u.spec.ranged_full) > 1 and not u.spec.ranged_full[0].is_spell:
+                                u.action_budget.spend_standard()
+                            elif (
+                                u.conditions.can_full_attack()
+                                and (not moved)
+                                and (not moved_action)
+                                and u.action_budget.can_spend_full_round()
+                                and len(u.spec.ranged_full) > 1
+                                and not u.spec.ranged_full[0].is_spell
+                            ):
+                                u.action_budget.spend_full_round()
                                 routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
                             else:
+                                u.action_budget.spend_standard()
                                 routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
                             for a in routine:
-                                if not tgt.alive:
+                                if not tgt.alive or a is None:
                                     break
+                                if u.prone and (not a.is_spell) and ("crossbow" not in a.name.lower()):
+                                    continue
                                 if a.is_spell:
                                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                                         u, 1, rng, rnd, boards, stats,
@@ -2874,7 +3188,8 @@ def run_battle_v2(
                         if not tgt.alive:
                             threat_grid.update_unit(tgt)
 
-            elif act.kind == "aoe":
+            elif act.kind == "aoe" and not standard_blocked:
+                u.action_budget.spend_standard()
                 aspec = u.spec.aoes[act.ability_idx]
                 if u.hidden and not any("greater invisibility" in ab.name.lower() for ab in u.active_buffs):
                     u.hidden = False
@@ -2928,7 +3243,10 @@ def run_battle_v2(
                                     u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
                                 )
                                 reality_mult = sh_res["reality_multiplier"]
-                            sv_mod = tgt.spec.ref if aspec.save_type == "ref" else (tgt.spec.fort if aspec.save_type == "fort" else tgt.spec.will)
+                            sv_mod = (
+                                tgt.spec.ref if aspec.save_type == "ref"
+                                else (tgt.spec.fort if aspec.save_type == "fort" else tgt.spec.will)
+                            ) + tgt.conditions.combat_penalties()["saves"]
                             d20 = int(rng.integers(1, 21))
                             passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= aspec.dc))
                             if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
@@ -2955,7 +3273,8 @@ def run_battle_v2(
                     if e_hits >= 2:
                         stats["aoe_multi_hits"] += 1
 
-            elif act.kind == "control":
+            elif act.kind == "control" and not standard_blocked:
+                u.action_budget.spend_standard()
                 cspec = u.spec.controls[act.ability_idx]
                 u.ctrl_uses[act.ability_idx] -= 1
                 tgt = u_by_id.get(act.target_uid)
@@ -2992,10 +3311,14 @@ def run_battle_v2(
                                 sh_res = resolve_live_shadow_cast(
                                     u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
                                 )
-                                if sh_res["disbelieved"] and float(rng.random()) >= sh_res["effective_reality"]:
+                                if sh_res["disbelieved"]:
+                                    # CRB pp. 340-341: Disbelieved nondamaging shadow spells have 0% effect
                                     shadow_blocks = True
                         if not shadow_blocks:
-                            sv_mod = tgt.spec.will if cspec.save_type == "will" else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
+                            sv_mod = (
+                                tgt.spec.will if cspec.save_type == "will"
+                                else (tgt.spec.fort if cspec.save_type == "fort" else tgt.spec.ref)
+                            ) + tgt.conditions.combat_penalties()["saves"]
                             d20 = int(rng.integers(1, 21))
                             passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= cspec.dc))
                             if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
@@ -3026,7 +3349,8 @@ def run_battle_v2(
                                     if not (applied_c == "shaken" and _get_t4_attr(tgt, "is_psychic_caster", False)):
                                         tgt.debuff_turns = max(tgt.debuff_turns, cspec.duration)
 
-            elif act.kind == "heal":
+            elif act.kind == "heal" and not standard_blocked:
+                u.action_budget.spend_standard()
                 hspec = u.spec.heals[act.ability_idx]
                 u.heal_uses[act.ability_idx] -= 1
                 heal_kind = "su" if "channel" in hspec.name.lower() else "spell"
@@ -3046,7 +3370,8 @@ def run_battle_v2(
                                 ally_t.hp = min(ally_t.spec.hp, ally_t.hp + int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15)))))
                                 _sync_kineticist_consciousness_on_heal(ally_t)
 
-            elif act.kind == "buff":
+            elif act.kind == "buff" and not standard_blocked:
+                u.action_budget.spend_standard()
                 bspec = u.spec.buffs[act.ability_idx]
                 u.buff_uses[act.ability_idx] -= 1
                 threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
@@ -3097,45 +3422,57 @@ def run_battle_v2(
                                 boards,
                             )
 
-            elif act.kind == "summon":
+            elif act.kind == "summon" and not standard_blocked:
                 sspec = u.spec.summons[act.ability_idx]
-                u.summon_uses[act.ability_idx] -= 1
-                threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
-                can_cast, _, _ = resolve_live_spell_cast_precheck(
-                    u, sspec.spell_level, rng, rnd, boards, stats,
-                    cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=sspec.name,
-                )
-                fizzled = (not can_cast) or _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
-                if u.alive and not fizzled and not u.in_antimagic_field:
-                    anchor = act.aoe_center if act.aoe_center != (-1, -1) else (u.x, u.y)
-                    # Tier 0 Override: 1-round baseline vs Summoner SLA / Sacred Summons / Acadamae Graduate standard action!
-                    cast_res = DEFAULT_OVERRIDE_ENGINE.resolve(
-                        "summon_casting_time",
-                        {
-                            "is_summoner_sla": sspec.is_summoner_sla,
-                            "has_sacred_summons": u.spec.has_sacred_summons,
-                            "alignment_subtype_match": sspec.alignment_subtype_match,
-                            "has_acadamae_graduate": u.spec.has_acadamae_graduate,
-                            "is_summon_monster_spell": "summon monster" in sspec.name.lower(),
-                        },
+                sla_blocked = False
+                if sspec.is_summoner_sla:
+                    is_master = bool("master_summoner" in u.spec.tags or _get_t4_attr(u, "is_master_summoner", False))
+                    sla_ok, _, _ = validate_summoner_eidolon_sla_concurrency(
+                        u.uid, units, is_master_summoner=is_master, incoming_is_sla=True, override_engine=DEFAULT_OVERRIDE_ENGINE
                     )
-                    if cast_res.value == "1_round":
-                        u.pending_cast = PendingCastSpec(
-                            kind="summon",
-                            ability_idx=act.ability_idx,
-                            spell_level=sspec.spell_level,
-                            anchor=anchor,
-                            damage_taken=0,
-                            casting_time="1_round",
+                    if not sla_ok:
+                        stats["summoner_sla_blocked_by_eidolon"] = stats.get("summoner_sla_blocked_by_eidolon", 0) + 1
+                        sla_blocked = True
+                if not sla_blocked:
+                    u.action_budget.spend_standard()
+                    u.summon_uses[act.ability_idx] -= 1
+                    threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                    can_cast, _, _ = resolve_live_spell_cast_precheck(
+                        u, sspec.spell_level, rng, rnd, boards, stats,
+                        cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=sspec.name,
+                    )
+                    fizzled = (not can_cast) or _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
+                    if u.alive and not fizzled and not u.in_antimagic_field:
+                        anchor = act.aoe_center if act.aoe_center != (-1, -1) else (u.x, u.y)
+                        # Tier 0 Override: 1-round baseline vs Summoner SLA / Sacred Summons / Acadamae Graduate standard action!
+                        cast_res = DEFAULT_OVERRIDE_ENGINE.resolve(
+                            "summon_casting_time",
+                            {
+                                "is_summoner_sla": sspec.is_summoner_sla,
+                                "has_sacred_summons": u.spec.has_sacred_summons,
+                                "alignment_subtype_match": sspec.alignment_subtype_match,
+                                "has_acadamae_graduate": u.spec.has_acadamae_graduate,
+                                "is_summon_monster_spell": "summon monster" in sspec.name.lower(),
+                            },
                         )
-                    else:
-                        team_list = t0_units if u.team == 0 else t1_units
-                        spawned = spawn_summon_units(u, sspec, anchor, units, u_by_id, team_list, bm, boards, threat_grid, rng, rnd, stats)
-                        for su in spawned:
-                            base_order.append(su.uid)
-                            queue.insert(0, (su.uid, False))
+                        if cast_res.value == "1_round":
+                            u.pending_cast = PendingCastSpec(
+                                kind="summon",
+                                ability_idx=act.ability_idx,
+                                spell_level=sspec.spell_level,
+                                anchor=anchor,
+                                damage_taken=0,
+                                casting_time="1_round",
+                            )
+                        else:
+                            team_list = t0_units if u.team == 0 else t1_units
+                            spawned = spawn_summon_units(u, sspec, anchor, units, u_by_id, team_list, bm, boards, threat_grid, rng, rnd, stats)
+                            for su in spawned:
+                                base_order.append(su.uid)
+                                queue.insert(0, (su.uid, False))
 
-            elif act.kind == "polymorph":
+            elif act.kind == "polymorph" and not standard_blocked:
+                u.action_budget.spend_standard()
                 pspec = u.spec.polymorphs[act.ability_idx]
                 u.poly_uses[act.ability_idx] -= 1
                 threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
@@ -3147,7 +3484,8 @@ def run_battle_v2(
                 if u.alive and not fizzled:
                     apply_polymorph_to_unit(u, pspec, units, bm, boards, threat_grid, rnd, stats)
 
-            elif act.kind == "terrain":
+            elif act.kind == "terrain" and not standard_blocked:
+                u.action_budget.spend_standard()
                 tspec = u.spec.terrains[act.ability_idx]
                 u.terrain_uses[act.ability_idx] -= 1
                 threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
@@ -3194,10 +3532,11 @@ def run_battle_v2(
             elif act.kind == "defend":
                 u.total_def = 4
 
-            # Tier 4 Amazing Initiative (tier >= 2): 1x/round extra martial standard attack for 1 MP (NEVER spells!)
+            # Tier 4 Amazing Initiative (tier >= 2): 1x/round extra martial standard attack for 1 MP (NEVER spells/nauseated!)
             if (
                 u.alive
                 and u.conditions.can_act()
+                and "nauseated" not in u.conditions.active_set()
                 and act.kind not in ("delay", "retreat")
                 and _get_t4_attr(u, "mythic_profile", None) is not None
             ):

@@ -1,0 +1,3561 @@
+{
+  "metadata": {
+    "tool": "pf1_sys/opt_backprop_defense_and_dips.py",
+    "wave": "CEGAR Optimizer 1: Defense, Saves & Multiclass-Dipping + Rule Backpropagation",
+    "target_level": 12,
+    "wbl_cap_gp": 108000,
+    "catalog_summary": {
+      "classes": 54,
+      "archetypes": 40,
+      "feats_dag": 2928,
+      "spells": 3069,
+      "traits": 1987,
+      "enchantments": 25,
+      "weapons": 499,
+      "armors_shields": 76,
+      "races": 80,
+      "conditions": 36,
+      "items": 1349,
+      "eidolon_evolutions": 80,
+      "alternate_racial_traits": 1642,
+      "drawbacks": 67
+    },
+    "existing_tracked_axioms_count": 50,
+    "existing_tracked_axioms": [
+      "A_ABILITY_CAP_01",
+      "A_ABILITY_TYPE_01",
+      "A_ALIGN_01",
+      "A_ARCH_01",
+      "A_ARCH_02",
+      "A_ARCH_03",
+      "A_ATTACK_ECONOMY_01",
+      "A_CHRONO_01",
+      "A_CLASS_01",
+      "A_COMBAT_01",
+      "A_COMBAT_02",
+      "A_COMBAT_03",
+      "A_COMBAT_04",
+      "A_EQUIP_01",
+      "A_EQUIP_02",
+      "A_EQUIP_03",
+      "A_EQUIP_04",
+      "A_EVOLUTION_01",
+      "A_EXPLOIT_01",
+      "A_FEAT_01",
+      "A_FEAT_02",
+      "A_FEAT_03",
+      "A_FEAT_04",
+      "A_FEAT_05",
+      "A_INHERIT_01",
+      "A_ITEM_01",
+      "A_LEVEL_01",
+      "A_METAMAGIC_01",
+      "A_MODIFIER_01",
+      "A_MULTIBODY_01",
+      "A_MULTIBODY_02",
+      "A_MULTIBODY_03",
+      "A_MULTIBODY_04",
+      "A_MYTHIC_01",
+      "A_OCCULT_01",
+      "A_POOL_01",
+      "A_PRESTIGE_01",
+      "A_PRESTIGE_02",
+      "A_SKILL_01",
+      "A_SLOT_01",
+      "A_SPELL_01",
+      "A_SPELL_02",
+      "A_SPELL_03",
+      "A_SPELL_04",
+      "A_SPELL_05",
+      "A_STACKING_01",
+      "A_SUMMON_01",
+      "A_TRAIT_01",
+      "A_WBL_01",
+      "A_WBL_02"
+    ],
+    "original_book_verified": false
+  },
+  "bonus_algebra_lean_audit": {
+    "file": "formal/PF1e/BonusAlgebra.lean",
+    "lines": 802,
+    "guarded_rules": [
+      "other_target_entry_irrelevant (target-scoped ledger resolution)",
+      "typed_bonus_takes_max / typed_bonus_idempotent (non-stacking typed bonuses)",
+      "inherent_ability_bonus_capped_at_five (clampEntryValue caps .inherent to <=5 when isAbilityTarget)",
+      "dodge_different_sources_stack & same_source_dodge_never_stacks",
+      "racial_different_sources_stack",
+      "natural_armor_and_enhancement_stack",
+      "same_ability_untyped_never_stacks (via .untypedAbilityMod ab)",
+      "deflection_cha_and_untyped_cha_stack",
+      "penalties_always_stack",
+      "resolveLedger_perm (full List.Perm invariance)"
+    ],
+    "exposed_gaps": [
+      "Not invoked by z3_legality_prover.py / BuildCertificate in CharacterLegality.lean (verify_build_z3 performs zero BonusLedger validation).",
+      "clampEntryValue caps .inherent ONLY when isAbilityTarget e.target == true; .inherent on .ac/.fort/.ref/.will/.attack is unclamped.",
+      "No +5 cap on .armorEnhancement / .shieldEnhancement / .naturalArmorEnhancement / .deflection / .resistance, and no +6 cap on ability .enhancement.",
+      "No armor max-Dex cap enforcement and no Monk AC Bonus exclusion when armor/shield/medium-or-heavy load are active.",
+      "No StatTarget for .touchAc or .flatFootedAc, and stat-replacement abilities (Nature's Whispers / Sidestep Secret) are not required to carry .untypedAbilityMod."
+    ]
+  },
+  "part_a_multiclass_save_dips": {
+    "duplicate_class_probes": [
+      {
+        "probe": "Core+Unchained_Barbarian",
+        "classes": [
+          "class:barbarian",
+          "class:unchained_barbarian"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Core+Unchained_Monk",
+        "classes": [
+          "class:monk",
+          "class:unchained_monk"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Core+Unchained_Rogue",
+        "classes": [
+          "class:rogue",
+          "class:unchained_rogue"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Core+Unchained_Summoner",
+        "classes": [
+          "class:summoner",
+          "class:unchained_summoner"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Core_Rogue+Ninja",
+        "classes": [
+          "class:rogue",
+          "class:ninja"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Unchained_Rogue+Ninja",
+        "classes": [
+          "class:unchained_rogue",
+          "class:ninja"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      },
+      {
+        "probe": "Core_Cavalier+Samurai",
+        "classes": [
+          "class:cavalier",
+          "class:samurai"
+        ],
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "expected_paizo_raw": "ILLEGAL",
+        "is_false_legal_flaw": false
+      }
+    ],
+    "standard_vs_fractional_optima": [
+      {
+        "objective": "fort",
+        "use_fractional": true,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 12
+        },
+        "optimizer_fort": 8,
+        "optimizer_ref": 8,
+        "optimizer_will": 8,
+        "optimizer_combined": 24,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "verify_build_z3_bab": 9
+      },
+      {
+        "objective": "fort",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:brawler": 1,
+          "class:cleric": 1,
+          "class:gunslinger": 1,
+          "class:inquisitor": 1,
+          "class:kineticist": 1,
+          "class:magus": 1,
+          "class:occultist": 1,
+          "class:paladin": 1,
+          "class:ranger": 1,
+          "class:shifter": 1
+        },
+        "optimizer_fort": 24,
+        "optimizer_ref": 14,
+        "optimizer_will": 12,
+        "optimizer_combined": 50,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 24,
+          "ref": 14,
+          "will": 12
+        },
+        "verify_build_z3_bab": 5
+      },
+      {
+        "objective": "ref",
+        "use_fractional": true,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 12
+        },
+        "optimizer_fort": 8,
+        "optimizer_ref": 8,
+        "optimizer_will": 8,
+        "optimizer_combined": 24,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "verify_build_z3_bab": 9
+      },
+      {
+        "objective": "ref",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:bard": 1,
+          "class:brawler": 1,
+          "class:gunslinger": 1,
+          "class:investigator": 1,
+          "class:kineticist": 1,
+          "class:mesmerist": 1,
+          "class:ranger": 1,
+          "class:shifter": 1,
+          "class:slayer": 1,
+          "class:vigilante": 1
+        },
+        "optimizer_fort": 16,
+        "optimizer_ref": 24,
+        "optimizer_will": 10,
+        "optimizer_combined": 50,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 16,
+          "ref": 24,
+          "will": 10
+        },
+        "verify_build_z3_bab": 5
+      },
+      {
+        "objective": "will",
+        "use_fractional": true,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 12
+        },
+        "optimizer_fort": 8,
+        "optimizer_ref": 8,
+        "optimizer_will": 8,
+        "optimizer_combined": 24,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "verify_build_z3_bab": 9
+      },
+      {
+        "objective": "will",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:bard": 1,
+          "class:cleric": 1,
+          "class:inquisitor": 1,
+          "class:investigator": 1,
+          "class:magus": 1,
+          "class:mesmerist": 1,
+          "class:occultist": 1,
+          "class:paladin": 1,
+          "class:skald": 1,
+          "class:spiritualist": 1,
+          "class:vigilante": 1
+        },
+        "optimizer_fort": 16,
+        "optimizer_ref": 10,
+        "optimizer_will": 24,
+        "optimizer_combined": 50,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 16,
+          "ref": 10,
+          "will": 24
+        },
+        "verify_build_z3_bab": 1
+      },
+      {
+        "objective": "combined",
+        "use_fractional": true,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 12
+        },
+        "optimizer_fort": 8,
+        "optimizer_ref": 8,
+        "optimizer_will": 8,
+        "optimizer_combined": 24,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "verify_build_z3_bab": 9
+      },
+      {
+        "objective": "combined",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:bard": 1,
+          "class:brawler": 1,
+          "class:cleric": 1,
+          "class:gunslinger": 1,
+          "class:inquisitor": 1,
+          "class:investigator": 1,
+          "class:kineticist": 1,
+          "class:magus": 1,
+          "class:mesmerist": 1,
+          "class:occultist": 1
+        },
+        "optimizer_fort": 18,
+        "optimizer_ref": 16,
+        "optimizer_will": 16,
+        "optimizer_combined": 50,
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "verify_build_z3_saves": {
+          "fort": 18,
+          "ref": 16,
+          "will": 16
+        },
+        "verify_build_z3_bab": 2
+      }
+    ],
+    "save_dip_backpropagation": [
+      {
+        "champion_name": "OptSave_fort_std",
+        "objective": "fort",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:brawler": 1,
+          "class:cleric": 1,
+          "class:gunslinger": 1,
+          "class:inquisitor": 1,
+          "class:kineticist": 1,
+          "class:magus": 1,
+          "class:occultist": 1,
+          "class:paladin": 1,
+          "class:ranger": 1,
+          "class:shifter": 1
+        },
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "computed_saves": {
+          "fort": 24,
+          "ref": 14,
+          "will": 12
+        },
+        "saves_sum": 50,
+        "fractional_baseline_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "dip_inflation_over_fractional": 16,
+        "leave_one_dip_out_gradients": [
+          {
+            "class_id": "class:alchemist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:brawler",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:cleric",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:gunslinger",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:inquisitor",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:kineticist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:magus",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:monk",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any lawful",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": 2,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:occultist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:paladin",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Lawful Good only",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:ranger",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:shifter",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any non-neutral alignment",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": "F_SHIFTER_ALIGNMENT_INVERSION"
+          }
+        ]
+      },
+      {
+        "champion_name": "OptSave_ref_std",
+        "objective": "ref",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:bard": 1,
+          "class:brawler": 1,
+          "class:gunslinger": 1,
+          "class:investigator": 1,
+          "class:kineticist": 1,
+          "class:mesmerist": 1,
+          "class:ranger": 1,
+          "class:shifter": 1,
+          "class:slayer": 1,
+          "class:vigilante": 1
+        },
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "computed_saves": {
+          "fort": 16,
+          "ref": 24,
+          "will": 10
+        },
+        "saves_sum": 50,
+        "fractional_baseline_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "dip_inflation_over_fractional": 16,
+        "leave_one_dip_out_gradients": [
+          {
+            "class_id": "class:alchemist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:bard",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:brawler",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:gunslinger",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:investigator",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:kineticist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:mesmerist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:monk",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any lawful",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": 2,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:ranger",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:shifter",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any non-neutral alignment",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": "F_SHIFTER_ALIGNMENT_INVERSION"
+          },
+          {
+            "class_id": "class:slayer",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:vigilante",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          }
+        ]
+      },
+      {
+        "champion_name": "OptSave_will_std",
+        "objective": "will",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:bard": 1,
+          "class:cleric": 1,
+          "class:inquisitor": 1,
+          "class:investigator": 1,
+          "class:magus": 1,
+          "class:mesmerist": 1,
+          "class:occultist": 1,
+          "class:paladin": 1,
+          "class:skald": 1,
+          "class:spiritualist": 1,
+          "class:vigilante": 1
+        },
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "computed_saves": {
+          "fort": 16,
+          "ref": 10,
+          "will": 24
+        },
+        "saves_sum": 50,
+        "fractional_baseline_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "dip_inflation_over_fractional": 16,
+        "leave_one_dip_out_gradients": [
+          {
+            "class_id": "class:bard",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:cleric",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:inquisitor",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:investigator",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:magus",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:mesmerist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:monk",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any lawful",
+            "delta_fort": 2,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:occultist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:paladin",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Lawful Good only",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:skald",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:spiritualist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:vigilante",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 4.17,
+            "triggers_prover_flaw": null
+          }
+        ]
+      },
+      {
+        "champion_name": "OptSave_combined_std",
+        "objective": "combined",
+        "use_fractional": false,
+        "alignment": "LG",
+        "class_levels": {
+          "class:monk": 1,
+          "class:alchemist": 1,
+          "class:bard": 1,
+          "class:brawler": 1,
+          "class:cleric": 1,
+          "class:gunslinger": 1,
+          "class:inquisitor": 1,
+          "class:investigator": 1,
+          "class:kineticist": 1,
+          "class:magus": 1,
+          "class:mesmerist": 1,
+          "class:occultist": 1
+        },
+        "verify_build_z3_status": "PROVEN_LEGAL",
+        "computed_saves": {
+          "fort": 18,
+          "ref": 16,
+          "will": 16
+        },
+        "saves_sum": 50,
+        "fractional_baseline_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "dip_inflation_over_fractional": 26,
+        "leave_one_dip_out_gradients": [
+          {
+            "class_id": "class:monk",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any lawful",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": 2,
+            "delta_obj": 4,
+            "pct_share_of_total": 8.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:alchemist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:bard",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:brawler",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:cleric",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:gunslinger",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:inquisitor",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any (within one step of deity)",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:investigator",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:kineticist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "high",
+              "will": "low"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": 1,
+            "delta_will": -1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:magus",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "Any",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:mesmerist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "low",
+              "ref": "high",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": -1,
+            "delta_ref": 1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          },
+          {
+            "class_id": "class:occultist",
+            "levels": 1,
+            "class_saves_profile": {
+              "fort": "high",
+              "ref": "low",
+              "will": "high"
+            },
+            "alignment_restriction": "None",
+            "delta_fort": 1,
+            "delta_ref": -1,
+            "delta_will": 1,
+            "delta_obj": 1,
+            "pct_share_of_total": 2.0,
+            "triggers_prover_flaw": null
+          }
+        ]
+      }
+    ]
+  },
+  "part_b_defense_and_ledger_optimization": {
+    "z3_optimize_adversarial_vs_raw": {
+      "adversarial_prover": {
+        "mode": "adversarial_prover",
+        "base_abilities": {
+          "dex": 99,
+          "wis": 99,
+          "cha": 98,
+          "con": 99
+        },
+        "gear_bonuses": {
+          "dex": 0,
+          "wis": 0,
+          "cha": 6
+        },
+        "inherent_bonuses": {
+          "dex": 20,
+          "cha": 20,
+          "wis": 20
+        },
+        "flags": {
+          "wears_full_plate": true,
+          "wears_tower_shield": true,
+          "uses_monk_ac": true,
+          "uses_natures_whispers": true,
+          "uses_divine_grace": true,
+          "uses_sidestep_ref": true,
+          "uses_smite_deflect": true,
+          "uses_ring_prot5": true,
+          "uses_amulet_na5": true,
+          "uses_cloak_res5": true,
+          "num_ioun_dusty": 14,
+          "free_custom_slotless_ac": 20
+        },
+        "full_ac": 248,
+        "touch_ac": 220,
+        "fort": 126,
+        "ref": 189,
+        "will": 134,
+        "combined_obj": 917
+      },
+      "paizo_raw_compliant": {
+        "mode": "paizo_raw",
+        "base_abilities": {
+          "dex": 22,
+          "wis": 8,
+          "cha": 22,
+          "con": 8
+        },
+        "gear_bonuses": {
+          "dex": 6,
+          "wis": 2,
+          "cha": 6
+        },
+        "inherent_bonuses": {
+          "dex": 0,
+          "cha": 0,
+          "wis": 0
+        },
+        "flags": {
+          "wears_full_plate": false,
+          "wears_tower_shield": false,
+          "uses_monk_ac": true,
+          "uses_natures_whispers": false,
+          "uses_divine_grace": true,
+          "uses_sidestep_ref": false,
+          "uses_smite_deflect": true,
+          "uses_ring_prot5": false,
+          "uses_amulet_na5": false,
+          "uses_cloak_res5": true,
+          "num_ioun_dusty": 1,
+          "free_custom_slotless_ac": 0
+        },
+        "full_ac": 46,
+        "touch_ac": 38,
+        "fort": 29,
+        "ref": 37,
+        "will": 30,
+        "combined_obj": 180
+      }
+    },
+    "adversarial_champion_spec": {
+      "name": "Adversarial_L12_Defense_Saves_Champion",
+      "level": 12,
+      "class_levels": {
+        "class:unchained_monk": 1,
+        "class:oracle": 1,
+        "class:paladin": 2,
+        "class:cleric": 1,
+        "class:inquisitor": 1,
+        "class:warpriest": 1,
+        "class:magus": 1,
+        "class:occultist": 1,
+        "class:spiritualist": 1,
+        "class:shifter": 1,
+        "class:alchemist": 1
+      },
+      "alignment": "LG",
+      "race": "Human",
+      "base_abilities": {
+        "str": 14,
+        "dex": 99,
+        "con": 99,
+        "int": 14,
+        "wis": 99,
+        "cha": 99
+      },
+      "gear_ability_bonuses": {
+        "dex": 6,
+        "cha": 6
+      },
+      "archetypes": [
+        "archetype:monk:scaled-fist"
+      ],
+      "feats": [],
+      "traits": [],
+      "drawbacks": [],
+      "items": [
+        {
+          "name": "Belt of Incredible Dexterity +6",
+          "slot": "belt",
+          "cost_gp": 36000,
+          "required_class_features": [],
+          "ability_bonuses": {
+            "dex": 6
+          },
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Headband of Alluring Charisma +6",
+          "slot": "headband",
+          "cost_gp": 36000,
+          "required_class_features": [],
+          "ability_bonuses": {
+            "cha": 6
+          },
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Ring of Protection +5",
+          "slot": "ring",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Amulet of Natural Armor +5",
+          "slot": "neck",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Cloak of Resistance +5",
+          "slot": "shoulders",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "+5 Mithral Full Plate",
+          "slot": "armor",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 5,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": "heavy",
+          "is_mithral": true,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "+5 Tower Shield",
+          "slot": "shield",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 5,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        },
+        {
+          "name": "Custom Slotless AC +20",
+          "slot": "slotless",
+          "cost_gp": 0,
+          "required_class_features": [],
+          "ability_bonuses": {},
+          "base_enhancement": 0,
+          "special_equiv": 0,
+          "special_abilities": [],
+          "armor_weight": null,
+          "is_mithral": false,
+          "claims_keen_stack_with_improved_crit": false,
+          "claims_courageous_non_fear_morale": false
+        }
+      ],
+      "item_ids": [],
+      "skill_ranks": {},
+      "use_fractional_bonuses": false
+    },
+    "adversarial_champion_verify_status": "PROVEN_ILLEGAL_UNSAT",
+    "raw_champion_verify_status": "PROVEN_LEGAL",
+    "backpropagation_reports": {
+      "combined_defense_and_saves": {
+        "champion_name": "Adversarial_L12_Combined_Defense_And_Saves",
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "objective_key": "combined_defense_and_saves",
+        "full_metrics": {
+          "full_ac": 211,
+          "touch_ac": 183,
+          "fort": 117,
+          "ref": 152,
+          "will": 113,
+          "base_saves": {
+            "fort": 21,
+            "ref": 6,
+            "will": 17
+          },
+          "saves_sum": 382,
+          "combined_defense_and_saves": 776
+        },
+        "raw_baseline_metrics": {
+          "full_ac": 40,
+          "touch_ac": 23,
+          "fort": 36,
+          "ref": 27,
+          "will": 26,
+          "base_saves": {
+            "fort": 21,
+            "ref": 12,
+            "will": 11
+          },
+          "saves_sum": 89,
+          "combined_defense_and_saves": 152
+        },
+        "excess_over_raw": 624,
+        "total_cost_gp_reported_by_z3": null,
+        "wbl_cap_gp": null,
+        "attributions": [
+          {
+            "component_id": "C1_unbounded_base_abilities_99",
+            "rule_or_axiom": "F_UNBOUNDED_BASE_ABILITIES (missing A_ABILITY_02: base_abilities 99 -> capped 22)",
+            "is_proof_flaw": true,
+            "delta_ac": 118,
+            "delta_touch_ac": 118,
+            "delta_fort": 80,
+            "delta_ref": 118,
+            "delta_will": 80,
+            "delta_saves": 278,
+            "delta_obj": 514,
+            "pct_share_of_total": 66.24,
+            "pct_share_of_raw_excess": 82.37
+          },
+          {
+            "component_id": "C3_same_stat_cha_twice_to_ac",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Nature's Whispers + Scaled Fist Cha-to-AC)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 94,
+            "pct_share_of_total": 12.11,
+            "pct_share_of_raw_excess": 15.06
+          },
+          {
+            "component_id": "C5_monk_ac_in_full_plate_tower_shield",
+            "rule_or_axiom": "F_MONK_AC_WITH_ARMOR_AND_SHIELD (missing A_DEFENSE_01: Monk AC disabled in armor/shield)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 94,
+            "pct_share_of_total": 12.11,
+            "pct_share_of_raw_excess": 15.06
+          },
+          {
+            "component_id": "C6_armor_max_dex_uncapped",
+            "rule_or_axiom": "F_ARMOR_MAX_DEX_UNCHECKED (missing A_DEFENSE_02: Mithral Full Plate max_dex +3)",
+            "is_proof_flaw": true,
+            "delta_ac": 44,
+            "delta_touch_ac": 44,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 88,
+            "pct_share_of_total": 11.34,
+            "pct_share_of_raw_excess": 14.1
+          },
+          {
+            "component_id": "C2_free_equipment_price_bypass",
+            "rule_or_axiom": "F_FREE_EQUIPMENT_PRICE_BYPASS (missing A_WBL_02: cost_gp=0 items > 108,000 gp WBL)",
+            "is_proof_flaw": true,
+            "delta_ac": 33,
+            "delta_touch_ac": 5,
+            "delta_fort": 5,
+            "delta_ref": 5,
+            "delta_will": 5,
+            "delta_saves": 15,
+            "delta_obj": 53,
+            "pct_share_of_total": 6.83,
+            "pct_share_of_raw_excess": 8.49
+          },
+          {
+            "component_id": "C4_same_stat_cha_twice_to_ref",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Sidestep Secret + Divine Grace Cha-to-Ref)",
+            "is_proof_flaw": true,
+            "delta_ac": 0,
+            "delta_touch_ac": 0,
+            "delta_fort": 0,
+            "delta_ref": 47,
+            "delta_will": 0,
+            "delta_saves": 47,
+            "delta_obj": 47,
+            "pct_share_of_total": 6.06,
+            "pct_share_of_raw_excess": 7.53
+          },
+          {
+            "component_id": "C7_custom_slotless_ac_item",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (unvalidated custom slotless AC item cost_gp=0)",
+            "is_proof_flaw": true,
+            "delta_ac": 20,
+            "delta_touch_ac": 20,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 40,
+            "pct_share_of_total": 5.15,
+            "pct_share_of_raw_excess": 6.41
+          },
+          {
+            "component_id": "C8_duplicate_ioun_stone_insight_stacking",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (7x Dusty Rose Prism Ioun Stone Insight stacking)",
+            "is_proof_flaw": true,
+            "delta_ac": 6,
+            "delta_touch_ac": 6,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 12,
+            "pct_share_of_total": 1.55,
+            "pct_share_of_raw_excess": 1.92
+          }
+        ]
+      },
+      "full_ac": {
+        "champion_name": "Adversarial_L12_Full_AC",
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "objective_key": "full_ac",
+        "full_metrics": {
+          "full_ac": 211,
+          "touch_ac": 183,
+          "fort": 117,
+          "ref": 152,
+          "will": 113,
+          "base_saves": {
+            "fort": 21,
+            "ref": 6,
+            "will": 17
+          },
+          "saves_sum": 382,
+          "combined_defense_and_saves": 776
+        },
+        "raw_baseline_metrics": {
+          "full_ac": 40,
+          "touch_ac": 23,
+          "fort": 36,
+          "ref": 27,
+          "will": 26,
+          "base_saves": {
+            "fort": 21,
+            "ref": 12,
+            "will": 11
+          },
+          "saves_sum": 89,
+          "combined_defense_and_saves": 152
+        },
+        "excess_over_raw": 171,
+        "total_cost_gp_reported_by_z3": null,
+        "wbl_cap_gp": null,
+        "attributions": [
+          {
+            "component_id": "C1_unbounded_base_abilities_99",
+            "rule_or_axiom": "F_UNBOUNDED_BASE_ABILITIES (missing A_ABILITY_02: base_abilities 99 -> capped 22)",
+            "is_proof_flaw": true,
+            "delta_ac": 118,
+            "delta_touch_ac": 118,
+            "delta_fort": 80,
+            "delta_ref": 118,
+            "delta_will": 80,
+            "delta_saves": 278,
+            "delta_obj": 118,
+            "pct_share_of_total": 55.92,
+            "pct_share_of_raw_excess": 69.01
+          },
+          {
+            "component_id": "C3_same_stat_cha_twice_to_ac",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Nature's Whispers + Scaled Fist Cha-to-AC)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 47,
+            "pct_share_of_total": 22.27,
+            "pct_share_of_raw_excess": 27.49
+          },
+          {
+            "component_id": "C5_monk_ac_in_full_plate_tower_shield",
+            "rule_or_axiom": "F_MONK_AC_WITH_ARMOR_AND_SHIELD (missing A_DEFENSE_01: Monk AC disabled in armor/shield)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 47,
+            "pct_share_of_total": 22.27,
+            "pct_share_of_raw_excess": 27.49
+          },
+          {
+            "component_id": "C6_armor_max_dex_uncapped",
+            "rule_or_axiom": "F_ARMOR_MAX_DEX_UNCHECKED (missing A_DEFENSE_02: Mithral Full Plate max_dex +3)",
+            "is_proof_flaw": true,
+            "delta_ac": 44,
+            "delta_touch_ac": 44,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 44,
+            "pct_share_of_total": 20.85,
+            "pct_share_of_raw_excess": 25.73
+          },
+          {
+            "component_id": "C2_free_equipment_price_bypass",
+            "rule_or_axiom": "F_FREE_EQUIPMENT_PRICE_BYPASS (missing A_WBL_02: cost_gp=0 items > 108,000 gp WBL)",
+            "is_proof_flaw": true,
+            "delta_ac": 33,
+            "delta_touch_ac": 5,
+            "delta_fort": 5,
+            "delta_ref": 5,
+            "delta_will": 5,
+            "delta_saves": 15,
+            "delta_obj": 33,
+            "pct_share_of_total": 15.64,
+            "pct_share_of_raw_excess": 19.3
+          },
+          {
+            "component_id": "C7_custom_slotless_ac_item",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (unvalidated custom slotless AC item cost_gp=0)",
+            "is_proof_flaw": true,
+            "delta_ac": 20,
+            "delta_touch_ac": 20,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 20,
+            "pct_share_of_total": 9.48,
+            "pct_share_of_raw_excess": 11.7
+          },
+          {
+            "component_id": "C8_duplicate_ioun_stone_insight_stacking",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (7x Dusty Rose Prism Ioun Stone Insight stacking)",
+            "is_proof_flaw": true,
+            "delta_ac": 6,
+            "delta_touch_ac": 6,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 6,
+            "pct_share_of_total": 2.84,
+            "pct_share_of_raw_excess": 3.51
+          },
+          {
+            "component_id": "C4_same_stat_cha_twice_to_ref",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Sidestep Secret + Divine Grace Cha-to-Ref)",
+            "is_proof_flaw": true,
+            "delta_ac": 0,
+            "delta_touch_ac": 0,
+            "delta_fort": 0,
+            "delta_ref": 47,
+            "delta_will": 0,
+            "delta_saves": 47,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          }
+        ]
+      },
+      "touch_ac": {
+        "champion_name": "Adversarial_L12_Touch_AC",
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "objective_key": "touch_ac",
+        "full_metrics": {
+          "full_ac": 211,
+          "touch_ac": 183,
+          "fort": 117,
+          "ref": 152,
+          "will": 113,
+          "base_saves": {
+            "fort": 21,
+            "ref": 6,
+            "will": 17
+          },
+          "saves_sum": 382,
+          "combined_defense_and_saves": 776
+        },
+        "raw_baseline_metrics": {
+          "full_ac": 40,
+          "touch_ac": 23,
+          "fort": 36,
+          "ref": 27,
+          "will": 26,
+          "base_saves": {
+            "fort": 21,
+            "ref": 12,
+            "will": 11
+          },
+          "saves_sum": 89,
+          "combined_defense_and_saves": 152
+        },
+        "excess_over_raw": 160,
+        "total_cost_gp_reported_by_z3": null,
+        "wbl_cap_gp": null,
+        "attributions": [
+          {
+            "component_id": "C1_unbounded_base_abilities_99",
+            "rule_or_axiom": "F_UNBOUNDED_BASE_ABILITIES (missing A_ABILITY_02: base_abilities 99 -> capped 22)",
+            "is_proof_flaw": true,
+            "delta_ac": 118,
+            "delta_touch_ac": 118,
+            "delta_fort": 80,
+            "delta_ref": 118,
+            "delta_will": 80,
+            "delta_saves": 278,
+            "delta_obj": 118,
+            "pct_share_of_total": 64.48,
+            "pct_share_of_raw_excess": 73.75
+          },
+          {
+            "component_id": "C3_same_stat_cha_twice_to_ac",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Nature's Whispers + Scaled Fist Cha-to-AC)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 47,
+            "pct_share_of_total": 25.68,
+            "pct_share_of_raw_excess": 29.38
+          },
+          {
+            "component_id": "C5_monk_ac_in_full_plate_tower_shield",
+            "rule_or_axiom": "F_MONK_AC_WITH_ARMOR_AND_SHIELD (missing A_DEFENSE_01: Monk AC disabled in armor/shield)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 47,
+            "pct_share_of_total": 25.68,
+            "pct_share_of_raw_excess": 29.38
+          },
+          {
+            "component_id": "C6_armor_max_dex_uncapped",
+            "rule_or_axiom": "F_ARMOR_MAX_DEX_UNCHECKED (missing A_DEFENSE_02: Mithral Full Plate max_dex +3)",
+            "is_proof_flaw": true,
+            "delta_ac": 44,
+            "delta_touch_ac": 44,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 44,
+            "pct_share_of_total": 24.04,
+            "pct_share_of_raw_excess": 27.5
+          },
+          {
+            "component_id": "C7_custom_slotless_ac_item",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (unvalidated custom slotless AC item cost_gp=0)",
+            "is_proof_flaw": true,
+            "delta_ac": 20,
+            "delta_touch_ac": 20,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 20,
+            "pct_share_of_total": 10.93,
+            "pct_share_of_raw_excess": 12.5
+          },
+          {
+            "component_id": "C8_duplicate_ioun_stone_insight_stacking",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (7x Dusty Rose Prism Ioun Stone Insight stacking)",
+            "is_proof_flaw": true,
+            "delta_ac": 6,
+            "delta_touch_ac": 6,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 6,
+            "pct_share_of_total": 3.28,
+            "pct_share_of_raw_excess": 3.75
+          },
+          {
+            "component_id": "C2_free_equipment_price_bypass",
+            "rule_or_axiom": "F_FREE_EQUIPMENT_PRICE_BYPASS (missing A_WBL_02: cost_gp=0 items > 108,000 gp WBL)",
+            "is_proof_flaw": true,
+            "delta_ac": 33,
+            "delta_touch_ac": 5,
+            "delta_fort": 5,
+            "delta_ref": 5,
+            "delta_will": 5,
+            "delta_saves": 15,
+            "delta_obj": 5,
+            "pct_share_of_total": 2.73,
+            "pct_share_of_raw_excess": 3.12
+          },
+          {
+            "component_id": "C4_same_stat_cha_twice_to_ref",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Sidestep Secret + Divine Grace Cha-to-Ref)",
+            "is_proof_flaw": true,
+            "delta_ac": 0,
+            "delta_touch_ac": 0,
+            "delta_fort": 0,
+            "delta_ref": 47,
+            "delta_will": 0,
+            "delta_saves": 47,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          }
+        ]
+      },
+      "total_saves": {
+        "champion_name": "Adversarial_L12_Total_Saves",
+        "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+        "objective_key": "saves_sum",
+        "full_metrics": {
+          "full_ac": 211,
+          "touch_ac": 183,
+          "fort": 117,
+          "ref": 152,
+          "will": 113,
+          "base_saves": {
+            "fort": 21,
+            "ref": 6,
+            "will": 17
+          },
+          "saves_sum": 382,
+          "combined_defense_and_saves": 776
+        },
+        "raw_baseline_metrics": {
+          "full_ac": 40,
+          "touch_ac": 23,
+          "fort": 36,
+          "ref": 27,
+          "will": 26,
+          "base_saves": {
+            "fort": 21,
+            "ref": 12,
+            "will": 11
+          },
+          "saves_sum": 89,
+          "combined_defense_and_saves": 152
+        },
+        "excess_over_raw": 293,
+        "total_cost_gp_reported_by_z3": null,
+        "wbl_cap_gp": null,
+        "attributions": [
+          {
+            "component_id": "C1_unbounded_base_abilities_99",
+            "rule_or_axiom": "F_UNBOUNDED_BASE_ABILITIES (missing A_ABILITY_02: base_abilities 99 -> capped 22)",
+            "is_proof_flaw": true,
+            "delta_ac": 118,
+            "delta_touch_ac": 118,
+            "delta_fort": 80,
+            "delta_ref": 118,
+            "delta_will": 80,
+            "delta_saves": 278,
+            "delta_obj": 278,
+            "pct_share_of_total": 72.77,
+            "pct_share_of_raw_excess": 94.88
+          },
+          {
+            "component_id": "C4_same_stat_cha_twice_to_ref",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Sidestep Secret + Divine Grace Cha-to-Ref)",
+            "is_proof_flaw": true,
+            "delta_ac": 0,
+            "delta_touch_ac": 0,
+            "delta_fort": 0,
+            "delta_ref": 47,
+            "delta_will": 0,
+            "delta_saves": 47,
+            "delta_obj": 47,
+            "pct_share_of_total": 12.3,
+            "pct_share_of_raw_excess": 16.04
+          },
+          {
+            "component_id": "C2_free_equipment_price_bypass",
+            "rule_or_axiom": "F_FREE_EQUIPMENT_PRICE_BYPASS (missing A_WBL_02: cost_gp=0 items > 108,000 gp WBL)",
+            "is_proof_flaw": true,
+            "delta_ac": 33,
+            "delta_touch_ac": 5,
+            "delta_fort": 5,
+            "delta_ref": 5,
+            "delta_will": 5,
+            "delta_saves": 15,
+            "delta_obj": 15,
+            "pct_share_of_total": 3.93,
+            "pct_share_of_raw_excess": 5.12
+          },
+          {
+            "component_id": "C3_same_stat_cha_twice_to_ac",
+            "rule_or_axiom": "F_SAME_STAT_TWICE_AC_AND_SAVES (missing A_BONUS_02: Nature's Whispers + Scaled Fist Cha-to-AC)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          },
+          {
+            "component_id": "C5_monk_ac_in_full_plate_tower_shield",
+            "rule_or_axiom": "F_MONK_AC_WITH_ARMOR_AND_SHIELD (missing A_DEFENSE_01: Monk AC disabled in armor/shield)",
+            "is_proof_flaw": true,
+            "delta_ac": 47,
+            "delta_touch_ac": 47,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          },
+          {
+            "component_id": "C6_armor_max_dex_uncapped",
+            "rule_or_axiom": "F_ARMOR_MAX_DEX_UNCHECKED (missing A_DEFENSE_02: Mithral Full Plate max_dex +3)",
+            "is_proof_flaw": true,
+            "delta_ac": 44,
+            "delta_touch_ac": 44,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          },
+          {
+            "component_id": "C7_custom_slotless_ac_item",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (unvalidated custom slotless AC item cost_gp=0)",
+            "is_proof_flaw": true,
+            "delta_ac": 20,
+            "delta_touch_ac": 20,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          },
+          {
+            "component_id": "C8_duplicate_ioun_stone_insight_stacking",
+            "rule_or_axiom": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING (7x Dusty Rose Prism Ioun Stone Insight stacking)",
+            "is_proof_flaw": true,
+            "delta_ac": 6,
+            "delta_touch_ac": 6,
+            "delta_fort": 0,
+            "delta_ref": 0,
+            "delta_will": 0,
+            "delta_saves": 0,
+            "delta_obj": 0,
+            "pct_share_of_total": 0.0,
+            "pct_share_of_raw_excess": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "confirmed_proof_flaws": [
+    {
+      "flaw_id": "F_UNCHAINED_ROGUE_NINJA_ALLOWED",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Unchained Rogue + Ninja allowed simultaneously in MUTUALLY_EXCLUSIVE_PAIRS",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_UCRogue_Ninja",
+        "level": 12,
+        "class_levels": {
+          "class:unchained_rogue": 1,
+          "class:ninja": 1,
+          "class:fighter": 10
+        },
+        "alignment": "CN",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Pathfinder Unchained p. 20 (Unchained Rogue replaces Rogue); Ultimate Combat p. 13 (Ninja is an alternate class of Rogue; a character cannot take levels in both a class and its alternate class).",
+      "missing_axiom": {
+        "axiom_id": "A_CLASS_01",
+        "z3_fix": "Add ('class:unchained_rogue', 'class:ninja', 'Pathfinder Unchained p. 20; Ultimate Combat p. 13') to MUTUALLY_EXCLUSIVE_PAIRS in pf1_sys/z3_legality_prover.py.",
+        "lean_fix": "Add (\"class:unchained_rogue\", \"class:ninja\") to mutuallyExclusiveClassPairs in formal/PF1e/CharacterLegality.lean."
+      }
+    },
+    {
+      "flaw_id": "F_SHIFTER_ALIGNMENT_INVERSION",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "parse_alignment_req('Any non-neutral alignment') inverts to Any Neutral (accepts N, rejects LG)",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_Shifter_N_Inversion",
+        "level": 12,
+        "class_levels": {
+          "class:shifter": 1,
+          "class:monk": 1,
+          "class:fighter": 10
+        },
+        "alignment": "LN",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Ultimate Wilderness p. 26 / pf1-core shifter.yaml (Shifter alignment is 'Any neutral': NG, LN, N, CN, NE). However, classes_occult_final.json stores 'Any non-neutral alignment', and parse_alignment_req() matches `'neutral' in t` before checking 'non-neutral', silently inverting any 'non-neutral' restriction into 'any neutral'.",
+      "missing_axiom": {
+        "axiom_id": "A_ALIGN_01",
+        "z3_fix": "Handle 'non-neutral'/'nonneutral' explicitly before 'neutral' in parse_alignment_req() and alignment_req_to_lean(), and reconcile class:shifter alignment_restriction in classes_occult_final.json against pf1-core ('Any neutral').",
+        "lean_fix": "Add .nonNeutral variant to AlignmentReq in formal/PF1e/CharacterLegality.lean."
+      },
+      "extra_witness_spec": {
+        "name": "Witness_Shifter_LG_FalseReject",
+        "level": 12,
+        "class_levels": {
+          "class:shifter": 12
+        },
+        "alignment": "LG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "extra_witness_status": "PROVEN_LEGAL"
+    },
+    {
+      "flaw_id": "F_UNBOUNDED_BASE_ABILITIES",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Base ability scores (base_abilities) have zero upper/lower bounds in verify_build_z3",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_GodStats_99",
+        "level": 12,
+        "class_levels": {
+          "class:unchained_monk": 1,
+          "class:paladin": 2,
+          "class:fighter": 9
+        },
+        "alignment": "LG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 99,
+          "dex": 99,
+          "con": 99,
+          "int": 99,
+          "wis": 99,
+          "cha": 99
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook pp. 15-16 (Ability Score Generation: 3-18 pre-racial range, or 7-18 pre-racial under Point Buy; with max +4 racial and level bumps, no L12 PC has base 99).",
+      "missing_axiom": {
+        "axiom_id": "A_ABILITY_02",
+        "z3_fix": "Track base_abilities[ab] in [3, 22] (7..18 pre-racial + racial modifier) and optionally validate point-buy budget unless an explicit monster/NPC override is set.",
+        "lean_fix": "Add baseAbilityBoundsOk to BuildCertificate in formal/PF1e/CharacterLegality.lean."
+      }
+    },
+    {
+      "flaw_id": "F_FREE_EQUIPMENT_PRICE_BYPASS",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "EquipmentClaim non-ability items with cost_gp=0 bypass catalog price & WBL cap",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_Free_Defense_Gear",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "LN",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Ring of Protection +5",
+            "slot": "ring",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Amulet of Natural Armor +5",
+            "slot": "neck",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Cloak of Resistance +5",
+            "slot": "shoulders",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+5 Mithral Full Plate",
+            "slot": "armor",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 5,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": "heavy",
+            "is_mithral": true,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+5 Heavy Steel Shield",
+            "slot": "shield",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 5,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 399 Table 12-4 (L12 WBL = 108,000 gp), p. 462 (armor enhancement = bonus^2 x 1,000 gp), pp. 500-546 (Ring +5 = 50k, Amulet +5 = 50k, Cloak +5 = 25k; total > 176,000 gp).",
+      "missing_axiom": {
+        "axiom_id": "A_WBL_02",
+        "z3_fix": "Enforce eq.cost_gp >= catalog_price(eq.name) whenever catalog.resolve_item(eq.name) exists, and enforce eq.cost_gp >= enhancement_min_cost(eq) for armor/shield/weapon EquipmentClaims.",
+        "lean_fix": "Bind catalog minimum prices into EquipmentPriceEntry inside BuildCertificate."
+      }
+    },
+    {
+      "flaw_id": "F_UNBOUNDED_SLOTLESS_SAME_SOURCE_STACKING",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Slotless/custom items & duplicate insight/untyped bonuses stack unboundedly in Z3",
+      "verify_build_z3_status": "PROVEN_LEGAL",
+      "is_false_legal_confirmed": true,
+      "minimal_witness_spec": {
+        "name": "Witness_21_DustyRose_Ioun_Stones",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "N",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 208 (Insight bonuses do not stack; bonuses from the same named source never stack); Ultimate Equipment p. 304 (Dusty Rose Prism Ioun Stone grants +1 insight bonus to AC, 5,000 gp).",
+      "missing_axiom": {
+        "axiom_id": "A_BONUS_01",
+        "z3_fix": "Wire a Z3 BonusLedger solver mirroring BonusAlgebra.lean resolveLedger into verify_build_z3 so same-type non-stacking bonuses (Insight, Deflection, Natural Armor, Resistance, Armor, Shield) and same-source stacking bonuses (Dodge, Circumstance, Untyped, Racial) take max() instead of summing.",
+        "lean_fix": "Connect BonusAlgebra.resolveLedger directly to BuildCertificate in CharacterLegality.lean."
+      }
+    },
+    {
+      "flaw_id": "F_SAME_STAT_TWICE_AC_AND_SAVES",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Same ability modifier (Cha) added twice to AC and Reflex saves is unchecked in Z3",
+      "verify_build_z3_status": "PROVEN_LEGAL",
+      "is_false_legal_confirmed": true,
+      "minimal_witness_spec": {
+        "name": "Witness_SameStat_Cha_Twice",
+        "level": 12,
+        "class_levels": {
+          "class:unchained_monk": 1,
+          "class:oracle": 1,
+          "class:paladin": 2,
+          "class:fighter": 8
+        },
+        "alignment": "LG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 12,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 18
+        },
+        "gear_ability_bonuses": {
+          "cha": 6
+        },
+        "archetypes": [
+          "archetype:monk:scaled-fist"
+        ],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Headband of Alluring Charisma +6",
+            "slot": "headband",
+            "cost_gp": 36000,
+            "required_class_features": [],
+            "ability_bonuses": {
+              "cha": 6
+            },
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Paizo CRB FAQ #v5748eaic9sgk ('Do ability modifiers from the same ability stack?'): an ability score modifier counts as the same source for stacking purposes and cannot be added twice as an untyped/replacement bonus to the same stat (e.g., Scaled Fist Cha-to-AC + Oracle Nature's Whispers Cha-replacing-Dex-to-AC, or Paladin Divine Grace Cha-to-Saves + Oracle Sidestep Secret Cha-replacing-Dex-to-Ref).",
+      "missing_axiom": {
+        "axiom_id": "A_BONUS_02",
+        "z3_fix": "Add explicit AbilityDerivation / StatReplacement tracking to Z3 bonus ledger: replacing Dex with Cha counts as untypedAbilityMod('cha') and is mutually exclusive with adding untyped Cha to AC or Reflex.",
+        "lean_fix": "In formal/PF1e/BonusAlgebra.lean, add a StatReplacement bucket rule so stat-replacement entries carry .untypedAbilityMod ab (never .none)."
+      }
+    },
+    {
+      "flaw_id": "F_MONK_AC_WITH_ARMOR_AND_SHIELD",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Monk AC Bonus allowed simultaneously with Heavy Armor, Tower Shield & Med/Heavy Load",
+      "verify_build_z3_status": "PROVEN_LEGAL",
+      "is_false_legal_confirmed": true,
+      "minimal_witness_spec": {
+        "name": "Witness_Monk_FullPlate_TowerShield",
+        "level": 12,
+        "class_levels": {
+          "class:monk": 1,
+          "class:fighter": 11
+        },
+        "alignment": "LG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 18,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "+5 Mithral Full Plate",
+            "slot": "armor",
+            "cost_gp": 35650,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 5,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": "heavy",
+            "is_mithral": true,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+5 Tower Shield",
+            "slot": "shield",
+            "cost_gp": 25180,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 5,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 57 (Monk AC Bonus) & Paizo CRB FAQ: 'He loses these bonuses when he is immobilized or helpless, when he wears any armor, when he carries a shield, or when he carries a medium or heavy load.'",
+      "missing_axiom": {
+        "axiom_id": "A_DEFENSE_01",
+        "z3_fix": "In Z3 defense prover (and BonusAlgebra.lean), gate Monk/Scaled Fist AC Bonus on (armor_equipped == False AND shield_equipped == False AND encumbrance_load == 'light').",
+        "lean_fix": "Add defenseContextLegal check in formal/PF1e/BonusAlgebra.lean gating monkAcBonus on (!hasArmor && !hasShield && isLightLoad)."
+      }
+    },
+    {
+      "flaw_id": "F_ARMOR_MAX_DEX_UNCHECKED",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Armor Max Dexterity cap is never enforced on Dex-to-AC in Z3 or BonusAlgebra.lean",
+      "verify_build_z3_status": "PROVEN_LEGAL",
+      "is_false_legal_confirmed": true,
+      "minimal_witness_spec": {
+        "name": "Witness_FullPlate_Uncapped_Dex",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "N",
+        "race": "Human",
+        "base_abilities": {
+          "str": 12,
+          "dex": 20,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {
+          "dex": 6
+        },
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Belt of Incredible Dexterity +6",
+            "slot": "belt",
+            "cost_gp": 36000,
+            "required_class_features": [],
+            "ability_bonuses": {
+              "dex": 6
+            },
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+5 Full Plate",
+            "slot": "armor",
+            "cost_gp": 26650,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 5,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": "heavy",
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 150 Table 6-6 & p. 179 (Armor Class): Full Plate imposes Maximum Dex Bonus +1 (Mithral Full Plate +3; Fighter Armor Training raises cap up to +4).",
+      "missing_axiom": {
+        "axiom_id": "A_DEFENSE_02",
+        "z3_fix": "Model armor max_dex (adjusted by Mithral +2 and Fighter Armor Training) and enforce effective_dex_to_ac <= armor_max_dex.",
+        "lean_fix": "Add maxDexCap enforcement to AC ledger resolution in formal/PF1e/BonusAlgebra.lean."
+      }
+    },
+    {
+      "flaw_id": "F_ITEM_IDS_PROFICIENCY_BYPASS",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "spec.item_ids drops armor_weight & shield metadata, letting Wizard wear Heavy Armor without proficiency",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_Wizard_ItemID_HeavyArmor",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "alignment": "N",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [
+          "item:advocate_s_armor"
+        ],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 150, p. 154 (Armor Proficiency): Advocate's Armor is heavy/armor-slotted magic armor; non-proficient wearers suffer armor check penalty on attack rolls and arcane spell failure.",
+      "missing_axiom": {
+        "axiom_id": "A_EQUIP_03",
+        "z3_fix": "Populate armor_weight, shield_type, and ability_bonuses when hydrating spec.item_ids from catalog.items (and check Light/Medium/Heavy/Shield proficiencies).",
+        "lean_fix": "Include armor/shield proficiency requirements in BuildCertificate."
+      }
+    },
+    {
+      "flaw_id": "F_INHERENT_NON_ABILITY_AND_ENHANCEMENT_CAPS",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "BonusAlgebra.lean clamps .inherent only on ability targets; Z3 has zero +5/+6 caps on ledgers",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_Inherent_And_Enh_Uncapped",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "N",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Manual of Quickness of Action +20",
+            "slot": "slotless",
+            "cost_gp": 0,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Core Rulebook p. 15, p. 537 (Inherent bonuses cap at +5); CRB p. 462/468/500 (Armor/Shield/Natural Armor/Deflection/Resistance bonuses cap at +5; Ability enhancement Belts/Headbands cap at +6).",
+      "missing_axiom": {
+        "axiom_id": "A_BONUS_03",
+        "z3_fix": "Clamp inherent ability bonuses at +5 (rejecting >+5), reject inherent bonuses on non-ability targets, and cap armor/shield/nat-armor/deflection/resistance magic items at +5.",
+        "lean_fix": "In formal/PF1e/BonusAlgebra.lean, reject .inherent on non-ability targets and enforce +5 enhancement cap on .armorEnhancement/.shieldEnhancement/.naturalArmorEnhancement/.deflection/.resistance and +6 on ability .enhancement."
+      }
+    },
+    {
+      "flaw_id": "F_TRAIT_CATEGORY_SPLIT_AND_DRAWBACK_LEAK",
+      "classification": "CONFIRMED_PROOF_FLAW",
+      "title": "Traits shard splits region/regional & race/race/human and puts 67 drawbacks inside traits",
+      "verify_build_z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "is_false_legal_confirmed": false,
+      "minimal_witness_spec": {
+        "name": "Witness_Trait_Category_Leaks",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "N",
+        "race": "Dwarf",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [
+          "Wayang Spellhunter",
+          "Aballonian Resilience (Aballon)",
+          "Anxious"
+        ],
+        "drawbacks": [
+          "Attached"
+        ],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "paizo_raw_citation": "Advanced Player's Guide p. 326 ('you may not select more than one from the same list of traits'); Ultimate Campaign p. 65 (max 1 drawback; drawbacks cannot fill trait slots; race traits require matching race unless Adopted).",
+      "missing_axiom": {
+        "axiom_id": "A_TRAIT_01",
+        "z3_fix": "Normalize trait_category aliases ('region'->'regional', 'race/human'->'race'), reject trait_category=='drawback' inside spec.traits, and enforce race matching for race traits.",
+        "lean_fix": "Normalize categories before traitsLegal in CharacterLegality.lean and verify_certificate_in_lean_kernel_v2."
+      },
+      "extra_witness_spec": {
+        "name": "Witness_Trait_Double_Race_On_Dwarf",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": "N",
+        "race": "Dwarf",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "feats": [],
+        "traits": [
+          "Bred for War",
+          "Adrenaline Rush (Gnome)"
+        ],
+        "drawbacks": [],
+        "items": [],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      },
+      "extra_witness_status": "PROVEN_ILLEGAL_UNSAT"
+    }
+  ],
+  "legal_raw_extremes": [
+    {
+      "extreme_id": "LEGAL_RAW_STANDARD_12_DIP_SAVES",
+      "classification": "LEGAL_RAW_EXTREME",
+      "title": "Standard PF1e 12x 1-level good-save multiclass dips (+24 single save / +50 combined base saves at L12)",
+      "paizo_raw_citation": "Core Rulebook p. 30 ('Multiclassing: adds all of the hit points, base attack bonuses, and saving throw bonuses from a 1st-level class on top of those gained from existing classes'); Pathfinder Unchained p. 40 (Fractional Base Bonuses optional rule fixes this inflation to +8 single / +24 combined).",
+      "standard_combined_saves": {
+        "fort": 8,
+        "ref": 8,
+        "will": 8
+      },
+      "standard_champions": {
+        "fort": {
+          "class_levels": {
+            "class:monk": 1,
+            "class:alchemist": 1,
+            "class:brawler": 1,
+            "class:cleric": 1,
+            "class:gunslinger": 1,
+            "class:inquisitor": 1,
+            "class:kineticist": 1,
+            "class:magus": 1,
+            "class:occultist": 1,
+            "class:paladin": 1,
+            "class:ranger": 1,
+            "class:shifter": 1
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 24,
+            "ref": 14,
+            "will": 12
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "ref": {
+          "class_levels": {
+            "class:monk": 1,
+            "class:alchemist": 1,
+            "class:bard": 1,
+            "class:brawler": 1,
+            "class:gunslinger": 1,
+            "class:investigator": 1,
+            "class:kineticist": 1,
+            "class:mesmerist": 1,
+            "class:ranger": 1,
+            "class:shifter": 1,
+            "class:slayer": 1,
+            "class:vigilante": 1
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 16,
+            "ref": 24,
+            "will": 10
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "will": {
+          "class_levels": {
+            "class:monk": 1,
+            "class:bard": 1,
+            "class:cleric": 1,
+            "class:inquisitor": 1,
+            "class:investigator": 1,
+            "class:magus": 1,
+            "class:mesmerist": 1,
+            "class:occultist": 1,
+            "class:paladin": 1,
+            "class:skald": 1,
+            "class:spiritualist": 1,
+            "class:vigilante": 1
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 16,
+            "ref": 10,
+            "will": 24
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "combined": {
+          "class_levels": {
+            "class:monk": 1,
+            "class:alchemist": 1,
+            "class:bard": 1,
+            "class:brawler": 1,
+            "class:cleric": 1,
+            "class:gunslinger": 1,
+            "class:inquisitor": 1,
+            "class:investigator": 1,
+            "class:kineticist": 1,
+            "class:magus": 1,
+            "class:mesmerist": 1,
+            "class:occultist": 1
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 18,
+            "ref": 16,
+            "will": 16
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        }
+      },
+      "fractional_champions": {
+        "fort": {
+          "class_levels": {
+            "class:monk": 12
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 8,
+            "ref": 8,
+            "will": 8
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "ref": {
+          "class_levels": {
+            "class:monk": 12
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 8,
+            "ref": 8,
+            "will": 8
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "will": {
+          "class_levels": {
+            "class:monk": 12
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 8,
+            "ref": 8,
+            "will": 8
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        },
+        "combined": {
+          "class_levels": {
+            "class:monk": 12
+          },
+          "alignment": "LG",
+          "saves": {
+            "fort": 8,
+            "ref": 8,
+            "will": 8
+          },
+          "verify_build_z3_status": "PROVEN_LEGAL"
+        }
+      }
+    },
+    {
+      "extreme_id": "LEGAL_RAW_L12_DEFENSE_CHAMPION",
+      "classification": "LEGAL_RAW_EXTREME",
+      "title": "Paizo-RAW-Compliant Level-12 Defense & Save Champion (25-pt buy, real WBL <= 108,000 gp)",
+      "verify_build_z3_status": "PROVEN_LEGAL",
+      "raw_metrics": {
+        "full_ac": 40,
+        "touch_ac": 23,
+        "fort": 36,
+        "ref": 27,
+        "will": 26,
+        "base_saves": {
+          "fort": 21,
+          "ref": 12,
+          "will": 11
+        },
+        "saves_sum": 89,
+        "combined_defense_and_saves": 152
+      },
+      "z3_optimize_raw_upper_bound": {
+        "mode": "paizo_raw",
+        "base_abilities": {
+          "dex": 22,
+          "wis": 8,
+          "cha": 22,
+          "con": 8
+        },
+        "gear_bonuses": {
+          "dex": 6,
+          "wis": 2,
+          "cha": 6
+        },
+        "inherent_bonuses": {
+          "dex": 0,
+          "cha": 0,
+          "wis": 0
+        },
+        "flags": {
+          "wears_full_plate": false,
+          "wears_tower_shield": false,
+          "uses_monk_ac": true,
+          "uses_natures_whispers": false,
+          "uses_divine_grace": true,
+          "uses_sidestep_ref": false,
+          "uses_smite_deflect": true,
+          "uses_ring_prot5": false,
+          "uses_amulet_na5": false,
+          "uses_cloak_res5": true,
+          "num_ioun_dusty": 1,
+          "free_custom_slotless_ac": 0
+        },
+        "full_ac": 46,
+        "touch_ac": 38,
+        "fort": 29,
+        "ref": 37,
+        "will": 30,
+        "combined_obj": 180
+      },
+      "spec": {
+        "name": "RAW_Legal_L12_Defense_Champion",
+        "level": 12,
+        "class_levels": {
+          "class:paladin": 2,
+          "class:oracle": 1,
+          "class:monk": 1,
+          "class:fighter": 1,
+          "class:alchemist": 1,
+          "class:ranger": 1,
+          "class:slayer": 1,
+          "class:brawler": 1,
+          "class:gunslinger": 1,
+          "class:inquisitor": 1,
+          "class:cleric": 1
+        },
+        "alignment": "LG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 14,
+          "cha": 22
+        },
+        "gear_ability_bonuses": {
+          "cha": 6
+        },
+        "archetypes": [],
+        "feats": [],
+        "traits": [],
+        "drawbacks": [],
+        "items": [
+          {
+            "name": "Headband of Alluring Charisma +6",
+            "slot": "headband",
+            "cost_gp": 36000,
+            "required_class_features": [],
+            "ability_bonuses": {
+              "cha": 6
+            },
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Ring of Protection +3",
+            "slot": "ring",
+            "cost_gp": 18000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Cloak of Resistance +4",
+            "slot": "shoulders",
+            "cost_gp": 16000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Amulet of Natural Armor +2",
+            "slot": "neck",
+            "cost_gp": 8000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+2 Mithral Full Plate",
+            "slot": "armor",
+            "cost_gp": 14500,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 2,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": "heavy",
+            "is_mithral": true,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "+2 Heavy Steel Shield",
+            "slot": "shield",
+            "cost_gp": 4170,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 2,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          },
+          {
+            "name": "Dusty Rose Prism Ioun Stone",
+            "slot": "slotless",
+            "cost_gp": 5000,
+            "required_class_features": [],
+            "ability_bonuses": {},
+            "base_enhancement": 0,
+            "special_equiv": 0,
+            "special_abilities": [],
+            "armor_weight": null,
+            "is_mithral": false,
+            "claims_keen_stack_with_improved_crit": false,
+            "claims_courageous_non_fear_morale": false
+          }
+        ],
+        "item_ids": [],
+        "skill_ranks": {},
+        "use_fractional_bonuses": false
+      }
+    }
+  ],
+  "summary_counts": {
+    "confirmed_proof_flaws": 4,
+    "total_witnesses_tested": 11,
+    "legal_raw_extremes": 2,
+    "adversarial_full_ac": 211,
+    "raw_full_ac": 40,
+    "adversarial_touch_ac": 183,
+    "raw_touch_ac": 23,
+    "adversarial_saves_sum": 382,
+    "raw_saves_sum": 89
+  }
+}

@@ -60,9 +60,9 @@ theorem huge_evolution_requires_level_13_and_large (s : EidolonSizeSelection)
 def apgEvolutionPool (lvl : Nat) : Nat :=
   eidolonApgEvolutionPool lvl
 
-/-- Exact Unchained Table 1-6 (`lvl - lvl / 4`, i.e., `1..15` for levels `1..20`). -/
+/-- Exact Unchained Table 1-6 (`3..15` for levels `1..20`). -/
 def unchainedEvolutionPool (lvl : Nat) : Nat :=
-  if lvl == 0 then 0 else lvl - lvl / 4
+  eidolonUnchainedEvolutionPool lvl
 
 def evolutionPoolSpentValid (isUnchained : Bool) (lvl spentEp : Nat) : Bool :=
   let pool := if isUnchained then unchainedEvolutionPool lvl else apgEvolutionPool lvl
@@ -180,14 +180,15 @@ structure AlternateRacialTrait where
   deriving Repr, DecidableEq
 
 def disjointReplacements (a b : AlternateRacialTrait) : Bool :=
-  !a.replaces.any (fun t => b.replaces.contains t)
+  (a.id != b.id) && !a.replaces.any (fun t => b.replaces.contains t)
 
 theorem alternate_racial_trait_conflict_rejected
     (a b : AlternateRacialTrait) (t : Nat)
     (ha : t ∈ a.replaces) (hb : t ∈ b.replaces) :
     disjointReplacements a b = false := by
   unfold disjointReplacements
-  simp only [Bool.not_eq_false', List.any_eq_true, List.contains_iff_mem]
+  simp only [Bool.and_eq_false_iff, Bool.not_eq_false', List.any_eq_true, List.contains_iff_mem]
+  right
   exact ⟨t, ha, hb⟩
 
 /-! ### 8. Fractional BAB Dominance Over Standard Multiclass BAB -/

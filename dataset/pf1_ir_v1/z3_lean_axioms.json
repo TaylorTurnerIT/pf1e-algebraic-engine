@@ -1,12 +1,12 @@
 {
-  "version": "3.2.0",
-  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.0.0, 150 machine-checked theorems, 0 sorryAx)",
-  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 43 tracked axioms, 3,069 catalog spells, 20/20 legal, 95/95 traps)",
-  "z3_tracked_axioms": 43,
+  "version": "3.3.0",
+  "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.1.0, 168 machine-checked theorems, 0 sorryAx)",
+  "smt_solver": "pf1_sys/z3_legality_prover.py (Z3 5.5.0, 50 tracked axioms, 3,069 catalog spells, 20/20 legal, 115/115 traps)",
+  "z3_tracked_axioms": 50,
   "z3_catalog_spells": 3069,
   "z3_verification_suite": {
     "legal_builds_passed": "20/20",
-    "trap_builds_caught": "95/95"
+    "trap_builds_caught": "115/115"
   },
   "axioms": {
     "A_LEVEL_01": {
@@ -309,6 +309,55 @@
       "errata_url": null,
       "lean_theorem": null,
       "rule": "Universal Inherited-Rules legality (partial-inheritance exceptions): Alchemist extracts bar item-creation prereqs, metamagic, Alchemical Allocation, and ally use without Infusion; rays/volley spells bar Deadly Aim and cap precision damage at <= 1 application per volley; Magic Fang on unarmed strikes requires Monk unarmed; weapon-specific bonuses apply to maneuvers only for trip/disarm/sunder or maneuver-quality weapons; scrolls forbid no-AoO/wielder CL+DC/class-list-before-slots, wands forbid wielder CL/DC while allowing no-AoO and class-list-before-slots, staves allow all three; polymorphed melded gear loses armor AC and does not stack with Enlarge Person while continuous non-armor items remain active."
+    },
+    "A_ABILITY_CAP_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 15-17, p. 537",
+      "errata_url": null,
+      "lean_theorem": "PF1e.inherent_ability_bonus_capped_at_five",
+      "rule": "Base ability scores must lie in [3, 25], inherent bonuses cap at +5 (only on abilities), and ability enhancement bonuses cap at +6."
+    },
+    "A_STACKING_01": {
+      "source_book": "Core Rulebook / Paizo CRB FAQ",
+      "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+      "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+      "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+      "rule": "Same ability modifier cannot be added twice to AC or Saves; same-source untyped, insight, or penalty bonuses never stack; Monk AC Bonus disables in armor/shield/medium-or-heavy load; armor max Dexterity cap applies."
+    },
+    "A_WBL_02": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 399, p. 462, p. 468, pp. 500-546",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Catalog items and enhanced/baseline magic gear cannot bypass WBL via cost_gp=0 or below-minimum catalog/enhancement pricing."
+    },
+    "A_SKILL_01": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 86",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Skill ranks in any skill must satisfy 0 <= skill_ranks[s] <= total character level."
+    },
+    "A_METAMAGIC_01": {
+      "source_book": "Core Rulebook / Advanced Player's Guide / Paizo FAQ",
+      "page_ref": "CRB p. 113; APG p. 170",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Metamagic effective slot max(orig, orig + adj - reducers) <= min(9, max_castable_level); no duplicate metamagic on one spell; reducers never drop below original spell level; Spell Perfection requires >= 3 metamagic feats."
+    },
+    "A_ATTACK_ECONOMY_01": {
+      "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+      "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Attack action economy & stacking: early firearm full-attacks require free reload (1H: Rapid Reload + Alchemical Cartridges; 2H: Musket Master + Rapid Reload + Alchemical Cartridges), free hand/extra limb for dual-wielding, +1 cartridge misfire, and oversized penalties; 1.5x Str natural attack only when 1 natural attack and 0 manufactured; Power Attack/Piranha Strike/Deadly Aim mutually exclusive; Slashing/Fencing Grace banned with TWF/Spell Combat; Mounted Charge iteratives require Mounted Skirmisher (Ride >= 14, L >= 14) and 1H lance caps at 1.0x Str; Vital Strike excludes Cleave/Spring Attack/Full Attack and Furious Focus applies only to 1st attack; Kineticist Gather Power requires free hands and forbids move+move or full-round same-round blast."
+    },
+    "A_MULTIBODY_04": {
+      "source_book": "Core Rulebook",
+      "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+      "errata_url": null,
+      "lean_theorem": null,
+      "rule": "Leadership Cohort level <= PC level - 2 (min PC level 7, non-opposed alignment); Animate Dead pool enforces cl >= 1, hd >= 0, single_cast_hd <= 2*CL (4*CL with Desecrate), and total_controlled_hd <= 4*CL."
     }
   }
 }

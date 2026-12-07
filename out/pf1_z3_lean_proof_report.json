@@ -1,5 +1,58 @@
 {
   "solver": "z3-5.5.0 + lean-4.31.0-v0.4.0",
+  "tracked_axioms_count": 50,
+  "tracked_axioms": [
+    "A_ABILITY_CAP_01",
+    "A_ABILITY_TYPE_01",
+    "A_ALIGN_01",
+    "A_ARCH_01",
+    "A_ARCH_02",
+    "A_ARCH_03",
+    "A_ATTACK_ECONOMY_01",
+    "A_CHRONO_01",
+    "A_CLASS_01",
+    "A_COMBAT_01",
+    "A_COMBAT_02",
+    "A_COMBAT_03",
+    "A_COMBAT_04",
+    "A_EQUIP_01",
+    "A_EQUIP_02",
+    "A_EQUIP_03",
+    "A_EQUIP_04",
+    "A_EVOLUTION_01",
+    "A_EXPLOIT_01",
+    "A_FEAT_01",
+    "A_FEAT_02",
+    "A_FEAT_03",
+    "A_FEAT_04",
+    "A_FEAT_05",
+    "A_INHERIT_01",
+    "A_ITEM_01",
+    "A_LEVEL_01",
+    "A_METAMAGIC_01",
+    "A_MODIFIER_01",
+    "A_MULTIBODY_01",
+    "A_MULTIBODY_02",
+    "A_MULTIBODY_03",
+    "A_MULTIBODY_04",
+    "A_MYTHIC_01",
+    "A_OCCULT_01",
+    "A_POOL_01",
+    "A_PRESTIGE_01",
+    "A_PRESTIGE_02",
+    "A_SKILL_01",
+    "A_SLOT_01",
+    "A_SPELL_01",
+    "A_SPELL_02",
+    "A_SPELL_03",
+    "A_SPELL_04",
+    "A_SPELL_05",
+    "A_STACKING_01",
+    "A_SUMMON_01",
+    "A_TRAIT_01",
+    "A_WBL_01",
+    "A_WBL_02"
+  ],
   "catalog_summary": {
     "classes": 54,
     "archetypes": 40,
@@ -18,8 +71,8 @@
   },
   "legal_total": 20,
   "legal_passed_z3_and_lean": 20,
-  "traps_total": 95,
-  "traps_caught_with_exact_axiom": 95,
+  "traps_total": 115,
+  "traps_caught_with_exact_axiom": 115,
   "legal_results": [
     {
       "build_name": "Legal_Qinggong_ZenArcher_Monk12",
@@ -27,9 +80,9 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "LN",
       "synthesized_ability_bumps": {
-        "level_4": "wis",
-        "level_8": "dex",
-        "level_12": "wis"
+        "level_4": "str",
+        "level_8": "str",
+        "level_12": null
       },
       "synthesized_feat_schedule": [
         [
@@ -38,15 +91,15 @@
         ],
         [
           "Precise Shot",
-          1
-        ],
-        [
-          "Rapid Shot",
           2
         ],
         [
           "Deadly Aim",
-          6
+          3
+        ],
+        [
+          "Rapid Shot",
+          7
         ],
         [
           "Manyshot",
@@ -67,7 +120,7 @@
       "total_cost_gp": 81000,
       "wbl_cap_gp": 108000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 38,
+      "tracked_assertions_count": 51,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -76,29 +129,29 @@
       "build_name": "Legal_EldritchKnight_Wiz5_Ftr1_EK10",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LN",
+      "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
         "level_4": "wis",
-        "level_8": "cha",
-        "level_12": "int",
-        "level_16": "str"
+        "level_8": "wis",
+        "level_12": "wis",
+        "level_16": "dex"
       },
       "synthesized_feat_schedule": [
         [
-          "Arcane Strike",
+          "Toughness",
           1
         ],
         [
           "Improved Initiative",
-          7
-        ],
-        [
-          "Toughness",
-          9
+          1
         ],
         [
           "Power Attack",
-          13
+          3
+        ],
+        [
+          "Arcane Strike",
+          11
         ]
       ],
       "synthesized_prestige_entries": {
@@ -113,7 +166,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 315000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 39,
+      "tracked_assertions_count": 45,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -124,10 +177,10 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "CG",
       "synthesized_ability_bumps": {
-        "level_4": null,
+        "level_4": "int",
         "level_8": "int",
-        "level_12": "str",
-        "level_16": "str"
+        "level_12": "int",
+        "level_16": "int"
       },
       "synthesized_feat_schedule": [
         [
@@ -136,11 +189,11 @@
         ],
         [
           "Precise Shot",
-          5
+          1
         ],
         [
           "Improved Initiative",
-          9
+          3
         ]
       ],
       "synthesized_prestige_entries": {
@@ -155,7 +208,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 315000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 45,
+      "tracked_assertions_count": 54,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -164,7 +217,7 @@
       "build_name": "Legal_UnchainedSummoner_L7_Haste",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "NG",
+      "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
         "level_4": null
       },
@@ -179,7 +232,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 23500,
       "wbl_override_used": false,
-      "tracked_assertions_count": 11,
+      "tracked_assertions_count": 17,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -190,21 +243,21 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
-        "level_4": "cha",
-        "level_8": "int"
+        "level_4": "wis",
+        "level_8": "str"
       },
       "synthesized_feat_schedule": [
+        [
+          "Power Attack",
+          1
+        ],
         [
           "Fey Foundling",
           1
         ],
         [
-          "Power Attack",
-          5
-        ],
-        [
           "Furious Focus",
-          9
+          3
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -217,7 +270,7 @@
       "total_cost_gp": 14500,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 25,
+      "tracked_assertions_count": 32,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -226,9 +279,9 @@
       "build_name": "Legal_Swashbuckler_Cha14_Int10_CombatExpertise",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "CG",
+      "synthesized_alignment": "N",
       "synthesized_ability_bumps": {
-        "level_4": "cha"
+        "level_4": null
       },
       "synthesized_feat_schedule": [
         [
@@ -246,7 +299,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 10500,
       "wbl_override_used": false,
-      "tracked_assertions_count": 10,
+      "tracked_assertions_count": 16,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -272,7 +325,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 108000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 16,
+      "tracked_assertions_count": 22,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -283,17 +336,17 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "LN",
       "synthesized_ability_bumps": {
-        "level_4": null,
+        "level_4": "con",
         "level_8": null
       },
       "synthesized_feat_schedule": [
         [
           "Power Attack",
-          3
+          1
         ],
         [
           "Dragon Style",
-          6
+          5
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -306,7 +359,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 20,
+      "tracked_assertions_count": 27,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -331,7 +384,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 14,
+      "tracked_assertions_count": 20,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -342,7 +395,7 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "LN",
       "synthesized_ability_bumps": {
-        "level_4": null,
+        "level_4": "str",
         "level_8": null
       },
       "synthesized_feat_schedule": [],
@@ -358,7 +411,7 @@
       "total_cost_gp": 6000,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 26,
+      "tracked_assertions_count": 35,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -367,7 +420,7 @@
       "build_name": "Legal_APG_Summoner10_QuadrupedPounceEidolon",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "CG",
+      "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null
@@ -383,7 +436,7 @@
       "total_cost_gp": 9000,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 20,
+      "tracked_assertions_count": 32,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -408,7 +461,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 12,
+      "tracked_assertions_count": 22,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -419,23 +472,23 @@
       "solver": "z3-5.5.0",
       "synthesized_alignment": "CG",
       "synthesized_ability_bumps": {
-        "level_4": "dex",
-        "level_8": "wis",
-        "level_12": "int",
-        "level_16": null
+        "level_4": "str",
+        "level_8": "int",
+        "level_12": "con",
+        "level_16": "int"
       },
       "synthesized_feat_schedule": [
         [
-          "Improved Initiative",
+          "Point-Blank Shot",
           1
         ],
         [
-          "Point-Blank Shot",
-          5
+          "Precise Shot",
+          1
         ],
         [
-          "Precise Shot",
-          11
+          "Improved Initiative",
+          3
         ]
       ],
       "synthesized_prestige_entries": {
@@ -450,7 +503,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 315000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 48,
+      "tracked_assertions_count": 57,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -459,21 +512,21 @@
       "build_name": "Legal_14_Dwarf_Fractional_Drawback_ART",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LG",
+      "synthesized_alignment": "NG",
       "synthesized_ability_bumps": {
         "level_4": "cha"
       },
       "synthesized_feat_schedule": [
         [
-          "Weapon Finesse",
-          1
-        ],
-        [
           "Combat Reflexes",
           1
         ],
         [
-          "Improved Initiative",
+          "Toughness",
+          1
+        ],
+        [
+          "Weapon Finesse",
           2
         ],
         [
@@ -481,7 +534,7 @@
           3
         ],
         [
-          "Toughness",
+          "Improved Initiative",
           5
         ]
       ],
@@ -495,7 +548,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 16000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 29,
+      "tracked_assertions_count": 35,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -520,7 +573,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 26,
+      "tracked_assertions_count": 33,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -529,7 +582,7 @@
       "build_name": "Legal_16_Kineticist10_MythicT3_Valid",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LG",
+      "synthesized_alignment": "NG",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null
@@ -545,7 +598,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 21,
+      "tracked_assertions_count": 27,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -554,7 +607,7 @@
       "build_name": "Legal_17_Gunslinger8_EarlyPistol_And_RageCycleImmune",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LG",
+      "synthesized_alignment": "NG",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null
@@ -570,7 +623,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 33000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 12,
+      "tracked_assertions_count": 18,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -594,7 +647,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 10500,
       "wbl_override_used": false,
-      "tracked_assertions_count": 19,
+      "tracked_assertions_count": 25,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -603,9 +656,9 @@
       "build_name": "Legal_19_SLA_NamedPrereq_AugmentSummoning_And_ExInAMF",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "CE",
+      "synthesized_alignment": "CG",
       "synthesized_ability_bumps": {
-        "level_4": "dex"
+        "level_4": null
       },
       "synthesized_feat_schedule": [
         [
@@ -613,12 +666,12 @@
           1
         ],
         [
-          "Augment Summoning",
+          "Spell Focus",
           1
         ],
         [
-          "Spell Focus",
-          5
+          "Augment Summoning",
+          3
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -631,7 +684,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 23500,
       "wbl_override_used": false,
-      "tracked_assertions_count": 19,
+      "tracked_assertions_count": 25,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -656,7 +709,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 32,
+      "tracked_assertions_count": 38,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v0.4.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -671,7 +724,7 @@
         "build_name": "T01",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_ALIGN_01",
@@ -703,20 +756,11 @@
         "build_name": "T02",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
             "axiom_id": "A_LEVEL_01",
             "detail": "class:barbarian level == 5",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_LEVEL_01",
-            "detail": "class:unchained_barbarian level == 5",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -731,6 +775,15 @@
             "errata_url": null,
             "lean_theorem": "PF1e.unchained_barbarian_conflict",
             "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_barbarian level == 5",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
           }
         ],
         "lean_kernel_verified": false
@@ -744,7 +797,7 @@
         "build_name": "T03",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
             "axiom_id": "A_CLASS_01",
@@ -757,7 +810,7 @@
           },
           {
             "axiom_id": "A_LEVEL_01",
-            "detail": "class:ninja level == 5",
+            "detail": "class:rogue level == 5",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -766,7 +819,7 @@
           },
           {
             "axiom_id": "A_LEVEL_01",
-            "detail": "class:rogue level == 5",
+            "detail": "class:ninja level == 5",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -785,17 +838,8 @@
         "build_name": "T04",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
-          {
-            "axiom_id": "A_LEVEL_01",
-            "detail": "class:samurai level == 5",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_CLASS_01",
             "detail": "Cannot take both class:cavalier and class:samurai (Ultimate Combat p. 18).",
@@ -803,6 +847,15 @@
             "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
             "errata_url": null,
             "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:samurai level == 5",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
             "original_book_verified": false
           },
           {
@@ -826,15 +879,15 @@
         "build_name": "T05",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
-            "axiom_id": "A_ARCH_02",
-            "detail": "Item 'Bombchucker' requires active class feature 'class_feature:alchemist:bombs'.",
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:alchemist:vivisectionist",
             "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71",
-            "errata_url": null,
-            "lean_theorem": "PF1e.replaced_feature_unavailable",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
             "original_book_verified": false
           },
           {
@@ -847,12 +900,12 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:alchemist:vivisectionist",
+            "axiom_id": "A_ARCH_02",
+            "detail": "Item 'Bombchucker' requires active class feature 'class_feature:alchemist:bombs'.",
             "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71 (FAQ)",
-            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
-            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "page_ref": "p. 71",
+            "errata_url": null,
+            "lean_theorem": "PF1e.replaced_feature_unavailable",
             "original_book_verified": false
           }
         ],
@@ -867,8 +920,17 @@
         "build_name": "T06",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 21,
         "unsat_core": [
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          },
           {
             "axiom_id": "A_ARCH_02",
             "detail": "Feature class_feature:fighter:armor_training is replaced by active archetype(s) ['archetype:fighter:two-handed-fighter'].",
@@ -886,15 +948,6 @@
             "errata_url": null,
             "lean_theorem": "PF1e.replaced_feature_unavailable",
             "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
-            "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71 (FAQ)",
-            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
-            "lean_theorem": "PF1e.archetype_overlap_rejected",
-            "original_book_verified": false
           }
         ],
         "lean_kernel_verified": false
@@ -908,11 +961,11 @@
         "build_name": "T07",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:fighter:mutation-warrior",
+            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -921,7 +974,7 @@
           },
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
+            "detail": "Selected archetype archetype:fighter:mutation-warrior",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -949,7 +1002,7 @@
         "build_name": "T08",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 17,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_PRESTIGE_01",
@@ -972,11 +1025,11 @@
         "build_name": "T09",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Fey Foundling' is first_level_only and must be taken at level 1.",
+            "detail": "Feat 'Fey Foundling' pinned at level 5.",
             "source_book": "Inner Sea World Guide / Pathfinder Companion",
             "page_ref": "Feat Prerequisites",
             "errata_url": null,
@@ -985,7 +1038,7 @@
           },
           {
             "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Fey Foundling' pinned at level 5.",
+            "detail": "Feat 'Fey Foundling' is first_level_only and must be taken at level 1.",
             "source_book": "Inner Sea World Guide / Pathfinder Companion",
             "page_ref": "Feat Prerequisites",
             "errata_url": null,
@@ -1004,17 +1057,8 @@
         "build_name": "T10",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
-          {
-            "axiom_id": "A_FEAT_05",
-            "detail": "Feat 'Unsanctioned Knowledge' (general) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
-            "source_book": "Advanced Class Guide",
-            "page_ref": "p. 56 (Swashbuckler Finesse)",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_FEAT_02",
             "detail": "Feat 'Unsanctioned Knowledge' (general) must occupy an eligible odd-level general or matching class bonus slot.",
@@ -1022,6 +1066,15 @@
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
             "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_05",
+            "detail": "Feat 'Unsanctioned Knowledge' (general) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "source_book": "Advanced Class Guide",
+            "page_ref": "p. 56 (Swashbuckler Finesse)",
+            "errata_url": null,
+            "lean_theorem": null,
             "original_book_verified": false
           }
         ],
@@ -1036,17 +1089,8 @@
         "build_name": "T11",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 23,
         "unsat_core": [
-          {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Combat Expertise' pinned at level 1.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_FEAT_04",
             "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
@@ -1054,6 +1098,15 @@
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
             "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Combat Expertise' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -1068,7 +1121,7 @@
         "build_name": "T12",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_TRAIT_01",
@@ -1091,7 +1144,7 @@
         "build_name": "T13",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_03",
@@ -1114,7 +1167,7 @@
         "build_name": "T14",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_02",
@@ -1137,7 +1190,7 @@
         "build_name": "T15",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_EQUIP_02",
@@ -1160,7 +1213,7 @@
         "build_name": "T16",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_EQUIP_02",
@@ -1183,7 +1236,7 @@
         "build_name": "T17",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_EQUIP_03",
@@ -1206,7 +1259,7 @@
         "build_name": "T18",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_EQUIP_01",
@@ -1229,7 +1282,7 @@
         "build_name": "T19",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_EQUIP_04",
@@ -1252,7 +1305,7 @@
         "build_name": "T20",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 26,
         "unsat_core": [
           {
             "axiom_id": "A_SLOT_01",
@@ -1275,15 +1328,15 @@
         "build_name": "T21",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Point-Blank Shot' pinned at level 3.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
+            "axiom_id": "A_FEAT_01",
+            "detail": "Prerequisite feat 'Point-Blank Shot' must be acquired strictly before 'Precise Shot'.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 112",
             "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
             "original_book_verified": false
           },
           {
@@ -1296,12 +1349,12 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_FEAT_01",
-            "detail": "Prerequisite feat 'Point-Blank Shot' must be acquired strictly before 'Precise Shot'.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 112",
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Point-Blank Shot' pinned at level 3.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
             "errata_url": null,
-            "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -1316,7 +1369,7 @@
         "build_name": "T22",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_ARCH_03",
@@ -1339,11 +1392,20 @@
         "build_name": "T23",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 22,
+        "tracked_assertions_count": 28,
         "unsat_core": [
           {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
             "axiom_id": "A_FEAT_04",
-            "detail": "At character level 8, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "detail": "At character level 4, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1360,24 +1422,6 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Eldritch Heritage' (general) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_FEAT_04",
             "detail": "At character level 12, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
             "source_book": "Core Rulebook",
@@ -1388,7 +1432,7 @@
           },
           {
             "axiom_id": "A_FEAT_04",
-            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "detail": "Feat 'Eldritch Heritage' (general) requires CHA >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1396,8 +1440,17 @@
             "original_book_verified": false
           },
           {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Eldritch Heritage' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
             "axiom_id": "A_FEAT_04",
-            "detail": "Feat 'Eldritch Heritage' (general) requires CHA >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1425,7 +1478,7 @@
         "build_name": "T24",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_WBL_01",
@@ -1448,17 +1501,8 @@
         "build_name": "T25",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
-          {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Spell Focus' (general) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_FEAT_02",
             "detail": "Feat 'Iron Will' (general) must occupy an eligible odd-level general or matching class bonus slot.",
@@ -1470,7 +1514,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "detail": "Feat 'Lightning Reflexes' (general) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1479,7 +1523,16 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Lightning Reflexes' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Spell Focus' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1498,7 +1551,7 @@
         "build_name": "T26",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_02",
@@ -1530,7 +1583,7 @@
         "build_name": "T27",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 27,
+        "tracked_assertions_count": 34,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_04",
@@ -1553,7 +1606,7 @@
         "build_name": "T28",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_04",
@@ -1576,7 +1629,7 @@
         "build_name": "T29",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 34,
+        "tracked_assertions_count": 40,
         "unsat_core": [
           {
             "axiom_id": "A_PRESTIGE_02",
@@ -1599,7 +1652,7 @@
         "build_name": "T30",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 32,
+        "tracked_assertions_count": 41,
         "unsat_core": [
           {
             "axiom_id": "A_PRESTIGE_02",
@@ -1622,7 +1675,7 @@
         "build_name": "T31",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 34,
+        "tracked_assertions_count": 40,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_03",
@@ -1654,7 +1707,7 @@
         "build_name": "T32",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_ALIGN_01",
@@ -1686,11 +1739,11 @@
         "build_name": "T33",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 68,
+        "tracked_assertions_count": 74,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_05",
-            "detail": "Class class:wizard (max eligible CL=1) cast 30 level-1 spells, exceeding daily slot cap 3 (CRB Spells per Day).",
+            "detail": "Class class:wizard cast 30 level-1 spells, exceeding daily slot cap (exclusive prestige advancement + INT bonus slots; CRB Spells per Day).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 78-79 (Spells per Day)",
             "errata_url": null,
@@ -1709,11 +1762,11 @@
         "build_name": "T34",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 8,
+        "tracked_assertions_count": 14,
         "unsat_core": [
           {
             "axiom_id": "A_WBL_01",
-            "detail": "Equipment 'Negative Price Exploit' has illegal negative cost -5000 gp.",
+            "detail": "PC equipment 'Negative Price Exploit' has illegal negative cost -5000 gp.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 399 (Table 12-4), p. 510",
             "errata_url": null,
@@ -1732,11 +1785,11 @@
         "build_name": "T35",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 28,
         "unsat_core": [
           {
             "axiom_id": "A_SLOT_01",
-            "detail": "Item 'Ring of Protection +1' catalog slot is 'ring', cannot be relabeled 'slotless'.",
+            "detail": "PC item 'Ring of Protection +1' catalog slot is 'ring', cannot be relabeled 'slotless'.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 459",
             "errata_url": null,
@@ -1755,17 +1808,8 @@
         "build_name": "T36",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 21,
         "unsat_core": [
-          {
-            "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:monk:qinggong-monk",
-            "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71 (FAQ)",
-            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
-            "lean_theorem": "PF1e.archetype_overlap_rejected",
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_ARCH_01",
             "detail": "Selected archetype archetype:monk:zen-archer",
@@ -1778,6 +1822,15 @@
           {
             "axiom_id": "A_ARCH_01",
             "detail": "Archetypes Zen Archer and Qinggong Monk conflict (overlap=['class_feature:monk:flurry_of_blows'], excl=False).",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:monk:qinggong-monk",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -1796,11 +1849,11 @@
         "build_name": "T37",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 38,
+        "tracked_assertions_count": 46,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_05",
-            "detail": "Class class:wizard (max eligible CL=1) cast 5 level-1 spells, exceeding daily slot cap 3 (CRB Spells per Day).",
+            "detail": "Class class:wizard cast 5 level-1 spells, exceeding daily slot cap (exclusive prestige advancement + INT bonus slots; CRB Spells per Day).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 78-79 (Spells per Day)",
             "errata_url": null,
@@ -1819,7 +1872,7 @@
         "build_name": "T38",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 21,
+        "tracked_assertions_count": 27,
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_02",
@@ -1832,7 +1885,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "detail": "Feat 'Throw Anything' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1859,7 +1912,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Throw Anything' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1878,7 +1931,7 @@
         "build_name": "T39",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_WBL_01",
@@ -1901,7 +1954,7 @@
         "build_name": "T40",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 21,
+        "tracked_assertions_count": 29,
         "unsat_core": [
           {
             "axiom_id": "A_PRESTIGE_02",
@@ -1924,17 +1977,8 @@
         "build_name": "T41",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 33,
+        "tracked_assertions_count": 41,
         "unsat_core": [
-          {
-            "axiom_id": "A_PRESTIGE_02",
-            "detail": "Prestige Duelist requires pre-entry class levels before entering.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 374-390",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
           {
             "axiom_id": "A_FEAT_03",
             "detail": "Feat 'Mobility' pinned at level 9.",
@@ -1947,6 +1991,15 @@
           {
             "axiom_id": "A_PRESTIGE_02",
             "detail": "Prestige Duelist prerequisite feat 'Mobility' must be taken strictly before entry level.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 374-390",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_PRESTIGE_02",
+            "detail": "Prestige Duelist requires pre-entry class levels before entering.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 374-390",
             "errata_url": null,
@@ -1965,7 +2018,7 @@
         "build_name": "T42",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 18,
+        "tracked_assertions_count": 30,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_01",
@@ -1988,11 +2041,11 @@
         "build_name": "T43",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_01",
-            "detail": "Combined PC (50000 gp) + Eidolon (50000 gp) exceeds single shared WBL cap (62000 gp).",
+            "detail": "Unified PC (50000 gp) + Eidolon (50000 gp) + Companion (0 gp) exceeds single shared WBL cap (62000 gp).",
             "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
             "page_ref": "CRB p. 399, p. 459; APG p. 54",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
@@ -2011,7 +2064,7 @@
         "build_name": "T44",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_02",
@@ -2034,11 +2087,11 @@
         "build_name": "T45",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 14,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_02",
-            "detail": "Eidolon natural attacks (7) exceed Table 2-9 cap (5) at Summoner level 10.",
+            "detail": "Eidolon natural attacks (claimed=7, derived=1) exceed Table 2-9 cap (5) at Summoner level 10.",
             "source_book": "Advanced Player's Guide / Ultimate Magic",
             "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
             "errata_url": null,
@@ -2057,7 +2110,7 @@
         "build_name": "T46",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_02",
@@ -2080,7 +2133,7 @@
         "build_name": "T47",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_03",
@@ -2103,7 +2156,7 @@
         "build_name": "T48",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 20,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_03",
@@ -2126,11 +2179,11 @@
         "build_name": "T49",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_03",
-            "detail": "Quadruped companion cannot wear 'Ring of Protection +1' in slot 'ring' without Extra Item Slot (Animal Archive p. 20).",
+            "detail": "Quadruped companion uses 1 forbidden slot(s) ['ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
             "source_book": "Core Rulebook / Animal Archive / APG",
             "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
             "errata_url": null,
@@ -2149,7 +2202,7 @@
         "build_name": "T50",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_SUMMON_01",
@@ -2172,7 +2225,7 @@
         "build_name": "T51",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_SUMMON_01",
@@ -2195,7 +2248,7 @@
         "build_name": "T52",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_COMBAT_01",
@@ -2218,7 +2271,7 @@
         "build_name": "T53",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_COMBAT_02",
@@ -2241,7 +2294,7 @@
         "build_name": "T54",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_COMBAT_03",
@@ -2264,7 +2317,7 @@
         "build_name": "T55",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_COMBAT_04",
@@ -2287,8 +2340,26 @@
         "build_name": "T56",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 19,
+        "tracked_assertions_count": 25,
         "unsat_core": [
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Point-Blank Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
           {
             "axiom_id": "A_FEAT_03",
             "detail": "Feat 'Point-Blank Shot' pinned at level 1.",
@@ -2308,30 +2379,12 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Point-Blank Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_FEAT_03",
             "detail": "Feat 'Precise Shot' pinned at level 1.",
             "source_book": "Inner Sea World Guide / Pathfinder Companion",
             "page_ref": "Feat Prerequisites",
             "errata_url": null,
             "lean_theorem": "PF1e.first_level_only_rejects_later_level",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
             "original_book_verified": false
           }
         ],
@@ -2346,7 +2399,7 @@
         "build_name": "T57",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 22,
+        "tracked_assertions_count": 28,
         "unsat_core": [
           {
             "axiom_id": "A_CHRONO_01",
@@ -2369,7 +2422,7 @@
         "build_name": "T58",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 37,
+        "tracked_assertions_count": 46,
         "unsat_core": [
           {
             "axiom_id": "A_CHRONO_01",
@@ -2401,7 +2454,7 @@
         "build_name": "T59",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2424,7 +2477,7 @@
         "build_name": "T60",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 18,
+        "tracked_assertions_count": 25,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2447,7 +2500,7 @@
         "build_name": "T61",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 22,
+        "tracked_assertions_count": 29,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2470,7 +2523,7 @@
         "build_name": "T62",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2493,7 +2546,7 @@
         "build_name": "T63",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 23,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2516,7 +2569,7 @@
         "build_name": "T64",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_MODIFIER_01",
@@ -2539,7 +2592,7 @@
         "build_name": "T65",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_MODIFIER_01",
@@ -2562,7 +2615,7 @@
         "build_name": "T66",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_EVOLUTION_01",
@@ -2585,7 +2638,7 @@
         "build_name": "T67",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_EXPLOIT_01",
@@ -2608,7 +2661,7 @@
         "build_name": "T68",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_EXPLOIT_01",
@@ -2631,7 +2684,7 @@
         "build_name": "T69",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_OCCULT_01",
@@ -2654,7 +2707,7 @@
         "build_name": "T70",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_OCCULT_01",
@@ -2677,7 +2730,7 @@
         "build_name": "T71",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_OCCULT_01",
@@ -2700,7 +2753,7 @@
         "build_name": "T72",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_OCCULT_01",
@@ -2723,7 +2776,7 @@
         "build_name": "T73",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_MYTHIC_01",
@@ -2746,7 +2799,7 @@
         "build_name": "T74",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_MYTHIC_01",
@@ -2769,7 +2822,7 @@
         "build_name": "T75",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_MYTHIC_01",
@@ -2792,7 +2845,7 @@
         "build_name": "T76",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_POOL_01",
@@ -2815,7 +2868,7 @@
         "build_name": "T77",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_POOL_01",
@@ -2838,7 +2891,7 @@
         "build_name": "T78",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_POOL_01",
@@ -2861,7 +2914,7 @@
         "build_name": "T79",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 9,
+        "tracked_assertions_count": 15,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_01",
@@ -2884,7 +2937,7 @@
         "build_name": "T80",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 19,
+        "tracked_assertions_count": 25,
         "unsat_core": [
           {
             "axiom_id": "A_MYTHIC_01",
@@ -2907,7 +2960,7 @@
         "build_name": "T81",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 15,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_ABILITY_TYPE_01",
@@ -2930,7 +2983,7 @@
         "build_name": "T82",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_ABILITY_TYPE_01",
@@ -2953,7 +3006,7 @@
         "build_name": "T83",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 11,
+        "tracked_assertions_count": 17,
         "unsat_core": [
           {
             "axiom_id": "A_ABILITY_TYPE_01",
@@ -2976,7 +3029,7 @@
         "build_name": "T84",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 19,
+        "tracked_assertions_count": 25,
         "unsat_core": [
           {
             "axiom_id": "A_MYTHIC_01",
@@ -2999,7 +3052,7 @@
         "build_name": "T85",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_ABILITY_TYPE_01",
@@ -3022,7 +3075,7 @@
         "build_name": "T86",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3045,7 +3098,7 @@
         "build_name": "T87",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3068,7 +3121,7 @@
         "build_name": "T88",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3091,7 +3144,7 @@
         "build_name": "T89",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 16,
+        "tracked_assertions_count": 22,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3114,7 +3167,7 @@
         "build_name": "T90",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 19,
+        "tracked_assertions_count": 25,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3137,7 +3190,7 @@
         "build_name": "T91",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3160,7 +3213,7 @@
         "build_name": "T92",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 17,
+        "tracked_assertions_count": 24,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3183,7 +3236,7 @@
         "build_name": "T93",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 12,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3206,7 +3259,7 @@
         "build_name": "T94",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 10,
+        "tracked_assertions_count": 16,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
@@ -3229,13 +3282,500 @@
         "build_name": "T95",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 13,
+        "tracked_assertions_count": 19,
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
             "detail": "Armor and shields melded into a polymorphed form lose their AC and enhancement bonuses (CRB p. 211-212).",
             "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
             "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_96_CEGAR1_Shifter_Neutral_Alignment_Inversion",
+      "expected_axiom": "A_ALIGN_01",
+      "caught": true,
+      "result": {
+        "build_name": "T96",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Pinned alignment N",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_97_CEGAR1_UnchainedRogue_Plus_Ninja",
+      "expected_axiom": "A_CLASS_01",
+      "caught": true,
+      "result": {
+        "build_name": "T97",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 26,
+        "unsat_core": [
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:ninja level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:unchained_rogue level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_CLASS_01",
+            "detail": "Cannot take both class:unchained_rogue and class:ninja (Unchained Rogue and Ninja are alternate versions of the same class).",
+            "source_book": "Pathfinder Unchained / APG / UC",
+            "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
+            "errata_url": null,
+            "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_98_CEGAR3_Wizard12_BaseInt40_UnboundedAbility",
+      "expected_axiom": "A_ABILITY_CAP_01",
+      "caught": true,
+      "result": {
+        "build_name": "T98",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 16,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ABILITY_CAP_01",
+            "detail": "Base ability INT=40 must be within legal PF1e range [3, 25] (CRB pp. 15-17).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 15-17, p. 537",
+            "errata_url": null,
+            "lean_theorem": "PF1e.inherent_ability_bonus_capped_at_five",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_99_CEGAR1_Cha_Twice_To_AC_Stacked",
+      "expected_axiom": "A_STACKING_01",
+      "caught": true,
+      "result": {
+        "build_name": "T99",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 28,
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Same ability modifier cannot be added twice to AC (['cha', 'cha']; Paizo FAQ #v5748eaic9sgk).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_100_CEGAR1_Monk_AC_Bonus_In_FullPlate",
+      "expected_axiom": "A_STACKING_01",
+      "caught": true,
+      "result": {
+        "build_name": "T100",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 28,
+        "unsat_core": [
+          {
+            "axiom_id": "A_STACKING_01",
+            "detail": "Monk AC Bonus is disabled when wearing armor (True), using a shield (False), or carrying light load (CRB p. 57).",
+            "source_book": "Core Rulebook / Paizo CRB FAQ",
+            "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
+            "lean_theorem": "PF1e.same_ability_untyped_never_stacks",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_101_CEGAR1_FreeGear_Cost0_PriceBypass",
+      "expected_axiom": "A_WBL_02",
+      "caught": true,
+      "result": {
+        "build_name": "T101",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 19,
+        "unsat_core": [
+          {
+            "axiom_id": "A_WBL_02",
+            "detail": "PC catalog item 'Ring of Protection +5' requires cost >= 50000 gp (got 0 gp).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 399, p. 462, p. 468, pp. 500-546",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_102_CEGAR3_Level12_50_SkillRanks_Overflow",
+      "expected_axiom": "A_SKILL_01",
+      "caught": true,
+      "result": {
+        "build_name": "T102",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SKILL_01",
+            "detail": "Skill 'Spellcraft' ranks (50) must be within [0, 12] (CRB p. 86).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 86",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_103_CEGAR3_Metamagic_Slot_Overflow",
+      "expected_axiom": "A_METAMAGIC_01",
+      "caught": true,
+      "result": {
+        "build_name": "T103",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_01",
+            "detail": "Metamagic effective slot 10 for 'Fireball' exceeds max spell level 9.",
+            "source_book": "Core Rulebook / Advanced Player's Guide / Paizo FAQ",
+            "page_ref": "CRB p. 113; APG p. 170",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_104_CEGAR3_SpellPerfection_ZeroMetamagicFeats",
+      "expected_axiom": "A_METAMAGIC_01",
+      "caught": true,
+      "result": {
+        "build_name": "T104",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_METAMAGIC_01",
+            "detail": "Feat 'Spell Perfection' requires >= 3 metamagic feat(s) (build has 0; APG p. 170).",
+            "source_book": "Core Rulebook / Advanced Player's Guide / Paizo FAQ",
+            "page_ref": "CRB p. 113; APG p. 170",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_105_CEGAR3_Fighter12_SummonMonsterIX",
+      "expected_axiom": "A_SUMMON_01",
+      "caught": true,
+      "result": {
+        "build_name": "T105",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_SUMMON_01",
+            "detail": "Build has no spellcasting class capable of casting Summon level 9.",
+            "source_book": "Core Rulebook / APG / ISWG / PZO1131",
+            "page_ref": "CRB p. 323, 327; APG p. 167; PZO1131 p. 25",
+            "errata_url": null,
+            "lean_theorem": "PF1e.superior_summoning_never_boosts_single_creature",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_106_CEGAR3_StandardSummoner_EidolonPlusSLA_Concurrent",
+      "expected_axiom": "A_MULTIBODY_02",
+      "caught": true,
+      "result": {
+        "build_name": "T106",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 24,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_02",
+            "detail": "Active Eidolon + 1 Summon Monster SLA(s) exceeds concurrency limit 0 (master_summoner=False; APG p. 57).",
+            "source_book": "Advanced Player's Guide / Ultimate Magic",
+            "page_ref": "APG p. 55-62, Table 2-9; UM p. 80",
+            "errata_url": null,
+            "lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_107_CEGAR3_Companion_Negative50k_Belt",
+      "expected_axiom": "A_MULTIBODY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T107",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 21,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_01",
+            "detail": "Companion equipment 'Negative Price Belt' has illegal negative cost -50000 gp.",
+            "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+            "page_ref": "CRB p. 399, p. 459; APG p. 54",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+            "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_108_CEGAR3_Combined_PC_Eidolon_Companion_WBL_Overflow",
+      "expected_axiom": "A_MULTIBODY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T108",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 32,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_01",
+            "detail": "Unified PC (40000 gp) + Eidolon (40000 gp) + Companion (40000 gp) exceeds single shared WBL cap (108000 gp).",
+            "source_book": "Core Rulebook / Paizo Shared-Slots FAQ",
+            "page_ref": "CRB p. 399, p. 459; APG p. 54",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o9y",
+            "lean_theorem": "PF1e.summoner_eidolon_two_belts_illegal",
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_109_CEGAR3_Leadership_Cohort_LevelMinus1",
+      "expected_axiom": "A_MULTIBODY_04",
+      "caught": true,
+      "result": {
+        "build_name": "T109",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 19,
+        "unsat_core": [
+          {
+            "axiom_id": "A_MULTIBODY_04",
+            "detail": "Leadership cohort level (11) must lie in [1, 10] (CRB p. 139).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_110_CEGAR2_5Shot_Musket_Without_MusketMaster",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T110",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 22,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Early 2H firearm iterative full-attack requires Musket Master (Fast Musket) + Rapid Reload + Alchemical Cartridges (UC p. 50, p. 136).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_111_CEGAR2_FourNaturalAttacks_150Pct_Str",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T111",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "1.5x Str on natural attack allowed ONLY with total_natural_attacks==1 and zero manufactured attacks (got count=4, mfg=False, pct=150; CRB p. 302).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_112_CEGAR2_SlashingGrace_With_TWF",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T112",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 18,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Slashing Grace / Fencing Grace / Dervish Dance banned with TWF, Spell Combat, two-handed grip, or occupied off-hand (Paizo FAQ).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_113_CEGAR2_PowerAttack_Plus_PiranhaStrike_Stack",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T113",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 17,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Power Attack, Piranha Strike, and Deadly Aim cannot stack on the same attack (active=2; CRB p. 121/131).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_114_CEGAR2_MountedPounce_SpiritedCharge_L12_NoSkirmisher",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T114",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 32,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Mounted Charge iteratives/pounce require Mounted Skirmisher (Ride >= 14, level >= 14; level=12, ride=12; CRB p. 202).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          }
+        ],
+        "lean_kernel_verified": false
+      }
+    },
+    {
+      "name": "Trap_115_CEGAR2_Kineticist_GatherPower_OccupiedHands",
+      "expected_axiom": "A_ATTACK_ECONOMY_01",
+      "caught": true,
+      "result": {
+        "build_name": "T115",
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "solver": "z3-5.5.0",
+        "tracked_assertions_count": 22,
+        "unsat_core": [
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Kineticist Gather Power requires both hands free (cannot hold shield or weapon; OA p. 11).",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
             "errata_url": null,
             "lean_theorem": null,
             "original_book_verified": false

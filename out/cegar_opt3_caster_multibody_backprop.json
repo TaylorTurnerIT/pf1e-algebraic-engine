@@ -1,0 +1,1852 @@
+{
+  "campaign": "CEGAR Optimizer 3: Max-Spell-DC, Metamagic, Caster-Level & Multi-Body Optimization + Rule Backpropagation",
+  "original_book_verified": false,
+  "summary": {
+    "total_probed_flaws": 13,
+    "confirmed_proof_flaws": 13,
+    "z3_flaws": 11,
+    "engine_dependents_flaws": 2
+  },
+  "optimizations_and_backprop": {
+    "A1_spell_dc_and_metamagic": {
+      "save_dc_optimization": {
+        "obj_unpatched_z3": 50,
+        "obj_raw_hardened": 30,
+        "exploit_inflation_gap": 20,
+        "unpatched_witness_vars": {
+          "base_int": 40,
+          "bumps_int": 3,
+          "headband_int": 6,
+          "inherent_int": 10,
+          "total_int": 59,
+          "int_mod": 24,
+          "base_spell_lvl": 6,
+          "use_quicken": 0,
+          "use_maximize": 0,
+          "use_empower": 0,
+          "use_persistent": 0,
+          "use_dazing": 0,
+          "heighten_delta": 6,
+          "dup_quicken": 0,
+          "lineage_red": 0,
+          "wayang_red": 0,
+          "sf_bonus": 2,
+          "ef_bonus": 2,
+          "eff_spell_lvl_for_dc": 12,
+          "eff_slot_lvl": 12,
+          "save_dc": 50
+        },
+        "hardened_witness_vars": {
+          "base_int": 20,
+          "bumps_int": 3,
+          "headband_int": 6,
+          "inherent_int": 1,
+          "total_int": 30,
+          "int_mod": 10,
+          "base_spell_lvl": 5,
+          "use_quicken": 0,
+          "use_maximize": 0,
+          "use_empower": 0,
+          "use_persistent": 0,
+          "use_dazing": 0,
+          "heighten_delta": 1,
+          "dup_quicken": 0,
+          "lineage_red": 0,
+          "wayang_red": 0,
+          "sf_bonus": 2,
+          "ef_bonus": 2,
+          "eff_spell_lvl_for_dc": 6,
+          "eff_slot_lvl": 6,
+          "save_dc": 30
+        },
+        "rule_backpropagation": [
+          {
+            "rule_id": "R_STAT_BASE_CAP",
+            "description": "CRB Purchase + Racial cap: base_int <= 20 (18 max purchase + 2 racial) and inherent_int paid from WBL & <= 5",
+            "obj_when_rule_enforced_alone": 36,
+            "delta_solo": 14,
+            "pct_of_gap_solo": 70.0,
+            "delta_loro": 14,
+            "pct_share_loro": 70.0
+          },
+          {
+            "rule_id": "R_METAMAGIC_SLOT_CAP",
+            "description": "CRB Metamagic / Heighten cap: effective slot level <= 6 (max Wizard 12 slot) and <= 9",
+            "obj_when_rule_enforced_alone": 44,
+            "delta_solo": 6,
+            "pct_of_gap_solo": 30.0,
+            "delta_loro": 6,
+            "pct_share_loro": 30.0
+          }
+        ]
+      },
+      "metamagic_slot_optimization": {
+        "obj_unpatched_z3": 30,
+        "obj_raw_hardened": 6,
+        "exploit_inflation_gap": 24,
+        "unpatched_witness_vars": {
+          "base_int": 10,
+          "bumps_int": 0,
+          "headband_int": 6,
+          "inherent_int": 0,
+          "total_int": 16,
+          "int_mod": 3,
+          "base_spell_lvl": 6,
+          "use_quicken": 1,
+          "use_maximize": 1,
+          "use_empower": 1,
+          "use_persistent": 1,
+          "use_dazing": 1,
+          "heighten_delta": 6,
+          "dup_quicken": 1,
+          "lineage_red": 0,
+          "wayang_red": 0,
+          "sf_bonus": 0,
+          "ef_bonus": 0,
+          "eff_spell_lvl_for_dc": 12,
+          "eff_slot_lvl": 30,
+          "save_dc": 25
+        },
+        "hardened_witness_vars": {
+          "base_int": 10,
+          "bumps_int": 0,
+          "headband_int": 0,
+          "inherent_int": 0,
+          "total_int": 10,
+          "int_mod": 0,
+          "base_spell_lvl": 2,
+          "use_quicken": 1,
+          "use_maximize": 0,
+          "use_empower": 0,
+          "use_persistent": 0,
+          "use_dazing": 0,
+          "heighten_delta": 0,
+          "dup_quicken": 0,
+          "lineage_red": 0,
+          "wayang_red": 0,
+          "sf_bonus": 0,
+          "ef_bonus": 0,
+          "eff_spell_lvl_for_dc": 2,
+          "eff_slot_lvl": 6,
+          "save_dc": 12
+        },
+        "rule_backpropagation": [
+          {
+            "rule_id": "R_METAMAGIC_SLOT_CAP",
+            "description": "CRB Metamagic slot cap: effective slot level <= max castable level (6 at Wizard 12, max 9)",
+            "obj_when_rule_enforced_alone": 6,
+            "delta_solo": 24,
+            "pct_of_gap_solo": 100.0,
+            "delta_loro": 20,
+            "pct_share_loro": 100.0
+          },
+          {
+            "rule_id": "R_NO_DUP_METAMAGIC",
+            "description": "CRB p. 113: Cannot apply the same metamagic feat twice to one spell (dup_quicken == 0)",
+            "obj_when_rule_enforced_alone": 26,
+            "delta_solo": 4,
+            "pct_of_gap_solo": 16.67,
+            "delta_loro": 0,
+            "pct_share_loro": 0.0
+          },
+          {
+            "rule_id": "R_REDUCER_FLOOR",
+            "description": "Paizo FAQ: Metamagic cost reduction never drops adjusted slot below original spell level",
+            "obj_when_rule_enforced_alone": 30,
+            "delta_solo": 0,
+            "pct_of_gap_solo": 0.0,
+            "delta_loro": 0,
+            "pct_share_loro": 0.0
+          }
+        ]
+      }
+    },
+    "A2_prestige_slots_and_stat_override": {
+      "obj_unpatched_z3": 7,
+      "obj_raw_hardened": 4,
+      "exploit_inflation_gap": 3,
+      "unpatched_witness_vars": {
+        "ek_adv_to_sor": 3,
+        "stat_override_bug": 1,
+        "daily_casts": 7
+      },
+      "hardened_witness_vars": {
+        "ek_adv_to_sor": 0,
+        "stat_override_bug": 0,
+        "daily_casts": 4
+      },
+      "rule_backpropagation": [
+        {
+          "rule_id": "R_EXCLUSIVE_PRESTIGE_SLOTS",
+          "description": "CRB p. 382: A_SPELL_05 must use the single class selected by A_SPELL_03 (EK advances Wizard, so ek_adv_to_sor == 0)",
+          "obj_when_rule_enforced_alone": 5,
+          "delta_solo": 2,
+          "pct_of_gap_solo": 66.67,
+          "delta_loro": 2,
+          "pct_share_loro": 66.67
+        },
+        {
+          "rule_id": "R_CASTING_STAT_OVERRIDE_SLOTS",
+          "description": "A_SPELL_05 must respect archetype casting_stat_override when computing ability bonus spell slots",
+          "obj_when_rule_enforced_alone": 6,
+          "delta_solo": 1,
+          "pct_of_gap_solo": 33.33,
+          "delta_loro": 1,
+          "pct_share_loro": 33.33
+        }
+      ]
+    },
+    "B1_multibody_action_economy": {
+      "obj_unpatched_z3": 326,
+      "obj_raw_hardened": 18,
+      "exploit_inflation_gap": 308,
+      "unpatched_witness_vars": {
+        "eidolon_active": 0,
+        "inactive_sla_count": 20,
+        "num_summon_claims": 10,
+        "claim_spell_lvl": 1,
+        "creatures_per_claim": 1,
+        "summon_claim_bodies": 60,
+        "companion_active": 1,
+        "cohort_active": 1,
+        "total_bodies": 163,
+        "total_actions": 326
+      },
+      "hardened_witness_vars": {
+        "eidolon_active": 0,
+        "inactive_sla_count": 0,
+        "num_summon_claims": 1,
+        "claim_spell_lvl": 1,
+        "creatures_per_claim": 1,
+        "summon_claim_bodies": 6,
+        "companion_active": 1,
+        "cohort_active": 1,
+        "total_bodies": 9,
+        "total_actions": 18
+      },
+      "rule_backpropagation": [
+        {
+          "rule_id": "R_SINGLE_SUMMONER_SLA_ACTIVE",
+          "description": "APG p. 57: Standard Summoner can have at most ONE Summon Monster SLA active at once (even when Eidolon is dismissed)",
+          "obj_when_rule_enforced_alone": 20,
+          "delta_solo": 306,
+          "pct_of_gap_solo": 99.35,
+          "delta_loro": 308,
+          "pct_share_loro": 99.35
+        },
+        {
+          "rule_id": "R_EIDOLON_SLA_CONCURRENCY",
+          "description": "APG p. 57: Standard Summoner cannot use Summon Monster SLA while Eidolon is summoned (eidolon_active==1 -> num_summon_claims==0)",
+          "obj_when_rule_enforced_alone": 326,
+          "delta_solo": 0,
+          "pct_of_gap_solo": 0.0,
+          "delta_loro": 2,
+          "pct_share_loro": 0.65
+        },
+        {
+          "rule_id": "R_SUMMON_SPELL_LEVEL_GATE",
+          "description": "A_SUMMON_01 must check caster access & spell level (Summoner 12 max SM VI; Fighter 12 max 0)",
+          "obj_when_rule_enforced_alone": 326,
+          "delta_solo": 0,
+          "pct_of_gap_solo": 0.0,
+          "delta_loro": 0,
+          "pct_share_loro": 0.0
+        }
+      ]
+    },
+    "B2_multibody_wbl_and_companion": {
+      "obj_unpatched_z3": 302000,
+      "obj_raw_hardened": 108000,
+      "exploit_inflation_gap": 194000,
+      "unpatched_witness_vars": {
+        "pc_gp": 0,
+        "eid_gp": 108000,
+        "comp_gp": 158000,
+        "comp_neg_exploit": 50000,
+        "eid_free_belt6_val": 36000,
+        "comp_extra_feats": 0,
+        "real_total_gp": 302000
+      },
+      "hardened_witness_vars": {
+        "pc_gp": 0,
+        "eid_gp": 108000,
+        "comp_gp": 0,
+        "comp_neg_exploit": 0,
+        "eid_free_belt6_val": 0,
+        "comp_extra_feats": 0,
+        "real_total_gp": 108000
+      },
+      "rule_backpropagation": [
+        {
+          "rule_id": "R_UNIFIED_MULTIBODY_WBL",
+          "description": "CRB p. 399 / A_MULTIBODY_01: Enforce single combined WBL (pc_gp + eid_gp + comp_gp <= 108000)",
+          "obj_when_rule_enforced_alone": 144000,
+          "delta_solo": 158000,
+          "pct_of_gap_solo": 81.44,
+          "delta_loro": 108000,
+          "pct_share_loro": 75.0
+        },
+        {
+          "rule_id": "R_EIDOLON_GEAR_PRICING",
+          "description": "GEAR-01 / EQUIP-SLOT-01 on Eidolon items: disallow 0-gp Belt +6 (eid_free_belt6_val == 0)",
+          "obj_when_rule_enforced_alone": 266000,
+          "delta_solo": 36000,
+          "pct_of_gap_solo": 18.56,
+          "delta_loro": 36000,
+          "pct_share_loro": 25.0
+        },
+        {
+          "rule_id": "R_COMPANION_NONNEG_COST",
+          "description": "A_WBL_01 / EQUIP-COST-01: Companion items must have cost_gp >= 0 (comp_neg_exploit == 0)",
+          "obj_when_rule_enforced_alone": 252000,
+          "delta_solo": 50000,
+          "pct_of_gap_solo": 25.77,
+          "delta_loro": 0,
+          "pct_share_loro": 0.0
+        }
+      ]
+    },
+    "B3_undead_hd_and_cohort_cap": {
+      "obj_unpatched_z3": 368,
+      "obj_raw_hardened": 58,
+      "exploit_inflation_gap": 310,
+      "unpatched_witness_vars": {
+        "neg_hd_bypass": 100,
+        "unchecked_z3_hd": 200,
+        "cohort_lvl": 20,
+        "effective_hd_and_cohort": 368
+      },
+      "hardened_witness_vars": {
+        "neg_hd_bypass": 0,
+        "unchecked_z3_hd": 0,
+        "cohort_lvl": 10,
+        "effective_hd_and_cohort": 58
+      },
+      "rule_backpropagation": [
+        {
+          "rule_id": "R_ANIMATE_DEAD_Z3_CAP",
+          "description": "CRB p. 241: Enforce Animate Dead 4*CL total HD & 2*CL single-cast HD in Z3 prover",
+          "obj_when_rule_enforced_alone": 168,
+          "delta_solo": 200,
+          "pct_of_gap_solo": 64.52,
+          "delta_loro": 200,
+          "pct_share_loro": 64.52
+        },
+        {
+          "rule_id": "R_DEPENDENTS_NONNEG_HD",
+          "description": "engine/dependents.py: Reject negative hd_control_cost and require caster_level >= 1",
+          "obj_when_rule_enforced_alone": 268,
+          "delta_solo": 100,
+          "pct_of_gap_solo": 32.26,
+          "delta_loro": 100,
+          "pct_share_loro": 32.26
+        },
+        {
+          "rule_id": "R_LEADERSHIP_COHORT_CAP",
+          "description": "CRB p. 139: Leadership cohort level <= PC level - 2 (<= 10 at PC level 12)",
+          "obj_when_rule_enforced_alone": 358,
+          "delta_solo": 10,
+          "pct_of_gap_solo": 3.23,
+          "delta_loro": 10,
+          "pct_share_loro": 3.23
+        }
+      ]
+    }
+  },
+  "confirmed_proof_flaws": [
+    {
+      "flaw_id": "CEGAR3-STAT-CAP-01",
+      "axis": "A_CASTER_DC",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Unbounded base_abilities and uncapped inherent bonus allow arbitrary Spell Save DC at Level 12",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "1524-1533, 2312",
+      "z3_result": {
+        "build_name": "Witness_STAT_CAP_01_L12_Wiz_Int40",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 18,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_STAT_CAP_01_L12_Wiz_Int40",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 40,
+          "wis": 10,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [
+          "Spell Focus",
+          "Greater Spell Focus",
+          "Spell Penetration"
+        ],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [
+          [
+            "class:wizard",
+            "Disintegrate"
+          ]
+        ],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Purchase",
+        "url": "pfsrd://Core Rulebook/Rules/Getting Started/Ability Scores/Generating Ability Scores/Purchase",
+        "found": true,
+        "excerpt": "nts to spend on other scores by decreasing one or more of his ability scores. No score can be reduced below 7 or raised above 18 using this method. See Table: Ability Score Costs for the costs of each score. After all the points are spent, apply any racial modifiers the character might have. The number of points you have to spend using the purchase method depends on the type of campaign you are playing. The standard value for a characte",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_ABILITY_CAP_01: Enforce pre-racial purchase cap <= 18 + max racial <= 20 (or <= 23 with age) and explicit paid Tome/Wish inherent bonus <= +5.",
+      "proposed_lean_theorem": "PF1e.base_ability_and_inherent_bounded",
+      "original_book_verified": false,
+      "secondary_raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Wish",
+        "url": "pfsrd://Core Rulebook/Spells/Wish",
+        "found": true,
+        "excerpt": "position schools. Undo the harmful effects of many other spells, such as geas/quest or insanity . Grant a creature a +1 inherent bonus to an ability score. Two to five wish spells cast in immediate succession can grant a creature a +2 to +5 inherent bonus to an ability score (two wishes for a +2 inherent bonus, three wishes for a +3 inherent bonus, and so on). Inherent bonuses are instantaneous, so they cannot be dispelled. Note : An in",
+        "original_book_verified": false
+      }
+    },
+    {
+      "flaw_id": "CEGAR3-METAMAGIC-01",
+      "axis": "A_CASTER_DC",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Metamagic slot-level overflow, below-original-level cost reduction, and spontaneous casting-time rules are unmodeled",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2205-2318",
+      "z3_result": {
+        "build_name": "Witness_METAMAGIC_01_L12_Wiz_Slot12_Overflow",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 18,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_METAMAGIC_01_L12_Wiz_Slot12_Overflow",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 20,
+          "wis": 10,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [
+          "Quicken Spell",
+          "Maximize Spell",
+          "Empower Spell",
+          "Heighten Spell"
+        ],
+        "pinned_feat_levels": {},
+        "traits": [
+          "Magical Lineage",
+          "Wayang Spellhunter"
+        ],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [
+          [
+            "class:wizard",
+            "Fireball"
+          ]
+        ],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Multiple Metamagic Feats on a Spell",
+        "url": "pfsrd://Core Rulebook/Rules/Feats/Types of Feats/Metamagic Feats/Multiple Metamagic Feats on a Spell",
+        "found": true,
+        "excerpt": "A spellcaster can apply multiple metamagic feats to a single spell. Changes to its level are cumulative. You can't apply the same metamagic feat more than once to a single spell.",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_METAMAGIC_01: Add MetamagicCastClaim; enforce effective_slot = max(base_lvl, base_lvl + sum(mods) - reducers) <= min(9, max_castable_lvl), no duplicate metamagic on one spell, and spontaneous full-round casting time except Quicken Spell.",
+      "proposed_lean_theorem": "PF1e.metamagic_slot_cap_and_floor",
+      "original_book_verified": false,
+      "secondary_raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Casting a Metamagic Spell",
+        "url": "pfsrd://Core Rulebook/Rules/Combat/Actions In Combat/Full-Round Actions/Cast a Spell/Casting a Metamagic Spell",
+        "found": true,
+        "excerpt": "n a regular spell. If a spell's normal casting time is 1 standard action, casting a metamagic version of the spell is a full-round action for a sorcerer or bard (except for spells modified by the Quicken Spell feat, which take 1 swift action to cast). Note that this isn't the same as a spell with a 1-round casting time. Spells that take a full-round action to cast take effect in the same round that you begin casting, and you are not req",
+        "original_book_verified": false
+      }
+    },
+    {
+      "flaw_id": "CEGAR3-FEAT-PERFECTION-01",
+      "axis": "A_CASTER_DC",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Spell Perfection ignores 'at least three metamagic feats' prerequisite in prerequisites_text",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "1918-1934",
+      "z3_result": {
+        "build_name": "Witness_FEAT_PERFECTION_01_ZeroMetamagic",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 13,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 240000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_FEAT_PERFECTION_01_ZeroMetamagic",
+        "level": 15,
+        "class_levels": {
+          "class:wizard": 15
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 20,
+          "wis": 10,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [
+          "Spell Perfection"
+        ],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {
+          "Spellcraft": 15
+        },
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-apg.db",
+        "section_name": "Table: Feats",
+        "url": "pfsrd://Advanced Players Guide/Rules/Feats/Feat Descriptions/Table Feats",
+        "found": true,
+        "excerpt": "attack per round with shield Mounted Shield* Mounted Combat, Shield Focus Apply shield bonus to mount's AC Parry Spell Spellcraft 15 ranks, Improved Counterspell Reflect a counterspelled spell back on its caster Parting Shot* Shot on the Run, base attack bonus +6 Make a ranged attack when withdrawing Pass for Human Half-elf, half-orc, or halfling +10 on Disguise checks to look like a human Perfect Strike* Dex 13, Wis 13, Improved Unarm",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_FEAT_04: Parse 'at least <N> metamagic feats' from prerequisites_text and require count(metamagic feats) >= N.",
+      "proposed_lean_theorem": "PF1e.spell_perfection_requires_three_metamagic",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-SPELL-SLOTS-PRESTIGE-01",
+      "axis": "A_CASTER_CL_SLOTS",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "A_SPELL_05 grants Eldritch Knight prestige slot advancement to non-selected second casting class",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2291-2318",
+      "z3_result": {
+        "build_name": "Witness_SPELL_SLOTS_PRESTIGE_01_EK_DualSlots",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 46,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_SPELL_SLOTS_PRESTIGE_01_EK_DualSlots",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 5,
+          "class:sorcerer": 1,
+          "class:fighter": 1,
+          "class:eldritch_knight": 5
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 12,
+          "dex": 14,
+          "con": 14,
+          "int": 18,
+          "wis": 10,
+          "cha": 18
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [
+          "Martial Weapon Proficiency"
+        ],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [
+          [
+            "class:wizard",
+            "Teleport"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ]
+        ],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Spells per Day",
+        "url": "pfsrd://Core Rulebook/Classes/Arcane Archer/Class Features/Spells per Day",
+        "found": true,
+        "excerpt": "At the indicated levels, an arcane archer gains new spells per day as if he had also gained a level in an arcane spellcasting class he belonged to before adding the prestige class. He does not, however, gain other benefits a character of that class would have gained, except for additional spells per day, spells known (if he is a spontaneous spellcaster), and an increase",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_SPELL_05: Compute daily slot cap inside Z3 using eff_clvl_expr[cid] tied to A_SPELL_03's exclusive prestige target variable.",
+      "proposed_lean_theorem": "PF1e.prestige_slot_advancement_exclusive",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-SPELL-SLOTS-STAT-OVERRIDE-01",
+      "axis": "A_CASTER_CL_SLOTS",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "A_SPELL_05 ignores archetype casting_stat_override (e.g., Wildblooded Sage uses Cha instead of Int for bonus slots)",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2293, 2312",
+      "z3_result": {
+        "build_name": "Witness_STAT_OVERRIDE_01_SageSorcerer_ChaSlots",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 25,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 16000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_STAT_OVERRIDE_01_SageSorcerer_ChaSlots",
+        "level": 6,
+        "class_levels": {
+          "class:sorcerer": 6
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 10,
+          "dex": 12,
+          "con": 14,
+          "int": 16,
+          "wis": 10,
+          "cha": 24
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [
+          "archetype:sorcerer:wildblooded-sage"
+        ],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ],
+          [
+            "class:sorcerer",
+            "Magic Missile"
+          ]
+        ],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-um.db",
+        "section_name": "Sage",
+        "url": "pfsrd://Ultimate Magic/Rules/Spellcasting Class Options/Sorcerer/Sorcerer Archetypes/Wildblooded/Sage",
+        "found": true,
+        "excerpt": "ic is powered by force of personality, you use your intellect to understand and master your mystic powers. You use your Intelligence, rather than your Charisma, to determine all class features and effects relating to your sorcerer class, such as bonus spells per day, the maximum spell level you can cast, the save DCs of your spells, and the number of daily uses of your bloodline powers. You gain a +2 bonus on all Knowledge (arcana) and",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_SPELL_05: Apply active archetype casting_stat_override and shared Z3 ability_expr_at(cast_ab, level) instead of un-overridden CLASS_CASTING_PROFILE[cid].",
+      "proposed_lean_theorem": "PF1e.casting_stat_override_consistent",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-SKILL-RANK-CAP-01",
+      "axis": "A_CASTER_DC",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "skill_ranks has no upper bound <= character level (allows 50 ranks at Level 12)",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "1652-1657, 1909-1916",
+      "z3_result": {
+        "build_name": "Witness_SKILL_RANK_CAP_01_L12_50Ranks",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 10,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_SKILL_RANK_CAP_01_L12_50Ranks",
+        "level": 12,
+        "class_levels": {
+          "class:wizard": 12
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {
+          "Spellcraft": 50,
+          "Knowledge (arcana)": 50
+        },
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Acquiring Skills",
+        "url": "pfsrd://Core Rulebook/Rules/Using Skills/Acquiring Skills",
+        "found": true,
+        "excerpt": "kill represents a measure of training in that skill. You can never have more ranks in a skill than your total number of Hit Dice. In addition, each class has a number of favored skills, called class skills. It is easier for your character to become more proficient in these skills, as they represent part of his professional training and constant practice. You gain a +3 bonus on all class skills that you put ranks into. If you have more t",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_SKILL_01: Assert 0 <= skill_ranks[sk] <= spec.level for every declared skill.",
+      "proposed_lean_theorem": "PF1e.skill_ranks_bounded_by_level",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-SUMMON-CONCUR-01",
+      "axis": "B_MULTIBODY_ACTIONS",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Standard Summoner bypasses Eidolon + SLA mutual exclusion via spec.summon_claims and uncapped inactive_sla_count",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2343-2349, 2479-2508",
+      "z3_result": {
+        "build_name": "Witness_SUMMON_CONCUR_01_EidolonPlus5xSLA",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 25,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_SUMMON_CONCUR_01_EidolonPlus5xSLA",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 12
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 18
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": {
+          "base_form": "quadruped",
+          "natural_attacks": 3,
+          "evolution_points_spent": 3,
+          "has_pounce": false,
+          "is_active": true,
+          "active_sla_summons": 0,
+          "items": [],
+          "evolutions": [],
+          "ruleset": "apg",
+          "is_synthesist_fused": false,
+          "eidolon_physical_stats": null,
+          "claimed_fused_physical_stats": null,
+          "claimed_fused_mental_stats": null
+        },
+        "companion": null,
+        "summon_claims": [
+          {
+            "spell_level": 6,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": false,
+            "creature_matches_alignment_subtype": false,
+            "is_summoner_sla": true,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 6,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": false,
+            "creature_matches_alignment_subtype": false,
+            "is_summoner_sla": true,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 6,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": false,
+            "creature_matches_alignment_subtype": false,
+            "is_summoner_sla": true,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 6,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": false,
+            "creature_matches_alignment_subtype": false,
+            "is_summoner_sla": true,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 6,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": false,
+            "creature_matches_alignment_subtype": false,
+            "is_summoner_sla": true,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          }
+        ],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-apg.db",
+        "section_name": "Summon Monster I",
+        "url": "pfsrd://Advanced Players Guide/Classes/Summoner/Class Features/Summon Monster I",
+        "found": true,
+        "excerpt": "ity uses up the same power as the summoner uses to call his eidolon. As a result, he can only use this ability when his eidolon is not summoned. He can cast this spell as a standard action and the creatures remain for 1 minute per level (instead of 1 round per level). At 3rd level, and every 2 levels thereafter, the power of this ability increases by one spell level, allowing him to summon more powerful creatures (to a maximum of summon",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_MULTIBODY_02: Sum active_sla_summons + count(sc in summon_claims if sc.is_summoner_sla) <= (1 if is_master_sum else 0) when eidolon.is_active, and <= 1 total active for non-Master Summoner when eidolon is inactive (daily uses <= (5 if master else 3) + Cha mod).",
+      "proposed_lean_theorem": "PF1e.standard_summoner_eidolon_and_sla_exclusive",
+      "original_book_verified": false,
+      "secondary_raw_verification": {
+        "db": "book-um.db",
+        "section_name": "Summoning Mastery",
+        "url": "pfsrd://Ultimate Magic/Rules/Spellcasting Class Options/Summoner/Summoner Archetypes/Master Summoner/Summoning Mastery",
+        "found": true,
+        "excerpt": "er of times per day equal to 5 + his Charisma modifier. The summoner can use this ability when his eidolon is summoned. Only one summon monster spell may be in effect while the eidolon is summoned. If the summoner's eidolon is not summoned, the number of creatures that can be summoned with this ability is only limited by its uses per day. This ability otherwise functions as the summoner's normal summon monster I ability. Other than thes",
+        "original_book_verified": false
+      }
+    },
+    {
+      "flaw_id": "CEGAR3-SUMMON-ACCESS-01",
+      "axis": "B_MULTIBODY_ACTIONS",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "SummonClaim accepts Summon Monster IX + Superior/Sacred Summoning on non-casting Fighter 12",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2479-2518",
+      "z3_result": {
+        "build_name": "Witness_SUMMON_ACCESS_01_Fighter12_SM9",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 30,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_SUMMON_ACCESS_01_Fighter12_SM9",
+        "level": 12,
+        "class_levels": {
+          "class:fighter": 12
+        },
+        "alignment": null,
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          },
+          {
+            "spell_level": 9,
+            "base_count": 5,
+            "claimed_count": 6,
+            "has_superior_summoning": true,
+            "claimed_standard_action": true,
+            "has_sacred_summons": true,
+            "creature_matches_alignment_subtype": true,
+            "is_summoner_sla": false,
+            "target_has_pfe": false,
+            "is_eidolon": false,
+            "beats_sr": false,
+            "caster_aura_subtypes": [],
+            "creature_alignment_subtypes": [],
+            "claims_sacred_summons_standard_action": false
+          }
+        ],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Summon Monster IX",
+        "url": "pfsrd://Core Rulebook/Spells/Summon Monster IX",
+        "found": true,
+        "excerpt": "mon) Chaotic, Evil 8th Level Subtype Barbed devil Evil, Lawful Elemental (elder) Elemental Hezrou (demon) Chaotic, Evil 9th Level Subtype Astral Deva (angel) Good Ghaele azata Chaotic, Good Glabrezu (demon) Chaotic, Evil Ice devil Evil, Lawful Nalfeshnee (demon) Chaotic, Evil Trumpet archon Good, Lawful * This creature is summoned with the celestial template if you are good, or the fiendish template if you are evil; you may choose eithe",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_SUMMON_01: Require casting/SLA access >= sc.spell_level, 'Superior Summoning' in spec.feats when has_superior_summoning, and 'Sacred Summons' in spec.feats + Aura feature when has_sacred_summons.",
+      "proposed_lean_theorem": "PF1e.summon_claim_requires_caster_and_feats",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-COMPANION-GEAR-FEATS-01",
+      "axis": "B_MULTIBODY_WBL",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Companion items lack >=0 cost, body-slot caps, Extra Item Slot feat gate, and Table 3-8 feat count cap",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2445-2477",
+      "z3_result": {
+        "build_name": "Witness_COMPANION_01_NegCost_5Necks_10Feats",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 13,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_COMPANION_01_NegCost_5Necks_10Feats",
+        "level": 12,
+        "class_levels": {
+          "class:druid": 12
+        },
+        "alignment": "NG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": {
+          "claimed_edl": 12,
+          "has_boon_companion": false,
+          "companion_int": 2,
+          "feats": [
+            "Power Attack",
+            "Toughness",
+            "Improved Natural Attack",
+            "Weapon Focus",
+            "Dodge",
+            "Mobility",
+            "Spring Attack",
+            "Blind-Fight",
+            "Combat Reflexes",
+            "Iron Will"
+          ],
+          "body_form": "quadruped",
+          "has_extra_item_slot": true,
+          "items": [
+            {
+              "name": "Negative Companion Belt",
+              "slot": "belt",
+              "cost_gp": -50000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Mighty Fists +5",
+              "slot": "neck",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Mighty Fists +5",
+              "slot": "neck",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Mighty Fists +5",
+              "slot": "neck",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Mighty Fists +5",
+              "slot": "neck",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Amulet of Mighty Fists +5",
+              "slot": "neck",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Ring of Protection +1",
+              "slot": "ring",
+              "cost_gp": 2000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Table: Animal Companion Base Statistics",
+        "url": "pfsrd://Core Rulebook/Classes/Druid/Animal Companions/Table Animal Companion Base Statistics",
+        "found": true,
+        "excerpt": "Table: Animal Companion Base Statistics Class Level HD BAB Fort Ref Will Skills Feats Natural Armor Bonus Str/Dex Bonus Bonus Tricks Special 1st 2 +1 +3 +3 +0 2 1 +0 +0 1 Link, share spells 2nd 3 +2 +3 +3 +1 3 2 +0 +0 1 &mdash; 3rd 3 +2 +3 +3 +1 3 2 +2 +1 2 Evasion 4th 4 +3 +4 +4 +1 4 2 +2 +1 2 Ability score increase 5th 5 +3 +4 +4 +1 5 3 +2 +1 2 &mdash; 6th 6 +4 +5 +5 +2 6 3 +4 +2 3 Devotion 7th",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_MULTIBODY_03: Enforce eq.cost_gp >= 0, per-slot caps, Extra Item Slot feat count >= forbidden slots used, and len(comp.feats) <= CRB_COMPANION_FEATS_BY_EDL[edl].",
+      "proposed_lean_theorem": "PF1e.companion_slots_cost_and_feats_bounded",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-MULTIBODY-WBL-01",
+      "axis": "B_MULTIBODY_WBL",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "PC+Eidolon and PC+Companion WBL checked separately (double WBL) + unchecked Eidolon item cost/slots",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2351-2365, 2466-2471",
+      "z3_result": {
+        "build_name": "Witness_MULTIBODY_WBL_01_Sum6Dru6_DoubleWBL",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 24,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_MULTIBODY_WBL_01_Sum6Dru6_DoubleWBL",
+        "level": 12,
+        "class_levels": {
+          "class:summoner": 6,
+          "class:druid": 6
+        },
+        "alignment": "NG",
+        "race": "Human",
+        "base_abilities": {
+          "str": 14,
+          "dex": 14,
+          "con": 14,
+          "int": 12,
+          "wis": 12,
+          "cha": 10
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": {
+          "base_form": "quadruped",
+          "natural_attacks": 3,
+          "evolution_points_spent": 3,
+          "has_pounce": false,
+          "is_active": true,
+          "active_sla_summons": 0,
+          "items": [
+            {
+              "name": "Eidolon Gear",
+              "slot": "slotless",
+              "cost_gp": 108000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            },
+            {
+              "name": "Belt of Giant Strength +6",
+              "slot": "slotless",
+              "cost_gp": 0,
+              "required_class_features": [],
+              "ability_bonuses": {
+                "str": 6
+              },
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ],
+          "evolutions": [],
+          "ruleset": "apg",
+          "is_synthesist_fused": false,
+          "eidolon_physical_stats": null,
+          "claimed_fused_physical_stats": null,
+          "claimed_fused_mental_stats": null
+        },
+        "companion": {
+          "claimed_edl": 6,
+          "has_boon_companion": false,
+          "companion_int": 2,
+          "feats": [],
+          "body_form": "quadruped",
+          "has_extra_item_slot": false,
+          "items": [
+            {
+              "name": "Companion Gear",
+              "slot": "slotless",
+              "cost_gp": 108000,
+              "required_class_features": [],
+              "ability_bonuses": {},
+              "base_enhancement": 0,
+              "special_equiv": 0,
+              "special_abilities": [],
+              "armor_weight": null,
+              "is_mithral": false,
+              "claims_keen_stack_with_improved_crit": false,
+              "claims_courageous_non_fear_morale": false
+            }
+          ]
+        },
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Table: Character Wealth by Level",
+        "url": "pfsrd://Core Rulebook/Rules/Gamemastering/Designing Encounters/Placing Treasure/Table Character Wealth by Level",
+        "found": true,
+        "excerpt": "1,000 gp 3 3,000 gp 4 6,000 gp 5 10,500 gp 6 16,000 gp 7 23,500 gp 8 33,000 gp 9 46,000 gp 10 62,000 gp 11 82,000 gp 12 108,000 gp 13 140,000 gp 14 185,000 gp 15 240,000 gp 16 315,000 gp 17 410,000 gp 18 530,000 gp 19 685,000 gp 20 880,000 gp * For 1st-level PCs, see table 6&ndash;1 in Equipment.",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_MULTIBODY_01: Enforce pc_gold + eid_gold + comp_gold <= wbl_cap and run EQUIP-SLOT-01 / GEAR-01 / A_EQUIP_01..04 on all Eidolon and Companion items.",
+      "proposed_lean_theorem": "PF1e.combined_multibody_wbl_capped",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-COHORT-UNDEAD-01",
+      "axis": "B_MULTIBODY_ACTIONS",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "Leadership cohort level cap, Animate Dead Z3 HD pool, and multiple Animal Companions lack Z3 checks",
+      "target_file": "pf1_sys/z3_legality_prover.py",
+      "target_lines": "2208-2518",
+      "z3_result": {
+        "build_name": "Witness_COHORT_UNDEAD_01_Cleric12_Leadership_AnimateDead",
+        "observed_status": "PROVEN_LEGAL",
+        "expected_status": "PROVEN_ILLEGAL_UNSAT",
+        "tracked_assertions_count": 16,
+        "total_cost_gp": 0,
+        "wbl_cap_gp": 108000
+      },
+      "minimal_buildspec_witness": {
+        "name": "Witness_COHORT_UNDEAD_01_Cleric12_Leadership_AnimateDead",
+        "level": 12,
+        "class_levels": {
+          "class:cleric": 12
+        },
+        "alignment": "NE",
+        "race": "Human",
+        "base_abilities": {
+          "str": 10,
+          "dex": 12,
+          "con": 14,
+          "int": 10,
+          "wis": 20,
+          "cha": 14
+        },
+        "gear_ability_bonuses": {},
+        "archetypes": [],
+        "optional_archetype_swaps": {},
+        "bloodline": null,
+        "special_prereq_evidence": [],
+        "feats": [
+          "Leadership"
+        ],
+        "pinned_feat_levels": {},
+        "traits": [],
+        "items": [],
+        "item_ids": [],
+        "spells_cast": [
+          [
+            "class:cleric",
+            "Animate Dead"
+          ]
+        ],
+        "sla_only_spell_level": 0,
+        "skill_ranks": {},
+        "wbl_override_gp": null,
+        "eidolon": null,
+        "companion": null,
+        "summon_claims": [],
+        "combat_routine": null,
+        "class_progression": null,
+        "spell_acquisition_levels": {},
+        "drawbacks": [],
+        "alternate_racial_traits": [],
+        "use_fractional_bonuses": false,
+        "sacred_summons_claim": null,
+        "exploit_claim": null,
+        "occult_claim": null,
+        "mythic_claim": null,
+        "pool_and_firearm_claim": null,
+        "ability_type_claim": null,
+        "ability_type_claims": [],
+        "inherited_rule_claim": null,
+        "inherited_rule_claims": []
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Cohort Level",
+        "url": "pfsrd://Core Rulebook/Feats/Leadership/Leadership Modifiers/Cohort Level",
+        "found": true,
+        "excerpt": "You can attract a cohort of up to this level. Regardless of your Leadership score, you can only recruit a cohort who is two or more levels lower than yourself. The cohort should be equipped with gear appropriate for its level (see Creating NPCs). A cohort can be of any race or class. The cohort's alignment may not be opposed to your alignment on either the law/chaos or good/evil axis, and you take a &ndash;1 penalty to your Leadership s",
+        "original_book_verified": false
+      },
+      "proposed_z3_axiom": "A_MULTIBODY_04: Add CohortClaim (cohort_level <= spec.level - 2, non-opposed alignment) and AnimateDeadClaim (single_cast_hd <= (4 if desecrate else 2)*cl, total_hd <= 4*cl).",
+      "proposed_lean_theorem": "PF1e.cohort_level_and_animate_dead_capped",
+      "original_book_verified": false,
+      "secondary_raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Animate Dead",
+        "url": "pfsrd://Core Rulebook/Spells/Animate Dead",
+        "found": true,
+        "excerpt": "eate remain under your control indefinitely. No matter how many times you use this spell, however, you can control only 4 HD worth of undead creatures per caster level. If you exceed this number, all the newly created creatures fall under your control, and any excess undead from previous castings become uncontrolled. You choose which creatures are released. Undead you control through the Command Undead feat do not count toward this limi",
+        "original_book_verified": false
+      }
+    },
+    {
+      "flaw_id": "CEGAR3-ENGINE-DEP-01",
+      "axis": "B_MULTIBODY_ENGINE",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "engine/dependents.py check_animate_dead_pool grants 4 HD cap at CL=0 and accepts negative hd_control_cost",
+      "target_file": "engine/dependents.py",
+      "target_lines": "198-208",
+      "observed_outputs": {
+        "cl_0_new_hd_2": {
+          "legal": true,
+          "used_hd": 2,
+          "total_cap": 4
+        },
+        "cl_1_neg_cost_minus100": {
+          "legal": true,
+          "used_hd": -98,
+          "total_cap": 4
+        }
+      },
+      "raw_verification": {
+        "db": "book-cr.db",
+        "section_name": "Animate Dead",
+        "url": "pfsrd://Core Rulebook/Spells/Animate Dead",
+        "found": true,
+        "excerpt": "eate remain under your control indefinitely. No matter how many times you use this spell, however, you can control only 4 HD worth of undead creatures per caster level. If you exceed this number, all the newly created creatures fall under your control, and any excess undead from previous castings become uncontrolled. You choose which creatures are released. Undead you control through the Command Undead feat do not count toward this limi",
+        "original_book_verified": false
+      },
+      "proposed_fix": "Require caster_level >= 1, new_hd >= 1, and hd_control_cost >= 0 (reject negative HD offsets).",
+      "original_book_verified": false
+    },
+    {
+      "flaw_id": "CEGAR3-ENGINE-DEP-02",
+      "axis": "B_MULTIBODY_ENGINE",
+      "status": "CONFIRMED_PROOF_FLAW",
+      "title": "engine/dependents.py defines shared_slot_group/shared_wbl_group but has no runtime validators for Eidolon+SLA exclusion, multi-companion stacking, or Leadership cohort level cap",
+      "target_file": "engine/dependents.py",
+      "target_lines": "30-53",
+      "observed_outputs": {
+        "eidolon_link_sample": {
+          "kind": "eidolon",
+          "owner_uid": 1,
+          "banish_on_owner_ko": true,
+          "life_link_active": false,
+          "share_spells": false,
+          "shared_teamwork_feats": [],
+          "shared_slot_group": "pc_1",
+          "shared_wbl_group": "pc_1",
+          "hd_control_cost": 0
+        },
+        "sla_link_sample": {
+          "kind": "summon",
+          "owner_uid": 1,
+          "banish_on_owner_ko": false,
+          "life_link_active": false,
+          "share_spells": false,
+          "shared_teamwork_feats": [],
+          "shared_slot_group": "",
+          "shared_wbl_group": "",
+          "hd_control_cost": 0
+        },
+        "missing_validators": [
+          "validate_eidolon_sla_concurrency",
+          "validate_single_animal_companion",
+          "validate_cohort_level_cap",
+          "validate_shared_slot_group_and_wbl"
+        ]
+      },
+      "raw_verification": {
+        "db": "book-apg.db",
+        "section_name": "Summon Monster I",
+        "url": "pfsrd://Advanced Players Guide/Classes/Summoner/Class Features/Summon Monster I",
+        "found": true,
+        "excerpt": "ity uses up the same power as the summoner uses to call his eidolon. As a result, he can only use this ability when his eidolon is not summoned. He can cast this spell as a standard action and the creatures remain for 1 minute per level (instead of 1 round per level). At 3rd level, and every 2 levels thereafter, the power of this ability increases by one spell level, allowing him to summon more powerful creatures (to a maximum of summon",
+        "original_book_verified": false
+      },
+      "proposed_fix": "Add strict validators in engine/dependents.py enforcing APG p. 57 Eidolon/SLA exclusion, CRB p. 51 single companion stacking (except Pack Lord), CRB p. 139 cohort <= owner_level - 2, and shared_slot_group/shared_wbl_group checks.",
+      "original_book_verified": false
+    }
+  ]
+}

@@ -40,12 +40,24 @@ def normalizeAttackKind (routine : List RoutineAttack) (a : RoutineAttack) : Att
   | .naturalPrimary => if hasManufactured routine then .naturalSecondary else .naturalPrimary
   | .naturalSecondary => .naturalSecondary
 
-/-- CRB p. 302 & FAQ: A limb holding a manufactured weapon or shield cannot also make a natural attack. -/
+def manufacturedLimbs (routine : List RoutineAttack) : List String :=
+  routine.filterMap fun a => if a.kind == .manufactured then some a.limbId else none
+
+def naturalLimbs (routine : List RoutineAttack) : List String :=
+  routine.filterMap fun a => if a.kind == .manufactured then none else some a.limbId
+
+def noDupLimbs : List String → Bool
+  | [] => true
+  | x :: xs => !xs.contains x && noDupLimbs xs
+
+/-- CRB p. 302 & FAQ (CRACK-12 hardened): A limb holding a manufactured weapon (from `occupiedLimbs`
+    or `.manufactured` attacks inside `routine`) cannot also make a natural attack, and a limb
+    cannot make duplicate natural attacks. -/
 def limbExclusivityLegal (occupiedLimbs : List String) (routine : List RoutineAttack) : Bool :=
-  routine.all fun a =>
-    match a.kind with
-    | .manufactured => true
-    | .naturalPrimary | .naturalSecondary => !occupiedLimbs.contains a.limbId
+  let effOccupied := occupiedLimbs ++ manufacturedLimbs routine
+  let natLimbs := naturalLimbs routine
+  natLimbs.all (fun lid => !effOccupied.contains lid) &&
+  noDupLimbs natLimbs
 
 /-- CRB Haste FAQ: Haste grants an extra attack ONLY with a manufactured weapon or primary natural attack, NEVER secondary. -/
 def hasteExtraAttackEligible (kind : AttackKind) : Bool :=
@@ -96,16 +108,18 @@ def spellstrikeCritMult (_weaponCritMult : Nat) : Nat := 2
 /-! ### Machine-Checked Convoluted PF1e Combat Theorems (Zero `sorry`) -/
 
 /-- Paizo Size FAQ (#v5748eaic9t5u): Two actual size spells (e.g., Enlarge Person + Righteous Might) take max, never sum. -/
-theorem actual_size_spells_never_stack (a b : Int) (_ha : a ≥ 0) (_hb : b ≥ 0) :
+theorem actual_size_spells_never_stack (a b : Int) (ha : a ≥ 0) (hb : b ≥ 0) :
     resolveSizeIncreaseSteps false 0 [a, b] [] = max a b := by
-  simp [resolveSizeIncreaseSteps, maxPosInt]
-  omega
+  have ha0 : max a 0 = a := by omega
+  have hb0 : max b 0 = b := by omega
+  simp [resolveSizeIncreaseSteps, maxPosInt, ha0, hb0]
 
 /-- Paizo Size FAQ (#v5748eaic9t5u): Two effective size increases (e.g., Lead Blades + Impact) take max, never sum. -/
-theorem effective_size_effects_never_stack (a b : Int) (_ha : a ≥ 0) (_hb : b ≥ 0) :
+theorem effective_size_effects_never_stack (a b : Int) (ha : a ≥ 0) (hb : b ≥ 0) :
     resolveSizeIncreaseSteps false 0 [] [a, b] = max a b := by
-  simp [resolveSizeIncreaseSteps, maxPosInt]
-  omega
+  have ha0 : max a 0 = a := by omega
+  have hb0 : max b 0 = b := by omega
+  simp [resolveSizeIncreaseSteps, maxPosInt, ha0, hb0]
 
 /-- Paizo Size FAQ (#v5748eaic9t5u): One actual size increase + one effective size increase DO stack (+1 + +1 = +2). -/
 theorem one_actual_plus_one_effective_stacks (a e : Int) (ha : a ≥ 0) (he : e ≥ 0) :
@@ -128,7 +142,7 @@ theorem mixed_routine_demotes_natural_to_secondary
 /-- CRB p. 302: A limb wielding a weapon or shield cannot also make a natural attack. -/
 theorem occupied_limb_cannot_natural_attack (limb : String) :
     limbExclusivityLegal [limb] [{ kind := .naturalPrimary, limbId := limb }] = false := by
-  simp [limbExclusivityLegal]
+  simp [limbExclusivityLegal, manufacturedLimbs, naturalLimbs]
 
 /-- CRB Haste FAQ: Haste NEVER grants an extra secondary natural attack. -/
 theorem haste_never_adds_secondary_natural :

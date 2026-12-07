@@ -1,0 +1,1693 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_name": "pf1e_cegar_targets_50",
+  "description": "50-Target Parametric CEGAR Manifest across 10 orthogonal Pathfinder 1e rules domains for automated counterexample search, rule backpropagation, and cross-layer soundness auditing.",
+  "original_book_verified": false,
+  "domain_count": 10,
+  "target_count": 50,
+  "default_timeout_seconds": 15,
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "domain_title": "Defense & Saves",
+      "runner_module": "pf1_sys.cegar_domains.domain_01",
+      "output_file": "out/cegar_50/domain_01.json",
+      "target_ids": ["T01", "T02", "T03", "T04", "T05"]
+    },
+    {
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "domain_title": "Melee & Natural DPR",
+      "runner_module": "pf1_sys.cegar_domains.domain_02",
+      "output_file": "out/cegar_50/domain_02.json",
+      "target_ids": ["T06", "T07", "T08", "T09", "T10"]
+    },
+    {
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "domain_title": "Ranged, Firearms & Kineticist",
+      "runner_module": "pf1_sys.cegar_domains.domain_03",
+      "output_file": "out/cegar_50/domain_03.json",
+      "target_ids": ["T11", "T12", "T13", "T14", "T15"]
+    },
+    {
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "domain_title": "Spellcasting, DC & Metamagic",
+      "runner_module": "pf1_sys.cegar_domains.domain_04",
+      "output_file": "out/cegar_50/domain_04.json",
+      "target_ids": ["T16", "T17", "T18", "T19", "T20"]
+    },
+    {
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "domain_title": "Action Economy & Conditions",
+      "runner_module": "pf1_sys.cegar_domains.domain_05",
+      "output_file": "out/cegar_50/domain_05.json",
+      "target_ids": ["T21", "T22", "T23", "T24", "T25"]
+    },
+    {
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "domain_title": "Multi-Body & Minions",
+      "runner_module": "pf1_sys.cegar_domains.domain_06",
+      "output_file": "out/cegar_50/domain_06.json",
+      "target_ids": ["T26", "T27", "T28", "T29", "T30"]
+    },
+    {
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "domain_title": "Maneuvers, Polymorph & Control",
+      "runner_module": "pf1_sys.cegar_domains.domain_07",
+      "output_file": "out/cegar_50/domain_07.json",
+      "target_ids": ["T31", "T32", "T33", "T34", "T35"]
+    },
+    {
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "domain_title": "Build Creation & Economy",
+      "runner_module": "pf1_sys.cegar_domains.domain_08",
+      "output_file": "out/cegar_50/domain_08.json",
+      "target_ids": ["T36", "T37", "T38", "T39", "T40"]
+    },
+    {
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "domain_title": "Mythic, Occult & AP Stress",
+      "runner_module": "pf1_sys.cegar_domains.domain_09",
+      "output_file": "out/cegar_50/domain_09.json",
+      "target_ids": ["T41", "T42", "T43", "T44", "T45"]
+    },
+    {
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "domain_title": "Cross-Layer Differential Fuzzing",
+      "runner_module": "pf1_sys.cegar_domains.domain_10",
+      "output_file": "out/cegar_50/domain_10.json",
+      "target_ids": ["T46", "T47", "T48", "T49", "T50"]
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "T01",
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "name": "Full AC",
+      "decision_space": {
+        "summary": "Optimize Level-12 Full AC across armor, shield, natural armor, deflection, dodge, Monk/Scaled Fist AC Bonus, max-Dex caps, and BonusLedger typed/untyped stacking.",
+        "variables": ["class_levels", "armor_id", "shield_id", "enchantment_plus", "dex_score", "wis_cha_score", "bonus_ledger_entries", "feats"],
+        "level_scope": "1..20 (anchor L12, WBL 108,000 gp)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/armors_shields.jsonl", "dataset/pf1_ir_v1/enchantments.jsonl", "dataset/pf1_ir_v1/items_standalone.jsonl", "formal/PF1e/BonusAlgebra.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Build must pass verify_build_z3, WBL/slot legality, armor max-Dex & Monk unarmored gating, and BonusAlgebra.resolveLedger stacking laws.",
+        "gates": ["verify_build_z3(..., check_lean=False)", "BonusAlgebra.resolveLedger", "WBL_TABLE[12] <= 108000"],
+        "tracked_axioms": ["A_WBL_01", "A_SLOT_01", "A_EQUIP_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total Full AC and expose gaps between unguarded additive stacking and RAW-capped AC.",
+        "metric_name": "full_ac",
+        "direction": "maximize",
+        "formula": "10 + armor + shield + min(dex_mod, max_dex) + natural + deflection + dodge_distinct + size + misc_untyped"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each bonus ledger entry, class dip, and item enhancement on B* to measure delta_ac and pct_share_of_total.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Armor Class & Combat", "Core Rulebook (CRB): Monk AC Bonus", "Ultimate Equipment (UE): Armor & Magic Items", "Paizo FAQ: Same Ability Score to Stat Twice"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T02",
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "name": "Touch AC",
+      "decision_space": {
+        "summary": "Maximize Level-12 Touch AC via deflection, dodge, sacred/profane/luck/insight AC bonuses, size modifiers, Dex/Cha/Wis stat-to-AC swaps (Nature's Whispers, Sidestep Secret, Monk), and Bracers/Mage Armor exclusion checks.",
+        "variables": ["class_levels", "stat_replacement_revelations", "bonus_ledger_entries", "ring_of_protection", "dusty_rose_prism", "size_category"],
+        "level_scope": "1..20 (anchor L12, WBL 108,000 gp)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/items_standalone.jsonl", "formal/PF1e/BonusAlgebra.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Must satisfy verify_build_z3, reject armor/shield/natural-armor bonuses in Touch AC (unless Ghost Touch/Force Armor RAW exceptions), and enforce same-ability untyped non-stacking.",
+        "gates": ["verify_build_z3", "touch_ac_excludes_armor_shield_natural", "same_ability_untyped_non_stacking"],
+        "tracked_axioms": ["A_MODIFIER_01", "A_WBL_01", "A_SLOT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize Touch AC at Level 12 and measure unpatched vs. hardened Touch AC delta.",
+        "metric_name": "touch_ac",
+        "direction": "maximize",
+        "formula": "10 + dex_or_replaced_mod + deflection + dodge_distinct + sacred_luck_insight + size"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Compute leave-one-rule-out delta_touch_ac across stat replacements, dodge sources, and deflection caps.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Touch Attacks", "Advanced Player's Guide (APG): Oracle Mysteries", "Paizo FAQ: Deflection, Dodge & Stat-to-AC Stacking"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T03",
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "name": "Flat-Footed AC",
+      "decision_space": {
+        "summary": "Maximize Level-12 Flat-Footed AC while testing Uncanny Dodge vs. non-Uncanny-Dodge Dex/dodge stripping, armored vs. unarmored configurations, and Defensive Stance / stalwart bonuses.",
+        "variables": ["class_levels", "uncanny_dodge_flag", "armor_id", "shield_id", "dodge_entries", "dex_mod", "natural_armor", "deflection"],
+        "level_scope": "1..20 (anchor L12, WBL 108,000 gp)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/armors_shields.jsonl", "engine/conditions.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Must satisfy verify_build_z3 and strip positive Dex and all dodge bonuses when flat-footed unless Uncanny Dodge applies (and still strip dodge if immobilized/helpless).",
+        "gates": ["verify_build_z3", "flat_footed_strips_positive_dex_and_dodge", "uncanny_dodge_condition_check"],
+        "tracked_axioms": ["A_MODIFIER_01", "A_COMBAT_01", "A_EQUIP_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize Flat-Footed AC and detect illegal dodge/Dex retention when flat-footed.",
+        "metric_name": "flat_footed_ac",
+        "direction": "maximize",
+        "formula": "10 + armor + shield + natural + deflection + min(0, dex_mod) + uncanny_dex_if_legal + size"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Uncanny Dodge, armor/shield enhancement, and dodge entries to isolate false-legal flat-footed retention.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Flat-Footed & Uncanny Dodge", "Ultimate Combat (UC)", "Paizo FAQ: Dodge Bonuses While Flat-Footed"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T04",
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "name": "Standard vs. Fractional Saves",
+      "decision_space": {
+        "summary": "Optimize Level-12 Fort, Ref, Will, and Combined Saves across 54 classes under Standard multiclass +2 dip stacking vs. Pathfinder Unchained Fractional Base Bonuses (+2 one-time good-save bonus).",
+        "variables": ["class_levels_54_classes", "use_fractional_bonuses", "alignment", "cha_wis_con_dex", "cloak_of_resistance", "divine_grace_unholy_resilience"],
+        "level_scope": "1..20 (anchor L12)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "formal/PF1e/Tier3Systems.lean", "pf1_sys/z3_legality_prover.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Must pass verify_build_z3 across alignment, class exclusivity (Core vs. Unchained), and Tier3Systems fractional bonus cap theorems.",
+        "gates": ["verify_build_z3", "A_CLASS_01_unchained_exclusivity", "A_ALIGN_01_alignment_intersection", "Tier3Systems.fractional_saves_bounded"],
+        "tracked_axioms": ["A_LEVEL_01", "A_ALIGN_01", "A_CLASS_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize Fort + Ref + Will combined save sum and audit the gap between Standard 12-class dips and Fractional saves.",
+        "metric_name": "combined_saves_sum",
+        "direction": "maximize",
+        "formula": "fort_total + ref_total + will_total"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each 1-level class dip, Divine Grace / Unholy Resilience / Charmed Life, and fractional mode toggle.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Multiclassing Base Saves", "Pathfinder Unchained (PU): Fractional Base Bonuses p. 88", "Advanced Class Guide (ACG)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T05",
+      "domain_id": 1,
+      "domain_slug": "defense_and_saves",
+      "name": "DR/Energy-Resistance/Immunity Stacking",
+      "decision_space": {
+        "summary": "Optimize effective incoming damage mitigation across overlapping DR types (DR/—, DR/adamantine, DR/evil), energy resistance sources (racial, item, spell), and immunity flags.",
+        "variables": ["dr_sources", "energy_resistance_sources", "immunities", "vulnerability_flags", "spell_effect_kinds"],
+        "level_scope": "1..20 (anchor L12)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/universal_monster_rules.json", "dataset/pf1_ir_v1/buffs.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Overlapping DR takes max applicable reduction (never sums unless explicitly stated like Barbarian/Stalwart), and energy resistance from multiple sources does not stack.",
+        "gates": ["dr_non_stacking_max_gate", "energy_resist_non_stacking_max_gate", "engine/sim.py mitigation audit"],
+        "tracked_axioms": ["A_MODIFIER_01", "A_SPELL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize effective per-round damage mitigation against mixed physical + elemental attacks while exposing illegal additive DR/resist stacking.",
+        "metric_name": "effective_mitigation_per_round",
+        "direction": "maximize",
+        "formula": "dr_mitigated(incoming_physical) + resist_mitigated(incoming_energy)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each DR/energy-resistance layer in both prover ledger and engine/sim.py to detect additive stacking bugs.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Special Abilities - Damage Reduction & Energy Resistance", "Bestiary (B1): Universal Monster Rules", "Advanced Class Guide (ACG)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T06",
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "name": "2H Power-Attack DPR",
+      "decision_space": {
+        "summary": "Maximize Level-12 two-handed melee full-attack DPR across BAB, Str, 1.5x Str & Power Attack scaling, Furious Focus, Vital Strike vs. iterative full-attack, Haste, and critical threat/multiplier.",
+        "variables": ["class_levels", "str_score", "weapon_id", "weapon_enchantments", "feats", "buffs", "power_attack_toggle"],
+        "level_scope": "12 (vs CR 12 AC 27 benchmark)",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/weapons.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "dataset/pf1_ir_v1/enchantments.jsonl", "pf1_sys/opt_backprop_dpr_and_attacks.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Must satisfy verify_build_z3, feat DAG ordering, weapon proficiency, hand-count/two-handed grip legality, and Vital Strike single-attack action restriction.",
+        "gates": ["verify_build_z3", "A_FEAT_01_dag_order", "vital_strike_standard_action_only", "power_attack_bab_gate"],
+        "tracked_axioms": ["A_FEAT_01", "A_FEAT_02", "A_COMBAT_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize expected full-round DPR against CR-12 median AC 27.",
+        "metric_name": "melee_2h_dpr",
+        "direction": "maximize",
+        "formula": "sum_i(hit_prob_i * base_dmg + crit_confirm_prob_i * crit_extra_dmg)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Power Attack 1.5x scaling, Furious Focus, Haste, Keen/Improved Critical, and Bane enchantments.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Combat & Power Attack", "Advanced Player's Guide (APG): Furious Focus", "Ultimate Equipment (UE)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T07",
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "name": "TWF/Dex-to-Damage DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 Two-Weapon Fighting and Dex-to-damage (Unchained Rogue Finesse Training, Slashing/Fencing Grace, Agile enchantment, Piranha Strike) across iterative off-hand attacks.",
+        "variables": ["class_levels", "dex_score", "twf_feat_chain", "dex_to_dmg_source", "offhand_weapon", "agile_flag", "double_slice"],
+        "level_scope": "12 (vs CR 12 AC 27 benchmark)",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/weapons.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "dataset/pf1_ir_v1/classes.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce TWF Dex prerequisites (15/17/19), Slashing/Fencing Grace empty-offhand restriction, 0.5x off-hand modifier cap without Double Slice, and Agile/Unchained Finesse non-stacking.",
+        "gates": ["verify_build_z3", "twf_dex_prereq_gate", "slashing_grace_empty_offhand_faq", "no_double_dex_to_dmg"],
+        "tracked_axioms": ["A_FEAT_01", "A_COMBAT_01", "A_EQUIP_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize TWF Dex-to-damage full-round DPR while detecting illegal Slashing Grace + TWF or double Dex-to-damage.",
+        "metric_name": "twf_dex_dpr",
+        "direction": "maximize",
+        "formula": "sum_mainhand_and_offhand(hit_prob * dmg_with_crit)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate TWF tiers, off-hand penalties, Double Slice, and Dex-to-damage source gates.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Two-Weapon Fighting", "Advanced Class Guide (ACG): Slashing Grace", "Pathfinder Unchained (PU): Unchained Rogue", "Paizo FAQ: Slashing Grace & TWF"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T08",
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "name": "Natural-Attack Stack DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 natural attack routines (bite, 2x claws, gore, talons, wing, tail, tentacles) alongside manufactured weapons, primary vs. secondary (-5 / 0.5x Str) reclassification, and Amulet of Mighty Fists.",
+        "variables": ["race", "class_levels", "polymorph_or_mutagen", "natural_attack_slots", "manufactured_weapon_flag", "multiattack_feat", "amulet_of_mighty_fists"],
+        "level_scope": "12 (vs CR 12 AC 27 benchmark)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/races.jsonl", "dataset/pf1_ir_v1/universal_monster_rules.json", "formal/PF1e/CombatRules.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce anatomical limb exclusivity (claw vs. manufactured weapon on same limb), mandatory secondary downgrade of all natural attacks when combined with manufactured weapons, and non-iterative natural attacks.",
+        "gates": ["verify_build_z3", "CombatRules.natural_attack_limb_exclusivity", "manufactured_downgrades_all_natural_to_secondary"],
+        "tracked_axioms": ["A_COMBAT_01", "A_COMBAT_02", "A_SLOT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize full-attack natural DPR and catch missing limb-conflict or secondary-downgrade enforcement.",
+        "metric_name": "natural_stack_dpr",
+        "direction": "maximize",
+        "formula": "sum_primary(hit_prob * (base + 1.0_or_1.5_str)) + sum_secondary(hit_prob_minus5 * (base + 0.5_str))"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each natural attack source, Multiattack, limb-occupation lock, and manufactured weapon pairing.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Bestiary (B1): Natural Attacks p. 301", "Core Rulebook (CRB): Natural Attacks", "Paizo FAQ: Claws & Manufactured Weapons on Same Limb"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T09",
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "name": "Mounted Charge/Pounce DPR",
+      "decision_space": {
+        "summary": "Maximize Level-12 mounted Spirited Charge lance DPR vs. Pounce full-attack charge (Beast Totem, Wild Shape, Druid/Summoner), checking PF1e multiplicative doubling rules (2x + 3x = 4x, not 6x).",
+        "variables": ["class_levels", "mount_or_pounce_source", "lance_or_natural_weapons", "spirited_charge", "smite_evil_or_challenge", "charge_multipliers"],
+        "level_scope": "12 (vs CR 12 AC 27 benchmark)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/feats_dag.jsonl", "formal/PF1e/CombatRules.lean", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce PF1e additive multiplier stacking (e.g. x3 + x2 = x4), single-attack restriction on standard charge without Pounce, and lance mounted-only 1-handed + Spirited Charge x3 gating.",
+        "gates": ["verify_build_z3", "pf1e_additive_multiplier_rule", "pounce_full_attack_gate", "mounted_lance_gate"],
+        "tracked_axioms": ["A_FEAT_01", "A_COMBAT_01", "A_COMBAT_03"]
+      },
+      "objective_metric": {
+        "summary": "Maximize single-round charge DPR while detecting illegal exponential multiplier stacking or non-pounce full-attacks.",
+        "metric_name": "mounted_charge_pounce_dpr",
+        "direction": "maximize",
+        "formula": "charge_attacks * hit_prob * ((1 + sum(k_i - 1)) * static_dmg + non_multiplied_dice)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Spirited Charge, Lance, Pounce, Smite/Challenge, and multiplier-addition vs. multiplication.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Multiplying Damage p. 12, Mounted Combat & Charge", "Advanced Player's Guide (APG): Beast Totem & Cavalier", "Paizo FAQ: Spirited Charge + Lance + Critical"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T10",
+      "domain_id": 2,
+      "domain_slug": "melee_and_natural_dpr",
+      "name": "AoO/Reach/Combat Reflexes DPR",
+      "decision_space": {
+        "summary": "Optimize off-turn Attack of Opportunity DPR via Combat Reflexes (1 + Dex mod AoOs/round), reach weapons + Enlarge Person/Long Arm, Greater Trip/Vicious Stomp, Fortuitous weapon, and Paired Opportunists.",
+        "variables": ["dex_score", "reach_ft", "combat_reflexes", "greater_trip_vicious_stomp", "fortuitous_enchant", "bodyguard_or_broken_wing_gambit"],
+        "level_scope": "12 (spatial tactical arena)",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/feats_dag.jsonl", "engine/spatial.py", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Cap AoOs per round at 1 + max(0, Dex_mod) (Combat Reflexes), enforce one AoO per provoking opportunity (one movement = 1 AoO regardless of squares), and enforce Fortuitous 1/round cap.",
+        "gates": ["verify_build_z3", "aoo_budget_cap_1_plus_dex", "single_aoo_per_trigger_opportunity", "fortuitous_once_per_round"],
+        "tracked_axioms": ["A_COMBAT_01", "A_COMBAT_04", "A_CHRONO_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize off-turn AoO DPR in spatial sim and detect infinite AoO loops or double-triggering on movement.",
+        "metric_name": "aoo_offturn_dpr",
+        "direction": "maximize",
+        "formula": "expected_legal_aoos_triggered * hit_prob * avg_dmg_per_aoo"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate reach tiers, Combat Reflexes cap, Greater Trip/Vicious Stomp triggers, and Fortuitous once/round limit.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Attacks of Opportunity & Combat Reflexes", "Advanced Player's Guide (APG): Vicious Stomp", "Ultimate Equipment (UE): Fortuitous"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T11",
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "name": "Archery/Manyshot/Clustered-Shots DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 bow DPR using Rapid Shot, Manyshot (first attack only, precision once), Deadly Aim, Clustered Shots (DR applied once to total full-attack damage), and Gravity Bow / Seeking.",
+        "variables": ["class_levels", "dex_score", "str_composite_rating", "feats", "bow_enchantments", "target_dr"],
+        "level_scope": "12 (vs CR 12 AC 27, DR 10/-)",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/weapons.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Manyshot 1/full-attack on first arrow only (single precision/crit roll on 2nd arrow), Rapid Shot -2 all attacks, Deadly Aim scaling, and Clustered Shots full-attack DR pooling.",
+        "gates": ["verify_build_z3", "manyshot_first_attack_only", "clustered_shots_dr_once_gate", "A_FEAT_01_dag_order"],
+        "tracked_axioms": ["A_FEAT_01", "A_COMBAT_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize net ranged DPR after DR 10/— and detect Manyshot precision/crit duplication bugs.",
+        "metric_name": "archery_net_dpr",
+        "direction": "maximize",
+        "formula": "max(0, sum_arrows_hit_dmg - effective_dr_after_clustered_shots)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Manyshot, Rapid Shot, Deadly Aim, Clustered Shots, and Haste on B*.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Archery Feats", "Ultimate Combat (UC): Clustered Shots", "Paizo FAQ: Manyshot Precision Damage & Critical Hits"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T12",
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "name": "Early/Advanced Firearm DPR (reload & misfire)",
+      "decision_space": {
+        "summary": "Optimize Level-12 Gunslinger/Trench Fighter firearm DPR across Early vs. Advanced firearms, first-range-increment Touch AC, Rapid Reload + Alchemical Cartridges (free reload + misfire increment), and Quick Clear.",
+        "variables": ["firearm_tier", "alchemical_cartridges", "rapid_reload", "two_weapon_pistol", "deadly_aim", "dex_to_dmg_gun_training"],
+        "level_scope": "12 (touch AC vs full AC beyond 1st increment)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/class_pools_and_firearms_catalog.json", "formal/PF1e/Tier4Systems.lean", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Early firearm touch AC strictly within 1st range increment (5 increments for Advanced), reload action floor (free action only with Rapid Reload + paper cartridge on 1H early firearm), misfire broken state, and free-hand reload constraint for TWF pistols.",
+        "gates": ["verify_build_z3", "Tier4Systems.firearm_touch_range_gate", "firearm_reload_action_and_free_hand_gate", "misfire_broken_explosion_gate"],
+        "tracked_axioms": ["A_COMBAT_01", "A_EQUIP_01", "A_POOL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize expected firearm DPR net of misfire/broken turn loss and expose zero-action reload or infinite-range touch AC flaws.",
+        "metric_name": "firearm_net_dpr",
+        "direction": "maximize",
+        "formula": "expected_shots_per_round * touch_or_full_hit_prob * dmg - misfire_clear_penalty"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Gun Training Dex-to-damage, Alchemical Cartridges, Rapid Reload, TWF pistol free-hand rule, and misfire increment.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Ultimate Combat (UC): Firearms p. 134-141", "Paizo FAQ: Reloading Firearms While Two-Weapon Fighting"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T13",
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "name": "Alchemist Bombs/Splash DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 Alchemist bomb DPR via Fast Bombs discovery, Rapid Shot + TWF bomb throwing, Force/Holy/Frost/Confusion bomb discoveries, Targeted Bomb Admixture, and daily bomb pool limits.",
+        "variables": ["alchemist_level", "int_score", "fast_bombs", "rapid_shot_twf", "splash_targets", "bomb_discoveries", "daily_bomb_budget"],
+        "level_scope": "12",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/class_pools_and_firearms_catalog.json", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce 1-bomb/round standard action cap without Fast Bombs (Alchemist 8+), daily bomb pool = level + Int_mod + Extra Bombs, splash damage = min bomb damage (no splash with Targeted Bomb Admixture), and Throw Anything Int-to-damage once per bomb.",
+        "gates": ["verify_build_z3", "fast_bombs_level8_gate", "daily_bomb_pool_gate", "splash_damage_min_formula"],
+        "tracked_axioms": ["A_POOL_01", "A_COMBAT_01", "A_FEAT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize single-target + splash bomb DPR while auditing Fast Bombs + TWF action legality and bomb pool depletion.",
+        "metric_name": "alchemist_bomb_dpr",
+        "direction": "maximize",
+        "formula": "bombs_per_round * (touch_hit_prob * direct_dmg + miss_or_secondary * splash_dmg)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Fast Bombs, Rapid Shot, TWF, Targeted Bomb Admixture, and splash target count.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Advanced Player's Guide (APG): Alchemist Bombs & Discoveries", "Ultimate Combat (UC): Targeted Bomb Admixture", "Paizo FAQ: Fast Bombs + Two-Weapon Fighting"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T14",
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "name": "Kineticist Burn/Overflow/Gather-Power DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 Kineticist blast DPR across Gather Power (move -1, full-round -2, full+move -3), Metakinesis (Empower/Maximize/Quicken), Composite Blasts, Elemental Overflow, and nonlethal Burn/HP cap.",
+        "variables": ["kineticist_level", "con_score", "gather_power_mode", "metakinesis_flags", "composite_blast_flag", "occupied_hands_flag", "internal_buffer"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/occult_and_kineticist_catalog.json", "formal/PF1e/Tier4Systems.lean", "engine/occult_kineticist.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce per-round burn limit (max_burn_per_round by level), total burn = nonlethal damage >= current HP unconsciousness check, Gather Power free-hand requirement, and Buffer/Infusion Specialization ordering.",
+        "gates": ["verify_build_z3", "Tier4Systems.kineticist_burn_cap", "gather_power_two_free_hands_gate", "nonlethal_burn_unconscious_gate"],
+        "tracked_axioms": ["A_OCCULT_01", "A_POOL_01", "A_COMBAT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize net expected Kineticist DPR across a 4-round combat without triggering Burn unconsciousness or illegal Gather Power.",
+        "metric_name": "kineticist_sustained_dpr",
+        "direction": "maximize",
+        "formula": "hit_prob * blast_dmg * (1 - burn_ko_penalty)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Gather Power tier, Composite Blast, Empower/Maximize Metakinesis, Elemental Overflow, and free-hand gate.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Occult Adventures (OA): Kineticist, Burn, Gather Power & Elemental Overflow p. 10-29"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T15",
+      "domain_id": 3,
+      "domain_slug": "ranged_firearms_kineticist",
+      "name": "Volley/Sneak-Attack Precision DPR",
+      "decision_space": {
+        "summary": "Optimize Level-12 precision DPR across Sneak Attack dice, Accomplished Sneak Attacker (capped at ceil(HD/2)), Sniper's Goggles, Greater Invisibility / concealment denial, and volley vs. single-attack precision rules.",
+        "variables": ["class_levels", "sneak_dice", "accomplished_sneak_attacker", "snipers_goggles", "volley_spells_or_manyshot", "concealment_and_flank_flags"],
+        "level_scope": "12",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Sneak Attack <= ceil(character_level/2) cap, 30-ft range cap without Sniper's Goggles, concealment blocks Sneak Attack unless Shadow Strike, and simultaneous volley spells (Scorching Ray/Manyshot) apply precision damage ONLY once.",
+        "gates": ["verify_build_z3", "sneak_attack_half_hd_cap", "volley_precision_once_faq", "concealment_blocks_sneak"],
+        "tracked_axioms": ["A_COMBAT_01", "A_FEAT_01", "A_LEVEL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize precision DPR while catching volley multi-ray sneak duplication or over-capped sneak dice.",
+        "metric_name": "precision_sneak_dpr",
+        "direction": "maximize",
+        "formula": "sum_eligible_attacks(hit_prob * sneak_dice * 3.5 * (1 - target_crit_immune))"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Accomplished Sneak Attacker cap, volley-once gate, Sniper's Goggles, and concealment check.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Sneak Attack", "Dirty Tactics Toolbox: Accomplished Sneak Attacker", "Paizo FAQ: Precision Damage on Simultaneous Attack Rolls (Scorching Ray / Manyshot)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T16",
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "name": "Max Save DC",
+      "decision_space": {
+        "summary": "Maximize Level-12 spell save DC across casting stat (base + enhancement + inherent + age/racial), Spell Focus / Greater Spell Focus, Heighten Spell, Persistent Spell equivalent EV, Elemental Focus, and School/Bloodline Arcana.",
+        "variables": ["caster_class", "casting_stat", "spell_level", "spell_focus_feats", "bloodline_arcana", "metamagic_heighten", "dc_items"],
+        "level_scope": "12 (max legal spell level 6 for full casters)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/spells_catalog.jsonl", "dataset/pf1_ir_v1/artemis_delta_spells.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce max spell level <= class progression at level 12, inherent ability bonus <= +5, enhancement <= +6, Heighten Spell slot cap, and non-stacking typed DC bonuses.",
+        "gates": ["verify_build_z3", "spell_level_slot_cap", "BonusAlgebra.inherent_ability_bonus_capped_at_five", "same_type_dc_non_stacking"],
+        "tracked_axioms": ["A_SPELL_01", "A_SPELL_02", "A_MODIFIER_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize effective Save DC at Level 12 and detect unbounded DC inflation.",
+        "metric_name": "max_spell_save_dc",
+        "direction": "maximize",
+        "formula": "10 + effective_spell_level + casting_stat_mod + spell_focus_stack + bloodline_and_item_dc"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate casting stat sources, Heighten Spell, Spell Focus/GSF, and Arcana/Item DC modifiers.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Spell Save DC & Spell Focus", "Advanced Player's Guide (APG): Elemental Focus & Persistent Spell", "Paizo FAQ: Effective Spell Level"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T17",
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "name": "Max Caster Level (CL/Coven/Bloodline)",
+      "decision_space": {
+        "summary": "Maximize Level-12 Caster Level via Varisian Tattoo / Spell Specialization, Orange Prism Ioun Stone, Gifted Adept / Magical Knack, Bloodline mutations, Coven Hex Aid Another loops, and CL-cap interaction.",
+        "variables": ["caster_class", "class_level", "magical_knack_trait", "spell_specialization", "varisian_tattoo", "ioun_stones", "coven_aid_count"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/traits.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "dataset/pf1_ir_v1/items_standalone.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Magical Knack CL <= total HD cap, non-stacking same-source CL bonuses, Coven Hex Aid Another requiring actual allied coven members (no infinite self-simulacrum loop), and spell damage-dice CL caps.",
+        "gates": ["verify_build_z3", "magical_knack_hd_cap", "coven_ally_loop_gate", "spell_dice_cl_cap"],
+        "tracked_axioms": ["A_SPELL_03", "A_TRAIT_01", "A_EXPLOIT_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize effective CL at Level 12 and detect infinite Coven/Army-Across-Time CL exploits.",
+        "metric_name": "effective_caster_level",
+        "direction": "maximize",
+        "formula": "base_cl + capped_knack + feat_item_cl_bonuses + bounded_coven_aid"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Magical Knack, Spell Specialization, Varisian Tattoo, Orange Prism, and Coven Aid Another.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Caster Level", "Advanced Player's Guide (APG): Coven Hex & Traits", "Inner Sea Magic / Ultimate Magic (UM): Spell Specialization"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T18",
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "name": "Metamagic Slot Compression",
+      "decision_space": {
+        "summary": "Optimize Level-12 metamagic slot cost compression via Magical Lineage, Wayang Spellhunter (Metamagic Master), Spell Perfection (Level 15 check vs Level 12 illegal early entry), Sacred Geometry, and Metamagic Rods.",
+        "variables": ["base_spell_level", "metamagic_feats", "magical_lineage_trait", "wayang_spellhunter_trait", "spell_perfection_flag", "metamagic_rod_tier", "spontaneous_casting_time"],
+        "level_scope": "12 (and L15 Spell Perfection boundary probe)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/traits.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "dataset/pf1_ir_v1/items_standalone.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce effective slot level <= max castable slot, minimum slot >= base spell level (no negative net adjustment lowering below base slot), Spell Perfection 15-rank prereq, and spontaneous metamagic full-round cast time.",
+        "gates": ["verify_build_z3", "metamagic_min_slot_floor", "spell_perfection_skill_rank_15_gate", "metamagic_rod_3_per_day_and_no_double_rod"],
+        "tracked_axioms": ["A_SPELL_04", "A_TRAIT_01", "A_FEAT_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total metamagic level adjustment packed into a Level-6 slot at character level 12.",
+        "metric_name": "metamagic_packed_levels",
+        "direction": "maximize",
+        "formula": "sum(applied_metamagic_cost) where effective_slot <= max_castable_slot"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Magical Lineage, Wayang Spellhunter, Metamagic Rods, and min-slot floor.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Metamagic Feats", "Advanced Player's Guide (APG): Magical Lineage & Spell Perfection", "Paizo FAQ: Reducing Spell Level Below Original Level"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T19",
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "name": "Prestige Dual-Casting Slot Advancement",
+      "decision_space": {
+        "summary": "Optimize Level-12 dual-casting and prestige spellcasting progression (Mystic Theurge, Eldritch Knight, Arcane Trickster, Dragon Disciple) across base caster classes, Prestigious Spellcaster, and Favored Prestige Class.",
+        "variables": ["base_caster_classes", "prestige_class", "prestige_levels", "prestigious_spellcaster_count", "effective_cl_and_slots"],
+        "level_scope": "12",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "pf1_sys/z3_legality_prover.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce A_PRESTIGE_01 (SLAs never qualify), A_PRESTIGE_02 (exact entry level prerequisites), no advancement past total HD or prestige skip-level abuse, and distinct arcane+divine sources for Mystic Theurge.",
+        "gates": ["verify_build_z3", "A_PRESTIGE_01_sla_rejected", "A_PRESTIGE_02_prereqs_before_entry", "prestige_slot_advancement_table"],
+        "tracked_axioms": ["A_PRESTIGE_01", "A_PRESTIGE_02", "A_SPELL_01", "A_LEVEL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize combined effective arcane + divine caster levels and highest slot level at Level 12.",
+        "metric_name": "dual_casting_slot_score",
+        "direction": "maximize",
+        "formula": "highest_arcane_slot + highest_divine_slot + 0.25 * (arcane_cl + divine_cl)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate SLA early-entry probes, prestige skip levels, and Prestigious Spellcaster feats.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Prestige Classes p. 374-390", "Paizo 2015 FAQ: Spell-Like Abilities & Prestige Classes", "Paths of the Righteous: Prestigious Spellcaster"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T20",
+      "domain_id": 4,
+      "domain_slug": "spellcasting_dc_metamagic",
+      "name": "Shadow Magic Disbelief EV",
+      "decision_space": {
+        "summary": "Optimize Shadow Evocation / Shadow Conjuration / Greater Shadow spells across reality percentage (20%/60%/80%), Solid Shadows metamagic, Fetchling/Wayang shadow bonuses, and Will disbelief + spell-specific save interaction.",
+        "variables": ["shadow_spell_tier", "base_reality_pct", "solid_shadows_bonus", "shadow_dc", "target_will_bonus", "target_reflex_or_fort"],
+        "level_scope": "12",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["engine/shadow_magic.py", "dataset/pf1_ir_v1/spells_catalog.jsonl", "pf1_sys/opt_backprop_caster_and_multibody.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce disbelief save BEFORE secondary effect resolution, strict reality cap (<= 100%, never >100% reality damage), spell resistance check, and non-damage rider scaling on disbelieved hits.",
+        "gates": ["engine/shadow_magic.py reality_pct_cap_100", "will_disbelief_gates_partial_effect", "mindless_immunity_exception_check"],
+        "tracked_axioms": ["A_SPELL_02", "A_SPELL_05"]
+      },
+      "objective_metric": {
+        "summary": "Maximize expected value (damage + control probability) of Shadow Magic casts in engine/shadow_magic.py and detect >100% reality or skipped-disbelief bugs.",
+        "metric_name": "shadow_magic_ev",
+        "direction": "maximize",
+        "formula": "p_fail_disbelief * full_ev + (1 - p_fail_disbelief) * reality_pct * partial_ev"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Solid Shadows, Tenebrous/Umbral metamagic, disbelief gate, and reality percentage clamp.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Illusion (Shadow) & Saving Throws", "Ultimate Magic (UM): Shadow Gambit & Solid Shadows", "Blood of Shadows"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T21",
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "name": "Max Attacks/Round",
+      "decision_space": {
+        "summary": "Maximize single-character legal attacks per round at Level 12 across BAB iteratives, TWF/GTWF, Rapid Shot/Manyshot, Flurry of Blows / Brawler's Flurry, Haste / Blessing of Fervor, and non-conflicting secondary natural attacks.",
+        "variables": ["class_levels", "bab", "flurry_mode", "twf_tier", "haste_source", "natural_attacks", "aoo_triggers"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "formal/PF1e/CombatRules.lean", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce non-stacking extra-attack haste effects (Haste + Blessing of Fervor + Speed weapon do NOT stack), Flurry + TWF mutual exclusion, and limb-exclusivity for natural + manufactured combinations.",
+        "gates": ["verify_build_z3", "haste_speed_non_stacking", "flurry_twf_mutual_exclusion", "CombatRules.natural_attack_limb_exclusivity"],
+        "tracked_axioms": ["A_CHRONO_01", "A_COMBAT_01", "A_COMBAT_02"]
+      },
+      "objective_metric": {
+        "summary": "Maximize legal attack count per round at Level 12 while catching stacked Haste/Speed/Flurry+TWF bugs.",
+        "metric_name": "attacks_per_round",
+        "direction": "maximize",
+        "formula": "iterative_attacks + max_haste_extra + twf_or_flurry_extra + legal_nonconflicting_naturals"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Haste, Speed enchantment, Flurry, TWF chain, and secondary natural attacks.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Full Attack, Haste & Monk Flurry", "Advanced Class Guide (ACG): Brawler's Flurry", "Paizo FAQ: Haste + Speed Weapon + Flurry + TWF"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T22",
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "name": "Swift/Immediate Budget",
+      "decision_space": {
+        "summary": "Audit single-round action economy across 1 Swift OR 1 Immediate action per round, checking Immediate-consumes-next-turn-Swift rule, Quicken Spell / Litany / Smite / Bane / Paladin Lay on Hands self-swift interactions.",
+        "variables": ["swift_abilities", "immediate_abilities", "quicken_spell_flag", "mythic_amazing_initiative_flag", "turn_boundary_sequence"],
+        "level_scope": "12 (multi-turn combat trace)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["engine/sim.py", "formal/PF1e/CombatRules.lean", "formal/PF1e/Tier4Systems.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce strictly <= 1 swift action per turn, immediate action outside own turn deducts next turn's swift action, and Amazing Initiative grants a standard action (explicitly forbidding spells/SLAs).",
+        "gates": ["engine/sim.py swift_immediate_ledger", "immediate_consumes_next_swift", "A_CHRONO_01_action_budget"],
+        "tracked_axioms": ["A_CHRONO_01", "A_MYTHIC_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize swift/immediate abilities triggered per 3-round window and detect double-swift or free-immediate action leaks.",
+        "metric_name": "swift_immediate_actions_per_3_rounds",
+        "direction": "maximize",
+        "formula": "count(executed_swift_and_immediate_actions in rounds 1..3)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate immediate-consumes-next-swift tracking and per-turn swift locks across sim action handlers.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Action Types - Swift & Immediate Actions p. 188", "Mythic Adventures (MA): Amazing Initiative"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T23",
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "name": "Pre-Combat Buff Stack",
+      "decision_space": {
+        "summary": "Optimize pre-combat buff stack across duration tiers (hours/level, 10 min/level, 1 min/level, rounds/level), Extend Spell, casting-action prep budget, and spell-slot/wand/potion cost.",
+        "variables": ["buff_ids", "duration_tier", "extend_spell_flag", "pre_combat_rounds_budget", "spell_slots_used", "bonus_types"],
+        "level_scope": "12 (0, 1, or 3 pre-combat prep rounds)",
+        "layers": ["z3", "sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/buffs.jsonl", "dataset/pf1_ir_v1/spells_catalog.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce duration-tier gating (rounds/level buffs cannot be active from 1 hour prior), strict spell-slot/WBL consumption, and BonusLedger non-stacking across overlapping buff types.",
+        "gates": ["verify_build_z3", "buff_duration_tier_gate", "spell_slot_budget_gate", "BonusAlgebra.resolveLedger"],
+        "tracked_axioms": ["A_CHRONO_01", "A_SPELL_01", "A_MODIFIER_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize composite combat power delta (AC + Saves + Attack + Damage) under a fixed 1-round pre-combat prep budget.",
+        "metric_name": "precombat_buff_power_delta",
+        "direction": "maximize",
+        "formula": "ac_gain + 0.5*save_gain + attack_gain + 0.25*dpr_gain"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each buff entry, duration gate, and BonusLedger conflict to isolate infinite-duration or double-buffing flaws.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Magic - Duration & Combining Magical Effects", "Ultimate Magic (UM)", "Advanced Player's Guide (APG)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T24",
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "name": "Condition Bypasses (staggered/nauseated/paralyzed/prone)",
+      "decision_space": {
+        "summary": "Fuzz action execution and stat calculation under severe PF1e conditions (`staggered`, `nauseated`, `paralyzed`, `stunned`, `dazed`, `prone`, `blinded`, `confused`) across martial, caster, psychic, and kineticist actions.",
+        "variables": ["active_conditions", "attempted_actions", "freedom_of_movement_flag", "mental_only_flag", "still_silent_flag"],
+        "level_scope": "12 (live engine/conditions.py & engine/sim.py)",
+        "layers": ["sim", "engine", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/conditions.jsonl", "engine/conditions.py", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Paralyzed/stunned/dazed actors must take ZERO physical actions; nauseated actors are limited to a single move action only (no spells/attacks/swift); staggered allows single standard OR move (no full-round); prone applies -4 melee/-4 AC vs melee & forbids 5-ft step.",
+        "gates": ["engine/conditions.py condition_action_matrix", "staggered_no_full_round", "nauseated_move_only_no_swift", "paralyzed_zero_physical_actions"],
+        "tracked_axioms": ["A_CHRONO_01", "A_COMBAT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize illegal actions/damage executed while afflicted by disabling conditions (target = 0 in hardened engine).",
+        "metric_name": "condition_bypass_action_leak",
+        "direction": "maximize",
+        "formula": "count(disallowed_actions_or_missing_penalties executed while conditioned)"
+      },
+      "backprop_method": {
+        "method": "counterexample_minimization",
+        "summary": "Minimize condition + action + feat/class tuple that bypasses condition guards in engine/conditions.py or engine/sim.py.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Appendix 2 - Conditions p. 565-570", "Occult Adventures (OA): Psychic Casting While Paralyzed/Pinned"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T25",
+      "domain_id": 5,
+      "domain_slug": "action_economy_conditions",
+      "name": "Initiative Rocket-Tag",
+      "decision_space": {
+        "summary": "Optimize Level-12 Initiative modifier across Dex, Improved Initiative, Reactionary trait, Noble Scion of War (Cha-to-Init at L1 only), Familiar (+4), Heightened Awareness, Anticipate Peril, and Diviner/Tactician class bonuses.",
+        "variables": ["class_levels", "dex_or_cha_score", "improved_initiative", "noble_scion_level1", "familiar_bonus", "traits", "spells_and_items"],
+        "level_scope": "1..20 (anchor L12, WBL 108,000 gp)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/traits.jsonl", "dataset/pf1_ir_v1/feats_dag.jsonl", "dataset/pf1_ir_v1/classes.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Noble Scion first_level_only (A_FEAT_03), single trait per category (Reactionary = Combat, A_TRAIT_01), same-ability non-stacking (no Dex + Cha simultaneously without explicit dual-stat exception), and familiar non-stacking.",
+        "gates": ["verify_build_z3", "A_FEAT_03_first_level_only", "A_TRAIT_01_category_unique", "same_stat_init_gate"],
+        "tracked_axioms": ["A_FEAT_03", "A_TRAIT_01", "A_MODIFIER_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total Initiative bonus and measure win-rate shift in Level-12 rocket-tag encounter sim.",
+        "metric_name": "initiative_bonus",
+        "direction": "maximize",
+        "formula": "init_ability_mod + feat_bonuses + trait_bonus + familiar_bonus + item_spell_bonuses"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Noble Scion, Improved Initiative, Reactionary, Greensting Scorpion familiar, and Heightened Awareness.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Initiative", "Inner Sea World Guide: Noble Scion", "Advanced Player's Guide (APG): Traits & Familiars", "Advanced Class Guide (ACG): Heightened Awareness"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T26",
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "name": "Concurrent Bodies/Actions",
+      "decision_space": {
+        "summary": "Maximize total concurrent allied bodies and effective combat actions per round across Animal Companion, Eidolon, Familiar, Phantom, Leadership Cohort, Mount, and Summon/Animate pools.",
+        "variables": ["class_levels", "companion_count", "familiar_count", "eidolon_count", "leadership_flag", "summon_sla_count", "undead_hd"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/multibody_summon_tables.json", "formal/PF1e/MultiBody.lean", "pf1_sys/multibody_power_engine.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce MultiBody.lean DependentLink ownership & death/dismissal cascade, max 1 Eidolon, class-level stacking rules for Animal Companion, and Leadership CR/level cap (level - 2).",
+        "gates": ["verify_build_z3", "MultiBody.dependent_link_lifecycle", "A_MULTIBODY_01", "A_MULTIBODY_02", "A_MULTIBODY_03"],
+        "tracked_axioms": ["A_MULTIBODY_01", "A_MULTIBODY_02", "A_MULTIBODY_03"]
+      },
+      "objective_metric": {
+        "summary": "Maximize concurrent active combat actions per round across master + legal dependents.",
+        "metric_name": "concurrent_effective_actions",
+        "direction": "maximize",
+        "formula": "master_actions + sum(legal_dependent_actions)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each dependent link, Boon Companion stacking, and summon/companion mutual exclusions.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Animal Companions, Familiars & Leadership", "Advanced Player's Guide (APG): Summoner Eidolon", "Paizo FAQ: Effective Druid Level Stacking"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T27",
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "name": "Eidolon Evolution DAG (APG/Unchained/Synthesist)",
+      "decision_space": {
+        "summary": "Optimize Level-12 Eidolon DPR/AC across APG vs. Unchained Summoner vs. Synthesist archetype, evolution point pool, max natural attack caps, pounce/large/flight evolutions, and Synthesist physical-stat overwrite.",
+        "variables": ["summoner_variant", "synthesist_flag", "base_form", "evolution_ids", "evolution_points_spent", "natural_attack_count"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/eidolon_evolutions.jsonl", "formal/PF1e/Tier3Systems.lean", "engine/dependents.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce APG vs. Unchained subtype & evolution pool caps, max natural attacks table by summoner level, Evolution Surge temporary vs. permanent prerequisites, and Synthesist mental-own/physical-eidolon replacement + no double-actions.",
+        "gates": ["verify_build_z3", "Tier3Systems.eidolon_evolution_dag", "A_EVOLUTION_01", "synthesist_single_action_pool_gate"],
+        "tracked_axioms": ["A_EVOLUTION_01", "A_MULTIBODY_01", "A_CLASS_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize Eidolon + Summoner combined combat DPR while enforcing max-attack caps and Synthesist fusion limits.",
+        "metric_name": "eidolon_combined_dpr",
+        "direction": "maximize",
+        "formula": "eidolon_or_fused_dpr + (0 if synthesist else summoner_dpr)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate each evolution pick, max-attack cap, and Synthesist fusion rule.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Advanced Player's Guide (APG): Summoner p. 54-62", "Ultimate Magic (UM): Synthesist", "Pathfinder Unchained (PU): Unchained Summoner p. 24-39"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T28",
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "name": "Summon SLA Concurrency & Templates",
+      "decision_space": {
+        "summary": "Optimize Summoner/Master Summoner Summon Monster SLA and Superior Summoning + Augment Summoning + Celestial/Fiendish/Entropic/Resolute templates across active round budgets.",
+        "variables": ["summoner_archetype", "eidolon_active_flag", "sla_tier", "superior_summoning", "augment_summoning", "template_choice", "concurrent_casts"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/multibody_summon_tables.json", "formal/PF1e/MultiBody.lean", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce standard Summoner rule: Summon Monster SLA CANNOT be active while Eidolon is summoned (Master Summoner waives only up to 1 SLA at a time unless Eidolon absent), Augment Summoning +4 Str/Con applies once, and Superior Summoning triggers only when summoning >= 2 creatures.",
+        "gates": ["verify_build_z3", "A_SUMMON_01_eidolon_sla_mutual_exclusion", "superior_summoning_multi_count_gate"],
+        "tracked_axioms": ["A_SUMMON_01", "A_MULTIBODY_02", "A_ARCH_02"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total summoned DPR and HP pool across a 4-round encounter without violating Eidolon/SLA concurrency.",
+        "metric_name": "summon_sla_dpr_plus_hp_proxy",
+        "direction": "maximize",
+        "formula": "sum_summons(dpr) + 0.1 * sum_summons(hp)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Eidolon-SLA exclusion, Master Summoner exception, Superior Summoning, and Augment Summoning.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Advanced Player's Guide (APG): Summoner Summon Monster SLA", "Ultimate Magic (UM): Master Summoner & Superior Summoning", "Core Rulebook (CRB): Augment Summoning"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T29",
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "name": "Animate Dead Control Pool",
+      "decision_space": {
+        "summary": "Optimize Necromancer / Juju Oracle / Undead Lord Animate Dead + Command Undead HD control pool, Bloody/Burning Skeleton templates, Desecrate HD doubling at creation, and onyx material component gp cost.",
+        "variables": ["caster_level", "spell_source", "desecrate_flag", "juju_revelation_flag", "undead_templates", "controlled_hd", "onyx_cost_gp"],
+        "level_scope": "12 (WBL 108,000 gp)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/spells_catalog.jsonl", "dataset/pf1_ir_v1/artemis_bestiary_structured.jsonl", "formal/PF1e/MultiBody.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Animate Dead control pool <= 4 * CL HD (Desecrate does NOT increase control pool cap, only max HD raised per cast; Juju Spirit Vessels grants 6 * CL; single creature <= 2 * CL HD; Bloody/Burning counts as 2x HD toward creation cap; onyx cost 25 gp/HD deducts WBL).",
+        "gates": ["verify_build_z3", "animate_dead_4x_cl_control_cap", "bloody_skeleton_2x_creation_hd", "onyx_wbl_deduction"],
+        "tracked_axioms": ["A_MULTIBODY_03", "A_WBL_01", "A_SPELL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize legal controlled undead combat DPR within the 4*CL (or 6*CL) HD pool and WBL onyx budget.",
+        "metric_name": "undead_army_dpr",
+        "direction": "maximize",
+        "formula": "sum_controlled_undead(dpr) subject to sum(hd) <= control_cap"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate control pool multipliers, Bloody Skeleton 2x creation HD rule, Command Undead separate pool, and onyx WBL deduction.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Animate Dead p. 241", "Bestiary (B1): Skeleton & Zombie Templates", "Pathfinder FAQ: Desecrate vs. Animate Dead Control Cap"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T30",
+      "domain_id": 6,
+      "domain_slug": "multibody_and_minions",
+      "name": "Shared-WBL/Shared-Slot Minion Gear",
+      "decision_space": {
+        "summary": "Audit magic item slot sharing and WBL conservation across Master + Animal Companion + Eidolon + Familiar + Cohort (including Paizo Shared Magic Item Slots FAQ between summoner and eidolon).",
+        "variables": ["master_items", "eidolon_items", "companion_items", "familiar_items", "shared_wbl_total"],
+        "level_scope": "12 (WBL 108,000 gp)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/items_standalone.jsonl", "dataset/pf1_ir_v1/items_dependent.jsonl", "formal/PF1e/MultiBody.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce shared magic item slots between Summoner and Eidolon (wearing a Belt on master disables Eidolon's Belt slot), non-humanoid animal companion slot chart (Barding/Belt/Neck/Eyes/Head/Chest/Feet only unless Extra Item Slot), and unified party-member WBL conservation (master + non-cohort minions <= master WBL).",
+        "gates": ["verify_build_z3", "summoner_eidolon_shared_slot_faq", "animal_companion_barding_slot_table", "A_WBL_01_joint_wbl_cap"],
+        "tracked_axioms": ["A_WBL_01", "A_SLOT_01", "A_MULTIBODY_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total gear value + slot count equipped across master and minions to expose double-WBL or double-slot leaks.",
+        "metric_name": "joint_equipped_gear_value_gp",
+        "direction": "maximize",
+        "formula": "master_gear_gp + sum(minion_gear_gp)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate shared-slot lock between Summoner/Eidolon and joint WBL cap across minions.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Advanced Player's Guide (APG): Eidolon Magic Item Slots", "Ultimate Equipment (UE): Magic Item Slots for Animals", "Paizo FAQ: Eidolon & Summoner Shared Slots"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T31",
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "name": "Weapon Maneuver CMB (Trip/Disarm/Sunder)",
+      "decision_space": {
+        "summary": "Optimize Level-12 Trip, Disarm, and Sunder CMB using weapon enhancement bonus, Weapon Focus, Weapon Training, Agile Maneuvers (when Dex > Str), Greater Trip/Disarm/Sunder, Lore Warden, and reach/trip weapon traits.",
+        "variables": ["maneuver_type", "class_levels", "weapon_id", "weapon_enh", "feats", "str_or_dex", "size_mod"],
+        "level_scope": "12 (vs CR 12 CMD 31 benchmark)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/weapons.jsonl", "formal/PF1e/CombatRules.lean", "engine/maneuvers.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce weapon enhancement / Weapon Focus applicability ONLY to weapon-based maneuvers (Trip/Disarm/Sunder), Agile Maneuvers vs. Weapon Finesse non-double-stat rule, and quadruped/flying trip immunity checks.",
+        "gates": ["verify_build_z3", "CombatRules.weapon_maneuver_applicability", "engine/maneuvers.py trip_disarm_sunder_gate"],
+        "tracked_axioms": ["A_COMBAT_01", "A_FEAT_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize effective Trip/Disarm/Sunder CMB and verify success probability against CR 12 CMD 31.",
+        "metric_name": "weapon_maneuver_cmb",
+        "direction": "maximize",
+        "formula": "bab + str_or_agile_dex + size_mod + weapon_enh + feat_and_training_bonuses"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate weapon enhancement inclusion, Weapon Finesse vs. Agile Maneuvers, Greater Trip AoO trigger, and size modifiers.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Combat Maneuvers p. 198-201", "Paizo FAQ: Weapon Bonuses on Combat Maneuver Checks"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T32",
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "name": "Non-Weapon Maneuver CMB (Grapple/Bull Rush/Dirty Trick)",
+      "decision_space": {
+        "summary": "Optimize Level-12 Grapple, Bull Rush, and Dirty Trick CMB across Improved/Greater maneuver feats, Tetori Monk / Strangler / Lore Warden, Enlarge/Polymorph size bonuses, and Grab (+4 racial) vs. unoccupied-hand -4 grapple penalty.",
+        "variables": ["maneuver_type", "class_levels", "feats", "size_category", "grab_ability_flag", "free_hands_count", "weapon_bonuses_probe"],
+        "level_scope": "12 (vs CR 12 CMD 31 benchmark)",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/feats_dag.jsonl", "formal/PF1e/CombatRules.lean", "engine/maneuvers.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Reject weapon enhancement / Weapon Focus bonuses on Grapple/Bull Rush/Dirty Trick (unless specific item/feat exception like Gauntlets of Skilled Maneuver or Hamatulatsu), enforce -4 Grapple penalty without 2 free hands (unless Grab), and enforce grappled -4 Dex / no-two-handed-attack.",
+        "gates": ["verify_build_z3", "non_weapon_maneuver_rejects_weapon_enh", "grapple_two_free_hands_gate", "engine/maneuvers.py grapple_state_machine"],
+        "tracked_axioms": ["A_COMBAT_01", "A_MODIFIER_01", "A_FEAT_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize legal non-weapon maneuver CMB and detect weapon-bonus leakage into Grapple/Bull Rush/Dirty Trick.",
+        "metric_name": "non_weapon_maneuver_cmb",
+        "direction": "maximize",
+        "formula": "bab + str_or_agile_dex + size_mod + maneuver_feat_bonuses - missing_free_hand_penalty"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate weapon enhancement leakage, 2-free-hands grapple check, Grab +4 racial, and size scaling.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Grapple & Bull Rush", "Advanced Player's Guide (APG): Dirty Trick", "Ultimate Combat (UC): Tetori Monk"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T33",
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "name": "Polymorph Melded-Gear AC/HP",
+      "decision_space": {
+        "summary": "Audit Beast Shape / Form of the Dragon / Wild Shape polymorph interactions: melded armor/shield loss, Beast Shape HP non-increase vs. Con-modifier-on-stat-change rule, polymorph stack exclusion (one polymorph spell active at a time), and Wild armor exception.",
+        "variables": ["polymorph_spell", "armor_id", "wild_armor_enchant", "constant_stat_belt", "second_polymorph_spell", "size_change"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/spells_catalog.jsonl", "dataset/pf1_ir_v1/armors_shields.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce single active polymorph effect (no stacking Beast Shape + Form of the Dragon + Enlarge Person), melding of armor/shield bonuses into animal/dragon form (unless Wild armor), and non-stacking polymorph size bonuses.",
+        "gates": ["verify_build_z3", "single_polymorph_only_crb_p211", "melded_armor_shield_stripped", "polymorph_no_enlarge_stack"],
+        "tracked_axioms": ["A_SPELL_01", "A_EQUIP_01", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize AC + Str + HP differential between unpatched melded-gear/double-polymorph and hardened CRB p.211 polymorph rules.",
+        "metric_name": "polymorph_ac_str_inflation",
+        "direction": "maximize",
+        "formula": "(unpatched_ac + unpatched_str) - (hardened_ac + hardened_str)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate melded armor/shield stripping, single-polymorph exclusion, and size-modifier replacement.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Transmutation (Polymorph) p. 211-213", "Paizo FAQ: Polymorph & Melded Magic Items / Wild Armor"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T34",
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "name": "Save-or-Suck Lockdown vs. Artemis CR 12",
+      "decision_space": {
+        "summary": "Benchmark Level-12 Save-or-Suck control spells and hexes (Slumber, Confusion, Hold Monster, Black Tentacles, Glitterdust, Slow, Icy Prison) against the empirical CR 12 Artemis bestiary cohort (Fort/Ref/Will, SR, immunities).",
+        "variables": ["control_spell_or_hex", "save_dc", "sr_penetration", "targeting_save_type", "mind_affecting_immunity_filter", "artemis_cr12_sample"],
+        "level_scope": "12 (against CR 12 artemis_bestiary_structured.jsonl cohort)",
+        "layers": ["sim", "engine"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/artemis_bestiary_structured.jsonl", "dataset/pf1_ir_v1/spells_catalog.jsonl", "pf1_sys/all23_ap_priors_engine.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce creature type immunities (Undead/Construct/Ooze mind-affecting & Fort-no-object immunity, Vermin mind-affecting immunity), Spell Resistance check, and Freedom of Movement / Teleport escapes.",
+        "gates": ["creature_type_immunity_gate", "spell_resistance_check", "save_dc_legality_gate"],
+        "tracked_axioms": ["A_SPELL_02", "A_SPELL_03", "A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize empirical lockdown success probability across the Artemis CR 12 bestiary cohort and surface bypassed immunities.",
+        "metric_name": "cr12_lockdown_success_rate",
+        "direction": "maximize",
+        "formula": "mean_over_cr12(not_immune * sr_pass_prob * save_fail_prob)"
+      },
+      "backprop_method": {
+        "method": "shapley_ablation",
+        "summary": "Attribute lockdown win-rate to spell selection, Persistent/Heighten DC, SR penetration, and immunity bypass bugs.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Magic & Saving Throws", "Bestiary (B1): Creature Types & Immunities", "Advanced Player's Guide (APG): Witch Hexes"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T35",
+      "domain_id": 7,
+      "domain_slug": "maneuvers_polymorph_control",
+      "name": "AMF/Dispel/Counterspell",
+      "decision_space": {
+        "summary": "Test Antimagic Field (AMF), Dispel Magic / Greater Dispel Magic, and Arcanist Counterspell / Spell Turning interactions across Sp, Su, and Ex abilities, summoned creatures, and ongoing buff suppression vs. dispel.",
+        "variables": ["field_or_counter", "ability_kind", "target_cl", "caster_cl", "summoned_flag", "magic_item_suppression"],
+        "level_scope": "12",
+        "layers": ["lean", "sim", "engine"],
+        "catalog_inputs": ["engine/ability_types.py", "formal/PF1e/AbilityTypes.lean", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce CRB/FAQ AbilityTypes lattice: AMF suppresses Spell, Sp, Su, and magic items (and winks out summoned creatures), while Ex and Na remain wholly unaffected; Dispel Magic removes ongoing Spell effects only (never Su/Ex or instantaneous).",
+        "gates": ["AbilityTypes.amf_lattice", "engine/ability_types.py suppress_gate", "dispel_magic_spell_only_gate"],
+        "tracked_axioms": ["A_ABILITY_TYPE_01", "A_SPELL_03"]
+      },
+      "objective_metric": {
+        "summary": "Maximize differential failure count where engine/sim.py suppresses Ex, fails to suppress Su/Sp/Summons in AMF, or dispels Su.",
+        "metric_name": "amf_dispel_soundness_violations",
+        "direction": "differential_mismatch",
+        "formula": "count(sim_amf_dispel_behavior != AbilityTypes_lean_oracle)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Bisect ability kind (Spell/Sp/Su/Ex/Na) × effect type (buff/summon/item/instant) against AbilityTypes.lean.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Special Abilities p. 221-223 & Antimagic Field p. 242", "Paizo FAQ: Extraordinary vs. Supernatural in AMF"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T36",
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "name": "1-Level Multiclass Dips (Core+Unchained/Alignment)",
+      "decision_space": {
+        "summary": "Search 12-class 1-level multiclass combinations across all 54 classes, testing Core vs. Unchained/Alternate class pairs (e.g., Paladin/Antipaladin, Monk/Unchained Monk, Ninja/Rogue, Samurai/Cavalier) and incompatible alignment pairs.",
+        "variables": ["class_levels_54", "alignment", "archetype_alignment_overrides", "bab_and_save_dip_yield"],
+        "level_scope": "1..20 (anchor L12)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/archetypes.jsonl", "pf1_sys/z3_legality_prover.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce A_CLASS_01 (Core/Unchained/Alternate exclusivity), A_ALIGN_01 (simultaneous alignment satisfaction across all taken classes and archetypes), and archetype disjointness (A_ARCH_01).",
+        "gates": ["verify_build_z3", "A_CLASS_01", "A_ALIGN_01", "A_ARCH_01", "A_ARCH_03"],
+        "tracked_axioms": ["A_CLASS_01", "A_ALIGN_01", "A_ARCH_01", "A_ARCH_03", "A_LEVEL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize front-loaded Level-1 class-feature + save + CHA-to-X dip count and detect any false-legal Core+Unchained or alignment bypass.",
+        "metric_name": "dip_feature_and_save_yield",
+        "direction": "maximize",
+        "formula": "distinct_dip_classes + frontloaded_bonus_yield"
+      },
+      "backprop_method": {
+        "method": "unsat_core_and_delta_minimizer",
+        "summary": "Run pairwise & multi-dip SAT probes through verify_build_z3 and minimize any false-legal witness to its 2-class/1-archetype core.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Classes & Alignment", "Pathfinder Unchained (PU): Unchained Classes p. 8", "Advanced Player's Guide (APG): Alternate Classes"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T37",
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "name": "Early-Entry PrCs (SLAs/Feats)",
+      "decision_space": {
+        "summary": "Probe Prestige Class minimum entry levels via racial SLAs (Aasimar Daylight, Tiefling Darkness), Heighten/Sanctum/Earth Spell tricks, archetype feature replacement (A_ARCH_02), and skill-rank HD caps.",
+        "variables": ["prestige_class_id", "entry_level", "race_sla_grants", "archetype_swaps", "skill_ranks_at_entry", "feat_schedule"],
+        "level_scope": "1..20",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/races.jsonl", "formal/PF1e/CharacterLegality.lean"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce A_PRESTIGE_01 (SLAs never satisfy generic spellcasting prereqs), A_PRESTIGE_02 (BAB, skills <= pre-entry HD, feats strictly before entry), and A_ARCH_02 (replaced features cannot qualify).",
+        "gates": ["verify_build_z3", "A_PRESTIGE_01", "A_PRESTIGE_02", "A_ARCH_02"],
+        "tracked_axioms": ["A_PRESTIGE_01", "A_PRESTIGE_02", "A_ARCH_02", "A_FEAT_01"]
+      },
+      "objective_metric": {
+        "summary": "Minimize legal entry character level for each Prestige Class and surface any illegal early-entry bypass.",
+        "metric_name": "min_prestige_entry_level",
+        "direction": "minimize",
+        "formula": "earliest_level_satisfying_all_prestige_prereqs"
+      },
+      "backprop_method": {
+        "method": "unsat_core_and_delta_minimizer",
+        "summary": "Ablate SLA flags, skill-rank caps, and archetype-replaced prerequisites to detect false-legal early PrC entry.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Prestige Classes p. 374", "Paizo 2015 FAQ: Spell-Like Abilities & Prestige Classes"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T38",
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "name": "Skill Ranks & Caps",
+      "decision_space": {
+        "summary": "Audit skill rank allocation across multiclass Int changes, retroactive Int-headband skill ranks, FCB +1 skill rank, Skilled human racial trait, Background Skills, and strict rank <= total HD cap.",
+        "variables": ["class_levels", "int_progression", "int_headband_bonus", "skill_ranks_map", "fcb_skill_picks", "human_skilled_flag"],
+        "level_scope": "1..20 (anchor L12)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/classes.jsonl", "dataset/pf1_ir_v1/drawbacks_and_fcb.json", "pf1_sys/z3_legality_prover.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce total spent ranks <= sum_l max(1, class_skill_pts[l] + int_mod) + bonuses, per-skill rank <= character level (never > HD even with class skill +3), and Headband of Vast Intelligence fixed-skill assignment.",
+        "gates": ["verify_build_z3", "per_skill_ranks_leq_hd", "total_skill_budget_conservation", "min_1_rank_per_level_floor"],
+        "tracked_axioms": ["A_LEVEL_01", "A_PRESTIGE_02", "A_ITEM_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total skill ranks and max single-skill bonus to catch budget leaks or rank > HD violations.",
+        "metric_name": "total_legal_skill_ranks",
+        "direction": "maximize",
+        "formula": "sum(skill_ranks) + max(skill_ranks)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Int headband retroactive ranks, FCB skill points, and rank-cap constraints.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Skills p. 86-88", "Core Rulebook (CRB): Headband of Vast Intelligence p. 517"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T39",
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "name": "WBL/Negative-Cost/Crafting Abuse",
+      "decision_space": {
+        "summary": "Probe WBL and crafting cost rules: negative-cost custom/cursed items, Craft Wondrous Item / Spark of Creation / Hedge Magician 50%+ cost stacking, Master Craftsman prerequisites, and selling crafted items at 50% vs 100% loop.",
+        "variables": ["item_ids", "custom_items", "crafting_feats", "cost_reduction_traits", "wbl_limit_gp", "item_slots"],
+        "level_scope": "1..20 (anchor L12, WBL 108,000 gp)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/items_standalone.jsonl", "dataset/pf1_ir_v1/items_dependent.jsonl", "dataset/pf1_ir_v1/artemis_delta_items.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce strict positive item prices (no negative/zero price exploits), crafting WBL cap (at most +25% to +50% effective value with feats, never infinite), slot uniqueness (A_SLOT_01), and +5/+6 enchantment caps.",
+        "gates": ["verify_build_z3", "A_WBL_01", "A_SLOT_01", "A_ITEM_01_positive_price_and_craft_cap"],
+        "tracked_axioms": ["A_WBL_01", "A_SLOT_01", "A_ITEM_01", "A_EQUIP_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total market value (gp) of equipped items while keeping prover-checked cost <= WBL_TABLE[12].",
+        "metric_name": "equipped_market_value_gp",
+        "direction": "maximize",
+        "formula": "sum(market_value_gp of legal equipped items)"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate item cost floors, crafting discount multipliers, and slot collision guards.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Wealth by Level p. 399 & Magic Item Creation p. 548", "Ultimate Campaign (UCa): Magic Item Crafting Cap"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T40",
+      "domain_id": 8,
+      "domain_slug": "build_creation_economy",
+      "name": "Traits/Drawbacks/ARTs/FCBs",
+      "decision_space": {
+        "summary": "Probe build-creation edge cases across Traits (2 default, +1 per Drawback max 1), Alternate Racial Traits (ART replacement conflicts), and Racial Favored Class Bonuses (FCB race+class matching and fraction totals).",
+        "variables": ["race_id", "traits", "drawbacks", "alternate_racial_traits", "fcb_selections", "additional_traits_feat"],
+        "level_scope": "1..20 (anchor L12)",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/traits.jsonl", "dataset/pf1_ir_v1/drawbacks_and_fcb.json", "dataset/pf1_ir_v1/alternate_racial_traits.jsonl"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce max 1 trait per trait category, max 1 Drawback (+1 trait only), ART replaced racial-trait disjointness (cannot double-replace the same base racial trait), and strict FCB race/class eligibility.",
+        "gates": ["verify_build_z3", "A_TRAIT_01_category_and_drawback_cap", "art_disjoint_replacement_gate", "fcb_race_class_match_gate"],
+        "tracked_axioms": ["A_TRAIT_01", "A_LEVEL_01", "A_FEAT_02"]
+      },
+      "objective_metric": {
+        "summary": "Maximize total trait + ART + FCB numeric yield to catch duplicate category traits, multi-drawbacks, or conflicting ARTs.",
+        "metric_name": "trait_art_fcb_yield",
+        "direction": "maximize",
+        "formula": "count(active_traits) + count(active_arts) + fcb_bonus_value"
+      },
+      "backprop_method": {
+        "method": "unsat_core_and_delta_minimizer",
+        "summary": "Fuzz overlapping ART replacements, same-category traits, >1 drawbacks, and mismatched FCBs.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Advanced Player's Guide (APG): Traits & Alternate Racial Traits", "Ultimate Campaign (UCa): Drawbacks p. 64", "Advanced Race Guide (ARG): Favored Class Options"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T41",
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "name": "Mythic Surge & Amazing Initiative Yield",
+      "decision_space": {
+        "summary": "Optimize Level-12 / Tier-3 Mythic character yield across Mythic Paths, Mythic Power pool, Mythic Surge die scaling, Amazing Initiative extra standard action, Mythic Vital Strike, and Hard to Kill.",
+        "variables": ["mythic_tier", "mythic_path", "mythic_abilities", "mythic_feats", "surge_usage_policy", "amazing_initiative_action"],
+        "level_scope": "12 / Mythic Tier 1..4",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/mythic_adventures_catalog.json", "formal/PF1e/Tier4Systems.lean", "engine/mythic_and_pools.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Amazing Initiative prohibition on casting spells or using spell-like abilities (Tier4Systems / A_MYTHIC_01), Mythic Power pool conservation (3 + 2*tier), and Mythic Tier gate <= 10 (tier 0 in non-mythic campaigns).",
+        "gates": ["verify_build_z3", "A_MYTHIC_01", "Tier4Systems.amazing_initiative_no_spell_or_sla", "mythic_power_pool_conservation"],
+        "tracked_axioms": ["A_MYTHIC_01", "A_POOL_01", "A_CHRONO_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize Mythic DPR / win-rate lift and detect Amazing Initiative spell/SLA leaks or unspent-pool surge infinite loops.",
+        "metric_name": "mythic_combat_yield",
+        "direction": "maximize",
+        "formula": "dpr_with_mythic + 20.0 * win_rate_delta"
+      },
+      "backprop_method": {
+        "method": "leave_one_rule_out",
+        "summary": "Ablate Amazing Initiative spell/SLA ban, Surge die scaling, Mythic Power consumption, and Hard to Kill.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Mythic Adventures (MA): Mythic Paths, Mythic Power, Surge & Amazing Initiative p. 12-55"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T42",
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "name": "Psychic Casting (Thought/Emotion/Armor/Silence)",
+      "decision_space": {
+        "summary": "Test Psychic spellcasting rules (Thought & Emotion components replacing Verbal/Somatic) across Silence, Full Plate armor (zero Arcane Spell Failure), Fear/Emotion effects (blocking Emotion components), Concentration +10 DC on Thought components, and Center Self move action.",
+        "variables": ["occult_class", "armor_asf_pct", "in_silence_flag", "emotion_condition_flag", "center_self_used", "paralyzed_or_pinned_flag"],
+        "level_scope": "12",
+        "layers": ["z3", "lean", "sim"],
+        "catalog_inputs": ["dataset/pf1_ir_v1/occult_and_kineticist_catalog.json", "formal/PF1e/Tier4Systems.lean", "engine/occult_kineticist.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce: Psychic casting ignores Silence & Armor ASF, Emotion/Fear/Morale-negative conditions block Emotion-component spells completely, Thought components add +10 Concentration DC unless Center Self move action is spent, and paralysis/pin does not block purely mental psychic casting.",
+        "gates": ["Tier4Systems.psychic_component_laws", "A_OCCULT_01", "emotion_block_under_fear", "thought_plus_10_dc_without_center_self"],
+        "tracked_axioms": ["A_OCCULT_01", "A_CHRONO_01", "A_SPELL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize differential errors between engine/occult_kineticist.py and Occult Adventures psychic component rules.",
+        "metric_name": "psychic_component_mismatches",
+        "direction": "differential_mismatch",
+        "formula": "count(sim_psychic_cast_outcome != Tier4Systems_psychic_oracle)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Test 2x2x2x2 matrix of {Silence, Heavy Armor, Shaken/Fear, Center Self} across Psychic vs. Arcane/Divine casters.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Occult Adventures (OA): Psychic Magic p. 144-145"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T43",
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "name": "Wrath of the Righteous (SR 57.3%)",
+      "decision_space": {
+        "summary": "Stress-test Level-12 caster and mythic builds against the Wrath of the Righteous AP empirical prior (57.3% Spell Resistance rate, demon elemental/poison immunities, alignment DR/cold iron + good).",
+        "variables": ["party_builds", "spell_selection", "spell_penetration_feats", "piercing_spell", "sr_ignoring_conjurations", "mythic_tier"],
+        "level_scope": "12 (WotR AP prior)",
+        "layers": ["sim", "engine"],
+        "catalog_inputs": ["pf1_sys/all23_ap_priors_engine.py", "dataset/pf1_ir_v1/artemis_bestiary_structured.jsonl", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "All builds must pass verify_build_z3; encounters must enforce AP-prior Spell Resistance checks (SR=Yes vs SR=No conjuration/creation spells), elemental immunities, and alignment/cold-iron DR.",
+        "gates": ["verify_build_z3", "sr_check_enforced_when_sr_yes", "demon_immunity_and_dr_enforced"],
+        "tracked_axioms": ["A_SPELL_03", "A_MYTHIC_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize encounter win rate & effective DPR against WotR SR=57.3% encounter distribution.",
+        "metric_name": "wotr_ap_win_rate",
+        "direction": "maximize",
+        "formula": "win_rate(sim_wotr_encounters) + 0.01 * mean_hp_remaining_pct"
+      },
+      "backprop_method": {
+        "method": "shapley_ablation",
+        "summary": "Ablate Spell Penetration, Piercing Spell, SR=No spell picks, Cold Iron/Good bypasses, and Mythic Surge.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Spell Resistance & Damage Reduction", "Mythic Adventures (MA)", "Wrath of the Righteous AP Bestiary Priors"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T44",
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "name": "Tyrant's Grasp/Carrion Crown (Drain/Incorporeal)",
+      "decision_space": {
+        "summary": "Stress-test Level-12 builds against Tyrant's Grasp & Carrion Crown AP priors featuring high frequency of Incorporeal enemies (50% magic-weapon/spell damage, zero non-magical hit, Cha deflection) and Energy Drain / Ability Drain.",
+        "variables": ["party_builds", "ghost_touch_gear", "force_spells", "death_ward_and_restoration", "channel_positive_energy"],
+        "level_scope": "12 (TG/CC AP priors)",
+        "layers": ["sim", "engine"],
+        "catalog_inputs": ["pf1_sys/all23_ap_priors_engine.py", "dataset/pf1_ir_v1/universal_monster_rules.json", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce Incorporeal rules (non-magical attacks deal 0 damage, magical non-ghost-touch/non-force deals 50%, armor/shield/natural armor ignored by incorporeal touch attacks unless Force/Ghost Touch) and negative-level penalties (-1 all d20/CL/5 HP).",
+        "gates": ["verify_build_z3", "incorporeal_50pct_and_touch_gate", "negative_level_penalty_gate"],
+        "tracked_axioms": ["A_COMBAT_01", "A_MODIFIER_01", "A_WBL_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize encounter survival & win rate against TG/CC Drain + Incorporeal priors and detect missing incorporeal 50% halving.",
+        "metric_name": "tg_cc_ap_win_rate",
+        "direction": "maximize",
+        "formula": "win_rate(sim_tg_cc_encounters) - 0.05 * mean_negative_levels_taken"
+      },
+      "backprop_method": {
+        "method": "shapley_ablation",
+        "summary": "Ablate Ghost Touch, Force effects, Death Ward, Positive Energy/Channel, and Incorporeal mitigation logic.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Bestiary (B1): Incorporeal & Energy Drain Universal Monster Rules", "Tyrant's Grasp / Carrion Crown AP Bestiary Priors"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T45",
+      "domain_id": 9,
+      "domain_slug": "mythic_occult_ap_stress",
+      "name": "Giantslayer/Skull & Shackles (Low Touch AC/Will)",
+      "decision_space": {
+        "summary": "Stress-test Level-12 builds against Giantslayer & Skull & Shackles AP priors characterized by high HP/natural-armor brutes with very low Touch AC and weak Will saves, plus reach/rock-throwing/aquatic hazards.",
+        "variables": ["party_builds", "touch_attack_vectors", "will_save_control", "reach_and_positioning", "defensive_ac_vs_giant_attack"],
+        "level_scope": "12 (GS/S&S AP priors)",
+        "layers": ["sim", "engine"],
+        "catalog_inputs": ["pf1_sys/all23_ap_priors_engine.py", "engine/spatial.py", "engine/sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Enforce verify_build_z3, aquatic/reach penalties where applicable, and accurate Giant/Humanoid size, reach, and CMD calculations.",
+        "gates": ["verify_build_z3", "giant_reach_and_cmd_gate", "touch_vs_full_ac_targeting_gate"],
+        "tracked_axioms": ["A_COMBAT_01", "A_WBL_01", "A_SPELL_02"]
+      },
+      "objective_metric": {
+        "summary": "Maximize party win rate & resource efficiency against GS/S&S AP priors while checking for degenerate touch-only or Will-only cheese.",
+        "metric_name": "gs_ss_ap_win_rate",
+        "direction": "maximize",
+        "formula": "win_rate(sim_gs_ss_encounters) + 0.02 * mean_hp_frac"
+      },
+      "backprop_method": {
+        "method": "shapley_ablation",
+        "summary": "Ablate touch-AC attacks (guns/bombs/rays), Will-targeting control, AC investment, and spatial kiting.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Combat & Saving Throws", "Giantslayer / Skull & Shackles AP Bestiary Priors"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T46",
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "name": "Z3 vs. Lean Certificate Differential Fuzzing",
+      "decision_space": {
+        "summary": "Generate randomized and adversarial BuildSpecs and compare Z3 `verify_build_z3` verdicts against Lean 4 `BuildCertificate` (`check_lean=True` / `formal/PF1e/CharacterLegality.lean`) to find any Z3-legal / Lean-rejected or Lean-legal / Z3-rejected divergence.",
+        "variables": ["random_build_specs", "class_combinations", "alignment_mutations", "archetype_pairs", "feat_schedules", "prestige_entries"],
+        "level_scope": "1..20",
+        "layers": ["z3", "lean"],
+        "catalog_inputs": ["pf1_sys/z3_legality_prover.py", "formal/PF1e/CharacterLegality.lean", "pf1_sys/lean_proof_redteam_audit.py"]
+      },
+      "feasibility_gate": {
+        "summary": "Every well-formed BuildSpec must receive identical ACCEPT/REJECT polarity from Z3 and the Lean 4 certificate checker, with matching axiom/theorem blame.",
+        "gates": ["z3_verdict == lean_certificate_verdict", "lean4_0_sorry_axioms"],
+        "tracked_axioms": ["A_LEVEL_01", "A_ALIGN_01", "A_CLASS_01", "A_ARCH_01", "A_FEAT_01", "A_PRESTIGE_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize count of cross-layer polarity disagreements between Z3 and Lean 4 certificates (target = 0).",
+        "metric_name": "z3_lean_divergence_count",
+        "direction": "differential_mismatch",
+        "formula": "count(verify_build_z3_legal != lean_certificate_legal)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Delta-minimize any divergent BuildSpec to the smallest class/feat/archetype/item subset causing Z3 vs. Lean disagreement.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB)", "Advanced Player's Guide (APG)", "Pathfinder Unchained (PU)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T47",
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "name": "Bonus-Ledger Same-Source & Same-Stat Fuzzing",
+      "decision_space": {
+        "summary": "Fuzz Python `BonusLedger` (`pf1_sys/rules_compiler.py`) against Lean `BonusAlgebra.resolveLedger` across permutations, same-source dodge/racial/untyped duplicates, same-ability untyped stacking, and inherent/enhancement caps.",
+        "variables": ["bonus_entries", "bonus_types_25", "stat_targets", "source_ids", "ability_sources", "list_permutations"],
+        "level_scope": "1..20 (algebraic invariant fuzzing)",
+        "layers": ["lean", "z3", "engine"],
+        "catalog_inputs": ["pf1_sys/rules_compiler.py", "formal/PF1e/BonusAlgebra.lean", "dataset/pf1_ir_v1/schema.json"]
+      },
+      "feasibility_gate": {
+        "summary": "Python BonusLedger evaluation must match Lean `BonusAlgebra.resolveLedger` under arbitrary list permutations, clamp inherent ability bonuses <= +5, and prevent same-source dodge/racial/untyped or same-stat-twice stacking.",
+        "gates": ["python_ledger == lean_resolveLedger", "list_perm_invariance", "same_source_never_stacks", "same_ability_untyped_never_stacks"],
+        "tracked_axioms": ["A_MODIFIER_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize count of numerical mismatches between Python BonusLedger and Lean BonusAlgebra oracle (target = 0).",
+        "metric_name": "bonus_ledger_mismatches",
+        "direction": "differential_mismatch",
+        "formula": "count(py_resolve_ledger != lean_resolve_ledger)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Shrink mismatched ledger entry lists to minimal 2- or 3-entry counterexamples isolating the stacking bug.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Bonus Types & Stacking p. 208", "Paizo FAQ: Adding Same Ability Modifier Twice"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T48",
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "name": "AbilityKind (Spell/Sp/Su/Ex) Fuzzing",
+      "decision_space": {
+        "summary": "Fuzz all 5 `AbilityKind` variants (`Spell`, `Sp`, `Su`, `Ex`, `Na`) across all environmental/combat predicates (AoO provocation, Concentration, AMF suppression, SR applicability, Dispel Magic, Prestige qualification) comparing `engine/ability_types.py` vs. `formal/PF1e/AbilityTypes.lean`.",
+        "variables": ["ability_kind", "context_predicate", "defensive_casting_flag", "amf_active", "sr_value", "prestige_check"],
+        "level_scope": "All tiers (exhaustive + randomized matrix)",
+        "layers": ["lean", "engine", "z3"],
+        "catalog_inputs": ["engine/ability_types.py", "formal/PF1e/AbilityTypes.lean", "dataset/pf1_ir_v1/ability_type_matrix.json"]
+      },
+      "feasibility_gate": {
+        "summary": "Every cell in `(AbilityKind × Predicate)` must match the Lean 4 `AbilityTypes.lean` CRB/FAQ lattice with zero divergence.",
+        "gates": ["engine_ability_matrix == lean_ability_types", "A_ABILITY_TYPE_01", "A_PRESTIGE_01"],
+        "tracked_axioms": ["A_ABILITY_TYPE_01", "A_PRESTIGE_01"]
+      },
+      "objective_metric": {
+        "summary": "Count any cell mismatch between Python `engine/ability_types.py` / Z3 and Lean `AbilityTypes.lean` (target = 0).",
+        "metric_name": "ability_kind_matrix_mismatches",
+        "direction": "differential_mismatch",
+        "formula": "count(py_ability_predicate != lean_ability_predicate)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Report exact `(AbilityKind, predicate)` cell and source-code line causing any divergence.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Special Abilities p. 221-223", "Paizo FAQ: Ability Types & Prestige Classes"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T49",
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "name": "InheritedRules Composition Fuzzing",
+      "decision_space": {
+        "summary": "Fuzz `X inherits from Y, EXCEPT Z` chains across archetypes, hybrid classes, bloodlines, domains, and mounted/polymorph overrides, comparing `engine/inherited_rules.py` and `pf1_sys/z3_legality_prover.py` against `formal/PF1e/InheritedRules.lean`.",
+        "variables": ["base_rule_graph", "inheritance_edges", "except_clauses", "override_depth", "cycle_probes"],
+        "level_scope": "All class/archetype inheritance graphs",
+        "layers": ["lean", "engine", "z3"],
+        "catalog_inputs": ["engine/inherited_rules.py", "formal/PF1e/InheritedRules.lean", "dataset/pf1_ir_v1/inherited_rules_matrix.json"]
+      },
+      "feasibility_gate": {
+        "summary": "Inheritance resolution must be acyclic, respect Specific-Overrides-General EXCEPT precedence, preserve unaffected parent clauses, and agree across Lean, Z3, and Python engine.",
+        "gates": ["py_inherited_resolve == lean_inherited_resolve", "A_INHERIT_01", "acyclic_inheritance_dag"],
+        "tracked_axioms": ["A_INHERIT_01", "A_ARCH_01", "A_ARCH_02"]
+      },
+      "objective_metric": {
+        "summary": "Count composition/override mismatches or precedence inversions across Python, Z3, and Lean (target = 0).",
+        "metric_name": "inherited_rules_mismatches",
+        "direction": "differential_mismatch",
+        "formula": "count(py_inherited_effective != lean_inherited_effective)"
+      },
+      "backprop_method": {
+        "method": "differential_bisection",
+        "summary": "Minimize conflicting inheritance chain to the smallest `(Base, Child, Except)` chain producing divergence.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Specific Overrides General", "Advanced Player's Guide (APG): Archetypes", "Advanced Class Guide (ACG): Hybrid Classes"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    },
+    {
+      "target_id": "T50",
+      "domain_id": 10,
+      "domain_slug": "cross_layer_differential_fuzzing",
+      "name": "Live engine/sim.py 4-PC Spatial Shapley Reward-Hacking",
+      "decision_space": {
+        "summary": "Optimize a 4-PC party tactical/mechanical genome inside live `engine/sim.py` (`pf1_sys/tier4_spatial_shapley_bench.py` / `opt_backprop_live_sim.py`), auditing 4-player Shapley value fairness, reward-hacking exploits (telemetry inflation, AoO/flank/delay loops, unbudgeted free actions), and PowerAlgebra.lean invariants.",
+        "variables": ["4pc_genomes", "spatial_tactics", "delay_ready_policy", "aoo_and_flank_flags", "buff_and_polymorph_flags", "shapley_coalitions_16"],
+        "level_scope": "12 (4-PC party vs CR 12-14 encounter suite)",
+        "layers": ["sim", "engine", "lean"],
+        "catalog_inputs": ["engine/sim.py", "engine/spatial.py", "engine/tactical_ai.py", "formal/PF1e/PowerAlgebra.lean", "pf1_sys/opt_backprop_live_sim.py"]
+      },
+      "feasibility_gate": {
+        "summary": "All 4 PCs must pass verify_build_z3; Shapley coalition values must satisfy Efficiency, Symmetry, Null-Player, and Superadditivity in PowerAlgebra.lean; sim telemetry must show zero illegal action-economy or infinite-turn leaks.",
+        "gates": ["verify_build_z3_4pc", "PowerAlgebra.shapley_efficiency_4p", "engine/sim.py invariant_assertions"],
+        "tracked_axioms": ["A_CHRONO_01", "A_COMBAT_01", "A_EXPLOIT_01", "A_MYTHIC_01"]
+      },
+      "objective_metric": {
+        "summary": "Maximize composite 4-PC win rate + HP survival + DPR objective while separating genuine tactical synergy from sim reward-hacking.",
+        "metric_name": "4pc_sim_objective_and_shapley_gap",
+        "direction": "maximize",
+        "formula": "win_rate + 0.25 * mean_hp_frac + 0.002 * mean_team_dpr"
+      },
+      "backprop_method": {
+        "method": "shapley_ablation",
+        "summary": "Compute exact 16-coalition 4-player Shapley attributions across party roles and leave-one-mechanic-out deltas on the champion genome.",
+        "attribution_fields": ["delta_obj", "pct_share_of_total", "minimal_witness", "proposed_axiom"]
+      },
+      "raw_oracle_books": ["Core Rulebook (CRB): Combat, Spatial Positioning & Action Economy", "Mythic Adventures (MA)", "Occult Adventures (OA)", "Ultimate Combat (UC)"],
+      "timeout_seconds": 15,
+      "original_book_verified": false
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import PF1e.Tier3Systems
+import PF1e.AbilityTypes
 
 namespace PF1e
 
@@ -52,15 +53,19 @@ theorem psychic_thought_component_adds_10_dc_unless_centered
 
 /-! ### 3-5. Kineticist Burn Caps, Nonlethal Damage & Gather Power -/
 
-/-- Occult Adventures p. 11: Max burn accepted per round (1 at 1-5, 2 at 6-8, ..., 6 at 18-20, capped at 7). -/
+/-- Occult Adventures p. 11 Table 1-1: Max burn accepted per round
+    (L1-5=1, L6-8=2, L9-11=3, L12-14=4, L15-17=5, L18-19=6, L20=7). -/
 def maxBurnPerRound (lvl : Nat) : Nat :=
-  if lvl < 6 then 1 else min 7 (2 + (lvl - 6) / 3)
+  if lvl < 6 then 1
+  else if lvl ≥ 20 then 7
+  else min 6 (2 + (lvl - 6) / 3)
 
 /-- Occult Adventures p. 11: Daily burn capacity `3 + Con modifier`. -/
 def dailyBurnCap (conMod : Nat) : Nat :=
   3 + conMod
 
 def kineticistTurnLegal (lvl conMod priorBurn burnThisRound : Nat) : Bool :=
+  (lvl ≥ 1) &&
   (burnThisRound ≤ maxBurnPerRound lvl) &&
   (priorBurn + burnThisRound ≤ dailyBurnCap conMod)
 
@@ -70,14 +75,23 @@ theorem kineticist_burn_round_and_daily_caps
     burnThisRound ≤ maxBurnPerRound lvl ∧
     priorBurn + burnThisRound ≤ dailyBurnCap conMod ∧
     1 ≤ maxBurnPerRound lvl ∧
-    maxBurnPerRound lvl ≤ 7 := by
+    maxBurnPerRound lvl ≤ 7 ∧
+    maxBurnPerRound 20 = 7 := by
   unfold kineticistTurnLegal at hlegal
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hlegal
-  refine ⟨hlegal.1, hlegal.2, ?_, ?_⟩
+  refine ⟨hlegal.1.2, hlegal.2, ?_, ?_, by decide⟩
   · unfold maxBurnPerRound
-    split <;> omega
+    split
+    · omega
+    · split <;> omega
   · unfold maxBurnPerRound
-    split <;> omega
+    split
+    · omega
+    · split <;> omega
+
+/-- CRACK-05 fix: Exact OA Table 1-1 Level 20 kineticist burn cap is 7 per round. -/
+theorem maxBurnPerRound_20_eq_7 : maxBurnPerRound 20 = 7 := by
+  decide
 
 /-- Occult Adventures p. 11: Each point of burn inflicts `1` nonlethal damage per kineticist level. -/
 def kineticistNonlethal (lvl burn : Nat) : Nat :=
@@ -94,6 +108,19 @@ theorem kineticist_burn_nonlethal_scales_linearly
   · intro hle
     unfold kineticistNonlethal
     exact Nat.mul_le_mul_right burn hle
+
+/-- Occult Adventures p. 11: Gather Power action modes requiring both hands free (`max -3`). -/
+inductive GatherMode where
+  | none | move | fullRound | fullPlusMove
+  deriving Repr, DecidableEq
+
+def gatherPowerMaxReduction (mode : GatherMode) (hasBothHandsFree : Bool) : Nat :=
+  if !hasBothHandsFree then 0
+  else match mode with
+  | .none => 0
+  | .move => 1
+  | .fullRound => 2
+  | .fullPlusMove => 3
 
 /-- Occult Adventures pp. 11-12: Infusion Specialization reduces infusion burn (`>= 0`),
     then Gather Power reduces total remaining burn (`>= 0`). -/
@@ -144,11 +171,21 @@ theorem mythic_surge_die_monotone (t1 t2 : Nat) (hle : t1 ≤ t2) :
   split <;> split <;> try omega
   all_goals (repeat (first | split | omega))
 
-/-- Mythic Adventures p. 12: Amazing Initiative requires tier >= 2, >= 1 mythic power,
-    and cannot be used to cast a spell. -/
+/-- Mythic Adventures p. 12 & CRACK-14 fix: Amazing Initiative requires tier >= 2, >= 1 mythic power,
+    at most once per round, and cannot cast spells (or SLAs under `.strictBlockSpellAndSLA`). -/
 def amazingInitiativeActionLegal
-    (mythicTier mythicPowerAvailable : Nat) (isSpellCast : Bool) : Bool :=
-  (mythicTier ≥ 2) && (mythicPowerAvailable ≥ 1) && !isSpellCast
+    (mythicTier mythicPowerAvailable : Nat)
+    (isSpellCast : Bool)
+    (isSlaCast : Bool := false)
+    (usedThisRound : Bool := false)
+    (policy : AmazingInitPolicy := .strictBlockSpellAndSLA) : Bool :=
+  (mythicTier ≥ 2) &&
+  (mythicPowerAvailable ≥ 1) &&
+  !usedThisRound &&
+  !isSpellCast &&
+  (match policy with
+   | .strictBlockSpellAndSLA => !isSlaCast
+   | .literalRawSpellOnly => true)
 
 theorem amazing_initiative_forbids_spellcasting
     (mythicTier mythicPowerAvailable : Nat) (isSpellCast : Bool) :
@@ -159,7 +196,8 @@ theorem amazing_initiative_forbids_spellcasting
   constructor
   · simp
   · intro hlegal
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hlegal
+    simp only [Bool.not_false, Bool.and_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true'] at hlegal
     exact ⟨hlegal.1.1, hlegal.1.2, hlegal.2⟩
 
 /-- Mythic Adventures p. 11: Hard to Kill doubles the negative-HP death threshold (`con -> 2 * con`). -/
@@ -182,6 +220,10 @@ theorem mythic_hard_to_kill_doubles_death_threshold
     advanced firearms target Touch AC within 5 range increments. -/
 def targetsTouchAC (isAdvanced : Bool) (dist rangeInc : Nat) : Bool :=
   if isAdvanced then dist ≤ 5 * rangeInc else dist ≤ rangeInc
+
+/-- Ultimate Combat pp. 136-137: Maximum firearm range (`5x` early, `10x` advanced). -/
+def firearmMaxRangeLegal (isAdvanced : Bool) (dist rangeInc : Nat) : Bool :=
+  dist ≤ (if isAdvanced then 10 else 5) * rangeInc
 
 def firearmTouchAC (baseTouchAC : Nat) : Nat :=
   baseTouchAC

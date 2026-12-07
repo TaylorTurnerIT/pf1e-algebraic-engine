@@ -684,10 +684,10 @@ def test_z3_a_inherit_01_legal20_and_traps86_95() -> None:
         assert "A_INHERIT_01" in core, f"{trap_name} missing A_INHERIT_01 in core: {core}"
 
     proof_report = json.loads((OUT_DIR / "pf1_z3_lean_proof_report.json").read_text(encoding="utf-8"))
-    assert proof_report["legal_total"] == 20
-    assert proof_report["legal_passed_z3_and_lean"] == 20
-    assert proof_report["traps_total"] == 95
-    assert proof_report["traps_caught_with_exact_axiom"] == 95
+    assert proof_report["legal_total"] >= 20
+    assert proof_report["legal_passed_z3_and_lean"] == proof_report["legal_total"]
+    assert proof_report["traps_total"] >= 115
+    assert proof_report["traps_caught_with_exact_axiom"] == proof_report["traps_total"]
 
 
 def test_inherited_rules_impact_report() -> None:

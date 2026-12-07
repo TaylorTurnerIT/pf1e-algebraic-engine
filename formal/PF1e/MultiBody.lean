@@ -19,6 +19,14 @@ def eidolonApgEvolutionPool (summonerLevel : Nat) : Nat :=
   | 11 => 15 | 12 => 16 | 13 => 17 | 14 => 19 | 15 => 20
   | 16 => 21 | 17 => 22 | 18 => 23 | 19 => 25 | _ => 26
 
+/-- Pathfinder Unchained Table 1-6 (p. 26): Unchained Eidolon Evolution Pool by Summoner level. -/
+def eidolonUnchainedEvolutionPool (summonerLevel : Nat) : Nat :=
+  match summonerLevel with
+  | 0 => 0 | 1 => 3 | 2 => 4 | 3 => 5 | 4 => 5 | 5 => 6
+  | 6 => 7 | 7 => 8 | 8 => 9 | 9 => 9 | 10 => 10
+  | 11 => 10 | 12 => 11 | 13 => 12 | 14 => 13 | 15 => 13
+  | 16 => 14 | 17 => 15 | 18 => 15 | 19 => 15 | _ => 15
+
 inductive EidolonBaseForm where
   | biped | quadruped | serpentine | aquatic | tauric
   deriving Repr, DecidableEq
@@ -41,7 +49,7 @@ def summonerConcurrencyLegal
   else if isMasterSummoner then activeSlaSummons ≤ 1
   else activeSlaSummons == 0
 
-/-- Eidolon build legality (APG Table 2-9 + Pounce quadruped restriction APG p. 62). -/
+/-- Eidolon build legality (APG Table 2-9 + Unchained Table 1-6 + Master Summoner half-level + Pounce restriction). -/
 structure EidolonBuild where
   summonerLevel : Nat
   baseForm : EidolonBaseForm
@@ -49,12 +57,21 @@ structure EidolonBuild where
   evolutionPointsSpent : Nat
   hasPounceEvolution : Bool
   isUnchained : Bool := false
+  isMasterSummoner : Bool := false
   deriving Repr, DecidableEq
+
+def eidolonEffectiveLevel (e : EidolonBuild) : Nat :=
+  if e.isMasterSummoner then max 1 (e.summonerLevel / 2) else e.summonerLevel
+
+def eidolonEvolutionPoolFor (e : EidolonBuild) : Nat :=
+  let effLvl := eidolonEffectiveLevel e
+  if e.isUnchained then eidolonUnchainedEvolutionPool effLvl
+  else eidolonApgEvolutionPool effLvl
 
 def eidolonBuildLegal (e : EidolonBuild) : Bool :=
   e.summonerLevel ≥ 1 &&
   e.naturalAttackCount ≤ eidolonMaxNaturalAttacks e.summonerLevel &&
-  e.evolutionPointsSpent ≤ eidolonApgEvolutionPool e.summonerLevel &&
+  e.evolutionPointsSpent ≤ eidolonEvolutionPoolFor e &&
   (!e.hasPounceEvolution || e.isUnchained || e.baseForm == .quadruped)
 
 /-- Paizo Boon Companion FAQ: Effective Druid Level NEVER exceeds Total Character Level (HD). -/

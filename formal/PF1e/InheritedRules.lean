@@ -108,12 +108,13 @@ def deadlyAimAllowed : RangedAttackMode → Bool
 def volleyPrecisionApps (numRays : Nat) : Nat :=
   if numRays ≥ 1 then 1 else 0
 
-/-! ### 5 & 6. Monk Unarmed Strike Dual-Typing & Non-Stacking -/
+/-! ### 5 & 6. Unarmed Strike Dual-Typing (*Magic Weapon* & *Magic Fang*) & Non-Stacking -/
 
-/-- Monk's Unarmed Strike class feature allows *Magic Weapon*; non-Monk unarmed strikes do not. -/
-def unarmedAcceptsMagicWeapon (isMonk : Bool) : Bool := isMonk
+/-- CRACK-10 fix: Non-Monk unarmed strikes count as simple light manufactured weapons for *Magic Weapon*,
+    matching `engine/inherited_rules.py` (`unarmedAcceptsMagicWeapon isMonk := true`). -/
+def unarmedAcceptsMagicWeapon (_isMonk : Bool) : Bool := true
 
-/-- Monk's Unarmed Strike class feature allows *Magic Fang*; non-Monk unarmed strikes do not. -/
+/-- Monk's Unarmed Strike class feature also allows *Magic Fang*; non-Monk unarmed strikes do not. -/
 def unarmedAcceptsMagicFang (isMonk : Bool) : Bool := isMonk
 
 /-- Even a Monk's unarmed strike cannot be added as a secondary natural attack onto a weapon routine. -/
@@ -145,12 +146,12 @@ inductive GeneralAttackBonusKind where
 /-- All 9 combat maneuvers inherit general attack bonuses. -/
 def generalBonusAppliesToManeuver (_m : CombatManeuver) (_b : GeneralAttackBonusKind) : Bool := true
 
-/-- Paizo Combat Maneuver FAQ: weapon bonuses apply to trip, disarm, sunder, and grapple with a grapple weapon. -/
+/-- CRACK-11 fix (Paizo Combat Maneuver FAQ + UE): weapon bonuses apply to `trip`, `disarm`, `sunder`,
+    or ANY maneuver when the weapon has a matching maneuver quality (`hasTrait = true`). -/
 def weaponBonusAppliesToManeuver (m : CombatManeuver) (hasTrait : Bool) : Bool :=
-  match m with
+  hasTrait || match m with
   | .trip | .disarm | .sunder => true
-  | .grapple => hasTrait
-  | .bullRush | .overrun | .steal | .dirtyTrick | .reposition => false
+  | .grapple | .bullRush | .overrun | .steal | .dirtyTrick | .reposition => false
 
 /-- Effective CMB combining base CMB, inherited general attack bonuses, and conditional weapon bonuses. -/
 def effectiveCMB
@@ -253,12 +254,12 @@ theorem volley_spell_precision_applies_once_le_per_ray
   · omega
   · intro h2; omega
 
-/-- 5. Monk unarmed strikes accept both *Magic Weapon* and *Magic Fang*, unlike non-Monk unarmed strikes. -/
+/-- 5. Both Monk and non-Monk unarmed strikes accept *Magic Weapon*; only Monk unarmed accepts *Magic Fang*. -/
 theorem monk_unarmed_accepts_both_magic_weapon_and_magic_fang :
     unarmedAcceptsMagicWeapon true = true ∧
     unarmedAcceptsMagicFang true = true ∧
     unarmedAcceptsMagicFang false = false ∧
-    unarmedAcceptsMagicWeapon false = false := by
+    unarmedAcceptsMagicWeapon false = true := by
   decide
 
 /-- 6. Monk (and non-Monk) unarmed strikes never stack as secondary natural attacks. -/
@@ -287,22 +288,21 @@ theorem maneuver_inherits_general_attack_bonuses_always :
     unfold effectiveCMB
     omega
 
-/-- 8. Weapon-specific bonuses apply only to `trip`, `disarm`, `sunder`, and `grapple` with a grapple trait,
-    never to `bullRush`, `overrun`, `steal`, `dirtyTrick`, `reposition`, or standard `grapple`. -/
+/-- 8. Without a maneuver trait, weapon bonuses apply only to `trip`, `disarm`, and `sunder`;
+    with `hasTrait = true` (matching maneuver weapon quality), all 9 maneuvers inherit weapon bonuses. -/
 theorem maneuver_weapon_bonus_restricted_to_weapon_maneuvers :
     (∀ hasTrait : Bool,
       weaponBonusAppliesToManeuver .trip hasTrait = true ∧
       weaponBonusAppliesToManeuver .disarm hasTrait = true ∧
       weaponBonusAppliesToManeuver .sunder hasTrait = true) ∧
-    (∀ hasTrait : Bool,
-      weaponBonusAppliesToManeuver .bullRush hasTrait = false ∧
-      weaponBonusAppliesToManeuver .overrun hasTrait = false ∧
-      weaponBonusAppliesToManeuver .steal hasTrait = false ∧
-      weaponBonusAppliesToManeuver .dirtyTrick hasTrait = false ∧
-      weaponBonusAppliesToManeuver .reposition hasTrait = false) ∧
-    weaponBonusAppliesToManeuver .grapple false = false ∧
-    weaponBonusAppliesToManeuver .grapple true = true := by
-  decide
+    (weaponBonusAppliesToManeuver .bullRush false = false ∧
+      weaponBonusAppliesToManeuver .overrun false = false ∧
+      weaponBonusAppliesToManeuver .steal false = false ∧
+      weaponBonusAppliesToManeuver .dirtyTrick false = false ∧
+      weaponBonusAppliesToManeuver .reposition false = false ∧
+      weaponBonusAppliesToManeuver .grapple false = false) ∧
+    (∀ m : CombatManeuver, weaponBonusAppliesToManeuver m true = true) := by
+  refine ⟨fun hasTrait => by cases hasTrait <;> decide, by decide, fun m => by cases m <;> rfl⟩
 
 /-- 9. Scrolls provoke AoOs and require spell slots, whereas wands and staves do not provoke
     and remain usable via class spell list before gaining spell slots. -/

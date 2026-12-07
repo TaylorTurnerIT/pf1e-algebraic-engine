@@ -58,33 +58,58 @@ theorem touch_ac_gap_nonneg_implies_hit_prob_monotone
 
 /-! ### 3. Mythic Reactive Surge Miss-Window Conversion -/
 
-/-- Effective roll after adding mythic surge value `s` to `base`. -/
+/-- CRACK-13 fix: Natural 1 is an automatic miss that NEVER converts via Mythic Reactive Surge. -/
+def reactiveSurgeLegal (baseRoll : Nat) : Bool :=
+  baseRoll ≥ 2
+
+/-- Effective roll after adding mythic surge value `s` to `base` (no change on Natural 1). -/
 def effectiveRoll (base s : Nat) : Nat :=
-  base + s
+  if reactiveSurgeLegal base then base + s else base
 
 theorem mythic_reactive_surge_strictly_improves_miss_window
-    (base target s : Nat) (hs : s ≥ 1) :
+    (base target s : Nat) (hbase : base ≥ 2) (hs : s ≥ 1) :
+    reactiveSurgeLegal base = true ∧
+    reactiveSurgeLegal 1 = false ∧
+    effectiveRoll 1 s = 1 ∧
     base ≤ effectiveRoll base s ∧
     base < effectiveRoll base s ∧
     (base < target → target ≤ base + s → effectiveRoll base s ≥ target) := by
-  unfold effectiveRoll
-  refine ⟨?_, ?_, ?_⟩ <;> omega
+  have heff : effectiveRoll base s = base + s := by
+    simp [effectiveRoll, reactiveSurgeLegal, hbase]
+  have h1 : effectiveRoll 1 s = 1 := by
+    simp [effectiveRoll, reactiveSurgeLegal]
+  have hleg : reactiveSurgeLegal base = true := by
+    simp [reactiveSurgeLegal, hbase]
+  refine ⟨hleg, by decide, h1, ?_, ?_, ?_⟩ <;> omega
 
-/-! ### 4. Kineticist Nonlethal KO Threshold -/
+/-! ### 4. Kineticist Nonlethal Staggered vs Unconscious Threshold (CRB p. 191) -/
 
-/-- Unconsciousness predicate when nonlethal damage meets or exceeds current HP. -/
+/-- CRB p. 191 (CRACK-17 fix): Nonlethal damage EQUAL to current HP renders the creature *staggered*. -/
+def isStaggeredNonlethal (hp nl : Nat) : Bool :=
+  nl == hp
+
+/-- CRB p. 191 (CRACK-17 fix): Nonlethal damage STRICTLY EXCEEDING current HP renders the creature *unconscious*. -/
+def isUnconsciousNonlethal (hp nl : Nat) : Bool :=
+  nl > hp
+
+/-- Backwards-compatible alias fixed to CRB p. 191 RAW (`nl > hp`). -/
 def isUnconscious (hp nl : Nat) : Bool :=
-  nl ≥ hp
+  isUnconsciousNonlethal hp nl
 
 theorem kineticist_nonlethal_ko_threshold
     (lvl burn hp : Nat) (hlvl : lvl ≥ 1) (hhp : hp > 0)
-    (hko : kineticistNonlethal lvl burn ≥ hp) :
-    isUnconscious hp (kineticistNonlethal lvl burn) = true ∧
-    isUnconscious hp (kineticistNonlethal lvl 0) = false := by
-  have _ := hlvl
-  unfold isUnconscious kineticistNonlethal at *
-  simp only [Nat.mul_zero, decide_eq_true_eq, decide_eq_false_iff_not]
-  constructor <;> omega
+    (hko : kineticistNonlethal lvl burn > hp) :
+    isUnconsciousNonlethal hp (kineticistNonlethal lvl burn) = true ∧
+    isStaggeredNonlethal hp hp = true ∧
+    isUnconsciousNonlethal hp hp = false ∧
+    isUnconsciousNonlethal hp (kineticistNonlethal lvl 0) = false ∧
+    (burn ≥ 1 → kineticistNonlethal lvl burn ≥ 1) := by
+  unfold isUnconsciousNonlethal isStaggeredNonlethal kineticistNonlethal at *
+  refine ⟨?_, by simp, by simp, ?_, ?_⟩
+  · simp [hko]
+  · simp only [Nat.mul_zero, decide_eq_false_iff_not]; omega
+  · intro hburn
+    exact Nat.mul_pos hlvl hburn
 
 /-! ### 5. Shadow Solid Shadows Reality Dominance -/
 
@@ -179,8 +204,9 @@ theorem campaign_prior_convex_ev_bounds
     (hv1 : lo ≤ v1 ∧ v1 ≤ hi)
     (hv2 : lo ≤ v2 ∧ v2 ≤ hi) :
     ((w1 : Int) + (w2 : Int)) * lo ≤ (w1 : Int) * v1 + (w2 : Int) * v2 ∧
-    (w1 : Int) * v1 + (w2 : Int) * v2 ≤ ((w1 : Int) + (w2 : Int)) * hi := by
-  have _ := hpos
+    (w1 : Int) * v1 + (w2 : Int) * v2 ≤ ((w1 : Int) + (w2 : Int)) * hi ∧
+    (lo < hi → ((w1 : Int) + (w2 : Int)) * lo < ((w1 : Int) + (w2 : Int)) * hi) := by
+  have hwpos : (0 : Int) < (w1 : Int) + (w2 : Int) := by omega
   have hw1 : (0 : Int) ≤ w1 := Int.natCast_nonneg w1
   have hw2 : (0 : Int) ≤ w2 := Int.natCast_nonneg w2
   have h1lo : (w1 : Int) * lo ≤ (w1 : Int) * v1 := Int.mul_le_mul_of_nonneg_left hv1.1 hw1
@@ -191,6 +217,8 @@ theorem campaign_prior_convex_ev_bounds
     Int.add_mul (w1 : Int) (w2 : Int) lo
   have hmulHi : ((w1 : Int) + (w2 : Int)) * hi = (w1 : Int) * hi + (w2 : Int) * hi :=
     Int.add_mul (w1 : Int) (w2 : Int) hi
-  constructor <;> omega
+  refine ⟨by omega, by omega, ?_⟩
+  intro hlt
+  exact Int.mul_lt_mul_of_pos_left hlt hwpos
 
 end PF1e

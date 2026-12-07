@@ -23,6 +23,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from engine.belief import BeliefBoardV2
+from engine.dependents import validate_summoner_eidolon_sla_concurrency
+from engine.overrides import DEFAULT_OVERRIDE_ENGINE
 from engine.spatial import (
     BattleMap,
     IncrementalThreatGrid,
@@ -371,6 +373,8 @@ class V2TacticalController:
         """
         if not reactor.alive or reactor.aoo_left <= 0 or reactor.spec.melee_single is None:
             return False
+        if not reactor.conditions.can_take_aoo(has_combat_reflexes=(reactor.spec.aoos_per_round > 1)):
+            return False
         if reactor.grappled_turns > 0 or reactor.debuff_turns > 0:
             return False
         if reactor.aoo_left >= 2 or reactor.spec.int_tier <= 2 or self.override_mode == "reckless":
@@ -456,6 +460,10 @@ class V2TacticalController:
     ) -> List[ActionV2]:
         cands: List[ActionV2] = []
         enemy_team = 1 - unit.team
+        active_conds = unit.conditions.active_set()
+        is_nauseated = "nauseated" in active_conds
+        is_staggered = "staggered" in active_conds
+        has_std = unit.action_budget.can_spend_standard()
 
         # Movement maps at ground z=0 and (for flyers) aloft z=3 (15 ft)
         dmap_ground = dijkstra_move_map(unit, shadow_units, bmap, threat_grid=threat_grid, dest_z=0)
@@ -471,13 +479,22 @@ class V2TacticalController:
             stand_aoo = 1 if threat_grid.is_threatened(enemy_team, unit.x, unit.y, unit.spec.footprint, unit.z, require_aoo_ready=True) else 0
             # Stand up alone
             cands.append(ActionV2("stand_up", (unit.x, unit.y), unit.z, -1, 0, (-1, -1), stand_aoo, 0))
-            # Stand up + melee strike on adjacent foe
-            if unit.spec.melee_single is not None:
-                for e in shadow_enemies:
-                    if can_melee_reach(unit, e, bmap):
-                        cands.append(ActionV2("stand_up", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), stand_aoo, 0))
-                        # Also allow staying prone and attacking (avoids stand-up AoO at -4 atk)
-                        cands.append(ActionV2("full_melee", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), 0, 0))
+            if not is_nauseated and has_std:
+                # Stand up + melee strike (not allowed when staggered: stand up is a move action)
+                if unit.spec.melee_single is not None:
+                    for e in shadow_enemies:
+                        if can_melee_reach(unit, e, bmap):
+                            if not is_staggered:
+                                cands.append(ActionV2("stand_up", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), stand_aoo, 0))
+                            # Stay prone and attack (full_melee if able, else single move_melee)
+                            mkind = "full_melee" if unit.conditions.can_full_attack() else "move_melee"
+                            cands.append(ActionV2(mkind, (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), 0, 0))
+                # Prone ranged allowed ONLY for crossbows or spells (CRB p. 567)
+                if unit.spec.ranged_single is not None and unit.spec.ranged_range_sq > 0:
+                    if unit.spec.ranged_single.is_spell or "crossbow" in unit.spec.ranged_single.name.lower():
+                        for e in shadow_enemies:
+                            if unit_dist_3d(unit, e) <= unit.spec.ranged_range_sq and has_los(bmap, unit.x, unit.y, unit.spec.footprint, e.x, e.y, e.spec.footprint):
+                                cands.append(ActionV2("ranged", (unit.x, unit.y), unit.z, e.uid, 0, (-1, -1), 0, 0))
             return cands
 
         # 1. Morale Retreat candidate (or GM override == "retreat")
@@ -504,6 +521,31 @@ class V2TacticalController:
                 )
                 ret_z = 3 if (unit.spec.fly_sq > 0 and dmap_air) else 0
                 cands.append(ActionV2("retreat", best_ret[0], ret_z, -1, 0, (-1, -1), best_ret[1][1], best_ret[1][0]))
+
+        # Nauseated or standard-action-spent units can ONLY take a single move action (CRB p. 567)
+        if is_nauseated or not has_std:
+            if dmap_ground and shadow_enemies:
+                nearest_e = min(shadow_enemies, key=lambda e: unit_dist_3d(unit, e))
+                if is_nauseated:
+                    # Prefer safe repositioning away from threats when nauseated
+                    best_safe = max(
+                        dmap_ground.items(),
+                        key=lambda kv: (
+                            min(unit_dist_2d(unit, e, ax=kv[0][0], ay=kv[0][1]) for e in shadow_enemies)
+                            - 3.0 * kv[1][1]
+                        ),
+                    )
+                    cands.append(ActionV2("disengage", best_safe[0], 0, nearest_e.uid, 0, (-1, -1), best_safe[1][1], best_safe[1][0]))
+                else:
+                    best_adv = min(
+                        dmap_ground.items(),
+                        key=lambda kv: (
+                            footprint_dist_2d(kv[0][0], kv[0][1], unit.spec.footprint, nearest_e.x, nearest_e.y, nearest_e.spec.footprint)
+                            + 1.5 * kv[1][1]
+                        ),
+                    )
+                    cands.append(ActionV2("disengage", best_adv[0], 0, nearest_e.uid, 0, (-1, -1), best_adv[1][1], best_adv[1][0]))
+            return cands
 
         # 2. Universal Delay-for-Flank candidate (ONLY for flank specialists when an unacted frontline ally can still engage!)
         if (
@@ -574,24 +616,25 @@ class V2TacticalController:
 
             dmap_charge: Optional[Dict[Tuple[int, int], Tuple[int, int]]] = None
             for e in shadow_enemies:
-                # Full attack options (stay or 5-ft step; prefer flanking square!)
-                best_full_pos = None
-                best_full_rank = (-1, -1, -1)
-                for pos in five_ft_tiles:
-                    z_here = 0 if pos in dmap_ground and unit.z == 0 else unit.z
-                    if not can_melee_reach(unit, e, bmap, ax=pos[0], ay=pos[1], az=z_here):
-                        continue
-                    flk = 1 if is_flanking_v2(unit, e, shadow_units, bmap, ax=pos[0], ay=pos[1], az=z_here) else 0
-                    lane = 1 if has_open_opposite_lane(unit, e, shadow_units, bmap, ax=pos[0], ay=pos[1]) else 0
-                    stay = 1 if pos == (unit.x, unit.y) else 0
-                    rk = (flk, lane, stay)
-                    if rk > best_full_rank:
-                        best_full_rank = rk
-                        best_full_pos = (pos, z_here)
-                if best_full_pos is not None:
-                    pos, z_here = best_full_pos
-                    mc = 0 if pos == (unit.x, unit.y) else 1
-                    cands.append(ActionV2("full_melee", pos, z_here, e.uid, 0, (-1, -1), 0, mc))
+                # Full attack options (stay or 5-ft step; blocked when staggered!)
+                if unit.conditions.can_full_attack():
+                    best_full_pos = None
+                    best_full_rank = (-1, -1, -1)
+                    for pos in five_ft_tiles:
+                        z_here = 0 if pos in dmap_ground and unit.z == 0 else unit.z
+                        if not can_melee_reach(unit, e, bmap, ax=pos[0], ay=pos[1], az=z_here):
+                            continue
+                        flk = 1 if is_flanking_v2(unit, e, shadow_units, bmap, ax=pos[0], ay=pos[1], az=z_here) else 0
+                        lane = 1 if has_open_opposite_lane(unit, e, shadow_units, bmap, ax=pos[0], ay=pos[1]) else 0
+                        stay = 1 if pos == (unit.x, unit.y) else 0
+                        rk = (flk, lane, stay)
+                        if rk > best_full_rank:
+                            best_full_rank = rk
+                            best_full_pos = (pos, z_here)
+                    if best_full_pos is not None:
+                        pos, z_here = best_full_pos
+                        mc = 0 if pos == (unit.x, unit.y) else 1
+                        cands.append(ActionV2("full_melee", pos, z_here, e.uid, 0, (-1, -1), 0, mc))
 
                 # O(local) bounding box around enemy e instead of scanning whole dmap!
                 if e.z > r_u:
@@ -607,9 +650,11 @@ class V2TacticalController:
                         dm = dmap_ground.get((px, py))
                         if dm is None:
                             continue
+                        mc, aoos = dm
+                        if is_staggered and (mc > 1 or (mc == 1 and aoos > 0) or max(abs(px - unit.x), abs(py - unit.y)) > 1):
+                            continue  # Staggered cannot combine move action (>5ft) + standard attack!
                         if not can_melee_reach(unit, e, bmap, ax=px, ay=py, az=0):
                             continue
-                        mc, aoos = dm
                         flk = 1 if is_flanking_v2(unit, e, shadow_units, bmap, ax=px, ay=py, az=0) else 0
                         lane = 1 if has_open_opposite_lane(unit, e, shadow_units, bmap, ax=px, ay=py) else 0
                         reach_tiles.append(((px, py), mc, aoos, flk, lane))
@@ -620,7 +665,7 @@ class V2TacticalController:
                     min_aoo_mv = min(reach_tiles, key=lambda t: (t[2], t[1], -t[3], -t[4]))
                     if min_aoo_mv[0] != best_mv[0]:
                         cands.append(ActionV2("move_melee", min_aoo_mv[0], 0, e.uid, 0, (-1, -1), min_aoo_mv[2], min_aoo_mv[1]))
-                else:
+                elif not is_staggered:
                     # Double-move / Charge only if enemy is within 2x move speed!
                     spd_g = unit.spec.land_sq if unit.spec.land_sq > 0 else unit.spec.fly_sq
                     chg_lim = min(spd_g * 2, 18)
@@ -698,6 +743,8 @@ class V2TacticalController:
 
             for e in shadow_enemies:
                 for pos, pz, mc, aoos in safe_spots[:2]:
+                    if is_staggered and (mc > 1 or (mc == 1 and aoos > 0) or pz != unit.z or max(abs(pos[0] - unit.x), abs(pos[1] - unit.y)) > 1):
+                        continue
                     d3 = unit_dist_3d(unit, e, ax=pos[0], ay=pos[1], az=pz)
                     if d3 > unit.spec.ranged_range_sq:
                         continue
@@ -749,6 +796,8 @@ class V2TacticalController:
 
             allow_ff = (unit.spec.int_tier <= 1) or (self.override_mode == "reckless")
             for pos, pz, mc, aoos in cast_spots:
+                if is_staggered and (mc > 1 or (mc == 1 and aoos > 0) or pz != unit.z or max(abs(pos[0] - unit.x), abs(pos[1] - unit.y)) > 1):
+                    continue
                 tmp_caster = unit.copy()
                 tmp_caster.x, tmp_caster.y, tmp_caster.z = pos[0], pos[1], pz
                 res = find_best_aoe_v2(tmp_caster, aspec, shadow_units, bmap, enemy_weights=e_weights, allow_ff=allow_ff)
@@ -811,7 +860,7 @@ class V2TacticalController:
                         for pos, (mc, aoos) in dmap_ground.items()
                         if footprint_dist_2d(pos[0], pos[1], unit.spec.footprint, most_hurt.x, most_hurt.y, most_hurt.spec.footprint) <= max(1, hspec.range_sq)
                     ]
-                    if adj_tiles:
+                    if adj_tiles and not is_staggered:
                         best_h = min(adj_tiles, key=lambda t: (t[2], t[1]))
                         cast_aoo = 1 if threat_grid.is_threatened(enemy_team, best_h[0][0], best_h[0][1], unit.spec.footprint, 0, require_aoo_ready=True) else 0
                         cands.append(ActionV2("heal", best_h[0], 0, most_hurt.uid, hidx, (-1, -1), best_h[2] + cast_aoo, best_h[1]))
@@ -850,6 +899,13 @@ class V2TacticalController:
             for sidx, sspec in enumerate(unit.spec.summons):
                 if sidx >= len(unit.summon_uses) or unit.summon_uses[sidx] <= 0:
                     continue
+                if sspec.is_summoner_sla:
+                    is_master = bool("master_summoner" in unit.spec.tags or getattr(unit, "is_master_summoner", False))
+                    sla_ok, _, _ = validate_summoner_eidolon_sla_concurrency(
+                        unit.uid, allies, is_master_summoner=is_master, incoming_is_sla=True, override_engine=DEFAULT_OVERRIDE_ENGINE
+                    )
+                    if not sla_ok:
+                        continue
                 # Pick highest-value spawn tile near nearest enemy (preferring flanking opposite an ally!)
                 nearest_e = min(shadow_enemies, key=lambda e: unit_dist_3d(unit, e))
                 best_sp = (max(0, min(bmap.width - 2, nearest_e.x - 1)), max(0, min(bmap.height - 2, nearest_e.y)))
@@ -1019,7 +1075,7 @@ class V2TacticalController:
                 edmg = expected_attack_dmg_belief(
                     unit, unit.spec.ranged_full[act.ability_idx], tgt, board, bmap, shadow_units, cover=cov
                 )
-            elif act.move_cost == 0 and len(unit.spec.ranged_full) > 1 and not unit.spec.ranged_full[0].is_spell:
+            elif unit.conditions.can_full_attack() and act.move_cost == 0 and len(unit.spec.ranged_full) > 1 and not unit.spec.ranged_full[0].is_spell:
                 edmg = expected_routine_dmg_belief(unit, unit.spec.ranged_full, tgt, board, bmap, shadow_units, cover=cov)
             else:
                 rspec = unit.spec.ranged_full[0] if unit.spec.ranged_full else unit.spec.ranged_single

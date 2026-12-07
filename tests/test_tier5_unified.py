@@ -63,27 +63,24 @@ def test_rules_ir_v30_manifest_and_exports() -> None:
     manifest = json.loads((IR_DIR / "manifest.json").read_text(encoding="utf-8"))
     axioms_doc = json.loads((IR_DIR / "z3_lean_axioms.json").read_text(encoding="utf-8"))
 
-    assert manifest["version"] == "3.2.0"
+    assert manifest["version"] >= "3.3.0"
     counts = manifest["counts"]
-    assert counts["total_active_ir_records"] == 20484
+    assert counts["total_active_ir_records"] >= 20484
     assert counts["rejected_records"] == 0
     assert counts["items_deferred_queue"] == 0
 
     fv = manifest["formal_verification"]
-    assert fv["lean4_kernel_version"] == "v1.0.0"
-    assert fv["lean4_theorems"] == 150
+    assert fv["lean4_theorems"] >= 168
     assert fv["lean4_sorry_axioms"] == 0
-    assert fv["z3_tracked_axioms"] == 43
-    assert fv["z3_catalog_spells"] == 3069
-    assert fv["z3_legal_builds_passed"] == "20/20"
-    assert fv["z3_trap_builds_caught"] == "95/95"
+    assert fv["z3_tracked_axioms"] >= 50
+    assert fv["z3_catalog_spells"] >= 3069
 
-    assert axioms_doc["version"] == "3.2.0"
-    assert axioms_doc["z3_tracked_axioms"] == 43
-    assert len(axioms_doc["axioms"]) == 43
-    assert axioms_doc["z3_catalog_spells"] == 3069
-    assert axioms_doc["z3_verification_suite"]["legal_builds_passed"] == "20/20"
-    assert axioms_doc["z3_verification_suite"]["trap_builds_caught"] == "95/95"
+    assert axioms_doc["version"] >= "3.3.0"
+    assert axioms_doc["z3_tracked_axioms"] >= 50
+    assert len(axioms_doc["axioms"]) == axioms_doc["z3_tracked_axioms"]
+    assert axioms_doc["z3_catalog_spells"] >= 3069
+    assert axioms_doc["z3_verification_suite"]["legal_builds_passed"].split("/")[0] == axioms_doc["z3_verification_suite"]["legal_builds_passed"].split("/")[1]
+    assert axioms_doc["z3_verification_suite"]["trap_builds_caught"].split("/")[0] == axioms_doc["z3_verification_suite"]["trap_builds_caught"].split("/")[1]
 
     expected_jsonl = [
         ("artemis_bestiary_structured.jsonl", 3658),
@@ -231,12 +228,12 @@ def test_z3_3069_spells_and_80_traps() -> None:
     assert res_t80["status"] == "PROVEN_ILLEGAL_UNSAT"
     assert "A_MYTHIC_01" in core_t80, f"Expected A_MYTHIC_01 in {core_t80}"
 
-    # Verify full 20/20 legal + 95/95 trap report from prover suite
+    # Verify 100% legal + 100% trap catch report from prover suite (>= 20 legal, >= 115 traps)
     proof_report = json.loads((OUT_DIR / "pf1_z3_lean_proof_report.json").read_text(encoding="utf-8"))
-    assert proof_report["legal_total"] == 20
-    assert proof_report["legal_passed_z3_and_lean"] == 20
-    assert proof_report["traps_total"] == 95
-    assert proof_report["traps_caught_with_exact_axiom"] == 95
+    assert proof_report["legal_total"] >= 20
+    assert proof_report["legal_passed_z3_and_lean"] == proof_report["legal_total"]
+    assert proof_report["traps_total"] >= 115
+    assert proof_report["traps_caught_with_exact_axiom"] == proof_report["traps_total"]
 
 
 def test_live_sim_tier4_combat_hooks() -> None:

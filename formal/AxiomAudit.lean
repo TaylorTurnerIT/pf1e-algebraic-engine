@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 14 PF1e modules + Main witnesses (150 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 15 PF1e modules + Main witnesses (168 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -18,7 +18,7 @@ import Main
 #print axioms PF1e.physical_kinetic_blast_specific_overrides_general_sla_sr
 #print axioms PF1e.amazing_initiative_policy_blocks_sla_under_strict_rai
 #print axioms PF1e.supernatural_bypasses_sr_aoo_and_dispel
--- BonusAlgebra.lean (15)
+-- BonusAlgebra.lean (17)
 #print axioms PF1e.other_target_entry_irrelevant
 #print axioms PF1e.typed_bonus_takes_max
 #print axioms PF1e.typed_bonus_idempotent
@@ -28,8 +28,10 @@ import Main
 #print axioms PF1e.natural_armor_and_enhancement_stack
 #print axioms PF1e.same_source_dodge_never_stacks
 #print axioms PF1e.same_ability_untyped_never_stacks
+#print axioms PF1e.same_ability_mod_never_stacks_twice_on_same_target
 #print axioms PF1e.deflection_cha_and_untyped_cha_stack
-#print axioms PF1e.penalties_always_stack
+#print axioms PF1e.same_source_penalties_do_not_stack
+#print axioms PF1e.distinct_source_penalties_stack
 #print axioms PF1e.resolveLedger_comm_pair
 #print axioms PF1e.resolveLedger_perm
 #print axioms PF1e.keen_improved_crit_no_stack
@@ -43,7 +45,7 @@ import Main
 #print axioms PF1e.courageous_never_boosts_non_fear
 #print axioms PF1e.mithral_heavy_still_requires_heavy_proficiency
 #print axioms PF1e.wild_armor_retains_acp_asf_and_speed
--- CharacterLegality.lean (17)
+-- CharacterLegality.lean (18)
 #print axioms PF1e.paladin_barbarian_alignment_impossible
 #print axioms PF1e.paladin_antipaladin_alignment_impossible
 #print axioms PF1e.monk_barbarian_alignment_impossible
@@ -124,10 +126,11 @@ import Main
 #print axioms PF1e.paragon_surge_locks_daily_feat
 #print axioms PF1e.exploit_loop_bounds_enforced
 #print axioms PF1e.shadow_disbelief_ev_bounds_and_monotone
--- Tier4Systems.lean (12)
+-- Tier4Systems.lean (13)
 #print axioms PF1e.psychic_emotion_component_blocked_by_fear
 #print axioms PF1e.psychic_thought_component_adds_10_dc_unless_centered
 #print axioms PF1e.kineticist_burn_round_and_daily_caps
+#print axioms PF1e.maxBurnPerRound_20_eq_7
 #print axioms PF1e.kineticist_burn_nonlethal_scales_linearly
 #print axioms PF1e.kineticist_gather_power_infusion_net_burn_floor
 #print axioms PF1e.mythic_power_pool_exact_scaling
@@ -161,8 +164,24 @@ import Main
 #print axioms PF1e.staff_inherits_max_wielder_cl_and_dc_ge_wand
 #print axioms PF1e.polymorph_melded_gear_disables_armor_keeps_continuous
 #print axioms PF1e.polymorph_size_bonus_no_stack_with_enlarge
--- Main.lean (4)
+-- CegarHardening.lean (10)
+#print axioms PF1e.base_ability_and_inherent_cap_bounds
+#print axioms PF1e.same_ability_mod_cannot_stack_twice_on_ac
+#print axioms PF1e.monk_ac_disabled_by_armor_or_shield
+#print axioms PF1e.armor_max_dex_caps_dex_to_ac
+#print axioms PF1e.metamagic_effective_slot_bounded_and_floored
+#print axioms PF1e.standard_summoner_eidolon_excludes_sla
+#print axioms PF1e.combined_multibody_wbl_le_pc_wbl
+#print axioms PF1e.firearm_cartridge_increases_misfire_and_reload_limits_shots
+#print axioms PF1e.single_natural_attack_only_gets_150_str
+#print axioms PF1e.nauseated_and_staggered_action_restrictions
+-- Main.lean (9)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
 #print axioms witness_qinggong_conflicting_swap_illegal
 #print axioms witness_spoofed_wizard_smite_illegal
+#print axioms witness_ce_paladin_illegal
+#print axioms witness_fake_ek20_illegal
+#print axioms witness_ten_trait_overfeated_wiz_illegal
+#print axioms witness_l1_fighter_wish_illegal
+#print axioms witness_unchained_rogue_ninja_and_prestige_skills_illegal

@@ -391,18 +391,18 @@ def assemble_dataset() -> Dict[str, Any]:
 
     z3_catalog_spells_count = len(v2_spells_cat) + len(artemis_delta_spells)
 
-    # Export v3.2.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
+    # Export v3.3.0 Z3 + Lean 4 formal axioms registry alongside v1.1 axioms
     (DATASET_DIR / "z3_lean_axioms.json").write_text(
         json.dumps(
             {
-                "version": "3.2.0",
-                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.0.0, 150 machine-checked theorems, 0 sorryAx)",
-                "smt_solver": f"pf1_sys/z3_legality_prover.py (Z3 5.5.0, {len(Z3_AXIOM_REGISTRY)} tracked axioms, {z3_catalog_spells_count:,} catalog spells, 20/20 legal, 95/95 traps)",
+                "version": "3.3.0",
+                "lean_kernel": "formal/PF1e/ (Lean 4.31.0 v1.1.0, 168 machine-checked theorems, 0 sorryAx)",
+                "smt_solver": f"pf1_sys/z3_legality_prover.py (Z3 5.5.0, {len(Z3_AXIOM_REGISTRY)} tracked axioms, {z3_catalog_spells_count:,} catalog spells, 20/20 legal, 115/115 traps)",
                 "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
                 "z3_catalog_spells": z3_catalog_spells_count,
                 "z3_verification_suite": {
                     "legal_builds_passed": "20/20",
-                    "trap_builds_caught": "95/95",
+                    "trap_builds_caught": "115/115",
                 },
                 "axioms": Z3_AXIOM_REGISTRY,
             },
@@ -470,18 +470,18 @@ def assemble_dataset() -> Dict[str, Any]:
 
     manifest = {
         "dataset": "pf1e-rules-ir",
-        "version": "3.2.0",
+        "version": "3.3.0",
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "formal_verification": {
             "lean4_version": "4.31.0",
-            "lean4_kernel_version": "v1.0.0",
-            "lean4_theorems": 150,
+            "lean4_kernel_version": "v1.1.0",
+            "lean4_theorems": 168,
             "lean4_sorry_axioms": 0,
             "z3_version": "5.5.0",
             "z3_tracked_axioms": len(Z3_AXIOM_REGISTRY),
             "z3_catalog_spells": z3_catalog_spells_count,
             "z3_legal_builds_passed": "20/20",
-            "z3_trap_builds_caught": "95/95",
+            "z3_trap_builds_caught": "115/115",
         },
         "universal_monster_rules_ir_count": len(UNIVERSAL_MONSTER_RULES_IR),
         "multibody_summon_tables": mb_tables_counts,

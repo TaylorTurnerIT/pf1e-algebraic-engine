@@ -9,19 +9,6 @@ inductive Alignment where
   | LG | NG | CG | LN | N | CN | LE | NE | CE
   deriving Repr, DecidableEq, BEq
 
-/-- Class and prestige class alignment requirements (CRB p. 31-70; APG; UC; OA). -/
-inductive AlignmentReq where
-  | any
-  | anyLawful
-  | nonLawful
-  | anyNeutral
-  | lawfulGoodOnly
-  | chaoticEvilOnly
-  | anyEvil
-  | nonGood
-  | nonChaotic
-  deriving Repr, DecidableEq, BEq
-
 def satisfiesAlignment (a : Alignment) (req : AlignmentReq) : Bool :=
   match req, a with
   | .any, _ => true
@@ -80,14 +67,20 @@ def resolvedMaxLevel (c : ClassLevelEntry) : Nat :=
   | some cat => cat.maxLevel
   | none => c.maxLevel
 
+/-- CRACK-01 fix: Canonical class alignment requirement resolved from `lookupClassCatalog`. -/
+def resolvedAlignmentReq (c : ClassLevelEntry) : AlignmentReq :=
+  match lookupClassCatalog c.classId with
+  | some cat => cat.alignmentReq
+  | none => c.alignmentReq
+
 def derivedNonPrestigeHitDice (classes : List ClassLevelEntry) : Nat :=
   classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + c.levels else acc) 0
 
 def derivedNonPrestigeBab (classes : List ClassLevelEntry) : Nat :=
   classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + babForLevels (resolvedBabRate c) c.levels else acc) 0
 
-/-- ARCH-01 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
-    so chosen swaps DO participate in conflict detection and feature loss, while unselected options do not. -/
+/-- ARCH-01 + CRACK-09 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
+    and `unchainedMonkCompatible` for Unchained Monk compatibility. -/
 structure ArchetypeSpec where
   id : String
   baseClass : String
@@ -96,6 +89,7 @@ structure ArchetypeSpec where
   alters : List String
   optionalReplacement : Bool := false
   selectedSwaps : List String := []
+  unchainedMonkCompatible : Bool := true
   deriving Repr, DecidableEq
 
 def effectiveTouched (arch : ArchetypeSpec) : List String :=
@@ -107,10 +101,21 @@ def effectiveReplaced (arch : ArchetypeSpec) : List String :=
 def listsDisjoint [DecidableEq α] (xs ys : List α) : Bool :=
   xs.all (fun x => !ys.contains x)
 
-/-- APG p. 71 & Qinggong FAQ (ARCH-01 hardened): two archetypes on the same class stack iff
+def asciiCharLower (c : Char) : Char :=
+  if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c
+
+def asciiLower (s : String) : String :=
+  String.ofList (s.toList.map asciiCharLower)
+
+/-- CRACK-09 fix: Case-insensitive class & `baseClassId` comparison for archetype conflict checking. -/
+def sameArchetypeBaseClass (a1 a2 : ArchetypeSpec) : Bool :=
+  (asciiLower a1.baseClass == asciiLower a2.baseClass) ||
+  (a1.baseClassId != "" && a2.baseClassId != "" && asciiLower a1.baseClassId == asciiLower a2.baseClassId)
+
+/-- APG p. 71 & Qinggong FAQ (ARCH-01 + CRACK-09 hardened): two archetypes on the same class stack iff
     their effective touched feature sets (mandatory replaces/alters, or chosen optional swaps) are disjoint. -/
 def archetypePairLegal (a1 a2 : ArchetypeSpec) : Bool :=
-  if a1.baseClass != a2.baseClass then true
+  if !sameArchetypeBaseClass a1 a2 then true
   else if a1.id == a2.id then false
   else listsDisjoint (effectiveTouched a1) (effectiveTouched a2)
 
@@ -118,11 +123,16 @@ def archetypeListLegal : List ArchetypeSpec → Bool
   | [] => true
   | a :: rest => rest.all (archetypePairLegal a) && archetypeListLegal rest
 
-/-- CHAR-01 fix: Every selected archetype must correspond to a class with >0 levels in the build. -/
+/-- CHAR-01 + CRACK-09 fix: Every selected archetype must correspond to an active class (case-normalized)
+    and satisfy `unchainedMonkCompatible` when applied to `class:unchained_monk`. -/
 def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
   archs.all fun a =>
     classes.any fun c =>
-      c.levels > 0 && (c.className == a.baseClass || (a.baseClassId != "" && c.classId == a.baseClassId))
+      c.levels > 0 &&
+      (asciiLower c.className == asciiLower a.baseClass ||
+       (a.baseClassId != "" && asciiLower c.classId == asciiLower a.baseClassId) ||
+       (c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk")) &&
+      (!(c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk") || a.unchainedMonkCompatible)
 
 /-- APG p. 71 (LEAN-CERTIFICATE-FEATURE-SPOOF closed): Base features are derived strictly from
     `catalogFeaturesForClass c.classId c.levels` inside the Lean kernel, NEVER trusting caller-supplied
@@ -142,11 +152,16 @@ def mutuallyExclusiveClassPairs : List (String × String) :=
   , ("class:summoner", "class:unchained_summoner")
   , ("class:paladin", "class:antipaladin")
   , ("class:rogue", "class:ninja")
+  , ("class:unchained_rogue", "class:ninja")
   , ("class:cavalier", "class:samurai")
   ]
 
 def classesMutuallyExclusiveLegal (classIds : List String) : Bool :=
   mutuallyExclusiveClassPairs.all (fun (c1, c2) => !(classIds.contains c1 && classIds.contains c2))
+
+/-- CRACK-01/09 fix: Core & Unchained + alternate class mutual exclusion check. -/
+def coreAndUnchainedMutuallyExclusive (classIds : List String) : Bool :=
+  classesMutuallyExclusiveLegal classIds
 
 /-- Character trait categories (APG p. 326; Ultimate Campaign p. 51). -/
 inductive TraitCategory where
@@ -166,6 +181,12 @@ def noDupList [DecidableEq α] : List α → Bool
 def traitsLegal (traits : List TraitChoice) : Bool :=
   noDupList (traits.map (·.id)) && noDupList (traits.map (·.category))
 
+/-- CRACK-08 fix (APG p. 326 / UC p. 65): Enforce max 2 traits (or 3 with 1 drawback, drawbacks <= 1). -/
+def traitsLegalWithDrawbacks (drawbacks : Nat) (traits : List TraitChoice) : Bool :=
+  drawbacks ≤ 1 &&
+  traits.length ≤ (if drawbacks ≥ 1 then 3 else 2) &&
+  traitsLegal traits
+
 /-- Weapon / armor enchantment specification (CRB p. 468). -/
 structure EnchantSpec where
   baseEnhancement : Nat
@@ -178,8 +199,9 @@ def enchantSpecLegal (spec : EnchantSpec) : Bool :=
   (spec.specialEquiv == 0 || spec.baseEnhancement ≥ 1) &&
   spec.baseEnhancement + spec.specialEquiv ≤ 10
 
-/-- BONUS-03 fix: Prestige class entry data verified DIRECTLY from typed prerequisites (NO trust-me Booleans!). -/
+/-- BONUS-03 + CRACK-02/03 fix: Prestige class entry data verified DIRECTLY from typed prerequisites (NO trust-me Booleans!). -/
 structure PrestigeEntryData where
+  classId : String := ""
   requiredAlignment : AlignmentReq
   requiredBab : Nat
   preEntryBab : Nat
@@ -199,13 +221,16 @@ def lookupSkillRank (skills : List (String × Nat)) (name : String) : Nat :=
   | none => 0
 
 /-- Computes every prestige prerequisite directly inside Lean 4 (CRB p. 86, p. 374; 2015 SLA FAQ)
-    using derived non-prestige BAB and Hit Dice from `classLevels` (fixes LEAN-CERTIFICATE-PRESTIGE-SPOOF). -/
+    using derived non-prestige BAB and Hit Dice from `classLevels` (closes CRACK-03: no empty
+    `buildSkillRanks` bypass, and requires `!p.hasSlaOnly` when `requiresTrueSpellcasting`). -/
 def prestigeEntryLegal (align : Alignment) (derivedBab derivedHd : Nat) (p : PrestigeEntryData) : Bool :=
   satisfiesAlignment align p.requiredAlignment &&
   derivedBab ≥ p.requiredBab &&
-  p.requiredSkillRanks.all (fun (sk, reqR) => reqR ≤ derivedHd && (p.buildSkillRanks.isEmpty || lookupSkillRank p.buildSkillRanks sk ≥ reqR)) &&
+  p.preEntryBab ≤ derivedBab &&
+  p.preEntryHitDice ≤ derivedHd &&
+  p.requiredSkillRanks.all (fun (sk, reqR) => reqR ≤ derivedHd && lookupSkillRank p.buildSkillRanks sk ≥ reqR) &&
   p.requiredFeats.all (fun rf => p.buildFeats.contains rf) &&
-  (!p.requiresTrueSpellcasting || p.hasTrueSpellLevel)
+  (!p.requiresTrueSpellcasting || (p.hasTrueSpellLevel && !p.hasSlaOnly))
 
 /-- Magic item body slots (CRB p. 459). -/
 inductive BodySlot where
@@ -229,8 +254,9 @@ def slotsLegal (equipped : List BodySlot) : Bool :=
     | none => true
     | some cap => countSlot s equipped ≤ cap
 
-/-- Spell cast verification record wired into BuildCertificate (FEAT-04 fix). -/
+/-- Spell cast verification record wired into BuildCertificate (FEAT-04 + CRACK-15 fix). -/
 structure SpellCastClaim where
+  classId : String := ""
   spellId : String
   spellLevel : Nat
   castingStat : Nat
@@ -238,9 +264,41 @@ structure SpellCastClaim where
   requiredCasterLevel : Nat
   deriving Repr, DecidableEq
 
+def maxSpellLevelForClass : String → Nat
+  | "class:wizard" | "class:cleric" | "class:druid" | "class:witch" | "class:shaman"
+  | "class:sorcerer" | "class:oracle" | "class:arcanist" | "class:psychic" => 9
+  | "class:bard" | "class:skald" | "class:summoner" | "class:unchained_summoner"
+  | "class:magus" | "class:inquisitor" | "class:warpriest" | "class:alchemist"
+  | "class:investigator" | "class:hunter" | "class:mesmerist" | "class:occultist"
+  | "class:spiritualist" => 6
+  | "class:paladin" | "class:antipaladin" | "class:ranger" | "class:bloodrager"
+  | "class:medium" => 4
+  | _ => 0
+
+def minUnlockClForSpellLevel (cid : String) (sl : Nat) : Nat :=
+  match maxSpellLevelForClass cid with
+  | 9 => if sl == 0 then 1 else 2 * sl - 1
+  | 6 => if sl ≤ 1 then 1 else 3 * sl - 2
+  | 4 => if sl == 0 then 1 else 3 * sl + 1
+  | _ => 99
+
 def spellCastClaimLegal (c : SpellCastClaim) : Bool :=
   spellCastableByStat c.castingStat c.spellLevel &&
   c.effectiveCasterLevel ≥ c.requiredCasterLevel
+
+/-- CRACK-15 fix: Validates `SpellCastClaim` against actual active casting classes, max spell level,
+    and unlock caster level in `classLevels` (prevents Level 1 Fighter casting 9th-level *Wish*). -/
+def spellCastClaimLegalInBuild (classes : List ClassLevelEntry) (c : SpellCastClaim) : Bool :=
+  let active := classes.filter (fun cl => cl.levels > 0)
+  let prestigeLvls := active.foldl (fun acc cl => if resolvedIsPrestige cl then acc + cl.levels else acc) 0
+  spellCastClaimLegal c &&
+  active.any fun cl =>
+    (c.classId == "" || cl.classId == c.classId) &&
+    maxSpellLevelForClass cl.classId > 0 &&
+    c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
+    c.effectiveCasterLevel ≤ cl.levels + prestigeLvls &&
+    c.requiredCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
+    c.effectiveCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel
 
 /-- Condition escalation lattices (CRB p. 565-569). -/
 inductive FearLevel where
@@ -274,7 +332,7 @@ def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
 def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
   blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
 
-/-- CHAR-01 + FEAT-04 hardened whole-build certificate verified directly by Lean 4's kernel. -/
+/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 hardened whole-build certificate verified directly by Lean 4's kernel. -/
 structure BuildCertificate where
   alignment : Alignment
   classLevels : List ClassLevelEntry
@@ -282,6 +340,9 @@ structure BuildCertificate where
   requiredFeatures : List String
   scheduledFeats : List ScheduledFeat := []
   traits : List TraitChoice
+  drawbacks : Nat := 0
+  raceBonusFeats : Nat := 1
+  baseAbilityCap : Option Nat := none
   equippedSlots : List BodySlot
   enchants : List EnchantSpec
   prestigeEntries : List PrestigeEntryData
@@ -293,28 +354,65 @@ structure BuildCertificate where
 def totalClassLevels (classes : List ClassLevelEntry) : Nat :=
   classes.foldl (fun acc c => acc + c.levels) 0
 
-/-- Decidable whole-build legality predicate deriving class restrictions, base features,
-    archetype applicability, prestige entry proofs, feat DAG order, and spell casting inside Lean 4. -/
+def maxBabAtLevel (classes : List ClassLevelEntry) (lvl : Nat) : Nat :=
+  let raw := classes.foldl (fun acc c => acc + babForLevels (resolvedBabRate c) (min c.levels lvl)) 0
+  min lvl raw
+
+def countMilestonesLe (milestones : List Nat) (lv : Nat) : Nat :=
+  milestones.foldl (fun acc m => if m ≤ lv then acc + 1 else acc) 0
+
+def classBonusFeatsUpTo (cid : String) (clvl : Nat) : Nat :=
+  match cid with
+  | "class:fighter" => if clvl == 0 then 0 else 1 + clvl / 2
+  | "class:monk" | "class:unchained_monk" => countMilestonesLe [1, 2, 6, 10, 14, 18] clvl
+  | "class:wizard" => countMilestonesLe [5, 10, 15, 20] clvl
+  | "class:ranger" => countMilestonesLe [2, 6, 10, 14, 18] clvl
+  | "class:warpriest" => countMilestonesLe [3, 6, 9, 12, 15, 18] clvl
+  | "class:swashbuckler" | "class:gunslinger" => countMilestonesLe [4, 8, 12, 16, 20] clvl
+  | "class:brawler" => countMilestonesLe [2, 5, 8, 11, 14, 17, 20] clvl
+  | "class:magus" => countMilestonesLe [5, 11, 17] clvl
+  | "class:eldritch_knight" => countMilestonesLe [1, 5, 9] clvl
+  | _ => 0
+
+def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : Nat) : Nat :=
+  let effK := min totalLvl k
+  let genFeats := (effK + 1) / 2
+  let clsFeats := classes.foldl (fun acc c =>
+    let effCl := if resolvedIsPrestige c then min c.levels (effK - 1) else min c.levels effK
+    acc + classBonusFeatsUpTo c.classId effCl) 0
+  genFeats + raceBonusFeats + clsFeats
+
+/-- Decidable whole-build legality predicate deriving class restrictions, canonical alignments,
+    non-duplicate classes, coupled prestige entries, feat schedule budgets/BAB/stats, traits cap,
+    base features, archetype applicability, and spell casting inside Lean 4. -/
 def buildCertificateLegal (b : BuildCertificate) : Bool :=
   let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
+  let activePrestige := activeClasses.filter resolvedIsPrestige
   let totalLvl := totalClassLevels b.classLevels
   let baseFeats := derivedBaseFeatures b.classLevels
   let preBab := derivedNonPrestigeBab b.classLevels
   let preHd := derivedNonPrestigeHitDice b.classLevels
+  let abilityAt := fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4
+  let hasNamedPrestigeEntries := b.prestigeEntries.any (fun pe => pe.classId != "")
   (1 ≤ totalLvl && totalLvl ≤ 20) &&
+  noDupList (activeClasses.map (·.classId)) &&
   b.classLevels.all (fun c => c.levels ≤ resolvedMaxLevel c) &&
-  activeClasses.all (fun c => satisfiesAlignment b.alignment c.alignmentReq) &&
-  classesMutuallyExclusiveLegal (activeClasses.map (·.classId)) &&
+  activeClasses.all (fun c => satisfiesAlignment b.alignment (resolvedAlignmentReq c) && satisfiesAlignment b.alignment c.alignmentReq) &&
+  coreAndUnchainedMutuallyExclusive (activeClasses.map (·.classId)) &&
   archetypesMatchSelectedClasses b.classLevels b.archetypes &&
   archetypeListLegal b.archetypes &&
   b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
-  noDuplicateNonRepeatable b.scheduledFeats &&
-  b.scheduledFeats.all (fun f => 1 ≤ f.takenLevel && f.takenLevel ≤ totalLvl && firstLevelConstraintOk f && prereqsSatisfiedAtLevel b.scheduledFeats f) &&
-  traitsLegal b.traits &&
+  (b.raceBonusFeats ≤ 1) &&
+  featScheduleLegal (maxBabAtLevel b.classLevels) abilityAt (slotBudgetAt b.classLevels b.raceBonusFeats totalLvl) b.scheduledFeats &&
+  b.scheduledFeats.all (fun f => f.takenLevel ≤ totalLvl) &&
+  traitsLegalWithDrawbacks b.drawbacks b.traits &&
   slotsLegal b.equippedSlots &&
   b.enchants.all enchantSpecLegal &&
+  (activePrestige.isEmpty || preHd ≥ 1) &&
+  (b.prestigeEntries.length ≥ activePrestige.length) &&
+  (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
   b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
-  b.spellCasts.all spellCastClaimLegal &&
+  b.spellCasts.all (spellCastClaimLegalInBuild b.classLevels) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
 /-! ### Machine-Checked PF1e Character Legality Theorems (Zero `sorry`) -/
@@ -356,8 +454,10 @@ theorem archetype_overlap_rejected
     (h1 : f ∈ effectiveTouched a1)
     (h2 : f ∈ effectiveTouched a2) :
     archetypePairLegal a1 a2 = false := by
+  have hbc : sameArchetypeBaseClass a1 a2 = true := by
+    simp [sameArchetypeBaseClass, hsame]
   unfold archetypePairLegal
-  simp only [hsame, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, beq_iff_eq]
+  simp only [hbc, Bool.not_true, Bool.false_eq_true, ↓reduceIte, beq_iff_eq]
   by_cases hid : a1.id = a2.id
   · simp [hid]
   · simp only [hid, ↓reduceIte]
@@ -375,7 +475,7 @@ theorem qinggong_unselected_compatible
     (hneq : q.id ≠ other.id) :
     archetypePairLegal q other = true := by
   unfold archetypePairLegal
-  by_cases hbc : q.baseClass = other.baseClass
+  by_cases hbc : sameArchetypeBaseClass q other = true
   · simp [hbc, hneq, effectiveTouched, hopt, hempty, listsDisjoint]
   · simp [hbc]
 

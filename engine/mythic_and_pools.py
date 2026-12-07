@@ -389,6 +389,9 @@ class FirearmSpec:
     enhancement_bonus: int = 0
     dex_to_damage: int = 0
     is_broken: bool = False
+    capacity: int = 1
+    reload_action: str = "standard"  # "standard" | "move" | "free" | "full_round"
+    alchemical_cartridge: bool = False
 
 
 @dataclass(frozen=True)
@@ -444,9 +447,11 @@ def resolve_firearm_attack(
     effective_ac = target_touch_ac if targets_touch else target_full_ac
 
     # Broken firearms take -2 attack & damage and +4 misfire (UC p. 137)
+    # Alchemical cartridges increase misfire range by +1 (UC p. 141)
     broken_atk_pen = -2 if spec.is_broken else 0
     broken_dmg_pen = -2 if spec.is_broken else 0
-    eff_misfire_max = min(20, max(1, spec.base_misfire + (4 if spec.is_broken else 0)))
+    cartridge_misfire = 1 if spec.alchemical_cartridge else 0
+    eff_misfire_max = min(20, max(1, spec.base_misfire + cartridge_misfire + (4 if spec.is_broken else 0)))
     misfire_prob = eff_misfire_max / 20.0
     explosion_prob = misfire_prob if spec.is_broken else 0.0
 

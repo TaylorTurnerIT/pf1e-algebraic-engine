@@ -16,7 +16,7 @@ Also provides:
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
 from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
 from engine.spatial import BattleMap, unit_dist_2d, unit_dist_3d
@@ -197,15 +197,147 @@ def apply_synthesist_dismissal(target: Any, will_roll: int, dc: int, stats: Dict
 
 def check_animate_dead_pool(caster_level: int, controlled_units: List[Any], new_hd: int, desecrate_active: bool = False) -> Tuple[bool, int, int]:
     """CRB p. 241: Animate Dead controls up to 4 x CL total HD (single cast limit: 2 x CL, or 4 x CL in Desecrate)."""
-    single_cap = (4 if desecrate_active else 2) * max(1, caster_level)
-    total_cap = 4 * max(1, caster_level)
-    used_hd = sum(
+    if caster_level < 1 or new_hd < 1:
+        return (False, 0, 0)
+    undead_costs = [
         u.dependent_link.hd_control_cost
         for u in controlled_units
         if u.alive and getattr(u, "dependent_link", None) is not None and u.dependent_link.kind == "undead"
-    )
+    ]
+    if any(cost < 0 for cost in undead_costs):
+        return (False, sum(undead_costs) + new_hd, 4 * caster_level)
+    single_cap = (4 if desecrate_active else 2) * caster_level
+    total_cap = 4 * caster_level
+    used_hd = sum(undead_costs)
     legal = (new_hd <= single_cap) and (used_hd + new_hd <= total_cap)
     return (legal, used_hd + new_hd, total_cap)
+
+
+def validate_summoner_eidolon_sla_concurrency(
+    owner_uid: int,
+    units: List[Any],
+    is_master_summoner: bool = False,
+    incoming_is_sla: bool = False,
+    override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+) -> Tuple[bool, str, int]:
+    """APG p. 57 / UM p. 80: Enforce Summoner Eidolon + Summon Monster SLA mutual exclusion and SLA cap."""
+    eidolon_active = any(
+        u.alive
+        and (
+            (
+                (getattr(u, "is_eidolon", False) or getattr(getattr(u, "spec", None), "is_eidolon", False))
+                and getattr(u, "dependent_link", None) is not None
+                and u.dependent_link.owner_uid == owner_uid
+            )
+            or (getattr(u, "uid", -1) == owner_uid and getattr(u, "temp_hp", 0) > 0)
+        )
+        for u in units
+    )
+    cap_res = override_engine.resolve(
+        "summoner_active_sla_cap_with_eidolon",
+        {"eidolon_active": eidolon_active, "is_master_summoner": is_master_summoner},
+    )
+    sla_cap = int(cap_res.value) if (cap_res.status == "RESOLVED" and cap_res.value is not None) else 1
+    active_sla = sum(
+        1
+        for u in units
+        if u.alive
+        and getattr(u, "is_summon", False)
+        and (
+            getattr(u, "summoner_uid", -1) == owner_uid
+            or (
+                getattr(u, "dependent_link", None) is not None
+                and u.dependent_link.owner_uid == owner_uid
+                and u.dependent_link.kind == "summon"
+            )
+        )
+    )
+    if incoming_is_sla:
+        legal = active_sla < sla_cap
+    else:
+        legal = active_sla <= sla_cap
+    if not legal:
+        reason = "eidolon_blocks_summoner_sla" if (eidolon_active and sla_cap == 0) else "summoner_sla_cap_reached"
+        return (False, reason, sla_cap)
+    return (True, "ok", sla_cap)
+
+
+def validate_single_companion_stacking(
+    owner_uid: int,
+    units: List[Any],
+    is_pack_lord: bool = False,
+    incoming_kind: str = "",
+) -> Tuple[bool, str]:
+    """CRB p. 51 / UM p. 40: At most 1 Animal Companion unless Pack Lord archetype."""
+    companion_count = sum(
+        1
+        for u in units
+        if u.alive
+        and getattr(u, "dependent_link", None) is not None
+        and u.dependent_link.owner_uid == owner_uid
+        and u.dependent_link.kind == "animal_companion"
+    )
+    if incoming_kind == "animal_companion":
+        companion_count += 1
+    if not is_pack_lord and companion_count > 1:
+        return (False, "multiple_animal_companions_disallowed")
+    return (True, "ok")
+
+
+def validate_cohort_level_cap(pc_level: int, cohort_level: int) -> Tuple[bool, str]:
+    """CRB p. 139: Leadership cohort level must not exceed PC level - 2."""
+    if pc_level < 1 or cohort_level < 1:
+        return (False, "invalid_level")
+    if cohort_level > pc_level - 2:
+        return (False, f"cohort_level_{cohort_level}_exceeds_cap_{pc_level - 2}")
+    return (True, "ok")
+
+
+def validate_shared_wbl_and_slots(
+    owner_uid: int,
+    units: List[Any],
+    total_wbl_cap_gp: float,
+    item_costs_by_uid: Optional[Dict[int, Sequence[float]]] = None,
+    slot_usage_by_group: Optional[Dict[str, Dict[str, int]]] = None,
+) -> Tuple[bool, str]:
+    """CRB p. 399: Validate combined WBL across owner + linked dependents, non-negative costs, and shared slots."""
+    if total_wbl_cap_gp < 0:
+        return (False, "negative_wbl_cap")
+    linked_uids: Set[int] = {owner_uid}
+    owner_groups: Set[str] = set()
+    for u in units:
+        link = getattr(u, "dependent_link", None)
+        uid = getattr(u, "uid", None)
+        if uid == owner_uid and link is not None:
+            if link.shared_wbl_group:
+                owner_groups.add(link.shared_wbl_group)
+            if link.shared_slot_group:
+                owner_groups.add(link.shared_slot_group)
+        if link is not None and link.owner_uid == owner_uid and uid is not None:
+            linked_uids.add(uid)
+            if link.shared_wbl_group:
+                owner_groups.add(link.shared_wbl_group)
+            if link.shared_slot_group:
+                owner_groups.add(link.shared_slot_group)
+
+    if item_costs_by_uid:
+        total_gp = 0.0
+        for uid, costs in item_costs_by_uid.items():
+            if any(c < 0 for c in costs):
+                return (False, "negative_item_cost_disallowed")
+            if uid in linked_uids:
+                total_gp += sum(float(c) for c in costs)
+        if total_gp > total_wbl_cap_gp:
+            return (False, f"shared_wbl_exceeded:{total_gp}>{total_wbl_cap_gp}")
+
+    if slot_usage_by_group:
+        for grp, slot_counts in slot_usage_by_group.items():
+            if owner_groups and grp not in owner_groups:
+                continue
+            for slot_name, cnt in slot_counts.items():
+                if cnt > 1:
+                    return (False, f"shared_slot_conflict:{grp}:{slot_name}")
+    return (True, "ok")
 
 
 def apply_summon_template_strict(spec: Any, template_name: str, actual_hd: int = 0) -> Any:
