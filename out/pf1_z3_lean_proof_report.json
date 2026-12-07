@@ -1,6 +1,6 @@
 {
   "solver": "z3-5.5.0 + lean-4.31.0-v1.2.0",
-  "tracked_axioms_count": 66,
+  "tracked_axioms_count": 67,
   "tracked_axioms": [
     "A_ABILITY_CAP_01",
     "A_ABILITY_TYPE_01",
@@ -19,6 +19,7 @@
     "A_COMBAT_02",
     "A_COMBAT_03",
     "A_COMBAT_04",
+    "A_EITR_01",
     "A_EQUIP_01",
     "A_EQUIP_02",
     "A_EQUIP_03",
@@ -4273,5 +4274,119 @@
         "lean_kernel_verified": false
       }
     }
-  ]
+  ],
+  "eitr_2021_checks": {
+    "ruleset": "elephant_in_the_room_2021",
+    "is_third_party_optional": true,
+    "total": 14,
+    "passed": 14,
+    "results": [
+      {
+        "name": "EitR_Legal_01_Fighter12_SavageCharge_SpringAttack_VitalStrike",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_02_Alchemist12_PreciseFirst_GTWF_Dex15",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_03_Fighter12_SpringHeeled_FuriousFocus_WeaponGroups",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_04_Fighter12_RiskyStrike_LightWeapon",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_05_Fighter12_GTWF_AutoScale_3Offhand",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_06_UnchainedMonk6_BonusFeats_And_ScorpionStance",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Legal_07_Fighter6_WhirlwindAttack_NoInt13_NoCE_NoMobility",
+        "expected": "PROVEN_LEGAL",
+        "passed": true,
+        "status": "PROVEN_LEGAL"
+      },
+      {
+        "name": "EitR_Trap_01_1PP_Rejects_SavageCharge_SpringAttack_VitalStrike",
+        "expected": "UNSAT:['A_COMBAT_03', 'A_FEAT_01']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_FEAT_01"
+        ]
+      },
+      {
+        "name": "EitR_Trap_01b_1PP_Rejects_VitalStrike_On_SpringAttack",
+        "expected": "UNSAT:['A_COMBAT_03']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_COMBAT_03"
+        ]
+      },
+      {
+        "name": "EitR_Trap_02_Removed_PowerAttack_Banned",
+        "expected": "UNSAT:['A_EITR_01']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_EITR_01"
+        ]
+      },
+      {
+        "name": "EitR_Trap_03_Removed_Mobility_Banned",
+        "expected": "UNSAT:['A_EITR_01']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_EITR_01"
+        ]
+      },
+      {
+        "name": "EitR_Trap_04_PointBlankShot_Before_PreciseShot_Rejected",
+        "expected": "UNSAT:['A_FEAT_01']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_FEAT_01",
+          "A_FEAT_03"
+        ]
+      },
+      {
+        "name": "EitR_Trap_05_SavageCharge_FullAttack_VitalStrike_Banned",
+        "expected": "UNSAT:['A_COMBAT_03']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_COMBAT_03"
+        ]
+      },
+      {
+        "name": "EitR_Trap_06_Charge_VitalStrike_Without_SavageCharge_Banned",
+        "expected": "UNSAT:['A_COMBAT_03']",
+        "passed": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "core": [
+          "A_COMBAT_03"
+        ]
+      }
+    ]
+  }
 }

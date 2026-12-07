@@ -433,8 +433,111 @@ theorem witness_negative_cost_item_illegal :
     buildCertificateLegal sampleIllegalNegativeCostItem = false := by
   decide
 
+/-! ### Optional 3PP EitR 2021 Witnesses (`useElephantInTheRoom := true`) -/
+
+/-- EitR Witness 1: `Dodge` at L1 satisfies `Spring Attack` (`["feat:dodge", "feat:mobility"]`) under EitR,
+    while 1PP rejects it without `Mobility`. -/
+theorem witness_eitr_spring_attack_without_mobility_parity :
+    buildCertificateLegal (springAttackWithoutMobilityCert true) = true ∧
+    buildCertificateLegal (springAttackWithoutMobilityCert false) = false := by
+  decide
+
+/-- EitR Witness 2: Taking removed 1PP feats (`feat:power_attack` or `feat:mobility`) under EitR IS REJECTED. -/
+def sampleEitrRemovedPowerAttack : BuildCertificate :=
+  { alignment := .N
+    classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+    archetypes := []
+    requiredFeatures := []
+    scheduledFeats := [{ id := "feat:power_attack", takenLevel := 1, selectionOrder := 0, requiredBab := 1 }]
+    traits := []
+    equippedSlots := []
+    enchants := []
+    prestigeEntries := []
+    totalGoldSpent := 0
+    wblCap := 1000
+    useElephantInTheRoom := true
+  }
+
+def sampleEitrRemovedMobility : BuildCertificate :=
+  { sampleEitrRemovedPowerAttack with
+    scheduledFeats := [{ id := "feat:mobility", takenLevel := 1, selectionOrder := 0 }]
+  }
+
+theorem witness_eitr_rejects_removed_power_attack_and_mobility :
+    buildCertificateLegal sampleEitrRemovedPowerAttack = false ∧
+    buildCertificateLegal sampleEitrRemovedMobility = false := by
+  decide
+
+/-- EitR Witness 3: `Furious Focus` (`prereqIds := ["feat:power_attack"]`) is legal for Fighter 1 (BAB 1)
+    under EitR via Risky Strike without taking `Power Attack`, rejected under 1PP, and rejected for
+    Wizard 1 (BAB 0) even under EitR. -/
+def sampleEitrFuriousFocus (cid cname : String) (useEitR : Bool) : BuildCertificate :=
+  { alignment := .N
+    classLevels := [{ classId := cid, className := cname, levels := 1 }]
+    archetypes := []
+    requiredFeatures := []
+    scheduledFeats :=
+      [ { id := "feat:furious_focus"
+          takenLevel := 1
+          selectionOrder := 0
+          prereqIds := ["feat:power_attack"]
+          requiredAbilities := [("str", 13)] } ]
+    traits := []
+    equippedSlots := []
+    enchants := []
+    prestigeEntries := []
+    baseAbilities := [("str", 14), ("dex", 12), ("con", 12), ("int", 10), ("wis", 10), ("cha", 8)]
+    totalGoldSpent := 0
+    wblCap := 1000
+    useElephantInTheRoom := useEitR
+  }
+
+theorem witness_eitr_furious_focus_risky_strike_bab1 :
+    buildCertificateLegal (sampleEitrFuriousFocus "class:fighter" "Fighter" true) = true ∧
+    buildCertificateLegal (sampleEitrFuriousFocus "class:fighter" "Fighter" false) = false ∧
+    buildCertificateLegal (sampleEitrFuriousFocus "class:wizard" "Wizard" true) = false := by
+  decide
+
+/-- EitR Witness 4: `Deft Maneuvers`, `Powerful Maneuvers`, and `Unarmed Combatant` unlock
+    `Greater Trip`, `Greater Bull Rush`, and `Stunning Fist` in a Fighter 6 build under EitR. -/
+def sampleEitrManeuverFighter (useEitR : Bool) : BuildCertificate :=
+  { alignment := .N
+    classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 6 }]
+    archetypes := []
+    requiredFeatures := []
+    scheduledFeats :=
+      [ { id := "feat:deft_maneuvers", takenLevel := 1, selectionOrder := 0, requiredAbilities := [("dex", 13)] }
+      , { id := "feat:powerful_maneuvers", takenLevel := 1, selectionOrder := 1, requiredBab := 1, requiredAbilities := [("str", 13)] }
+      , { id := "feat:unarmed_combatant", takenLevel := 2, selectionOrder := 0, requiredAbilities := [("dex", 13)] }
+      , { id := "feat:greater_trip", takenLevel := 6, selectionOrder := 0, requiredBab := 6, prereqIds := ["feat:improved_trip", "feat:combat_expertise"] }
+      , { id := "feat:greater_bull_rush", takenLevel := 6, selectionOrder := 1, requiredBab := 6, prereqIds := ["feat:improved_bull_rush", "feat:power_attack"] }
+      , { id := "feat:stunning_fist", takenLevel := 6, selectionOrder := 2, requiredAbilities := [("dex", 13), ("wis", 13)], prereqIds := ["feat:improved_unarmed_strike"] }
+      ]
+    traits := []
+    equippedSlots := []
+    enchants := []
+    prestigeEntries := []
+    baseAbilities := [("str", 16), ("dex", 14), ("con", 14), ("int", 10), ("wis", 13), ("cha", 8)]
+    totalGoldSpent := 0
+    wblCap := 16000
+    useElephantInTheRoom := useEitR
+  }
+
+theorem witness_eitr_maneuver_chains_and_unarmed_combatant :
+    buildCertificateLegal (sampleEitrManeuverFighter true) = true ∧
+    buildCertificateLegal (sampleEitrManeuverFighter false) = false := by
+  decide
+
+/-- EitR Witness 5: Concrete `Savage Charge` Vital Strike and `GTWF` BAB +11 auto-scaling checks. -/
+theorem witness_eitr_gtwf_and_savage_charge_combat_parity :
+    eitrVitalStrikeLegal false true .springAttack = false ∧
+    eitrVitalStrikeLegal true true .springAttack = true ∧
+    eitrGtwfOffhandAttacks 6 true true = 2 ∧
+    eitrGtwfOffhandAttacks 11 true true = 3 := by
+  decide
+
 def main : IO Unit := do
-  IO.println s!"PF1e Lean 4 Formal Kernel v1.2.0 (191 Machine-Checked Theorems, 0 sorryAx)"
+  IO.println s!"PF1e Lean 4 Formal Kernel v1.3.0 (215 Machine-Checked Theorems, 0 sorryAx)"
   IO.println s!"Cited core axioms: {allCitations.length}"
   IO.println s!"Witness Qinggong+ZenArcher (disjoint swap) legal: {buildCertificateLegal sampleLegalQinggongZenArcher}"
   IO.println s!"Witness Vivisectionist+Bombchucker legal: {buildCertificateLegal sampleIllegalVivisectionistBombchucker}"
@@ -453,3 +556,7 @@ def main : IO Unit := do
   IO.println s!"Witness Dex 10 Dodge Fighter legal: {buildCertificateLegal sampleIllegalDex10DodgeFighter}"
   IO.println s!"Witness Skill Ranks > Level legal: {buildCertificateLegal sampleIllegalSkillRanksOverLevel}"
   IO.println s!"Witness Negative Cost Item legal: {buildCertificateLegal sampleIllegalNegativeCostItem}"
+  IO.println s!"Witness EitR Spring Attack w/o Mobility (true/false): {buildCertificateLegal (springAttackWithoutMobilityCert true)} / {buildCertificateLegal (springAttackWithoutMobilityCert false)}"
+  IO.println s!"Witness EitR Removed Feats (Power Attack / Mobility): {buildCertificateLegal sampleEitrRemovedPowerAttack} / {buildCertificateLegal sampleEitrRemovedMobility}"
+  IO.println s!"Witness EitR Furious Focus BAB1/1PP/BAB0: {buildCertificateLegal (sampleEitrFuriousFocus "class:fighter" "Fighter" true)} / {buildCertificateLegal (sampleEitrFuriousFocus "class:fighter" "Fighter" false)} / {buildCertificateLegal (sampleEitrFuriousFocus "class:wizard" "Wizard" true)}"
+  IO.println s!"Witness EitR Maneuver & Unarmed Chains (true/false): {buildCertificateLegal (sampleEitrManeuverFighter true)} / {buildCertificateLegal (sampleEitrManeuverFighter false)}"

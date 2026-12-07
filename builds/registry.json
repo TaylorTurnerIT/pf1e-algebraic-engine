@@ -1,12 +1,61 @@
 {
   "schema_version": "1.0.0",
   "original_book_verified": false,
-  "build_count": 4,
+  "build_count": 7,
   "builds": [
+    {
+      "build_id": "alchemist12_fast_bombs_eitr",
+      "name": "Fast Bombs Touch-AC Nova (Alchemist 12, EitR 2021)",
+      "category": "player_viable",
+      "ruleset": "elephant_in_the_room_2021",
+      "role": "Ranged Touch-AC Striker / AoE Controller",
+      "level": 12,
+      "race": "Human",
+      "alignment": "CN",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "tags": [
+        "eitr-2021",
+        "alchemist",
+        "fast-bombs",
+        "touch-ac",
+        "twf",
+        "gtwf",
+        "rapid-shot",
+        "20-point-buy"
+      ],
+      "headline_metric": "5 Touch-AC bombs/round (6 hasted), 6d6+8 direct + 14 splash (EitR GTWF)",
+      "entry_path": "builds/entries/alchemist12_fast_bombs_eitr.json",
+      "sheet_path": "builds/sheets/alchemist12_fast_bombs_eitr.md",
+      "verification": {
+        "ruleset": "elephant_in_the_room_2021",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 101100,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 36000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:32Z",
+        "original_book_verified": false
+      }
+    },
     {
       "build_id": "alchemist12_fast_bombs_nova",
       "name": "Fast Bombs Touch-AC Nova (Alchemist 12)",
       "category": "player_viable",
+      "ruleset": "paizo_1pp",
       "role": "Ranged Touch-AC Striker / AoE Controller",
       "level": 12,
       "race": "Human",
@@ -26,6 +75,7 @@
       "entry_path": "builds/entries/alchemist12_fast_bombs_nova.json",
       "sheet_path": "builds/sheets/alchemist12_fast_bombs_nova.md",
       "verification": {
+        "ruleset": "paizo_1pp",
         "z3_status": "PROVEN_LEGAL",
         "lean_kernel_verified": true,
         "lean_error": null,
@@ -42,8 +92,56 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "993796c",
-        "verified_at_utc": "2026-12-07T06:04:47Z",
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:33Z",
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "alchemist12_vivisectionist_potion_master",
+      "name": "Consumable Potion Cheese Vivisectionist (Alchemist 12)",
+      "category": "player_viable",
+      "ruleset": "paizo_1pp",
+      "role": "Consumable-Driven Melee Skirmisher / Self-Buffer",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "tags": [
+        "alchemist",
+        "vivisectionist",
+        "potions",
+        "consumables",
+        "accelerated-drinker",
+        "alchemical-allocation",
+        "sipping-jacket",
+        "20-point-buy"
+      ],
+      "headline_metric": "60,200 gp (56% WBL) in potions/elixirs | AC 33-37 + 50% Displacement + 6d6 Sneak Attack",
+      "entry_path": "builds/entries/alchemist12_vivisectionist_potion_master.json",
+      "sheet_path": "builds/sheets/alchemist12_vivisectionist_potion_master.md",
+      "verification": {
+        "ruleset": "paizo_1pp",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 16000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:35Z",
         "original_book_verified": false
       }
     },
@@ -51,6 +149,7 @@
       "build_id": "fighter12_spring_heeled_reach_reaper",
       "name": "Spring-Heeled Reach Reaper (Fighter 12)",
       "category": "player_viable",
+      "ruleset": "paizo_1pp",
       "role": "Mobile Reach Striker / Skirmisher",
       "level": 12,
       "race": "Human",
@@ -71,6 +170,7 @@
       "entry_path": "builds/entries/fighter12_spring_heeled_reach_reaper.json",
       "sheet_path": "builds/sheets/fighter12_spring_heeled_reach_reaper.md",
       "verification": {
+        "ruleset": "paizo_1pp",
         "z3_status": "PROVEN_LEGAL",
         "lean_kernel_verified": true,
         "lean_error": null,
@@ -87,8 +187,57 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "993796c",
-        "verified_at_utc": "2026-12-07T06:04:48Z",
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:36Z",
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "fighter12_spring_heeled_savage_reaper_eitr",
+      "name": "Spring-Heeled Savage Reaper (Fighter 12, EitR 2021)",
+      "category": "player_viable",
+      "ruleset": "elephant_in_the_room_2021",
+      "role": "Mobile Vital-Strike Reach Striker / Skirmisher",
+      "level": 12,
+      "race": "Human",
+      "alignment": "NG",
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "tags": [
+        "eitr-2021",
+        "savage-charge",
+        "improved-vital-strike",
+        "spring-attack",
+        "spring-heeled-style",
+        "circling-mongoose",
+        "reach",
+        "fighter",
+        "20-point-buy"
+      ],
+      "headline_metric": "118.9 mean CR 12 DPR (2-target Reaping w/ IVS + AoO) / 83.7 single-target + AoO",
+      "entry_path": "builds/entries/fighter12_spring_heeled_savage_reaper_eitr.json",
+      "sheet_path": "builds/sheets/fighter12_spring_heeled_savage_reaper_eitr.md",
+      "verification": {
+        "ruleset": "elephant_in_the_room_2021",
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 12,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "total_cost_gp": 106513,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 40000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:42Z",
         "original_book_verified": false
       }
     },
@@ -96,6 +245,7 @@
       "build_id": "wizard12_metamagic_fireball_compressor",
       "name": "Dual-Trait Metamagic Compressor (Wizard 12)",
       "category": "player_viable",
+      "ruleset": "paizo_1pp",
       "role": "Full Arcane Caster / Metamagic Blaster-Controller",
       "level": 12,
       "race": "Human",
@@ -115,6 +265,7 @@
       "entry_path": "builds/entries/wizard12_metamagic_fireball_compressor.json",
       "sheet_path": "builds/sheets/wizard12_metamagic_fireball_compressor.md",
       "verification": {
+        "ruleset": "paizo_1pp",
         "z3_status": "PROVEN_LEGAL",
         "lean_kernel_verified": true,
         "lean_error": null,
@@ -131,8 +282,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 20,
         "unsat_axioms": [],
-        "verified_at_commit": "993796c",
-        "verified_at_utc": "2026-12-07T06:04:49Z",
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:43Z",
         "original_book_verified": false
       }
     },
@@ -140,6 +291,7 @@
       "build_id": "l12_11class_franken_save_dip",
       "name": "11-Class Lawful Good Save Dip Monster (L12)",
       "category": "legal_raw_extreme",
+      "ruleset": "paizo_1pp",
       "role": "Save-Immunity RAW Benchmark (CEGAR T04)",
       "level": 12,
       "race": "Human",
@@ -169,6 +321,7 @@
       "entry_path": "builds/entries/l12_11class_franken_save_dip.json",
       "sheet_path": "builds/sheets/l12_11class_franken_save_dip.md",
       "verification": {
+        "ruleset": "paizo_1pp",
         "z3_status": "PROVEN_LEGAL",
         "lean_kernel_verified": true,
         "lean_error": null,
@@ -185,8 +338,8 @@
         "single_item_half_wbl_ok": true,
         "point_buy_verified": 32,
         "unsat_axioms": [],
-        "verified_at_commit": "993796c",
-        "verified_at_utc": "2026-12-07T06:04:50Z",
+        "verified_at_commit": "3fd7b6b",
+        "verified_at_utc": "2026-12-07T06:27:44Z",
         "original_book_verified": false
       }
     }

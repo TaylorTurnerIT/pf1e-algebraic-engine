@@ -1,7 +1,7 @@
 import PF1e
 import Main
 
--- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 15 PF1e modules + Main witnesses (191 total).
+-- Complete 100% axiom audit covering EVERY exported Lean 4 theorem across all 16 PF1e modules + Main witnesses (215 total).
 -- RuleOverride.lean (6)
 #print axioms PF1e.specific_overrides_general
 #print axioms PF1e.scoped_override_leaves_unrelated_general_intact
@@ -36,7 +36,7 @@ import Main
 #print axioms PF1e.resolveLedger_perm
 #print axioms PF1e.keen_improved_crit_no_stack
 #print axioms PF1e.polymorph_suppresses_size_spell
--- FeatSchedule.lean (9)
+-- FeatSchedule.lean (11)
 #print axioms PF1e.first_level_only_rejects_later_level
 #print axioms PF1e.acquiredStrictlyBefore_irrefl
 #print axioms PF1e.acquiredStrictlyBefore_asymm
@@ -46,7 +46,22 @@ import Main
 #print axioms PF1e.mithral_heavy_still_requires_heavy_proficiency
 #print axioms PF1e.wild_armor_retains_acp_asf_and_speed
 #print axioms PF1e.feat_ability_prereqs_reject_low_stat
--- CharacterLegality.lean (26)
+#print axioms PF1e.feat_schedule_policy_rejects_disallowed_feat
+#print axioms PF1e.feat_schedule_policy_rejects_low_stat
+-- ElephantInTheRoom.lean (12)
+#print axioms PF1e.eitr_removed_feats_count_19
+#print axioms PF1e.eitr_weapon_group_scoped_feats_count_13
+#print axioms PF1e.eitr_schedule_rejects_removed_feat
+#print axioms PF1e.eitr_risky_strike_satisfies_power_attack_at_bab1
+#print axioms PF1e.eitr_universal_finesse_and_combat_options
+#print axioms PF1e.eitr_savage_charge_enables_vital_strike_spring_attack_only_under_eitr
+#print axioms PF1e.eitr_savage_charge_rule_override_tier4
+#print axioms PF1e.eitr_gtwf_auto_scales_at_bab11
+#print axioms PF1e.eitr_deft_and_powerful_maneuvers_satisfy_improved_chains
+#print axioms PF1e.eitr_unarmed_combatant_satisfies_ius_and_grapple
+#print axioms PF1e.eitr_remaining_aliases_complete
+#print axioms PF1e.eitr_schedule_maneuver_and_unarmed_chains_legal
+-- CharacterLegality.lean (30)
 #print axioms PF1e.paladin_barbarian_alignment_impossible
 #print axioms PF1e.paladin_antipaladin_alignment_impossible
 #print axioms PF1e.monk_barbarian_alignment_impossible
@@ -73,6 +88,10 @@ import Main
 #print axioms PF1e.skill_ranks_over_total_level_rejected
 #print axioms PF1e.negative_item_cost_rejected
 #print axioms PF1e.feat_ability_prereq_unmet_rejected
+#print axioms PF1e.eitr_disabled_preserves_1pp_exact
+#print axioms PF1e.eitr_rejects_all_19_removed_feats
+#print axioms PF1e.eitr_dodge_satisfies_spring_attack_without_mobility
+#print axioms PF1e.eitr_1pp_rejects_spring_attack_without_mobility
 -- MultiBody.lean (12)
 #print axioms PF1e.multibody_wbl_cannot_double_budget
 #print axioms PF1e.summoner_eidolon_two_belts_illegal
@@ -86,7 +105,7 @@ import Main
 #print axioms PF1e.quadruped_no_ring_without_extra_slot
 #print axioms PF1e.superior_summoning_never_boosts_single_creature
 #print axioms PF1e.eidolon_bypasses_pfe_regular_summon_hedged
--- CombatRules.lean (14)
+-- CombatRules.lean (15)
 #print axioms PF1e.actual_size_spells_never_stack
 #print axioms PF1e.effective_size_effects_never_stack
 #print axioms PF1e.one_actual_plus_one_effective_stacks
@@ -101,6 +120,7 @@ import Main
 #print axioms PF1e.vital_strike_action_restrictions
 #print axioms PF1e.immediate_action_consumes_next_turn_swift
 #print axioms PF1e.magus_spell_combat_and_spellstrike_crit
+#print axioms PF1e.vital_strike_exception_false_preserves_1pp
 -- PowerAlgebra.lean (9)
 #print axioms PF1e.shapley2_efficiency
 #print axioms PF1e.shapley2_symmetry
@@ -190,7 +210,7 @@ import Main
 #print axioms PF1e.undead_energy_polarity_inverted
 #print axioms PF1e.total_skill_rank_budget_conserved
 #print axioms PF1e.mythic_tier_zero_has_zero_power_and_surge
--- Main.lean (17)
+-- Main.lean (22)
 #print axioms witness_qinggong_zen_archer_legal
 #print axioms witness_vivisectionist_bombchucker_illegal
 #print axioms witness_qinggong_conflicting_swap_illegal
@@ -208,3 +228,8 @@ import Main
 #print axioms witness_dex10_dodge_fighter_illegal
 #print axioms witness_skill_ranks_over_level_illegal
 #print axioms witness_negative_cost_item_illegal
+#print axioms witness_eitr_spring_attack_without_mobility_parity
+#print axioms witness_eitr_rejects_removed_power_attack_and_mobility
+#print axioms witness_eitr_furious_focus_risky_strike_bab1
+#print axioms witness_eitr_maneuver_chains_and_unarmed_combatant
+#print axioms witness_eitr_gtwf_and_savage_charge_combat_parity

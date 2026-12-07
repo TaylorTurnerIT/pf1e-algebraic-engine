@@ -503,8 +503,11 @@ def test_lean_v120_and_cross_layer_parity() -> None:
     assert cert_bin.exists(), f"Missing Lean binary: {cert_bin}"
     proc = subprocess.run([str(cert_bin)], capture_output=True, text=True, check=True)
     out = proc.stdout
-    assert "v1.2.0" in out
-    assert "191 Machine-Checked Theorems" in out
+    import re
+
+    assert re.search(r"v1\.[23]\.0", out), f"Unexpected Lean kernel version banner: {out!r}"
+    thm_match = re.search(r"(\d+)\s+Machine-Checked Theorems", out)
+    assert thm_match is not None and int(thm_match.group(1)) >= 191, f"Unexpected theorem count in banner: {out!r}"
     assert "0 sorryAx" in out
 
     # Inherent cap <= 5

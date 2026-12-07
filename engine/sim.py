@@ -59,7 +59,7 @@ from engine.occult_kineticist import (
     resolve_kinetic_blast,
     resolve_psychic_cast,
 )
-from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine
+from engine.overrides import DEFAULT_OVERRIDE_ENGINE, RuleOverrideEngine, build_eitr_2021_override_engine
 from engine.shadow_magic import (
     SHADOW_SPELLS,
     ShadowSpellSpec,
@@ -159,6 +159,13 @@ class Tier4CombatConfig:
     continuous_natural_bonus: Optional[int] = None
     allow_deadly_aim_on_rays: bool = False
     magic_item_kind: Optional[str] = None
+    # 7. Optional 3PP Elephant in the Room (2021) Rules (strictly opt-in; False by default)
+    use_elephant_in_the_room: bool = False
+    has_savage_charge: bool = False
+    uses_risky_strike: bool = False
+    uses_defensive_stance: bool = False
+    risky_strike_grip: str = "2h"
+    risky_strike_is_offhand: bool = False
 
 
 def _get_t4_attr(unit: UnitV2, name: str, default: Any = None) -> Any:
@@ -440,6 +447,12 @@ def attach_tier4_config(unit: UnitV2, cfg: Optional[Tier4CombatConfig]) -> UnitV
     unit.rage_cycling_immune = cfg.rage_cycling_immune
     unit.rage_cycling_source = cfg.rage_cycling_source
     unit.resource_pool = cfg.resource_pool
+    unit.use_elephant_in_the_room = bool(cfg.use_elephant_in_the_room)
+    unit.has_savage_charge = bool(cfg.has_savage_charge)
+    unit.uses_risky_strike = bool(cfg.uses_risky_strike)
+    unit.uses_defensive_stance = bool(cfg.uses_defensive_stance)
+    unit.risky_strike_grip = cfg.risky_strike_grip
+    unit.risky_strike_is_offhand = bool(cfg.risky_strike_is_offhand)
     _init_unit_tier4_state(unit)
     return unit
 
@@ -1734,7 +1747,7 @@ def _extract_caster_bab(caster: Any) -> int:
             return int(caster["bab"])
         if "level" in caster:
             return max(0, int(caster["level"]) // 2)
-    if hasattr(caster, "bab"):
+    if hasattr(caster, "bab") and getattr(caster, "bab", None) is not None:
         return int(caster.bab)
     if hasattr(caster, "spec"):
         return max(1, int(round(caster.spec.cr * 0.5)))
@@ -1977,6 +1990,137 @@ def is_vital_strike_legal(action_kind: str) -> bool:
     return action_kind in ("attack", "standard_attack", "move_melee")
 
 
+EITR_2021_OVERRIDE_ENGINE = build_eitr_2021_override_engine()
+
+
+def resolve_eitr_risky_strike(
+    bab: int,
+    grip: str = "2h",
+    is_offhand: bool = False,
+) -> Tuple[int, int]:
+    """EitR 2021 (PDF p. 34) Risky Strike universal BAB +1 option.
+
+    Returns `(atk_penalty, dmg_bonus)`:
+    - BAB < 1: `(0, 0)`
+    - BAB >= 1: `step = 1 + bab // 4`, `-step` attack/CMB, `+2*step` base damage,
+      `+3*step` for 2H or 1.5x primary natural, `+step` for off-hand or secondary natural.
+    """
+    if bab < 1:
+        return (0, 0)
+    step = 1 + (int(bab) // 4)
+    atk_pen = -step
+    g = (grip or "1h").strip().lower()
+    if is_offhand or g in ("offhand", "off_hand", "off-hand", "secondary", "0.5x"):
+        dmg_bonus = step
+    elif g in ("2h", "two_handed", "two-handed", "1.5x", "primary_1_5x"):
+        dmg_bonus = 3 * step
+    else:
+        dmg_bonus = 2 * step
+    return (atk_pen, dmg_bonus)
+
+
+def resolve_eitr_defensive_stance(bab: int) -> Tuple[int, int]:
+    """EitR 2021 (PDF p. 34) Defensive Stance universal BAB +1 option.
+
+    Returns `(melee_atk_penalty, dodge_ac_bonus)`: `(-step, +step)` for `bab >= 1`, `(0, 0)` for `bab < 1`.
+    """
+    if bab < 1:
+        return (0, 0)
+    step = 1 + (int(bab) // 4)
+    return (-step, step)
+
+
+def resolve_eitr_vital_strike_legality(
+    use_eitr: bool,
+    has_savage_charge: bool,
+    action_kind: str,
+) -> bool:
+    """Resolve Vital Strike legality with optional EitR 2021 Savage Charge override (PDF p. 26)."""
+    act = (action_kind or "").strip().lower()
+    if act in ("attack", "standard_attack", "move_melee"):
+        return True
+    if act in ("charge", "spring_attack"):
+        return bool(use_eitr and has_savage_charge)
+    return False
+
+
+def resolve_eitr_dodge_aoo_ac(
+    use_eitr: bool,
+    has_dodge: bool,
+    has_mobility: bool,
+    is_movement_aoo: bool,
+) -> int:
+    """Resolve Dodge/Mobility AC bonus under EitR 2021 (pp. 8, 15) vs 1PP CRB.
+
+    - EitR with `has_dodge`: `+5` on movement AoOs, `+1` otherwise (`has_mobility` is absorbed).
+    - 1PP: `+1` if `has_dodge`, plus `+4` if `has_mobility` on movement AoOs.
+    """
+    if use_eitr:
+        if not has_dodge:
+            return 0
+        return 5 if is_movement_aoo else 1
+    bonus = 1 if has_dodge else 0
+    if has_mobility and is_movement_aoo:
+        bonus += 4
+    return bonus
+
+
+def _resolve_eitr_unit_bab(unit: UnitV2) -> int:
+    bab_val = getattr(unit.spec, "bab", None)
+    if bab_val is not None:
+        return max(0, int(bab_val))
+    hd_val = getattr(unit.spec, "hit_dice", 0)
+    if hd_val > 0:
+        return max(0, int(hd_val))
+    return max(1, int(round(unit.spec.cr)))
+
+
+def _resolve_eitr_shield_focus_ranged_ac(
+    target: UnitV2,
+    atk_spec: AttackSpec,
+    is_ranged_atk: bool,
+) -> int:
+    """EitR 2021 (pp. 10, 26): Shield Focus adds +4 additional (+5 total) AC vs ranged attacks
+    (excluding spells/natural attacks), and Greater Shield Focus extends this to ranged touch attacks."""
+    if not is_ranged_atk:
+        return 0
+    tgt_feats_l = [str(f).lower() for f in target.spec.feats]
+    tgt_tags_l = {str(t).lower() for t in target.spec.tags}
+    has_sf = ("shield_focus" in tgt_tags_l) or any("shield focus" in f for f in tgt_feats_l)
+    if not has_sf:
+        return 0
+    has_gsf = ("greater_shield_focus" in tgt_tags_l) or any("greater shield focus" in f for f in tgt_feats_l)
+    if atk_spec.is_touch or atk_spec.is_spell:
+        return 4 if (atk_spec.is_touch and has_gsf) else 0
+    if atk_spec.attack_kind == "natural":
+        return 0
+    return 4
+
+
+def _resolve_eitr_vital_strike_mult(unit: UnitV2, action_kind: str) -> Optional[int]:
+    """Return Vital Strike multiplier (2/3/4) when EitR Savage Charge or standard-attack legality holds."""
+    use_eitr = bool(_get_t4_attr(unit, "use_elephant_in_the_room", False))
+    if not use_eitr:
+        return None
+    feats_l = [str(f).lower() for f in unit.spec.feats]
+    tags_l = {str(t).lower() for t in unit.spec.tags}
+    has_vs = bool(unit.spec.has_vital_strike) or any("vital strike" in f for f in feats_l)
+    if not has_vs:
+        return None
+    has_savage = (
+        bool(_get_t4_attr(unit, "has_savage_charge", False))
+        or ("savage_charge" in tags_l)
+        or any("savage charge" in f for f in feats_l)
+    )
+    if not resolve_eitr_vital_strike_legality(use_eitr, has_savage, action_kind):
+        return None
+    if any("greater vital strike" in f for f in feats_l):
+        return 4
+    if any("improved vital strike" in f for f in feats_l):
+        return 3
+    return 2
+
+
 def magus_spell_combat_check(free_hand: bool, weapon_crit_mult: int = 2) -> Tuple[bool, int, int]:
     """UM p. 10 & Lean `magus_spell_combat_and_spellstrike_crit`:
     Spell Combat requires a free hand (-2 attack penalty); Spellstrike spell crit is capped at x2."""
@@ -2119,6 +2263,19 @@ def normalize_attack_routine(
                 normalized.append(replace(a, atk=a.atk + atk_adj, dmg=max(1.0, a.dmg + dmg_adj)))
             else:
                 normalized.append(a)
+
+    # Optional EitR 2021: Greater TWF automatically adds 2nd (-5) at BAB +6 and 3rd (-10) at BAB +11
+    if is_full_attack and bool(_get_t4_attr(attacker, "use_elephant_in_the_room", False)) and normalized:
+        atk_feats_l = [str(f).lower() for f in attacker.spec.feats]
+        if any("greater two-weapon fighting" in f or "greater twf" in f for f in atk_feats_l):
+            bab_val = _resolve_eitr_unit_bab(attacker)
+            offhands = [a for a in normalized if _is_offhand_mfg(a)]
+            if offhands and bab_val >= 6:
+                lead_off = offhands[0]
+                if len(offhands) == 1:
+                    normalized.append(replace(lead_off, atk=lead_off.atk - 5))
+                if bab_val >= 11 and len([a for a in normalized if _is_offhand_mfg(a)]) < 3:
+                    normalized.append(replace(lead_off, atk=lead_off.atk - 10))
 
     # Tier 0 Override: Haste adds 1 extra primary/manufactured attack on a full attack, NEVER a secondary natural!
     if is_full_attack and attacker.has_haste() and normalized:
@@ -2710,6 +2867,7 @@ def _resolve_single_attack(
     cover: bool = False,
     extra_multipliers: Optional[List[int]] = None,
     manyshot_secondary: bool = False,
+    is_movement_aoo: bool = False,
 ) -> int:
     if not target.alive:
         return 0
@@ -2786,12 +2944,55 @@ def _resolve_single_attack(
     helpless_ac_mod = -4 if ((not is_ranged_atk) and bool(tgt_active & {"helpless", "paralyzed"})) else 0
     tgt_cond_pens = target.conditions.combat_penalties()
     atk_cond_pens = attacker.conditions.combat_penalties()
-    eff_ac = base_ac + buff_ac + pfe_ac_bonus - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + helpless_ac_mod + tgt_cond_pens["ac"]
+    eitr_ac_bonus = 0
+    if bool(_get_t4_attr(target, "use_elephant_in_the_room", False)):
+        if is_movement_aoo and not denied_dex:
+            has_tgt_dodge = ("dodge" in {str(t).lower() for t in target.spec.tags}) or any(
+                "dodge" in str(f).lower() for f in target.spec.feats
+            )
+            if has_tgt_dodge:
+                # Spec AC already includes Dodge's +1 baseline; EitR adds +4 (+5 total) vs movement AoOs.
+                eitr_ac_bonus += resolve_eitr_dodge_aoo_ac(True, True, False, True) - 1
+        eitr_ac_bonus += _resolve_eitr_shield_focus_ranged_ac(target, atk_spec, is_ranged_atk)
+        if bool(_get_t4_attr(target, "uses_defensive_stance", False)) and not denied_dex:
+            _, ds_ac = resolve_eitr_defensive_stance(_resolve_eitr_unit_bab(target))
+            eitr_ac_bonus += ds_ac
+    eff_ac = base_ac + buff_ac + pfe_ac_bonus + eitr_ac_bonus - target.charge_ac_pen + target.total_def + (4 if cover else 0) + prone_ac_mod + helpless_ac_mod + tgt_cond_pens["ac"]
 
     uw_active = _is_underwater(attacker, target, bmap)
     uw_has_fom = ("freedom_of_movement" in attacker.active_wards) and not attacker.in_antimagic_field
     uw_slashing_bludgeon = uw_active and (not uw_has_fom) and (not atk_spec.is_spell) and atk_spec.dmg_type in ("slashing", "bludgeoning")
     uw_atk_pen = -2 if uw_slashing_bludgeon else 0
+
+    eitr_atk_pen = 0
+    eitr_dmg_bonus = 0
+    if bool(_get_t4_attr(attacker, "use_elephant_in_the_room", False)):
+        atk_bab = _resolve_eitr_unit_bab(attacker)
+        if bool(_get_t4_attr(attacker, "uses_risky_strike", False)) and not atk_spec.is_touch:
+            explicit_grip = _get_t4_attr(attacker, "risky_strike_grip", None)
+            rs_offhand = bool(_get_t4_attr(attacker, "risky_strike_is_offhand", False)) or (
+                atk_spec.limb_id == "left_hand"
+            ) or (atk_spec.attack_kind == "natural" and not atk_spec.is_primary)
+            if explicit_grip is not None:
+                rs_grip = str(explicit_grip)
+            else:
+                nm_l = atk_spec.name.lower()
+                is_2h = atk_spec.limb_id == "both_hands" or any(
+                    kw in nm_l
+                    for kw in (
+                        "two-handed", "two handed", "(2h)", "greatsword", "greataxe",
+                        "earth breaker", "falchion", "nodachi", "glaive", "guisarme",
+                        "halberd", "ranseur", "longspear", "quarterstaff", "greatclub",
+                        "scythe", "lucerne", "fauchard", "bardiche",
+                    )
+                )
+                rs_grip = "2h" if is_2h else "1h"
+            rs_atk, rs_dmg = resolve_eitr_risky_strike(atk_bab, grip=rs_grip, is_offhand=rs_offhand)
+            eitr_atk_pen += rs_atk
+            eitr_dmg_bonus += rs_dmg
+        if bool(_get_t4_attr(attacker, "uses_defensive_stance", False)) and not is_ranged_atk:
+            ds_atk, _ = resolve_eitr_defensive_stance(atk_bab)
+            eitr_atk_pen += ds_atk
 
     d20 = int(rng.integers(1, 21))
     is_nat1 = d20 == 1
@@ -2801,7 +3002,7 @@ def _resolve_single_attack(
     flank_bonus, outflank_crit_aoo, precise_strike_dmg = resolve_teamwork_flank_bonus(
         attacker, target, units, bmap, flanking
     )
-    bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + uw_atk_pen + atk_cond_pens["attack"]
+    bonus = atk_spec.atk + attacker.buff_atk_bonus() + flank_bonus + (2 if charge else 0) + prone_atk_pen + uw_atk_pen + eitr_atk_pen + atk_cond_pens["attack"]
     total = d20 + bonus
     hit = is_nat20 or ((not is_nat1) and total >= eff_ac)
     if (not hit) and (not is_nat1) and (_get_t4_attr(attacker, "mythic_profile", None) is not None):
@@ -2851,7 +3052,7 @@ def _resolve_single_attack(
             eff_bonus_dice = dmg_spec - base_bomb_part
             dmg_spec = base_bomb_part
     dmg_cond_pen = atk_cond_pens.get("damage", 0) if not atk_spec.is_spell else 0
-    base_roll = max(1.0, (dmg_spec + dmg_cond_pen) * float(rng.uniform(0.78, 1.22)))
+    base_roll = max(1.0, (dmg_spec + dmg_cond_pen) * float(rng.uniform(0.78, 1.22)) + eitr_dmg_bonus)
     if uw_slashing_bludgeon:
         base_roll = max(1.0, base_roll * 0.5)
     mults: List[int] = [] if manyshot_secondary else (list(extra_multipliers) if extra_multipliers else [])
@@ -3039,7 +3240,8 @@ def _trigger_aoos(
             taken += 1
             stats["aoos_taken"] += 1
             dealt = _resolve_single_attack(
-                reactor, reactor.spec.melee_single, provoker, units, bmap, boards, rng, round_num, stats
+                reactor, reactor.spec.melee_single, provoker, units, bmap, boards, rng, round_num, stats,
+                is_movement_aoo=is_movement,
             )
             total_dmg += dealt
             if not provoker.alive:
@@ -3350,6 +3552,9 @@ def run_battle_v2(
                 continue
             u._in_own_turn = True
             u.conditions.clear_flat_footed()
+            u.__dict__.pop("hamstrung_aoo_stop_turn", None)
+            if "entangled" not in u.conditions.active_set():
+                u.__dict__.pop("hamstrung_blocks_5ft_step", None)
             u.action_budget.start_turn()
 
             # Tier 1.1: Resolve pending 1-round cast (e.g., Summon Monster or Kineticist full-round gather) at start of caster's NEXT turn!
@@ -3494,7 +3699,9 @@ def run_battle_v2(
                     charge_diff_blocked = True
             if moved:
                 speed_mult = u.conditions.speed_multiplier()
-                if is_psychic_paralyzed or speed_mult <= 0.0 or u.grappled_turns > 0 or u.max_move_sq <= 0 or (act.kind == "charge" and charge_blocked_conds):
+                eitr_u = bool(_get_t4_attr(u, "use_elephant_in_the_room", False))
+                hamstrung_stopped = eitr_u and bool(u.__dict__.get("hamstrung_aoo_stop_turn", False))
+                if is_psychic_paralyzed or speed_mult <= 0.0 or u.grappled_turns > 0 or u.max_move_sq <= 0 or (act.kind == "charge" and charge_blocked_conds) or hamstrung_stopped:
                     moved = False
                 else:
                     spd_raw = u.spec.fly_sq if (act.dest_z > 0 or u.spec.land_sq == 0) else u.spec.land_sq
@@ -3516,12 +3723,18 @@ def run_battle_v2(
                             charge_diff_blocked = True
                             moved = False
                         else:
+                            hamstrung_no_step = (
+                                eitr_u
+                                and bool(u.__dict__.get("hamstrung_blocks_5ft_step", False))
+                                and ("entangled" in active_conds)
+                            )
                             is_5ft_step = (
                                 max(abs(act.dest[0] - prev_pos[0]), abs(act.dest[1] - prev_pos[1])) == 1
                                 and act.dest_z == prev_z
                                 and actual_cost == 1
                                 and act.move_cost <= 1
                                 and act.kind != "charge"
+                                and not hamstrung_no_step
                             )
                             eff_aoos = 0 if (is_5ft_step and act.path_aoos == 0) else max(act.path_aoos, actual_aoos)
                             moved_action = False if is_5ft_step else (
@@ -3625,6 +3838,8 @@ def run_battle_v2(
                                 u.action_budget.spend_standard()
                             raw_routine = u.spec.melee_full if is_full_atk else ((u.spec.melee_single,) if u.spec.melee_single else ())
                             routine = normalize_attack_routine(u, raw_routine, is_full_attack=is_full_atk)
+                            vs_mult = None if is_full_atk else _resolve_eitr_vital_strike_mult(u, act.kind)
+                            vs_extra = [vs_mult] if vs_mult is not None else None
                             for a in routine:
                                 if not tgt.alive:
                                     break
@@ -3633,7 +3848,8 @@ def run_battle_v2(
                                     stats["flank_attacks"] += 1
                                 _resolve_single_attack(
                                     u, a, tgt, units, bm, boards, rng, rnd, stats,
-                                    flanking=flk, charge=(act.kind == "charge")
+                                    flanking=flk, charge=(act.kind == "charge"),
+                                    extra_multipliers=vs_extra,
                                 )
                             if not tgt.alive:
                                 threat_grid.update_unit(tgt)

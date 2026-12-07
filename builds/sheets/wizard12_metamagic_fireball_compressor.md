@@ -1,9 +1,9 @@
 # Dual-Trait Metamagic Compressor (Wizard 12)
 
 - **Build ID:** `wizard12_metamagic_fireball_compressor`
-- **Category:** `player_viable` | **Role:** Full Arcane Caster / Metamagic Blaster-Controller
+- **Category:** `player_viable` | **Ruleset:** `1PP` (`paizo_1pp`) | **Role:** Full Arcane Caster / Metamagic Blaster-Controller
 - **Chassis:** Human Wizard 12 (N, Level 12, 20-point buy)
-- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.2.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
+- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.3.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
 - **Wealth:** `103,000 gp` / `108,000 gp` WBL (max single item `36,000 gp`)
 - **Tags:** `wizard`, `metamagic`, `magical-lineage`, `wayang-spellhunter`, `fireball`, `20-point-buy`
 

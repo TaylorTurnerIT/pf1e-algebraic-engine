@@ -1,0 +1,344 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "alchemist12_vivisectionist_potion_master",
+  "name": "Consumable Potion Cheese Vivisectionist (Alchemist 12)",
+  "category": "player_viable",
+  "ruleset": "paizo_1pp",
+  "role": "Consumable-Driven Melee Skirmisher / Self-Buffer",
+  "tags": [
+    "alchemist",
+    "vivisectionist",
+    "potions",
+    "consumables",
+    "accelerated-drinker",
+    "alchemical-allocation",
+    "sipping-jacket",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Alchemist (Vivisectionist) 12 investing 60,200 gp (56.0% of Level-12 WBL) purely into potions and elixirs with zero permanent magic weapons, stat Belts, Rings of Protection, or Amulets of Natural Armor. Uses Accelerated Drinker + Vestigial Arm + Sipping Jacket + Poisoner's Gloves to drink 2-3 potions per turn while keeping Feral Mutagen claws active, multiplying cash via Enhance Potion, Extend Potion, Brew Potion + Hedge Magician, and Alchemical Allocation.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:alchemist": 12
+  },
+  "archetypes": [
+    "Vivisectionist"
+  ],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 14,
+    "con": 13,
+    "int": 15,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "con",
+    "level_8": "int",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "int": 4
+  },
+  "traits": [
+    "Accelerated Drinker",
+    "Hedge Magician"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to fire buffs and Displacement before enemies act"
+    },
+    {
+      "level": 1,
+      "feat": "Toughness",
+      "purpose": "+12 HP to reinforce front-line d8 melee chassis"
+    },
+    {
+      "level": 3,
+      "feat": "Power Attack",
+      "purpose": "Earliest legal BAB +2 melee damage scaling on Bite and Claws"
+    },
+    {
+      "level": 5,
+      "feat": "Extra Discovery",
+      "purpose": "Unlocks Vestigial Arm so a combat potion stays in hand for Accelerated Drinker"
+    },
+    {
+      "level": 7,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack on Claws"
+    },
+    {
+      "level": 9,
+      "feat": "Iron Will",
+      "purpose": "+2 Will to patch Alchemist's weak Will save"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Critical",
+      "purpose": "Doubles Claw critical threat range (19-20/x2)"
+    }
+  ],
+  "skill_ranks": {
+    "Craft (alchemy)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Stealth": 12,
+    "Use Magic Device": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +4",
+      "slot": "headband",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "int": 4
+      },
+      "notes": "Raises Int to 20 (+5) for 5/day Enhance/Extend Potion and extra 2nd-level slots"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance to all saves"
+    },
+    {
+      "name": "Boro Bead (2nd) #1",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Extra daily Alchemical Allocation recast"
+    },
+    {
+      "name": "Boro Bead (2nd) #2",
+      "slot": "slotless",
+      "cost_gp": 4000,
+      "notes": "Extra daily Alchemical Allocation recast"
+    },
+    {
+      "name": "Sipping Jacket",
+      "slot": "chest",
+      "cost_gp": 5000,
+      "notes": "Absorbs 1 round/level potion/day (Displacement or Haste) for swift-action 1-round toggles"
+    },
+    {
+      "name": "Poisoner's Gloves",
+      "slot": "hands",
+      "cost_gp": 5000,
+      "notes": "Pre-loads 2 potions/day for touch or claw delivery"
+    },
+    {
+      "name": "+1 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 2100,
+      "base_enhancement": 1,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "0 ACP base armor upgraded to +3 via Enhance Potion + Magic Vestment"
+    },
+    {
+      "name": "Handy Haversack",
+      "slot": "slotless",
+      "cost_gp": 2000,
+      "notes": "Stores full potion vault and bandolier"
+    },
+    {
+      "name": "Formula Alembic",
+      "slot": "slotless",
+      "cost_gp": 200,
+      "notes": "Distills potions into formula book entries"
+    },
+    {
+      "name": "Spring-Loaded Wrist Sheaths (pair)",
+      "slot": "slotless",
+      "cost_gp": 10,
+      "notes": "Swift-action draw for 2 emergency potions"
+    },
+    {
+      "name": "Potion of Greater Magic Fang +5 (CL 20)",
+      "slot": "slotless",
+      "cost_gp": 3000,
+      "notes": "Reusable Alchemical Allocation master vial: +5 to one natural weapon (20 hrs)"
+    },
+    {
+      "name": "Potion of Heroism (CL 12)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Reusable Alchemical Allocation vial: +2 morale atk/saves/skills (4 hrs Extended)"
+    },
+    {
+      "name": "Potion of Barkskin (CL 12)",
+      "slot": "slotless",
+      "cost_gp": 1200,
+      "notes": "Reusable Alchemical Allocation vial: +5 enhancement to natural armor (4 hrs Extended)"
+    },
+    {
+      "name": "Potion of Haste (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 10 rounds Haste"
+    },
+    {
+      "name": "Potion of Fly (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 10 min Fly (20 min Extended)"
+    },
+    {
+      "name": "Potion of Protection from Energy (CL 10)",
+      "slot": "slotless",
+      "cost_gp": 1500,
+      "notes": "Reusable Alchemical Allocation vial: 120 pts energy absorption"
+    },
+    {
+      "name": "Potion of Resist Energy (CL 11)",
+      "slot": "slotless",
+      "cost_gp": 1100,
+      "notes": "Reusable Alchemical Allocation vial: Resist 30 (220 min Extended)"
+    },
+    {
+      "name": "Elixir of Shadewalking",
+      "slot": "slotless",
+      "cost_gp": 3500,
+      "notes": "Reusable Alchemical Allocation elixir: Shadow Walk travel and escape"
+    },
+    {
+      "name": "Elixir of Spirit Sight",
+      "slot": "slotless",
+      "cost_gp": 1000,
+      "notes": "Reusable Alchemical Allocation elixir: See Invisibility + Ghost Touch"
+    },
+    {
+      "name": "Elixir of Vision",
+      "slot": "slotless",
+      "cost_gp": 250,
+      "notes": "Reusable Alchemical Allocation elixir: +10 competence Perception (1 hr)"
+    },
+    {
+      "name": "12x Potion of Shield of Faith (CL 1, Enhance->CL12 +4 Defl)",
+      "slot": "slotless",
+      "cost_gp": 600,
+      "notes": "50 gp market (23.75 gp brewed) -> +4 deflection AC for 12 min via Enhance Potion"
+    },
+    {
+      "name": "10x Potion of Enlarge Person (CL 1, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 500,
+      "notes": "12 min Large reach via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Protection from Evil (CL 1, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 300,
+      "notes": "12 min anti-compulsion ward via Enhance Potion"
+    },
+    {
+      "name": "8x Potion of Displacement (CL 5, Sipping Jacket)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "Daily Sipping Jacket fuel for swift-action 50% miss chance"
+    },
+    {
+      "name": "8x Potion of Haste (CL 5, Sipping Jacket / Move Drink)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "Accelerated Drinker move-action Haste or Sipping Jacket fuel"
+    },
+    {
+      "name": "8x Potion of Cure Serious Wounds (CL 5, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 6000,
+      "notes": "3d8+12 via Enhance Potion (Empowered with Amplify Elixir)"
+    },
+    {
+      "name": "6x Potion of Good Hope (CL 7)",
+      "slot": "slotless",
+      "cost_gp": 6300,
+      "notes": "+2 morale attack, damage, saves, skills"
+    },
+    {
+      "name": "6x Potion of Magic Vestment (CL 5, Enhance->CL12 +3)",
+      "slot": "slotless",
+      "cost_gp": 4500,
+      "notes": "+3 armor enhancement for 12 hrs via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Invisibility (CL 3)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Move-action vanish via Accelerated Drinker to trigger 6d6 Sneak Attack"
+    },
+    {
+      "name": "6x Potion of Blur (CL 3, Enhance->CL12)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "12 min 20% concealment via Enhance Potion"
+    },
+    {
+      "name": "6x Potion of Lesser Restoration (CL 3)",
+      "slot": "slotless",
+      "cost_gp": 1800,
+      "notes": "Emergency ability damage recovery"
+    },
+    {
+      "name": "6x Potion of Neutralize Poison / Remove Curse (CL 5)",
+      "slot": "slotless",
+      "cost_gp": 4500,
+      "notes": "Status removal bandolier"
+    },
+    {
+      "name": "5x Potion of Fly (CL 5)",
+      "slot": "slotless",
+      "cost_gp": 3750,
+      "notes": "Party backup flight consumables"
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "60,200 gp (56% WBL) in potions/elixirs | AC 33-37 + 50% Displacement + 6d6 Sneak Attack",
+    "hp": "~105 avg (8 + 11d8 + 24 Con + 12 Toughness + 12 FCB; +24 with Greater Mutagen)",
+    "ac": "33 potion-buffed (37 with Shield extract) + 50% Displacement miss chance",
+    "saves": "Fort +17, Ref +14, Will +11 (Cloak +3, Heroism +2, Iron Will +2, Greater Con Mutagen +2)",
+    "discoveries": "Feral Mutagen (L2), Enhance Potion (L4), Vestigial Arm (L5 Extra), Extend Potion (L6), Infusion (L8), Greater Mutagen (L10), Preserve Organs (L12)",
+    "action_economy": "Swift (Sipping Jacket Displacement/Haste) + Move (Accelerated Drinker potion held in Vestigial Arm) + Standard/Full-Attack (Bite + 2 Claws + 6d6 Sneak Attack)"
+  },
+  "tactics": [
+    "Drink Enhance/Extend Potion pre-buffs (Barkskin CL 12, Heroism CL 12, Magic Vestment +3, Greater Magic Fang +5) via Alchemical Allocation BEFORE drinking Greater Strength Mutagen so the -2 Int penalty does not reduce daily Enhance/Extend uses.",
+    "Keep a normal combat potion (Haste, Shield of Faith, or Invisibility) held in your Vestigial Arm at the start of every turn so Accelerated Drinker triggers as a move action while both primary claws stay free."
+  ],
+  "raw_notes": [
+    "Accelerated Drinker works only on true potions (not extracts) and requires starting your turn with the potion in hand.",
+    "Greater Magic Fang +5 (CL 20) grants +5 to one natural weapon (or +1 to all natural weapons); cast a second Alchemical Allocation if buffing both Bite and primary Claw.",
+    "Potion Glutton (Urgathoa) was errata'd from a swift action to a move action in Inner Sea Gods, making Accelerated Drinker strictly cleaner for non-Evil characters.",
+    "If self-brewing the 43,850 gp burnable bandolier via free Brew Potion + Hedge Magician (47.5% cost), the same cash yields ~92,315 gp market value (~195 potions)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "paizo_1pp",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 107510,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 16000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "3fd7b6b",
+    "verified_at_utc": "2026-12-07T06:27:35Z",
+    "original_book_verified": false
+  }
+}

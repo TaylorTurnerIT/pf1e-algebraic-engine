@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "alchemist12_fast_bombs_eitr",
+  "name": "Fast Bombs Touch-AC Nova (Alchemist 12, EitR 2021)",
+  "category": "player_viable",
+  "ruleset": "elephant_in_the_room_2021",
+  "role": "Ranged Touch-AC Striker / AoE Controller",
+  "tags": [
+    "eitr-2021",
+    "alchemist",
+    "fast-bombs",
+    "touch-ac",
+    "twf",
+    "gtwf",
+    "rapid-shot",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Alchemist 12 under Elephant in the Room (2021) using EitR's reversed Precise Shot -> Point-Blank Shot order and Greater Two-Weapon Fighting (replacing removed Improved Two-Weapon Fighting at BAB +6, Dex 15, and auto-scaling to a 3rd off-hand attack at BAB +11) to deliver 5 Touch-AC bombs per full-round action (6 hasted) from a 22-bomb daily pool.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "CN",
+  "class_levels": {
+    "class:alchemist": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "int": 2
+  },
+  "base_abilities": {
+    "str": 10,
+    "dex": 16,
+    "con": 12,
+    "int": 18,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "dex": 4,
+    "int": 6
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Precise Shot",
+      "purpose": "0 prerequisites under EitR 2021; eliminates -4 penalty throwing bombs into melee from Level 1"
+    },
+    {
+      "level": 1,
+      "feat": "Point-Blank Shot",
+      "purpose": "+1 attack/damage within 30 ft (requires Precise Shot in EitR 2021)"
+    },
+    {
+      "level": 3,
+      "feat": "Rapid Shot",
+      "purpose": "+1 bomb per full-attack at full BAB (-2 all attacks)"
+    },
+    {
+      "level": 5,
+      "feat": "Two-Weapon Fighting",
+      "purpose": "+1 off-hand bomb with Fast Bombs"
+    },
+    {
+      "level": 7,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to nova before enemy defenses come online"
+    },
+    {
+      "level": 9,
+      "feat": "Greater Two-Weapon Fighting",
+      "purpose": "Replaces removed Improved TWF at Dex 15, BAB +6 (+1 second off-hand bomb now, auto-scales to third off-hand at BAB +11)"
+    },
+    {
+      "level": 11,
+      "feat": "Extra Bombs",
+      "purpose": "+2 daily bombs (total 22/day at Int 26)"
+    }
+  ],
+  "skill_ranks": {
+    "Craft (alchemy)": 12,
+    "Perception": 12,
+    "Spellcraft": 12,
+    "Stealth": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "int": 6
+      },
+      "notes": "Raises Int to 26 (+8) for bomb damage, splash, DC, and daily pool"
+    },
+    {
+      "name": "Belt of Incredible Dexterity +4",
+      "slot": "belt",
+      "cost_gp": 16000,
+      "ability_bonuses": {
+        "dex": 4
+      },
+      "notes": "Raises Dex to 21 (+5) for Touch AC accuracy and Reflex"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (+1 bomb, +1 attack/AC/Ref)"
+    },
+    {
+      "name": "+2 Mithral Chain Shirt",
+      "slot": "armor",
+      "cost_gp": 5100,
+      "base_enhancement": 2,
+      "armor_weight": "light",
+      "is_mithral": true,
+      "notes": "+6 AC, Max Dex +6, 0 ACP"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    }
+  ],
+  "alchemist_bomb_claim": {
+    "bombs_per_round": 5,
+    "uses_fast_bombs": true,
+    "targeted_admixture_active": false,
+    "splash_dmg": 14,
+    "int_dmg_mult": 1
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "5 Touch-AC bombs/round (6 hasted), 6d6+8 direct + 14 splash (EitR GTWF)",
+    "hp": "~81 avg (8 + 11d8 + 12 Con + 12 FCB; 87 PFS avg)",
+    "ac": "25 (26 hasted, Touch 17, Flat-Footed 20)",
+    "saves": "Fort +13, Ref +17 (18 hasted), Will +9",
+    "initiative": "+11 (+5 Dex, +4 Improved Initiative, +2 Reactionary)",
+    "daily_bomb_pool": "22 bombs/day (12 level + 8 Int + 2 Extra Bombs)",
+    "bomb_damage": "6d6 + 8 (+1 PBS = 30.0 avg direct Touch AC; 14 splash, Ref DC 24 half)"
+  },
+  "tactics": [
+    "Key discoveries: Precise Bombs (L2), Frost Bomb or Force Bomb (L4/L6), Fast Bombs (L8), Confusion Bomb (L10), Greater Mutagen (L12).",
+    "Use 1-2 standard bombs on trash encounters and save 5-6 bomb Fast Bombs + Boots of Speed volleys for high-AC bosses with weak Touch AC; Greater Two-Weapon Fighting auto-scales at BAB +11 in longer campaigns without spending an extra feat."
+  ],
+  "raw_notes": [
+    "Built under optional 3PP Elephant in the Room (2021) rules: Precise Shot has 0 prerequisites and precedes Point-Blank Shot at Level 1; Improved Two-Weapon Fighting is removed and replaced by Greater Two-Weapon Fighting (Dex 15, BAB +6) which automatically grants the 3rd off-hand attack at BAB +11.",
+    "Extra bomb dice (5d6 beyond the initial 1d6) never multiply on a critical hit (APG p. 28).",
+    "Do not stack Targeted Bomb Admixture with splash damage: Targeted Bomb Admixture removes splash completely."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "elephant_in_the_room_2021",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 9,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 8,
+      "will": 4
+    },
+    "total_cost_gp": 101100,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "3fd7b6b",
+    "verified_at_utc": "2026-12-07T06:27:32Z",
+    "original_book_verified": false
+  }
+}

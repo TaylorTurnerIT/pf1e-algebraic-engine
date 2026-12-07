@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "fighter12_spring_heeled_savage_reaper_eitr",
+  "name": "Spring-Heeled Savage Reaper (Fighter 12, EitR 2021)",
+  "category": "player_viable",
+  "ruleset": "elephant_in_the_room_2021",
+  "role": "Mobile Vital-Strike Reach Striker / Skirmisher",
+  "tags": [
+    "eitr-2021",
+    "savage-charge",
+    "improved-vital-strike",
+    "spring-attack",
+    "spring-heeled-style",
+    "circling-mongoose",
+    "reach",
+    "fighter",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Fighter 12 under Elephant in the Room (2021) wielding a +3 Bardiche. Frees feat taxes (free Risky Strike at BAB +1, Dodge includes Mobility, Polearms weapon-group Weapon Focus & Improved Critical) to fit Savage Charge + Improved Vital Strike onto Spring-Heeled Reaping (3d10+28 on Spring Attack), while retaining Deft Maneuvers, Combat Reflexes AoOs, and Circling Mongoose solo full-attacks.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:fighter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 16,
+    "con": 14,
+    "int": 10,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "dex": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Dodge",
+      "purpose": "+1 dodge AC and includes Mobility (+5 dodge AC vs movement AoOs at BAB +12)"
+    },
+    {
+      "level": 1,
+      "feat": "Combat Reflexes",
+      "purpose": "Up to 6 reach AoOs/round with Dex 21"
+    },
+    {
+      "level": 1,
+      "feat": "Furious Focus",
+      "purpose": "Negates Risky Strike (unlocked free at BAB +1) penalty on first swing each turn"
+    },
+    {
+      "level": 2,
+      "feat": "Weapon Focus (Polearms)",
+      "purpose": "+1 attack across the entire Polearms weapon group (EitR group feat)"
+    },
+    {
+      "level": 3,
+      "feat": "Deft Maneuvers",
+      "purpose": "Trip, Disarm, and Feint without AoO (+2 CMB) with 10 ft Reach Bardiche"
+    },
+    {
+      "level": 4,
+      "feat": "Spring Attack",
+      "purpose": "Earliest legal EitR entry at BAB +4 (needs only Dex 13, Dodge, BAB +4)"
+    },
+    {
+      "level": 5,
+      "feat": "Spring-Heeled Style",
+      "purpose": "Unlocks Armor Master's Handbook Spring-Heeled chain"
+    },
+    {
+      "level": 6,
+      "feat": "Vital Strike",
+      "purpose": "2x weapon dice (2d10) and Savage Charge prerequisite at BAB +6"
+    },
+    {
+      "level": 7,
+      "feat": "Spring-Heeled Sprint",
+      "purpose": "Move up to 2x speed (60 ft base, 120 ft hasted) during Spring Attack"
+    },
+    {
+      "level": 8,
+      "feat": "Savage Charge",
+      "purpose": "EitR feat (Str 15, Spring Attack, Vital Strike, BAB +8) allowing Vital Strike on Spring Attack and Charge"
+    },
+    {
+      "level": 9,
+      "feat": "Circling Mongoose",
+      "purpose": "Solo-boss full attack with 5-ft step self-flanking (+2 attack)"
+    },
+    {
+      "level": 10,
+      "feat": "Improved Critical (Polearms)",
+      "purpose": "Doubles threat range across the entire Polearms group (19-20/x2 -> 17-20/x2)"
+    },
+    {
+      "level": 11,
+      "feat": "Improved Vital Strike",
+      "purpose": "3d10 weapon dice on Spring Attack or Charge via Savage Charge (BAB +11)"
+    },
+    {
+      "level": 12,
+      "feat": "Spring-Heeled Reaping",
+      "purpose": "Strike 2 different targets at full BAB during Spring Attack without AoOs from either"
+    }
+  ],
+  "skill_ranks": {
+    "Acrobatics": 12,
+    "Perception": 12,
+    "Intimidate": 12
+  },
+  "items": [
+    {
+      "name": "+3 Bardiche",
+      "slot": "weapon",
+      "cost_gp": 18313,
+      "base_enhancement": 3,
+      "notes": "1d10 (3d10 w/ Improved Vital Strike), 17-20/x2, 10 ft reach, bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+2 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 8200,
+      "base_enhancement": 2,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "Counts as light armor for speed, 0 ACP, +8 AC, Max Dex +8 via Armor Training 3"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Dex)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "notes": "Raises Str to 23 (+6) and Dex to 21 (+5)"
+    },
+    {
+      "name": "Gloves of Dueling",
+      "slot": "hands",
+      "cost_gp": 15000,
+      "notes": "Boosts Polearms Weapon Training from +2/+2 to +4/+4"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (60 ft speed / 120 ft sprint)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance to all saves"
+    },
+    {
+      "name": "Ring of Protection +1",
+      "slot": "ring",
+      "cost_gp": 2000,
+      "notes": "+1 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 natural armor enhancement"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "spring_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "uses_vital_strike": true,
+    "attack_count": 1
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "118.9 mean CR 12 DPR (2-target Reaping w/ IVS + AoO) / 83.7 single-target + AoO",
+    "hp": "~106 avg (10 + 11d10 + 24 Con + 12 FCB; 112 PFS avg)",
+    "ac": "27 hasted (32 vs movement AoOs via EitR Dodge, Touch 18, Flat-Footed 20)",
+    "saves": "Fort +13, Ref +13 (hasted), Will +8 (+11 vs Fear)",
+    "initiative": "+7 (+5 Dex, +2 Reactionary)",
+    "speed": "30 ft base / 60 ft hasted / 120 ft Spring-Heeled Sprint",
+    "attack_line_hasted_risky_strike": "+27 first hit (Furious Focus, Improved Vital Strike 3d10+28 = 44.5 avg, 17-20/x2, +33.5 crit extra); +23 second Reaping target or Reach AoO (1d10+28 = 33.5 avg)",
+    "dpr_vs_ac27": "48.6 (1-target IVS Spring Attack) | 82.8 (IVS Spring Attack + 1 Reach AoO, or 2-target Reaping w/ IVS) | 117.0 (2-target Reaping w/ IVS + 1 Reach AoO) | 160.8 (Circling Mongoose hasted 5-swing +27/+25/+25/+20/+15)",
+    "dpr_vs_artemis_cr12_mean": "48.4 (1-target IVS) | 83.7 (IVS + 1 Reach AoO) | 118.9 (2-target Reaping w/ IVS + 1 Reach AoO) | 164.1 (Circling Mongoose hasted 5-swing) across 150 Artemis CR 12 creatures (mean AC 25.62)"
+  },
+  "tactics": [
+    "Default skirmish loop: activate Boots of Speed (free action), sprint up to 120 ft with Spring-Heeled Reaping + Savage Charge to deliver a +27 Improved Vital Strike (3d10+28, 44.5 avg) on the primary target and a +23 follow-up (1d10+28, 33.5 avg) on a second foe from 10 ft reach, finishing 40-60 ft away to bait a Combat Reflexes Reach AoO (+23, 33.5 avg) or Deft Maneuvers Trip.",
+    "Solo-boss loop: switch to Circling Mongoose full-attack (+27/+25/+25/+20/+15 hasted with self-flank, 1d10+28 per hit) when a single boss survives the initial Savage Charge pass."
+  ],
+  "raw_notes": [
+    "Built under optional 3PP Elephant in the Room (2021) rules: Power Attack is replaced by free Risky Strike at BAB +1, Mobility is folded into Dodge, Weapon Focus and Improved Critical apply to the entire Polearms group, and Savage Charge legally unlocks Vital Strike / Improved Vital Strike on Spring Attack and Charge.",
+    "Vital Strike extra weapon dice (+2d10 from Improved Vital Strike) do not multiply on a critical hit, so critical hits add +33.5 avg (1d10+28) rather than +44.5.",
+    "Without Weapon Specialization in this 14-feat layout, static bonus is +28 (+9 2H Str, +12 2H Risky Strike, +4 Weapon Training w/ Gloves of Dueling, +3 weapon enhancement)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "ruleset": "elephant_in_the_room_2021",
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 106513,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "3fd7b6b",
+    "verified_at_utc": "2026-12-07T06:27:42Z",
+    "original_book_verified": false
+  }
+}

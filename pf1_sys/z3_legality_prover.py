@@ -410,6 +410,21 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
         "errata_url": None, "lean_theorem": None,
         "rule": "Initiative bonuses must trace to verified ability modifiers, feats, traits, spells, or class features.",
     },
+    "A_EITR_01": {
+        "source_book": "The Elephant in the Room: Feat Taxes in Pathfinder (2021, v2.2)",
+        "page_ref": "pp. 1-42 (Appendices I-V)",
+        "errata_url": "https://www.mammothisland.com",
+        "lean_theorem": None,
+        "is_third_party_optional": True,
+        "ruleset_label": "Elephant in the Room (2021) Optional Ruleset",
+        "rule": (
+            "Optional third-party ruleset (opt-in via use_elephant_in_the_room=True; never triggers under 1PP): "
+            "bans the 19 removed 1PP feat taxes, loads 10 new EitR 2021 feats plus renamed Agile Combatant and 50 altered "
+            "1PP feat prerequisites, enforces EitR prerequisite equivalences and universal BAB +1 Risky Strike / Defensive Stance "
+            "and universal Weapon Finesse, enables Savage Charge Vital Strike on charge/spring_attack, and scales "
+            "Greater Two-Weapon Fighting to 2/3 off-hand attacks at BAB +6/+11."
+        ),
+    },
 }
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
@@ -530,6 +545,80 @@ ANIMAL_COMPANION_FEATS: Set[str] = {
     "improved natural armor", "improved natural attack", "improved overrun",
     "intimidating prowess", "iron will", "lightning reflexes", "mobility", "power attack",
     "run", "skill focus", "spring attack", "stealthy", "toughness", "weapon finesse", "weapon focus",
+}
+
+# Elephant in the Room (2021) optional class/companion/weapon-group overrides (never active under 1PP)
+EITR_MONK_BONUS_FEATS: Set[str] = (
+    MONK_BONUS_FEATS - {
+        "improved grapple", "scorpion style", "throw anything", "improved bull rush",
+        "improved disarm", "improved feint", "improved trip", "mobility", "improved unarmed strike",
+    }
+) | {
+    "unarmed combatant", "scorpion stance", "deft maneuvers", "greater grapple", "powerful maneuvers",
+}
+
+EITR_ZEN_ARCHER_BONUS_FEATS: Set[str] = ZEN_ARCHER_BONUS_FEATS - {"mobility", "deadly aim"}
+
+EITR_ANIMAL_COMPANION_FEATS: Set[str] = (
+    ANIMAL_COMPANION_FEATS - {
+        "agile maneuvers", "improved bull rush", "improved overrun",
+        "mobility", "power attack", "weapon finesse",
+    }
+) | {"powerful maneuvers"}
+
+EITR_FIGHTER_WEAPON_GROUPS: Set[str] = {
+    "axes", "heavy blades", "light blades", "bows", "close", "crossbows",
+    "double", "flails", "hammers", "monk", "natural", "polearms", "spears",
+    "thrown", "firearms", "siege engines", "siege",
+}
+
+EITR_WEAPON_GROUP_FEATS: Set[str] = {
+    "feat:weapon_proficiency",
+    "feat:weapon_focus",
+    "feat:greater_weapon_focus",
+    "feat:weapon_specialization",
+    "feat:greater_weapon_specialization",
+    "feat:improved_critical",
+    "feat:dazzling_display",
+    "feat:shatter_defenses",
+    "feat:deadly_stroke",
+    "feat:penetrating_strike",
+    "feat:greater_penetrating_strike",
+    "feat:point_blank_master",
+    "feat:rapid_reload",
+}
+
+EITR_REPEATABLE_GROUP_FEATS: Set[str] = {
+    "feat:weapon_proficiency",
+    "feat:weapon_focus",
+    "feat:greater_weapon_focus",
+    "feat:weapon_specialization",
+    "feat:greater_weapon_specialization",
+    "feat:improved_critical",
+    "feat:point_blank_master",
+    "feat:rapid_reload",
+}
+
+# Maps legacy 1PP feat slug -> tuple of EitR feat IDs that satisfy it as a prerequisite.
+EITR_PREREQ_ALIAS_MAP: Dict[str, Tuple[str, ...]] = {
+    "mobility": ("feat:dodge",),
+    "improved_disarm": ("feat:deft_maneuvers",),
+    "improved_trip": ("feat:deft_maneuvers",),
+    "improved_feint": ("feat:deft_maneuvers",),
+    "combat_expertise": ("feat:deft_maneuvers",),
+    "improved_bull_rush": ("feat:powerful_maneuvers",),
+    "improved_overrun": ("feat:powerful_maneuvers",),
+    "improved_sunder": ("feat:powerful_maneuvers",),
+    "power_attack": ("feat:powerful_maneuvers",),
+    "improved_unarmed_strike": ("feat:unarmed_combatant",),
+    "improved_grapple": ("feat:unarmed_combatant",),
+    "improved_two_weapon_fighting": ("feat:greater_two_weapon_fighting",),
+    "martial_weapon_proficiency": ("feat:weapon_proficiency",),
+    "exotic_weapon_proficiency": ("feat:weapon_proficiency",),
+    "throw_anything": ("feat:catch_off_guard",),
+    "scorpion_style": ("feat:scorpion_stance",),
+    "agile_maneuvers": ("feat:agile_combatant",),
+    "agile_combatant": ("feat:agile_combatant",),
 }
 
 EIDOLON_APG_MAX_ATTACKS = {l: (3 if l <= 3 else 4 if l <= 8 else 5 if l <= 13 else 6 if l <= 18 else 7) for l in range(1, 21)}
@@ -816,6 +905,11 @@ class PF1Catalog:
             "good_save_initial_bonus_once": 2,
         }
         self.racial_fcbs: List[Dict[str, Any]] = []
+        self.eitr_overrides: Dict[str, Any] = {}
+        self.eitr_removed_ids: Set[str] = set()
+        self.eitr_removed_names: Set[str] = set()
+        self.eitr_feats: Dict[str, Dict[str, Any]] = {}
+        self.eitr_feats_by_name: Dict[str, Dict[str, Any]] = {}
         self._load_all()
 
     def _load_all(self) -> None:
@@ -981,6 +1075,65 @@ class PF1Catalog:
                     self.drawbacks[_slug(db["name"])] = db
             self.racial_fcbs = list(df.get("racial_favored_class_bonuses", []))
 
+        eitr_path = SHARDS.parent / "eitr_2021_overrides.json"
+        if eitr_path.exists():
+            eitr = json.loads(eitr_path.read_text(encoding="utf-8"))
+            self.eitr_overrides = eitr
+            for rf in eitr.get("removed_feats", []):
+                rf_id = rf.get("feat_id")
+                rf_nm = (rf.get("name") or "").strip().lower()
+                if rf_id:
+                    self.eitr_removed_ids.add(rf_id)
+                if rf_nm:
+                    self.eitr_removed_names.add(rf_nm)
+                    self.eitr_removed_names.add(_slug(rf_nm))
+            for mf in eitr.get("merged_and_new_feats", []):
+                nm = mf["name"]
+                fid = "feat:agile_combatant" if _slug(nm) == "agile_combatant" else (mf.get("feat_id") or f"feat:{_slug(nm)}")
+                base = dict(self.feats.get(mf.get("feat_id") or fid) or self.resolve_feat(nm) or {})
+                pr = mf.get("prerequisites") or {}
+                ptxt = base.get("prerequisites_text") or ""
+                if (mf.get("summary") or "").lower().startswith("repeatable") and "multiple times" not in ptxt.lower():
+                    ptxt = (ptxt + " Can be taken multiple times.").strip()
+                rec = dict(base)
+                rec.update({
+                    "id": fid,
+                    "name": nm,
+                    "feat_type": (mf.get("feat_type") or base.get("feat_type") or "general").lower(),
+                    "bab": int(pr.get("bab") or 0),
+                    "abilities": {str(k).lower(): int(v) for k, v in (pr.get("abilities") or {}).items()},
+                    "prerequisite_feats": list(pr.get("prerequisite_feats") or []),
+                    "prerequisites_text": ptxt,
+                    "other": list(pr.get("other") or []),
+                    "eitr_status": mf.get("status"),
+                    "eitr_absorbs_1pp_feats": list(mf.get("absorbs_1pp_feats") or []),
+                    "eitr_satisfies_prereqs_for": list(mf.get("satisfies_prereqs_for") or []),
+                })
+                self.eitr_feats[fid] = rec
+                self.eitr_feats_by_name[nm.lower()] = rec
+                self.eitr_feats_by_name[_slug(nm)] = rec
+                if _slug(nm) == "agile_combatant":
+                    self.eitr_feats["feat:agile_maneuvers"] = rec
+            for af in eitr.get("altered_feats", []):
+                nm = af["name"]
+                fid = af.get("feat_id") or f"feat:{_slug(nm)}"
+                base = dict(self.feats.get(fid) or self.resolve_feat(nm) or {})
+                after = af.get("after_eitr_2021") or {}
+                rec = dict(base)
+                rec.update({
+                    "id": fid,
+                    "name": nm,
+                    "feat_type": (base.get("feat_type") or "combat").lower(),
+                    "bab": int(after.get("bab") if after.get("bab") is not None else (base.get("bab") or 0)),
+                    "abilities": {str(k).lower(): int(v) for k, v in (after.get("abilities") or {}).items()},
+                    "prerequisite_feats": list(after.get("prerequisite_feats") or []),
+                    "other": list(after.get("other") or []),
+                    "eitr_altered": True,
+                })
+                self.eitr_feats[fid] = rec
+                self.eitr_feats_by_name[nm.lower()] = rec
+                self.eitr_feats_by_name[_slug(nm)] = rec
+
     def resolve_class(self, key: str) -> Optional[Dict[str, Any]]:
         if key in self.classes:
             return self.classes[key]
@@ -1002,6 +1155,49 @@ class PF1Catalog:
                 return self.feats_by_name[base_key.lower()]
             return self.feats.get(f"feat:{_slug(base_key)}")
         return None
+
+    def is_feat_removed_eitr(self, key: str) -> bool:
+        k = key.strip()
+        kl = k.lower()
+        if k in self.eitr_removed_ids or kl in self.eitr_removed_names or _slug(k) in self.eitr_removed_names:
+            return True
+        if f"feat:{_slug(k)}" in self.eitr_removed_ids:
+            return True
+        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
+        if base_key and base_key != k:
+            bl = base_key.lower()
+            if bl in self.eitr_removed_names or _slug(base_key) in self.eitr_removed_names:
+                return True
+            if f"feat:{_slug(base_key)}" in self.eitr_removed_ids:
+                return True
+        return False
+
+    def resolve_feat_eitr(self, key: str) -> Optional[Dict[str, Any]]:
+        """Resolve a feat under the optional Elephant in the Room (2021) ruleset."""
+        if self.is_feat_removed_eitr(key):
+            return None
+        k = key.strip()
+        kl = k.lower()
+        if k in self.eitr_feats:
+            return self.eitr_feats[k]
+        if kl in self.eitr_feats_by_name:
+            return self.eitr_feats_by_name[kl]
+        ks = _slug(k)
+        if ks in self.eitr_feats_by_name:
+            return self.eitr_feats_by_name[ks]
+        if f"feat:{ks}" in self.eitr_feats:
+            return self.eitr_feats[f"feat:{ks}"]
+        base_key = re.sub(r"\s*\([^)]+\)\s*$", "", k).strip()
+        if base_key and base_key != k:
+            bl = base_key.lower()
+            bs = _slug(base_key)
+            if bl in self.eitr_feats_by_name:
+                return self.eitr_feats_by_name[bl]
+            if bs in self.eitr_feats_by_name:
+                return self.eitr_feats_by_name[bs]
+            if f"feat:{bs}" in self.eitr_feats:
+                return self.eitr_feats[f"feat:{bs}"]
+        return self.resolve_feat(key)
 
     def resolve_archetype(self, key: str) -> Optional[Dict[str, Any]]:
         return self.archetypes.get(key) or self.archetypes.get(key.lower())
@@ -1454,6 +1650,8 @@ class BuildSpec:
     alchemist_bomb_claim: Optional[AlchemistBombClaim] = None
     fcb_selections: List[Any] = field(default_factory=list)
     single_item_half_wbl_cap: bool = False
+    # Optional third-party Elephant in the Room (2021) ruleset (default False preserves 1PP 100%)
+    use_elephant_in_the_room: bool = False
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -1620,7 +1818,7 @@ def _build_feat_slots(
     return slots
 
 
-def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str) -> bool:
+def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str, use_eitr: bool = False) -> bool:
     if slot_kind == "general":
         return True
     ft = (frec.get("feat_type") or "").lower()
@@ -1630,11 +1828,13 @@ def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str) -> bool:
     if slot_kind == "wizard_bonus":
         return ("metamagic" in ft) or ("item creation" in ft) or (nm == "spell mastery")
     if slot_kind == "monk_bonus":
-        return (nm in MONK_BONUS_FEATS) or ("style" in nm and "combat" in ft)
+        monk_pool = EITR_MONK_BONUS_FEATS if use_eitr else MONK_BONUS_FEATS
+        return (nm in monk_pool) or ("style" in nm and "combat" in ft)
     if slot_kind == "moms_style_bonus":
         return ("style" in ft) or ("style" in nm)
     if slot_kind == "zen_archer_bonus":
-        return nm in ZEN_ARCHER_BONUS_FEATS
+        za_pool = EITR_ZEN_ARCHER_BONUS_FEATS if use_eitr else ZEN_ARCHER_BONUS_FEATS
+        return nm in za_pool
     return False
 
 
@@ -2538,6 +2738,39 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             pre_sneak_dice += (alvl + 1) // 2
 
     spec_feat_lowers = {f.lower() for f in spec.feats}
+    spec_feat_base_slugs = {
+        _slug(re.sub(r"\s*\([^)]+\)\s*$", "", f).strip())
+        for f in spec.feats
+    }
+
+    def _eitr_feat_present_or_equiv(target_feat: str, avail_bab: int) -> bool:
+        tl = target_feat.strip().lower()
+        if tl in spec_feat_lowers:
+            return True
+        ts = _slug(re.sub(r"\s*\([^)]+\)\s*$", "", target_feat).strip())
+        if ts in spec_feat_base_slugs:
+            return True
+        if not spec.use_elephant_in_the_room:
+            return False
+        if ts == "weapon_finesse":
+            return True
+        if ts in ("power_attack", "deadly_aim", "combat_expertise") and avail_bab >= 1:
+            return True
+        if ts in ("unarmed_combatant", "improved_unarmed_strike", "improved_grapple", "stunning_fist") and (
+            non_prestige_levels.get("class:monk", 0) >= 1
+            or non_prestige_levels.get("class:unchained_monk", 0) >= 1
+            or (ts != "stunning_fist" and non_prestige_levels.get("class:brawler", 0) >= 1)
+        ):
+            return True
+        if ts == "deft_maneuvers" and non_prestige_levels.get("class:unchained_rogue", 0) >= 1:
+            return True
+        for alias_fid in EITR_PREREQ_ALIAS_MAP.get(ts, ()):
+            alias_rec = catalog.resolve_feat_eitr(alias_fid)
+            alias_slug = alias_fid.split(":", 1)[-1]
+            if alias_slug in spec_feat_base_slugs or (alias_rec and alias_rec["name"].lower() in spec_feat_lowers):
+                return True
+        return False
+
     has_all_martial = any(cid in MARTIAL_ALL_CLASSES and lvl > 0 for cid, lvl in non_prestige_levels.items()) or (
         "martial weapon proficiency" in spec_feat_lowers
     )
@@ -2652,8 +2885,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         req_feats_list = list(pr.get("feats") or [])
         for rfeat in req_feats_list:
+            feat_ok = (
+                _eitr_feat_present_or_equiv(rfeat, eff_pre_bab)
+                if spec.use_elephant_in_the_room
+                else (rfeat.lower() in spec_feat_lowers)
+            )
             track(
-                z3.BoolVal(rfeat.lower() in spec_feat_lowers),
+                z3.BoolVal(feat_ok),
                 "A_PRESTIGE_02",
                 f"Prestige {crec['name']} requires feat '{rfeat}'.",
             )
@@ -2793,7 +3031,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "requiredSkillRanks": req_skill_pairs,
             "buildSkillRanks": [(k, int(v)) for k, v in spec.skill_ranks.items()],
             "requiredFeats": [f.lower() for f in req_feats_list],
-            "buildFeats": sorted(spec_feat_lowers),
+            "buildFeats": sorted(
+                spec_feat_lowers
+                | (
+                    {rf.lower() for rf in req_feats_list if _eitr_feat_present_or_equiv(rf, eff_pre_bab)}
+                    if spec.use_elephant_in_the_room
+                    else set()
+                )
+            ),
             "requiresTrueSpellcasting": (req_arc > 0 or req_div > 0 or req_spont > 0),
             "hasTrueSpellLevel": (true_arcane_max >= req_arc and true_divine_max >= req_div and true_spont_arcane_max >= req_spont),
             "hasSlaOnly": spec.sla_only_spell_level > 0,
@@ -2911,32 +3156,67 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     feat_slot_vars: Dict[str, z3.ArithRef] = {}
     feat_ord_vars: Dict[str, z3.ArithRef] = {}
     resolved_feats: Dict[str, Dict[str, Any]] = {}
+    feat_base_ids: Dict[str, str] = {}
+    feat_keys_by_base_id: Dict[str, List[str]] = {}
+    feat_group_by_key: Dict[str, str] = {}
     seen_feat_ids: Set[str] = set()
+    seen_feat_group_pairs: Set[Tuple[str, str]] = set()
     swash_sub_feats: Set[str] = set()
 
     for raw_f in spec.feats:
-        frec = catalog.resolve_feat(raw_f)
+        if spec.use_elephant_in_the_room:
+            if catalog.is_feat_removed_eitr(raw_f):
+                track(
+                    z3.BoolVal(False),
+                    "A_EITR_01",
+                    f"Feat '{raw_f}' was removed under Elephant in the Room (2021) ruleset.",
+                )
+                continue
+            frec = catalog.resolve_feat_eitr(raw_f)
+        else:
+            frec = catalog.resolve_feat(raw_f)
         if not frec:
             track(z3.BoolVal(False), "A_FEAT_01", f"Unknown feat '{raw_f}' not in 2,929-feat DAG.")
             continue
         fid = frec["id"]
+        m_grp = re.search(r"\(([^)]+)\)\s*$", raw_f.strip())
+        grp_norm = m_grp.group(1).strip().lower() if m_grp else ""
+        is_repeatable_feat = (
+            ("multiple times" in (frec.get("prerequisites_text") or "").lower())
+            or (spec.use_elephant_in_the_room and fid in EITR_REPEATABLE_GROUP_FEATS)
+        )
         if fid in seen_feat_ids:
-            if "multiple times" not in (frec.get("prerequisites_text") or "").lower():
-                track(z3.BoolVal(False), "A_FEAT_02", f"Duplicate non-repeatable feat '{frec['name']}' selected twice.")
-            continue
+            if spec.use_elephant_in_the_room and is_repeatable_feat and grp_norm and (fid, grp_norm) not in seen_feat_group_pairs:
+                fkey = f"{fid}__grp_{_slug(grp_norm)}"
+            else:
+                if (not is_repeatable_feat) or (spec.use_elephant_in_the_room and grp_norm and (fid, grp_norm) in seen_feat_group_pairs):
+                    track(z3.BoolVal(False), "A_FEAT_02", f"Duplicate non-repeatable feat '{frec['name']}' selected twice.")
+                continue
+        else:
+            fkey = fid
         seen_feat_ids.add(fid)
-        resolved_feats[fid] = frec
+        seen_feat_group_pairs.add((fid, grp_norm))
+        resolved_feats[fkey] = frec
+        feat_base_ids[fkey] = fid
+        feat_keys_by_base_id.setdefault(fid, []).append(fkey)
+        feat_group_by_key[fkey] = grp_norm
+        if spec.use_elephant_in_the_room:
+            spec_feat_lowers.add(frec["name"].lower())
 
-        fv = z3.Int(f"flvl_{_slug(fid)}")
-        sv = z3.Int(f"fslot_{_slug(fid)}")
-        ov = z3.Int(f"ford_{_slug(fid)}")
-        feat_lvl_vars[fid] = fv
-        feat_slot_vars[fid] = sv
-        feat_ord_vars[fid] = ov
+        fv = z3.Int(f"flvl_{_slug(fkey)}")
+        sv = z3.Int(f"fslot_{_slug(fkey)}")
+        ov = z3.Int(f"ford_{_slug(fkey)}")
+        feat_lvl_vars[fkey] = fv
+        feat_slot_vars[fkey] = sv
+        feat_ord_vars[fkey] = ov
         s.add(ov >= 0, ov < max(1, len(spec.feats)))
 
         # FEAT-POOL-01 & FEAT-SCHEDULE-01: Must occupy an eligible typed slot at that exact slot's level!
-        eligible_indices = [idx for idx, (_, skind) in enumerate(all_slots) if _feat_eligible_for_slot_kind(frec, skind)]
+        eligible_indices = [
+            idx
+            for idx, (_, skind) in enumerate(all_slots)
+            if _feat_eligible_for_slot_kind(frec, skind, use_eitr=spec.use_elephant_in_the_room)
+        ]
         if not eligible_indices:
             track(
                 z3.BoolVal(False),
@@ -2951,7 +3231,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         )
 
         # Pinned level
-        pinned = spec.pinned_feat_levels.get(frec["name"]) or spec.pinned_feat_levels.get(fid)
+        pinned = spec.pinned_feat_levels.get(raw_f) or spec.pinned_feat_levels.get(frec["name"]) or spec.pinned_feat_levels.get(fid)
         if pinned is not None:
             track(fv == int(pinned), "A_FEAT_03", f"Feat '{frec['name']}' pinned at level {pinned}.")
 
@@ -3158,38 +3438,127 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         s.add(z3.Distinct(list(feat_ord_vars.values())))
 
     # A_FEAT_01: Strictly earlier prerequisite DAG ordering (eliminates self-cycles & same-level cycles!)
-    for fid, frec in resolved_feats.items():
-        fv = feat_lvl_vars[fid]
-        ov = feat_ord_vars[fid]
-        for pname in frec.get("prerequisite_feats") or []:
-            prec = catalog.resolve_feat(pname)
-            if not prec:
-                continue
-            pid = prec["id"]
-            if pid not in feat_lvl_vars:
-                auto_ok = (
-                    (pid == "feat:weapon_finesse" and (norm_levels.get("class:unchained_rogue", 0) >= 1 or norm_levels.get("class:swashbuckler", 0) >= 1))
-                    or (pid == "feat:improved_unarmed_strike" and (norm_levels.get("class:monk", 0) >= 1 or norm_levels.get("class:unchained_monk", 0) >= 1 or norm_levels.get("class:brawler", 0) >= 1))
+    min_lvl_for_bab1 = next((k for k in range(1, 21) if bab_at[k] >= 1), 21)
+
+    def _first_class_char_lvl(cid_target: str) -> int:
+        if norm_progression is not None and cid_target in norm_progression:
+            return norm_progression.index(cid_target) + 1
+        return 1
+
+    def _eitr_single_prereq_clause(
+        alt_name: str, fv_dep: z3.ArithRef, ov_dep: z3.ArithRef, dep_grp: str
+    ) -> z3.BoolRef:
+        alt_clean = re.sub(r"\s*\([^)]+\)\s*$", "", alt_name).strip()
+        alt_slug = _slug(alt_clean)
+        cands: List[z3.BoolRef] = []
+
+        prec = catalog.resolve_feat_eitr(alt_clean)
+        if prec and prec["id"] in feat_keys_by_base_id:
+            for pkey in feat_keys_by_base_id[prec["id"]]:
+                p_grp = feat_group_by_key.get(pkey, "")
+                if (
+                    dep_grp in EITR_FIGHTER_WEAPON_GROUPS
+                    and p_grp in EITR_FIGHTER_WEAPON_GROUPS
+                    and dep_grp != p_grp
+                ):
+                    continue
+                cands.append(
+                    z3.Or(
+                        feat_lvl_vars[pkey] < fv_dep,
+                        z3.And(feat_lvl_vars[pkey] == fv_dep, feat_ord_vars[pkey] < ov_dep),
+                    )
                 )
-                track(z3.BoolVal(auto_ok), "A_FEAT_01", f"Feat '{frec['name']}' requires prerequisite feat '{prec['name']}' (missing).")
-            else:
+
+        for alias_fid in EITR_PREREQ_ALIAS_MAP.get(alt_slug, ()):
+            for pkey in feat_keys_by_base_id.get(alias_fid, []):
+                cands.append(
+                    z3.Or(
+                        feat_lvl_vars[pkey] < fv_dep,
+                        z3.And(feat_lvl_vars[pkey] == fv_dep, feat_ord_vars[pkey] < ov_dep),
+                    )
+                )
+
+        # Universal EitR combat options
+        if alt_slug == "weapon_finesse":
+            cands.append(z3.BoolVal(True))
+        if alt_slug in ("power_attack", "deadly_aim", "combat_expertise"):
+            cands.append(fv_dep >= min_lvl_for_bab1)
+
+        # Class bonus auto-grants under EitR
+        if alt_slug in ("unarmed_combatant", "improved_unarmed_strike", "improved_grapple", "stunning_fist"):
+            auto_lvls = [
+                _first_class_char_lvl(mc)
+                for mc in (("class:monk", "class:unchained_monk") if alt_slug == "stunning_fist" else ("class:monk", "class:unchained_monk", "class:brawler"))
+                if norm_levels.get(mc, 0) >= 1
+            ]
+            if auto_lvls:
+                cands.append(fv_dep >= min(auto_lvls))
+        if alt_slug == "deft_maneuvers" and norm_levels.get("class:unchained_rogue", 0) >= 1:
+            cands.append(fv_dep >= _first_class_char_lvl("class:unchained_rogue"))
+        if alt_slug == "martial_weapon_proficiency":
+            martial_lvls = [_first_class_char_lvl(mc) for mc in MARTIAL_ALL_CLASSES if norm_levels.get(mc, 0) >= 1]
+            if martial_lvls:
+                cands.append(fv_dep >= min(martial_lvls))
+
+        return z3.Or(cands) if cands else z3.BoolVal(False)
+
+    for fkey, frec in resolved_feats.items():
+        fv = feat_lvl_vars[fkey]
+        ov = feat_ord_vars[fkey]
+        if spec.use_elephant_in_the_room:
+            dep_grp = feat_group_by_key.get(fkey, "")
+            for pname in frec.get("prerequisite_feats") or []:
+                alts = [a.strip() for a in re.split(r"\s*\|\s*|\s+or\s+", pname, flags=re.I) if a.strip()]
+                if not alts:
+                    continue
+                alt_clauses = [_eitr_single_prereq_clause(a, fv, ov, dep_grp) for a in alts]
                 track(
-                    z3.Or(feat_lvl_vars[pid] < fv, z3.And(feat_lvl_vars[pid] == fv, feat_ord_vars[pid] < ov)),
+                    z3.Or(alt_clauses) if len(alt_clauses) > 1 else alt_clauses[0],
                     "A_FEAT_01",
-                    f"Prerequisite feat '{prec['name']}' must be acquired strictly before '{frec['name']}'.",
+                    f"EitR prerequisite '{pname}' must be satisfied strictly before '{frec['name']}'.",
                 )
+        else:
+            for pname in frec.get("prerequisite_feats") or []:
+                prec = catalog.resolve_feat(pname)
+                if not prec:
+                    continue
+                pid = prec["id"]
+                if pid not in feat_lvl_vars:
+                    auto_ok = (
+                        (pid == "feat:weapon_finesse" and (norm_levels.get("class:unchained_rogue", 0) >= 1 or norm_levels.get("class:swashbuckler", 0) >= 1))
+                        or (pid == "feat:improved_unarmed_strike" and (norm_levels.get("class:monk", 0) >= 1 or norm_levels.get("class:unchained_monk", 0) >= 1 or norm_levels.get("class:brawler", 0) >= 1))
+                    )
+                    track(z3.BoolVal(auto_ok), "A_FEAT_01", f"Feat '{frec['name']}' requires prerequisite feat '{prec['name']}' (missing).")
+                else:
+                    track(
+                        z3.Or(feat_lvl_vars[pid] < fv, z3.And(feat_lvl_vars[pid] == fv, feat_ord_vars[pid] < ov)),
+                        "A_FEAT_01",
+                        f"Prerequisite feat '{prec['name']}' must be acquired strictly before '{frec['name']}'.",
+                    )
 
     # PRESTIGE-02-PREREQUISITE-TIMING: Every feat required by a prestige class must be acquired strictly BEFORE prestige entry!
     for pcid, entry_v in prestige_entry_vars.items():
         pr = resolved_classes[pcid].get("entry_prereqs") or {}
         for rfeat in pr.get("feats") or []:
-            rf_rec = catalog.resolve_feat(rfeat)
-            if rf_rec and rf_rec["id"] in feat_lvl_vars:
-                track(
-                    feat_lvl_vars[rf_rec["id"]] < entry_v,
-                    "A_PRESTIGE_02",
-                    f"Prestige {resolved_classes[pcid]['name']} prerequisite feat '{rf_rec['name']}' must be taken strictly before entry level.",
-                )
+            if spec.use_elephant_in_the_room:
+                r_slug = _slug(re.sub(r"\s*\([^)]+\)\s*$", "", rfeat).strip())
+                rf_rec = catalog.resolve_feat_eitr(rfeat)
+                cand_fids = ([rf_rec["id"]] if rf_rec else []) + list(EITR_PREREQ_ALIAS_MAP.get(r_slug, ()))
+                cand_keys = [pk for cf in cand_fids for pk in feat_keys_by_base_id.get(cf, [])]
+                if cand_keys:
+                    track(
+                        z3.Or([feat_lvl_vars[pk] < entry_v for pk in cand_keys]),
+                        "A_PRESTIGE_02",
+                        f"Prestige {resolved_classes[pcid]['name']} prerequisite feat '{rfeat}' must be taken strictly before entry level.",
+                    )
+            else:
+                rf_rec = catalog.resolve_feat(rfeat)
+                if rf_rec and rf_rec["id"] in feat_lvl_vars:
+                    track(
+                        feat_lvl_vars[rf_rec["id"]] < entry_v,
+                        "A_PRESTIGE_02",
+                        f"Prestige {resolved_classes[pcid]['name']} prerequisite feat '{rf_rec['name']}' must be taken strictly before entry level.",
+                    )
 
     # ------------------------------------------------------------------
     # 9. Total BAB & Base Saves (standard vs Pathfinder Unchained Fractional Base Bonuses)
@@ -3906,9 +4275,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_MULTIBODY_03",
             f"Companion at EDL {comp.claimed_edl} has {len(comp.feats)} feats, exceeding CRB Table 3-8 cap {max_comp_feats}.",
         )
-        if comp.companion_int < 3:
+        if spec.use_elephant_in_the_room:
             for cfeat in comp.feats:
-                if cfeat.strip().lower() not in ANIMAL_COMPANION_FEATS:
+                if catalog.is_feat_removed_eitr(cfeat):
+                    track(z3.BoolVal(False), "A_EITR_01", f"Companion feat '{cfeat}' was removed under Elephant in the Room (2021).")
+        if comp.companion_int < 3:
+            comp_pool = EITR_ANIMAL_COMPANION_FEATS if spec.use_elephant_in_the_room else ANIMAL_COMPANION_FEATS
+            for cfeat in comp.feats:
+                if cfeat.strip().lower() not in comp_pool:
                     track(z3.BoolVal(False), "A_MULTIBODY_03", f"Companion with Int {comp.companion_int} < 3 cannot take non-Animal feat '{cfeat}' (CRB p. 53 FAQ).")
         comp_slot_counts: Dict[str, int] = {}
         forbidden_slots_used: Set[str] = set()
@@ -4144,8 +4518,24 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(z3.BoolVal(False), "A_COMBAT_02", f"Occupied weapon/shield limbs {overlap_limbs} cannot also make natural attacks (CRB p. 302).")
         if cr.haste_extra_kind == "natural_secondary":
             track(z3.BoolVal(False), "A_COMBAT_02", "Haste NEVER grants an extra secondary natural attack (CRB Haste FAQ).")
-        if cr.uses_vital_strike and cr.action_kind != "standard_attack":
-            track(z3.BoolVal(False), "A_COMBAT_03", f"Vital Strike is forbidden on '{cr.action_kind}' (standard Attack action only; Paizo FAQ).")
+        has_savage_charge_vs = (
+            spec.use_elephant_in_the_room
+            and ("savage charge" in spec_feat_lowers)
+            and ("vital strike" in spec_feat_lowers)
+        )
+        if cr.uses_vital_strike:
+            if spec.use_elephant_in_the_room:
+                vs_action_ok = (cr.action_kind == "standard_attack") or (
+                    cr.action_kind in ("charge", "spring_attack") and has_savage_charge_vs
+                )
+                if not vs_action_ok:
+                    track(
+                        z3.BoolVal(False),
+                        "A_COMBAT_03",
+                        f"Under EitR, Vital Strike on '{cr.action_kind}' requires standard_attack (or charge/spring_attack with Savage Charge + Vital Strike).",
+                    )
+            elif cr.action_kind != "standard_attack":
+                track(z3.BoolVal(False), "A_COMBAT_03", f"Vital Strike is forbidden on '{cr.action_kind}' (standard Attack action only; Paizo FAQ).")
         if cr.claimed_combined_mult is not None:
             legal_mult = max(1, cr.mult1) + max(1, cr.mult2) - 1
             track(
@@ -4185,6 +4575,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_ATTACK_ECONOMY_01",
             f"Power Attack, Piranha Strike, and Deadly Aim cannot stack on the same attack (active={pa_ps_da_count}; CRB p. 121/131).",
         )
+        if spec.use_elephant_in_the_room and (cr.active_power_attack or cr.active_deadly_aim):
+            track(
+                z3.IntVal(computed_bab) >= 1,
+                "A_EITR_01",
+                f"EitR Risky Strike requires BAB >= 1 (got +{computed_bab}).",
+            )
         # Double Dex-to-damage block (Unchained Rogue Finesse Training + Agile weapon, or explicit multiple sources)
         if len(cr.dex_to_dmg_sources) > 1:
             track(
@@ -4248,7 +4644,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         if wg == "light":
             if cr.active_power_attack and not cr.is_unarmed_or_natural:
-                if cr.claimed_pa_pct is None or cr.claimed_pa_pct > 0:
+                if spec.use_elephant_in_the_room:
+                    if cr.claimed_pa_pct is not None:
+                        track(
+                            z3.IntVal(cr.claimed_pa_pct) <= 100,
+                            "A_EITR_01",
+                            f"EitR Risky Strike on light/finesse weapon caps at 1.0x (100%, or 50% off-hand), got {cr.claimed_pa_pct}%.",
+                        )
+                elif cr.claimed_pa_pct is None or cr.claimed_pa_pct > 0:
                     track(
                         z3.BoolVal(False),
                         "A_ATTACK_ECONOMY_01",
@@ -4286,12 +4689,21 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_ATTACK_ECONOMY_01",
                     f"2H weapon caps Power Attack at 1.5x (150%), got {cr.claimed_pa_pct}% (CRB p. 131).",
                 )
-        if cr.uses_vital_strike and (cr.uses_cleave or cr.uses_spring_attack or cr.action_kind == "full_attack" or cr.attack_count > 1):
-            track(
-                z3.BoolVal(False),
-                "A_ATTACK_ECONOMY_01",
-                "Vital Strike cannot stack with Cleave, Spring Attack, or Full Attack (>1 attack).",
-            )
+        if cr.uses_vital_strike:
+            if spec.use_elephant_in_the_room:
+                vs_spring_conflict = cr.uses_spring_attack and not (cr.action_kind == "spring_attack" and has_savage_charge_vs)
+                if cr.uses_cleave or vs_spring_conflict or cr.action_kind == "full_attack" or cr.attack_count > 1:
+                    track(
+                        z3.BoolVal(False),
+                        "A_ATTACK_ECONOMY_01",
+                        "Under EitR, Vital Strike cannot stack with Cleave, Full Attack (>1 attack), or Spring Attack without Savage Charge.",
+                    )
+            elif cr.uses_cleave or cr.uses_spring_attack or cr.action_kind == "full_attack" or cr.attack_count > 1:
+                track(
+                    z3.BoolVal(False),
+                    "A_ATTACK_ECONOMY_01",
+                    "Vital Strike cannot stack with Cleave, Spring Attack, or Full Attack (>1 attack).",
+                )
         if (cr.uses_cleave and (cr.uses_spring_attack or cr.action_kind in ("full_attack", "charge"))) or (cr.uses_spring_attack and cr.action_kind == "full_attack"):
             track(
                 z3.BoolVal(False),
@@ -4338,11 +4750,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_ATTACK_ECONOMY_03",
                     "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack.",
                 )
-            twf_off = (
-                1
-                + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
-                + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
-            ) if cr.uses_twf else 0
+            if cr.uses_twf:
+                if spec.use_elephant_in_the_room:
+                    if "greater two-weapon fighting" in spec_feat_lowers:
+                        twf_off = 3 if computed_bab >= 11 else (2 if computed_bab >= 6 else 1)
+                    else:
+                        twf_off = 1
+                else:
+                    twf_off = (
+                        1
+                        + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
+                        + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
+                    )
+            else:
+                twf_off = 0
             has_ranged_item = any(
                 any(rk in e.name.lower() for rk in ("bow", "crossbow", "sling", "pistol", "musket", "rifle", "gun", "firearm", "javelin", "dart"))
                 for e in all_claims
@@ -4661,11 +5082,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             ) or any(sp.strip().lower() in ("haste", "blessing of fervor") for _, sp in spec.spells_cast) or (
                 spec.combat_routine is not None and spec.combat_routine.haste_extra_kind is not None
             )
-            twf_pf = (
-                1
-                + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
-                + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
-            ) if pf.is_dual_wielding else 0
+            if pf.is_dual_wielding:
+                if spec.use_elephant_in_the_room:
+                    if "greater two-weapon fighting" in spec_feat_lowers:
+                        twf_pf = 3 if computed_bab >= 11 else (2 if computed_bab >= 6 else 1)
+                    else:
+                        twf_pf = 1
+                else:
+                    twf_pf = (
+                        1
+                        + (1 if "improved two-weapon fighting" in spec_feat_lowers else 0)
+                        + (1 if "greater two-weapon fighting" in spec_feat_lowers else 0)
+                    )
+            else:
+                twf_pf = 0
             max_shots_pf = bab_iter_pf + rs_pf + (1 if has_haste_pf else 0) + twf_pf
             track(
                 z3.IntVal(pf.shots_per_round) <= max_shots_pf,
@@ -5370,7 +5800,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         )
                     legal_neg = sum(v for (t, _), v in pen_source_buckets.items() if t == ck_t)
                     if ck_t == "cmb" and spec.combat_routine is not None and spec.combat_routine.active_power_attack:
-                        if not any("power" in src_p for (t_p, src_p) in pen_source_buckets if t_p == "cmb"):
+                        if not any("power" in src_p or "risky" in src_p for (t_p, src_p) in pen_source_buckets if t_p == "cmb"):
                             legal_neg -= (1 + computed_bab // 4)
                     legal_total = legal_pos + legal_neg
                     track(
@@ -5442,28 +5872,58 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "grantedFeatures": granted,
                 })
             lean_scheduled_feats = []
-            for fid, _, lv, ord_i in feat_schedule_full:
-                frec = resolved_feats[fid]
-                prereq_ids = []
-                for pname in frec.get("prerequisite_feats") or []:
-                    prec = catalog.resolve_feat(pname)
-                    if prec and prec["id"] in feat_lvl_vars:
-                        prereq_ids.append(prec["id"])
+            for fkey, _, lv, ord_i in feat_schedule_full:
+                frec = resolved_feats[fkey]
+                fid_base = feat_base_ids[fkey]
+                prereq_ids: List[str] = []
+                eff_req_bab = int(frec.get("bab") or 0)
+                if spec.use_elephant_in_the_room:
+                    for pname in frec.get("prerequisite_feats") or []:
+                        alts = [a.strip() for a in re.split(r"\s*\|\s*|\s+or\s+", pname, flags=re.I) if a.strip()]
+                        matched_pid: Optional[str] = None
+                        for alt in alts:
+                            alt_clean = re.sub(r"\s*\([^)]+\)\s*$", "", alt).strip()
+                            alt_slug = _slug(alt_clean)
+                            prec = catalog.resolve_feat_eitr(alt_clean)
+                            cand_keys = list(feat_keys_by_base_id.get(prec["id"], [])) if prec else []
+                            for afid in EITR_PREREQ_ALIAS_MAP.get(alt_slug, ()):
+                                cand_keys.extend(feat_keys_by_base_id.get(afid, []))
+                            for pk in cand_keys:
+                                p_lv = m.eval(feat_lvl_vars[pk], model_completion=True).as_long()
+                                p_ord = m.eval(feat_ord_vars[pk], model_completion=True).as_long()
+                                if p_lv < lv or (p_lv == lv and p_ord < ord_i):
+                                    matched_pid = feat_base_ids[pk]
+                                    break
+                            if matched_pid is not None:
+                                break
+                            if alt_slug in ("power_attack", "deadly_aim", "combat_expertise"):
+                                eff_req_bab = max(eff_req_bab, 1)
+                        if matched_pid is not None and matched_pid not in prereq_ids:
+                            prereq_ids.append(matched_pid)
+                else:
+                    for pname in frec.get("prerequisite_feats") or []:
+                        prec = catalog.resolve_feat(pname)
+                        if prec and prec["id"] in feat_lvl_vars:
+                            prereq_ids.append(prec["id"])
                 req_abs: List[Tuple[str, int]] = []
                 for ab_r, val_r in (frec.get("abilities") or {}).items():
                     ab_out = ab_r
                     req_v = int(val_r)
-                    if ab_r == "int" and fid in swash_sub_feats:
+                    if ab_r == "int" and (fkey in swash_sub_feats or fid_base in swash_sub_feats):
                         if int(spec.base_abilities.get("int", 10)) + lv // 4 < req_v and int(spec.base_abilities.get("cha", 10)) + lv // 4 >= req_v:
                             ab_out = "cha"
                     req_abs.append((ab_out, req_v))
                 lean_scheduled_feats.append({
-                    "id": fid,
+                    "id": fid_base,
                     "takenLevel": lv,
                     "selectionOrder": ord_i,
+                    "repeatable": (
+                        ("multiple times" in (frec.get("prerequisites_text") or "").lower())
+                        or (spec.use_elephant_in_the_room and fid_base in EITR_REPEATABLE_GROUP_FEATS)
+                    ),
                     "firstLevelOnly": bool(frec.get("first_level_only")),
                     "prereqIds": prereq_ids,
-                    "requiredBab": int(frec.get("bab") or 0),
+                    "requiredBab": eff_req_bab,
                     "requiredAbilities": req_abs,
                 })
             lean_spell_casts = []
@@ -5494,6 +5954,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 drawbacks=valid_drawback_count,
                 race_bonus_feats=race_bonus_feats,
                 use_fractional_bonuses=bool(spec.use_fractional_bonuses),
+                use_elephant_in_the_room=bool(spec.use_elephant_in_the_room),
                 base_abilities=[(ab, int(spec.base_abilities.get(ab, 10))) for ab in ABILITIES],
                 inherent_bonuses=[
                     (ab, int((spec.inherent_bonuses or {}).get(ab, 0)))
@@ -5556,6 +6017,7 @@ def verify_certificate_in_lean_kernel_v2(
     drawbacks: int = 0,
     race_bonus_feats: int = 1,
     use_fractional_bonuses: bool = False,
+    use_elephant_in_the_room: bool = False,
     base_abilities: Optional[List[Tuple[str, int]]] = None,
     inherent_bonuses: Optional[List[Tuple[str, int]]] = None,
     skill_ranks: Optional[List[Tuple[str, int]]] = None,
@@ -5584,9 +6046,10 @@ def verify_certificate_in_lean_kernel_v2(
     sf_strs = []
     for f in scheduled_feats:
         req_ab_s = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in f.get("requiredAbilities", [])) + "]"
+        rep_part = "repeatable := true, " if f.get("repeatable") else ""
         sf_strs.append(
             f"{{ id := {_lean_str(f['id'])}, takenLevel := {f['takenLevel']}, selectionOrder := {f['selectionOrder']}, "
-            f"firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
+            f"{rep_part}firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
             f"requiredBab := {f.get('requiredBab', 0)}, requiredAbilities := {req_ab_s} }}"
         )
     trait_strs = [f"{{ id := {_lean_str(tid)}, category := {_lean_trait_cat(cat)} }}" for tid, cat in traits]
@@ -5616,6 +6079,8 @@ def verify_certificate_in_lean_kernel_v2(
     sk_rk_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (skill_ranks or [])) + "]"
     cost_str = "[" + ", ".join(str(int(c)) for c in (item_costs or [])) + "]"
 
+    eitr_field_line = "    useElephantInTheRoom := true\n" if use_elephant_in_the_room else ""
+
     lean_code = f"""import PF1e
 open PF1e
 
@@ -5635,7 +6100,7 @@ def exportedCert : BuildCertificate :=
     totalGoldSpent := {total_gold}
     wblCap := {wbl_cap}
     useFractionalBonuses := {'true' if use_fractional_bonuses else 'false'}
-    baseAbilities := {base_ab_str}
+{eitr_field_line}    baseAbilities := {base_ab_str}
     inherentBonuses := {inh_ab_str}
     skillRanks := {sk_rk_str}
     itemCosts := {cost_str}
@@ -6103,6 +6568,8 @@ def run_benchmark_suite() -> Dict[str, Any]:
         trap_results.append({"name": tname, "expected_axiom": expected_ax, "caught": ok, "result": r})
         print(f"  [{'CATCH' if ok else 'MISS '}] {tname:55s} -> {r['status']} | core={sorted(core_axioms)}")
 
+    eitr_summary = run_eitr_2021_regression_checks(cat, check_lean=False)
+
     summary = {
         "solver": f"z3-{z3.get_version_string()} + lean-4.31.0-v1.2.0",
         "tracked_axioms_count": len(AXIOM_REGISTRY),
@@ -6114,12 +6581,231 @@ def run_benchmark_suite() -> Dict[str, Any]:
         "traps_caught_with_exact_axiom": sum(1 for r in trap_results if r["caught"]),
         "legal_results": legal_results,
         "trap_results": trap_results,
+        "eitr_2021_checks": eitr_summary,
     }
     out_path = ROOT / "out" / "pf1_z3_lean_proof_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\nSUMMARY: Tracked Axioms={len(AXIOM_REGISTRY)} | Legal Z3+Lean_v1.2={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} -> {out_path}")
+    print(f"\nSUMMARY: Tracked Axioms={len(AXIOM_REGISTRY)} | Legal Z3+Lean_v1.2={summary['legal_passed_z3_and_lean']}/{summary['legal_total']} | Adversarial Traps Caught={summary['traps_caught_with_exact_axiom']}/{summary['traps_total']} | EitR 2021 Checks={eitr_summary['passed']}/{eitr_summary['total']} -> {out_path}")
     return summary
+
+
+def run_eitr_2021_regression_checks(cat: PF1Catalog, check_lean: bool = False) -> Dict[str, Any]:
+    """Optional Elephant in the Room (2021) regression checks (keeps 1PP 20/20 + 135/135 counts intact)."""
+    eitr_legal_specs: List[BuildSpec] = [
+        BuildSpec(
+            name="EitR_Legal_01_Fighter12_SavageCharge_SpringAttack_VitalStrike",
+            level=12,
+            class_levels={"class:fighter": 12},
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+            feats=["Dodge", "Spring Attack", "Vital Strike", "Savage Charge"],
+            combat_routine=CombatRoutineClaim(
+                action_kind="spring_attack",
+                uses_vital_strike=True,
+                active_power_attack=True,
+            ),
+        ),
+        BuildSpec(
+            name="EitR_Legal_02_Alchemist12_PreciseFirst_GTWF_Dex15",
+            level=12,
+            class_levels={"class:alchemist": 12},
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 10, "dex": 15, "con": 14, "int": 18, "wis": 10, "cha": 10},
+            feats=["Precise Shot", "Point-Blank Shot", "Two-Weapon Fighting", "Greater Two-Weapon Fighting"],
+            pinned_feat_levels={"Precise Shot": 1, "Point-Blank Shot": 3, "Two-Weapon Fighting": 5, "Greater Two-Weapon Fighting": 9},
+            combat_routine=CombatRoutineClaim(
+                has_manufactured=True,
+                action_kind="full_attack",
+                uses_twf=True,
+                attack_count=4,
+            ),
+        ),
+        BuildSpec(
+            name="EitR_Legal_03_Fighter12_SpringHeeled_FuriousFocus_WeaponGroups",
+            level=12,
+            class_levels={"class:fighter": 12},
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 16, "dex": 15, "con": 14, "int": 10, "wis": 12, "cha": 8},
+            feats=[
+                "Dodge", "Furious Focus", "Spring Attack", "Spring-Heeled Style",
+                "Weapon Focus (Polearms)", "Improved Critical (Polearms)", "Weapon Specialization (Polearms)",
+            ],
+        ),
+        BuildSpec(
+            name="EitR_Legal_04_Fighter12_RiskyStrike_LightWeapon",
+            level=12,
+            class_levels={"class:fighter": 12},
+            use_elephant_in_the_room=True,
+            combat_routine=CombatRoutineClaim(
+                has_manufactured=True,
+                weapon_grip="light",
+                active_power_attack=True,
+                claimed_pa_pct=100,
+            ),
+        ),
+        BuildSpec(
+            name="EitR_Legal_05_Fighter12_GTWF_AutoScale_3Offhand",
+            level=12,
+            class_levels={"class:fighter": 12},
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Two-Weapon Fighting", "Greater Two-Weapon Fighting"],
+            combat_routine=CombatRoutineClaim(
+                has_manufactured=True,
+                action_kind="full_attack",
+                uses_twf=True,
+                attack_count=7,
+            ),
+        ),
+        BuildSpec(
+            name="EitR_Legal_06_UnchainedMonk6_BonusFeats_And_ScorpionStance",
+            level=6,
+            class_levels={"class:unchained_monk": 6},
+            alignment="LN",
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 14, "dex": 15, "con": 14, "int": 10, "wis": 14, "cha": 8},
+            feats=["Unarmed Combatant", "Dodge", "Deft Maneuvers", "Scorpion Stance", "Deflect Arrows"],
+        ),
+        BuildSpec(
+            name="EitR_Legal_07_Fighter6_WhirlwindAttack_NoInt13_NoCE_NoMobility",
+            level=6,
+            class_levels={"class:fighter": 6},
+            use_elephant_in_the_room=True,
+            base_abilities={"str": 14, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Combat Reflexes", "Dodge", "Spring Attack", "Whirlwind Attack"],
+        ),
+    ]
+
+    eitr_trap_specs: List[Tuple[str, Any, BuildSpec]] = [
+        (
+            "EitR_Trap_01_1PP_Rejects_SavageCharge_SpringAttack_VitalStrike",
+            ("A_FEAT_01", "A_COMBAT_03"),
+            BuildSpec(
+                name="EitR_Trap_01",
+                level=12,
+                class_levels={"class:fighter": 12},
+                use_elephant_in_the_room=False,
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                feats=["Dodge", "Spring Attack", "Vital Strike", "Savage Charge"],
+                combat_routine=CombatRoutineClaim(
+                    action_kind="spring_attack",
+                    uses_vital_strike=True,
+                    active_power_attack=True,
+                ),
+            ),
+        ),
+        (
+            "EitR_Trap_01b_1PP_Rejects_VitalStrike_On_SpringAttack",
+            "A_COMBAT_03",
+            BuildSpec(
+                name="EitR_Trap_01b",
+                level=12,
+                class_levels={"class:fighter": 12},
+                use_elephant_in_the_room=False,
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                feats=["Dodge", "Mobility", "Spring Attack", "Vital Strike"],
+                combat_routine=CombatRoutineClaim(
+                    action_kind="spring_attack",
+                    uses_vital_strike=True,
+                ),
+            ),
+        ),
+        (
+            "EitR_Trap_02_Removed_PowerAttack_Banned",
+            "A_EITR_01",
+            BuildSpec(
+                name="EitR_Trap_02",
+                level=6,
+                class_levels={"class:fighter": 6},
+                use_elephant_in_the_room=True,
+                feats=["Power Attack"],
+            ),
+        ),
+        (
+            "EitR_Trap_03_Removed_Mobility_Banned",
+            "A_EITR_01",
+            BuildSpec(
+                name="EitR_Trap_03",
+                level=6,
+                class_levels={"class:fighter": 6},
+                use_elephant_in_the_room=True,
+                feats=["Dodge", "Mobility"],
+            ),
+        ),
+        (
+            "EitR_Trap_04_PointBlankShot_Before_PreciseShot_Rejected",
+            "A_FEAT_01",
+            BuildSpec(
+                name="EitR_Trap_04",
+                level=6,
+                class_levels={"class:fighter": 6},
+                use_elephant_in_the_room=True,
+                feats=["Point-Blank Shot", "Precise Shot"],
+                pinned_feat_levels={"Point-Blank Shot": 1, "Precise Shot": 3},
+            ),
+        ),
+        (
+            "EitR_Trap_05_SavageCharge_FullAttack_VitalStrike_Banned",
+            "A_COMBAT_03",
+            BuildSpec(
+                name="EitR_Trap_05",
+                level=12,
+                class_levels={"class:fighter": 12},
+                use_elephant_in_the_room=True,
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                feats=["Dodge", "Spring Attack", "Vital Strike", "Savage Charge"],
+                combat_routine=CombatRoutineClaim(
+                    action_kind="full_attack",
+                    uses_vital_strike=True,
+                    attack_count=3,
+                ),
+            ),
+        ),
+        (
+            "EitR_Trap_06_Charge_VitalStrike_Without_SavageCharge_Banned",
+            "A_COMBAT_03",
+            BuildSpec(
+                name="EitR_Trap_06",
+                level=12,
+                class_levels={"class:fighter": 12},
+                use_elephant_in_the_room=True,
+                feats=["Vital Strike"],
+                combat_routine=CombatRoutineClaim(
+                    action_kind="charge",
+                    uses_vital_strike=True,
+                ),
+            ),
+        ),
+    ]
+
+    results: List[Dict[str, Any]] = []
+    passed = 0
+    for sp in eitr_legal_specs:
+        r = verify_build_z3(sp, cat, check_lean=check_lean)
+        ok = (r["status"] == "PROVEN_LEGAL") and ((not check_lean) or r["lean_kernel_verified"])
+        if ok:
+            passed += 1
+        results.append({"name": sp.name, "expected": "PROVEN_LEGAL", "passed": ok, "status": r["status"]})
+        print(f"  [{'EITR_PASS' if ok else 'EITR_FAIL'}] {sp.name:58s} -> {r['status']}")
+
+    for tname, exp_ax, sp in eitr_trap_specs:
+        r = verify_build_z3(sp, cat, check_lean=False)
+        core_axs = {c["axiom_id"] for c in r.get("unsat_core", [])}
+        exp_set = {exp_ax} if isinstance(exp_ax, str) else set(exp_ax)
+        ok = (r["status"] == "PROVEN_ILLEGAL_UNSAT") and bool(core_axs & exp_set)
+        if ok:
+            passed += 1
+        results.append({"name": tname, "expected": f"UNSAT:{sorted(exp_set)}", "passed": ok, "status": r["status"], "core": sorted(core_axs)})
+        print(f"  [{'EITR_CATCH' if ok else 'EITR_MISS '}] {tname:58s} -> {r['status']} | core={sorted(core_axs)}")
+
+    return {
+        "ruleset": "elephant_in_the_room_2021",
+        "is_third_party_optional": True,
+        "total": len(results),
+        "passed": passed,
+        "results": results,
+    }
 
 
 if __name__ == "__main__":

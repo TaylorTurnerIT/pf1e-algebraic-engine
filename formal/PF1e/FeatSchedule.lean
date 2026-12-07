@@ -62,8 +62,10 @@ def featAbilityPrereqsMet
   baseAbilities.isEmpty ||
   reqAbilities.all (fun (ab, reqVal) => lookupAbility baseAbilities ab + level / 4 ≥ reqVal)
 
-/-- Whole-schedule feat legality with explicit `baseAbilities` per-stat prerequisite checks. -/
-def featScheduleLegalWithAbilities
+/-- Parameterized whole-schedule feat legality supporting 1PP and optional feat-policy overlays. -/
+def featScheduleLegalWithPolicy
+    (featAllowed : ScheduledFeat → Bool)
+    (prereqsOk : (Nat → Nat) → List ScheduledFeat → ScheduledFeat → Bool)
     (babAt : Nat → Nat)
     (baseAbilityAt : Nat → Nat)
     (slotBudgetAt : Nat → Nat)
@@ -73,11 +75,24 @@ def featScheduleLegalWithAbilities
   (List.range 20).all (fun i => featsTakenByLevel schedule (i + 1) ≤ slotBudgetAt (i + 1)) &&
   schedule.all fun f =>
     (1 ≤ f.takenLevel && f.takenLevel ≤ 20) &&
+    featAllowed f &&
     firstLevelConstraintOk f &&
-    prereqsSatisfiedAtLevel schedule f &&
+    prereqsOk babAt schedule f &&
     (babAt f.takenLevel ≥ f.requiredBab) &&
     (baseAbilityAt f.takenLevel ≥ f.requiredBaseAbility) &&
     featAbilityPrereqsMet baseAbilities f.takenLevel f.requiredAbilities
+
+/-- Whole-schedule feat legality with explicit `baseAbilities` per-stat prerequisite checks. -/
+def featScheduleLegalWithAbilities
+    (babAt : Nat → Nat)
+    (baseAbilityAt : Nat → Nat)
+    (slotBudgetAt : Nat → Nat)
+    (baseAbilities : List (String × Nat))
+    (schedule : List ScheduledFeat) : Bool :=
+  featScheduleLegalWithPolicy
+    (fun _ => true)
+    (fun _ sched f => prereqsSatisfiedAtLevel sched f)
+    babAt baseAbilityAt slotBudgetAt baseAbilities schedule
 
 /-- Whole-schedule feat legality (FEAT-01 & FEAT-02 hardened):
     no duplicate non-repeatable feats, valid levels 1..20, cumulative slot budget at every level 1..20,
@@ -221,5 +236,55 @@ theorem feat_ability_prereqs_reject_low_stat
   refine ⟨(ab, reqVal), hmem, ?_⟩
   dsimp only
   omega
+
+/-- Any feat rejected by `featAllowed` causes `featScheduleLegalWithPolicy` to return `false`. -/
+theorem feat_schedule_policy_rejects_disallowed_feat
+    (featAllowed : ScheduledFeat → Bool)
+    (prereqsOk : (Nat → Nat) → List ScheduledFeat → ScheduledFeat → Bool)
+    (babAt baseAbilityAt slotBudgetAt : Nat → Nat)
+    (baseAbilities : List (String × Nat))
+    (schedule : List ScheduledFeat)
+    (f : ScheduledFeat)
+    (hf : f ∈ schedule)
+    (hdis : featAllowed f = false) :
+    featScheduleLegalWithPolicy featAllowed prereqsOk babAt baseAbilityAt slotBudgetAt baseAbilities schedule = false := by
+  unfold featScheduleLegalWithPolicy
+  have hall : (schedule.all fun x =>
+      (1 ≤ x.takenLevel && x.takenLevel ≤ 20) &&
+      featAllowed x &&
+      firstLevelConstraintOk x &&
+      prereqsOk babAt schedule x &&
+      (babAt x.takenLevel ≥ x.requiredBab) &&
+      (baseAbilityAt x.takenLevel ≥ x.requiredBaseAbility) &&
+      featAbilityPrereqsMet baseAbilities x.takenLevel x.requiredAbilities) = false := by
+    rw [List.all_eq_false]
+    refine ⟨f, hf, ?_⟩
+    simp [hdis]
+  simp [hall]
+
+/-- Any unmet per-ability prerequisite rejects `featScheduleLegalWithPolicy` regardless of feat policy. -/
+theorem feat_schedule_policy_rejects_low_stat
+    (featAllowed : ScheduledFeat → Bool)
+    (prereqsOk : (Nat → Nat) → List ScheduledFeat → ScheduledFeat → Bool)
+    (babAt baseAbilityAt slotBudgetAt : Nat → Nat)
+    (baseAbilities : List (String × Nat))
+    (schedule : List ScheduledFeat)
+    (f : ScheduledFeat)
+    (hf : f ∈ schedule)
+    (hpr : featAbilityPrereqsMet baseAbilities f.takenLevel f.requiredAbilities = false) :
+    featScheduleLegalWithPolicy featAllowed prereqsOk babAt baseAbilityAt slotBudgetAt baseAbilities schedule = false := by
+  unfold featScheduleLegalWithPolicy
+  have hall : (schedule.all fun x =>
+      (1 ≤ x.takenLevel && x.takenLevel ≤ 20) &&
+      featAllowed x &&
+      firstLevelConstraintOk x &&
+      prereqsOk babAt schedule x &&
+      (babAt x.takenLevel ≥ x.requiredBab) &&
+      (baseAbilityAt x.takenLevel ≥ x.requiredBaseAbility) &&
+      featAbilityPrereqsMet baseAbilities x.takenLevel x.requiredAbilities) = false := by
+    rw [List.all_eq_false]
+    refine ⟨f, hf, ?_⟩
+    simp [hpr]
+  simp [hall]
 
 end PF1e

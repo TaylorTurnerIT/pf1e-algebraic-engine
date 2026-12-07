@@ -96,6 +96,14 @@ inductive AttackActionKind where
 def vitalStrikeLegalOn (act : AttackActionKind) : Bool :=
   act == .standardAttack
 
+/-- Vital Strike legality with an explicit Tier-4 exception permitting Charge and Spring Attack
+    (used by optional rules such as EitR 2021 Savage Charge while keeping 1PP strict by default). -/
+def vitalStrikeLegalWithException (allowChargeOrSpring : Bool) (act : AttackActionKind) : Bool :=
+  match act with
+  | .standardAttack => true
+  | .charge | .springAttack => allowChargeOrSpring
+  | .fullAttack | .attackOfOpportunity => false
+
 /-- CRB p. 188: Characters get 1 swift action per round; an off-turn immediate action consumes NEXT turn's swift action. -/
 def swiftBudgetLegal (usedImmediateOffTurn : Bool) (swiftsRequestedThisTurn : Nat) : Bool :=
   let budget := if usedImmediateOffTurn then 0 else 1
@@ -193,5 +201,10 @@ theorem immediate_action_consumes_next_turn_swift (req : Nat) (h : req ≥ 1) :
 theorem magus_spell_combat_and_spellstrike_crit (wMult : Nat) :
     spellCombatLegal false = false ∧ spellstrikeCritMult wMult = 2 := by
   exact ⟨rfl, rfl⟩
+
+/-- Disabling the Charge/Spring Attack Vital Strike exception recovers strict 1PP Paizo FAQ behavior. -/
+theorem vital_strike_exception_false_preserves_1pp (act : AttackActionKind) :
+    vitalStrikeLegalWithException false act = vitalStrikeLegalOn act := by
+  cases act <;> rfl
 
 end PF1e

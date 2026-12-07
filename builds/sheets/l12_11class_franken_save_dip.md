@@ -1,9 +1,9 @@
 # 11-Class Lawful Good Save Dip Monster (L12)
 
 - **Build ID:** `l12_11class_franken_save_dip`
-- **Category:** `legal_raw_extreme` | **Role:** Save-Immunity RAW Benchmark (CEGAR T04)
+- **Category:** `legal_raw_extreme` | **Ruleset:** `1PP` (`paizo_1pp`) | **Role:** Save-Immunity RAW Benchmark (CEGAR T04)
 - **Chassis:** Human Paladin 2 / Monk 1 / Warpriest 1 / Inquisitor 1 / Cleric 1 / Ranger 1 / Slayer 1 / Brawler 1 / Gunslinger 1 / Vigilante 1 / Magus 1 (LG, Level 12, 32-point buy)
-- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.2.0` `True` | AMF No-Gear `None` | `original_book_verified: false`
+- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.3.0` `True` | AMF No-Gear `None` | `original_book_verified: false`
 - **Wealth:** `61,000 gp` / `108,000 gp` WBL (max single item `36,000 gp`)
 - **Tags:** `legal-raw-extreme`, `multiclass-dips`, `saving-throws`, `divine-grace`, `fractional-saves-comparison`, `cegar-t04`
 

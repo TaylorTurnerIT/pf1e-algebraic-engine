@@ -1,6 +1,7 @@
 import PF1e.Citations
 import PF1e.FeatSchedule
 import PF1e.GeneratedClassFeatures
+import PF1e.ElephantInTheRoom
 
 namespace PF1e
 
@@ -361,6 +362,7 @@ structure BuildCertificate where
   inherentBonuses : List (String × Nat) := []
   skillRanks : List (String × Nat) := []
   itemCosts : List Int := []
+  useElephantInTheRoom : Bool := false
   deriving Repr, DecidableEq
 
 def totalClassLevels (classes : List ClassLevelEntry) : Nat :=
@@ -431,10 +433,10 @@ def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : N
     else acc + classBonusFeatsUpTo c.classId effCl) 0
   genFeats + raceBonusFeats + clsFeats
 
-/-- Decidable whole-build legality predicate deriving class restrictions, canonical alignments,
-    non-duplicate classes, coupled prestige entries, feat schedule budgets/BAB/stats, traits cap,
-    base features, archetype applicability, ability/skill caps, non-negative item costs, and spell casting inside Lean 4. -/
-def buildCertificateLegal (b : BuildCertificate) : Bool :=
+/-- Parameterized whole-build legality predicate shared by 1PP RAW and optional rule branches. -/
+def buildCertificateLegalWithSchedule
+    (scheduleOk : (Nat → Nat) → (Nat → Nat) → (Nat → Nat) → List (String × Nat) → List ScheduledFeat → Bool)
+    (b : BuildCertificate) : Bool :=
   let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
   let activePrestige := activeClasses.filter resolvedIsPrestige
   let totalLvl := totalClassLevels b.classLevels
@@ -456,7 +458,7 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
   b.itemCosts.all (fun c => c ≥ 0) &&
   (b.raceBonusFeats ≤ 1) &&
-  featScheduleLegalWithAbilities
+  scheduleOk
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
     abilityAt
     (fun k => slotBudgetAt b.classLevels b.raceBonusFeats totalLvl k b.archetypes)
@@ -472,6 +474,19 @@ def buildCertificateLegal (b : BuildCertificate) : Bool :=
   b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
   b.spellCasts.all (spellCastClaimLegalInBuild b.classLevels) &&
   (b.totalGoldSpent ≤ b.wblCap)
+
+/-- Strict 1PP Paizo RAW whole-build legality predicate (v1.2.0 baseline). -/
+def buildCertificateLegal1PP (b : BuildCertificate) : Bool :=
+  buildCertificateLegalWithSchedule featScheduleLegalWithAbilities b
+
+/-- Decidable whole-build legality predicate deriving class restrictions, canonical alignments,
+    non-duplicate classes, coupled prestige entries, feat schedule budgets/BAB/stats, traits cap,
+    base features, archetype applicability, ability/skill caps, non-negative item costs, and spell casting inside Lean 4.
+    Routes to `featScheduleLegalEitR` only when `b.useElephantInTheRoom = true`. -/
+def buildCertificateLegal (b : BuildCertificate) : Bool :=
+  buildCertificateLegalWithSchedule
+    (if b.useElephantInTheRoom then featScheduleLegalEitR else featScheduleLegalWithAbilities)
+    b
 
 /-! ### Machine-Checked PF1e Character Legality Theorems (Zero `sorry`) -/
 
@@ -658,9 +673,6 @@ theorem pact_wizard_loses_l5_bonus_feat :
     classBonusFeatsSuppressed { classId := "class:wizard", className := "Wizard", levels := 5 } [pactWiz] = true := by
   decide
 
-private theorem all_and_false_right (a b : Bool) (hb : b = false) : (a && b) = false := by
-  cases a <;> simp [hb]
-
 /-- T46_DIFF_BASE_STR_26_ILLEGAL: Any `BuildCertificate` with a `baseAbilities` entry `> 25` is rejected. -/
 theorem base_ability_over_25_rejected
     (b : BuildCertificate) (ab : String) (v : Nat)
@@ -671,7 +683,7 @@ theorem base_ability_over_25_rejected
     refine ⟨(ab, v), hmem, ?_⟩
     simp only [decide_eq_true_eq]
     omega
-  unfold buildCertificateLegal
+  unfold buildCertificateLegal buildCertificateLegalWithSchedule
   simp only [hbad, Bool.and_false, Bool.false_and]
 
 /-- T46_DIFF_INHERENT_STR_6_ILLEGAL: Any `BuildCertificate` with an `inherentBonuses` entry `> 5` is rejected. -/
@@ -684,7 +696,7 @@ theorem inherent_bonus_over_5_rejected
     refine ⟨(ab, v), hmem, ?_⟩
     simp only [decide_eq_true_eq]
     omega
-  unfold buildCertificateLegal
+  unfold buildCertificateLegal buildCertificateLegalWithSchedule
   simp only [hbad, Bool.and_false, Bool.false_and]
 
 /-- T46_DIFF_SKILL_RANKS_OVER_LEVEL: Any `BuildCertificate` with `skillRanks > totalLvl` is rejected. -/
@@ -697,7 +709,7 @@ theorem skill_ranks_over_total_level_rejected
     refine ⟨(sk, r), hmem, ?_⟩
     simp only [decide_eq_true_eq]
     omega
-  unfold buildCertificateLegal
+  unfold buildCertificateLegal buildCertificateLegalWithSchedule
   simp only [hbad, Bool.and_false, Bool.false_and]
 
 /-- T46_DIFF_NEGATIVE_COST_ITEM: Any `BuildCertificate` with a negative `itemCosts` entry is rejected. -/
@@ -710,8 +722,21 @@ theorem negative_item_cost_rejected
     refine ⟨c, hmem, ?_⟩
     simp only [decide_eq_true_eq]
     omega
-  unfold buildCertificateLegal
+  unfold buildCertificateLegal buildCertificateLegalWithSchedule
   simp only [hbad, Bool.and_false, Bool.false_and]
+
+private theorem buildCertificateLegalWithSchedule_false_of_schedule_false
+    (scheduleOk : (Nat → Nat) → (Nat → Nat) → (Nat → Nat) → List (String × Nat) → List ScheduledFeat → Bool)
+    (b : BuildCertificate)
+    (hsched : scheduleOk
+      (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
+      (fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4)
+      (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes)
+      b.baseAbilities
+      b.scheduledFeats = false) :
+    buildCertificateLegalWithSchedule scheduleOk b = false := by
+  unfold buildCertificateLegalWithSchedule
+  simp only [hsched, Bool.and_false, Bool.false_and]
 
 /-- T46_DIFF_DEX10_DODGE_FIGHTER: Any `BuildCertificate` with non-empty `baseAbilities` and a
     scheduled feat whose `requiredAbilities` entry fails `lookupAbility + takenLevel / 4 >= reqVal` is rejected. -/
@@ -724,18 +749,68 @@ theorem feat_ability_prereq_unmet_rejected
     buildCertificateLegal b = false := by
   have hpr : featAbilityPrereqsMet b.baseAbilities f.takenLevel f.requiredAbilities = false :=
     feat_ability_prereqs_reject_low_stat b.baseAbilities f.takenLevel f.requiredAbilities ab reqVal hne hreq hlow
-  have hsched : featScheduleLegalWithAbilities
-      (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
-      (fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4)
-      (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes)
-      b.baseAbilities
-      b.scheduledFeats = false := by
-    unfold featScheduleLegalWithAbilities
-    apply all_and_false_right
-    rw [List.all_eq_false]
-    refine ⟨f, hf, ?_⟩
-    simp [hpr]
   unfold buildCertificateLegal
-  simp only [hsched, Bool.and_false, Bool.false_and]
+  cases hb : b.useElephantInTheRoom
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    apply buildCertificateLegalWithSchedule_false_of_schedule_false
+    unfold featScheduleLegalWithAbilities
+    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ b.baseAbilities b.scheduledFeats f hf hpr
+  · simp only [↓reduceIte]
+    apply buildCertificateLegalWithSchedule_false_of_schedule_false
+    unfold featScheduleLegalEitR
+    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ b.baseAbilities b.scheduledFeats f hf hpr
+
+/-! ### EitR 2021 Non-Interference & Whole-Certificate Theorems (Zero `sorry`) -/
+
+/-- Strict 1PP non-interference: whenever `b.useElephantInTheRoom = false`, `buildCertificateLegal b`
+    is identical to `buildCertificateLegal1PP b` (v1.2.0 RAW behavior). -/
+theorem eitr_disabled_preserves_1pp_exact
+    (b : BuildCertificate) (h : b.useElephantInTheRoom = false) :
+    buildCertificateLegal b = buildCertificateLegal1PP b := by
+  simp [buildCertificateLegal, buildCertificateLegal1PP, h]
+
+/-- Under EitR (`b.useElephantInTheRoom = true`), taking ANY of the 19 removed 1PP feats in
+    `eitrRemovedFeatIds` causes `buildCertificateLegal b = false`. -/
+theorem eitr_rejects_all_19_removed_feats
+    (b : BuildCertificate) (f : ScheduledFeat)
+    (heitr : b.useElephantInTheRoom = true)
+    (hf : f ∈ b.scheduledFeats)
+    (hrem : asciiLower f.id ∈ eitrRemovedFeatIds) :
+    buildCertificateLegal b = false := by
+  unfold buildCertificateLegal
+  simp only [heitr, ↓reduceIte]
+  apply buildCertificateLegalWithSchedule_false_of_schedule_false
+  exact eitr_schedule_rejects_removed_feat _ _ _ b.baseAbilities b.scheduledFeats f hf hrem
+
+/-- Canonical Fighter 4 build taking `Dodge` at L1 and `Spring Attack` (requiring `Dodge` and `Mobility`)
+    at L4 without taking `Mobility`. -/
+def springAttackWithoutMobilityCert (useEitR : Bool) : BuildCertificate :=
+  { alignment := .N
+    classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 4 }]
+    archetypes := []
+    requiredFeatures := []
+    scheduledFeats :=
+      [ { id := "feat:dodge", takenLevel := 1, selectionOrder := 0, requiredAbilities := [("dex", 13)] }
+      , { id := "feat:spring_attack", takenLevel := 4, selectionOrder := 0, requiredBab := 4, requiredAbilities := [("dex", 13)], prereqIds := ["feat:dodge", "feat:mobility"] }
+      ]
+    traits := []
+    equippedSlots := []
+    enchants := []
+    prestigeEntries := []
+    baseAbilities := [("str", 16), ("dex", 13), ("con", 14), ("int", 10), ("wis", 10), ("cha", 8)]
+    totalGoldSpent := 0
+    wblCap := 6000
+    useElephantInTheRoom := useEitR
+  }
+
+/-- Under EitR, `Dodge` at L1 satisfies `Spring Attack` (`["feat:dodge", "feat:mobility"]`) at L4 without `Mobility`. -/
+theorem eitr_dodge_satisfies_spring_attack_without_mobility :
+    buildCertificateLegal (springAttackWithoutMobilityCert true) = true := by
+  decide
+
+/-- Under 1PP RAW (`useElephantInTheRoom = false`), the exact same build without `Mobility` IS REJECTED. -/
+theorem eitr_1pp_rejects_spring_attack_without_mobility :
+    buildCertificateLegal (springAttackWithoutMobilityCert false) = false := by
+  decide
 
 end PF1e

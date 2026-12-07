@@ -3,6 +3,7 @@ import PF1e.RuleOverride
 import PF1e.AbilityTypes
 import PF1e.GeneratedClassFeatures
 import PF1e.BonusAlgebra
+import PF1e.ElephantInTheRoom
 import PF1e.CharacterLegality
 import PF1e.FeatSchedule
 import PF1e.MultiBody

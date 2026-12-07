@@ -419,6 +419,14 @@ class CreatureV2:
     energy_vulnerable: FrozenSet[str] = frozenset()
     min_reach_sq: Optional[int] = None
     condition_immunities: FrozenSet[str] = frozenset()
+    # Optional EitR 2021 & ability score metadata (strictly opt-in; backward-compatible defaults)
+    str_val: Optional[int] = None
+    dex_val: Optional[int] = None
+    bab: Optional[int] = None
+    use_elephant_in_the_room: bool = False
+    has_savage_charge: bool = False
+    uses_risky_strike: bool = False
+    uses_defensive_stance: bool = False
 
 
 # ============================================================================

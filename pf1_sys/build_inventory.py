@@ -2,7 +2,7 @@
 
 Stores player-viable and legal-RAW-extreme builds in a consistent machine-verifiable
 JSON schema under `builds/entries/<build_id>.json`, verifies every build live through
-both Z3 (`66` axioms) and Lean 4 `v1.2.0` (`by decide`), and renders synchronized
+both Z3 (`67` axioms) and Lean 4 `v1.3.0` (`by decide`), and renders synchronized
 Markdown character sheets (`builds/sheets/<build_id>.md`), `builds/INDEX.md`, and
 `builds/registry.json`.
 
@@ -42,6 +42,11 @@ REGISTRY_PATH = BUILDS_DIR / "registry.json"
 
 SCHEMA_VERSION = "1.0.0"
 VALID_CATEGORIES = ("player_viable", "legal_raw_extreme")
+DEFAULT_RULESET = "paizo_1pp"
+RULESET_LABELS: Dict[str, str] = {
+    "paizo_1pp": "1PP",
+    "elephant_in_the_room_2021": "EitR 2021 (3PP)",
+}
 
 # Standard PF1e ability point-buy cost table (CRB p. 15)
 PF1_POINT_BUY_COSTS: Dict[int, int] = {
@@ -104,6 +109,14 @@ def _git_head_short() -> str:
         return "unknown"
 
 
+def _entry_ruleset(entry: Dict[str, Any]) -> str:
+    return str(entry.get("ruleset") or DEFAULT_RULESET)
+
+
+def _ruleset_label(ruleset: str) -> str:
+    return RULESET_LABELS.get(ruleset, ruleset)
+
+
 def validate_entry_schema(entry: Dict[str, Any]) -> None:
     """Validate a canonical build inventory JSON dictionary."""
     missing = [k for k in REQUIRED_ENTRY_FIELDS if k not in entry]
@@ -111,6 +124,9 @@ def validate_entry_schema(entry: Dict[str, Any]) -> None:
         raise ValueError(f"Build entry missing required fields: {missing}")
     if entry["category"] not in VALID_CATEGORIES:
         raise ValueError(f"Invalid category {entry['category']!r}; expected {VALID_CATEGORIES}")
+    ruleset = _entry_ruleset(entry)
+    if ruleset not in RULESET_LABELS:
+        raise ValueError(f"Invalid ruleset {ruleset!r}; expected {tuple(RULESET_LABELS.keys())}")
     if entry.get("original_book_verified") is not False:
         raise ValueError("original_book_verified must be boolean false")
     if not isinstance(entry["class_levels"], dict) or not entry["class_levels"]:
@@ -205,11 +221,12 @@ def entry_to_build_spec(
         alchemist_bomb_claim=bomb_claim,
         use_fractional_bonuses=bool(entry.get("use_fractional_bonuses", False)),
         single_item_half_wbl_cap=bool(entry.get("single_item_half_wbl_cap", False)),
+        use_elephant_in_the_room=(_entry_ruleset(entry) == "elephant_in_the_room_2021"),
     )
 
 
 def verify_entry(entry: Dict[str, Any], cat: PF1Catalog, *, check_lean: bool = True) -> Dict[str, Any]:
-    """Run live Z3 + Lean 4 v1.2.0 + AMF no-gear verification on one inventory entry."""
+    """Run live Z3 + Lean 4 v1.3.0 + AMF no-gear verification on one inventory entry."""
     _ensure_lean_path()
     validate_entry_schema(entry)
     spec = entry_to_build_spec(entry, strip_gear_for_amf=False)
@@ -229,6 +246,7 @@ def verify_entry(entry: Dict[str, Any], cat: PF1Catalog, *, check_lean: bool = T
     pb = compute_point_buy(entry["base_abilities"], entry.get("racial_ability_bonuses"))
 
     ver = {
+        "ruleset": _entry_ruleset(entry),
         "z3_status": res.get("status"),
         "lean_kernel_verified": bool(res.get("lean_kernel_verified")),
         "lean_error": res.get("lean_error"),
@@ -280,14 +298,16 @@ def render_sheet_markdown(entry: Dict[str, Any]) -> str:
     pb_str = f"{pb}-point buy" if pb is not None else "custom/extreme array"
     cost = ver.get("total_cost_gp", sum(int(i.get("cost_gp", 0)) for i in entry["items"]))
     cap = ver.get("wbl_cap_gp", WBL_TABLE.get(int(entry["level"]), 108000))
+    ruleset = _entry_ruleset(entry)
+    ruleset_lbl = _ruleset_label(ruleset)
 
     lines: List[str] = [
         f"# {entry['name']}",
         "",
         f"- **Build ID:** `{entry['build_id']}`",
-        f"- **Category:** `{entry['category']}` | **Role:** {entry['role']}",
+        f"- **Category:** `{entry['category']}` | **Ruleset:** `{ruleset_lbl}` (`{ruleset}`) | **Role:** {entry['role']}",
         f"- **Chassis:** {entry['race']} {cls_str} ({entry['alignment']}, Level {entry['level']}, {pb_str})",
-        f"- **Verification:** Z3 `{ver.get('z3_status', 'UNVERIFIED')}` | Lean 4 `v1.2.0` `{ver.get('lean_kernel_verified', False)}` | AMF No-Gear `{ver.get('amf_no_gear_legal')}` | `original_book_verified: false`",
+        f"- **Verification:** Z3 `{ver.get('z3_status', 'UNVERIFIED')}` | Lean 4 `v1.3.0` `{ver.get('lean_kernel_verified', False)}` | AMF No-Gear `{ver.get('amf_no_gear_legal')}` | `original_book_verified: false`",
         f"- **Wealth:** `{cost:,} gp` / `{cap:,} gp` WBL (max single item `{ver.get('max_single_item_gp', 0):,} gp`)",
         f"- **Tags:** {', '.join(f'`{t}`' for t in entry.get('tags', []))}",
         "",
@@ -360,7 +380,7 @@ def render_index_markdown(entries: List[Dict[str, Any]]) -> str:
     lines = [
         "# PF1e Verified Build Inventory",
         "",
-        "Every build in this directory is stored as canonical JSON under `builds/entries/`, verified live against Z3 (`66` axioms) and Lean 4 `v1.2.0` (`191` theorems, `0 sorryAx`), and rendered to a synchronized character sheet under `builds/sheets/`.",
+        "Every build in this directory is stored as canonical JSON under `builds/entries/`, verified live against Z3 (`67` axioms) and Lean 4 `v1.3.0` (`215` theorems, `0 sorryAx`), and rendered to a synchronized character sheet under `builds/sheets/`.",
         "",
         "Regenerate and verify the full inventory at any time:",
         "",
@@ -368,8 +388,8 @@ def render_index_markdown(entries: List[Dict[str, Any]]) -> str:
         "PYTHONPATH=. .venv/bin/python pf1_sys/build_inventory.py --verify-all --render",
         "```",
         "",
-        "| Build | Category | Chassis | Point Buy | WBL Spent | Headline Metric | Z3 + Lean | Sheet |",
-        "|---|---|---|---:|---:|---|---|---|",
+        "| Build | Category | Ruleset | Chassis | Point Buy | WBL Spent | Headline Metric | Z3 + Lean | Sheet |",
+        "|---|---|---|---|---:|---:|---|---|---|",
     ]
     for e in entries:
         ver = e.get("verification") or {}
@@ -383,8 +403,9 @@ def render_index_markdown(entries: List[Dict[str, Any]]) -> str:
         badge = "PASS" if (ver.get("z3_status") == "PROVEN_LEGAL" and ver.get("lean_kernel_verified")) else "FAIL"
         headline = e["combat_summary"].get("headline_metric", "")
         bid = e["build_id"]
+        ruleset_lbl = _ruleset_label(_entry_ruleset(e))
         lines.append(
-            f"| **{e['name']}** | `{e['category']}` | {e['race']} {cls_s} | {pb_s} | `{cost:,} / {cap:,} gp` | {headline} | `{badge}` | [{bid}.md](sheets/{bid}.md) |"
+            f"| **{e['name']}** | `{e['category']}` | {ruleset_lbl} | {e['race']} {cls_s} | {pb_s} | `{cost:,} / {cap:,} gp` | {headline} | `{badge}` | [{bid}.md](sheets/{bid}.md) |"
         )
     lines.extend([
         "",
@@ -409,7 +430,7 @@ def load_all_entries() -> List[Tuple[pathlib.Path, Dict[str, Any]]]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="PF1e Verified Build Inventory manager")
-    parser.add_argument("--verify-all", action="store_true", help="Verify all builds live in Z3 + Lean 4 v1.2.0")
+    parser.add_argument("--verify-all", action="store_true", help="Verify all builds live in Z3 + Lean 4 v1.3.0")
     parser.add_argument("--skip-lean", action="store_true", help="Skip Lean 4 kernel check during verification")
     parser.add_argument("--render", action="store_true", help="Render builds/sheets/*.md, builds/INDEX.md, and builds/registry.json")
     parser.add_argument("--list", action="store_true", help="Print build inventory summary table")
@@ -458,6 +479,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "build_id": e["build_id"],
                     "name": e["name"],
                     "category": e["category"],
+                    "ruleset": _entry_ruleset(e),
                     "role": e["role"],
                     "level": e["level"],
                     "race": e["race"],

@@ -32,6 +32,30 @@ MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
     "feint": "improved feint",
 }
 
+EITR_MANEUVER_CONSOLIDATED_FEAT: Dict[str, str] = {
+    "disarm": "deft maneuvers",
+    "trip": "deft maneuvers",
+    "feint": "deft maneuvers",
+    "bull_rush": "powerful maneuvers",
+    "overrun": "powerful maneuvers",
+    "sunder": "powerful maneuvers",
+    "hamstring": "powerful maneuvers",
+    "grapple": "unarmed combatant",
+}
+
+EITR_FINESSE_WEAPON_KEYWORDS: Tuple[str, ...] = (
+    "rapier", "dagger", "shortsword", "short sword", "kukri", "elven curve",
+    "spiked chain", "whip", "unarmed", "punch", "kick", "claw", "bite",
+    "slam", "wing", "tail", "gore", "tentacle", "talon", "sting", "sap",
+    "starknife", "kama", "nunchaku", "sai", "siangham", "handaxe",
+    "light hammer", "light mace", "light pick", "sickle", "finesse", "agile",
+)
+
+EITR_MAGICAL_FLIGHT_TAGS = frozenset({
+    "magical_flight", "magic_flight", "supernatural_flight",
+    "spell_flight", "fly_spell", "overland_flight", "air_walk",
+})
+
 WEAPON_ELIGIBLE_MANEUVERS = frozenset({"trip", "disarm", "sunder"})
 
 SIZE_ORDER: Dict[str, int] = {
@@ -54,18 +78,33 @@ def compute_effective_maneuver_cmb(
     general_attack_bonus: int = 0,
     weapon_specific_bonus: int = 0,
     weapon_has_maneuver_quality: bool = False,
+    use_elephant_in_the_room: bool = False,
+    is_finesse_weapon: bool = False,
+    has_agile_combatant: bool = False,
+    dex_mod: int = 0,
+    str_mod: int = 0,
+    eitr_feat_cmb_bonus: int = 0,
 ) -> Dict[str, Any]:
     """Compute effective CMB for a combat maneuver under PF1e CRB p. 198 / Paizo FAQ.
 
     Always adds `general_attack_bonus` (morale, competence, haste, flanking).
     Adds `weapon_specific_bonus` (enhancement, masterwork, Weapon Focus, Weapon Training)
     ONLY when `maneuver_name` is in (`trip`, `disarm`, `sunder`) or `weapon_has_maneuver_quality=True`.
+    When `use_elephant_in_the_room=True`, applies EitR 2021 finesse/Agile Combatant Dex-to-CMB
+    and consolidated maneuver feat bonuses without affecting 1PP defaults.
     """
     m = maneuver_name.strip().lower()
     eligible = (m in WEAPON_ELIGIBLE_MANEUVERS) or bool(weapon_has_maneuver_quality)
     applied_weapon = int(weapon_specific_bonus) if eligible else 0
     rejected_weapon = 0 if eligible else int(weapon_specific_bonus)
-    effective_cmb = int(base_cmb) + int(general_attack_bonus) + applied_weapon
+    dex_to_cmb_applies = bool(use_elephant_in_the_room) and (
+        bool(has_agile_combatant) or (bool(is_finesse_weapon) and m in WEAPON_ELIGIBLE_MANEUVERS)
+    )
+    dex_bonus_delta = max(0, int(dex_mod) - int(str_mod)) if dex_to_cmb_applies else 0
+    feat_bonus = int(eitr_feat_cmb_bonus) if use_elephant_in_the_room else 0
+    effective_cmb = (
+        int(base_cmb) + int(general_attack_bonus) + applied_weapon + dex_bonus_delta + feat_bonus
+    )
     if m in WEAPON_ELIGIBLE_MANEUVERS:
         reason = "weapon_maneuver_eligible"
     elif weapon_has_maneuver_quality:
@@ -83,6 +122,9 @@ def compute_effective_maneuver_cmb(
         "effective_cmb": effective_cmb,
         "weapon_bonus_applied": applied_weapon,
         "weapon_bonus_rejected": rejected_weapon,
+        "dex_to_cmb_applies": dex_to_cmb_applies,
+        "dex_bonus_delta": dex_bonus_delta,
+        "eitr_feat_cmb_bonus": feat_bonus,
         "reason": reason,
     }
 
@@ -108,13 +150,64 @@ def maneuver_margin_steps(margin: int) -> int:
     return 1 + (margin // 5)
 
 
-def attacker_has_improved_maneuver(attacker: Any, maneuver: str, free_rider: bool = False) -> bool:
+def _attacker_has_eitr_finesse_weapon(attacker: Any) -> bool:
+    tags_l = {str(t).lower() for t in getattr(attacker.spec, "tags", ())}
+    if tags_l & {"finesse", "finesse_weapon", "agile_weapon"}:
+        return True
+    ms = getattr(attacker.spec, "melee_single", None)
+    if ms is None:
+        return False
+    if getattr(ms, "attack_kind", "") == "natural":
+        return True
+    nm = ms.name.lower()
+    return any(kw in nm for kw in EITR_FINESSE_WEAPON_KEYWORDS)
+
+
+def _is_hamstring_immune(target: Any) -> bool:
+    tgt_ctype = str(getattr(target.spec, "ctype", "")).strip().lower()
+    tgt_tags = {str(t).lower() for t in getattr(target.spec, "tags", ())}
+    if bool(getattr(target.spec, "precision_immune", False)):
+        return True
+    if bool(getattr(target.spec, "is_incorporeal", False)) or bool(getattr(target.spec, "is_swarm", False)):
+        return True
+    if tgt_ctype in ("ooze", "construct", "undead") or "elemental" in tgt_ctype:
+        return True
+    if tgt_tags & {
+        "ooze", "construct", "undead", "elemental", "incorporeal", "crit_immune",
+        "ooze_traits", "construct_traits", "undead_traits", "elemental_traits",
+    }:
+        return True
+    if target.conditions.immunities & {"critical_hits", "crit_immune", "precision", "precision_damage"}:
+        return True
+    fly_sq = int(getattr(target.spec, "fly_sq", 0))
+    has_magic_flight_tag = bool(tgt_tags & EITR_MAGICAL_FLIGHT_TAGS)
+    has_magic_flight_buff = any(
+        any(k in ab.name.lower() for k in ("fly", "overland flight", "air walk"))
+        for ab in getattr(target, "active_buffs", ())
+    )
+    return ((fly_sq > 0) and has_magic_flight_tag) or (
+        (fly_sq > 0 or getattr(target, "z", 0) > 0) and has_magic_flight_buff
+    )
+
+
+def attacker_has_improved_maneuver(
+    attacker: Any,
+    maneuver: str,
+    free_rider: bool = False,
+    use_elephant_in_the_room: bool = False,
+) -> bool:
     if free_rider:
         return True
-    req = MANEUVER_IMPROVED_FEAT.get(maneuver.lower(), "")
-    if not req:
-        return False
-    return any(req in f.lower() for f in attacker.spec.feats)
+    m = maneuver.strip().lower()
+    feats_l = [str(f).lower() for f in attacker.spec.feats]
+    req = MANEUVER_IMPROVED_FEAT.get(m, "")
+    if req and any(req in f for f in feats_l):
+        return True
+    if use_elephant_in_the_room:
+        eitr_req = EITR_MANEUVER_CONSOLIDATED_FEAT.get(m, "")
+        if eitr_req and any(eitr_req in f for f in feats_l):
+            return True
+    return False
 
 
 def resolve_combat_maneuver(
@@ -136,10 +229,15 @@ def resolve_combat_maneuver(
     weapon_specific_bonus: int = 0,
     weapon_has_maneuver_quality: bool = False,
     is_maintain: bool = False,
+    use_elephant_in_the_room: bool = False,
+    is_finesse_weapon: Optional[bool] = None,
+    is_aoo: bool = False,
 ) -> ManeuverOutcome:
-    """Execute any of the 9 PF1e Combat Maneuvers with exact CRB pp. 198-201 rules and Tier 0 overrides."""
+    """Execute any of the 9 PF1e Combat Maneuvers (plus optional EitR Hamstring) with exact CRB pp. 198-201 rules and Tier 0 overrides."""
     m = maneuver.strip().lower()
-    provokes = not attacker_has_improved_maneuver(attacker, m, free_rider=free_rider)
+    provokes = not attacker_has_improved_maneuver(
+        attacker, m, free_rider=free_rider, use_elephant_in_the_room=use_elephant_in_the_room
+    )
 
     # Feint uses Bluff vs max(10 + BAB + Wis, 10 + Sense Motive), does NOT provoke AoO (CRB p. 195)
     if m == "feint":
@@ -176,12 +274,62 @@ def resolve_combat_maneuver(
 
     # Standard CMB vs CMD check (CRB p. 198)
     raw_cmb = attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))
+    atk_feats_l = [str(f).lower() for f in getattr(attacker.spec, "feats", ())]
+    atk_tags_l = {str(t).lower() for t in getattr(attacker.spec, "tags", ())}
+    tgt_feats_l = [str(f).lower() for f in getattr(target.spec, "feats", ())]
+
+    eitr_feat_cmb_bonus = 0
+    eitr_feat_cmd_bonus = 0
+    has_agile_combatant = False
+    eff_finesse = False
+    dex_mod = 0
+    str_mod = 0
+    if use_elephant_in_the_room:
+        if m in ("disarm", "trip") and any("deft maneuvers" in f for f in atk_feats_l):
+            eitr_feat_cmb_bonus += 2
+        if m in ("bull_rush", "overrun", "sunder", "hamstring") and any("powerful maneuvers" in f for f in atk_feats_l):
+            eitr_feat_cmb_bonus += 2
+        if m == "hamstring" and any("greater hamstring" in f for f in atk_feats_l):
+            eitr_feat_cmb_bonus += 2
+        if m == "grapple" and any("unarmed combatant" in f for f in atk_feats_l):
+            eitr_feat_cmb_bonus += 2
+        if m in ("disarm", "trip") and any("deft maneuvers" in f for f in tgt_feats_l):
+            eitr_feat_cmd_bonus += 2
+        if m in ("bull_rush", "overrun", "sunder", "hamstring") and any("powerful maneuvers" in f for f in tgt_feats_l):
+            eitr_feat_cmd_bonus += 2
+        if m == "grapple" and any("unarmed combatant" in f for f in tgt_feats_l):
+            eitr_feat_cmd_bonus += 2
+        has_agile_combatant = (
+            any("agile combatant" in f or "agile maneuvers" in f for f in atk_feats_l)
+            or ("agile_combatant" in atk_tags_l)
+        )
+        eff_finesse = _attacker_has_eitr_finesse_weapon(attacker) if is_finesse_weapon is None else bool(is_finesse_weapon)
+        dex_val = getattr(attacker.spec, "dex_val", None)
+        str_val = getattr(attacker.spec, "str_val", None)
+        str_mod = (
+            ((int(str_val) - 10) // 2)
+            if str_val is not None
+            else (int(attacker.spec.melee_single.str_mod) if attacker.spec.melee_single is not None else 0)
+        )
+        if "atk_uses_dex" in atk_tags_l:
+            dex_mod = str_mod
+        elif dex_val is not None:
+            dex_mod = (int(dex_val) - 10) // 2
+        else:
+            dex_mod = str_mod
+
     cmb_info = compute_effective_maneuver_cmb(
         raw_cmb,
         m,
         general_attack_bonus=cmb_bonus,
         weapon_specific_bonus=weapon_specific_bonus,
         weapon_has_maneuver_quality=weapon_has_maneuver_quality,
+        use_elephant_in_the_room=use_elephant_in_the_room,
+        is_finesse_weapon=eff_finesse,
+        has_agile_combatant=has_agile_combatant,
+        dex_mod=dex_mod,
+        str_mod=str_mod,
+        eitr_feat_cmb_bonus=eitr_feat_cmb_bonus,
     )
     base_cmb = cmb_info["effective_cmb"]
     atk_pens = attacker.conditions.combat_penalties()
@@ -208,7 +356,7 @@ def resolve_combat_maneuver(
         elif "quadruped" in tgt_tags or "4_legs" in tgt_tags:
             trip_stability_bonus = 4
 
-    dc = max(5, target.spec.cmd + tgt_pens["ac"] + trip_stability_bonus)
+    dc = max(5, target.spec.cmd + tgt_pens["ac"] + trip_stability_bonus + eitr_feat_cmd_bonus)
     d20 = int(rng.integers(1, 21))
     total = d20 + base_cmb + atk_pens["attack"] + grapple_hand_pen
     ok = (d20 == 20) or ((d20 != 1) and total >= dc)
@@ -303,6 +451,54 @@ def resolve_combat_maneuver(
 
     if m == "steal":
         return ManeuverOutcome("steal", ok, provokes, total, dc, margin, "stole_item" if ok else "steal_failed")
+
+    if m == "hamstring" and use_elephant_in_the_room:
+        atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+        tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+        max_size_diff = 2 if any("scorpion stance" in f for f in atk_feats_l) else 1
+        if tgt_sz - atk_sz > max_size_diff:
+            return ManeuverOutcome("hamstring", False, provokes, total, dc, margin, "hamstring_target_too_large")
+        if _is_hamstring_immune(target):
+            return ManeuverOutcome("hamstring", False, provokes, total, dc, margin, "immune_crit_or_magical_flight")
+        if not ok:
+            return ManeuverOutcome("hamstring", False, provokes, total, dc, margin, "hamstring_failed")
+        dur = maneuver_margin_steps(margin)
+        applied = target.conditions.apply(
+            "entangled",
+            turns=dur,
+            active_wards=target.active_wards,
+            in_antimagic_field=target.in_antimagic_field,
+            is_magical=False,
+            override_engine=override_engine,
+        )
+        if applied in ("immune", "immune_fom", "suppressed_antimagic", "suppressed_pfe"):
+            return ManeuverOutcome("hamstring", False, provokes, total, dc, margin, f"hamstring_{applied}", duration_rounds=0)
+        has_greater_hamstring = (
+            any("greater hamstring" in f for f in atk_feats_l)
+            or ("greater_hamstring" in atk_tags_l)
+        )
+        if has_greater_hamstring:
+            target.__dict__["hamstrung_blocks_5ft_step"] = True
+            if is_aoo:
+                target.__dict__["hamstrung_aoo_stop_turn"] = True
+        detail = "hamstrung_entangled_greater" if has_greater_hamstring else "hamstrung_entangled"
+        return ManeuverOutcome("hamstring", True, provokes, total, dc, margin, detail, duration_rounds=dur)
+
+    if m == "overrun" and use_elephant_in_the_room:
+        atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+        tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+        max_size_diff = 2 if any("scorpion stance" in f for f in atk_feats_l) else 1
+        if tgt_sz - atk_sz > max_size_diff:
+            return ManeuverOutcome("overrun", False, provokes, total, dc, margin, "overrun_target_too_large")
+        if not ok:
+            return ManeuverOutcome("overrun", False, provokes, total, dc, margin, "overrun_failed")
+        if margin >= 5:
+            target.prone = True
+            target.conditions.apply("prone", turns=2, is_magical=False)
+        return ManeuverOutcome(
+            "overrun", True, provokes, total, dc, margin,
+            "overrun_knocked_prone" if margin >= 5 else "overrun_passed_through",
+        )
 
     return ManeuverOutcome(m, False, provokes, total, dc, margin, f"unknown_maneuver_{m}")
 

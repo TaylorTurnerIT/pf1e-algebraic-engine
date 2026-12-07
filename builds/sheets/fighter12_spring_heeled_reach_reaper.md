@@ -1,9 +1,9 @@
 # Spring-Heeled Reach Reaper (Fighter 12)
 
 - **Build ID:** `fighter12_spring_heeled_reach_reaper`
-- **Category:** `player_viable` | **Role:** Mobile Reach Striker / Skirmisher
+- **Category:** `player_viable` | **Ruleset:** `1PP` (`paizo_1pp`) | **Role:** Mobile Reach Striker / Skirmisher
 - **Chassis:** Human Fighter 12 (NG, Level 12, 20-point buy)
-- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.2.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
+- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.3.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
 - **Wealth:** `106,513 gp` / `108,000 gp` WBL (max single item `40,000 gp`)
 - **Tags:** `spring-attack`, `spring-heeled-style`, `circling-mongoose`, `reach`, `aoo`, `fighter`, `20-point-buy`
 

@@ -1,9 +1,9 @@
 # Fast Bombs Touch-AC Nova (Alchemist 12)
 
 - **Build ID:** `alchemist12_fast_bombs_nova`
-- **Category:** `player_viable` | **Role:** Ranged Touch-AC Striker / AoE Controller
+- **Category:** `player_viable` | **Ruleset:** `1PP` (`paizo_1pp`) | **Role:** Ranged Touch-AC Striker / AoE Controller
 - **Chassis:** Human Alchemist 12 (CN, Level 12, 20-point buy)
-- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.2.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
+- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.3.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
 - **Wealth:** `101,100 gp` / `108,000 gp` WBL (max single item `36,000 gp`)
 - **Tags:** `alchemist`, `fast-bombs`, `touch-ac`, `twf`, `rapid-shot`, `20-point-buy`
 

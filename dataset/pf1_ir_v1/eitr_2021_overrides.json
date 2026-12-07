@@ -1,0 +1,2045 @@
+{
+  "schema_version": "1.0.0",
+  "ruleset_id": "elephant_in_the_room_2021",
+  "is_third_party_optional": true,
+  "pdf_verified_from_local_file": true,
+  "original_book_verified": false,
+  "source_title": "The Elephant in the Room: Feat Taxes in Pathfinder (2021)",
+  "printing_edition": "Third printing (v2.2) April 2021",
+  "authors": [
+    "Mathew Iantorno",
+    "Michael Iantorno"
+  ],
+  "publisher_url": "https://www.mammothisland.com",
+  "license": "Open Game License v1.0a",
+  "pdf_page_count": 42,
+  "catalog_scope": {
+    "base_1pp_scope": "Pathfinder RPG Core Rulebook + 6 adapted Advanced Player's Guide feats + Pathfinder Unchained class compatibility (Barbarian, Monk, Rogue)",
+    "total_feats_in_pdf": 187,
+    "chapter_1_feats_count": 174,
+    "chapter_1_breakdown": {
+      "table_1_1_general_and_combat_feats": 155,
+      "item_creation_feats": 8,
+      "metamagic_feats": 11
+    },
+    "appendix_v_monster_feats_count": 13
+  },
+  "table_of_contents_and_chapters": [
+    {
+      "section": "Cover",
+      "pdf_pages": [1],
+      "printed_pages": [],
+      "summary": "Title cover illustration."
+    },
+    {
+      "section": "Front Matter & Open Game License v1.0a",
+      "pdf_pages": [2],
+      "printed_pages": [1],
+      "summary": "Credits (Mathew & Michael Iantorno), OGL v1.0a notice, and Third printing (v2.2) April 2021 imprint."
+    },
+    {
+      "section": "Table of Contents, Introduction & Using This Book",
+      "pdf_pages": [3],
+      "printed_pages": [2],
+      "summary": "Contents map, design goals, Core Campaign compatibility, Unchained class recommendation, and note on appending mechanics to full Pathfinder rules."
+    },
+    {
+      "section": "Chapter 1: Feats (Splash)",
+      "pdf_pages": [4],
+      "printed_pages": [3],
+      "summary": "Chapter 1 title page."
+    },
+    {
+      "section": "Chapter 1: Overview & Table 1-1: Feats",
+      "pdf_pages": [5, 6, 7, 8, 9, 10, 11, 12],
+      "printed_pages": [4, 5, 6, 7, 8, 9, 10, 11],
+      "summary": "Feat format overview, summary Table 1-1 (155 combat/general/skill feats, 8 item creation feats, 11 metamagic feats), and start of alphabetical feat descriptions (Acrobatic through Brew Potion)."
+    },
+    {
+      "section": "Chapter 1: Feat Descriptions (C–W)",
+      "pdf_pages": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+      "printed_pages": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+      "summary": "Full alphabetical descriptions for revised, consolidated, new, and retained feats from Catch Off-Guard through Wind Stance (including Table 1-2: Leadership on PDF p. 22)."
+    },
+    {
+      "section": "Chapter 2: Appendices (Splash)",
+      "pdf_pages": [32],
+      "printed_pages": [31],
+      "summary": "Chapter 2 title page."
+    },
+    {
+      "section": "Appendix I: Patch Notes",
+      "pdf_pages": [33, 34],
+      "printed_pages": [32, 33],
+      "summary": "Quick-reference changelog: 10 New Feats (Table 2-1), 11 Altered Feats (Table 2-2), 6 Added APG Feats, and 19 Removed Feats."
+    },
+    {
+      "section": "Appendix II: Combat Errata",
+      "pdf_pages": [34],
+      "printed_pages": [33],
+      "summary": "New Hamstring combat maneuver, universal Risky Strike and Defensive Stance combat options, and nonlethal damage rule tweak."
+    },
+    {
+      "section": "Appendix III: Class Errata",
+      "pdf_pages": [35, 36],
+      "printed_pages": [34, 35],
+      "summary": "Updates for Druid (animal companion feats), Monk (Unchained), Ranger (archery & two-weapon combat styles), Rogue (Unchained finesse training & Combat Swipe removal), and Sorcerer (bloodline feat swaps)."
+    },
+    {
+      "section": "Appendix IV: Equipment Errata",
+      "pdf_pages": [36, 37],
+      "printed_pages": [35, 36],
+      "summary": "Weapon Finesse removal, Light renamed to Finesse melee weapons (Dex-to-hit default; unarmed/natural count as finesse), and new Agile weapon special quality (elven curve blade, rapier, spiked chain, whip)."
+    },
+    {
+      "section": "Appendix V: Bestiary Errata",
+      "pdf_pages": [37, 38, 39],
+      "printed_pages": [36, 37, 38],
+      "summary": "Method I Quick Adjustment, Method II Feat Swapping (Table 2-3 on PDF p. 36), and all 13 Monster Feats (Awesome Blow updated to Powerful Maneuvers; Multiweapon Fighting updated to -2/-6)."
+    },
+    {
+      "section": "Appendix VI: Original Article",
+      "pdf_pages": [39, 40, 41],
+      "printed_pages": [38, 39, 40],
+      "summary": "Unedited reprint of the September 5, 2012 blog post 'The Elephant in the Room: Feat Taxes in Pathfinder' for historical context."
+    },
+    {
+      "section": "Back Matter / Advertisements",
+      "pdf_pages": [42],
+      "printed_pages": [],
+      "summary": "Promotional page for Hearth & Blade, Strangers on the 'Net, Monster Perks, and Dave Brohman."
+    }
+  ],
+  "universal_combat_options": [
+    {
+      "option_id": "eitr_2021:risky_strike",
+      "name": "Risky Strike",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "gates": {
+        "min_bab": 1,
+        "min_abilities": {},
+        "proficiency_required": false,
+        "feat_required": false
+      },
+      "replaces_1pp_feats": [
+        "feat:power_attack",
+        "feat:deadly_aim"
+      ],
+      "also_supersedes_non_crb": [
+        "feat:piranha_strike"
+      ],
+      "mechanic": {
+        "attack_and_cmb_penalty_per_step": -1,
+        "base_damage_bonus_per_step": 2,
+        "scaling_bab_thresholds": [1, 4, 8, 12, 16, 20],
+        "steps_formula": "1 + (bab // 4) when bab >= 1 else 0",
+        "two_handed_or_1_5x_primary_natural_multiplier": 1.5,
+        "off_hand_or_secondary_natural_multiplier": 0.5,
+        "light_weapon_allowed": true,
+        "ranged_weapon_allowed": true,
+        "excluded_attacks": "Touch attacks and effects that do not deal hit point damage",
+        "duration": "Must choose before making an attack roll; lasts until next turn."
+      }
+    },
+    {
+      "option_id": "eitr_2021:defensive_stance",
+      "name": "Defensive Stance",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "gates": {
+        "min_bab": 1,
+        "min_abilities": {},
+        "proficiency_required": false,
+        "feat_required": false
+      },
+      "replaces_1pp_feats": [
+        "feat:combat_expertise"
+      ],
+      "replaces_1pp_combat_options": [
+        "Fighting Defensively"
+      ],
+      "mechanic": {
+        "melee_attack_and_cmb_penalty_per_step": -1,
+        "dodge_ac_bonus_per_step": 1,
+        "scaling_bab_thresholds": [1, 4, 8, 12, 16, 20],
+        "steps_formula": "1 + (bab // 4) when bab >= 1 else 0",
+        "note": "Penalty applies to melee attack rolls and combat maneuver checks; grants dodge bonus to AC until next turn. Two-Weapon Defense shield bonus rises to +2 while using Defensive Stance or Total Defense (PDF p. 29)."
+      }
+    },
+    {
+      "option_id": "eitr_2021:finesse_melee_weapons",
+      "name": "Finesse Melee Weapons (Default Dex-to-Hit & Finesse CMB)",
+      "pdf_pages": [5, 36, 37],
+      "printed_pages": [4, 35, 36],
+      "gates": {
+        "min_bab": 0,
+        "min_abilities": {},
+        "proficiency_required": false,
+        "feat_required": false
+      },
+      "replaces_1pp_feats": [
+        "feat:weapon_finesse"
+      ],
+      "mechanic": {
+        "attack_roll_override": "Any wielder may use Dex modifier instead of Str modifier on attack rolls with a Finesse melee weapon (renamed from Light melee weapons), an Agile melee weapon (elven curve blade, rapier, spiked chain, whip), an unarmed strike, or a natural attack.",
+        "damage_roll_rule": "Adds Str modifier (1x primary, 0.5x off-hand); wielding a finesse weapon in two hands grants no 1.5x Str advantage (applies as primary hand only).",
+        "cmb_finesse_exception": "With or without Agile Combatant, when using a finesse weapon, a character may use Dex instead of Str on disarm, sunder, or trip CMB checks (PDF p. 5).",
+        "twf_interaction": "Off-hand finesse weapons (including unarmed strikes) reduce TWF penalties by 2 each (-4/-8 baseline, -2/-2 with TWF feat; PDF pp. 29-30)."
+      }
+    }
+  ],
+  "new_combat_maneuvers_and_combat_rules": [
+    {
+      "rule_id": "eitr_2021:hamstring_maneuver",
+      "name": "Hamstring (New Combat Maneuver)",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaces_1pp_feats": [
+        "feat:stand_still",
+        "feat:scorpion_style"
+      ],
+      "mechanic": {
+        "action": "Replaces a melee attack; provokes AoO unless attacker has Powerful Maneuvers (or similar ability).",
+        "size_limit": "Target at most 1 size category larger (expanded by Scorpion Stance).",
+        "effect_on_hit": "Target is entangled for 1 round, plus 1 additional round per 5 points by which check exceeds target CMD.",
+        "immunities": "Creatures immune to critical hits (e.g., elementals, oozes); flying creatures using magical flight (winged/non-magical flyers can be hamstrung)."
+      }
+    },
+    {
+      "rule_id": "eitr_2021:nonlethal_damage_tweak",
+      "name": "Nonlethal Damage with Lethal Weapons",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "mechanic": {
+        "change_from_1pp": "Removes the -4 attack roll penalty when dealing nonlethal damage with a lethal melee weapon; instead, the attacker cannot confirm critical hits while doing so. Dealing lethal damage with a nonlethal weapon (including unarmed strike without Unarmed Combatant) still takes a -4 attack penalty."
+      }
+    }
+  ],
+  "removed_feats": [
+    {
+      "name": "Combat Expertise",
+      "feat_id": "feat:combat_expertise",
+      "pdf_page": 33,
+      "printed_page": 32,
+      "replaced_by": "Defensive Stance (universal BAB +1 option) or Deft Maneuvers (for maneuver chains)",
+      "satisfies_downstream_prereqs": [
+        "Deft Maneuvers (for Improved/Greater Disarm, Feint, Trip, Dirty Trick, Reposition, Steal)",
+        "Defensive Stance (for general Combat Expertise prerequisites such as Gang Up)",
+        "Dropped from Whirlwind Attack (replaced by Combat Reflexes)"
+      ]
+    },
+    {
+      "name": "Deadly Aim",
+      "feat_id": "feat:deadly_aim",
+      "pdf_page": 33,
+      "printed_page": 32,
+      "replaced_by": "Risky Strike (universal BAB +1 option)",
+      "satisfies_downstream_prereqs": [
+        "Risky Strike (BAB +1; plus Dex 13 if required by non-CRB ranged feats)"
+      ]
+    },
+    {
+      "name": "Exotic Weapon Proficiency",
+      "feat_id": "feat:exotic_weapon_proficiency",
+      "pdf_page": 33,
+      "printed_page": 32,
+      "replaced_by": "Weapon Proficiency (weapon group feat)",
+      "satisfies_downstream_prereqs": [
+        "Weapon Proficiency (for the weapon's Fighter Weapon Training group)"
+      ]
+    },
+    {
+      "name": "Improved Bull Rush",
+      "feat_id": "feat:improved_bull_rush",
+      "pdf_page": 33,
+      "printed_page": 32,
+      "replaced_by": "Powerful Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Powerful Maneuvers (Greater Bull Rush, Unseat, Awesome Blow, extended Bull Rush feats)"
+      ]
+    },
+    {
+      "name": "Improved Disarm",
+      "feat_id": "feat:improved_disarm",
+      "pdf_page": 33,
+      "printed_page": 32,
+      "replaced_by": "Deft Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Deft Maneuvers (Greater Disarm, extended Disarm feats)"
+      ]
+    },
+    {
+      "name": "Improved Feint",
+      "feat_id": "feat:improved_feint",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Deft Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Deft Maneuvers (Greater Feint, extended Feint feats)"
+      ]
+    },
+    {
+      "name": "Improved Grapple",
+      "feat_id": "feat:improved_grapple",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Unarmed Combatant",
+      "satisfies_downstream_prereqs": [
+        "Unarmed Combatant (Greater Grapple, extended Grapple feats)"
+      ]
+    },
+    {
+      "name": "Improved Overrun",
+      "feat_id": "feat:improved_overrun",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Powerful Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Powerful Maneuvers (Greater Overrun, extended Overrun feats)"
+      ]
+    },
+    {
+      "name": "Improved Sunder",
+      "feat_id": "feat:improved_sunder",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Powerful Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Powerful Maneuvers (Greater Sunder, extended Sunder feats)"
+      ]
+    },
+    {
+      "name": "Improved Trip",
+      "feat_id": "feat:improved_trip",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Deft Maneuvers",
+      "satisfies_downstream_prereqs": [
+        "Deft Maneuvers (Greater Trip, extended Trip feats)"
+      ]
+    },
+    {
+      "name": "Improved Two-Weapon Fighting",
+      "feat_id": "feat:improved_two_weapon_fighting",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Greater Two-Weapon Fighting",
+      "satisfies_downstream_prereqs": [
+        "Greater Two-Weapon Fighting (Two-Weapon Rend, extended TWF feats)"
+      ]
+    },
+    {
+      "name": "Improved Unarmed Strike",
+      "feat_id": "feat:improved_unarmed_strike",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Unarmed Combatant",
+      "satisfies_downstream_prereqs": [
+        "Unarmed Combatant (Deflect Arrows, Snatch Arrows, Stunning Fist, Greater Grapple, Scorpion Stance, Gorgon's Fist, Medusa's Wrath, Catch Off-Guard, Improvised Weapon Mastery, extended unarmed feats)"
+      ]
+    },
+    {
+      "name": "Martial Weapon Proficiency",
+      "feat_id": "feat:martial_weapon_proficiency",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Weapon Proficiency (weapon group feat)",
+      "satisfies_downstream_prereqs": [
+        "Weapon Proficiency (or innate class martial weapon proficiency)"
+      ]
+    },
+    {
+      "name": "Mobility",
+      "feat_id": "feat:mobility",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Dodge",
+      "satisfies_downstream_prereqs": [
+        "Dodge (Spring Attack, Whirlwind Attack, Shot on the Run, Parting Shot, and extended Mobility feats such as Circling Mongoose, Spring-Heeled Style/Sprint/Reaping, Combat Patrol)"
+      ]
+    },
+    {
+      "name": "Power Attack",
+      "feat_id": "feat:power_attack",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Risky Strike (universal BAB +1 option) or Powerful Maneuvers (for maneuver chains)",
+      "satisfies_downstream_prereqs": [
+        "Removed from Cleave and Great Cleave",
+        "Replaced by Powerful Maneuvers on Greater Bull Rush, Greater Overrun, Greater Sunder, Unseat, Awesome Blow",
+        "Risky Strike (with Str 13) satisfies Power Attack for non-CRB extended feats like Furious Focus"
+      ]
+    },
+    {
+      "name": "Scorpion Style",
+      "feat_id": "feat:scorpion_style",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Scorpion Stance",
+      "satisfies_downstream_prereqs": [
+        "Scorpion Stance (Gorgon's Fist, Medusa's Wrath)"
+      ]
+    },
+    {
+      "name": "Stand Still",
+      "feat_id": "feat:stand_still",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Hamstring (universal combat maneuver) + Greater Hamstring",
+      "satisfies_downstream_prereqs": []
+    },
+    {
+      "name": "Throw Anything",
+      "feat_id": "feat:throw_anything",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Catch Off-Guard",
+      "satisfies_downstream_prereqs": [
+        "Catch Off-Guard (Improvised Weapon Mastery and extended Throw Anything feats)"
+      ]
+    },
+    {
+      "name": "Weapon Finesse",
+      "feat_id": "feat:weapon_finesse",
+      "pdf_page": 34,
+      "printed_page": 33,
+      "replaced_by": "Finesse melee weapon & Agile weapon rules (universal, no feat needed)",
+      "satisfies_downstream_prereqs": [
+        "Automatically satisfied for all characters under EitR 2021 (applies to Finesse/Agile feats like Slashing Grace, Fencing Grace, Dervish Dance; Piranha Strike superseded by Risky Strike)"
+      ]
+    }
+  ],
+  "merged_and_new_feats": [
+    {
+      "name": "Agile Combatant",
+      "feat_id": "feat:agile_maneuvers",
+      "status": "renamed_and_altered",
+      "feat_type": "Combat",
+      "pdf_pages": [5, 7, 33],
+      "printed_pages": [4, 6, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:agile_maneuvers"
+      ],
+      "satisfies_prereqs_for": [
+        "Agile Maneuvers"
+      ],
+      "summary": "Renamed from Agile Maneuvers. Adds Dex instead of Str to all CMB checks (explicitly covering bull rush, grapple, hamstring, and overrun; disarm, sunder, and trip already use Dex when wielding a finesse weapon without this feat)."
+    },
+    {
+      "name": "Deft Maneuvers",
+      "feat_id": null,
+      "status": "new_consolidated",
+      "feat_type": "Combat",
+      "pdf_pages": [8, 15, 33],
+      "printed_pages": [7, 14, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {
+          "dex": 13
+        },
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:improved_disarm",
+        "feat:improved_trip",
+        "feat:improved_feint"
+      ],
+      "satisfies_prereqs_for": [
+        "Improved Disarm",
+        "Improved Trip",
+        "Improved Feint",
+        "Combat Expertise (maneuver chains)",
+        "Greater Disarm",
+        "Greater Feint",
+        "Greater Trip",
+        "Scorpion Stance"
+      ],
+      "summary": "No AoO on trip or disarm; +2 CMB and +2 CMD vs trip and disarm; feint in combat as a move action. (Note: 2021 CRB-scoped edition omits APG's Dirty Trick, Reposition, and Steal unless extended per p. 3.)"
+    },
+    {
+      "name": "Dodge",
+      "feat_id": "feat:dodge",
+      "status": "merged",
+      "feat_type": "Combat",
+      "pdf_pages": [8, 15, 33],
+      "printed_pages": [7, 14, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {
+          "dex": 13
+        },
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:dodge",
+        "feat:mobility"
+      ],
+      "satisfies_prereqs_for": [
+        "Dodge",
+        "Mobility",
+        "Spring Attack",
+        "Whirlwind Attack",
+        "Wind Stance",
+        "Shot on the Run",
+        "Parting Shot"
+      ],
+      "summary": "Grants +1 dodge bonus to AC, increasing to +5 (+1 base +4 additional) against AoOs triggered by moving out of or within a threatened tile."
+    },
+    {
+      "name": "Greater Hamstring",
+      "feat_id": null,
+      "status": "new",
+      "feat_type": "Combat",
+      "pdf_pages": [9, 18, 33],
+      "printed_pages": [8, 17, 32],
+      "prerequisites": {
+        "bab": 6,
+        "abilities": {
+          "str": 13
+        },
+        "prerequisite_feats": [
+          "Powerful Maneuvers"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:stand_still"
+      ],
+      "satisfies_prereqs_for": [],
+      "summary": "+2 bonus on hamstring CMB checks (stacks with Powerful Maneuvers). Successfully hamstringing an opponent via an AoO prevents them from moving for the rest of their turn."
+    },
+    {
+      "name": "Greater Two-Weapon Fighting",
+      "feat_id": "feat:greater_two_weapon_fighting",
+      "status": "merged_and_scaling",
+      "feat_type": "Combat",
+      "pdf_pages": [11, 19, 33],
+      "printed_pages": [10, 18, 32],
+      "prerequisites": {
+        "bab": 6,
+        "abilities": {
+          "dex": 15
+        },
+        "prerequisite_feats": [
+          "Two-Weapon Fighting"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:improved_two_weapon_fighting",
+        "feat:greater_two_weapon_fighting"
+      ],
+      "satisfies_prereqs_for": [
+        "Improved Two-Weapon Fighting",
+        "Greater Two-Weapon Fighting",
+        "Two-Weapon Rend"
+      ],
+      "summary": "Dex prerequisite lowered to 15 and BAB +6. Grants 2nd off-hand attack at -5 immediately, and automatically grants 3rd off-hand attack at -10 when BAB reaches +11."
+    },
+    {
+      "name": "Iron Guard",
+      "feat_id": null,
+      "status": "new",
+      "feat_type": "Combat",
+      "pdf_pages": [10, 21, 33],
+      "printed_pages": [9, 20, 32],
+      "prerequisites": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": [
+          "Shield Focus",
+          "Shield Proficiency"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [],
+      "satisfies_prereqs_for": [],
+      "summary": "Grants rogue's evasion class ability while holding a heavy shield or tower shield in one hand, without armor weight restriction."
+    },
+    {
+      "name": "Powerful Maneuvers",
+      "feat_id": null,
+      "status": "new_consolidated",
+      "feat_type": "Combat",
+      "pdf_pages": [9, 24, 33],
+      "printed_pages": [8, 23, 32],
+      "prerequisites": {
+        "bab": 1,
+        "abilities": {
+          "str": 13
+        },
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:improved_bull_rush",
+        "feat:improved_overrun",
+        "feat:improved_sunder"
+      ],
+      "satisfies_prereqs_for": [
+        "Improved Bull Rush",
+        "Improved Overrun",
+        "Improved Sunder",
+        "Greater Bull Rush",
+        "Greater Hamstring",
+        "Greater Overrun",
+        "Greater Sunder",
+        "Scorpion Stance",
+        "Unseat",
+        "Awesome Blow"
+      ],
+      "summary": "No AoO on bull rush, hamstring, overrun, or sunder; +2 CMB and +2 CMD for those maneuvers; targets of overrun cannot choose to avoid you."
+    },
+    {
+      "name": "Powerful Stride",
+      "feat_id": null,
+      "status": "new",
+      "feat_type": "General",
+      "pdf_pages": [9, 25, 33],
+      "printed_pages": [8, 24, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {
+          "str": 15,
+          "dex": 13
+        },
+        "prerequisite_feats": [
+          "Nimble Moves"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [],
+      "satisfies_prereqs_for": [],
+      "summary": "Once per day, take a 10-foot step in a straight line in place of a 5-foot step. Special: with Step Up, can still take a 5-ft step next turn and Step Up does not subtract movement."
+    },
+    {
+      "name": "Savage Charge",
+      "feat_id": null,
+      "status": "new",
+      "feat_type": "Combat",
+      "pdf_pages": [11, 26, 33],
+      "printed_pages": [10, 25, 32],
+      "prerequisites": {
+        "bab": 8,
+        "abilities": {
+          "str": 15
+        },
+        "prerequisite_feats": [
+          "Spring Attack",
+          "Vital Strike"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [],
+      "satisfies_prereqs_for": [],
+      "summary": "Permits using Vital Strike as part of a charge action or Spring Attack (explicitly overriding 1PP standard-Attack-action-only restriction)."
+    },
+    {
+      "name": "Scorpion Stance",
+      "feat_id": null,
+      "status": "new_replacement",
+      "feat_type": "Combat",
+      "pdf_pages": [11, 26, 33],
+      "printed_pages": [10, 25, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [
+          "Unarmed Combatant",
+          "Deft Maneuvers|Powerful Maneuvers"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:scorpion_style"
+      ],
+      "satisfies_prereqs_for": [
+        "Scorpion Style",
+        "Gorgon's Fist",
+        "Medusa's Wrath"
+      ],
+      "summary": "Replaces Scorpion Style. Allows bull rush, hamstring, overrun, and trip vs opponents up to 2 size categories larger, and counts as +1 size larger when grappling. Monk can spend 1 ki for Wis mod rounds to affect +3 sizes larger (+2 grapple size)."
+    },
+    {
+      "name": "Unarmed Combatant",
+      "feat_id": null,
+      "status": "new_consolidated",
+      "feat_type": "Combat",
+      "pdf_pages": [11, 30, 33],
+      "printed_pages": [10, 29, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {
+          "dex": 13
+        },
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:improved_unarmed_strike",
+        "feat:improved_grapple"
+      ],
+      "satisfies_prereqs_for": [
+        "Improved Unarmed Strike",
+        "Improved Grapple",
+        "Catch Off-Guard",
+        "Improvised Weapon Mastery",
+        "Deflect Arrows",
+        "Snatch Arrows",
+        "Greater Grapple",
+        "Scorpion Stance",
+        "Gorgon's Fist",
+        "Medusa's Wrath",
+        "Stunning Fist"
+      ],
+      "summary": "Combines Improved Unarmed Strike + Improved Grapple, AND upgrades unarmed strike base damage to 1d6 (Medium) / 1d4 (Small) with lethal or nonlethal choice; no AoO on grapple and +2 grapple CMB/CMD."
+    },
+    {
+      "name": "Weapon Proficiency",
+      "feat_id": null,
+      "status": "new_replacement",
+      "feat_type": "Combat",
+      "pdf_pages": [11, 30, 33],
+      "printed_pages": [10, 29, 32],
+      "prerequisites": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": []
+      },
+      "absorbs_1pp_feats": [
+        "feat:martial_weapon_proficiency",
+        "feat:exotic_weapon_proficiency"
+      ],
+      "satisfies_prereqs_for": [
+        "Martial Weapon Proficiency",
+        "Exotic Weapon Proficiency"
+      ],
+      "summary": "Repeatable. Choose one Fighter Weapon Training weapon group; make attack rolls with all weapons in that group without non-proficiency penalty."
+    },
+    {
+      "name": "Whirling Cleave",
+      "feat_id": null,
+      "status": "new",
+      "feat_type": "Combat",
+      "pdf_pages": [7, 30, 31, 33],
+      "printed_pages": [6, 29, 30, 32],
+      "prerequisites": {
+        "bab": 6,
+        "abilities": {
+          "str": 13
+        },
+        "prerequisite_feats": [
+          "Cleave",
+          "Great Cleave"
+        ],
+        "other": []
+      },
+      "absorbs_1pp_feats": [],
+      "satisfies_prereqs_for": [],
+      "summary": "Take a single free 5-foot step during Cleave or Great Cleave if it brings another foe within reach; does not subtract from round movement."
+    }
+  ],
+  "altered_feats": [
+    {
+      "name": "Awesome Blow",
+      "feat_id": "feat:awesome_blow",
+      "pdf_page": 37,
+      "printed_page": 36,
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"str": 25},
+        "prerequisite_feats": ["Power Attack", "Improved Bull Rush"],
+        "other": ["Size Large or larger"],
+        "effect": "Send smaller foe flying 10 ft and prone."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"str": 25},
+        "prerequisite_feats": ["Powerful Maneuvers"],
+        "other": ["Size Large or larger"],
+        "effect": "Unchanged; Power Attack and Improved Bull Rush replaced by Powerful Maneuvers."
+      }
+    },
+    {
+      "name": "Catch Off-Guard",
+      "feat_id": "feat:catch_off_guard",
+      "pdf_pages": [7, 13, 33],
+      "printed_pages": [6, 12, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "effect": "No penalty for improvised melee weapons; unarmed foes flat-footed."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Unarmed Combatant"],
+        "effect": "Combines Catch Off-Guard and Throw Anything (+1 circumstance bonus on thrown splash weapons; no penalties for any improvised weapon, melee or thrown). Note: Table 1-1 omits prereqs; full text on PDF p. 13 governs."
+      }
+    },
+    {
+      "name": "Cleave",
+      "feat_id": "feat:cleave",
+      "pdf_pages": [7, 13],
+      "printed_pages": [6, 12],
+      "before_1pp": {
+        "bab": 1,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Power Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {"str": 13},
+        "prerequisite_feats": [],
+        "effect": "Power Attack prerequisite removed."
+      }
+    },
+    {
+      "name": "Dazzling Display",
+      "feat_id": "feat:dazzling_display",
+      "pdf_pages": [11, 14],
+      "printed_pages": [10, 13],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": ["proficiency with selected weapon"],
+        "effect": "Applies to single selected weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": [],
+        "effect": "Applies to any weapon from the Weapon Focus weapon group."
+      }
+    },
+    {
+      "name": "Deadly Stroke",
+      "feat_id": "feat:deadly_stroke",
+      "pdf_pages": [11, 14],
+      "printed_pages": [10, 13],
+      "before_1pp": {
+        "bab": 11,
+        "abilities": {},
+        "prerequisite_feats": ["Dazzling Display", "Greater Weapon Focus", "Shatter Defenses", "Weapon Focus"],
+        "other": ["proficiency with selected weapon"],
+        "effect": "Applies to single selected weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 11,
+        "abilities": {},
+        "prerequisite_feats": ["Dazzling Display", "Greater Weapon Focus", "Shatter Defenses"],
+        "other": [],
+        "effect": "Applies to any weapon in the Greater Weapon Focus weapon group."
+      }
+    },
+    {
+      "name": "Deflect Arrows",
+      "feat_id": "feat:deflect_arrows",
+      "pdf_pages": [11, 14, 15, 33],
+      "printed_pages": [10, 13, 14, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Improved Unarmed Strike"],
+        "effect": "Requires one free hand holding nothing."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Unarmed Combatant|Shield Focus"],
+        "effect": "May qualify with Shield Focus and deflect with a shield in one hand (or free hand with Unarmed Combatant)."
+      }
+    },
+    {
+      "name": "Double Slice",
+      "feat_id": "feat:double_slice",
+      "pdf_pages": [10, 15],
+      "printed_pages": [9, 14],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Two-Weapon Fighting"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Two-Weapon Fighting"],
+        "effect": "Unchanged; references updated Two-Weapon Fighting."
+      }
+    },
+    {
+      "name": "Far Shot",
+      "feat_id": "feat:far_shot",
+      "pdf_pages": [9, 17],
+      "printed_pages": [8, 16],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Point-Blank Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Precise Shot"],
+        "effect": "Point-Blank Shot prerequisite replaced with Precise Shot."
+      }
+    },
+    {
+      "name": "Gorgon's Fist",
+      "feat_id": "feat:gorgon_s_fist",
+      "pdf_pages": [11, 17],
+      "printed_pages": [10, 16],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": ["Improved Unarmed Strike", "Scorpion Style"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": ["Unarmed Combatant", "Scorpion Stance"]
+      }
+    },
+    {
+      "name": "Great Cleave",
+      "feat_id": "feat:great_cleave",
+      "pdf_pages": [7, 17, 18],
+      "printed_pages": [6, 16, 17],
+      "before_1pp": {
+        "bab": 4,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Cleave", "Power Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 4,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Cleave"],
+        "effect": "Power Attack prerequisite removed."
+      }
+    },
+    {
+      "name": "Greater Bull Rush",
+      "feat_id": "feat:greater_bull_rush",
+      "pdf_pages": [9, 18],
+      "printed_pages": [8, 17],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Improved Bull Rush", "Power Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Powerful Maneuvers"],
+        "effect": "+2 bull rush CMB stacks with Powerful Maneuvers; target provokes AoOs from allies."
+      }
+    },
+    {
+      "name": "Greater Disarm",
+      "feat_id": "feat:greater_disarm",
+      "pdf_pages": [8, 18],
+      "printed_pages": [7, 17],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"int": 13},
+        "prerequisite_feats": ["Combat Expertise", "Improved Disarm"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"],
+        "effect": "Int 13 replaced by Dex 13; Combat Expertise + Improved Disarm replaced by Deft Maneuvers."
+      }
+    },
+    {
+      "name": "Greater Feint",
+      "feat_id": "feat:greater_feint",
+      "pdf_pages": [8, 18],
+      "printed_pages": [7, 17],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"int": 13},
+        "prerequisite_feats": ["Combat Expertise", "Improved Feint"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"],
+        "effect": "Int 13 replaced by Dex 13; Combat Expertise + Improved Feint replaced by Deft Maneuvers."
+      }
+    },
+    {
+      "name": "Greater Grapple",
+      "feat_id": "feat:greater_grapple",
+      "pdf_pages": [11, 18],
+      "printed_pages": [10, 17],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Improved Grapple", "Improved Unarmed Strike"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Unarmed Combatant"]
+      }
+    },
+    {
+      "name": "Greater Overrun",
+      "feat_id": "feat:greater_overrun",
+      "pdf_pages": [9, 18],
+      "printed_pages": [8, 17],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Improved Overrun", "Power Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Powerful Maneuvers"]
+      }
+    },
+    {
+      "name": "Greater Penetrating Strike",
+      "feat_id": "feat:greater_penetrating_strike",
+      "pdf_pages": [11, 18],
+      "printed_pages": [10, 17],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Penetrating Strike", "Weapon Focus"],
+        "other": ["16th-level fighter"],
+        "effect": "Ignores 10 DR (5 DR/-) for one weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Penetrating Strike", "Weapon Focus"],
+        "other": ["16th-level fighter"],
+        "effect": "Applies to all weapons in the Weapon Focus weapon group."
+      }
+    },
+    {
+      "name": "Greater Shield Focus",
+      "feat_id": "feat:greater_shield_focus",
+      "pdf_pages": [10, 19, 33],
+      "printed_pages": [9, 18, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Shield Focus", "Shield Proficiency"],
+        "other": ["8th-level fighter"],
+        "effect": "+1 shield AC (stacks with Shield Focus)."
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": ["Shield Focus", "Shield Proficiency"],
+        "other": ["8th-level fighter"],
+        "effect": "+1 shield AC, AND the ranged AC bonus from Shield Focus (+5 total / +4 additional) now applies against ranged touch attacks (including rays and similar magical effects)."
+      }
+    },
+    {
+      "name": "Greater Sunder",
+      "feat_id": "feat:greater_sunder",
+      "pdf_pages": [9, 19],
+      "printed_pages": [8, 18],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Improved Sunder", "Power Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Powerful Maneuvers"]
+      }
+    },
+    {
+      "name": "Greater Trip",
+      "feat_id": "feat:greater_trip",
+      "pdf_pages": [8, 19],
+      "printed_pages": [7, 18],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"int": 13},
+        "prerequisite_feats": ["Combat Expertise", "Improved Trip"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"]
+      }
+    },
+    {
+      "name": "Greater Weapon Focus",
+      "feat_id": "feat:greater_weapon_focus",
+      "pdf_pages": [11, 19],
+      "printed_pages": [10, 18],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": ["proficiency with selected weapon", "8th-level fighter"],
+        "effect": "+1 attack with one specific weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus (selected weapon group)"],
+        "other": ["8th-level fighter"],
+        "effect": "+1 attack with all weapons in the selected Fighter Weapon Training weapon group."
+      }
+    },
+    {
+      "name": "Greater Weapon Specialization",
+      "feat_id": "feat:greater_weapon_specialization",
+      "pdf_pages": [11, 19, 20],
+      "printed_pages": [10, 18, 19],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Greater Weapon Focus", "Weapon Focus", "Weapon Specialization"],
+        "other": ["proficiency with selected weapon", "12th-level fighter"],
+        "effect": "+2 damage with one specific weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Greater Weapon Focus (selected weapon group)", "Weapon Specialization (selected weapon group)"],
+        "other": ["12th-level fighter"],
+        "effect": "+2 damage with all weapons in the selected Fighter Weapon Training weapon group."
+      }
+    },
+    {
+      "name": "Improved Critical",
+      "feat_id": "feat:improved_critical",
+      "pdf_pages": [9, 20],
+      "printed_pages": [8, 19],
+      "before_1pp": {
+        "bab": 8,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": ["proficient with weapon"],
+        "effect": "Doubles threat range of one specific weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 8,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": ["proficiency with at least one weapon from selected weapon group"],
+        "effect": "Doubles threat range of all weapons in one Fighter Weapon Training weapon group."
+      }
+    },
+    {
+      "name": "Improved Precise Shot",
+      "feat_id": "feat:improved_precise_shot",
+      "pdf_pages": [9, 21],
+      "printed_pages": [8, 20],
+      "before_1pp": {
+        "bab": 11,
+        "abilities": {"dex": 19},
+        "prerequisite_feats": ["Point-Blank Shot", "Precise Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 11,
+        "abilities": {"dex": 19},
+        "prerequisite_feats": ["Precise Shot"],
+        "effect": "Point-Blank Shot prerequisite removed."
+      }
+    },
+    {
+      "name": "Improvised Weapon Mastery",
+      "feat_id": "feat:improvised_weapon_mastery",
+      "pdf_pages": [7, 21, 33],
+      "printed_pages": [6, 20, 32],
+      "before_1pp": {
+        "bab": 8,
+        "abilities": {},
+        "prerequisite_feats": ["Catch Off-Guard|Throw Anything"],
+        "effect": "Removes improvised penalties (if missing) + +1 die step + 19-20/x2 crit."
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": ["Unarmed Combatant", "Catch Off-Guard"],
+        "effect": "BAB lowered to +6; requires Unarmed Combatant and Catch Off-Guard (per PDF p. 21 full text); solely increases damage die step & 19-20/x2 crit since Catch Off-Guard already removes penalties."
+      }
+    },
+    {
+      "name": "Manyshot",
+      "feat_id": "feat:manyshot",
+      "pdf_pages": [10, 23],
+      "printed_pages": [9, 22],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {"dex": 17},
+        "prerequisite_feats": ["Point-Blank Shot", "Rapid Shot"],
+        "effect": "Applies only to bows."
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 17},
+        "prerequisite_feats": ["Precise Shot", "Rapid Shot"],
+        "effect": "Point-Blank Shot replaced with Precise Shot; now works with bows, crossbows, or slings."
+      }
+    },
+    {
+      "name": "Medusa's Wrath",
+      "feat_id": "feat:medusa_s_wrath",
+      "pdf_pages": [11, 23],
+      "printed_pages": [10, 22],
+      "before_1pp": {
+        "bab": 11,
+        "abilities": {},
+        "prerequisite_feats": ["Improved Unarmed Strike", "Gorgon's Fist", "Scorpion Style"]
+      },
+      "after_eitr_2021": {
+        "bab": 11,
+        "abilities": {},
+        "prerequisite_feats": ["Unarmed Combatant", "Gorgon's Fist", "Scorpion Stance"]
+      }
+    },
+    {
+      "name": "Multiweapon Fighting",
+      "feat_id": "feat:multiweapon_fighting",
+      "pdf_page": 38,
+      "printed_page": 37,
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": [],
+        "other": ["three or more hands"],
+        "effect": "Reduces primary penalty by 2 and off-hand by 6 (1PP TWF equivalent)."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": [],
+        "other": ["three or more hands"],
+        "effect": "Listed in Appendix V Monster Feats; same -2 primary / -6 off-hand reduction text, explicitly replacing Two-Weapon Fighting for >2 arms."
+      }
+    },
+    {
+      "name": "Natural Spell",
+      "feat_id": "feat:natural_spell",
+      "pdf_pages": [9, 24, 33],
+      "printed_pages": [8, 23, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"wis": 13},
+        "prerequisite_feats": [],
+        "other": ["wild shape class feature"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"wis": 13},
+        "prerequisite_feats": [],
+        "other": ["change shape or wild shape class feature"],
+        "effect": "Now works with Wizard's change shape class feature as well as Druid wild shape."
+      }
+    },
+    {
+      "name": "Parting Shot",
+      "feat_id": "feat:parting_shot",
+      "pdf_pages": [10, 24, 33],
+      "printed_pages": [9, 23, 32],
+      "before_1pp": {
+        "source": "APG",
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge", "Mobility", "Point-Blank Shot", "Shot on the Run"]
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge", "Shot on the Run"],
+        "effect": "Adapted from APG; Mobility and Point-Blank Shot removed (Dodge inherited/kept per PDF p. 24)."
+      }
+    },
+    {
+      "name": "Penetrating Strike",
+      "feat_id": "feat:penetrating_strike",
+      "pdf_pages": [11, 24],
+      "printed_pages": [10, 23],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": ["12th-level fighter", "proficiency with weapon"],
+        "effect": "Ignores 5 DR with one weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": ["12th-level fighter"],
+        "effect": "Applies to all weapons in the Weapon Focus weapon group."
+      }
+    },
+    {
+      "name": "Pinpoint Targeting",
+      "feat_id": "feat:pinpoint_targeting",
+      "pdf_pages": [9, 24],
+      "printed_pages": [8, 23],
+      "before_1pp": {
+        "bab": 16,
+        "abilities": {"dex": 19},
+        "prerequisite_feats": ["Improved Precise Shot", "Point-Blank Shot", "Precise Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 16,
+        "abilities": {"dex": 19},
+        "prerequisite_feats": ["Improved Precise Shot", "Precise Shot"],
+        "effect": "Point-Blank Shot prerequisite removed."
+      }
+    },
+    {
+      "name": "Point-Blank Master",
+      "feat_id": "feat:point_blank_master",
+      "pdf_pages": [11, 24, 33],
+      "printed_pages": [10, 23, 32],
+      "before_1pp": {
+        "source": "APG",
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Specialization"],
+        "effect": "Applies to one specific ranged weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Specialization (selected weapon group)"],
+        "effect": "Adapted from APG; choose bows, crossbows, or thrown group; no AoO when firing any weapon from that group while threatened."
+      }
+    },
+    {
+      "name": "Point-Blank Shot",
+      "feat_id": "feat:point_blank_shot",
+      "pdf_pages": [10, 24],
+      "printed_pages": [9, 23],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": []
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Precise Shot"],
+        "effect": "RETAINED in 2021 (unlike 2012 blog); now requires Precise Shot instead of being the root archery tax."
+      }
+    },
+    {
+      "name": "Precise Shot",
+      "feat_id": "feat:precise_shot",
+      "pdf_pages": [9, 25],
+      "printed_pages": [8, 24],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Point-Blank Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "effect": "Point-Blank Shot prerequisite removed; becomes root prerequisite for ranged feat chains."
+      }
+    },
+    {
+      "name": "Rapid Reload",
+      "feat_id": "feat:rapid_reload",
+      "pdf_pages": [10, 25, 33],
+      "printed_pages": [9, 24, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Proficiency (crossbow type chosen)|Exotic Weapon Proficiency (firearm)"],
+        "effect": "Single crossbow type or firearm; slings excluded."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": ["proficiency with at least one weapon from selected group (crossbows or thrown)"],
+        "effect": "Applies to entire crossbows or thrown weapon group; slings and halfling sling staves reload as a free action and full-attack at bow rate (hand/light crossbow free action, heavy crossbow move action, no AoO)."
+      }
+    },
+    {
+      "name": "Rapid Shot",
+      "feat_id": "feat:rapid_shot",
+      "pdf_pages": [10, 25],
+      "printed_pages": [9, 24],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Point-Blank Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Precise Shot"],
+        "effect": "Point-Blank Shot prerequisite replaced by Precise Shot."
+      }
+    },
+    {
+      "name": "Run",
+      "feat_id": "feat:run",
+      "pdf_pages": [10, 25, 26],
+      "printed_pages": [9, 24, 25],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "effect": "Run at 4x speed (3x in heavy armor/heavy load)."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "effect": "Run at 5x normal speed (light/medium/no armor & <= medium load) or 4x speed (heavy armor or heavy load), +4 Acrobatics jump, retain Dex to AC."
+      }
+    },
+    {
+      "name": "Shatter Defenses",
+      "feat_id": "feat:shatter_defenses",
+      "pdf_pages": [11, 26],
+      "printed_pages": [10, 25],
+      "before_1pp": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus", "Dazzling Display"],
+        "other": ["proficiency with weapon"],
+        "effect": "Single weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {},
+        "prerequisite_feats": ["Dazzling Display"],
+        "other": [],
+        "effect": "Applies to chosen Weapon Focus weapon group."
+      }
+    },
+    {
+      "name": "Shield Focus",
+      "feat_id": "feat:shield_focus",
+      "pdf_pages": [10, 26, 33],
+      "printed_pages": [9, 25, 32],
+      "before_1pp": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": ["Shield Proficiency"],
+        "effect": "+1 shield AC bonus."
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": ["Shield Proficiency"],
+        "effect": "+1 shield AC bonus, increasing to +5 (+4 additional) against ranged attacks (excluding spell effects, natural attacks, or massive ranged weapons). Also qualifies for Deflect Arrows."
+      }
+    },
+    {
+      "name": "Shot on the Run",
+      "feat_id": "feat:shot_on_the_run",
+      "pdf_pages": [10, 27],
+      "printed_pages": [9, 26],
+      "before_1pp": {
+        "bab": 4,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge", "Mobility", "Point-Blank Shot"]
+      },
+      "after_eitr_2021": {
+        "bab": 4,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge", "Precise Shot"],
+        "effect": "Mobility removed (merged into Dodge); Point-Blank Shot replaced with Precise Shot."
+      }
+    },
+    {
+      "name": "Snatch Arrows",
+      "feat_id": "feat:snatch_arrows",
+      "pdf_pages": [11, 27],
+      "printed_pages": [10, 26],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Deflect Arrows", "Improved Unarmed Strike"]
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Deflect Arrows", "Unarmed Combatant"]
+      }
+    },
+    {
+      "name": "Spring Attack",
+      "feat_id": "feat:spring_attack",
+      "pdf_pages": [8, 28],
+      "printed_pages": [7, 27],
+      "before_1pp": {
+        "bab": 4,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge", "Mobility"]
+      },
+      "after_eitr_2021": {
+        "bab": 4,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Dodge"],
+        "effect": "Mobility prerequisite removed (absorbed by Dodge)."
+      }
+    },
+    {
+      "name": "Stunning Fist",
+      "feat_id": "feat:stunning_fist",
+      "pdf_pages": [11, 28, 29],
+      "printed_pages": [10, 27, 28],
+      "before_1pp": {
+        "bab": 8,
+        "abilities": {"dex": 13, "wis": 13},
+        "prerequisite_feats": ["Improved Unarmed Strike"]
+      },
+      "after_eitr_2021": {
+        "bab": 8,
+        "abilities": {"dex": 13, "wis": 13},
+        "prerequisite_feats": ["Unarmed Combatant"]
+      }
+    },
+    {
+      "name": "Two-Weapon Defense",
+      "feat_id": "feat:two_weapon_defense",
+      "pdf_pages": [11, 29],
+      "printed_pages": [10, 28],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Two-Weapon Fighting"],
+        "effect": "+1 shield AC, +2 when fighting defensively or total defense."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": ["Two-Weapon Fighting"],
+        "effect": "+1 shield AC, +2 when using Defensive Stance or Total Defense."
+      }
+    },
+    {
+      "name": "Two-Weapon Fighting",
+      "feat_id": "feat:two_weapon_fighting",
+      "pdf_pages": [10, 29, 30, 33],
+      "printed_pages": [9, 28, 29, 32],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": [],
+        "effect": "Reduces TWF penalties (-6/-10 -> -4/-4, or -2/-2 with light off-hand)."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {"dex": 15},
+        "prerequisite_feats": [],
+        "effect": "Wording updated to 'finesse weapon' (replacing 'light weapon'); unarmed strikes always count as finesse weapons."
+      }
+    },
+    {
+      "name": "Two-Weapon Rend",
+      "feat_id": "feat:two_weapon_rend",
+      "pdf_pages": [11, 30],
+      "printed_pages": [10, 29],
+      "before_1pp": {
+        "bab": 11,
+        "abilities": {"dex": 17},
+        "prerequisite_feats": ["Double Slice", "Improved Two-Weapon Fighting", "Two-Weapon Fighting"]
+      },
+      "after_eitr_2021": {
+        "bab": 11,
+        "abilities": {"dex": 17},
+        "prerequisite_feats": ["Double Slice", "Greater Two-Weapon Fighting", "Two-Weapon Fighting"],
+        "effect": "Improved Two-Weapon Fighting replaced with Greater Two-Weapon Fighting."
+      }
+    },
+    {
+      "name": "Unseat",
+      "feat_id": "feat:unseat",
+      "pdf_pages": [9, 30],
+      "printed_pages": [8, 29],
+      "before_1pp": {
+        "bab": 1,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Mounted Combat", "Power Attack", "Improved Bull Rush"],
+        "other": ["Ride 1 rank"]
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Mounted Combat", "Powerful Maneuvers"],
+        "other": ["Ride 1 rank"],
+        "effect": "Power Attack + Improved Bull Rush replaced by Powerful Maneuvers (per PDF p. 30 full text; Table 1-1 p. 9 erroneously still shows legacy Improved Bull Rush)."
+      }
+    },
+    {
+      "name": "Weapon Focus",
+      "feat_id": "feat:weapon_focus",
+      "pdf_pages": [11, 30],
+      "printed_pages": [10, 29],
+      "before_1pp": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": ["proficiency with selected weapon"],
+        "effect": "+1 attack with one specific weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 1,
+        "abilities": {},
+        "prerequisite_feats": [],
+        "other": ["proficiency with at least one weapon from selected weapon group"],
+        "effect": "+1 attack with all weapons in one Fighter Weapon Training weapon group."
+      }
+    },
+    {
+      "name": "Weapon Specialization",
+      "feat_id": "feat:weapon_specialization",
+      "pdf_pages": [11, 30],
+      "printed_pages": [10, 29],
+      "before_1pp": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus"],
+        "other": ["proficiency with selected weapon", "fighter level 4th"],
+        "effect": "+2 damage with one specific weapon."
+      },
+      "after_eitr_2021": {
+        "bab": 0,
+        "abilities": {},
+        "prerequisite_feats": ["Weapon Focus (selected weapon group)"],
+        "other": ["fighter level 4th"],
+        "effect": "+2 damage with all weapons in the selected Fighter Weapon Training weapon group."
+      }
+    },
+    {
+      "name": "Whirlwind Attack",
+      "feat_id": "feat:whirlwind_attack",
+      "pdf_pages": [8, 31],
+      "printed_pages": [7, 30],
+      "before_1pp": {
+        "bab": 4,
+        "abilities": {"dex": 13, "int": 13},
+        "prerequisite_feats": ["Combat Expertise", "Dodge", "Mobility", "Spring Attack"]
+      },
+      "after_eitr_2021": {
+        "bab": 4,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Combat Reflexes", "Dodge", "Spring Attack"],
+        "effect": "Int 13, Combat Expertise, and Mobility removed; Combat Reflexes added as prerequisite."
+      }
+    }
+  ],
+  "added_apg_feats": [
+    {
+      "name": "Elemental Focus",
+      "feat_id": "feat:elemental_focus",
+      "pdf_pages": [8, 16, 33],
+      "printed_pages": [7, 15, 32],
+      "note": "Adapted from APG with unchanged mechanics (+1 save DC for chosen energy type)."
+    },
+    {
+      "name": "Elemental Spell",
+      "feat_id": "feat:elemental_spell",
+      "pdf_pages": [12, 16, 33],
+      "printed_pages": [11, 15, 32],
+      "note": "Adapted from APG; note PDF p. 16 omits the +1 spell slot level cost (says 'does not use up a higher-level spell slot than the spell's actual level'!)."
+    },
+    {
+      "name": "Extra Rogue Talent",
+      "feat_id": "feat:extra_rogue_talent",
+      "pdf_pages": [8, 17, 33],
+      "printed_pages": [7, 16, 32],
+      "note": "Adapted from APG with unchanged mechanics."
+    },
+    {
+      "name": "Greater Elemental Focus",
+      "feat_id": "feat:greater_elemental_focus",
+      "pdf_pages": [8, 18, 33],
+      "printed_pages": [7, 17, 32],
+      "note": "Adapted from APG with unchanged mechanics (+1 DC stacking with Elemental Focus)."
+    },
+    {
+      "name": "Parting Shot",
+      "feat_id": "feat:parting_shot",
+      "pdf_pages": [10, 24, 33],
+      "printed_pages": [9, 23, 32],
+      "note": "Adapted from APG; prerequisites trimmed to Dex 13, Dodge, Shot on the Run, BAB +6."
+    },
+    {
+      "name": "Point-Blank Master",
+      "feat_id": "feat:point_blank_master",
+      "pdf_pages": [11, 24, 33],
+      "printed_pages": [10, 23, 32],
+      "note": "Adapted from APG; applies to bows, crossbows, or thrown weapon group with Weapon Specialization in that group."
+    }
+  ],
+  "class_and_archetype_overrides": [
+    {
+      "class_id": "class:barbarian",
+      "unchained_class_id": "class:unchained_barbarian",
+      "pdf_pages": [3, 35],
+      "printed_pages": [2, 34],
+      "override_kind": "recommended_unchained_variant",
+      "replaced_or_compensated_feature": "Core Barbarian",
+      "replacement": "Use Pathfinder Unchained Barbarian (encouraged for compatibility; no direct Core Barbarian errata required).",
+      "archetype_notes": "Core Barbarian remains compatible with universal Risky Strike and Defensive Stance."
+    },
+    {
+      "class_id": "class:druid",
+      "unchained_class_id": null,
+      "pdf_page": 35,
+      "printed_page": 34,
+      "override_kind": "animal_companion_feat_list_override",
+      "replaced_or_compensated_feature": "Animal Companion Animal Feats (Int < 3)",
+      "replacement": "Updated list of 22 animal feats: Acrobatic, Armor Proficiency (light, medium, heavy), Athletic, Blind-Fight, Combat Reflexes, Diehard, Dodge, Endurance, Great Fortitude, Improved Initiative, Improved Natural Attack, Intimidating Prowess, Iron Will, Lightning Reflexes, Powerful Maneuvers, Run, Skill Focus, Spring Attack, Stealthy, Toughness, Weapon Focus. Removed Agile Maneuvers, Improved Bull Rush, Improved Overrun, Mobility, Power Attack, Weapon Finesse; added Powerful Maneuvers.",
+      "archetype_notes": "Companions with Int >= 3 can select any feat they are physically capable of using."
+    },
+    {
+      "class_id": "class:fighter",
+      "unchained_class_id": null,
+      "pdf_pages": [11, 14, 15, 18, 19, 20, 24, 26, 28, 30],
+      "printed_pages": [10, 13, 14, 17, 18, 19, 23, 25, 27, 29],
+      "override_kind": "weapon_group_feat_expansion",
+      "replaced_or_compensated_feature": "Weapon Training weapon groups & Fighter-gated feats",
+      "replacement": "Fighter Weapon Training weapon groups now govern Weapon Proficiency, Weapon Focus, Greater Weapon Focus, Weapon Specialization, Greater Weapon Specialization, Improved Critical, Dazzling Display, Shatter Defenses, Deadly Stroke, Penetrating Strike, Greater Penetrating Strike, Point-Blank Master, and Rapid Reload.",
+      "archetype_notes": "Fighter bonus feat slots can select any combat feat marked '*' in Table 1-1, including new feats Deft Maneuvers, Greater Hamstring, Iron Guard, Powerful Maneuvers, Savage Charge, Scorpion Stance, Unarmed Combatant, Weapon Proficiency, Whirling Cleave."
+    },
+    {
+      "class_id": "class:monk",
+      "unchained_class_id": "class:unchained_monk",
+      "pdf_pages": [3, 26, 29, 35],
+      "printed_pages": [2, 25, 28, 34],
+      "override_kind": "bonus_feat_and_unarmed_strike_override",
+      "replaced_or_compensated_feature": "Unarmed Strike bonus feat (Improved Unarmed Strike) & Monk Bonus Feats at levels 1, 2, 6, 10, 14, 18",
+      "replacement": {
+        "unarmed_strike_bonus_feat": "Unarmed Combatant (replaces Improved Unarmed Strike)",
+        "level_1_plus_bonus_feats": [
+          "Catch Off-Guard",
+          "Combat Reflexes",
+          "Deflect Arrows",
+          "Dodge",
+          "Scorpion Stance"
+        ],
+        "level_6_added_bonus_feats": [
+          "Deft Maneuvers",
+          "Gorgon's Fist",
+          "Greater Grapple",
+          "Powerful Maneuvers"
+        ],
+        "level_10_added_bonus_feats": [
+          "Improved Critical",
+          "Medusa's Wrath",
+          "Snatch Arrows",
+          "Spring Attack"
+        ],
+        "stunning_fist_bonus_feat": "Unchanged: Monk receives Stunning Fist as bonus feat at 1st level without prerequisites (PDF p. 29).",
+        "scorpion_stance_ki_synergy": "Monk may spend 1 ki point for Wisdom modifier rounds to affect up to +3 size categories larger (+2 size categories for grappling) (PDF p. 26)."
+      },
+      "archetype_notes": "Recommends Unchained Monk. Archetypes replacing Monk Bonus Feats (e.g., Zen Archer, Master of Many Styles, Scaled Fist, Tetori) still suppress standard Monk bonus feat pools."
+    },
+    {
+      "class_id": "class:ranger",
+      "unchained_class_id": null,
+      "pdf_page": 35,
+      "printed_page": 34,
+      "override_kind": "combat_style_feat_list_override",
+      "replaced_or_compensated_feature": "Combat Style Feat (Ex) at levels 2, 6, 10, 14, 18",
+      "replacement": {
+        "archery": {
+          "level_2": ["Far Shot", "Point-Blank Shot", "Precise Shot", "Rapid Reload", "Rapid Shot"],
+          "level_6_adds": ["Improved Precise Shot", "Manyshot", "Parting Shot", "Point-Blank Master"],
+          "level_10_adds": ["Pinpoint Targeting", "Shot on the Run"]
+        },
+        "two_weapon_combat": {
+          "level_2": ["Double Slice", "Improved Shield Bash", "Quick Draw", "Shield Focus", "Two-Weapon Fighting"],
+          "level_6_adds": ["Greater Two-Weapon Fighting", "Shield Focus", "Two-Weapon Defense"],
+          "level_10_adds": ["Shield Slam", "Two-Weapon Rend"]
+        }
+      },
+      "archetype_notes": "Note PDF p. 35 lists Shield Focus in both level 2 and level 6 two-weapon lists (likely editorial duplicate/typo for Iron Guard at level 6)."
+    },
+    {
+      "class_id": "class:rogue",
+      "unchained_class_id": "class:unchained_rogue",
+      "pdf_pages": [3, 35],
+      "printed_pages": [2, 34],
+      "override_kind": "finesse_training_and_talent_override",
+      "replaced_or_compensated_feature": "Unchained Rogue 1st-level Weapon Finesse bonus feat, 3rd/11th/19th-level Finesse Training, and Combat Swipe rogue talent",
+      "replacement": {
+        "level_1_bonus_feat": "Deft Maneuvers (compensates for Weapon Finesse becoming universal)",
+        "finesse_training_groups": "At 3rd, 11th, and 19th level, choose a Fighter Weapon Training weapon group instead of a single weapon; applies Dex-to-damage to all finesse or agile weapons in that group.",
+        "removed_talent": "Combat Swipe rogue talent is removed (redundant with Deft Maneuvers)."
+      },
+      "archetype_notes": "Recommends Unchained Rogue over Core Rogue."
+    },
+    {
+      "class_id": "class:sorcerer",
+      "unchained_class_id": null,
+      "pdf_pages": [35, 36],
+      "printed_pages": [34, 35],
+      "override_kind": "bloodline_bonus_feat_substitution_table",
+      "replaced_or_compensated_feature": "Bloodline Bonus Feats containing removed 1PP feats (ignore duplicates)",
+      "replacement": {
+        "Combat Expertise": "Deft Maneuvers",
+        "Improved Bull Rush": "Greater Bull Rush",
+        "Improved Disarm": "Greater Disarm",
+        "Improved Feint": "Greater Feint",
+        "Improved Grapple": "Greater Grapple",
+        "Improved Overrun": "Greater Overrun",
+        "Improved Sunder": "Greater Sunder",
+        "Improved Trip": "Greater Trip",
+        "Improved Unarmed Strike": "Unarmed Combatant",
+        "Mobility": "Spring Attack",
+        "Power Attack": "Powerful Maneuvers",
+        "Weapon Finesse": "Agile Combatant"
+      },
+      "archetype_notes": "Applies to Sorcerer bloodline bonus feat lists (including Crossblooded / Wildblooded)."
+    },
+    {
+      "class_id": "class:wizard",
+      "unchained_class_id": null,
+      "pdf_pages": [24, 33],
+      "printed_pages": [23, 32],
+      "override_kind": "school_feature_feat_synergy",
+      "replaced_or_compensated_feature": "Transmutation School Change Shape",
+      "replacement": "Natural Spell explicitly accepts the Wizard's change shape class feature in addition to Druid wild shape.",
+      "archetype_notes": "Applies to Transmutation (Enhancement/Shapechange) wizards qualifying for Natural Spell (Wis 13)."
+    }
+  ],
+  "weapon_group_rules": {
+    "governing_list": "Fighter Weapon Training weapon groups (CRB p. 56)",
+    "pdf_pages": [11, 14, 18, 19, 20, 24, 25, 30, 35, 37],
+    "printed_pages": [10, 13, 17, 18, 19, 23, 24, 29, 34, 36],
+    "group_scoped_feats": [
+      {"name": "Weapon Proficiency", "feat_id": null, "group_constraint": "Any Fighter Weapon Training group"},
+      {"name": "Weapon Focus", "feat_id": "feat:weapon_focus", "group_constraint": "Any group with proficiency in at least one weapon"},
+      {"name": "Greater Weapon Focus", "feat_id": "feat:greater_weapon_focus", "group_constraint": "Same group as Weapon Focus (Fighter 8)"},
+      {"name": "Weapon Specialization", "feat_id": "feat:weapon_specialization", "group_constraint": "Same group as Weapon Focus (Fighter 4)"},
+      {"name": "Greater Weapon Specialization", "feat_id": "feat:greater_weapon_specialization", "group_constraint": "Same group as GWF + WS (Fighter 12)"},
+      {"name": "Improved Critical", "feat_id": "feat:improved_critical", "group_constraint": "Any group with proficiency in at least one weapon (BAB +8)"},
+      {"name": "Dazzling Display", "feat_id": "feat:dazzling_display", "group_constraint": "Same group as Weapon Focus"},
+      {"name": "Shatter Defenses", "feat_id": "feat:shatter_defenses", "group_constraint": "Same group as Weapon Focus / Dazzling Display"},
+      {"name": "Deadly Stroke", "feat_id": "feat:deadly_stroke", "group_constraint": "Same group as Greater Weapon Focus"},
+      {"name": "Penetrating Strike", "feat_id": "feat:penetrating_strike", "group_constraint": "Same group as Weapon Focus (Fighter 12)"},
+      {"name": "Greater Penetrating Strike", "feat_id": "feat:greater_penetrating_strike", "group_constraint": "Same group as Weapon Focus (Fighter 16)"},
+      {"name": "Point-Blank Master", "feat_id": "feat:point_blank_master", "group_constraint": "bows, crossbows, or thrown group (with Weapon Specialization in that group)"},
+      {"name": "Rapid Reload", "feat_id": "feat:rapid_reload", "group_constraint": "crossbows or thrown group (with proficiency in at least one weapon in group)"}
+    ],
+    "un_chained_rogue_finesse_training_uses_groups": true,
+    "new_agile_weapon_quality": {
+      "pdf_pages": [36, 37],
+      "printed_pages": [35, 36],
+      "mechanic": "One-handed or two-handed melee weapons with the Agile special feature can be finessed (Dex instead of Str on attack rolls) when appropriately sized.",
+      "weapons_granted_agile_feature": [
+        {"name": "Elven Curve Blade", "weapon_id": "weapon:elven_curve_blade"},
+        {"name": "Rapier", "weapon_id": "weapon:rapier"},
+        {"name": "Spiked Chain", "weapon_id": "weapon:spiked_chain"},
+        {"name": "Whip", "weapon_id": "weapon:whip"}
+      ]
+    },
+    "finesse_weapons_category": {
+      "pdf_page": 36,
+      "printed_page": 35,
+      "mechanic": "Renames Light Melee Weapons to Finesse Melee Weapons; unarmed strikes and natural attacks are always finesse weapons."
+    }
+  },
+  "optional_subrules_and_variants": [
+    {
+      "variant_id": "eitr_2021:bestiary_method_i_quick_adjustment",
+      "name": "Bestiary Feat Rebuilding — Method I: Quick Adjustment",
+      "pdf_page": 37,
+      "printed_page": 36,
+      "summary": "Keep Bestiary stat blocks as written, grant monsters Defensive Stance and Risky Strike, and either disregard defunct feats or run them by original CRB wording."
+    },
+    {
+      "variant_id": "eitr_2021:bestiary_method_ii_feat_swapping",
+      "name": "Bestiary Feat Rebuilding — Method II: Feat Swapping (Table 2-3)",
+      "pdf_pages": [36, 37],
+      "printed_pages": [35, 36],
+      "summary": "Rebuild monster feats using Table 2-3 swaps (including Deadly Aim -> Far Shot, Greater TWF -> Double Slice, Point-Blank Shot <-> Precise Shot, Stand Still -> Greater Hamstring, Throw Anything -> Catch Off-Guard or Improvised Weapon Mastery) and convert Weapon Focus/Specialization to weapon groups."
+    },
+    {
+      "variant_id": "eitr_2021:full_rulebook_extension_guidance",
+      "name": "Appending Core Mechanics to Full Pathfinder Rulebooks",
+      "pdf_page": 3,
+      "printed_page": 2,
+      "summary": "Authors note that combat maneuvers, Risky Strike/Defensive Stance, and weapon-group feats can be appended to campaigns using non-CRB Pathfinder books (e.g., adding Dirty Trick/Reposition/Steal to Deft Maneuvers or Drag to Powerful Maneuvers), though full non-CRB books are not officially cataloged in the 2021 PDF."
+    },
+    {
+      "variant_id": "eitr_2021:unchained_classes_recommendation",
+      "name": "Pathfinder Unchained Barbarian, Monk, and Rogue Recommendation",
+      "pdf_pages": [3, 35],
+      "printed_pages": [2, 34],
+      "summary": "Authors encourage using Pathfinder Unchained versions of Barbarian, Monk, and Rogue alongside EitR 2021."
+    }
+  ],
+  "pdf_internal_discrepancies": [
+    {
+      "item": "Catch Off-Guard prerequisites",
+      "table_1_1_page": 7,
+      "feat_text_page": 13,
+      "discrepancy": "Table 1-1 shows '—'; full feat text requires 'Unarmed Combatant, Dex 13'. Per p. 5 & p. 33, feat text governs."
+    },
+    {
+      "item": "Improvised Weapon Mastery prerequisites",
+      "table_1_1_page": 7,
+      "feat_text_page": 21,
+      "discrepancy": "Table 1-1 omits 'Unarmed Combatant'; full feat text requires 'Unarmed Combatant, Catch Off-Guard, base attack bonus +6'."
+    },
+    {
+      "item": "Parting Shot prerequisites",
+      "table_1_1_page": 10,
+      "feat_text_page": 24,
+      "discrepancy": "Table 1-1 omits 'Dodge'; full feat text requires 'Dex 13, Dodge, Shot on the Run, base attack bonus +6'."
+    },
+    {
+      "item": "Unseat prerequisites",
+      "table_1_1_page": 9,
+      "feat_text_page": 30,
+      "discrepancy": "Table 1-1 prints legacy 'Improved Bull Rush, Mounted Combat'; full feat text requires 'Str 13, Ride 1 rank, Mounted Combat, Powerful Maneuvers, base attack bonus +1'."
+    },
+    {
+      "item": "Dodge vs Mobility AoO bonus",
+      "pdf_pages": [8, 15, 41],
+      "discrepancy": "2012 blog (p. 41) wrote '+4 against AoOs'; 2021 Table 1-1 (p. 8) writes '+1 dodge bonus to AC and an additional +4 against AoOs from movement'; 2021 feat text (p. 15) writes 'increases to +5'."
+    },
+    {
+      "item": "Ranger Two-Weapon Combat Style duplicate Shield Focus",
+      "pdf_page": 35,
+      "discrepancy": "Shield Focus appears in both the 2nd-level and 6th-level two-weapon combat style lists (likely intended Iron Guard at 6th)."
+    },
+    {
+      "item": "Elemental Spell metamagic slot adjustment",
+      "pdf_pages": [12, 16],
+      "discrepancy": "PDF p. 16 omits the +1 spell slot adjustment from APG, stating 'does not use up a higher-level spell slot than the spell's actual level'."
+    }
+  ],
+  "differences_from_2012_blog_post": [
+    {
+      "topic": "Point-Blank Shot",
+      "blog_2012": "Removed entirely; Precise Shot replaced it everywhere (PDF p. 40).",
+      "edition_2021": "Kept as a feat giving +1 attack/damage within 30 ft, but now requires Precise Shot (PDF p. 24); Precise Shot requires nothing (PDF p. 25)."
+    },
+    {
+      "topic": "Power Attack & Deadly Aim merger",
+      "blog_2012": "Kept as separate BAB +1 combat options (PDF pp. 40-41).",
+      "edition_2021": "Merged into a single universal combat option, Risky Strike (BAB +1), applying to melee, ranged, and natural attacks (PDF p. 34)."
+    },
+    {
+      "topic": "Combat Expertise & Fighting Defensively",
+      "blog_2012": "Combat Expertise became a BAB +1 combat option (PDF p. 40).",
+      "edition_2021": "Merged Combat Expertise and Fighting Defensively into Defensive Stance (BAB +1, -1 melee attack/CMB per step for +1 dodge AC; PDF p. 34)."
+    },
+    {
+      "topic": "Deft Maneuvers & Powerful Maneuvers maneuver lists",
+      "blog_2012": "Deft covered trip, disarm, dirty trick, feint, reposition, steal; Powerful covered bull rush, drag, overrun, sunder (PDF p. 40).",
+      "edition_2021": "CRB-scoped: Deft covers trip, disarm, feint (PDF p. 15); Powerful covers bull rush, hamstring (new!), overrun, sunder (PDF p. 24)."
+    },
+    {
+      "topic": "Greater Two-Weapon Fighting Dex prerequisite",
+      "blog_2012": "Required Dex 17, TWF, BAB +6 (PDF p. 41).",
+      "edition_2021": "Lowered to Dex 15, TWF, BAB +6 (PDF p. 19)."
+    },
+    {
+      "topic": "Dodge AoO dodge bonus",
+      "blog_2012": "Described as +1 AC, increasing to +4 vs movement AoOs (PDF p. 41).",
+      "edition_2021": "Clarified as +1 AC, increasing to +5 (+4 additional) vs movement AoOs (PDF pp. 8, 15)."
+    },
+    {
+      "topic": "Agile Combatant & Finesse CMB",
+      "blog_2012": "Removed Agile Maneuvers entirely; Dex-to-CMB whenever wielding a finesse weapon (PDF p. 40).",
+      "edition_2021": "Kept as renamed feat Agile Combatant (no prereq) for bull rush/grapple/hamstring/overrun; finesse weapons grant Dex-to-CMB on disarm/sunder/trip automatically without the feat (PDF p. 5)."
+    },
+    {
+      "topic": "Unarmed Combatant & Scorpion Stance & 10 new/revised feats",
+      "blog_2012": "Not present in 2012 blog post.",
+      "edition_2021": "Added 10 new feats (Deft Maneuvers, Greater Hamstring, Iron Guard, Powerful Maneuvers, Powerful Stride, Savage Charge, Scorpion Stance, Unarmed Combatant, Weapon Proficiency, Whirling Cleave), 11 altered feats (Shield Focus +4 ranged AC, Greater Shield Focus ranged touch, Deflect Arrows with shield, Catch Off-Guard+Throw Anything merge, Natural Spell wizard change shape, Rapid Reload sling free action, Run 5x speed, Manyshot crossbow/sling, Whirlwind Attack +Combat Reflexes/-Int/-CE/-Mobility), and 6 APG feats."
+    },
+    {
+      "topic": "Class & Equipment & Nonlethal Errata",
+      "blog_2012": "Not specified in 2012 post.",
+      "edition_2021": "Explicitly specifies Unchained Monk/Rogue/Druid/Ranger/Sorcerer updates, Agile weapon quality list (elven curve blade, rapier, spiked chain, whip), and removes -4 nonlethal attack penalty (forbids crit confirmation instead)."
+    }
+  ],
+  "formal_proof_branch_design": {
+    "opt_in_principle": "100% optional third-party rules branch (`use_elephant_in_the_room: bool = False`). Default 1PP Paizo proofs remain strictly untouched.",
+    "lean_4_design": {
+      "new_module": "formal/PF1e/ElephantInTheRoom.lean",
+      "hooks": [
+        "formal/PF1e/FeatSchedule.lean: Add optional `eitrMode : Bool := false` or EitR prerequisite satisfaction helper where `dodge` satisfies `mobility`, `deft_maneuvers` satisfies `improved_disarm`/`improved_trip`/`improved_feint`, `powerful_maneuvers` satisfies `improved_bull_rush`/`improved_overrun`/`improved_sunder`, `unarmed_combatant` satisfies `improved_unarmed_strike`/`improved_grapple`, `greater_two_weapon_fighting` satisfies `improved_two_weapon_fighting`, `scorpion_stance` satisfies `scorpion_style`, and universal options (`risky_strike`, `defensive_stance`, `finesse_weapons`) are rejected as purchased feat slots.",
+        "formal/PF1e/CharacterLegality.lean: Add `useElephantInTheRoom : Bool := false` to `BuildCertificate`; route feat-prereq checks and class bonus feat allowances (Unchained Monk `Unarmed Combatant`, Unchained Rogue `Deft Maneuvers` at L1) when true.",
+        "formal/PF1e/CombatRules.lean: Add Tier-4 exception theorem for `Savage Charge` overriding `vital_strike_action_restrictions` on `.charge` and `.springAttack` only when `useElephantInTheRoom && hasSavageCharge`.",
+        "formal/PF1e/RuleOverride.lean: Register EitR 2021 Tier-1/Tier-4 scoped overrides (`EITR_RISKY_STRIKE`, `EITR_DEFENSIVE_STANCE`, `EITR_SAVAGE_CHARGE`, `EITR_FINESSE_DEFAULT`)."
+      ]
+    },
+    "z3_design": {
+      "file": "pf1_sys/z3_legality_prover.py",
+      "build_spec_flag": "use_elephant_in_the_room: bool = False",
+      "required_changes": [
+        "Reject selecting removed 1PP feats (`Power Attack`, `Deadly Aim`, `Combat Expertise`, `Mobility`, `Weapon Finesse`, `Improved Unarmed Strike`, `Improved Grapple`, `Improved Bull Rush`, `Improved Disarm`, `Improved Feint`, `Improved Overrun`, `Improved Sunder`, `Improved Trip`, `Improved Two-Weapon Fighting`, `Martial Weapon Proficiency`, `Exotic Weapon Proficiency`, `Scorpion Style`, `Stand Still`, `Throw Anything`) when `spec.use_elephant_in_the_room=True`.",
+        "Load virtual/overlay feat definitions from `dataset/pf1_ir_v1/eitr_2021_overrides.json` for the 10 new feats and altered prerequisites (e.g. `Greater Two-Weapon Fighting` Dex 15 / BAB +6; `Whirlwind Attack` Combat Reflexes + Dodge + Spring Attack + BAB +4 without Int 13; `Catch Off-Guard` Unarmed Combatant + Dex 13; `Point-Blank Shot` requires `Precise Shot`).",
+        "Update `MONK_BONUS_FEATS`, `ANIMAL_COMPANION_FEATS`, `RANGER` combat styles, and `UNCHAINED_ROGUE` L1 bonus feat (`Deft Maneuvers`) when `use_elephant_in_the_room=True`.",
+        "Update `CombatRoutineClaim` checks under EitR: allow `active_power_attack` / `active_deadly_aim` (modeled as `Risky Strike`) without taking a feat (requiring only `BAB >= 1`), allow `Risky Strike` on light/finesse weapons at 1.0x (or 0.5x off-hand), allow `Vital Strike` on `charge` or `spring_attack` if `Savage Charge` is present, and model `Greater Two-Weapon Fighting` giving 2nd off-hand attack at BAB +6 and 3rd at BAB +11.",
+        "Pass `use_elephant_in_the_room` into Lean certificate generator (`verify_certificate_in_lean_kernel_v2`)."
+      ]
+    },
+    "engine_design": {
+      "files": ["engine/overrides.py", "engine/maneuvers.py", "engine/sim.py"],
+      "required_changes": [
+        "engine/overrides.py: Add an optional `build_eitr_2021_override_engine()` extending `DEFAULT_OVERRIDE_ENGINE` with EitR Risky Strike, Defensive Stance, Finesse/Agile attack stat substitution, and Savage Charge.",
+        "engine/maneuvers.py: Map `Deft Maneuvers` to `trip`/`disarm`/`feint` and `Powerful Maneuvers` to `bull_rush`/`overrun`/`sunder`/`hamstring` and `Unarmed Combatant` to `grapple` inside `attacker_has_improved_maneuver`; add `hamstring` combat maneuver (`entangled` for `1 + margin // 5` rounds, crit-immune & magical-flyer exclusions, `Greater Hamstring` AoO movement stop); allow Finesse-weapon Dex-to-CMB for `disarm`/`sunder`/`trip` and `Agile Combatant` Dex-to-CMB for all maneuvers.",
+        "engine/sim.py: Gate Risky Strike, Defensive Stance, Savage Charge, Greater TWF auto-scaling at BAB +11, Shield Focus +4 ranged AC, and Dodge +5 AoO AC behind `use_elephant_in_the_room` flag."
+      ]
+    },
+    "build_inventory_impact": {
+      "fighter12_spring_heeled_reach_reaper": {
+        "file": "builds/entries/fighter12_spring_heeled_reach_reaper.json",
+        "status_under_1pp": "PROVEN_LEGAL (14 feats across L1-L12)",
+        "impact_under_eitr_2021": [
+          "L1 Power Attack is REMOVED and replaced free by universal Risky Strike (BAB +1, same -4/+12 2H scaling at BAB +12) -> frees 1 feat slot.",
+          "L2 Mobility is REMOVED and absorbed into L1 Dodge (+1 dodge AC, +5 vs movement AoOs) -> frees 1 feat slot.",
+          "L3 Furious Focus (APG) is non-CRB; if APG feats are appended per PDF p. 3, Risky Strike (with Str 13) satisfies its Power Attack prerequisite.",
+          "L5/L7/L11 Spring-Heeled Style/Sprint/Reaping and L9 Circling Mongoose (non-CRB): their Mobility prerequisite is satisfied by EitR Dodge.",
+          "L8 Improved Critical, L10 Weapon Focus, L12 Weapon Specialization all upgrade from single weapon (Bardiche) to the entire Polearms Fighter weapon group.",
+          "Net effect: 2 extra free feat slots (e.g., Greater Weapon Focus + Greater Weapon Specialization in Polearms, or Vital Strike + Savage Charge to legally Vital Strike during Spring Attack)."
+        ]
+      },
+      "alchemist12_fast_bombs_nova": {
+        "file": "builds/entries/alchemist12_fast_bombs_nova.json",
+        "impact_under_eitr_2021": [
+          "L1 Point-Blank Shot now requires Precise Shot, so Precise Shot must be ordered before Point-Blank Shot at Level 1.",
+          "L9 Improved Two-Weapon Fighting is REMOVED and replaced by Greater Two-Weapon Fighting (Dex 15, TWF, BAB +6), which gives the 2nd off-hand bomb at L9 (BAB +6) and automatically grants a 3rd off-hand bomb when BAB reaches +11 (if/when Alchemist reaches BAB +11 at level 15).",
+          "Alchemist Throw Anything class feature corresponds to Catch Off-Guard's +1 splash weapon circumstance bonus."
+        ]
+      },
+      "wizard12_metamagic_fireball_compressor": {
+        "file": "builds/entries/wizard12_metamagic_fireball_compressor.json",
+        "impact_under_eitr_2021": "Minimal impact on core metamagic compression; Transmutation change shape wizards gain Natural Spell access (PDF p. 24), and Elemental Spell (PDF p. 16) omits +1 slot cost in EitR 2021."
+      },
+      "l12_11class_franken_save_dip": {
+        "file": "builds/entries/l12_11class_franken_save_dip.json",
+        "impact_under_eitr_2021": "Unchained Monk/Rogue/Barbarian recommendations apply if swapped to Unchained variants; Unarmed Strike bonus feat becomes Unarmed Combatant (Dex 13)."
+      }
+    }
+  }
+}
