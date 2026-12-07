@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "fighter12_spring_heeled_reach_reaper",
+  "name": "Spring-Heeled Reach Reaper (Fighter 12)",
+  "category": "player_viable",
+  "role": "Mobile Reach Striker / Skirmisher",
+  "tags": [
+    "spring-attack",
+    "spring-heeled-style",
+    "circling-mongoose",
+    "reach",
+    "aoo",
+    "fighter",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Fighter 12 wielding a +3 Bardiche that turns Spring Attack into a real-table powerhouse by combining Spring-Heeled Reaping (2 full-BAB hits, 120 ft hasted sprint), Reach + Combat Reflexes AoOs that punish chasing bruisers, and Circling Mongoose for solo-boss self-flanking full attacks.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "NG",
+  "class_levels": {
+    "class:fighter": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "str": 2
+  },
+  "base_abilities": {
+    "str": 17,
+    "dex": 16,
+    "con": 14,
+    "int": 10,
+    "wis": 10,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "dex",
+    "level_8": "str",
+    "level_12": "str"
+  },
+  "gear_ability_bonuses": {
+    "str": 4,
+    "dex": 4
+  },
+  "traits": [
+    "Reactionary",
+    "Indomitable Faith"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Power Attack",
+      "purpose": "2H 1.5x damage scaling (+12 at BAB +12)"
+    },
+    {
+      "level": 1,
+      "feat": "Dodge",
+      "purpose": "+1 dodge AC and Spring Attack prerequisite"
+    },
+    {
+      "level": 1,
+      "feat": "Combat Reflexes",
+      "purpose": "Up to 6 reach AoOs/round with Dex 21"
+    },
+    {
+      "level": 2,
+      "feat": "Mobility",
+      "purpose": "+4 dodge AC vs movement AoOs and prerequisite"
+    },
+    {
+      "level": 3,
+      "feat": "Furious Focus",
+      "purpose": "Negates Power Attack penalty on first swing each turn"
+    },
+    {
+      "level": 4,
+      "feat": "Spring Attack",
+      "purpose": "Earliest legal entry at BAB +4"
+    },
+    {
+      "level": 5,
+      "feat": "Spring-Heeled Style",
+      "purpose": "Unlocks Armor Master's Handbook Spring-Heeled chain"
+    },
+    {
+      "level": 6,
+      "feat": "Lunge",
+      "purpose": "Extends strike reach to 15 ft during passes"
+    },
+    {
+      "level": 7,
+      "feat": "Spring-Heeled Sprint",
+      "purpose": "Move up to 2x speed (60 ft base, 120 ft hasted) during Spring Attack"
+    },
+    {
+      "level": 8,
+      "feat": "Improved Critical",
+      "purpose": "Bardiche threat range 19-20/x2 -> 17-20/x2"
+    },
+    {
+      "level": 9,
+      "feat": "Circling Mongoose",
+      "purpose": "Solo-boss full attack with 5-ft step self-flanking (+2 attack)"
+    },
+    {
+      "level": 10,
+      "feat": "Weapon Focus",
+      "purpose": "+1 attack with Bardiche and specialization prerequisite"
+    },
+    {
+      "level": 11,
+      "feat": "Spring-Heeled Reaping",
+      "purpose": "Strike 2 different targets at full BAB during Spring Attack without AoOs from either"
+    },
+    {
+      "level": 12,
+      "feat": "Weapon Specialization",
+      "purpose": "+2 damage with Bardiche"
+    }
+  ],
+  "skill_ranks": {
+    "Acrobatics": 12,
+    "Perception": 12,
+    "Intimidate": 12
+  },
+  "items": [
+    {
+      "name": "+3 Bardiche",
+      "slot": "weapon",
+      "cost_gp": 18313,
+      "base_enhancement": 3,
+      "notes": "1d10, 17-20/x2, 10 ft reach, bypasses Cold Iron and Silver DR"
+    },
+    {
+      "name": "+2 Mithral Breastplate",
+      "slot": "armor",
+      "cost_gp": 8200,
+      "base_enhancement": 2,
+      "armor_weight": "medium",
+      "is_mithral": true,
+      "notes": "Counts as light armor for speed, 0 ACP, +8 AC, Max Dex +8 via Armor Training 3"
+    },
+    {
+      "name": "Belt of Physical Might +4 (Str/Dex)",
+      "slot": "belt",
+      "cost_gp": 40000,
+      "ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "notes": "Raises Str to 23 (+6) and Dex to 21 (+5)"
+    },
+    {
+      "name": "Gloves of Dueling",
+      "slot": "hands",
+      "cost_gp": 15000,
+      "notes": "Boosts Polearms Weapon Training from +2/+2 to +4/+4"
+    },
+    {
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "cost_gp": 12000,
+      "notes": "10 rounds/day free-action Haste (60 ft speed / 120 ft sprint)"
+    },
+    {
+      "name": "Cloak of Resistance +3",
+      "slot": "shoulders",
+      "cost_gp": 9000,
+      "notes": "+3 resistance to all saves"
+    },
+    {
+      "name": "Ring of Protection +1",
+      "slot": "ring",
+      "cost_gp": 2000,
+      "notes": "+1 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +1",
+      "slot": "neck",
+      "cost_gp": 2000,
+      "notes": "+1 natural armor enhancement"
+    }
+  ],
+  "combat_routine": {
+    "action_kind": "full_attack",
+    "weapon_grip": "2h",
+    "active_power_attack": true,
+    "claimed_str_pct": 150,
+    "claimed_pa_pct": 150,
+    "furious_focus_exempt_attacks": 1,
+    "attack_count": 4
+  },
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "115.0 mean CR 12 DPR (Reaping + AoO) / 127.7 solo DPR",
+    "hp": "~106 avg (10 + 11d10 + 24 Con + 12 FCB; 112 PFS avg)",
+    "ac": "27 hasted (31 vs movement AoOs, Touch 18, Flat-Footed 20)",
+    "saves": "Fort +13, Ref +13 (hasted), Will +8 (+11 vs Fear)",
+    "initiative": "+7 (+5 Dex, +2 Reactionary)",
+    "speed": "30 ft base / 60 ft hasted / 120 ft Spring-Heeled Sprint",
+    "attack_line_hasted_pa": "+27 first hit (Furious Focus), +23 second Reaping target or Reach AoO; 1d10+30 (35.5 avg, 17-20/x2)",
+    "dpr_vs_ac27": "76.7 (2-target Reaping) | 112.9 (Reaping + 1 Reach AoO) | 127.7 (Circling Mongoose solo full-attack)",
+    "dpr_vs_artemis_cr12_mean": "115.0 mean across all 150 Artemis CR 12 creatures (Reaping + 1 Reach AoO)"
+  },
+  "tactics": [
+    "Default skirmish loop: activate Boots of Speed (free action), sprint up to 120 ft with Spring-Heeled Reaping to hit two foes at full BAB from 10-15 ft reach with Lunge, and finish 40-60 ft away so melee bruisers lose full attacks and eat a Combat Reflexes Reach AoO closing back in.",
+    "Solo-boss loop: switch to Circling Mongoose full-attack, stepping 5 ft before each iterative swing for automatic +2 self-flanking on every follow-up hit after the first lands."
+  ],
+  "raw_notes": [
+    "Do not add Vital Strike: Paizo FAQ forbids combining Vital Strike with Spring Attack (full-round action, not the Attack standard action).",
+    "Strict-RAW Spring-Heeled Style +2 attack applies on rounds where you take a move action to move 10+ ft; DPR numbers above omit that +2 on Spring Attack turns to remain strict-RAW conservative.",
+    "Optional upgrade: if your GM allows Weapon Master's Handbook Advanced Weapon Training, trade your Level-9 second Weapon Training group for Armed Bravery to raise all Will saves from +8 to +11."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 12,
+    "computed_saves": {
+      "fort": 8,
+      "ref": 4,
+      "will": 4
+    },
+    "total_cost_gp": 106513,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 40000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "993796c",
+    "verified_at_utc": "2026-12-07T06:04:48Z",
+    "original_book_verified": false
+  }
+}

@@ -1,0 +1,79 @@
+# Fast Bombs Touch-AC Nova (Alchemist 12)
+
+- **Build ID:** `alchemist12_fast_bombs_nova`
+- **Category:** `player_viable` | **Role:** Ranged Touch-AC Striker / AoE Controller
+- **Chassis:** Human Alchemist 12 (CN, Level 12, 20-point buy)
+- **Verification:** Z3 `PROVEN_LEGAL` | Lean 4 `v1.2.0` `True` | AMF No-Gear `True` | `original_book_verified: false`
+- **Wealth:** `101,100 gp` / `108,000 gp` WBL (max single item `36,000 gp`)
+- **Tags:** `alchemist`, `fast-bombs`, `touch-ac`, `twf`, `rapid-shot`, `20-point-buy`
+
+## Concept
+
+20-point-buy Human Alchemist 12 combining Fast Bombs (Level 8 discovery), Rapid Shot, Two-Weapon Fighting, and Improved Two-Weapon Fighting to deliver 5 Touch-AC bombs per full-round action (up to 6 with Boots of Speed) out of a 20-bomb daily pool.
+
+## Ability Scores
+
+| Stat | Base (with Race) | Level Bumps | Gear | Final | Mod |
+|---|---:|---:|---:|---:|---:|
+| **STR** | 10 | +0 | +0 | **10** | `+0` |
+| **DEX** | 16 | +1 | +4 | **21** | `+5` |
+| **CON** | 12 | +0 | +0 | **12** | `+1` |
+| **INT** | 18 | +2 | +6 | **26** | `+8` |
+| **WIS** | 10 | +0 | +0 | **10** | `+0` |
+| **CHA** | 8 | +0 | +0 | **8** | `-1` |
+
+Level-up bumps: level_4: DEX, level_8: INT, level_12: INT.
+
+## Traits
+
+- Reactionary
+- Indomitable Faith
+
+## Feat Progression
+
+| Level | Feat | Purpose |
+|---:|---|---|
+| 1 | `Point-Blank Shot` | +1 attack/damage within 30 ft and ranged prerequisite |
+| 1 | `Precise Shot` | Eliminates -4 penalty throwing bombs into melee |
+| 3 | `Rapid Shot` | +1 bomb per full-attack at full BAB (-2 all attacks) |
+| 5 | `Two-Weapon Fighting` | +1 off-hand bomb with Fast Bombs |
+| 7 | `Improved Initiative` | +4 Initiative to nova before enemy defenses come online |
+| 9 | `Improved Two-Weapon Fighting` | +1 second off-hand bomb (legally gated on BAB +6 at Alchemist 8 and Dex 17) |
+| 11 | `Extra Bombs` | +2 daily bombs (total 22/day at Int 26) |
+
+## Skill Ranks
+
+Craft (alchemy) `12`, Perception `12`, Spellcraft `12`, Stealth `12` (total `48` ranks).
+
+## Gear Loadout
+
+| Slot | Item | Cost (gp) | Notes |
+|---|---|---:|---|
+| `headband` | Headband of Vast Intelligence +6 | 36,000 | Raises Int to 26 (+8) for bomb damage, splash, DC, and daily pool |
+| `belt` | Belt of Incredible Dexterity +4 | 16,000 | Raises Dex to 21 (+5) for Touch AC accuracy and Reflex |
+| `feet` | Boots of Speed | 12,000 | 10 rounds/day free-action Haste (+1 bomb, +1 attack/AC/Ref) |
+| `armor` | +2 Mithral Chain Shirt | 5,100 | +6 AC, Max Dex +6, 0 ACP |
+| `shoulders` | Cloak of Resistance +4 | 16,000 | +4 resistance to all saves |
+| `ring` | Ring of Protection +2 | 8,000 | +2 deflection AC |
+| `neck` | Amulet of Natural Armor +2 | 8,000 | +2 natural armor enhancement |
+
+## Combat Summary
+
+- **Headline Metric:** 5 Touch-AC bombs/round (6 hasted), 6d6+8 direct + 14 splash
+- **Hp:** ~81 avg (8 + 11d8 + 12 Con + 12 FCB; 87 PFS avg)
+- **Ac:** 25 (26 hasted, Touch 17, Flat-Footed 20)
+- **Saves:** Fort +13, Ref +17 (18 hasted), Will +9
+- **Initiative:** +11 (+5 Dex, +4 Improved Initiative, +2 Reactionary)
+- **Daily Bomb Pool:** 22 bombs/day (12 level + 8 Int + 2 Extra Bombs)
+- **Bomb Damage:** 6d6 + 8 (+1 PBS = 30.0 avg direct Touch AC; 14 splash, Ref DC 24 half)
+
+## Tactics
+
+- Key discoveries: Precise Bombs (L2), Frost Bomb or Force Bomb (L4/L6), Fast Bombs (L8), Confusion Bomb (L10), Greater Mutagen (L12).
+- Use 1-2 standard bombs on trash encounters and save 5-6 bomb Fast Bombs + Boots of Speed volleys for high-AC bosses with weak Touch AC.
+
+## Strict-RAW Notes
+
+- Extra bomb dice (5d6 beyond the initial 1d6) never multiply on a critical hit (APG p. 28).
+- Do not stack Targeted Bomb Admixture with splash damage: Targeted Bomb Admixture removes splash completely.
+- Throw Anything adds Int to bomb damage once only.

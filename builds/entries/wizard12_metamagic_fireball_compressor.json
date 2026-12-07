@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "build_id": "wizard12_metamagic_fireball_compressor",
+  "name": "Dual-Trait Metamagic Compressor (Wizard 12)",
+  "category": "player_viable",
+  "role": "Full Arcane Caster / Metamagic Blaster-Controller",
+  "tags": [
+    "wizard",
+    "metamagic",
+    "magical-lineage",
+    "wayang-spellhunter",
+    "fireball",
+    "20-point-buy"
+  ],
+  "summary": "20-point-buy Human Wizard 12 stacking Magical Lineage (-1, Magic trait) and Wayang Spellhunter (-1, Regional trait) on Fireball to cast Empowered Maximized Fireball inside a 6th-level slot, plus a Lesser Metamagic Rod of Quicken for double-cast nova turns.",
+  "level": 12,
+  "race": "Human",
+  "alignment": "N",
+  "class_levels": {
+    "class:wizard": 12
+  },
+  "archetypes": [],
+  "racial_ability_bonuses": {
+    "int": 2
+  },
+  "base_abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 14,
+    "int": 19,
+    "wis": 11,
+    "cha": 8
+  },
+  "level_up_bumps": {
+    "level_4": "int",
+    "level_8": "int",
+    "level_12": "int"
+  },
+  "gear_ability_bonuses": {
+    "int": 6
+  },
+  "traits": [
+    "Magical Lineage",
+    "Wayang Spellhunter"
+  ],
+  "feats_by_level": [
+    {
+      "level": 1,
+      "feat": "Improved Initiative",
+      "purpose": "+4 Initiative to act before enemy casters"
+    },
+    {
+      "level": 1,
+      "feat": "Spell Focus",
+      "purpose": "+1 Save DC (Evocation or Conjuration)"
+    },
+    {
+      "level": 3,
+      "feat": "Greater Spell Focus",
+      "purpose": "+2 total Save DC"
+    },
+    {
+      "level": 5,
+      "feat": "Empower Spell",
+      "purpose": "+50% variable numeric spell effects (+2 slot)"
+    },
+    {
+      "level": 5,
+      "feat": "Spell Penetration",
+      "purpose": "+2 CL vs Spell Resistance (Wizard L5 bonus slot)"
+    },
+    {
+      "level": 7,
+      "feat": "Maximize Spell",
+      "purpose": "Max variable dice (+3 slot)"
+    },
+    {
+      "level": 9,
+      "feat": "Greater Spell Penetration",
+      "purpose": "+4 total CL vs CR 12+ Spell Resistance"
+    },
+    {
+      "level": 10,
+      "feat": "Quicken Spell",
+      "purpose": "Swift-action metamagic option (Wizard L10 bonus slot)"
+    },
+    {
+      "level": 11,
+      "feat": "Persistent Spell",
+      "purpose": "Force targets to roll saving throws twice on control spells"
+    }
+  ],
+  "skill_ranks": {
+    "Spellcraft": 12,
+    "Knowledge (arcana)": 12,
+    "Perception": 12
+  },
+  "items": [
+    {
+      "name": "Headband of Vast Intelligence +6",
+      "slot": "headband",
+      "cost_gp": 36000,
+      "ability_bonuses": {
+        "int": 6
+      },
+      "notes": "Raises Int to 28 (+9 modifier) for Save DC and bonus slots"
+    },
+    {
+      "name": "Metamagic Rod, Quicken, Lesser",
+      "slot": "slotless",
+      "cost_gp": 35000,
+      "notes": "3/day swift-action cast on <= 3rd-level spells (max 1 rod per spell)"
+    },
+    {
+      "name": "Cloak of Resistance +4",
+      "slot": "shoulders",
+      "cost_gp": 16000,
+      "notes": "+4 resistance to all saves"
+    },
+    {
+      "name": "Ring of Protection +2",
+      "slot": "ring",
+      "cost_gp": 8000,
+      "notes": "+2 deflection AC"
+    },
+    {
+      "name": "Amulet of Natural Armor +2",
+      "slot": "neck",
+      "cost_gp": 8000,
+      "notes": "+2 natural armor enhancement"
+    }
+  ],
+  "metamagic_claims": [
+    {
+      "class_id": "class:wizard",
+      "spell_name": "Fireball",
+      "original_level": 3,
+      "metamagic_feats": [
+        "Empower Spell",
+        "Maximize Spell"
+      ],
+      "metamagic_adjustments": [
+        2,
+        3
+      ],
+      "reducer_total": 2,
+      "claimed_effective_slot": 6
+    }
+  ],
+  "single_item_half_wbl_cap": true,
+  "check_amf_no_gear": true,
+  "combat_summary": {
+    "headline_metric": "Empowered Maximized Fireball in 6th slot (+9 packed w/ Rod); DC 27 6th-lvl control",
+    "hp": "~80 avg (6 + 11d6 + 24 Con + 12 FCB; 86 PFS avg)",
+    "ac": "16 base (20 with Mage Armor, 24 with Shield)",
+    "saves": "Fort +10, Ref +10, Will +12",
+    "initiative": "+6 (+2 Dex, +4 Improved Initiative)",
+    "casting_stat": "Int 28 (+9 mod) | Spell Resistance Check: +16 (CL 12 + 4 GSP)",
+    "signature_nova": "Empowered Maximized Fireball (6th slot: 60 + 0.5*10d6 = 77.5 avg AoE) + Quickened 3rd-level spell via Lesser Quicken Rod"
+  },
+  "tactics": [
+    "Open with Persistent Slow or Persistent Glitterdust to lock down enemy action economy, or unleash Empowered Maximized Fireball (6th slot) plus a Lesser Quicken Rod spell on round 1.",
+    "At Level 15 (15 ranks in Spellcraft), add Spell Perfection (Fireball) to legally push total compression even higher."
+  ],
+  "raw_notes": [
+    "Magical Lineage (Magic) and Wayang Spellhunter (Regional) come from different trait categories, so stacking them is legal.",
+    "Paizo FAQ forbids reducing a spell's effective slot below its original spell level, and CRB p. 542 caps usage to 1 metamagic rod per spell.",
+    "Non-Heighten metamagic (Empower, Maximize, Quicken) does not raise the spell's Save DC (Fireball stays a 3rd-level spell for DC purposes)."
+  ],
+  "original_book_verified": false,
+  "verification": {
+    "z3_status": "PROVEN_LEGAL",
+    "lean_kernel_verified": true,
+    "lean_error": null,
+    "amf_no_gear_legal": true,
+    "computed_bab": 6,
+    "computed_saves": {
+      "fort": 4,
+      "ref": 4,
+      "will": 8
+    },
+    "total_cost_gp": 103000,
+    "wbl_cap_gp": 108000,
+    "max_single_item_gp": 36000,
+    "single_item_half_wbl_ok": true,
+    "point_buy_verified": 20,
+    "unsat_axioms": [],
+    "verified_at_commit": "993796c",
+    "verified_at_utc": "2026-12-07T06:04:49Z",
+    "original_book_verified": false
+  }
+}

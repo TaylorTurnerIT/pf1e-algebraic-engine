@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0.0",
+  "original_book_verified": false,
+  "build_count": 4,
+  "builds": [
+    {
+      "build_id": "alchemist12_fast_bombs_nova",
+      "name": "Fast Bombs Touch-AC Nova (Alchemist 12)",
+      "category": "player_viable",
+      "role": "Ranged Touch-AC Striker / AoE Controller",
+      "level": 12,
+      "race": "Human",
+      "alignment": "CN",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "tags": [
+        "alchemist",
+        "fast-bombs",
+        "touch-ac",
+        "twf",
+        "rapid-shot",
+        "20-point-buy"
+      ],
+      "headline_metric": "5 Touch-AC bombs/round (6 hasted), 6d6+8 direct + 14 splash",
+      "entry_path": "builds/entries/alchemist12_fast_bombs_nova.json",
+      "sheet_path": "builds/sheets/alchemist12_fast_bombs_nova.md",
+      "verification": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "total_cost_gp": 101100,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 36000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "993796c",
+        "verified_at_utc": "2026-12-07T06:04:47Z",
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "fighter12_spring_heeled_reach_reaper",
+      "name": "Spring-Heeled Reach Reaper (Fighter 12)",
+      "category": "player_viable",
+      "role": "Mobile Reach Striker / Skirmisher",
+      "level": 12,
+      "race": "Human",
+      "alignment": "NG",
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "tags": [
+        "spring-attack",
+        "spring-heeled-style",
+        "circling-mongoose",
+        "reach",
+        "aoo",
+        "fighter",
+        "20-point-buy"
+      ],
+      "headline_metric": "115.0 mean CR 12 DPR (Reaping + AoO) / 127.7 solo DPR",
+      "entry_path": "builds/entries/fighter12_spring_heeled_reach_reaper.json",
+      "sheet_path": "builds/sheets/fighter12_spring_heeled_reach_reaper.md",
+      "verification": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 12,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "total_cost_gp": 106513,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 40000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "993796c",
+        "verified_at_utc": "2026-12-07T06:04:48Z",
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "wizard12_metamagic_fireball_compressor",
+      "name": "Dual-Trait Metamagic Compressor (Wizard 12)",
+      "category": "player_viable",
+      "role": "Full Arcane Caster / Metamagic Blaster-Controller",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:wizard": 12
+      },
+      "tags": [
+        "wizard",
+        "metamagic",
+        "magical-lineage",
+        "wayang-spellhunter",
+        "fireball",
+        "20-point-buy"
+      ],
+      "headline_metric": "Empowered Maximized Fireball in 6th slot (+9 packed w/ Rod); DC 27 6th-lvl control",
+      "entry_path": "builds/entries/wizard12_metamagic_fireball_compressor.json",
+      "sheet_path": "builds/sheets/wizard12_metamagic_fireball_compressor.md",
+      "verification": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": true,
+        "computed_bab": 6,
+        "computed_saves": {
+          "fort": 4,
+          "ref": 4,
+          "will": 8
+        },
+        "total_cost_gp": 103000,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 36000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 20,
+        "unsat_axioms": [],
+        "verified_at_commit": "993796c",
+        "verified_at_utc": "2026-12-07T06:04:49Z",
+        "original_book_verified": false
+      }
+    },
+    {
+      "build_id": "l12_11class_franken_save_dip",
+      "name": "11-Class Lawful Good Save Dip Monster (L12)",
+      "category": "legal_raw_extreme",
+      "role": "Save-Immunity RAW Benchmark (CEGAR T04)",
+      "level": 12,
+      "race": "Human",
+      "alignment": "LG",
+      "class_levels": {
+        "class:paladin": 2,
+        "class:monk": 1,
+        "class:warpriest": 1,
+        "class:inquisitor": 1,
+        "class:cleric": 1,
+        "class:ranger": 1,
+        "class:slayer": 1,
+        "class:brawler": 1,
+        "class:gunslinger": 1,
+        "class:vigilante": 1,
+        "class:magus": 1
+      },
+      "tags": [
+        "legal-raw-extreme",
+        "multiclass-dips",
+        "saving-throws",
+        "divine-grace",
+        "fractional-saves-comparison",
+        "cegar-t04"
+      ],
+      "headline_metric": "+96 combined saves (Fort +37 / Ref +28 / Will +31) | +69 Fractional",
+      "entry_path": "builds/entries/l12_11class_franken_save_dip.json",
+      "sheet_path": "builds/sheets/l12_11class_franken_save_dip.md",
+      "verification": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "lean_error": null,
+        "amf_no_gear_legal": null,
+        "computed_bab": 6,
+        "computed_saves": {
+          "fort": 21,
+          "ref": 12,
+          "will": 15
+        },
+        "total_cost_gp": 61000,
+        "wbl_cap_gp": 108000,
+        "max_single_item_gp": 36000,
+        "single_item_half_wbl_ok": true,
+        "point_buy_verified": 32,
+        "unsat_axioms": [],
+        "verified_at_commit": "993796c",
+        "verified_at_utc": "2026-12-07T06:04:50Z",
+        "original_book_verified": false
+      }
+    }
+  ]
+}
