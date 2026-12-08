@@ -1,0 +1,7160 @@
+{
+  "schema_version": "1.0.0",
+  "original_book_verified": false,
+  "origin_and_methodology": {
+    "source_guide": "Bench-Pressing: Character Creation by the Numbers (RPG Willikers, Sept 2015; 2017 & 2021 community spreadsheet updates)",
+    "underlying_data": "Paizo Bestiary Table 1-1 (Monster Statistics by CR) + early Bestiary 1-4 averages (later expanded to Bestiaries 1-6)",
+    "color_bands": {
+      "RED": "<50% success / below Orange floor (dangerous in any core defense)",
+      "ORANGE": "~50% success baseline (d20 roll 11+); viable floor for secondary stats and poor saves",
+      "GREEN": "~70% success proficient target (d20 roll 7+); target for primary offense and solid defenses",
+      "BLUE": "~90%+ ceiling (d20 roll 3+ / enemy needs 19+); diminishing returns warning \u2014 stop investing here"
+    }
+  },
+  "seven_empirical_flaws_in_classical_benchpressing": [
+    {
+      "id": "BP-FLAW-1",
+      "title": "Universal Metric Blindness (No Role Exemptions)",
+      "evidence": "Grading a Wizard/Witch/Illusionist on melee Attack Bonus & EDV or a Fighter on Spell Save DC generates meaningless Red flags and punishes non-damage battlefield controllers."
+    },
+    {
+      "id": "BP-FLAW-2",
+      "title": "Monster Fortitude vs. Reflex/Will Asymmetry Hidden by Single Good/Poor Save",
+      "evidence": "Across 3,658 Bestiary creatures, Reflex is actually the lowest monster save from CR 5-20 (CR 12: Fort 13.0 / Ref 10.0 / Will 12.0; CR 20: Fort 23.0 / Ref 17.0 / Will 21.0). Fortitude exceeds Reflex by +6.0 at CR 20, while Will rises close to Fortitude."
+    },
+    {
+      "id": "BP-FLAW-3",
+      "title": "Table 1-1 vs. Real Printed Bestiary Drift",
+      "evidence": "At CR 12 (n=150), actual printed Bestiary median AC is 26.0 (-1.0 vs Table 1-1's 27) and median Will is 12.0 (+1.0 vs Table 1-1's 11). Classical Table 1-1 slightly overstates CR 12 AC targets and understates monster Fort/Will spread."
+    },
+    {
+      "id": "BP-FLAW-4",
+      "title": "Flat Touch AC Ignored Across CR 1-20",
+      "evidence": "Monster Normal AC climbs from 14.0 (CR 1) to 36.0 (CR 20), while Monster Touch AC stays nearly flat (12.0 -> 14.0). Touch-targeting builds (Alchemist Bombs, Kineticists, Ray casters) follow a completely different accuracy curve."
+    },
+    {
+      "id": "BP-FLAW-5",
+      "title": "No Formal Over-Invested / Abandoned Defense Imbalance Guard",
+      "evidence": "Classical spreadsheets color cells independently without flagging 'Glass Fortress' builds that push AC or Fort into Blue while leaving Will or Touch AC in Red, and give zero WBL-reallocation advice."
+    },
+    {
+      "id": "BP-FLAW-6",
+      "title": "Single-Round EDV Blindness to Adventuring-Day Attrition",
+      "evidence": "Bench-Pressing evaluates 1-round nova output, grading a Fast Bombs Alchemist Blue/Green even when 18 daily bombs burn out in 3 rounds (39.3 Normal Day PI / UNDERPOWERED_TRAP in 3-regime scoring)."
+    },
+    {
+      "id": "BP-FLAW-7",
+      "title": "Ignores Concealment, Mirror Image, and Action-Denial Defenses",
+      "evidence": "A Level 12 Wizard with AC 20 (Red) plus Mirror Image and Displacement (50% miss chance, ~+7 AC equivalence) survives far better than a bare AC 27 fighter with +6 Will."
+    }
+  ],
+  "ap_context": {
+    "total_ap_statblocks": 2983,
+    "baseline_bestiaries_1_6_will_vs_fort_note": "Adventure Path corpora contain substantially more classed humanoids and NPCs than raw Bestiaries, shifting Will saves, AC, and Touch AC distributions relative to Table 1-1."
+  },
+  "cr_1_to_20_audit": {
+    "1": {
+      "cr": 1,
+      "sample_size": 191,
+      "bestiary_medians": {
+        "ac": 14.0,
+        "ac_p75": 15.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 12.0,
+        "hp": 13.0,
+        "hp_p75": 16.0,
+        "fort": 4.0,
+        "ref": 4.0,
+        "will": 1.0,
+        "fort_minus_will_gap": 3.0,
+        "fort_minus_ref_gap": 0.0,
+        "cmd": 13.0,
+        "init": 2.0,
+        "sr_prevalence_pct": 6.8,
+        "sr_median_when_present": 12.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 2.0,
+        "hp_empirical_minus_t11": -2.0,
+        "fort_empirical_minus_t11_good": 0.0,
+        "will_empirical_minus_t11_poor": 0.0,
+        "ref_empirical_minus_t11_poor": 3.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 3.2,
+          "green": 4.5,
+          "blue": 6.5
+        },
+        "ac": {
+          "orange": 13.0,
+          "green": 17.0,
+          "blue": 21.0
+        },
+        "touch_ac": {
+          "orange": 1.0,
+          "green": 5.0,
+          "blue": 9.0
+        },
+        "fort": {
+          "orange": 2,
+          "green": 6,
+          "blue": 10
+        },
+        "ref": {
+          "orange": 1,
+          "green": 5,
+          "blue": 9
+        },
+        "will": {
+          "orange": 2,
+          "green": 6,
+          "blue": 10
+        },
+        "hp": {
+          "orange": 9.0,
+          "green": 13.0,
+          "blue": 19.0
+        },
+        "initiative": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 12.0,
+          "green": 16.0,
+          "blue": 20.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 2,
+          "green": 6,
+          "blue": 10
+        },
+        "edv": {
+          "orange": 3.8,
+          "green": 5.2,
+          "blue": 7.5
+        },
+        "ac_avg_monster": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "ac_brute_peak": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "save_vs_primary_dc": {
+          "orange": 2,
+          "green": 6,
+          "blue": 10
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        }
+      },
+      "p75_fort": 5.0,
+      "p75_will": 3.0
+    },
+    "2": {
+      "cr": 2,
+      "sample_size": 271,
+      "bestiary_medians": {
+        "ac": 15.0,
+        "ac_p75": 16.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 13.0,
+        "hp": 19.0,
+        "hp_p75": 22.0,
+        "fort": 4.0,
+        "ref": 4.0,
+        "will": 2.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 0.0,
+        "cmd": 15.0,
+        "init": 2.0,
+        "sr_prevalence_pct": 8.5,
+        "sr_median_when_present": 13.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 1.0,
+        "hp_empirical_minus_t11": -1.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 3.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 4.8,
+          "green": 6.6,
+          "blue": 9.5
+        },
+        "ac": {
+          "orange": 14.0,
+          "green": 18.0,
+          "blue": 22.0
+        },
+        "touch_ac": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "fort": {
+          "orange": 3,
+          "green": 7,
+          "blue": 11
+        },
+        "ref": {
+          "orange": 2,
+          "green": 6,
+          "blue": 10
+        },
+        "will": {
+          "orange": 3,
+          "green": 7,
+          "blue": 11
+        },
+        "hp": {
+          "orange": 14.0,
+          "green": 19.0,
+          "blue": 28.0
+        },
+        "initiative": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 13.0,
+          "green": 17.0,
+          "blue": 21.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "edv": {
+          "orange": 5.0,
+          "green": 7.0,
+          "blue": 10.0
+        },
+        "ac_avg_monster": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "ac_brute_peak": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "save_vs_primary_dc": {
+          "orange": 3,
+          "green": 7,
+          "blue": 11
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        }
+      },
+      "p75_fort": 5.0,
+      "p75_will": 4.0
+    },
+    "3": {
+      "cr": 3,
+      "sample_size": 258,
+      "bestiary_medians": {
+        "ac": 15.0,
+        "ac_p75": 17.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 13.0,
+        "hp": 30.0,
+        "hp_p75": 32.0,
+        "fort": 5.0,
+        "ref": 5.0,
+        "will": 3.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 0.0,
+        "cmd": 18.0,
+        "init": 3.0,
+        "sr_prevalence_pct": 5.8,
+        "sr_median_when_present": 14.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": 0.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 3.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 7.5,
+          "green": 10.5,
+          "blue": 15.0
+        },
+        "ac": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "touch_ac": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "fort": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "ref": {
+          "orange": 3,
+          "green": 7,
+          "blue": 11
+        },
+        "will": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "hp": {
+          "orange": 18.0,
+          "green": 25.0,
+          "blue": 36.0
+        },
+        "initiative": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 14.0,
+          "green": 18.0,
+          "blue": 22.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "edv": {
+          "orange": 7.5,
+          "green": 10.5,
+          "blue": 15.0
+        },
+        "ac_avg_monster": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "ac_brute_peak": {
+          "orange": 18,
+          "green": 22,
+          "blue": 26
+        },
+        "save_vs_primary_dc": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        }
+      },
+      "p75_fort": 7.0,
+      "p75_will": 5.0
+    },
+    "4": {
+      "cr": 4,
+      "sample_size": 257,
+      "bestiary_medians": {
+        "ac": 17.0,
+        "ac_p75": 18.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 15.0,
+        "hp": 39.0,
+        "hp_p75": 42.0,
+        "fort": 6.0,
+        "ref": 5.0,
+        "will": 5.0,
+        "fort_minus_will_gap": 1.0,
+        "fort_minus_ref_gap": 1.0,
+        "cmd": 19.0,
+        "init": 3.0,
+        "sr_prevalence_pct": 17.9,
+        "sr_median_when_present": 15.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -1.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 2.0,
+        "ref_empirical_minus_t11_poor": 2.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 7.0,
+          "green": 11.0,
+          "blue": 15.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 9.8,
+          "green": 13.6,
+          "blue": 19.5
+        },
+        "ac": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "touch_ac": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "fort": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "ref": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "will": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "hp": {
+          "orange": 22.0,
+          "green": 30.0,
+          "blue": 44.0
+        },
+        "initiative": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 17.0,
+          "green": 21.0,
+          "blue": 25.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "edv": {
+          "orange": 10.0,
+          "green": 14.0,
+          "blue": 20.0
+        },
+        "ac_avg_monster": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "ac_brute_peak": {
+          "orange": 19,
+          "green": 23,
+          "blue": 27
+        },
+        "save_vs_primary_dc": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 18,
+          "green": 22,
+          "blue": 26
+        }
+      },
+      "p75_fort": 7.0,
+      "p75_will": 6.0
+    },
+    "5": {
+      "cr": 5,
+      "sample_size": 250,
+      "bestiary_medians": {
+        "ac": 18.0,
+        "ac_p75": 19.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 16.0,
+        "hp": 52.0,
+        "hp_p75": 57.0,
+        "fort": 7.0,
+        "ref": 6.0,
+        "will": 5.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 1.0,
+        "cmd": 22.0,
+        "init": 3.0,
+        "sr_prevalence_pct": 14.0,
+        "sr_median_when_present": 16.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -3.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 2.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 8.0,
+          "green": 12.0,
+          "blue": 16.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 13.0,
+          "green": 18.2,
+          "blue": 26.0
+        },
+        "ac": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        },
+        "touch_ac": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "fort": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "ref": {
+          "orange": 4,
+          "green": 8,
+          "blue": 12
+        },
+        "will": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "hp": {
+          "orange": 27.0,
+          "green": 38.0,
+          "blue": 55.0
+        },
+        "initiative": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 17.0,
+          "green": 21.0,
+          "blue": 25.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "edv": {
+          "orange": 13.8,
+          "green": 19.2,
+          "blue": 27.5
+        },
+        "ac_avg_monster": {
+          "orange": 18,
+          "green": 22,
+          "blue": 26
+        },
+        "ac_brute_peak": {
+          "orange": 21,
+          "green": 25,
+          "blue": 29
+        },
+        "save_vs_primary_dc": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 19,
+          "green": 23,
+          "blue": 27
+        }
+      },
+      "p75_fort": 8.0,
+      "p75_will": 7.0
+    },
+    "6": {
+      "cr": 6,
+      "sample_size": 233,
+      "bestiary_medians": {
+        "ac": 19.0,
+        "ac_p75": 20.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 16.0,
+        "hp": 67.0,
+        "hp_p75": 75.0,
+        "fort": 8.0,
+        "ref": 6.0,
+        "will": 6.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 23.0,
+        "init": 4.0,
+        "sr_prevalence_pct": 20.2,
+        "sr_median_when_present": 17.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -3.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 9.0,
+          "green": 13.0,
+          "blue": 17.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 16.8,
+          "green": 23.4,
+          "blue": 33.5
+        },
+        "ac": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "touch_ac": {
+          "orange": 7.0,
+          "green": 11.0,
+          "blue": 15.0
+        },
+        "fort": {
+          "orange": 6,
+          "green": 10,
+          "blue": 14
+        },
+        "ref": {
+          "orange": 5,
+          "green": 9,
+          "blue": 13
+        },
+        "will": {
+          "orange": 6,
+          "green": 10,
+          "blue": 14
+        },
+        "hp": {
+          "orange": 34.0,
+          "green": 48.0,
+          "blue": 69.0
+        },
+        "initiative": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 17.0,
+          "green": 21.0,
+          "blue": 25.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 17.0,
+          "green": 21.0,
+          "blue": 25.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 9,
+          "green": 13,
+          "blue": 17
+        },
+        "edv": {
+          "orange": 17.5,
+          "green": 24.5,
+          "blue": 35.0
+        },
+        "ac_avg_monster": {
+          "orange": 20,
+          "green": 24,
+          "blue": 28
+        },
+        "ac_brute_peak": {
+          "orange": 23,
+          "green": 27,
+          "blue": 31
+        },
+        "save_vs_primary_dc": {
+          "orange": 6,
+          "green": 10,
+          "blue": 14
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 20,
+          "green": 24,
+          "blue": 28
+        }
+      },
+      "p75_fort": 9.0,
+      "p75_will": 8.0
+    },
+    "7": {
+      "cr": 7,
+      "sample_size": 231,
+      "bestiary_medians": {
+        "ac": 20.0,
+        "ac_p75": 21.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 17.0,
+        "hp": 84.0,
+        "hp_p75": 85.0,
+        "fort": 9.0,
+        "ref": 7.0,
+        "will": 7.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 26.0,
+        "init": 5.0,
+        "sr_prevalence_pct": 19.5,
+        "sr_median_when_present": 18.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -1.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 10.0,
+          "green": 14.0,
+          "blue": 18.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 21.0,
+          "green": 29.4,
+          "blue": 42.0
+        },
+        "ac": {
+          "orange": 21.0,
+          "green": 25.0,
+          "blue": 29.0
+        },
+        "touch_ac": {
+          "orange": 8.0,
+          "green": 12.0,
+          "blue": 16.0
+        },
+        "fort": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "ref": {
+          "orange": 6,
+          "green": 10,
+          "blue": 14
+        },
+        "will": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "hp": {
+          "orange": 40.0,
+          "green": 57.0,
+          "blue": 82.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "edv": {
+          "orange": 21.2,
+          "green": 29.7,
+          "blue": 42.5
+        },
+        "ac_avg_monster": {
+          "orange": 21,
+          "green": 25,
+          "blue": 29
+        },
+        "ac_brute_peak": {
+          "orange": 24,
+          "green": 28,
+          "blue": 32
+        },
+        "save_vs_primary_dc": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 21,
+          "green": 25,
+          "blue": 29
+        }
+      },
+      "p75_fort": 10.0,
+      "p75_will": 9.0
+    },
+    "8": {
+      "cr": 8,
+      "sample_size": 213,
+      "bestiary_medians": {
+        "ac": 21.0,
+        "ac_p75": 22.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 18.0,
+        "hp": 95.0,
+        "hp_p75": 104.0,
+        "fort": 9.0,
+        "ref": 8.0,
+        "will": 8.0,
+        "fort_minus_will_gap": 1.0,
+        "fort_minus_ref_gap": 1.0,
+        "cmd": 27.0,
+        "init": 5.0,
+        "sr_prevalence_pct": 22.5,
+        "sr_median_when_present": 19.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -5.0,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 11.0,
+          "green": 15.0,
+          "blue": 19.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 23.8,
+          "green": 33.2,
+          "blue": 47.5
+        },
+        "ac": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        },
+        "touch_ac": {
+          "orange": 9.0,
+          "green": 13.0,
+          "blue": 17.0
+        },
+        "fort": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "ref": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "will": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "hp": {
+          "orange": 47.0,
+          "green": 66.0,
+          "blue": 96.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "edv": {
+          "orange": 25.0,
+          "green": 35.0,
+          "blue": 50.0
+        },
+        "ac_avg_monster": {
+          "orange": 22,
+          "green": 26,
+          "blue": 30
+        },
+        "ac_brute_peak": {
+          "orange": 26,
+          "green": 30,
+          "blue": 34
+        },
+        "save_vs_primary_dc": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 18,
+          "green": 22,
+          "blue": 26
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 22,
+          "green": 26,
+          "blue": 30
+        }
+      },
+      "p75_fort": 11.0,
+      "p75_will": 10.0
+    },
+    "9": {
+      "cr": 9,
+      "sample_size": 188,
+      "bestiary_medians": {
+        "ac": 23.0,
+        "ac_p75": 24.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 19.0,
+        "hp": 114.0,
+        "hp_p75": 119.0,
+        "fort": 11.0,
+        "ref": 9.0,
+        "will": 8.0,
+        "fort_minus_will_gap": 3.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 30.0,
+        "init": 5.0,
+        "sr_prevalence_pct": 19.7,
+        "sr_median_when_present": 20.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -1.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 0.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 13.0,
+          "green": 17.0,
+          "blue": 21.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 28.5,
+          "green": 39.9,
+          "blue": 57.0
+        },
+        "ac": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "touch_ac": {
+          "orange": 10.0,
+          "green": 14.0,
+          "blue": 18.0
+        },
+        "fort": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "ref": {
+          "orange": 7,
+          "green": 11,
+          "blue": 15
+        },
+        "will": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "hp": {
+          "orange": 54.0,
+          "green": 76.0,
+          "blue": 110.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "edv": {
+          "orange": 28.8,
+          "green": 40.2,
+          "blue": 57.5
+        },
+        "ac_avg_monster": {
+          "orange": 24,
+          "green": 28,
+          "blue": 32
+        },
+        "ac_brute_peak": {
+          "orange": 28,
+          "green": 32,
+          "blue": 36
+        },
+        "save_vs_primary_dc": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 19,
+          "green": 23,
+          "blue": 27
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 23,
+          "green": 27,
+          "blue": 31
+        }
+      },
+      "p75_fort": 12.0,
+      "p75_will": 10.0
+    },
+    "10": {
+      "cr": 10,
+      "sample_size": 172,
+      "bestiary_medians": {
+        "ac": 24.0,
+        "ac_p75": 25.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 20.0,
+        "hp": 126.0,
+        "hp_p75": 135.2,
+        "fort": 11.0,
+        "ref": 9.0,
+        "will": 9.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 31.0,
+        "init": 5.0,
+        "sr_prevalence_pct": 30.2,
+        "sr_median_when_present": 21.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -4.0,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 0.0,
+        "ref_empirical_minus_t11_poor": 0.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 14.0,
+          "green": 18.0,
+          "blue": 22.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 31.5,
+          "green": 44.1,
+          "blue": 63.0
+        },
+        "ac": {
+          "orange": 25.0,
+          "green": 29.0,
+          "blue": 33.0
+        },
+        "touch_ac": {
+          "orange": 11.0,
+          "green": 15.0,
+          "blue": 19.0
+        },
+        "fort": {
+          "orange": 9,
+          "green": 13,
+          "blue": 17
+        },
+        "ref": {
+          "orange": 8,
+          "green": 12,
+          "blue": 16
+        },
+        "will": {
+          "orange": 9,
+          "green": 13,
+          "blue": 17
+        },
+        "hp": {
+          "orange": 61.0,
+          "green": 86.0,
+          "blue": 124.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "edv": {
+          "orange": 32.5,
+          "green": 45.5,
+          "blue": 65.0
+        },
+        "ac_avg_monster": {
+          "orange": 25,
+          "green": 29,
+          "blue": 33
+        },
+        "ac_brute_peak": {
+          "orange": 29,
+          "green": 33,
+          "blue": 37
+        },
+        "save_vs_primary_dc": {
+          "orange": 9,
+          "green": 13,
+          "blue": 17
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 20,
+          "green": 24,
+          "blue": 28
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 24,
+          "green": 28,
+          "blue": 32
+        }
+      },
+      "p75_fort": 13.0,
+      "p75_will": 12.0
+    },
+    "11": {
+      "cr": 11,
+      "sample_size": 149,
+      "bestiary_medians": {
+        "ac": 25.0,
+        "ac_p75": 26.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 20.0,
+        "hp": 144.0,
+        "hp_p75": 152.0,
+        "fort": 12.0,
+        "ref": 11.0,
+        "will": 10.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 1.0,
+        "cmd": 33.0,
+        "init": 6.0,
+        "sr_prevalence_pct": 27.5,
+        "sr_median_when_present": 22.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -1.0,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 0.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 36.0,
+          "green": 50.4,
+          "blue": 72.0
+        },
+        "ac": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        },
+        "touch_ac": {
+          "orange": 12.0,
+          "green": 16.0,
+          "blue": 20.0
+        },
+        "fort": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "ref": {
+          "orange": 9,
+          "green": 13,
+          "blue": 17
+        },
+        "will": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "hp": {
+          "orange": 68.0,
+          "green": 95.0,
+          "blue": 138.0
+        },
+        "initiative": {
+          "orange": 6.0,
+          "green": 10.0,
+          "blue": 14.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 21.0,
+          "green": 25.0,
+          "blue": 29.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 23.0,
+          "green": 27.0,
+          "blue": 31.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "edv": {
+          "orange": 36.2,
+          "green": 50.8,
+          "blue": 72.5
+        },
+        "ac_avg_monster": {
+          "orange": 26,
+          "green": 30,
+          "blue": 34
+        },
+        "ac_brute_peak": {
+          "orange": 30,
+          "green": 34,
+          "blue": 38
+        },
+        "save_vs_primary_dc": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 21,
+          "green": 25,
+          "blue": 29
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 25,
+          "green": 29,
+          "blue": 33
+        }
+      },
+      "p75_fort": 14.0,
+      "p75_will": 12.0
+    },
+    "12": {
+      "cr": 12,
+      "sample_size": 150,
+      "bestiary_medians": {
+        "ac": 26.0,
+        "ac_p75": 27.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 22.0,
+        "hp": 157.5,
+        "hp_p75": 168.0,
+        "fort": 13.0,
+        "ref": 10.0,
+        "will": 12.0,
+        "fort_minus_will_gap": 1.0,
+        "fort_minus_ref_gap": 3.0,
+        "cmd": 34.5,
+        "init": 5.0,
+        "sr_prevalence_pct": 33.3,
+        "sr_median_when_present": 23.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": -1.0,
+        "hp_empirical_minus_t11": -2.5,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": -1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 39.4,
+          "green": 55.1,
+          "blue": 78.8
+        },
+        "ac": {
+          "orange": 27.0,
+          "green": 31.0,
+          "blue": 35.0
+        },
+        "touch_ac": {
+          "orange": 13.0,
+          "green": 17.0,
+          "blue": 21.0
+        },
+        "fort": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "ref": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "will": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "hp": {
+          "orange": 76.0,
+          "green": 106.0,
+          "blue": 154.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 23.0,
+          "green": 27.0,
+          "blue": 31.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 21.0,
+          "green": 25.0,
+          "blue": 29.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "edv": {
+          "orange": 40.0,
+          "green": 56.0,
+          "blue": 80.0
+        },
+        "ac_avg_monster": {
+          "orange": 27,
+          "green": 31,
+          "blue": 35
+        },
+        "ac_brute_peak": {
+          "orange": 31,
+          "green": 35,
+          "blue": 39
+        },
+        "save_vs_primary_dc": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 22,
+          "green": 26,
+          "blue": 30
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 26,
+          "green": 30,
+          "blue": 34
+        }
+      },
+      "p75_fort": 15.0,
+      "p75_will": 14.0
+    },
+    "13": {
+      "cr": 13,
+      "sample_size": 114,
+      "bestiary_medians": {
+        "ac": 28.0,
+        "ac_p75": 28.0,
+        "touch_ac": 12.0,
+        "flat_footed_ac": 24.0,
+        "hp": 175.0,
+        "hp_p75": 184.0,
+        "fort": 15.0,
+        "ref": 11.0,
+        "will": 11.5,
+        "fort_minus_will_gap": 3.5,
+        "fort_minus_ref_gap": 4.0,
+        "cmd": 37.0,
+        "init": 5.0,
+        "sr_prevalence_pct": 34.2,
+        "sr_median_when_present": 24.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -5.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": -0.5,
+        "ref_empirical_minus_t11_poor": -1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        },
+        "touch_attack_bonus": {
+          "orange": 2.0,
+          "green": 6.0,
+          "blue": 10.0
+        },
+        "edv": {
+          "orange": 43.8,
+          "green": 61.2,
+          "blue": 87.5
+        },
+        "ac": {
+          "orange": 28.0,
+          "green": 32.0,
+          "blue": 36.0
+        },
+        "touch_ac": {
+          "orange": 14.0,
+          "green": 18.0,
+          "blue": 22.0
+        },
+        "fort": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "ref": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "will": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "hp": {
+          "orange": 81.0,
+          "green": 114.0,
+          "blue": 165.0
+        },
+        "initiative": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 22.5,
+          "green": 26.5,
+          "blue": 30.5
+        },
+        "spell_dc_vs_ref": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 18,
+          "green": 22,
+          "blue": 26
+        },
+        "edv": {
+          "orange": 45.0,
+          "green": 63.0,
+          "blue": 90.0
+        },
+        "ac_avg_monster": {
+          "orange": 28,
+          "green": 32,
+          "blue": 36
+        },
+        "ac_brute_peak": {
+          "orange": 33,
+          "green": 37,
+          "blue": 41
+        },
+        "save_vs_primary_dc": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 23,
+          "green": 27,
+          "blue": 31
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 27,
+          "green": 31,
+          "blue": 35
+        }
+      },
+      "p75_fort": 16.0,
+      "p75_will": 14.8
+    },
+    "14": {
+      "cr": 14,
+      "sample_size": 107,
+      "bestiary_medians": {
+        "ac": 29.0,
+        "ac_p75": 30.0,
+        "touch_ac": 14.0,
+        "flat_footed_ac": 24.0,
+        "hp": 200.0,
+        "hp_p75": 205.0,
+        "fort": 15.0,
+        "ref": 13.0,
+        "will": 13.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 39.0,
+        "init": 7.0,
+        "sr_prevalence_pct": 46.7,
+        "sr_median_when_present": 25.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": 0.0,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        },
+        "touch_attack_bonus": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "edv": {
+          "orange": 50.0,
+          "green": 70.0,
+          "blue": 100.0
+        },
+        "ac": {
+          "orange": 30.0,
+          "green": 34.0,
+          "blue": 38.0
+        },
+        "touch_ac": {
+          "orange": 15.0,
+          "green": 19.0,
+          "blue": 23.0
+        },
+        "fort": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "ref": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "will": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "hp": {
+          "orange": 94.0,
+          "green": 133.0,
+          "blue": 192.0
+        },
+        "initiative": {
+          "orange": 7.0,
+          "green": 11.0,
+          "blue": 15.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 19,
+          "green": 23,
+          "blue": 27
+        },
+        "edv": {
+          "orange": 50.0,
+          "green": 70.0,
+          "blue": 100.0
+        },
+        "ac_avg_monster": {
+          "orange": 30,
+          "green": 34,
+          "blue": 38
+        },
+        "ac_brute_peak": {
+          "orange": 34,
+          "green": 38,
+          "blue": 42
+        },
+        "save_vs_primary_dc": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 23,
+          "green": 27,
+          "blue": 31
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 28,
+          "green": 32,
+          "blue": 36
+        }
+      },
+      "p75_fort": 17.0,
+      "p75_will": 16.0
+    },
+    "15": {
+      "cr": 15,
+      "sample_size": 128,
+      "bestiary_medians": {
+        "ac": 30.0,
+        "ac_p75": 31.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 25.0,
+        "hp": 215.0,
+        "hp_p75": 230.0,
+        "fort": 17.0,
+        "ref": 13.0,
+        "will": 14.0,
+        "fort_minus_will_gap": 3.0,
+        "fort_minus_ref_gap": 4.0,
+        "cmd": 42.0,
+        "init": 7.0,
+        "sr_prevalence_pct": 58.6,
+        "sr_median_when_present": 26.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -5.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": 0.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 53.8,
+          "green": 75.2,
+          "blue": 107.5
+        },
+        "ac": {
+          "orange": 30.0,
+          "green": 34.0,
+          "blue": 38.0
+        },
+        "touch_ac": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "fort": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "ref": {
+          "orange": 12,
+          "green": 16,
+          "blue": 20
+        },
+        "will": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "hp": {
+          "orange": 101.0,
+          "green": 142.0,
+          "blue": 206.0
+        },
+        "initiative": {
+          "orange": 7.0,
+          "green": 11.0,
+          "blue": 15.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 25.0,
+          "green": 29.0,
+          "blue": 33.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 28.0,
+          "green": 32.0,
+          "blue": 36.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 20,
+          "green": 24,
+          "blue": 28
+        },
+        "edv": {
+          "orange": 55.0,
+          "green": 77.0,
+          "blue": 110.0
+        },
+        "ac_avg_monster": {
+          "orange": 30,
+          "green": 34,
+          "blue": 38
+        },
+        "ac_brute_peak": {
+          "orange": 35,
+          "green": 39,
+          "blue": 43
+        },
+        "save_vs_primary_dc": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 24,
+          "green": 28,
+          "blue": 32
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 29,
+          "green": 33,
+          "blue": 37
+        }
+      },
+      "p75_fort": 18.0,
+      "p75_will": 17.2
+    },
+    "16": {
+      "cr": 16,
+      "sample_size": 97,
+      "bestiary_medians": {
+        "ac": 31.0,
+        "ac_p75": 32.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 27.0,
+        "hp": 241.0,
+        "hp_p75": 250.0,
+        "fort": 17.0,
+        "ref": 13.0,
+        "will": 15.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 4.0,
+        "cmd": 42.0,
+        "init": 6.0,
+        "sr_prevalence_pct": 50.5,
+        "sr_median_when_present": 27.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": 1.0,
+        "fort_empirical_minus_t11_good": -2.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": -1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 21.0,
+          "green": 25.0,
+          "blue": 29.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 60.2,
+          "green": 84.3,
+          "blue": 120.5
+        },
+        "ac": {
+          "orange": 32.0,
+          "green": 36.0,
+          "blue": 40.0
+        },
+        "touch_ac": {
+          "orange": 17.0,
+          "green": 21.0,
+          "blue": 25.0
+        },
+        "fort": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "ref": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "will": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "hp": {
+          "orange": 115.0,
+          "green": 162.0,
+          "blue": 234.0
+        },
+        "initiative": {
+          "orange": 6.0,
+          "green": 10.0,
+          "blue": 14.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 28.0,
+          "green": 32.0,
+          "blue": 36.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 21,
+          "green": 25,
+          "blue": 29
+        },
+        "edv": {
+          "orange": 60.0,
+          "green": 84.0,
+          "blue": 120.0
+        },
+        "ac_avg_monster": {
+          "orange": 32,
+          "green": 36,
+          "blue": 40
+        },
+        "ac_brute_peak": {
+          "orange": 37,
+          "green": 41,
+          "blue": 45
+        },
+        "save_vs_primary_dc": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 25,
+          "green": 29,
+          "blue": 33
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 30,
+          "green": 34,
+          "blue": 38
+        }
+      },
+      "p75_fort": 19.0,
+      "p75_will": 18.0
+    },
+    "17": {
+      "cr": 17,
+      "sample_size": 71,
+      "bestiary_medians": {
+        "ac": 32.0,
+        "ac_p75": 33.0,
+        "touch_ac": 14.0,
+        "flat_footed_ac": 27.0,
+        "hp": 270.0,
+        "hp_p75": 281.0,
+        "fort": 19.0,
+        "ref": 13.0,
+        "will": 16.0,
+        "fort_minus_will_gap": 3.0,
+        "fort_minus_ref_gap": 6.0,
+        "cmd": 46.0,
+        "init": 6.0,
+        "sr_prevalence_pct": 52.1,
+        "sr_median_when_present": 28.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": 0.0,
+        "fort_empirical_minus_t11_good": -1.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": -2.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 22.0,
+          "green": 26.0,
+          "blue": 30.0
+        },
+        "touch_attack_bonus": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "edv": {
+          "orange": 67.5,
+          "green": 94.5,
+          "blue": 135.0
+        },
+        "ac": {
+          "orange": 33.0,
+          "green": 37.0,
+          "blue": 41.0
+        },
+        "touch_ac": {
+          "orange": 18.0,
+          "green": 22.0,
+          "blue": 26.0
+        },
+        "fort": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "ref": {
+          "orange": 13,
+          "green": 17,
+          "blue": 21
+        },
+        "will": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "hp": {
+          "orange": 128.0,
+          "green": 180.0,
+          "blue": 261.0
+        },
+        "initiative": {
+          "orange": 6.0,
+          "green": 10.0,
+          "blue": 14.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 27.0,
+          "green": 31.0,
+          "blue": 35.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 30.0,
+          "green": 34.0,
+          "blue": 38.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 22,
+          "green": 26,
+          "blue": 30
+        },
+        "edv": {
+          "orange": 67.5,
+          "green": 94.5,
+          "blue": 135.0
+        },
+        "ac_avg_monster": {
+          "orange": 33,
+          "green": 37,
+          "blue": 41
+        },
+        "ac_brute_peak": {
+          "orange": 38,
+          "green": 42,
+          "blue": 46
+        },
+        "save_vs_primary_dc": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 26,
+          "green": 30,
+          "blue": 34
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 31,
+          "green": 35,
+          "blue": 39
+        }
+      },
+      "p75_fort": 20.0,
+      "p75_will": 19.0
+    },
+    "18": {
+      "cr": 18,
+      "sample_size": 73,
+      "bestiary_medians": {
+        "ac": 33.0,
+        "ac_p75": 35.0,
+        "touch_ac": 13.0,
+        "flat_footed_ac": 29.0,
+        "hp": 297.0,
+        "hp_p75": 312.0,
+        "fort": 20.0,
+        "ref": 15.0,
+        "will": 17.0,
+        "fort_minus_will_gap": 3.0,
+        "fort_minus_ref_gap": 5.0,
+        "cmd": 49.0,
+        "init": 6.0,
+        "sr_prevalence_pct": 56.2,
+        "sr_median_when_present": 29.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -3.0,
+        "fort_empirical_minus_t11_good": 0.0,
+        "will_empirical_minus_t11_poor": 1.0,
+        "ref_empirical_minus_t11_poor": -1.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 23.0,
+          "green": 27.0,
+          "blue": 31.0
+        },
+        "touch_attack_bonus": {
+          "orange": 3.0,
+          "green": 7.0,
+          "blue": 11.0
+        },
+        "edv": {
+          "orange": 74.2,
+          "green": 103.9,
+          "blue": 148.5
+        },
+        "ac": {
+          "orange": 34.0,
+          "green": 38.0,
+          "blue": 42.0
+        },
+        "touch_ac": {
+          "orange": 19.0,
+          "green": 23.0,
+          "blue": 27.0
+        },
+        "fort": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "ref": {
+          "orange": 14,
+          "green": 18,
+          "blue": 22
+        },
+        "will": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "hp": {
+          "orange": 142.0,
+          "green": 200.0,
+          "blue": 289.0
+        },
+        "initiative": {
+          "orange": 6.0,
+          "green": 10.0,
+          "blue": 14.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 28.0,
+          "green": 32.0,
+          "blue": 36.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 31.0,
+          "green": 35.0,
+          "blue": 39.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 23,
+          "green": 27,
+          "blue": 31
+        },
+        "edv": {
+          "orange": 75.0,
+          "green": 105.0,
+          "blue": 150.0
+        },
+        "ac_avg_monster": {
+          "orange": 34,
+          "green": 38,
+          "blue": 42
+        },
+        "ac_brute_peak": {
+          "orange": 39,
+          "green": 43,
+          "blue": 47
+        },
+        "save_vs_primary_dc": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 27,
+          "green": 31,
+          "blue": 35
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 31,
+          "green": 35,
+          "blue": 39
+        }
+      },
+      "p75_fort": 21.0,
+      "p75_will": 20.0
+    },
+    "19": {
+      "cr": 19,
+      "sample_size": 61,
+      "bestiary_medians": {
+        "ac": 34.0,
+        "ac_p75": 34.0,
+        "touch_ac": 14.0,
+        "flat_footed_ac": 28.0,
+        "hp": 324.0,
+        "hp_p75": 337.0,
+        "fort": 18.0,
+        "ref": 16.0,
+        "will": 18.0,
+        "fort_minus_will_gap": 0.0,
+        "fort_minus_ref_gap": 2.0,
+        "cmd": 49.0,
+        "init": 6.0,
+        "sr_prevalence_pct": 45.9,
+        "sr_median_when_present": 30.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": -6.0,
+        "fort_empirical_minus_t11_good": -3.0,
+        "will_empirical_minus_t11_poor": 2.0,
+        "ref_empirical_minus_t11_poor": 0.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 24.0,
+          "green": 28.0,
+          "blue": 32.0
+        },
+        "touch_attack_bonus": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "edv": {
+          "orange": 81.0,
+          "green": 113.4,
+          "blue": 162.0
+        },
+        "ac": {
+          "orange": 35.0,
+          "green": 39.0,
+          "blue": 43.0
+        },
+        "touch_ac": {
+          "orange": 20.0,
+          "green": 24.0,
+          "blue": 28.0
+        },
+        "fort": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "ref": {
+          "orange": 15,
+          "green": 19,
+          "blue": 23
+        },
+        "will": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "hp": {
+          "orange": 155.0,
+          "green": 218.0,
+          "blue": 316.0
+        },
+        "initiative": {
+          "orange": 6.0,
+          "green": 10.0,
+          "blue": 14.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 29.0,
+          "green": 33.0,
+          "blue": 37.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 27.0,
+          "green": 31.0,
+          "blue": 35.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 29.0,
+          "green": 33.0,
+          "blue": 37.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 24,
+          "green": 28,
+          "blue": 32
+        },
+        "edv": {
+          "orange": 82.5,
+          "green": 115.5,
+          "blue": 165.0
+        },
+        "ac_avg_monster": {
+          "orange": 35,
+          "green": 39,
+          "blue": 43
+        },
+        "ac_brute_peak": {
+          "orange": 40,
+          "green": 44,
+          "blue": 48
+        },
+        "save_vs_primary_dc": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 27,
+          "green": 31,
+          "blue": 35
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 32,
+          "green": 36,
+          "blue": 40
+        }
+      },
+      "p75_fort": 22.0,
+      "p75_will": 21.0
+    },
+    "20": {
+      "cr": 20,
+      "sample_size": 47,
+      "bestiary_medians": {
+        "ac": 36.0,
+        "ac_p75": 38.0,
+        "touch_ac": 14.0,
+        "flat_footed_ac": 31.0,
+        "hp": 371.0,
+        "hp_p75": 379.0,
+        "fort": 23.0,
+        "ref": 17.0,
+        "will": 21.0,
+        "fort_minus_will_gap": 2.0,
+        "fort_minus_ref_gap": 6.0,
+        "cmd": 54.5,
+        "init": 10.0,
+        "sr_prevalence_pct": 83.0,
+        "sr_median_when_present": 31.0
+      },
+      "table_1_1_drift": {
+        "ac_empirical_minus_t11": 0.0,
+        "hp_empirical_minus_t11": 1.0,
+        "fort_empirical_minus_t11_good": 1.0,
+        "will_empirical_minus_t11_poor": 4.0,
+        "ref_empirical_minus_t11_poor": 0.0
+      },
+      "calibrated_targets": {
+        "attack_bonus": {
+          "orange": 26.0,
+          "green": 30.0,
+          "blue": 34.0
+        },
+        "touch_attack_bonus": {
+          "orange": 4.0,
+          "green": 8.0,
+          "blue": 12.0
+        },
+        "edv": {
+          "orange": 92.8,
+          "green": 129.8,
+          "blue": 185.5
+        },
+        "ac": {
+          "orange": 36.0,
+          "green": 40.0,
+          "blue": 44.0
+        },
+        "touch_ac": {
+          "orange": 21.0,
+          "green": 25.0,
+          "blue": 29.0
+        },
+        "fort": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "ref": {
+          "orange": 16,
+          "green": 20,
+          "blue": 24
+        },
+        "will": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "hp": {
+          "orange": 176.0,
+          "green": 247.0,
+          "blue": 358.0
+        },
+        "initiative": {
+          "orange": 10.0,
+          "green": 14.0,
+          "blue": 18.0
+        },
+        "spell_dc_vs_will": {
+          "orange": 32.0,
+          "green": 36.0,
+          "blue": 40.0
+        },
+        "spell_dc_vs_ref": {
+          "orange": 28.0,
+          "green": 32.0,
+          "blue": 36.0
+        },
+        "spell_dc_vs_fort": {
+          "orange": 34.0,
+          "green": 38.0,
+          "blue": 42.0
+        }
+      },
+      "table_1_1_classical": {
+        "attack_bonus": {
+          "orange": 26,
+          "green": 30,
+          "blue": 34
+        },
+        "edv": {
+          "orange": 92.5,
+          "green": 129.5,
+          "blue": 185.0
+        },
+        "ac_avg_monster": {
+          "orange": 36,
+          "green": 40,
+          "blue": 44
+        },
+        "ac_brute_peak": {
+          "orange": 41,
+          "green": 45,
+          "blue": 49
+        },
+        "save_vs_primary_dc": {
+          "orange": 17,
+          "green": 21,
+          "blue": 25
+        },
+        "spell_dc_vs_poor_save": {
+          "orange": 28,
+          "green": 32,
+          "blue": 36
+        },
+        "spell_dc_vs_good_save": {
+          "orange": 33,
+          "green": 37,
+          "blue": 41
+        }
+      },
+      "p75_fort": 24.0,
+      "p75_will": 24.0
+    }
+  },
+  "role_metric_matrix": {
+    "frontliner": {
+      "attack_bonus": "PRIMARY",
+      "edv": "PRIMARY",
+      "spell_dc": "EXEMPT",
+      "ac": "DEFENSE_CORE",
+      "touch_ac": "DEFENSE_FLEX",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "SECONDARY"
+    },
+    "tank": {
+      "attack_bonus": "PRIMARY",
+      "edv": "SECONDARY",
+      "spell_dc": "EXEMPT",
+      "ac": "PRIMARY",
+      "touch_ac": "DEFENSE_CORE",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "PRIMARY",
+      "initiative": "SECONDARY"
+    },
+    "ranged": {
+      "attack_bonus": "PRIMARY",
+      "edv": "PRIMARY",
+      "spell_dc": "EXEMPT",
+      "ac": "DEFENSE_FLEX",
+      "touch_ac": "DEFENSE_FLEX",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "PRIMARY"
+    },
+    "flanker": {
+      "attack_bonus": "PRIMARY",
+      "edv": "PRIMARY",
+      "spell_dc": "EXEMPT",
+      "ac": "DEFENSE_CORE",
+      "touch_ac": "DEFENSE_CORE",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "PRIMARY"
+    },
+    "gish": {
+      "attack_bonus": "PRIMARY",
+      "edv": "PRIMARY",
+      "spell_dc": "SECONDARY",
+      "ac": "DEFENSE_CORE",
+      "touch_ac": "DEFENSE_FLEX",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "SECONDARY"
+    },
+    "support": {
+      "attack_bonus": "EXEMPT",
+      "edv": "EXEMPT",
+      "spell_dc": "SECONDARY",
+      "ac": "DEFENSE_FLEX",
+      "touch_ac": "DEFENSE_FLEX",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "PRIMARY"
+    },
+    "controller": {
+      "attack_bonus": "EXEMPT",
+      "edv": "EXEMPT",
+      "spell_dc": "PRIMARY",
+      "ac": "DEFENSE_FLEX",
+      "touch_ac": "DEFENSE_FLEX",
+      "fort": "DEFENSE_CORE",
+      "ref": "DEFENSE_CORE",
+      "will": "DEFENSE_CORE",
+      "hp": "DEFENSE_CORE",
+      "initiative": "PRIMARY"
+    }
+  },
+  "standard_30_plus_illusionist_evals": {
+    "count": 31,
+    "builds_with_defense_imbalance_warnings": 5,
+    "builds_with_standalone_red_core_defenses": 4,
+    "mean_defense_balance_score": 92.2,
+    "evaluations": [
+      {
+        "name": "Greatsword Weapon Master (Fighter 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 82.5,
+            "effective_value": 82.5,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 27.4,
+            "margin_vs_orange": 43.1,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 29.0,
+            "effective_value": 29.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 142.0,
+            "effective_value": 142.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 36.0,
+            "margin_vs_orange": 66.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "ref",
+          "will"
+        ],
+        "standalone_red_core_defenses": [
+          "ref"
+        ],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 86.5,
+        "original_book_verified": false,
+        "build_id": "std_01_fighter_greatsword_2h"
+      },
+      {
+        "name": "Reach Polearm Tripper (Fighter 12)",
+        "level": 12,
+        "role": "tank",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "SECONDARY",
+            "raw_value": 73.4,
+            "effective_value": 73.4,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 18.3,
+            "margin_vs_orange": 34.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "PRIMARY",
+            "raw_value": 30.0,
+            "effective_value": 30.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 16.0,
+            "effective_value": 16.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "PRIMARY",
+            "raw_value": 118.0,
+            "effective_value": 118.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 12.0,
+            "margin_vs_orange": 42.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "will"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_02_fighter_reach_trip"
+      },
+      {
+        "name": "Dwarven Shield-Wall Tank (Fighter 12)",
+        "level": 12,
+        "role": "tank",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "attack_bonus": {
+            "relevance": "PRIMARY",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 16.0,
+              "green": 20.0,
+              "blue": 24.0
+            },
+            "margin_vs_green": -6.0,
+            "margin_vs_orange": -2.0,
+            "note": ""
+          },
+          "edv": {
+            "relevance": "SECONDARY",
+            "raw_value": 61.8,
+            "effective_value": 61.8,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 6.7,
+            "margin_vs_orange": 22.4,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "PRIMARY",
+            "raw_value": 35.0,
+            "effective_value": 35.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "PRIMARY",
+            "raw_value": 130.0,
+            "effective_value": 130.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 24.0,
+            "margin_vs_orange": 54.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 6.0,
+            "effective_value": 6.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "ac"
+        ],
+        "weak_defenses": [
+          "ref"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [
+          {
+            "severity": "CRITICAL_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "ac"
+            ],
+            "abandoned_defense": "ref",
+            "abandoned_grade": "RED",
+            "reason": "REF (+9, RED) fails 55% of CR 12 primary abilities (DC 21) while AC is over-invested (BLUE / >=+3 above Green).",
+            "recommendation": "NOT RECOMMENDED to push AC higher. Reallocate WBL/feats from AC into REF (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until REF reaches at least Orange (10) or Green (14)."
+          }
+        ],
+        "defense_balance_score": 71.5,
+        "original_book_verified": false,
+        "build_id": "std_03_fighter_sword_and_board"
+      },
+      {
+        "name": "Half-Orc Invulnerable Rager (Barbarian 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 81.7,
+            "effective_value": 81.7,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 26.6,
+            "margin_vs_orange": 42.3,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 23.0,
+            "effective_value": 23.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -8.0,
+            "margin_vs_orange": -4.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 22.0,
+            "effective_value": 22.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 7.0,
+            "margin_vs_orange": 11.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 203.0,
+            "effective_value": 203.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 97.0,
+            "margin_vs_orange": 127.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "fort"
+        ],
+        "weak_defenses": [
+          "ac"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [
+          {
+            "severity": "CRITICAL_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "fort"
+            ],
+            "abandoned_defense": "ac",
+            "abandoned_grade": "RED",
+            "reason": "AC (23, RED) gets hit 90% by CR 12 high attacks (+20) while FORT is over-invested.",
+            "recommendation": "NOT RECOMMENDED to push FORT higher. Reallocate WBL/feats from FORT into AC (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until AC reaches at least Orange (27) or Green (31)."
+          }
+        ],
+        "defense_balance_score": 67.0,
+        "original_book_verified": false,
+        "build_id": "std_04_barbarian_invulnerable_rager"
+      },
+      {
+        "name": "Greatsword Smite Tank (Paladin 12)",
+        "level": 12,
+        "role": "tank",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "attack_bonus": {
+            "relevance": "PRIMARY",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 16.0,
+              "green": 20.0,
+              "blue": 24.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "edv": {
+            "relevance": "SECONDARY",
+            "raw_value": 51.9,
+            "effective_value": 51.9,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": -3.2,
+            "margin_vs_orange": 12.5,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "PRIMARY",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "PRIMARY",
+            "raw_value": 130.0,
+            "effective_value": 130.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 24.0,
+            "margin_vs_orange": 54.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 7.0,
+            "effective_value": 7.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "touch_ac"
+        ],
+        "standalone_red_core_defenses": [
+          "touch_ac"
+        ],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 84.7,
+        "original_book_verified": false,
+        "build_id": "std_05_paladin_2h_smiter"
+      },
+      {
+        "name": "Mounted Lance Charger (Cavalier 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 89.7,
+            "effective_value": 89.7,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 34.6,
+            "margin_vs_orange": 50.3,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 130.0,
+            "effective_value": 130.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 24.0,
+            "margin_vs_orange": 54.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "ref",
+          "will"
+        ],
+        "standalone_red_core_defenses": [
+          "ref"
+        ],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 86.5,
+        "original_book_verified": false,
+        "build_id": "std_06_cavalier_gendarme_charger"
+      },
+      {
+        "name": "Switch-Hitter Ranger (Ranger 12)",
+        "level": 12,
+        "role": "ranged",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 77.1,
+            "effective_value": 77.1,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 22.0,
+            "margin_vs_orange": 37.7,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 17.0,
+            "effective_value": 17.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 16.0,
+            "effective_value": 16.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 7.0,
+            "effective_value": 7.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_07_ranger_switch_hitter"
+      },
+      {
+        "name": "Elven Longbow Turret (Ranger 12)",
+        "level": 12,
+        "role": "ranged",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 69.5,
+            "effective_value": 69.5,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 14.4,
+            "margin_vs_orange": 30.1,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 19.0,
+            "effective_value": 19.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 118.0,
+            "effective_value": 118.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 12.0,
+            "margin_vs_orange": 42.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "ref"
+        ],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_08_ranger_pure_archer"
+      },
+      {
+        "name": "Twin-Kukri Studied Blender (Slayer 12)",
+        "level": 12,
+        "role": "flanker",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 95.9,
+            "effective_value": 95.9,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 40.8,
+            "margin_vs_orange": 56.5,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 19.0,
+            "effective_value": 19.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 17.0,
+            "effective_value": 17.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "will"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_09_slayer_twf_kukri"
+      },
+      {
+        "name": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+        "level": 12,
+        "role": "flanker",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 73.4,
+            "effective_value": 73.4,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 18.3,
+            "margin_vs_orange": 34.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 19.0,
+            "effective_value": 19.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 20.0,
+            "effective_value": 20.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 6.0,
+            "margin_vs_orange": 10.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 117.0,
+            "effective_value": 117.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 11.0,
+            "margin_vs_orange": 41.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "ref"
+        ],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_10_urogue_twf_finesse"
+      },
+      {
+        "name": "Dragon-Style Flying Kick Striker (Unchained Monk 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 85.4,
+            "effective_value": 85.4,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 30.3,
+            "margin_vs_orange": 46.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 29.0,
+            "effective_value": 29.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 7.0,
+            "margin_vs_orange": 11.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 118.0,
+            "effective_value": 118.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 12.0,
+            "margin_vs_orange": 42.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "touch_ac"
+        ],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_11_umonk_flying_kick_striker"
+      },
+      {
+        "name": "Fencing-Grace Rapier Duelist (Swashbuckler 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 85.8,
+            "effective_value": 85.8,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 30.7,
+            "margin_vs_orange": 46.4,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 31.0,
+            "effective_value": 31.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 21.0,
+            "effective_value": 21.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "ref",
+          "touch_ac"
+        ],
+        "weak_defenses": [
+          "fort",
+          "will"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [
+          {
+            "severity": "CRITICAL_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "ref",
+              "touch_ac"
+            ],
+            "abandoned_defense": "fort",
+            "abandoned_grade": "RED",
+            "reason": "FORT (+10, RED) fails 50% of CR 12 primary abilities (DC 21) while REF, TOUCH_AC is over-invested (BLUE / >=+3 above Green).",
+            "recommendation": "NOT RECOMMENDED to push REF, TOUCH_AC higher. Reallocate WBL/feats from REF, TOUCH_AC into FORT (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until FORT reaches at least Orange (11) or Green (15)."
+          },
+          {
+            "severity": "MODERATE_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "ref",
+              "touch_ac"
+            ],
+            "abandoned_defense": "will",
+            "abandoned_grade": "ORANGE",
+            "reason": "WILL (+11, ORANGE) fails 45% of CR 12 primary abilities (DC 21) while REF, TOUCH_AC is over-invested (BLUE / >=+3 above Green).",
+            "recommendation": "NOT RECOMMENDED to push REF, TOUCH_AC higher. Reallocate WBL/feats from REF, TOUCH_AC into WILL (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until WILL reaches at least Orange (11) or Green (15)."
+          }
+        ],
+        "defense_balance_score": 47.5,
+        "original_book_verified": false,
+        "build_id": "std_12_swashbuckler_rapier"
+      },
+      {
+        "name": "Shocking Scimitar Magus (Magus 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 86.2,
+            "effective_value": 86.2,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 31.1,
+            "margin_vs_orange": 46.8,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 105.0,
+            "effective_value": 105.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 29.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "will"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_13_magus_shocking_scimitar"
+      },
+      {
+        "name": "Bane Longbow Inquisitor (Inquisitor 12)",
+        "level": 12,
+        "role": "ranged",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 115.8,
+            "effective_value": 115.8,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 60.7,
+            "margin_vs_orange": 76.4,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 105.0,
+            "effective_value": 105.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 29.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_14_inquisitor_archer_bane"
+      },
+      {
+        "name": "Tactical Standard Bomber (Alchemist 12)",
+        "level": 12,
+        "role": "ranged",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 43.4,
+            "effective_value": 43.4,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": -11.7,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 32.0,
+            "effective_value": 32.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 17.0,
+            "effective_value": 17.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 94.0,
+            "effective_value": 94.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -12.0,
+            "margin_vs_orange": 18.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "will"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_15_alchemist_standard_bomber"
+      },
+      {
+        "name": "Inspire & Discordant Archer (Bard 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 4.0,
+            "margin_vs_orange": 8.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 94.0,
+            "effective_value": 94.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -12.0,
+            "margin_vs_orange": 18.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "ref"
+        ],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [
+          {
+            "severity": "CRITICAL_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "ref"
+            ],
+            "abandoned_defense": "fort",
+            "abandoned_grade": "RED",
+            "reason": "FORT (+10, RED) fails 50% of CR 12 primary abilities (DC 21) while REF is over-invested (BLUE / >=+3 above Green).",
+            "recommendation": "NOT RECOMMENDED to push REF higher. Reallocate WBL/feats from REF into FORT (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until FORT reaches at least Orange (11) or Green (15)."
+          }
+        ],
+        "defense_balance_score": 62.5,
+        "original_book_verified": false,
+        "build_id": "std_16_bard_support_archer"
+      },
+      {
+        "name": "Fervor Heavy-Armor 2H Striker (Warpriest 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 111.0,
+            "effective_value": 111.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 55.9,
+            "margin_vs_orange": 71.6,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 105.0,
+            "effective_value": 105.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 29.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 7.0,
+            "effective_value": 7.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_17_warpriest_fervor_2h"
+      },
+      {
+        "name": "Arcane Reach Bloodrager (Bloodrager 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 105.1,
+            "effective_value": 105.1,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 50.0,
+            "margin_vs_orange": 65.7,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -7.0,
+            "margin_vs_orange": -3.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 166.0,
+            "effective_value": 166.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 60.0,
+            "margin_vs_orange": 90.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "ac",
+          "will"
+        ],
+        "standalone_red_core_defenses": [
+          "ac"
+        ],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 82.0,
+        "original_book_verified": false,
+        "build_id": "std_18_bloodrager_arcane_reach"
+      },
+      {
+        "name": "Conjurer Battlefield Controller (Wizard 12)",
+        "level": 12,
+        "role": "controller",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "PRIMARY",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 23.0,
+            "effective_value": 23.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -8.0,
+            "margin_vs_orange": -4.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 104.0,
+            "effective_value": 104.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 28.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_19_wizard_conjurer_controller"
+      },
+      {
+        "name": "Draconic Spontaneous Blaster (Sorcerer 12)",
+        "level": 12,
+        "role": "controller",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "PRIMARY",
+            "raw_value": 26.0,
+            "effective_value": 26.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 104.0,
+            "effective_value": 104.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 28.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_20_sorcerer_draconic_blaster"
+      },
+      {
+        "name": "Slumber & Evil Eye Hexer (Witch 12)",
+        "level": 12,
+        "role": "controller",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "PRIMARY",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 20.0,
+            "effective_value": 20.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -11.0,
+            "margin_vs_orange": -7.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 104.0,
+            "effective_value": 104.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 28.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_21_witch_slumber_hexer"
+      },
+      {
+        "name": "Quick Study Exploiter (Arcanist 12)",
+        "level": 12,
+        "role": "controller",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "PRIMARY",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": 1.0,
+            "margin_vs_orange": 5.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -7.0,
+            "margin_vs_orange": -3.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 104.0,
+            "effective_value": 104.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 28.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_22_arcanist_quick_study"
+      },
+      {
+        "name": "Biped Eidolon & Support Caster (Unchained Summoner 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "SECONDARY",
+            "raw_value": 23.0,
+            "effective_value": 23.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -7.0,
+            "margin_vs_orange": -3.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 117.0,
+            "effective_value": 117.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 11.0,
+            "margin_vs_orange": 41.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_23_usummoner_biped_eidolon"
+      },
+      {
+        "name": "Earth/Air Gather-Power Blaster (Kineticist 12)",
+        "level": 12,
+        "role": "ranged",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 54.0,
+            "effective_value": 54.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": -1.1,
+            "margin_vs_orange": 14.6,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 26.0,
+            "effective_value": 26.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 17.0,
+            "effective_value": 17.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 16.0,
+            "effective_value": 16.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 2.0,
+            "margin_vs_orange": 6.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 135.0,
+            "effective_value": 135.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 29.0,
+            "margin_vs_orange": 59.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_24_kineticist_earth_blaster"
+      },
+      {
+        "name": "Reach Battle-Buffer (Cleric 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 26.0,
+            "effective_value": 26.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 94.0,
+            "effective_value": 94.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -12.0,
+            "margin_vs_orange": 18.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_25_cleric_reach_buffer"
+      },
+      {
+        "name": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "SECONDARY",
+            "raw_value": 25.0,
+            "effective_value": 25.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 29.0,
+            "effective_value": 29.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 13.0,
+            "effective_value": 13.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 9.0,
+            "effective_value": 9.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 20.0,
+            "effective_value": 20.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 5.0,
+            "margin_vs_orange": 9.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 7.0,
+            "effective_value": 7.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "will"
+        ],
+        "weak_defenses": [
+          "ref"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [
+          {
+            "severity": "CRITICAL_DEFENSE_IMBALANCE",
+            "over_invested_defenses": [
+              "will"
+            ],
+            "abandoned_defense": "ref",
+            "abandoned_grade": "RED",
+            "reason": "REF (+9, RED) fails 55% of CR 12 primary abilities (DC 21) while WILL is over-invested (BLUE / >=+3 above Green).",
+            "recommendation": "NOT RECOMMENDED to push WILL higher. Reallocate WBL/feats from WILL into REF (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until REF reaches at least Orange (10) or Green (14)."
+          }
+        ],
+        "defense_balance_score": 71.5,
+        "original_book_verified": false,
+        "build_id": "std_26_cleric_caster_channeler"
+      },
+      {
+        "name": "Apex Wild-Shaper & Pack Companion (Druid 12)",
+        "level": 12,
+        "role": "frontliner",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 66.1,
+            "effective_value": 66.1,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 11.0,
+            "margin_vs_orange": 26.7,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 18.0,
+            "effective_value": 18.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "SECONDARY",
+            "raw_value": 6.0,
+            "effective_value": 6.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_27_druid_wildshape_companion"
+      },
+      {
+        "name": "Life-Link Triage Oracle (Aasimar Oracle 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "SECONDARY",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 29.0,
+            "effective_value": 29.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -2.0,
+            "margin_vs_orange": 2.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 118.0,
+            "effective_value": 118.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 12.0,
+            "margin_vs_orange": 42.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 8.0,
+            "effective_value": 8.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_28_oracle_life_healer"
+      },
+      {
+        "name": "Heavens-Touched Spirit Hexer (Half-Elf Shaman 12)",
+        "level": 12,
+        "role": "support",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "SECONDARY",
+            "raw_value": 24.0,
+            "effective_value": 24.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 28.0,
+            "effective_value": 28.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 21.0,
+            "effective_value": 21.0,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 6.0,
+            "margin_vs_orange": 10.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 118.0,
+            "effective_value": 118.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 12.0,
+            "margin_vs_orange": 42.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": 3.0,
+            "margin_vs_orange": 7.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [
+          "will"
+        ],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_29_shaman_spirit_support"
+      },
+      {
+        "name": "Outflank Pack Striker (Human Hunter 12)",
+        "level": 12,
+        "role": "flanker",
+        "exempt_metrics": [
+          "spell_dc"
+        ],
+        "grades": {
+          "edv": {
+            "relevance": "PRIMARY",
+            "raw_value": 92.3,
+            "effective_value": 92.3,
+            "grade": "BLUE",
+            "targets": {
+              "orange": 39.4,
+              "green": 55.1,
+              "blue": 78.8
+            },
+            "margin_vs_green": 37.2,
+            "margin_vs_orange": 52.9,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 27.0,
+            "effective_value": 27.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 15.0,
+            "effective_value": 15.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 14.0,
+            "effective_value": 14.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 106.0,
+            "effective_value": 106.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 30.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 4.0,
+            "effective_value": 4.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -5.0,
+            "margin_vs_orange": -1.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "std_30_hunter_pack_flanker"
+      },
+      {
+        "name": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+        "level": 12,
+        "role": "controller",
+        "exempt_metrics": [
+          "attack_bonus",
+          "edv"
+        ],
+        "grades": {
+          "spell_dc": {
+            "relevance": "PRIMARY",
+            "raw_value": 23.0,
+            "effective_value": 23.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 23.0,
+              "green": 27.0,
+              "blue": 31.0
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 24.0,
+            "effective_value": 31.0,
+            "grade": "GREEN",
+            "targets": {
+              "orange": 27.0,
+              "green": 31.0,
+              "blue": 35.0
+            },
+            "margin_vs_green": 0.0,
+            "margin_vs_orange": 4.0,
+            "note": "raw AC 24 + 7 concealment/Mirror Image equivalence"
+          },
+          "touch_ac": {
+            "relevance": "DEFENSE_FLEX",
+            "raw_value": 16.0,
+            "effective_value": 16.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 13.0,
+              "green": 17.0,
+              "blue": 21.0
+            },
+            "margin_vs_green": -1.0,
+            "margin_vs_orange": 3.0,
+            "note": ""
+          },
+          "fort": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 11.0,
+            "effective_value": 11.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "ref": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 10.0,
+            "effective_value": 10.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 10,
+              "green": 14,
+              "blue": 18
+            },
+            "margin_vs_green": -4.0,
+            "margin_vs_orange": 0.0,
+            "note": ""
+          },
+          "will": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 12.0,
+            "effective_value": 12.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 11,
+              "green": 15,
+              "blue": 19
+            },
+            "margin_vs_green": -3.0,
+            "margin_vs_orange": 1.0,
+            "note": ""
+          },
+          "hp": {
+            "relevance": "DEFENSE_CORE",
+            "raw_value": 92.0,
+            "effective_value": 92.0,
+            "grade": "ORANGE",
+            "targets": {
+              "orange": 76.0,
+              "green": 106.0,
+              "blue": 154.0
+            },
+            "margin_vs_green": -14.0,
+            "margin_vs_orange": 16.0,
+            "note": ""
+          },
+          "initiative": {
+            "relevance": "PRIMARY",
+            "raw_value": 2.0,
+            "effective_value": 2.0,
+            "grade": "RED",
+            "targets": {
+              "orange": 5.0,
+              "green": 9.0,
+              "blue": 13.0
+            },
+            "margin_vs_green": -7.0,
+            "margin_vs_orange": -3.0,
+            "note": ""
+          }
+        },
+        "over_invested_defenses": [],
+        "weak_defenses": [
+          "fort"
+        ],
+        "standalone_red_core_defenses": [],
+        "defense_imbalance_warnings": [],
+        "defense_balance_score": 100.0,
+        "original_book_verified": false,
+        "build_id": "custom_01_gnome_illusionist_tactician"
+      }
+    ]
+  },
+  "glass_fortress_demo": {
+    "name": "Synthetic Glass Fortress Fighter 12 (AC 38 Blue, Fort +19 Blue, Will +6 Red)",
+    "level": 12,
+    "role": "tank",
+    "exempt_metrics": [
+      "spell_dc"
+    ],
+    "grades": {
+      "attack_bonus": {
+        "relevance": "PRIMARY",
+        "raw_value": 22.0,
+        "effective_value": 22.0,
+        "grade": "GREEN",
+        "targets": {
+          "orange": 16.0,
+          "green": 20.0,
+          "blue": 24.0
+        },
+        "margin_vs_green": 2.0,
+        "margin_vs_orange": 6.0,
+        "note": ""
+      },
+      "edv": {
+        "relevance": "SECONDARY",
+        "raw_value": 58.0,
+        "effective_value": 58.0,
+        "grade": "GREEN",
+        "targets": {
+          "orange": 39.4,
+          "green": 55.1,
+          "blue": 78.8
+        },
+        "margin_vs_green": 2.9,
+        "margin_vs_orange": 18.6,
+        "note": ""
+      },
+      "ac": {
+        "relevance": "PRIMARY",
+        "raw_value": 38.0,
+        "effective_value": 38.0,
+        "grade": "BLUE",
+        "targets": {
+          "orange": 27.0,
+          "green": 31.0,
+          "blue": 35.0
+        },
+        "margin_vs_green": 7.0,
+        "margin_vs_orange": 11.0,
+        "note": ""
+      },
+      "touch_ac": {
+        "relevance": "DEFENSE_CORE",
+        "raw_value": 12.0,
+        "effective_value": 12.0,
+        "grade": "RED",
+        "targets": {
+          "orange": 13.0,
+          "green": 17.0,
+          "blue": 21.0
+        },
+        "margin_vs_green": -5.0,
+        "margin_vs_orange": -1.0,
+        "note": ""
+      },
+      "fort": {
+        "relevance": "DEFENSE_CORE",
+        "raw_value": 19.0,
+        "effective_value": 19.0,
+        "grade": "BLUE",
+        "targets": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "margin_vs_green": 4.0,
+        "margin_vs_orange": 8.0,
+        "note": ""
+      },
+      "ref": {
+        "relevance": "DEFENSE_CORE",
+        "raw_value": 9.0,
+        "effective_value": 9.0,
+        "grade": "RED",
+        "targets": {
+          "orange": 10,
+          "green": 14,
+          "blue": 18
+        },
+        "margin_vs_green": -5.0,
+        "margin_vs_orange": -1.0,
+        "note": ""
+      },
+      "will": {
+        "relevance": "DEFENSE_CORE",
+        "raw_value": 6.0,
+        "effective_value": 6.0,
+        "grade": "RED",
+        "targets": {
+          "orange": 11,
+          "green": 15,
+          "blue": 19
+        },
+        "margin_vs_green": -9.0,
+        "margin_vs_orange": -5.0,
+        "note": ""
+      },
+      "hp": {
+        "relevance": "PRIMARY",
+        "raw_value": 135.0,
+        "effective_value": 135.0,
+        "grade": "GREEN",
+        "targets": {
+          "orange": 76.0,
+          "green": 106.0,
+          "blue": 154.0
+        },
+        "margin_vs_green": 29.0,
+        "margin_vs_orange": 59.0,
+        "note": ""
+      },
+      "initiative": {
+        "relevance": "SECONDARY",
+        "raw_value": 2.0,
+        "effective_value": 2.0,
+        "grade": "RED",
+        "targets": {
+          "orange": 5.0,
+          "green": 9.0,
+          "blue": 13.0
+        },
+        "margin_vs_green": -7.0,
+        "margin_vs_orange": -3.0,
+        "note": ""
+      }
+    },
+    "over_invested_defenses": [
+      "ac",
+      "fort"
+    ],
+    "weak_defenses": [
+      "ref",
+      "will",
+      "touch_ac"
+    ],
+    "standalone_red_core_defenses": [],
+    "defense_imbalance_warnings": [
+      {
+        "severity": "CRITICAL_DEFENSE_IMBALANCE",
+        "over_invested_defenses": [
+          "ac",
+          "fort"
+        ],
+        "abandoned_defense": "ref",
+        "abandoned_grade": "RED",
+        "reason": "REF (+9, RED) fails 55% of CR 12 primary abilities (DC 21) while AC, FORT is over-invested (BLUE / >=+3 above Green).",
+        "recommendation": "NOT RECOMMENDED to push AC, FORT higher. Reallocate WBL/feats from AC, FORT into REF (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until REF reaches at least Orange (10) or Green (14)."
+      },
+      {
+        "severity": "CRITICAL_DEFENSE_IMBALANCE",
+        "over_invested_defenses": [
+          "ac",
+          "fort"
+        ],
+        "abandoned_defense": "will",
+        "abandoned_grade": "RED",
+        "reason": "WILL (+6, RED) fails 70% of CR 12 primary abilities (DC 21) while AC, FORT is over-invested (BLUE / >=+3 above Green).",
+        "recommendation": "NOT RECOMMENDED to push AC, FORT higher. Reallocate WBL/feats from AC, FORT into WILL (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until WILL reaches at least Orange (11) or Green (15)."
+      },
+      {
+        "severity": "CRITICAL_DEFENSE_IMBALANCE",
+        "over_invested_defenses": [
+          "ac",
+          "fort"
+        ],
+        "abandoned_defense": "touch_ac",
+        "abandoned_grade": "RED",
+        "reason": "TOUCH_AC (12, RED) sits below the CR 12 floor while AC, FORT is over-invested.",
+        "recommendation": "NOT RECOMMENDED to push AC, FORT higher. Reallocate WBL/feats from AC, FORT into TOUCH_AC (e.g., Cloak of Resistance +4/+5, Iron Will/Great Fortitude, Ring/Belt rebalance) until TOUCH_AC reaches at least Orange (13) or Green (17)."
+      }
+    ],
+    "defense_balance_score": 1.9,
+    "original_book_verified": false
+  }
+}
