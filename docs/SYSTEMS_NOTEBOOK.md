@@ -136,9 +136,16 @@ This notebook catalogs every separate system built or designed in this repositor
 
 ---
 
-## System 9 (Planned Product): `PF1e-Next` — Independent FoundryVTT PF1e System
+## System 9 (Dedicated Project Created): `PF1e-Next` — Independent FoundryVTT PF1e Ecosystem
 
+- **T3 Code Project & Workspace:** Registered as **`PF1e-Next`** (`id: mcp:4ae476ae-a35d-4334-9685-f23b3b92d4ad`) at `/Users/taylor/Projects/pf1e-next`, with `pf1e-algebraic-engine` linked as a tracked folder.
 - **Purpose:** Build a standalone next-generation FoundryVTT Pathfinder 1e system (`pf1-next`) on top of `pf1-core` v11.11 (`ApplicationV2` + `TypeDataModel`) that delivers ***Pathfinder: Wrath of the Righteous* (WotR)** UI/UX ergonomics and **FoundryVTT PF2e** Rule-Element automation while strictly preserving **Paizo 1PP RAW** (zero WotR balance changes; optional EitR 2021 world toggle).
+- **Unified Ecosystem Vision (Captured in `/Users/taylor/Projects/pf1e-next/docs/VISION_AND_ECOSYSTEM.md`):**
+  - **Core `pf1-next` System:** Pure-TS algebraic `BonusLedger`, `14` Rule Elements, 5-stage acyclic pipeline, Unified Strikes, WotR hoverable math breakdowns, glowing stance bar, and target-aware combat/spell cards.
+  - **Player Builder & Power Level Suite:** Guided automated character builder (prerequisites, archetypes, choice sets) paired with a live Standard-30 Power Level Meter, `BonusLedger` overlap/errata linter, and upgrade advisor.
+  - **Party-Aware GM Encounter Tuner:** Measure any encounter or multi-room day directly against the GM's live Foundry party with TPK/cakewalk/weak-save/spotlight Gini diagnostics and minimal tuning tweaks.
+  - **Playable Roguelike Mode:** Multi-Act PF1e roguelike sharing the `pf1-next` engine and character sheets (as either a Foundry companion module or standalone game).
+  - **Encounter-by-Encounter Adventure Path Automation Pipeline (Future North Star):** Incremental agent workflow that converts an Adventure Path encounter by encounter into ready-to-play Foundry scenes with fully automated RAW monsters/NPCs, official or superior community battlemaps (walls, lighting, elevation), encounter-themed audio/music playlists, and pre-flight GM balance checks (keeping all copyrighted AP/map/audio assets strictly local to the user's private world).
 - **Distribution & Licensing Policy (Locked In):**
   - Published **independently** via a self-hosted GitHub Releases `system.json` manifest URL, **not** listed on the official FoundryVTT package directory (respecting upstream's AI policy).
   - Uses distinct system ID **`pf1-next`** for safe side-by-side installation with upstream `pf1`, paired with a built-in one-click importer for `pf1` worlds, actors, `pf1-content`, and `pf1-statblock-library`.
