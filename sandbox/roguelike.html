@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PF1e 3-Act Playable Roguelike &amp; 41-Build Verified Roster Sandbox</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --sec: #1e293b;
+    --sec-hi: #263449;
+    --border: #334155;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --purple: #a78bfa;
+    --cyan: #22d3ee;
+    --pink: #ec4899;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px; line-height: 1.4;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .hidden { display: none !important; }
+
+  /* Header Bar */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--sec); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.55); color: #86efac; }
+  .pill.primary { background: rgba(59,130,246,0.18); border-color: rgba(59,130,246,0.6); color: #93c5fd; }
+  .pill.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fde68a; }
+  .pill.danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+  .pill.purple { background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.55); color: #ddd6fe; }
+  .pill.cyan { background: rgba(34,211,238,0.14); border-color: rgba(34,211,238,0.55); color: #a5f3fc; }
+
+  button, select, input {
+    background: var(--sec); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-family: inherit;
+  }
+  button { cursor: pointer; font-weight: 600; transition: border-color 0.12s, background 0.12s; }
+  button:hover:not(:disabled) { border-color: var(--primary); background: var(--sec-hi); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+  button.ok { background: rgba(34,197,94,0.2); border-color: var(--ok); color: #86efac; }
+  button.warn { background: rgba(245,158,11,0.2); border-color: var(--warn); color: #fde68a; }
+  button.purple { background: rgba(167,139,250,0.2); border-color: var(--purple); color: #ddd6fe; }
+  button.danger { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
+  button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ptitle {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  /* DRAFT SCREEN */
+  .draft-dock {
+    position: sticky; top: 8px; z-index: 20;
+    background: rgba(17,24,39,0.96); backdrop-filter: blur(8px);
+    border: 1px solid var(--primary); border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+  .draft-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .squad-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--sec); border: 1px solid var(--primary); border-radius: 999px;
+    padding: 3px 9px; font-size: 11.5px; font-weight: 600;
+  }
+  .chip button {
+    background: transparent; border: none; color: var(--muted); padding: 0 2px;
+    font-size: 13px; line-height: 1;
+  }
+  .chip button:hover { color: var(--danger); background: transparent; }
+
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .roster-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 10px; margin-top: 4px;
+  }
+  .build-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 11px; display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: border-color 0.14s, transform 0.12s, background 0.14s;
+  }
+  .build-card:hover { border-color: #60a5fa; background: #141e33; transform: translateY(-1px); }
+  .build-card.selected { border-color: var(--ok); background: rgba(34,197,94,0.09); box-shadow: 0 0 0 1px rgba(34,197,94,0.45); }
+  .build-name { font-weight: 700; font-size: 13px; color: #f8fafc; line-height: 1.25; }
+  .build-sub { font-size: 11.5px; color: var(--muted); }
+  .build-stats {
+    display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;
+    background: rgba(15,23,42,0.7); border-radius: 6px; padding: 5px 7px;
+  }
+  .build-summary { font-size: 11px; color: #cbd5e1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ACTIVE RUN SCREEN */
+  .run-hud {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .hud-metrics { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .party-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;
+  }
+  .hero-card {
+    background: var(--sec); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 9px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .hero-card.ko { border-color: var(--danger); opacity: 0.72; }
+  .hero-card.dep { border-color: rgba(34,211,238,0.55); background: rgba(14,30,48,0.85); }
+  .bar-track { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .buff-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .buff-tag {
+    font-size: 10px; padding: 1px 5px; border-radius: 4px;
+    background: rgba(59,130,246,0.18); border: 1px solid rgba(59,130,246,0.45); color: #bfdbfe;
+  }
+
+  .run-layout {
+    display: grid; grid-template-columns: 440px minmax(360px, 1fr);
+    gap: 12px; align-items: start;
+  }
+  @media (max-width: 1060px) { .run-layout { grid-template-columns: 1fr; } }
+
+  /* ACT MAP SVG */
+  .act-tabs { display: flex; gap: 6px; }
+  .act-tab { flex: 1; text-align: center; padding: 6px 8px; font-size: 12px; }
+  .map-wrap {
+    background: #070d1a; border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px; display: flex; justify-content: center;
+  }
+  @keyframes pulseRing {
+    0% { stroke-opacity: 0.95; r: 21; }
+    50% { stroke-opacity: 0.35; r: 25; }
+    100% { stroke-opacity: 0.95; r: 21; }
+  }
+  .node-pulse { animation: pulseRing 1.5s infinite ease-in-out; }
+  .toast-bar {
+    background: var(--sec); border: 1px solid var(--border); border-left: 3px solid var(--primary);
+    border-radius: 7px; padding: 8px 10px; font-size: 12px; color: #e2e8f0;
+  }
+
+  /* COMBAT GRID REPLAY */
+  .replay-grid-wrap {
+    display: grid; grid-template-columns: minmax(340px, 470px) minmax(240px, 1fr);
+    gap: 12px; align-items: start;
+  }
+  @media (max-width: 1320px) { .replay-grid-wrap { grid-template-columns: 1fr; } }
+  .arena-box {
+    background: #070d1a; border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .transport {
+    width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: var(--sec); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+  }
+  .transport input[type="range"] { flex: 1; min-width: 110px; padding: 0; accent-color: var(--primary); }
+  .frame-banner {
+    width: 100%; background: var(--sec); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 12px;
+  }
+  .feed-box {
+    max-height: 490px; overflow-y: auto; background: #0a1020; border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .feed-row {
+    padding: 5px 7px; border-radius: 6px; font-size: 11.5px; cursor: pointer;
+    border: 1px solid transparent; background: rgba(30,41,59,0.45);
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+  .feed-row:hover { border-color: var(--border); background: var(--sec); }
+  .feed-row.current { border-color: var(--primary); background: rgba(59,130,246,0.18); }
+  .cat-badge {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    padding: 1px 5px; border-radius: 4px; flex-shrink: 0; margin-top: 1px;
+  }
+  .cat-attack { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .cat-spell { background: rgba(167,139,250,0.25); color: #ddd6fe; }
+  .cat-dispel { background: rgba(236,72,153,0.25); color: #fbcfe8; }
+  .cat-maneuver { background: rgba(245,158,11,0.25); color: #fde68a; }
+  .cat-buff { background: rgba(59,130,246,0.25); color: #bfdbfe; }
+  .cat-heal { background: rgba(34,197,94,0.25); color: #86efac; }
+  .cat-spring_attack { background: rgba(34,211,238,0.25); color: #a5f3fc; }
+  .cat-summon, .cat-polymorph { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .cat-consumable { background: rgba(251,191,36,0.25); color: #fef08a; }
+  .cat-move, .cat-delay { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3,7,18,0.78); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-card {
+    width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+  }
+  .offer-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--sec); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  }
+  .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .choice-card {
+    background: var(--sec); border: 1px solid var(--border); border-radius: 9px;
+    padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left;
+  }
+  .choice-card:hover { border-color: var(--primary); background: var(--sec-hi); }
+
+  /* SPOTLIGHT BARS */
+  .spot-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .kpi-box { background: var(--sec); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .kpi-val { font-size: 18px; font-weight: 800; color: #f8fafc; }
+  .kpi-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .spot-row {
+    background: var(--sec); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-wrap">
+    <span class="brand">PF1e 3-Act Roguelike &amp; Verified Roster Sandbox</span>
+    <span id="rosterCountPill" class="pill ok">Loading Roster...</span>
+    <span class="pill">original_book_verified: false</span>
+  </div>
+  <div style="display:flex;gap:7px;align-items:center;">
+    <button id="navDraftBtn" class="active">1. Party Draft</button>
+    <button id="navRunBtn" disabled>2. Active Expedition</button>
+    <button id="navSpotlightBtn" disabled>Spotlight / Gini</button>
+  </div>
+</div>
+
+<!-- ==================== VIEW 1: PARTY DRAFT SCREEN ==================== -->
+<div id="draftView">
+  <div class="draft-dock">
+    <div class="draft-row">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:800;font-size:13px;">Drafted Party</span>
+        <span id="squadCountPill" class="pill ok">0 / 3–8 PCs</span>
+        <span id="pillarSummary" class="mono" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <label style="font-size:11.5px;color:var(--muted);">Ruleset
+          <select id="rulesetSel">
+            <option value="paizo_1pp">Paizo 1PP (Strict RAW)</option>
+            <option value="elephant_in_the_room_2021">Elephant in the Room (2021)</option>
+          </select>
+        </label>
+        <label style="font-size:11.5px;color:var(--muted);">Progression
+          <select id="levelModeSel">
+            <option value="classic_4_12">Classic 3-Act (Lv 4 → 12)</option>
+            <option value="apex_11_13">Apex Verified (Lv 11 → 13)</option>
+          </select>
+        </label>
+        <label style="font-size:11.5px;color:var(--muted);">Seed
+          <input id="seedInp" type="number" value="42" style="width:68px;" />
+        </label>
+        <button id="btnClearDraft">Clear</button>
+        <button id="btnLaunchRun" class="primary" disabled>Launch 3-Act Expedition &rarr;</button>
+      </div>
+    </div>
+    <div id="squadChips" class="squad-chips"></div>
+    <div class="preset-bar">
+      <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Quick-Pick Presets:</span>
+      <div id="presetButtons" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      <select id="classicPresetSel" title="Launch classic party_factory preset directly" style="margin-left:auto;">
+        <option value="">Or launch Classic Preset...</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filter-bar">
+      <input id="searchInp" type="text" placeholder="Search 41 verified builds by name, class, role, or tag..." style="flex:1;min-width:220px;" />
+      <div id="collFilters" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      <div id="roleFilters" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      <select id="sortSel">
+        <option value="collection">Sort: Collection</option>
+        <option value="pi_desc">Sort: Normal Day PI ↓</option>
+        <option value="name">Sort: Name A–Z</option>
+      </select>
+    </div>
+    <div id="rosterGrid" class="roster-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== VIEW 2: ACTIVE 3-ACT RUN SCREEN ==================== -->
+<div id="runView" class="hidden">
+  <div class="run-hud">
+    <div class="hud-metrics">
+      <div class="hud-group" id="hudPills"></div>
+      <div class="hud-group">
+        <button id="btnWandHeal" class="ok">Heal w/ Wand CLW</button>
+        <button id="btnReopenShop" class="warn hidden">Open Merchant Shop</button>
+        <button id="btnOpenSpotlight" class="purple">Spotlight &amp; Gini</button>
+        <button id="btnBackDraft">New Draft</button>
+      </div>
+    </div>
+    <div id="partyStrip" class="party-strip"></div>
+  </div>
+
+  <div class="run-layout">
+    <!-- LEFT: INTERACTIVE 3-ACT SVG DAG MAP -->
+    <div class="panel">
+      <div class="ptitle">
+        <span>3-Act Branching Dungeon Map</span>
+        <span id="actTitleLbl" class="mono" style="color:#e2e8f0;text-transform:none;"></span>
+      </div>
+      <div class="act-tabs" id="actTabs"></div>
+      <div class="map-wrap">
+        <svg id="actMapSvg" viewBox="0 0 400 470" width="400" height="470" style="max-width:100%;height:auto;"></svg>
+      </div>
+      <div class="legend">
+        <span><span class="swatch" style="background:#ef4444;"></span>Skirmish</span>
+        <span><span class="swatch" style="background:#f59e0b;"></span>Elite</span>
+        <span><span class="swatch" style="background:#ec4899;"></span>Trap</span>
+        <span><span class="swatch" style="background:#22d3ee;"></span>Merchant</span>
+        <span><span class="swatch" style="background:#22c55e;"></span>Campfire/Shrine</span>
+        <span><span class="swatch" style="background:#a78bfa;"></span>Act Boss</span>
+      </div>
+      <div id="toastBar" class="toast-bar">Select a glowing node on the map to begin.</div>
+    </div>
+
+    <!-- RIGHT: 2D TACTICAL COMBAT GRID REPLAY + EVENT FEED -->
+    <div class="panel">
+      <div class="ptitle">
+        <span id="replayTitle">Tactical Combat Grid Replay</span>
+        <span id="replayMeta" class="mono" style="text-transform:none;color:#93c5fd;"></span>
+      </div>
+
+      <div id="replayEmpty" class="toast-bar" style="border-left-color:var(--muted);">
+        Click an unlocked combat node on the Act map to run a real <code>run_battle_v2</code> encounter and inspect its turn-by-turn 2D grid replay here.
+      </div>
+
+      <div id="replayBody" class="replay-grid-wrap hidden">
+        <div class="arena-box">
+          <svg id="combatGridSvg" viewBox="0 0 448 448" width="448" height="448" style="max-width:100%;height:auto;border-radius:6px;"></svg>
+          <div class="legend">
+            <span><span class="swatch" style="background:#3b82f6;"></span>Party</span>
+            <span><span class="swatch" style="background:#22d3ee;"></span>Companion/Summon</span>
+            <span><span class="swatch" style="background:#ef4444;"></span>Enemies</span>
+            <span><span class="swatch" style="background:rgba(167,139,250,0.45);"></span>Spell Terrain</span>
+            <span><span class="swatch" style="background:#facc15;"></span>Active Turn</span>
+          </div>
+          <div class="transport">
+            <button id="btnFirst" title="First Frame">⏮</button>
+            <button id="btnPrev" title="Previous Step">◀</button>
+            <button id="btnPlay" class="primary" style="min-width:68px;">▶ Play</button>
+            <button id="btnNext" title="Next Step">▶</button>
+            <button id="btnLast" title="Final Frame">⏭</button>
+            <input id="frameSlider" type="range" min="0" max="0" value="0" />
+            <select id="speedSel" title="Playback Speed">
+              <option value="1100">0.5x</option>
+              <option value="600" selected>1x</option>
+              <option value="300">2x</option>
+              <option value="140">4x</option>
+            </select>
+            <span id="frameCounter" class="mono" style="font-size:11px;color:var(--muted);">0/0</span>
+          </div>
+          <div id="frameBanner" class="frame-banner"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="ptitle"><span>Combat Event Feed</span><span id="replayTelemetry" class="mono"></span></div>
+          <div id="eventFeed" class="feed-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MERCHANT MODAL ==================== -->
+<div id="merchantModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="ptitle">
+      <span id="merchantTitle" style="font-size:13px;color:#f8fafc;">Dungeon Quartermaster</span>
+      <span id="merchantGoldBadge" class="pill warn">0 gp</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;">
+      <label style="font-size:12px;color:var(--muted);">Target Hero for Potions &amp; Gear:
+        <select id="merchantTargetSel"></select>
+      </label>
+      <button id="btnCloseMerchant" class="primary">Continue Expedition &rarr;</button>
+    </div>
+    <div id="merchantOffers" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </div>
+</div>
+
+<!-- ==================== CHOICE MODAL (CAMPFIRE / SHRINE / TRAP) ==================== -->
+<div id="choiceModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:620px;">
+    <div class="ptitle">
+      <span id="choiceModalTitle" style="font-size:13px;color:#f8fafc;">Encounter Choice</span>
+      <button id="btnCancelChoice">Cancel</button>
+    </div>
+    <div id="choiceModalDesc" style="font-size:12.5px;color:#cbd5e1;"></div>
+    <div id="choiceModalGrid" class="choice-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== SPOTLIGHT & GINI DASHBOARD MODAL ==================== -->
+<div id="spotlightModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:780px;">
+    <div class="ptitle">
+      <span id="spotBannerTitle" style="font-size:14px;color:#f8fafc;">Run Spotlight &amp; Gini Dashboard</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btnSpotNewDraft" class="primary">Draft New Party</button>
+        <button id="btnCloseSpotlight">Close</button>
+      </div>
+    </div>
+    <div id="spotKpiGrid" class="spot-kpi"></div>
+    <div id="spotTelemetryBar" class="toast-bar"></div>
+    <div class="ptitle"><span>Per-Hero Spotlight Breakdown</span><span id="spotGiniBadge" class="pill"></span></div>
+    <div id="spotMemberList" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </div>
+</div>
+
+<script>
+let ROSTER = [];
+let PRESETS = { roster_presets: {}, classic_presets: {} };
+let DRAFT_IDS = [];
+let COLL_FILTER = 'all';
+let ROLE_FILTER = 'all';
+let STATE = null;
+let VIEW_ACT = 1;
+let REPLAY_IDX = 0;
+let PLAY_TIMER = null;
+let LAST_REPLAY_NODE = null;
+let AUTO_SHOWN_END_MODAL = false;
+
+async function api(path, body = null) {
+  const opts = body !== null
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'GET' };
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function bandPillClass(band) {
+  if (band === 'HEALTHY_TABLE_VIABLE') return 'ok';
+  if (band === 'HIGH_OP_BORDERLINE') return 'warn';
+  if (band === 'UNDERPOWERED_TRAP' || band === 'SKEWED_SPECIALIST') return 'danger';
+  return 'primary';
+}
+
+function roleColor(role) {
+  const map = { tank:'#3b82f6', frontliner:'#f59e0b', flanker:'#ec4899', ranged:'#22d3ee', support:'#22c55e', controller:'#a78bfa' };
+  return map[role] || '#94a3b8';
+}
+
+function nodeVisual(ntype) {
+  const map = {
+    skirmish: { color: '#ef4444', icon: '⚔', label: 'Skirmish' },
+    elite: { color: '#f59e0b', icon: '★', label: 'Elite' },
+    trap_event: { color: '#ec4899', icon: '⚠', label: 'Trap' },
+    merchant: { color: '#22d3ee', icon: '⚖', label: 'Merchant' },
+    campfire: { color: '#22c55e', icon: '🔥', label: 'Camp/Shrine' },
+    boss: { color: '#a78bfa', icon: '👑', label: 'Act Boss' },
+  };
+  return map[ntype] || { color: '#94a3b8', icon: '●', label: ntype };
+}
+
+function switchView(view) {
+  stopPlayback();
+  document.getElementById('draftView').classList.toggle('hidden', view !== 'draft');
+  document.getElementById('runView').classList.toggle('hidden', view !== 'run');
+  document.getElementById('navDraftBtn').classList.toggle('active', view === 'draft');
+  document.getElementById('navRunBtn').classList.toggle('active', view === 'run');
+}
+
+/* ==================== DRAFT SCREEN LOGIC ==================== */
+function renderDraftDock() {
+  const n = DRAFT_IDS.length;
+  const pill = document.getElementById('squadCountPill');
+  pill.textContent = `${n} / 3–8 PCs`;
+  pill.className = 'pill ' + (n >= 3 && n <= 8 ? 'ok' : 'danger');
+  document.getElementById('btnLaunchRun').disabled = !(n >= 3 && n <= 8);
+
+  const byId = Object.fromEntries(ROSTER.map(b => [b.build_id, b]));
+  const roles = new Set();
+  const chips = DRAFT_IDS.map((bid, idx) => {
+    const b = byId[bid];
+    if (!b) return '';
+    roles.add(b.role);
+    return `<span class="chip">
+      <span style="width:7px;height:7px;border-radius:50%;background:${roleColor(b.role)};"></span>
+      <span>${esc(b.name.split('(')[0].trim())}</span>
+      <button onclick="removeDraftAt(${idx})" title="Remove">×</button>
+    </span>`;
+  });
+  document.getElementById('squadChips').innerHTML = chips.length
+    ? chips.join('')
+    : '<span style="color:var(--muted);font-size:12px;">Click 3 to 8 verified build cards below, or choose a Quick-Pick Preset.</span>';
+
+  const pillars = [];
+  if (roles.has('tank')) pillars.push('Tank');
+  if (roles.has('frontliner') || roles.has('flanker') || roles.has('ranged')) pillars.push('Striker');
+  if (roles.has('support')) pillars.push('Support');
+  if (roles.has('controller')) pillars.push('Controller');
+  document.getElementById('pillarSummary').textContent = n
+    ? `Role Pillars: ${pillars.length}/4 (${pillars.join(', ') || 'none'})`
+    : '';
+}
+
+function renderFilterPills() {
+  const counts = { all: ROSTER.length, standard_30: 0, verified_benchmarks: 0, custom: 0 };
+  for (const b of ROSTER) counts[b.source_collection] = (counts[b.source_collection] || 0) + 1;
+  const colls = [
+    ['all', `All (${counts.all})`],
+    ['standard_30', `Standard 30 (${counts.standard_30})`],
+    ['verified_benchmarks', `Benchmarks (${counts.verified_benchmarks})`],
+    ['custom', `Custom (${counts.custom})`],
+  ];
+  document.getElementById('collFilters').innerHTML = colls.map(([k, lbl]) =>
+    `<button class="${COLL_FILTER === k ? 'active' : ''}" onclick="setCollFilter('${k}')">${lbl}</button>`
+  ).join('');
+
+  const roles = ['all', 'tank', 'frontliner', 'flanker', 'ranged', 'support', 'controller'];
+  document.getElementById('roleFilters').innerHTML = roles.map(r =>
+    `<button class="${ROLE_FILTER === r ? 'active' : ''}" onclick="setRoleFilter('${r}')">${r === 'all' ? 'All Roles' : r[0].toUpperCase() + r.slice(1)}</button>`
+  ).join('');
+}
+
+function renderRosterGrid() {
+  const q = document.getElementById('searchInp').value.trim().toLowerCase();
+  const sortMode = document.getElementById('sortSel').value;
+  let items = ROSTER.filter(b => {
+    if (COLL_FILTER !== 'all' && b.source_collection !== COLL_FILTER) return false;
+    if (ROLE_FILTER !== 'all' && b.role !== ROLE_FILTER) return false;
+    if (q) {
+      const hay = `${b.build_id} ${b.name} ${b.class_summary} ${b.race} ${b.role} ${b.role_label} ${(b.tags||[]).join(' ')} ${b.summary}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (sortMode === 'pi_desc') items.sort((a, b) => b.normal_day_pi - a.normal_day_pi);
+  else if (sortMode === 'name') items.sort((a, b) => a.name.localeCompare(b.name));
+
+  const selCounts = {};
+  for (const id of DRAFT_IDS) selCounts[id] = (selCounts[id] || 0) + 1;
+
+  document.getElementById('rosterGrid').innerHTML = items.map(b => {
+    const cnt = selCounts[b.build_id] || 0;
+    const st = b.stats_l12 || {};
+    const collLbl = b.source_collection === 'standard_30' ? 'Std-30' : (b.source_collection === 'custom' ? 'Custom' : 'Benchmark');
+    return `<div class="build-card ${cnt > 0 ? 'selected' : ''}" onclick="toggleDraftBuild('${esc(b.build_id)}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+        <div class="build-name">${esc(b.name)}</div>
+        ${cnt > 0 ? `<span class="pill ok">Drafted${cnt > 1 ? ' ×' + cnt : ''}</span>` : `<span class="pill">${collLbl}</span>`}
+      </div>
+      <div class="build-sub">${esc(b.race)} · ${esc(b.class_summary)} · ${esc(b.alignment)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        <span class="pill" style="border-color:${roleColor(b.role)};color:${roleColor(b.role)};">${esc(b.role.toUpperCase())}</span>
+        <span class="pill ${bandPillClass(b.balance_band)}">PI ${b.normal_day_pi.toFixed(1)} · ${esc(b.balance_band.replace(/_/g,' '))}</span>
+        ${b.lean_kernel_verified ? '<span class="pill cyan">Z3+Lean</span>' : ''}
+        ${b.has_companion ? '<span class="pill purple">+Pet</span>' : ''}
+      </div>
+      <div class="build-stats mono">
+        <span>HP <b>${st.hp}</b></span>
+        <span>AC <b>${st.ac}</b> (T${st.touch_ac})</span>
+        <span>Sv <b>+${st.fort}/+${st.ref}/+${st.will}</b></span>
+        <span>Init <b>+${st.init_mod}</b></span>
+      </div>
+      <div class="build-summary">${esc(b.headline_metric || b.summary)}</div>
+    </div>`;
+  }).join('') || '<div class="toast-bar">No builds match your search filters.</div>';
+}
+
+window.setCollFilter = (k) => { COLL_FILTER = k; renderFilterPills(); renderRosterGrid(); };
+window.setRoleFilter = (r) => { ROLE_FILTER = r; renderFilterPills(); renderRosterGrid(); };
+window.removeDraftAt = (idx) => { DRAFT_IDS.splice(idx, 1); renderDraftDock(); renderRosterGrid(); };
+window.toggleDraftBuild = (bid) => {
+  const existingIdx = DRAFT_IDS.indexOf(bid);
+  if (existingIdx >= 0) {
+    DRAFT_IDS.splice(existingIdx, 1);
+  } else {
+    if (DRAFT_IDS.length >= 8) return alert('Maximum party size is 8 PCs.');
+    DRAFT_IDS.push(bid);
+  }
+  renderDraftDock();
+  renderRosterGrid();
+};
+window.applyPreset = (key) => {
+  const p = PRESETS.roster_presets[key];
+  if (!p) return;
+  DRAFT_IDS = [...p.build_ids];
+  if (p.ruleset) document.getElementById('rulesetSel').value = p.ruleset;
+  renderDraftDock();
+  renderRosterGrid();
+};
+
+async function startExpedition(payload) {
+  try {
+    AUTO_SHOWN_END_MODAL = false;
+    LAST_REPLAY_NODE = null;
+    stopPlayback();
+    STATE = await api('/api/session/start', payload);
+    VIEW_ACT = STATE.current_act || 1;
+    document.getElementById('navRunBtn').disabled = false;
+    document.getElementById('navSpotlightBtn').disabled = false;
+    switchView('run');
+    renderRunScreen();
+  } catch (err) {
+    alert('Failed to start run: ' + err.message);
+  }
+}
+
+/* ==================== ACTIVE RUN RENDERING ==================== */
+function renderRunScreen() {
+  if (!STATE || !STATE.active) return;
+  if (STATE.current_act && VIEW_ACT !== STATE.current_act && !STATE.acts[String(VIEW_ACT)]) {
+    VIEW_ACT = STATE.current_act;
+  }
+
+  // HUD top metrics
+  const statusPill = STATE.status === 'victory'
+    ? '<span class="pill ok">VICTORY</span>'
+    : (STATE.status === 'defeat' ? '<span class="pill danger">TPK DEFEAT</span>' : '<span class="pill primary">IN PROGRESS</span>');
+  document.getElementById('hudPills').innerHTML = `
+    ${statusPill}
+    <span class="pill purple">Act ${STATE.current_act}/3 · Lv ${STATE.current_level} (APL ${STATE.effective_apl})</span>
+    <span class="pill warn">Gold: ${STATE.gold.toLocaleString()} gp</span>
+    <span class="pill ok">Wand CLW: ${STATE.wand_charges}/50</span>
+    <span class="pill">Clock: ${STATE.clock_minutes}m</span>
+    <span class="pill cyan">${esc(STATE.ruleset)}</span>
+    <span class="pill">Combats: ${STATE.combats_won}/${STATE.combats_total}</span>
+  `;
+  document.getElementById('btnWandHeal').disabled = (STATE.status !== 'in_progress' || STATE.wand_charges <= 0);
+  document.getElementById('btnReopenShop').classList.toggle('hidden', !STATE.merchant);
+
+  // Party Status Bar
+  document.getElementById('partyStrip').innerHTML = (STATE.party || []).map(u => {
+    const hpPct = Math.max(0, Math.min(100, Math.round(100 * u.hp / Math.max(1, u.max_hp))));
+    const hpCol = hpPct > 55 ? '#22c55e' : (hpPct > 25 ? '#f59e0b' : '#ef4444');
+    const slotPct = u.slots_max > 0 ? Math.round(100 * u.slots_left / u.slots_max) : 100;
+    const potCount = (u.consumables || []).reduce((s, c) => s + (c.qty || 1), 0);
+    const buffsHtml = (u.active_buffs || []).map(b =>
+      `<span class="buff-tag">${esc(b.name)} ${b.minutes_left > 0 ? Math.round(b.minutes_left) + 'm' : ''}</span>`
+    ).join('');
+    return `<div class="hero-card ${!u.alive ? 'ko' : ''} ${!u.is_core ? 'dep' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span style="font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(u.name)}">${esc(u.name.split('(')[0].trim())}</span>
+        <span class="pill" style="font-size:9.5px;padding:1px 5px;color:${roleColor(u.role)};">${esc(u.is_core ? u.role : u.dependent_kind)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;" class="mono">
+        <span>HP <b style="color:${hpCol};">${u.hp}/${u.max_hp}</b></span>
+        <span>AC <b>${u.ac}</b> <span style="color:var(--muted);">(T${u.touch_ac})</span></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${hpPct}%;background:${hpCol};"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);" class="mono">
+        <span>Sv +${u.fort}/+${u.ref}/+${u.will}</span>
+        <span>${u.slots_max > 0 ? `Slots ${u.slots_left}/${u.slots_max}` : (u.bomb_charges_left >= 0 ? `Bombs ${u.bomb_charges_left}` : 'Martial')}${potCount > 0 ? ` · 🧪${potCount}` : ''}</span>
+      </div>
+      ${u.slots_max > 0 ? `<div class="bar-track" style="height:4px;"><div class="bar-fill" style="width:${slotPct}%;background:#a78bfa;"></div></div>` : ''}
+      ${buffsHtml ? `<div class="buff-row">${buffsHtml}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Act Tabs & SVG DAG
+  document.getElementById('actTabs').innerHTML = [1, 2, 3].map(a => {
+    const cleared = STATE.acts_cleared >= a;
+    const isCur = STATE.current_act === a;
+    return `<button class="act-tab ${VIEW_ACT === a ? 'active' : ''}" onclick="setViewAct(${a})">
+      Act ${a}${cleared ? ' ✓' : (isCur ? ' •' : '')}
+    </button>`;
+  }).join('');
+  renderActMap(VIEW_ACT);
+
+  document.getElementById('toastBar').textContent = STATE.last_message || '';
+
+  // Combat Replay Panel
+  const rep = STATE.last_combat_replay;
+  if (rep && rep.frames && rep.frames.length) {
+    document.getElementById('replayEmpty').classList.add('hidden');
+    document.getElementById('replayBody').classList.remove('hidden');
+    document.getElementById('replayTitle').textContent = `Combat Replay · Act ${rep.act} L${rep.layer}: ${rep.title}`;
+    document.getElementById('replayMeta').textContent = `CR ${rep.encounter_cr} · ${rep.arena_template} · ${rep.rounds}r · ${rep.won ? 'WIN' : 'TPK'}`;
+    const st = rep.stats || {};
+    document.getElementById('replayTelemetry').textContent = `Man:${st.maneuvers_landed||0} Dsp:${st.dispels_landed||0} Spr:${st.spring_attacks||0} AoE:${st.aoe_casts||0}`;
+
+    const slider = document.getElementById('frameSlider');
+    slider.max = String(rep.frames.length - 1);
+    const replayKey = `${rep.act}_${rep.node_id}_${rep.frames.length}`;
+    if (LAST_REPLAY_NODE !== replayKey) {
+      LAST_REPLAY_NODE = replayKey;
+      REPLAY_IDX = 0;
+      slider.value = '0';
+      renderReplayFrame();
+      startPlayback();
+    } else {
+      REPLAY_IDX = Math.min(REPLAY_IDX, rep.frames.length - 1);
+      slider.value = String(REPLAY_IDX);
+      renderReplayFrame();
+    }
+  } else {
+    document.getElementById('replayEmpty').classList.remove('hidden');
+    document.getElementById('replayBody').classList.add('hidden');
+  }
+
+  // Auto-open Merchant modal when arriving at Merchant
+  if (STATE.merchant) {
+    renderMerchantModal();
+  } else {
+    document.getElementById('merchantModal').classList.add('hidden');
+  }
+
+  // Auto-open Spotlight Dashboard when run finishes!
+  if ((STATE.status === 'victory' || STATE.status === 'defeat') && !AUTO_SHOWN_END_MODAL) {
+    AUTO_SHOWN_END_MODAL = true;
+    openSpotlightModal();
+  }
+}
+
+window.setViewAct = (a) => { VIEW_ACT = a; renderRunScreen(); };
+
+function renderActMap(actNum) {
+  const am = STATE.acts[String(actNum)];
+  if (!am) return;
+  document.getElementById('actTitleLbl').textContent = am.title;
+  const svg = document.getElementById('actMapSvg');
+
+  const coords = {};
+  const laneX = [95, 200, 305];
+  const layerY = (lyr) => 432 - lyr * 65;
+
+  for (const [nid, nd] of Object.entries(am.nodes)) {
+    coords[nid] = { x: laneX[nd.lane] ?? 200, y: layerY(nd.layer) };
+  }
+
+  const visitedSet = new Set(am.visited_path || []);
+  let parts = [];
+
+  // Layer grid labels
+  for (let lyr = 0; lyr <= 6; lyr++) {
+    const y = layerY(lyr);
+    parts.push(`<line x1="28" y1="${y}" x2="380" y2="${y}" stroke="rgba(51,65,85,0.28)" stroke-dasharray="3,4" />`);
+    parts.push(`<text x="14" y="${y + 4}" fill="#64748b" font-size="10" font-family="monospace">L${lyr}</text>`);
+  }
+
+  // Directed edges
+  for (const [nid, nd] of Object.entries(am.nodes)) {
+    const p1 = coords[nid];
+    for (const tid of (nd.next_ids || [])) {
+      const p2 = coords[tid];
+      if (!p2) continue;
+      const bothVisited = visitedSet.has(nid) && visitedSet.has(tid);
+      const isUnlockEdge = nd.is_current && am.nodes[tid] && am.nodes[tid].unlocked;
+      const stroke = bothVisited ? '#22c55e' : (isUnlockEdge ? '#60a5fa' : 'rgba(100,116,139,0.45)');
+      const sw = (bothVisited || isUnlockEdge) ? 2.6 : 1.3;
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      parts.push(`<path d="M ${p1.x} ${p1.y} Q ${mx} ${my - 8} ${p2.x} ${p2.y}" fill="none" stroke="${stroke}" stroke-width="${sw}" ${isUnlockEdge ? 'stroke-dasharray="5,3"' : ''} />`);
+    }
+  }
+
+  // Nodes
+  for (const [nid, nd] of Object.entries(am.nodes)) {
+    const { x, y } = coords[nid];
+    const vis = nodeVisual(nd.node_type);
+    const r = nd.node_type === 'boss' ? 21 : 17;
+    const clickable = nd.unlocked && STATE.status === 'in_progress';
+    const opacity = (nd.visited || nd.unlocked || nd.is_current) ? 1.0 : 0.45;
+
+    if (clickable) {
+      parts.push(`<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#60a5fa" stroke-width="2.2" class="node-pulse" />`);
+    }
+    const fill = nd.visited ? '#1e293b' : '#0f172a';
+    const stroke = nd.is_current ? '#facc15' : (clickable ? '#60a5fa' : vis.color);
+    parts.push(`<g data-nid="${esc(nid)}" style="cursor:${clickable ? 'pointer' : 'default'};opacity:${opacity};">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${clickable || nd.is_current ? 2.8 : 1.7}" />
+      <text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="central" font-size="${nd.node_type === 'boss' ? 16 : 13}">${vis.icon}</text>
+      <text x="${x}" y="${y + r + 11}" text-anchor="middle" fill="${clickable ? '#f8fafc' : '#94a3b8'}" font-size="9.5" font-weight="${clickable ? '700' : '500'}">${esc(vis.label)}</text>
+      ${nd.visited ? `<circle cx="${x + r - 3}" cy="${y - r + 3}" r="5" fill="#22c55e" /><text x="${x + r - 3}" y="${y - r + 4}" text-anchor="middle" dominant-baseline="central" fill="#0b1120" font-size="8" font-weight="800">✓</text>` : ''}
+      <title>${esc(nd.title)} (${esc(nd.node_type)}, ${esc(nd.arena_template)})</title>
+    </g>`);
+  }
+
+  svg.innerHTML = parts.join('');
+  svg.querySelectorAll('g[data-nid]').forEach(el => {
+    const nid = el.dataset.nid;
+    const nd = am.nodes[nid];
+    if (!nd || !nd.unlocked || STATE.status !== 'in_progress') return;
+    el.onclick = () => onClickUnlockedNode(nd);
+  });
+}
+
+function onClickUnlockedNode(nd) {
+  if (nd.node_type === 'campfire') {
+    openChoiceModal(
+      nd.title,
+      'Choose how the party uses this Sanctified Campfire before advancing:',
+      [
+        { title: '8-Hour Campfire Rest', tag: '+480m Clock', cls: 'ok', desc: 'Restores 100% HP, all daily spell slots & bombs, clears fatigue, and re-casts long exploration buffs.', choice: 'rest' },
+        { title: 'Sanctified Shrine Blessing', tag: '+20m Clock', cls: 'purple', desc: 'Keeps active buffs running! Heals 55% HP, adds +10 Wand CLW charges, and grants +1 sacred AC/Atk (60m).', choice: 'shrine' },
+        { title: 'Rapid Field Triage', tag: '+15m Clock', cls: 'primary', desc: 'Preserves long buffs, heals 45% HP, and recovers +1 spell slot per spell category.', choice: 'triage' },
+      ],
+      nd.node_id
+    );
+    return;
+  }
+  if (nd.node_type === 'trap_event') {
+    openChoiceModal(
+      nd.title,
+      'This chamber contains live PF1e traps or haunts alongside guardians. Choose your entry doctrine:',
+      [
+        { title: 'Cautious Scouting', tag: '+2 Perception · +10m', cls: 'ok', desc: 'Take 10 minutes to sweep traps carefully (+2 Perception bonus against trap DCs) before engaging guardians.', choice: 'cautious' },
+        { title: 'Blitz Entry', tag: '0m Extra Clock', cls: 'warn', desc: 'Preserve minute-scale buffs and storm straight into the room with standard passive Perception checks.', choice: 'rush' },
+      ],
+      nd.node_id
+    );
+    return;
+  }
+  executeChooseNode(nd.node_id, null);
+}
+
+function openChoiceModal(title, desc, options, nodeId) {
+  document.getElementById('choiceModalTitle').textContent = title;
+  document.getElementById('choiceModalDesc').textContent = desc;
+  document.getElementById('choiceModalGrid').innerHTML = options.map(o => `
+    <button class="choice-card" onclick="pickModalChoice('${esc(nodeId)}', '${esc(o.choice)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span style="font-weight:700;font-size:13px;color:#f8fafc;">${esc(o.title)}</span>
+        <span class="pill ${o.cls}">${esc(o.tag)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.4;">${esc(o.desc)}</div>
+    </button>
+  `).join('');
+  document.getElementById('choiceModal').classList.remove('hidden');
+}
+
+window.pickModalChoice = (nodeId, choice) => {
+  document.getElementById('choiceModal').classList.add('hidden');
+  executeChooseNode(nodeId, choice);
+};
+
+async function executeChooseNode(nodeId, choice) {
+  try {
+    const prevAct = STATE.current_act;
+    STATE = await api('/api/session/choose', { node_id: nodeId, choice });
+    if (STATE.current_act !== prevAct) {
+      VIEW_ACT = STATE.current_act;
+    }
+    renderRunScreen();
+  } catch (err) {
+    alert('Action error: ' + err.message);
+  }
+}
+
+/* ==================== 2D COMBAT GRID REPLAY VIEWER ==================== */
+function shortLabel(name) {
+  const clean = name.replace(/^Well-Rounded\s+/i, '').replace(/^Smoke & Shadow\s+/i, 'Illus');
+  return clean.split(/[\s(]/)[0].slice(0, 5);
+}
+
+function renderReplayFrame() {
+  const rep = STATE && STATE.last_combat_replay;
+  if (!rep || !rep.frames || !rep.frames.length) return;
+  const fr = rep.frames[REPLAY_IDX];
+  const svg = document.getElementById('combatGridSvg');
+  const W = rep.map_w || 14;
+  const H = rep.map_h || 14;
+  const CELL = Math.floor(448 / Math.max(W, H));
+  svg.setAttribute('viewBox', `0 0 ${W * CELL} ${H * CELL}`);
+
+  const wallSet = new Set((rep.walls || []).map(w => `${w[0]},${w[1]}`));
+  const objSet = new Set((rep.objectives || []).map(o => `${o[0]},${o[1]}`));
+  const trapMap = {};
+  for (const tr of (rep.traps || [])) trapMap[`${tr.x},${tr.y}`] = tr;
+  const modMap = {};
+  for (const m of (fr.modifiers || [])) modMap[`${m.x},${m.y}`] = m;
+
+  let p = [];
+  for (let gx = 0; gx < W; gx++) {
+    for (let gy = 0; gy < H; gy++) {
+      const k = `${gx},${gy}`;
+      let fill = ((gx + gy) % 2 === 0) ? 'rgba(15,23,42,0.55)' : 'rgba(15,23,42,0.28)';
+      let stroke = 'rgba(148,163,184,0.12)';
+      if (wallSet.has(k)) { fill = 'rgba(100,116,139,0.72)'; stroke = 'rgba(148,163,184,0.35)'; }
+      else if (modMap[k]) { fill = modMap[k].blocks_move ? 'rgba(148,163,184,0.55)' : 'rgba(167,139,250,0.34)'; stroke = '#a78bfa'; }
+      else if (trapMap[k]) { fill = 'rgba(236,72,153,0.28)'; stroke = '#ec4899'; }
+      else if (objSet.has(k)) { fill = 'rgba(245,158,11,0.16)'; stroke = 'rgba(245,158,11,0.65)'; }
+      p.push(`<rect x="${gx * CELL}" y="${gy * CELL}" width="${CELL}" height="${CELL}" fill="${fill}" stroke="${stroke}" stroke-width="0.8" />`);
+    }
+  }
+
+  // AoE center highlight
+  if (fr.aoe_center && fr.aoe_center[0] >= 0) {
+    const ax = (fr.aoe_center[0] + 0.5) * CELL;
+    const ay = (fr.aoe_center[1] + 0.5) * CELL;
+    p.push(`<circle cx="${ax}" cy="${ay}" r="${CELL * 1.8}" fill="rgba(249,115,22,0.22)" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="4,3" />`);
+  }
+
+  // Target connector arrow
+  const actorU = fr.units.find(u => u.uid === fr.actor_uid);
+  const targetU = fr.units.find(u => u.uid === fr.target_uid);
+  if (actorU && targetU && actorU.uid !== targetU.uid) {
+    const x1 = (actorU.x + actorU.fp / 2) * CELL;
+    const y1 = (actorU.y + actorU.fp / 2) * CELL;
+    const x2 = (targetU.x + targetU.fp / 2) * CELL;
+    const y2 = (targetU.y + targetU.fp / 2) * CELL;
+    p.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="2" stroke-dasharray="5,3" opacity="0.85" />`);
+  }
+
+  // Units
+  for (const u of fr.units) {
+    const x = u.x * CELL + 2, y = u.y * CELL + 2;
+    const w = u.fp * CELL - 4, h = u.fp * CELL - 4;
+    if (!u.alive) {
+      p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="rgba(30,41,59,0.5)" stroke="rgba(100,116,139,0.5)" stroke-dasharray="3,2" />`);
+      p.push(`<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" fill="#64748b" font-size="10" font-weight="700">✕</text>`);
+      continue;
+    }
+    const isAct = (u.uid === fr.actor_uid);
+    const fill = u.team === 0
+      ? ((u.is_summon || u.is_dependent) ? 'rgba(34,211,238,0.88)' : (u.polymorph_form ? 'rgba(16,185,129,0.88)' : 'rgba(59,130,246,0.90)'))
+      : (u.is_summon ? 'rgba(244,114,182,0.85)' : (u.hidden ? 'rgba(239,68,68,0.40)' : 'rgba(239,68,68,0.88)'));
+    const stroke = isAct ? '#facc15' : (u.prone ? '#f59e0b' : '#e2e8f0');
+    const sw = isAct ? 2.8 : 1.1;
+    p.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${u.hidden ? 'stroke-dasharray="4,2"' : ''} />`);
+
+    const hpF = Math.max(0, Math.min(1, u.hp / Math.max(1, u.max_hp)));
+    p.push(`<rect x="${x + 2}" y="${y + h - 5}" width="${Math.max(4, w - 4)}" height="3.5" rx="1.5" fill="rgba(15,23,42,0.85)" />`);
+    p.push(`<rect x="${x + 2}" y="${y + h - 5}" width="${Math.max(0, (w - 4) * hpF)}" height="3.5" rx="1.5" fill="${hpF > 0.45 ? '#22c55e' : '#f59e0b'}" />`);
+
+    const badge = (u.z > 0 ? `^${u.z}` : '') + (u.mirror_images > 0 ? `I${u.mirror_images}` : '') + (u.prone ? 'P' : '') + (u.conditions.includes('grappled') ? 'G' : '') + (u.conditions.includes('blinded') ? 'B' : '');
+    p.push(`<text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" dominant-baseline="central" fill="#0b1120" font-size="${u.fp > 1 ? 11 : 8.5}" font-weight="800">${esc(shortLabel(u.name))}${badge ? ' ' + esc(badge) : ''}</text>`);
+    p.push(`<text x="${x + w / 2}" y="${y + h - 9}" text-anchor="middle" fill="#f8fafc" font-size="7.5" font-weight="700">${u.hp}/${u.max_hp}</text>`);
+  }
+
+  svg.innerHTML = p.join('');
+  document.getElementById('frameSlider').value = String(REPLAY_IDX);
+  document.getElementById('frameCounter').textContent = `${REPLAY_IDX + 1}/${rep.frames.length}`;
+
+  const notesHtml = (fr.outcome_notes || []).map(n => `<span class="pill warn" style="font-size:10.5px;">${esc(n)}</span>`).join(' ');
+  document.getElementById('frameBanner').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+      <span><b>Round ${fr.round}</b> · <span style="color:${fr.actor_team === 0 ? '#93c5fd' : '#fca5a5'};font-weight:700;">${esc(fr.actor_name)}</span></span>
+      <span class="cat-badge cat-${esc(fr.category)}">${esc(fr.category)}</span>
+    </div>
+    <div style="color:#e2e8f0;">▶ ${esc(fr.action_text)}</div>
+    ${notesHtml ? `<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;">${notesHtml}</div>` : ''}
+  `;
+
+  // Sync event feed
+  const feedEl = document.getElementById('eventFeed');
+  feedEl.innerHTML = (rep.event_feed || []).map(ev => `
+    <div class="feed-row ${ev.frame_idx === REPLAY_IDX ? 'current' : ''}" onclick="jumpToFrame(${ev.frame_idx})">
+      <span class="cat-badge cat-${esc(ev.category)}">${esc(ev.category.slice(0, 6))}</span>
+      <span style="color:${ev.actor_team === 0 ? '#e2e8f0' : '#fecaca'};">${esc(ev.summary)}</span>
+    </div>
+  `).join('');
+  const curRow = feedEl.querySelector('.feed-row.current');
+  if (curRow) curRow.scrollIntoView({ block: 'nearest' });
+}
+
+window.jumpToFrame = (idx) => { stopPlayback(); REPLAY_IDX = idx; renderReplayFrame(); };
+
+function stopPlayback() {
+  if (PLAY_TIMER) { clearInterval(PLAY_TIMER); PLAY_TIMER = null; }
+  const btn = document.getElementById('btnPlay');
+  if (btn) btn.textContent = '▶ Play';
+}
+
+function startPlayback() {
+  stopPlayback();
+  const rep = STATE && STATE.last_combat_replay;
+  if (!rep || !rep.frames || rep.frames.length <= 1) return;
+  if (REPLAY_IDX >= rep.frames.length - 1) REPLAY_IDX = 0;
+  const ms = parseInt(document.getElementById('speedSel').value || '600', 10);
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  PLAY_TIMER = setInterval(() => {
+    const r = STATE && STATE.last_combat_replay;
+    if (!r || REPLAY_IDX >= r.frames.length - 1) { stopPlayback(); return; }
+    REPLAY_IDX += 1;
+    renderReplayFrame();
+  }, ms);
+}
+
+/* ==================== MERCHANT MODAL ==================== */
+function renderMerchantModal() {
+  const m = STATE && STATE.merchant;
+  if (!m) { document.getElementById('merchantModal').classList.add('hidden'); return; }
+  document.getElementById('merchantTitle').textContent = m.title;
+  document.getElementById('merchantGoldBadge').textContent = `${STATE.gold.toLocaleString()} gp available`;
+
+  const sel = document.getElementById('merchantTargetSel');
+  const prevVal = sel.value;
+  const cores = (STATE.party || []).filter(u => u.is_core);
+  sel.innerHTML = cores.map(u => `<option value="${esc(u.name)}">${esc(u.name.split('(')[0].trim())} (AC ${u.ac}, HP ${u.hp}/${u.max_hp})</option>`).join('');
+  if (prevVal && cores.some(u => u.name === prevVal)) sel.value = prevVal;
+
+  document.getElementById('merchantOffers').innerHTML = (m.offers || []).map(o => {
+    const canBuy = !o.purchased && STATE.gold >= o.price;
+    return `<div class="offer-row">
+      <div style="flex:1;min-width:220px;">
+        <div style="font-weight:700;color:#f8fafc;">${esc(o.name)} <span class="pill" style="margin-left:4px;">${esc(o.slot)}</span></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(o.desc)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="mono" style="font-weight:700;color:${STATE.gold >= o.price ? '#fde68a' : '#fca5a5'};">${o.price.toLocaleString()} gp</span>
+        <button class="${o.purchased ? '' : 'ok'}" ${canBuy ? '' : 'disabled'} onclick="buyMerchantOffer('${esc(o.offer_id)}')">
+          ${o.purchased ? 'Purchased ✓' : 'Buy'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('merchantModal').classList.remove('hidden');
+}
+
+window.buyMerchantOffer = async (offerId) => {
+  try {
+    const target = document.getElementById('merchantTargetSel').value;
+    STATE = await api('/api/session/buy', { offer_id: offerId, target_unit_name: target });
+    renderRunScreen();
+  } catch (err) {
+    alert('Purchase failed: ' + err.message);
+  }
+};
+
+/* ==================== SPOTLIGHT & GINI DASHBOARD ==================== */
+function openSpotlightModal() {
+  if (!STATE || !STATE.active) return;
+  const sp = STATE.spotlight || {};
+  const tt = STATE.tactical_telemetry || {};
+  const title = STATE.status === 'victory'
+    ? 'EXPEDITION VICTORY — Spotlight & Gini Dashboard'
+    : (STATE.status === 'defeat' ? 'TPK DEFEAT — Post-Run Spotlight & Gini Analysis' : 'Live Expedition Spotlight & Gini Dashboard');
+  document.getElementById('spotBannerTitle').textContent = title;
+
+  const healthCls = sp.spotlight_health === 'BALANCED_SPOTLIGHT' ? 'ok' : (sp.spotlight_health === 'MILD_SKEW' ? 'warn' : 'danger');
+  const gBadge = document.getElementById('spotGiniBadge');
+  gBadge.className = 'pill ' + healthCls;
+  gBadge.textContent = `Damage Gini ${Number(sp.damage_gini || 0).toFixed(3)} · ${String(sp.spotlight_health || '').replace(/_/g, ' ')}`;
+
+  document.getElementById('spotKpiGrid').innerHTML = `
+    <div class="kpi-box"><div class="kpi-val">${STATE.acts_cleared}/3</div><div class="kpi-lbl">Acts Cleared</div></div>
+    <div class="kpi-box"><div class="kpi-val">${STATE.combats_won}/${STATE.combats_total}</div><div class="kpi-lbl">Combats Won</div></div>
+    <div class="kpi-box"><div class="kpi-val">Lv ${STATE.current_level}</div><div class="kpi-lbl">Party Level</div></div>
+    <div class="kpi-box"><div class="kpi-val">${Number(sp.damage_gini || 0).toFixed(3)}</div><div class="kpi-lbl">Damage Gini</div></div>
+    <div class="kpi-box"><div class="kpi-val">${Number(sp.spotlight_gini || 0).toFixed(3)}</div><div class="kpi-lbl">Spotlight Gini</div></div>
+    <div class="kpi-box"><div class="kpi-val">${Math.round((sp.top1_damage_share || 0) * 100)}%</div><div class="kpi-lbl">Top-1 Dmg Share</div></div>
+  `;
+
+  document.getElementById('spotTelemetryBar').innerHTML =
+    `<b>Tactical Telemetry:</b> Gold Earned ${STATE.total_gold_earned.toLocaleString()} gp (Spent ${STATE.total_gold_spent.toLocaleString()} gp) · Clock ${STATE.clock_minutes}m · ` +
+    `Maneuvers: ${tt.maneuvers_landed || 0} · Dispels: ${tt.dispels_landed || 0} · Spring Attacks: ${tt.spring_attacks || 0} · ` +
+    `Traps Spotted/Triggered: ${tt.traps_spotted || 0}/${tt.traps_triggered || 0} · Buff Carryovers: ${tt.buff_carryover_events || 0}`;
+
+  document.getElementById('spotMemberList').innerHTML = (sp.per_member || []).map(m => {
+    const dPct = Math.round((m.damage_share || 0) * 100);
+    const sPct = Math.round((m.spotlight_share || 0) * 100);
+    return `<div class="spot-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div>
+          <span style="font-weight:700;color:#f8fafc;">${esc(m.name)}</span>
+          <span class="pill" style="margin-left:6px;color:${roleColor(m.role)};">${esc(m.role.toUpperCase())}</span>
+        </div>
+        <div class="mono" style="font-size:11.5px;color:#cbd5e1;">
+          Dmg <b>${m.damage.toLocaleString()}</b> (${dPct}%) · Kills <b>${m.kills}</b> · Heal <b>${m.healing}</b> · Ctrl <b>${m.control_actions}</b> · Buff <b>${m.buff_actions}</b> · KOs <b style="color:${m.ko_count > 0 ? '#fca5a5' : '#86efac'};">${m.ko_count}</b>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px;">Damage Share (${dPct}%)</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${dPct}%;background:#ef4444;"></div></div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px;">Blended Spotlight Share (${sPct}%)</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${sPct}%;background:${roleColor(m.role)};"></div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('spotlightModal').classList.remove('hidden');
+}
+
+/* ==================== EVENT BINDINGS & INIT ==================== */
+document.getElementById('navDraftBtn').onclick = () => switchView('draft');
+document.getElementById('navRunBtn').onclick = () => switchView('run');
+document.getElementById('navSpotlightBtn').onclick = () => openSpotlightModal();
+document.getElementById('btnOpenSpotlight').onclick = () => openSpotlightModal();
+document.getElementById('btnCloseSpotlight').onclick = () => document.getElementById('spotlightModal').classList.add('hidden');
+document.getElementById('btnSpotNewDraft').onclick = () => { document.getElementById('spotlightModal').classList.add('hidden'); switchView('draft'); };
+document.getElementById('btnBackDraft').onclick = () => switchView('draft');
+document.getElementById('btnClearDraft').onclick = () => { DRAFT_IDS = []; renderDraftDock(); renderRosterGrid(); };
+document.getElementById('searchInp').oninput = renderRosterGrid;
+document.getElementById('sortSel').onchange = renderRosterGrid;
+document.getElementById('btnCancelChoice').onclick = () => document.getElementById('choiceModal').classList.add('hidden');
+document.getElementById('btnReopenShop').onclick = () => renderMerchantModal();
+document.getElementById('btnCloseMerchant').onclick = async () => {
+  document.getElementById('merchantModal').classList.add('hidden');
+  try { STATE = await api('/api/session/leave_merchant', {}); renderRunScreen(); } catch (_) {}
+};
+document.getElementById('btnWandHeal').onclick = async () => {
+  try { STATE = await api('/api/session/wand', {}); renderRunScreen(); } catch (err) { alert(err.message); }
+};
+document.getElementById('btnLaunchRun').onclick = () => {
+  startExpedition({
+    build_ids: DRAFT_IDS,
+    ruleset: document.getElementById('rulesetSel').value,
+    level_mode: document.getElementById('levelModeSel').value,
+    seed: parseInt(document.getElementById('seedInp').value || '42', 10),
+  });
+};
+document.getElementById('classicPresetSel').onchange = (e) => {
+  const key = e.target.value;
+  if (!key) return;
+  e.target.value = '';
+  startExpedition({
+    preset: key,
+    ruleset: document.getElementById('rulesetSel').value,
+    level_mode: document.getElementById('levelModeSel').value,
+    seed: parseInt(document.getElementById('seedInp').value || '42', 10),
+  });
+};
+
+// Replay controls
+document.getElementById('btnPlay').onclick = () => { if (PLAY_TIMER) stopPlayback(); else startPlayback(); };
+document.getElementById('btnFirst').onclick = () => { stopPlayback(); REPLAY_IDX = 0; renderReplayFrame(); };
+document.getElementById('btnPrev').onclick = () => { stopPlayback(); REPLAY_IDX = Math.max(0, REPLAY_IDX - 1); renderReplayFrame(); };
+document.getElementById('btnNext').onclick = () => {
+  stopPlayback();
+  const maxI = ((STATE && STATE.last_combat_replay && STATE.last_combat_replay.frames) || []).length - 1;
+  REPLAY_IDX = Math.min(Math.max(0, maxI), REPLAY_IDX + 1);
+  renderReplayFrame();
+};
+document.getElementById('btnLast').onclick = () => {
+  stopPlayback();
+  const maxI = ((STATE && STATE.last_combat_replay && STATE.last_combat_replay.frames) || []).length - 1;
+  REPLAY_IDX = Math.max(0, maxI);
+  renderReplayFrame();
+};
+document.getElementById('frameSlider').oninput = (e) => { stopPlayback(); REPLAY_IDX = parseInt(e.target.value, 10) || 0; renderReplayFrame(); };
+document.getElementById('speedSel').onchange = () => { if (PLAY_TIMER) startPlayback(); };
+
+(async () => {
+  try {
+    const [rosterResp, presetResp, curState] = await Promise.all([
+      api('/api/roster'),
+      api('/api/presets'),
+      api('/api/session/state'),
+    ]);
+    ROSTER = rosterResp.builds || [];
+    PRESETS = presetResp;
+    document.getElementById('rosterCountPill').textContent = `${ROSTER.length} Verified Builds Loaded`;
+
+    // Populate Quick-Pick Preset buttons
+    const pBtns = Object.entries(PRESETS.roster_presets || {}).map(([k, v]) =>
+      `<button onclick="applyPreset('${esc(k)}')" title="${esc(v.desc)}">${esc(v.title)}</button>`
+    );
+    document.getElementById('presetButtons').innerHTML = pBtns.join('');
+
+    const cSel = document.getElementById('classicPresetSel');
+    for (const [k, v] of Object.entries(PRESETS.classic_presets || {})) {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = `Classic: ${k} (${v.party_size} PCs)`;
+      cSel.appendChild(opt);
+    }
+
+    // Default draft selection: Gnome Illusionist Tactician Squad!
+    applyPreset('verified_illusion_tactics_4');
+    renderFilterPills();
+    renderRosterGrid();
+
+    if (curState && curState.active) {
+      STATE = curState;
+      VIEW_ACT = STATE.current_act || 1;
+      document.getElementById('navRunBtn').disabled = false;
+      document.getElementById('navSpotlightBtn').disabled = false;
+      renderRunScreen();
+    }
+  } catch (err) {
+    document.getElementById('rosterCountPill').textContent = 'Load Error';
+    document.getElementById('rosterCountPill').className = 'pill danger';
+    alert('Error initializing UI: ' + err.message);
+  }
+})();
+</script>
+</body>
+</html>

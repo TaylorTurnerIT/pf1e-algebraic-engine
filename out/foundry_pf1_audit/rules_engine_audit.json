@@ -1,0 +1,801 @@
+{
+  "metadata": {
+    "audit_id": "foundry-pf1e-rules-engine-audit-v1",
+    "auditor_role": "Foundry Rules Engine & Automation Code Auditor (Subagent B)",
+    "target_repository": "data/pf1_repos/pf1-core",
+    "system_id": "pf1",
+    "system_version": "11.11",
+    "git_commit": "de546416ccef8b91978051f648c7de336276af49",
+    "audit_date": "2026-12-08",
+    "original_book_verified": false,
+    "subsystems_audited": [
+      "modifier_and_stacking_engine",
+      "combat_action_targeting_and_damage_resolution",
+      "conditions_buffs_time_and_active_effects",
+      "canvas_spatial_and_tactical_automation",
+      "character_legality_prerequisites_wbl_encumbrance_and_polymorph"
+    ],
+    "severity_counts": {
+      "CRITICAL": 12,
+      "HIGH": 15,
+      "MEDIUM": 11,
+      "LOW": 4
+    }
+  },
+  "executive_summary": {
+    "verdict": "FoundryVTT PF1e v11.11 is a modernized character-sheet calculator with partial dialog helpers, not a closed-loop rules engine.",
+    "core_architectural_root_causes": [
+      "Imperative in-place mutation of actor data inside a static sort-order loop replaces a declarative dependency graph and unified stacking resolver.",
+      "Critical defensive rules (DR, ER, DI, DV, Hardness) live inside the ApplyDamage UI dialog instead of the Actor domain model, and Vulnerability amplification is silently dropped before HP mutation.",
+      "Conditional modifiers collapse into display-only HTML ContextNotes or unsandboxed JavaScript ScriptCalls because PF1e lacks PF2e's RollOption predicate engine and declarative Rule Elements.",
+      "Combat actions execute open-loop rolls with zero target AC/CMD/SR/Concealment evaluation, zero save-to-damage/effect coupling, and incomplete condition mechanics.",
+      "Character legality, body slots, prerequisites, archetypes, and polymorph gear-melding have zero runtime enforcement."
+    ]
+  },
+  "findings": [
+    {
+      "id": "RE-001",
+      "severity": "CRITICAL",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "damage_resolution_bug",
+      "title": "Vulnerability (+50% energy damage) displays in ApplyDamage dialog but is silently dropped on HP apply",
+      "files": [
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:1100-1103",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:1194-1215",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:1247-1266",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:1895-1920"
+      ],
+      "code_evidence": "_refreshTarget() computes `amplified = this._processVulnerabilities(target)` and adds it to `target.amplification.total` (without ever resetting `target.amplification.total = 0`, causing cumulative growth on form edits). However, `_onApply()` passes raw `value = Math.max(0, this.value) + (this.bonus || 0)` to `target.actor.applyDamage(value, applyDamageOpts)`. `_getTargetDamageOptions()` passes `reduction` and `ratio`, but omits `amplification`, and `ActorPF#applyDamage()` ignores `options.instances` completely, computing only `Math.floor(value * ratio) - reduction`.",
+      "pf1e_raw_rule_broken": "Bestiary Universal Monster Rules (Vulnerability): Creatures vulnerable to an energy type take half again as much (+50%) damage as normal from that energy type.",
+      "pf2e_counterpart": "PF2e DamagePipeline (`actor.applyDamage`) evaluates immunities, weaknesses (vulnerabilities), and resistances atomically inside the Actor domain model per typed damage instance before writing HP.",
+      "impact": "Every GM using the ApplyDamage dialog against vulnerable creatures sees +50% amplified damage in the preview and unknowingly applies un-amplified damage to HP."
+    },
+    {
+      "id": "RE-002",
+      "severity": "CRITICAL",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "mvc_domain_violation",
+      "title": "All DR, ER, Immunity, Vulnerability, and Hardness logic lives in the UI Dialog and is bypassed on quick-apply",
+      "files": [
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:1895-2021",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:2083-2091",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:699-1168"
+      ],
+      "code_evidence": "When `skipApplyDamageDialogs` is enabled or Shift-click skips the dialog, `ActorPF.applyDamage()` calls `t.applyDamage(value, tOptions)` directly. `ActorPF#applyDamage()` performs zero DR, ER, DI, DV, or Hardness computation; all reduction calculations exist exclusively inside `pf1.applications.ApplyDamage`.",
+      "pf1e_raw_rule_broken": "CRB p. 173 & Bestiary Universal Monster Rules: DR, Energy Resistance, Immunities, Vulnerabilities, and Hardness always modify incoming damage regardless of UI prompt mode.",
+      "pf2e_counterpart": "PF2e executes IWR (Immunities, Weaknesses, Resistances) inside `ActorPF2e#applyDamage()` and `calculateDamage()`, ensuring one-click chat buttons, dialogs, and macro calls produce identical RAW math.",
+      "impact": "Quick-applying damage from chat cards or macros silently ignores every defensive resistance, immunity, and hardness on the target."
+    },
+    {
+      "id": "RE-003",
+      "severity": "CRITICAL",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "stacking_algebra_broken",
+      "title": "Non-stacking bonus stacking math is order-dependent and drops penalties on typed modifiers",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:537-550",
+        "data/pf1_repos/pf1-core/module/utils/apply-changes.mjs:276-299",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:789-954",
+        "data/pf1_repos/pf1-core/module/config.mjs:1651-1679"
+      ],
+      "code_evidence": "`Change#applyChange()` computes `const diff = current.value === null ? value : Math.max(0, value - (current.value ?? 0))` and updates `current.value = Math.max(current.value ?? 0, value)`. There is no distinct `penalty` type in `config.mjs:1651-1672`. If a `+2 morale` bonus applies before a `-2 morale` penalty, `diff` becomes `0` and the penalty vanishes; if reversed, `-2` applies, `current.value` clamps to `0`, and `+2` also applies (net `0`). Two negative modifiers of a non-stacking type (e.g., `-2 size`, `-1 size`) drop the second penalty completely. Moreover, `change.mjs`, `apply-changes.mjs#getHighestChanges()`, and `actor.mjs#getSourceDetails()` maintain three diverging stacking implementations.",
+      "pf1e_raw_rule_broken": "CRB p. 208 (Bonuses and Penalties): Bonuses of the same non-stacking type take the highest value, whereas penalties always stack (unless from the same source) and combine independently with positive bonuses.",
+      "pf2e_counterpart": "PF2e `StatisticModifier` separates bonuses (`> 0`) and penalties (`< 0`) cleanly per modifier type (`status`, `circumstance`, `item`), taking max positive and min negative independently in a single deterministic, commutative resolver shared by math and UI tooltips.",
+      "impact": "Actor statistics become non-commutative (dependent on item order) and silently discard typed penalties or diverge from tooltip breakdowns."
+    },
+    {
+      "id": "RE-004",
+      "severity": "CRITICAL",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "stacking_algebra_missing",
+      "title": "No same-source deduplication and no Paizo FAQ double-ability-modifier check on untyped/stacking bonuses",
+      "files": [
+        "data/pf1_repos/pf1-core/module/config.mjs:1677-1679",
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:519-536"
+      ],
+      "code_evidence": "`stackingBonusTypes` contains `untyped`, `untypedPerm`, `dodge`, `racial`, and `circumstance`. In `change.mjs:519-536`, every change in `stackingBonusTypes` unconditionally executes `base + value` with zero tracking of source identity (spell/feat/ability slug) or ability-score provenance in the formula AST.",
+      "pf1e_raw_rule_broken": "CRB p. 208 & Paizo FAQ (June 2013): Untyped bonuses from the same source do not stack; adding the same ability modifier twice to the same stat (even untyped, e.g., two abilities adding Cha to AC or saves) counts as the same source and does not stack; circumstance bonuses from identical circumstances do not stack.",
+      "pf2e_counterpart": "PF2e limits modifier types to three explicit buckets plus untyped penalties, tracks modifier `slug` provenance, and prevents duplicate slugs from stacking.",
+      "impact": "Duplicate buffs, identical spell sources, and illegal double-stat-to-AC/saves combos stack infinitely without error."
+    },
+    {
+      "id": "RE-005",
+      "severity": "CRITICAL",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "pipeline_ordering_bug",
+      "title": "Reach buffs and feats are completely wiped out by _prepareNaturalReach() during _preparePostChanges()",
+      "files": [
+        "data/pf1_repos/pf1-core/module/utils/apply-changes.mjs:184-187",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:1341-1352",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1261-1270",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2422"
+      ],
+      "code_evidence": "`applyChanges(this)` runs at `actor.mjs:1341` and adds `reach` changes into `system.traits.reach.total.melee` and `.reach`. Immediately afterward, `actor.mjs:1352` calls `this.system._preparePostChanges()`, which invokes `this._prepareNaturalReach()` at `base-character-model.mjs:2422`, unconditionally overwriting `reach.total = { ...reach.base }` at line 1269.",
+      "pf1e_raw_rule_broken": "CRB / ACG / APG Reach modifiers (Long Arm, Lunge, Fluid Form, Aberrant Bloodline): Effects increasing natural melee reach must increase effective reach and threatened area.",
+      "pf2e_counterpart": "PF2e derives base reach in `prepareBaseData` and applies `AdjustStrike` / `ActorTraits` / `ActiveEffectLike` Rule Elements in deterministic lifecycle phases without post-pass clobbering.",
+      "impact": "Every buff, feat, or class feature targeting `reach` is silently erased from `system.traits.reach.total`, breaking roll data (`@range`) and canvas reach overlays."
+    },
+    {
+      "id": "RE-006",
+      "severity": "CRITICAL",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "evaluation_order_bug",
+      "title": "AC penalties never propagate to CMD because change.getTargets() runs before change.evaluate()",
+      "files": [
+        "data/pf1_repos/pf1-core/module/utils/apply-changes.mjs:106-108",
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:131",
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:468-484",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:3754-3761"
+      ],
+      "code_evidence": "`apply-changes.mjs:106` calls `const flats = change.getTargets(actor)` before calling `change._safeApplyChange(actor, flats)`. At line 106, `change.value` has not been evaluated yet and holds `0` (initialized in `change.mjs:131`). Inside `getChangeTargets(\"ac\", type, value)` at `base-character-model.mjs:3757`, `if (value < 0)` tests `0 < 0` (`false`), omitting `system.attributes.cmd.total` and `cmd.flatFootedTotal`. `applyChange()` then uses the precomputed `flats` argument without re-querying targets after `evaluate()`.",
+      "pf1e_raw_rule_broken": "CRB p. 199 (Combat Maneuver Defense): Any penalty to a creature's AC (such as Rage -2 AC, Charge -2 AC, Blinded -2 AC, Stunned -2 AC, Squeezing -4 AC) also applies to its CMD.",
+      "pf2e_counterpart": "PF2e evaluates modifier values and selectors cleanly against explicit defense domains (`ac`, `fortitude-dc`, `reflex-dc`) instead of inspecting un-evaluated mutable values during target path expansion.",
+      "impact": "Untyped AC penalties from Rage, Charge, Blinded, Stunned, Cowering, and Squeezing fail to reduce CMD and Flat-Footed CMD."
+    },
+    {
+      "id": "RE-007",
+      "severity": "CRITICAL",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "open_loop_combat",
+      "title": "Zero automated Attack-vs-AC/Touch/Flat-Footed/CMD resolution, crit confirmation check, or crit immunity/Fortification",
+      "files": [
+        "data/pf1_repos/pf1-core/module/components/chat-attack.mjs:183-277",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:1219-1291",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:2031-2045",
+        "data/pf1_repos/pf1-core/public/templates/chat/parts/attack-roll-targets.hbs:1-58"
+      ],
+      "code_evidence": "`ChatAttack#addAttack()` rolls `1d20` and automatically rolls a confirmation roll + critical damage whenever `roll.isCrit` (`chat-attack.mjs:266-272`). `ActionUse#addAttacks()` unconditionally rolls damage for every attack (`action-use.mjs:1247-1280`). Target tokens in `shared.targets` are used only to render portrait thumbnails and static AC/CMD numbers in `attack-roll-targets.hbs`; the engine never compares `attack.total` against target AC, Touch AC, Flat-Footed AC, or CMD, never checks target critical immunity (Elemental, Ooze, Swarm, Incorporeal, Protean), and has zero Fortification (`25%`/`50%`/`75%`) logic.",
+      "pf1e_raw_rule_broken": "CRB p. 182-184 (Attack Rolls & Critical Hits), Bestiary Universal Monster Rules (Critical Immunity), CRB p. 463 (Fortification).",
+      "pf2e_counterpart": "PF2e `Check.roll()` compares attack rolls directly against targeted token's live DC/AC, computes degree of success (Critical Success / Success / Failure / Critical Failure), respects critical immunity and Fortification flat checks, and exposes outcome-specific damage buttons.",
+      "impact": "Every attack requires manual GM arithmetic against AC, wastes screen space rolling damage on misses and natural 1s, and ignores target critical hit immunities."
+    },
+    {
+      "id": "RE-008",
+      "severity": "CRITICAL",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "dr_bypass_broken",
+      "title": "DR schema cannot represent conjunctive 'AND' bypasses and has dead-code bugs in natural-attack and addon-material bypass",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/fields/factory/resistance-fields.mjs:24-34",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:505-528",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:788-841"
+      ],
+      "code_evidence": "(1) `resistance-fields.mjs:30-33` defines DR as `{ types: SetField<String>, formula }` with no `and`/`or` boolean operator, and `apply-damage.mjs:836` uses `reduction.typeIds.some((t) => types.has(t))`, treating every multi-type DR as `OR`. (2) `apply-damage.mjs:510` checks `r.types.some((t) => t.id === \"magic\")` on a `Set<string>` (`t.id` is `undefined` on strings, making `hasDRMagic` permanently `false`), and never handles alignment/epic natural-weapon DR penetration. (3) `apply-damage.mjs:524-527` looks up `pf1.registry.materials.get(action?.normalMaterial)` instead of `addonId`, silently dropping addon materials (such as weapon blanches) whenever `normalMaterial` is empty. Enhancement bonus material penetration (`+1` magic, `+3` cold iron/silver, `+4` adamantine, `+5` alignment) is implemented in `config.mjs:1074-1079` and `apply-damage.mjs:541-546`.",
+      "pf1e_raw_rule_broken": "Bestiary Universal Monster Rules (Damage Reduction): Distinguishes `DR X/A and B` (e.g., Pit Fiend `15/good and silver`, Lich `15/bludgeoning and magic`) from `DR X/A or B`, and grants natural weapons DR bypass matching the creature's own magic/alignment/epic DR.",
+      "pf2e_counterpart": "PF2e `ResistanceData` models explicit `exceptions` and `doubleVs` lists with typed material/trait matching evaluated in the domain layer.",
+      "impact": "A plain non-magical silver dagger bypasses a Pit Fiend's `DR 15/good and silver`, monsters with DR/magic cannot penetrate DR/magic with natural attacks, and weapon-blanch addon materials silently fail."
+    },
+    {
+      "id": "RE-009",
+      "severity": "CRITICAL",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "declarative_rules_gap",
+      "title": "Conditional bonuses collapse into display-only HTML ContextNotes or unsandboxed JS ScriptCalls with zero predicate engine",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/components/context-note.mjs:6-65",
+        "data/pf1_repos/pf1-core/module/models/components/script-call.mjs:105-121",
+        "data/pf1_repos/pf1-core/module/models/components/script-call.mjs:225-240",
+        "data/pf1_repos/pf1-core/module/registry/script-call.mjs:41-85",
+        "data/pf1_repos/pf1-core/module/models/components/conditional.mjs:12-38"
+      ],
+      "code_evidence": "`ContextNote` defines only `{ text: HTMLField, target: StringField }` — pure static strings appended to chat cards with zero math. Action `Conditional` bundles (`conditional.mjs`) are manual checkboxes scoped only to one Action, not actor-wide predicates. Any cross-cutting conditional automation falls back to `ScriptCall`, which instantiates `new Macro({ type: \"script\", command: this.value })` and executes arbitrary unsandboxed JavaScript via `scm.execute(...)` with mutable `actor`, `item`, `token`, and `shared` references.",
+      "pf1e_raw_rule_broken": "Core PF1e conditional mechanics (Favored Enemy, Smite Evil, Bane, Hardy +2 vs spells/poison, Elven Immunities +2 vs enchantment, Defensive Training +4 AC vs giants, Sneak Attack vs denied-Dex/flanked).",
+      "pf2e_counterpart": "PF2e `RollOption` + `Predicate` + declarative JSON Rule Elements (`FlatModifier`, `DamageDice`, `AdjustDegreeOfSuccess`, `GrantItem`) evaluate contextual conditions automatically against actor/target traits, weapon traits, and roll domains with zero arbitrary JS execution.",
+      "impact": "Players must read dozens of plain-text footnotes and manually type bonuses into dialogs, while compendium/user ScriptCalls create XSS/privilege risks, brittle schema coupling, and zero static composability."
+    },
+    {
+      "id": "RE-010",
+      "severity": "CRITICAL",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "missing_defenses",
+      "title": "Complete absence of Incorporeal 50% halving, Evasion/Improved Evasion/Stalwart/Mettle, Concealment miss chances, and Mirror Image",
+      "files": [
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:597-657",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:1060-1168",
+        "data/pf1_repos/pf1-core/module/registry/conditions.mjs:486-509",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1250-1253",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2788-2880"
+      ],
+      "code_evidence": "Although `base-character-model.mjs:1251-1252` tags incorporeal creatures with `statuses.add(\"incorporeal\")` and `conditions.mjs:486-509` grants Cha deflection AC, `apply-damage.mjs` never checks `incorporeal` (zero nonmagical immunity, zero 50% halving vs magical non-force/non-ghost-touch weapons or spells). Repository-wide search confirms zero code for `evasion`, `stalwart`, `mettle`, `concealment`, `fortification`, or `mirrorImage`. Precision immunity exists only if a user manually adds `precision` to `traits.di` (`damage-types.mjs:190-194`), is never auto-granted by creature type, and zeroes an entire damage instance if precision is not split into its own damage part (`apply-damage.mjs:915`).",
+      "pf1e_raw_rule_broken": "Bestiary Incorporeal subtype, CRB Evasion/Improved Evasion (p. 68-69), Concealment 20%/50% (p. 196), Mirror Image (p. 314), Precision immunity, Inquisitor Stalwart / Hexblade-style Mettle.",
+      "pf2e_counterpart": "PF2e models Incorporeal resistance (`all-damage` with `ghost-touch`/`force` exceptions), `AdjustDegreeOfSuccess` Rule Elements for Evasion/Juggernaut/Resolve, Concealed/Hidden flat checks (`DC 5`/`DC 11`) natively on strikes, and explicit `precision` damage-term filtering.",
+      "impact": "High-frequency PF1e combat defenses require manual GM interception on virtually every round of mid-to-high-level play."
+    },
+    {
+      "id": "RE-011",
+      "severity": "CRITICAL",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "legality_and_polymorph_missing",
+      "title": "Zero enforcement of feat prerequisites, class/alignment gates, archetypes, magic-item body slots, WBL, or polymorph gear-melding",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/item/feat-model.mjs:29-59",
+        "data/pf1_repos/pf1-core/module/models/item/class-model.mjs:30-107",
+        "data/pf1_repos/pf1-core/module/models/item/equipment-model.mjs:27-65",
+        "data/pf1_repos/pf1-core/module/models/item/equipment-model.mjs:226-238",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2057-2106",
+        "data/pf1_repos/pf1-core/module/config.mjs:2740"
+      ],
+      "code_evidence": "`FeatModel` has no `prerequisites` schema field at all. `ClassModel` stores `alignment` (`class-model.mjs:90`) as an unparsed display string and `wealth` (`class-model.mjs:89`) solely for Level 1 starting gold. No archetype item type or feature-replacement engine exists. `EquipmentModel` stores `slot` (`equipment-model.mjs:34`) as an unchecked label (allowing 10 equipped rings, 5 cloaks, and 2 armors simultaneously) and has a camelCase bug (`this.subtype` instead of `this.subType` at `equipment-model.mjs:233`). Wearing two armors illegally combines `max(base)` from one armor with `max(enh)` from the other (`base-character-model.mjs:2058-2106`). `polymorph` exists only as a spell subschool string (`config.mjs:2740`) with zero gear-melding or size/natural-attack suppression.",
+      "pf1e_raw_rule_broken": "CRB Feat prerequisites (p. 112), Class alignment restrictions, Magic Item body slots (p. 459: 2 rings, 1 headband/belt/cloak/armor), Wealth by Level (p. 399), Polymorph subschool melded-gear rules (p. 212).",
+      "pf2e_counterpart": "PF2e enforces invested item limits (10), structured `prerequisites` and `traits` metadata, `GrantItem`/`ChoiceSet` class-feature selection graphs, `BattleForm` Rule Elements for polymorph forms (overriding strikes, AC, speeds, and suppressing conflicting item bonuses), and item bulk/slot handling.",
+      "impact": "Foundry PF1e accepts arbitrary RAW-illegal builds silently and even lets multi-armor equipping synthesize illegal AC totals."
+    },
+    {
+      "id": "RE-012",
+      "severity": "CRITICAL",
+      "subsystem": "conditions_buffs_time_and_active_effects",
+      "category": "condition_modeling_broken",
+      "title": "Condition runtime is mostly cosmetic or RAW-broken: 9 conditions have zero mechanics, Pinned destroys Escape Artist/Reflex, and Sleep alias has a quote typo",
+      "files": [
+        "data/pf1_repos/pf1-core/module/registry/conditions.mjs:157-842"
+      ],
+      "code_evidence": "Full audit of all 34 non-movement conditions in `conditions.mjs`: (1) Purely cosmetic (zero `changes`, zero `flags`): `bleed`, `burning`, `confused`, `dazed`, `dead`, `disabled` (only sets `staggered`), `invisible`, `nauseated`, `staggered`. (2) `pinned` (`611-618`) sets `dexMod = min(0, @abilities.dex.mod)` globally (`continuous: true`), which breaks Reflex saves and Escape Artist checks (PF1e CRB p. 568 only denies Dex bonus to AC/CMD). (3) `sleep` (`732`) defines `aliases: [\"sleeping, asleep\"]` (single string typo, breaking both `@Condition[sleeping]` and `@Condition[asleep]`). (4) `blind` (`168-188`) omits `-4` Str/Dex skills, 50% miss chance, and half speed. (5) `entangled` (`317-337`) and `exhausted` (`338-362`) omit half speed. (6) `grappled` (`437-467`) omits 0 movement speed, no AoOs, no 2H actions, and spell concentration. (7) `prone` (`638-654`) omits `-4` melee AC / `+4` ranged AC and ranged weapon restrictions. (8) `deaf` (`266-287`) omits 20% verbal spell failure. (9) `shaken`/`frightened`/`panicked` (`655-690`, `401-436`, `527-561`) have identical `-2` numbers and `track: \"fear\"` performs mutual exclusion instead of escalation (`shaken + shaken -> frightened`). (10) `sickened` (`704`) targets `wdamage` (weapon damage) and omits `ndamage` (natural attack damage). (11) `fascinated` and `energyDrain` are absent from `conditions.mjs`.",
+      "pf1e_raw_rule_broken": "CRB Appendix 2 (Conditions, pp. 565-570).",
+      "pf2e_counterpart": "PF2e models conditions as full embedded Condition items with numeric badge values (`frightened 1-4`, `drained 1-4`), automatic condition-override graphs, persistent-damage ticks (`bleed`/`fire`) at turn end, and predicate-driven directional modifiers (`off-guard`, `prone`, `concealed`, `hidden`).",
+      "impact": "Even core conditions like Invisible, Prone, Blind, Grappled, Pinned, Entangled, Bleed, Confused, and Fear tracks fail to enforce PF1e combat rules automatically."
+    },
+    {
+      "id": "RE-013",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "dependency_graph_missing",
+      "title": "No dependency DAG: O(N*(C + refresh)) loop with manual priority hacks, post-change hardcoding, and non-declarative stat replacement",
+      "files": [
+        "data/pf1_repos/pf1-core/module/utils/apply-changes.mjs:64-120",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:398-401",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:583-589",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:1338-1355",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1481-1518",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2410-2654"
+      ],
+      "code_evidence": "`applyChanges()` sorts by user `priority` first (comment at `apply-changes.mjs:66` admits priority hijacks the entire queue), then hardcoded `buffTargets[t].sort`, and runs `actor._refreshDerivedData()` (which recomputes all abilities, encumbrance, and equipment effects across every item!) plus all `continuousChanges` after EVERY single change. Meanwhile `size` uses a hacky `simple: true` pre-pass (`actor.mjs:400`, commented `// Why does the simple set exist?`). Armor/Shield/Natural AC totals (`2428-2433`), Dex-to-AC (`2451-2485`), CMB (`2643-2653`), Wound Thresholds (`2449`), and Spellcasting (`2411-2420`) run in `_preparePostChanges()` AFTER all changes, so changes referencing `@attributes.ac.normal.total` or `@attributes.cmb.total` see stale values. Items cannot declaratively override `ac.normal.ability`, `init.ability`, or `ref.ability` (`Fencing Grace`, `Noble Scion`, `Sidestep Secret`), and changing `ac.normal.ability` to `cha` blindly clamps it to armor `maxDex` (`2467`), breaking `Nature's Whispers`.",
+      "pf1e_raw_rule_broken": "CRB derived-stat dependency chains (Polymorph size -> abilities -> AC/CMB/CMD/carry; stat-replacement feats and mysteries with distinct armor max-Dex rules).",
+      "pf2e_counterpart": "PF2e executes a deterministic multi-phase Rule Element lifecycle (`onCreate`, `beforePrepareData`, `afterPrepareData`) over immutable Statistic objects with explicit ability-override support.",
+      "impact": "Circular or cross-stat dependencies fail silently, performance scales quadratically with actor buff/item count, and stat-replacement builds require manual sheet edits that still misapply max-Dex."
+    },
+    {
+      "id": "RE-014",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "copy_paste_bug",
+      "title": "Reflex saving throw checks Initiative ability variable instead of Reflex ability variable",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1944",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1990-2002"
+      ],
+      "code_evidence": "Line 1944 defines `const abl = this.attributes.init.ability;`. Line 1990 defines `const refAbl = this.attributes.savingThrows.ref.ability;`, but line 1991 tests `if (abl)` instead of `if (refAbl)` before pushing `@abilities.${refAbl}.mod` to `ref`.",
+      "pf1e_raw_rule_broken": "CRB p. 178 (Saving Throws): Reflex saves depend on the creature's Reflex ability modifier independently of Initiative.",
+      "pf2e_counterpart": "PF2e builds each saving throw as an independent `Statistic` instance with its own `ability` configuration.",
+      "impact": "Clearing Initiative ability drops the Reflex save ability modifier; clearing Reflex ability while Initiative has an ability injects an invalid `@abilities.null.mod` formula."
+    },
+    {
+      "id": "RE-015",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "cmd_raw_bug",
+      "title": "loseDexToAC flag fails to remove Dexterity and Dodge bonuses from CMD, and Uncanny Dodge is unmodeled",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2461-2485",
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:517",
+        "data/pf1_repos/pf1-core/module/config.mjs:3415"
+      ],
+      "code_evidence": "`base-character-model.mjs:2461-2464` clamps `acAblMod` and `acTouchAblMod` to `Math.min(..., 0)` when `chFlags.has(\"loseDexToAC\")`, but line 2472 adds unclamped `cmdDexAblMod` to `cmd.total`. Furthermore, `change.mjs:517` only strips positive `dodge` bonuses when `this.isAC` is true, and `config.mjs:3415` defines `acBuffTargets` as `[\"ac\", \"aac\", \"sac\", \"nac\", \"tac\", \"ffac\"]` (excluding `\"cmd\"`). No `uncannyDodge` flag exists anywhere in the codebase.",
+      "pf1e_raw_rule_broken": "CRB p. 199 (CMD): A creature denied its Dexterity bonus to AC also loses its Dexterity bonus and dodge bonuses to CMD; Uncanny Dodge retains Dexterity bonus to AC/CMD when flat-footed or attacked by an invisible attacker.",
+      "pf2e_counterpart": "PF2e computes Off-Guard / Deny-Dex predicates consistently across AC and maneuver DCs (Fortitude/Reflex DC) with explicit immunity/exemption traits.",
+      "impact": "Blinded, Stunned, Flat-Footed, and Helpless actors retain inflated CMD totals, while Barbarians and Rogues with Uncanny Dodge lose Dex when marked flat-footed."
+    },
+    {
+      "id": "RE-016",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "runtime_mutation_bug",
+      "title": "rollAttack() and rollDamage() mutate live actor state in memory via c.applyChange(this.actor)",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/components/action.mjs:1906-1912",
+        "data/pf1_repos/pf1-core/module/models/components/action.mjs:2090-2097"
+      ],
+      "code_evidence": "Both `Action#rollAttack()` (line 1910) and `Action#rollDamage()` (line 2094) call `c.applyChange(this.actor)` inside a `.filter()` loop to evaluate ad-hoc `MetaChange` objects (masterwork, weapon enhancement, `critConfirm`). Both lines carry explicit `// BUG: Potentially alters the actor which should not be desirable here` comments. Calling `applyChange` mutates `actor.changeOverrides` and `actor.system.attributes.attack/damage` in place.",
+      "pf1e_raw_rule_broken": "Action resolution must be side-effect-free on actor base statistics so iterative attacks and subsequent actions do not pollute each other.",
+      "pf2e_counterpart": "PF2e `CheckModifier` clones and evaluates modifiers ephemerally per roll without ever mutating the Actor document.",
+      "impact": "Rolling an attack or damage mutates `actor.changeOverrides` in memory until the next full `actor.prepareData()` cycle."
+    },
+    {
+      "id": "RE-017",
+      "severity": "HIGH",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "concentration_and_sr_broken",
+      "title": "Concentration DC for injury is wrong by +5 (CRB p. 206), 4 of 7 concentration triggers have empty DCs, and SR/ASF fail to resolve properly",
+      "files": [
+        "data/pf1_repos/pf1-core/module/registry/actions/concentration.mjs:45-59",
+        "data/pf1_repos/pf1-core/module/chat/chat-actions.mjs:285-315",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:2009-2026",
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:1270-1410"
+      ],
+      "code_evidence": "(1) `concentration.mjs:47` sets `damage.baseDC` to `\"15[Base] + @sl[Spell Level] + @damage[Damage]\"` instead of `10 + damage + spell level` (off by +5!). (2) `spell`, `grappled`, `motion`, and `weather` entries (`49-52`) are empty `{}` objects with no DC formulas. (3) `chat-actions.mjs:291-297` hardcodes `action: \"defensive\"` and ignores action-card bonuses. (4) `chat-actions.mjs:307-315` (`onRollCasterLevel`) never checks target `system.attributes.sr.total`. (5) `action-use.mjs:2011-2021` rolls `1d100` for Arcane Spell Failure AFTER attack/damage rolls have already executed, displays `actor.system.asf.base` instead of `profile.asf.total`, and never aborts spell resolution when ASF fails.",
+      "pf1e_raw_rule_broken": "CRB p. 206 Table 9-1 (Concentration DCs: Injured = 10 + damage + SL; Grappled = 10 + grappler CMB + SL; Vigorous/Violent Motion = 10/15 + SL), CRB p. 214 (Spell Resistance), CRB p. 151 (Arcane Spell Failure loses the spell).",
+      "pf2e_counterpart": "PF2e integrates flat checks (Stupefied, Concealed, Dazzled) and counteract checks directly into spell/action chat resolution with target DC comparison.",
+      "impact": "Casters rolling injury concentration checks face an illegal +5 DC penalty, grappled/motion concentration has no DC, ASF failure still outputs full spell damage, and SR checks are wholly manual."
+    },
+    {
+      "id": "RE-018",
+      "severity": "HIGH",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "enricher_bugs_and_chat_gaps",
+      "title": "@Apply enricher returns inside actor loop (breaks multi-target buffing), @Condition drops target-var duration, and chat cards lack save-to-effect linking",
+      "files": [
+        "data/pf1_repos/pf1-core/module/chat/text-enrichers.mjs:921-937",
+        "data/pf1_repos/pf1-core/module/chat/text-enrichers.mjs:969-1039",
+        "data/pf1_repos/pf1-core/public/templates/chat/attack-roll.hbs:170-207"
+      ],
+      "code_evidence": "(1) `text-enrichers.mjs:1037` places `return Promise.all(promises);` INSIDE the `for (const actor of actors)` loop, so clicking `@Apply[Haste]` with 4 tokens selected applies the buff only to the first token. (2) Line 970 restricts `@Apply` exclusively to `buff` items, and line 1033 fires `pf1.enricher.apply` AFTER `Item.implementation.create()`. (3) `text-enrichers.mjs:928-935` puts the duration roll inside the `else` branch of `if (targetRollData)`, so `@Condition[shaken;duration=...;vars=target]` never rolls or applies the duration. (4) `attack-roll.hbs` lacks structured Save-outcome linking to half/zero damage or automatic condition/buff application; `@Apply`/`@Condition` exist only as ad-hoc prose enrichers.",
+      "pf1e_raw_rule_broken": "Multi-target party buffs (`Haste`, `Bless`, `Prayer`) and save-gated spell effects (`Fireball` Ref half, `Hold Person` Will negates -> Paralyzed).",
+      "pf2e_counterpart": "PF2e chat cards pair inline `@Check`, `@Damage`, and `@UUID` Effect buttons with target-aware save outcomes that automatically scale damage (0x/0.5x/1x/2x) and apply conditions/effects to every selected or targeted actor.",
+      "impact": "Multi-token `@Apply` silently fails on all tokens after the first, and GMs must manually cross-reference every target's save roll to decide half/full damage and condition application."
+    },
+    {
+      "id": "RE-019",
+      "severity": "HIGH",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "damage_reduction_bugs",
+      "title": "Hardness and Manual Damage Reduction skip all untyped damage, and Hardness omits PF1e object half-damage rules",
+      "files": [
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:1122-1155",
+        "data/pf1_repos/pf1-core/module/applications/apply-damage.mjs:671-680"
+      ],
+      "code_evidence": "In `_refreshTarget()`, both the Hardness loop (`apply-damage.mjs:1129`) and the Per-Target / General Manual Reduction loop (`apply-damage.mjs:1147`) execute `if (instance.isUntyped) continue;`. Because generic damage rolls and the dialog's own manual `bonus` field default to `bonusType = \"untyped\"`, entering a manual damage reduction reduces untyped damage by 0, and objects with Hardness take full untyped damage. Hardness also applies full energy and ranged weapon damage without halving first. Separately, line 671 tests `const isVuln = trait === \"dv\"` where `trait` is a `Trait` object (passed from line 633 `defs?.dv`), making the energy-only filter at line 679 dead code.",
+      "pf1e_raw_rule_broken": "CRB p. 173 (Damaging Objects: energy attacks and ranged weapons deal half damage to objects before Hardness; Hardness subtracts from every attack).",
+      "pf2e_counterpart": "PF2e treats Hardness as a universal flat reduction on Shields/Hazards/Objects applied cleanly across typed and untyped damage instances.",
+      "impact": "Manual GM reductions in ApplyDamage silently do nothing on untyped damage, and object/construct Hardness calculations violate CRB p. 173."
+    },
+    {
+      "id": "RE-020",
+      "severity": "HIGH",
+      "subsystem": "conditions_buffs_time_and_active_effects",
+      "category": "time_and_expiration_flaws",
+      "title": "Buff/AE expiration fails off-scene actors, defaults to target turnEnd instead of caster turn, breaks on Delay/Ready, and lacks Concentration duration",
+      "files": [
+        "data/pf1_repos/pf1-core/module/time/ae-expiration.mjs:20-37",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:69-71",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:226-241",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:304-394",
+        "data/pf1_repos/pf1-core/module/documents/active-effect.mjs:56-95",
+        "data/pf1_repos/pf1-core/module/documents/combat.mjs:198-200",
+        "data/pf1_repos/pf1-core/module/documents/combat.mjs:377-390",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:1079-1084"
+      ],
+      "code_evidence": "(1) `ae-expiration.mjs:23` iterates only `canvas.tokens.placeables` on the currently viewed scene and skips active combat tokens (`line 28`), so advancing world time by 10 min or 1 hr never expires buffs on other scenes, mounts, or unplaced actors. (2) `buff-model.mjs:227` defaults `duration.end` to `\"turnEnd\"` (target's turn end) instead of caster's turn (`\"initiative\"`). (3) `\"initiative\"` mode (`buff-model.mjs:384`, `active-effect.mjs:78-79`) records only a bare number `game.combat?.initiative` without caster Combatant ID, breaking on initiative ties, Delay, or Ready, and `_processInitiative` runs AFTER `_processTurnStart` (`combat.mjs:198-200`). (4) `buff-model.mjs:304-333` has zero `concentration` duration support. (5) `actor.mjs:1079-1083` explicitly ignores expiration on non-buff item Active Effects. (6) Minor bugs: `buff-model.mjs:70` writes stripped field `duration.start`, and line 237 checks `case \"temporary\"` instead of `\"temp\"`.",
+      "pf1e_raw_rule_broken": "CRB p. 215 (Spell Duration): Round-based spells expire just before the caster's turn; Concentration spells require active standard-action maintenance; 10 min/lvl and 1 hr/lvl buffs must expire reliably across exploration clocks.",
+      "pf2e_counterpart": "PF2e Effect items store `start.initiative`, caster `origin` actor/token, explicit `expiry: \"turn-start\" | \"turn-end\"`, sustain reminders, and a global World Clock + `EffectTracker` that expires effects across all actors regardless of viewed scene.",
+      "impact": "Dungeon-crawl exploration time skips leave off-scene party buffs permanently active, round-based buffs expire on the wrong turn, and Concentration spells have zero lifecycle tracking."
+    },
+    {
+      "id": "RE-021",
+      "severity": "HIGH",
+      "subsystem": "canvas_spatial_and_tactical_automation",
+      "category": "spatial_2d_and_loe_missing",
+      "title": "Measured Templates, Regions, and Attack Reach ignore 3D elevation and walls (Line of Effect)",
+      "files": [
+        "data/pf1_repos/pf1-core/module/canvas/measure.mjs:162-346",
+        "data/pf1_repos/pf1-core/module/documents/region.mjs:8-31",
+        "data/pf1_repos/pf1-core/module/canvas/attack-reach.mjs:544-565",
+        "data/pf1_repos/pf1-core/module/canvas/token.mjs:174-203",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:408-448"
+      ],
+      "code_evidence": "`MeasuredTemplatePF#getTokensWithin()` (`measure.mjs:233-346`) and `_getGridHighlightPositions()` (`measure.mjs:162-224`) compute purely 2D distances (`Ray(t.center, tCenter)`, `withinRect`) with zero elevation math and zero wall collision checks (`CONFIG.Canvas.polygonBackends`). `RegionDocumentPF#getTokensWithin()` (`region.mjs:19-26`) also tests 2D points without elevation checks. `AttackReach` (`attack-reach.mjs:544-565`) ignores walls and elevation, and notes a diagonal bug (`line 563`). `TokenPF#getOccupiedCells()` (`canvas/token.mjs:182`) collapses elevation layers by default (`elevated = false`), so `ActionUse#prepareRange()` (`action-use.mjs:414`) only checks a tall flying token's base slice.",
+      "pf1e_raw_rule_broken": "CRB p. 176 (Line of Effect: bursts/emanations/cones cannot pass through solid barriers), CRB p. 193-195 (3D aerial combat distances and spheres), CRB p. 196 (walls block melee reach).",
+      "pf2e_counterpart": "PF2e `MeasuredTemplatePF2e` enforces wall/LOS occlusion for bursts and cones and integrates elevation-aware distance checks.",
+      "impact": "Ground-level Fireballs target flying creatures 500 ft overhead and target enemies through solid dungeon walls; reach overlays highlight squares behind closed doors."
+    },
+    {
+      "id": "RE-022",
+      "severity": "HIGH",
+      "subsystem": "canvas_spatial_and_tactical_automation",
+      "category": "tactical_automation_missing",
+      "title": "Zero automated Flanking, Cover, Soft Cover, Firing-into-Melee, or spatial Aura propagation",
+      "files": [
+        "data/pf1_repos/pf1-core/module/applications/action-dialog.mjs:427-431",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:483-484",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1116",
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/base-character-sheet.mjs:1617-1618"
+      ],
+      "code_evidence": "Flanking exists solely as a manual checkbox (`action-dialog.mjs:427`) that appends `+2[Flanking]` (`action-use.mjs:483-484`). Zero code exists for Cover (+4 AC / +2 Ref), Soft Cover (+4 AC from intervening tokens), Improved Cover, or Firing into Melee (-4 / Precise Shot). `traits.aura` (`base-character-model.mjs:1116`) is a plain text label (`@traits.aura.custom`), and `auraStrength` is only for *Detect Magic* identification; there is zero canvas aura propagation (Paladin Aura of Courage, Bardic Performance, Protection from Evil, Desecrate, Frightful Presence).",
+      "pf1e_raw_rule_broken": "CRB p. 195-197 (Cover, Soft Cover, Flanking, Shooting into Melee), CRB/Bestiary continuous spatial auras.",
+      "pf2e_counterpart": "PF2e natively detects Flanking between threatening tokens (applying Off-Guard automatically) and implements declarative `Aura` Rule Elements that project effects onto allies/enemies within radius with wall occlusion and live canvas visuals.",
+      "impact": "Every tactical grid modifier in PF1e combat must be tracked and toggled manually by players and GMs on every turn."
+    },
+    {
+      "id": "RE-023",
+      "severity": "HIGH",
+      "subsystem": "canvas_spatial_and_tactical_automation",
+      "category": "vision_and_senses_gaps",
+      "title": "Vision automation omits See in Darkness and Scent, conflates Blindsight with Darkvision, ignores Blindness on sight, and mutates scene lights for LLV",
+      "files": [
+        "data/pf1_repos/pf1-core/module/documents/token.mjs:157-251",
+        "data/pf1_repos/pf1-core/module/documents/token.mjs:323",
+        "data/pf1_repos/pf1-core/module/documents/token.mjs:350-357",
+        "data/pf1_repos/pf1-core/module/canvas/detection-modes.mjs:49-108",
+        "data/pf1_repos/pf1-core/module/canvas/low-light-vision.mjs:50-119"
+      ],
+      "code_evidence": "While PF1e v11.11 implements custom detection modes for `seeInvisibility`, `blindSense`, `blindSight`, `lifesense`, `feelTremor`, and `thoughtsense`, `TokenDocumentPF#_syncSenses()` completely ignores `senses.sid` (`seeInDarkness`) and `senses.sc` (`scent`). Line 188 sets `blackAndWhite = Math.max(darkvision, blindsight)` and assigns `sight.visionMode = \"darkvision\"`, giving blindsight creatures darkvision, and never disables visual sight/lightPerception when `actor.statuses.has(\"blind\")`. `LLVMixin` (`low-light-vision.mjs:72-118`) mutates global scene light radii client-side and takes `Math.max` across observed tokens when `lowLightVisionMode` is off (bleeding Elf LLV onto Human tokens). Also, `token.mjs:323` has typo `movement.pending?.waypoins?.length`, and `MOVEMENT_DISABLING_CONDITIONS` (`token.mjs:353`) checks `\"sleeping\"` instead of condition ID `\"sleep\"` and omits `grappled`/`pinned`.",
+      "pf1e_raw_rule_broken": "Bestiary Universal Monster Rules (See in Darkness, Scent, Blindsight vs Darkvision), CRB p. 565 (Blinded disables visual sight), CRB p. 172 (Low-Light Vision is per-observer).",
+      "pf2e_counterpart": "PF2e handles Darkvision, Greater Darkvision (magical darkness), Low-Light Vision, Scent (imprecise), Tremorsense, and Blinded sight suppression cleanly through Foundry v12+ VisionModes and token-scoped perception rules.",
+      "impact": "Devils cannot see through Deeper Darkness, Scent does nothing on the canvas, blinded tokens keep normal vision on screen, and LLV bleeds across mixed-party tokens."
+    },
+    {
+      "id": "RE-024",
+      "severity": "HIGH",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "skill_ranks_raw_bug",
+      "title": "Allowed skill ranks use total Intelligence mod (including temporary Fox's Cunning and Headband enhancement bonuses) and have zero enforcement",
+      "files": [
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/base-character-sheet.mjs:856",
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/base-character-sheet.mjs:885-909"
+      ],
+      "code_evidence": "`base-character-sheet.mjs:856` reads `const intMod = isMindless ? 0 : (abilities.int?.mod ?? 0)` (total modified Int) rather than permanent Int (`abilities.int.baseMod`), then multiplies `Math.max(1, perLevel + intMod) * hd` (`line 895`). Skill rank budgeting exists only inside the character sheet view and never constrains rank entry or enforces the `rank <= HD` cap.",
+      "pf1e_raw_rule_broken": "CRB p. 517 (Headband of Vast Intelligence) & Paizo FAQ: Temporary Intelligence bonuses (`Fox's Cunning`) and Headband enhancement bonuses never grant free retroactive skill ranks per HD; max ranks in any skill cannot exceed total Hit Dice.",
+      "pf2e_counterpart": "PF2e derives skill proficiencies and language/skill increases cleanly from permanent Ancestry/Background/Class/Level progression in the Actor model.",
+      "impact": "Equipping a +4 Headband of Vast Intelligence or casting Fox's Cunning erroneously displays +2×HD free skill ranks on the sheet."
+    },
+    {
+      "id": "RE-025",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "armor_stacking_exploit",
+      "title": "Equipping multiple armors or shields illegally stacks max(base) from one item with max(enh) from another",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2057-2106",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:3763-3796",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:812-842"
+      ],
+      "code_evidence": "`base-character-model.mjs:2078-2096` emits two separate `MetaChange` entries per equipped armor/shield: one `type: \"base\"` and one `type: \"enh\"` targeting `aac`/`sac`. Because `change.mjs` resolves non-stacking types independently, wearing Full Plate (`+9 base, +0 enh`) and `+5 Padded Armor` (`+1 base, +5 enh`) grants `+9 + +5 = +14` Armor AC. `actor.mjs:812-842` contains a 30-line display-only hack in `getSourceDetails()` trying to merge `base`+`enh`, while actual AC calculation never merges them.",
+      "pf1e_raw_rule_broken": "CRB p. 208 & p. 459: An enhancement bonus to armor improves that specific suit of armor's armor bonus; armor bonuses do not stack across separate items.",
+      "pf2e_counterpart": "PF2e computes total item bonus per worn armor item (`base + potency rune`) and permits only one worn armor and one raised shield.",
+      "impact": "Equipping two armors or Bracers of Armor + enchanted armor produces phantom illegal AC bonuses."
+    },
+    {
+      "id": "RE-026",
+      "severity": "HIGH",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "spellcasting_legality_missing",
+      "title": "Minimum casting ability score (10 + spell level), spell list membership, costly components, and condition locks are not enforced on spellcasting",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:799",
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:1011-1072",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:331-379"
+      ],
+      "code_evidence": "`SpellcastingModel#_getIssues(level)` (`1011-1072`) computes `ability.insufficient = (ability.total - 10) < level` only as a sheet UI warning, and line 799 reads `// TODO: Deny access to higher levels by some logic`. `ActionUse#checkRequirements()` (`action-use.mjs:349-356`) checks only `spell.preparation.max === 0`, allowing spells to be cast with insufficient casting ability score, off-list spells, unowned costly material components (`materials.gpValue`), or while `nauseated`, `paralyzed`, `stunned`, `dazed`, `unconscious`, or raging.",
+      "pf1e_raw_rule_broken": "CRB p. 79/206/213 (Minimum casting stat `10 + SL`, class spell list restrictions, costly material components, incapacitating conditions blocking spellcasting).",
+      "pf2e_counterpart": "PF2e enforces structured spellcasting entries, slot expenditure, spell traditions, and trait/condition action validation.",
+      "impact": "A Wizard with 10 Int or a Paralyzed/Nauseated caster can cast 9th-level spells unimpeded."
+    },
+    {
+      "id": "RE-027",
+      "severity": "HIGH",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "silent_error_suppression_bug",
+      "title": "Change#evaluate() references global window.parent instead of this.document, silently suppressing formula errors for owners",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:391-419",
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:470"
+      ],
+      "code_evidence": "Inside `Change#evaluate(rollData)` (`change.mjs:413`), the options object passes `{ suppressError: parent && !parent.isOwner }`. However, `parent` is never declared in `evaluate()` (`const parent = this.document` only exists in `applyChange()` at line 470). In browsers, bare `parent` resolves to `window.parent` (truthy) with `window.parent.isOwner === undefined`, so `parent && !parent.isOwner` always evaluates to `true`.",
+      "pf1e_raw_rule_broken": "Engine reliability invariant: Broken buff/feat modifier formulas must surface errors to actor owners instead of silently returning 0.",
+      "pf2e_counterpart": "PF2e validates Rule Element schemas and formula syntax via strict TypeScript/DataModel validation and logs explicit item-linked warnings to owners.",
+      "impact": "Broken or typoed `@` formulas in Changes silently fail to `0` for every player and GM without notification."
+    },
+    {
+      "id": "RE-028",
+      "severity": "MEDIUM",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "dead_code_bug",
+      "title": "Wound Threshold penalty to skills is a dead MetaChange evaluated before updateWoundThreshold() runs",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2148-2157",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2448-2449",
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:560-571"
+      ],
+      "code_evidence": "`base-character-model.mjs:2149` explicitly comments `// BUG: This does nothing since the penalty is calculated independent of the change system`, yet still pushes a `MetaChange` with formula `-@attributes.woundThresholds.penalty` targeting `skills`. Because `this.parent.updateWoundThreshold()` executes in `_preparePostChanges()` at line 2449, the change always evaluates `-0`. Similarly, `spellcasting-model.mjs:560-571` hacks Wound Threshold CL penalties outside the change system.",
+      "pf1e_raw_rule_broken": "Pathfinder Unchained p. 199 (Wound Thresholds optional rule): Grazed/Wounded/Critical penalties apply to attacks, saves, skill checks, ability checks, and CL.",
+      "pf2e_counterpart": "PF2e conditions (`wounded`, `drained`, `frightened`) apply uniformly through the standard modifier pipeline before derived checks.",
+      "impact": "Actors using the built-in Wound Thresholds optional rule do not receive sheet skill penalties from the change pipeline."
+    },
+    {
+      "id": "RE-029",
+      "severity": "MEDIUM",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "armor_acp_broken_math",
+      "title": "Broken armor/shield skill ACP doubles post-Armor-Training ACP instead of base ACP, and ignores precomputed _acp.skill",
+      "files": [
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:3304-3315",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:3339-3352"
+      ],
+      "code_evidence": "Line 3313 computes `_acp.skill = _acp.broken ? Math.max(0, itemACP * 2 + bonusAcp) : effectiveACP`, but line 3351 ignores `_acp.skill` and instead computes `skill: totalACP + brokenArmor + brokenShield`, where `brokenArmor` is `acp.armor.value` (already reduced by negative `bonusAcp` such as Fighter Armor Training). If Armor Training reduces ACP to `0`, a broken armor adds `0` skill ACP instead of `itemACP * 2 + bonusAcp`.",
+      "pf1e_raw_rule_broken": "CRB p. 566 (Broken Condition): Broken armor doubles its armor check penalty on skills.",
+      "pf2e_counterpart": "PF2e handles broken armor/shield states cleanly inside the Armor/Shield item DataModel before exporting effective penalties.",
+      "impact": "Fighters with Armor Training or ACP-reducing buffs receive incorrect broken-armor skill penalties."
+    },
+    {
+      "id": "RE-030",
+      "severity": "MEDIUM",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "attack_conditional_bug",
+      "title": "Numbered conditional modifiers mis-target attacks when extra attacks (Haste, Rapid Shot, Manyshot) are enabled",
+      "files": [
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:1179-1191",
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:1224-1228"
+      ],
+      "code_evidence": "`ActionUse#addAttacks()` carries two explicit `// BUG: Numbered conditional targets can match a different attack when extra attacks are enabled` comments (`lines 1224, 1227`), because `getAttackConditionalTargets()` keys off sequential `attack_${attack.index}` after extra attacks shift array indices.",
+      "pf1e_raw_rule_broken": "PF1e full-attack bonus targeting (e.g., first-attack-only bonuses, iterative-specific modifiers, Manyshot precision rules).",
+      "pf2e_counterpart": "PF2e tracks explicit `map` (Multiple Attack Penalty) step predicates and per-strike RollOptions rather than brittle positional array indices.",
+      "impact": "Conditional modifiers bound to specific attacks in a full attack silently jump to the wrong attack roll when Haste or Rapid Shot is toggled."
+    },
+    {
+      "id": "RE-031",
+      "severity": "MEDIUM",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "ammo_recovery_bug",
+      "title": "Ammo recovery ignores per-attack ammo usage and rolls recovery per unit inconsistently",
+      "files": [
+        "data/pf1_repos/pf1-core/module/chat/chat-actions.mjs:340-364"
+      ],
+      "code_evidence": "`Actions.onRecoverAmmo()` loops `ammoQuantity` times (`line 358`) with `// BUG: Ignores ammo usage per attack` at line 361, and uses `MersenneTwister.random() * 100 <= chance` without a verifiable chat roll or hit/miss distinction (PF1e CRB p. 142: arrows that HIT are automatically destroyed; only MISSED arrows have a 50% recovery chance!).",
+      "pf1e_raw_rule_broken": "CRB p. 142 (Ammunition): Projectile ammunition that hits its target is destroyed; missed shots have a 50% chance of being recovered.",
+      "pf2e_counterpart": "PF2e distinguishes consumed vs recoverable ammunition cleanly and links hit/miss outcomes on strikes.",
+      "impact": "Players can recover arrows that hit targets at 50% rate because the system does not know whether the attack hit or missed."
+    },
+    {
+      "id": "RE-032",
+      "severity": "MEDIUM",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "spellcasting_cl_thrashing",
+      "title": "SpellcastingModel#_prepareDependentData() thrashes CL changes and hard-caps class level at 20",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:517-535"
+      ],
+      "code_evidence": "Line 520 carries `// BUG: This thrashes data from changes`, and line 534 clamps `if (this.cl.class > 20) this.cl.class = 20;` (`// TODO: EPIC levels`), interfering with epic/HD-scaled caster levels and `castingClassLevel` changes.",
+      "pf1e_raw_rule_broken": "CRB p. 208 & Bestiary: Monster racial HD and prestige/epic caster levels above 20 can exceed 20.",
+      "pf2e_counterpart": "PF2e computes spell attack/DC and rank scaling declaratively from actor level and proficiency without mutating change targets during item prep.",
+      "impact": "High-HD monsters (>20 HD) and epic casters suffer silent CL truncation or overwritten `castingClassLevel` bonuses."
+    },
+    {
+      "id": "RE-033",
+      "severity": "MEDIUM",
+      "subsystem": "conditions_buffs_time_and_active_effects",
+      "category": "exploration_clock_missing",
+      "title": "No native GM Exploration Clock / time-advance workflow for 10-min/lvl and 1-hr/lvl buff tracking",
+      "files": [
+        "data/pf1_repos/pf1-core/module/time/calendar.mjs:1-179",
+        "data/pf1_repos/pf1-core/module/time/ae-expiration.mjs:7-37"
+      ],
+      "code_evidence": "`calendar.mjs` registers the Golarion calendar schema and Earth-time helper methods on `game.time`, but PF1e core provides zero UI controls to advance time by rounds/minutes/hours, zero exploration activity state, and relies on external modules (like Simple Calendar) to trigger `updateWorldTime`.",
+      "pf1e_raw_rule_broken": "CRB p. 171-172 & p. 215 (Exploration time tracking for 1 min/lvl, 10 min/lvl, and 1 hr/lvl spells).",
+      "pf2e_counterpart": "PF2e ships a built-in World Clock application (+1 round, +10 min, +1 hr, +1 day) coupled directly to Exploration Activities and global Effect expiration.",
+      "impact": "Tables without third-party time modules never trigger exploration buff expiration for 10 min/lvl and 1 hr/lvl buffs."
+    },
+    {
+      "id": "RE-034",
+      "severity": "MEDIUM",
+      "subsystem": "canvas_spatial_and_tactical_automation",
+      "category": "token_movement_bugs",
+      "title": "Token movement inference picks Swim speed on land, omits Heavy Armor x3 run cap, and ignores immobile conditions on ruler",
+      "files": [
+        "data/pf1_repos/pf1-core/module/documents/token.mjs:366-397",
+        "data/pf1_repos/pf1-core/module/canvas/token-ruler.mjs:45-48",
+        "data/pf1_repos/pf1-core/module/canvas/token-ruler.mjs:57-79",
+        "data/pf1_repos/pf1-core/module/canvas/token-ruler.mjs:118-120"
+      ],
+      "code_evidence": "`TokenDocumentPF#_inferMovementAction()` (`token.mjs:381-394`) sorts all speeds descending and picks the fastest (`// BUG: This can result in swim speed being picked on land`). `TokenRulerPF` carries `// TODO: Metric support` (`line 61`), `// TODO: Detect immobility by other means than lacking move speed` (`line 118`), and never limits Run multiplier to `x3` in heavy armor / heavy load or blocks running when `fatigued`/`exhausted`/`entangled`.",
+      "pf1e_raw_rule_broken": "CRB p. 193 (Run x3 in heavy armor / heavy load; Fatigued/Exhausted/Entangled cannot run or charge).",
+      "pf2e_counterpart": "PF2e tracks explicit movement types per terrain/action and enforces immobilized/encumbered speed constraints cleanly.",
+      "impact": "Amphibious creatures default to Swim ruler on dry land, and heavy-armor or fatigued characters show illegal x4 Run ranges."
+    },
+    {
+      "id": "RE-035",
+      "severity": "MEDIUM",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "actor_update_bugs",
+      "title": "XP floor reset uses stale class level when class and XP update together",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/character-model.mjs:69-78"
+      ],
+      "code_evidence": "`CharacterModel#_updateExp()` reads `this.details?.level?.value` during `_preUpdate()` with explicit `// BUG: This will have stale value if the update changed classes, too`.",
+      "pf1e_raw_rule_broken": "CRB p. 30 (Character Advancement XP thresholds).",
+      "pf2e_counterpart": "PF2e uses fixed 1,000 XP per level with deterministic level-up commit transactions.",
+      "impact": "Combined XP/level updates can clamp XP to the wrong level floor."
+    },
+    {
+      "id": "RE-036",
+      "severity": "MEDIUM",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "encumbrance_and_carry_gaps",
+      "title": "Encumbrance hardcodes Strength as carry ability and has no Ant Haul / Polymorph / Muleback interaction guard",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1577-1629",
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:2488-2531"
+      ],
+      "code_evidence": "Encumbrance DOES compute Light/Medium/Heavy load thresholds, ACP (0/3/6), Max Dex (null/3/1), and reduced speed (`1541-1568`, `2488-2531`). However, `carryStr` hardcodes Strength (`line 1607: // TODO: Make the carry ability score configurable`), speed reduction (`2528-2530`) reduces ALL movement modes including Swim/Burrow/Fly indiscriminately (PF1e CRB p. 171: medium/heavy load prevents flying in medium/heavy armor or reduces speed differently per mode), and carry capacity uses `carryStr` before `applyChanges` completes on intermediate `_refreshDerivedData()` calls.",
+      "pf1e_raw_rule_broken": "CRB p. 171 (Carrying Capacity and Movement: Fly rules in medium/heavy load, special carrying abilities).",
+      "pf2e_counterpart": "PF2e uses clean Bulk accounting (`5 + Str`, `10 + Str`) integrated with `Encumbered` condition (`-10 ft` speed, `clumsy 1`).",
+      "impact": "Heavy/medium loads mis-handle flying creatures and recalculate carry capacity on every single change iteration."
+    },
+    {
+      "id": "RE-037",
+      "severity": "MEDIUM",
+      "subsystem": "combat_action_targeting_and_damage_resolution",
+      "category": "armor_as_dr_incomplete",
+      "title": "Armor as DR optional rule omits critical feats and size differentials in Defense DC",
+      "files": [
+        "data/pf1_repos/pf1-core/module/components/action-use.mjs:2459-2492"
+      ],
+      "code_evidence": "`ActionUse#getDefenseDC()` explicitly remarks: `- Does not account for critical feats. - Does not account for size difference between target and attacker.`",
+      "pf1e_raw_rule_broken": "Ultimate Combat p. 188-190 (Armor as Damage Reduction optional rule).",
+      "pf2e_counterpart": "Not applicable (PF2e has unified AC + Shield Block), though PF2e optional rules (Proficiency Without Level, Automatic Bonus Progression) are complete end-to-end.",
+      "impact": "Tables enabling Armor as DR receive wrong critical Defense DCs whenever size differs or critical feats apply."
+    },
+    {
+      "id": "RE-038",
+      "severity": "MEDIUM",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "formula_caching_and_perf",
+      "title": "Change#getTargets() lacks caching and re-runs hooks on every change iteration and every tooltip render",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/components/change.mjs:592-597",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:530-543",
+        "data/pf1_repos/pf1-core/module/utils/apply-changes.mjs:103-119"
+      ],
+      "code_evidence": "`change.mjs:595` carries `// TODO: Cache the result. It's not going to change`. Every change in `applyChanges()` and every inner-loop `continuousChange` invokes `change.getTargets(actor)`, which fires both deprecated `pf1GetChangeFlat` and `pf1.change.targets` hooks repeatedly.",
+      "pf1e_raw_rule_broken": "Engine scalability invariant (high-level PF1e actors carry 40-100+ active Changes across items, feats, and buffs).",
+      "pf2e_counterpart": "PF2e compiles Rule Element selectors once during item preparation into indexed domain maps (`synthetics.modifiers[domain]`).",
+      "impact": "High-level buffed characters suffer severe prepareData lag on every item toggle, HP edit, or turn change."
+    },
+    {
+      "id": "RE-039",
+      "severity": "LOW",
+      "subsystem": "modifier_and_stacking_engine",
+      "category": "source_info_duplication",
+      "title": "SourceInfo tooltip engine duplicates stacking logic outside the Change engine",
+      "files": [
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:769-955"
+      ],
+      "code_evidence": "`actor.mjs:769` admits `@todo - Merge sourceInfo into the change system to reduce underlying system complexity`. `getSourceDetails()` re-sorts changes, re-evaluates formulas, and runs its own stacking/disabling algorithm (`lines 789-952`) that diverges from `Change#applyChange()`.",
+      "pf1e_raw_rule_broken": "Auditability invariant: Displayed bonus breakdowns must mathematically equal applied totals.",
+      "pf2e_counterpart": "PF2e `StatisticModifier` stores `enabled` and `ignored` flags directly on each `ModifierPF2e` object during calculation, so UI tooltips render the exact resolved modifier stack.",
+      "impact": "Character sheet tooltips can show a different stacking winner or disabled state than the number actually applied to the actor."
+    },
+    {
+      "id": "RE-040",
+      "severity": "LOW",
+      "subsystem": "character_legality_prerequisites_wbl_encumbrance_and_polymorph",
+      "category": "weapon_proficiency_edge_case",
+      "title": "hasWeaponProficiency() JSDoc notes inconsistency with natural attacks and relies on custom string matching",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/actor/abstract/base-character-model.mjs:1360-1395"
+      ],
+      "code_evidence": "Line 1363 warns `Natural attacks incorrectly do not count as proficient` (true for `weapon`-type items, while line 1386 returns `true` for `attack`-type `natural` items). Specific weapon proficiencies (e.g., Longsword, Elven Curve Blade) rely on case-sensitive free-text string equality against `item.system.baseTypes` (`line 1394`).",
+      "pf1e_raw_rule_broken": "CRB p. 140 (Weapon Proficiency: all creatures are proficient with natural attacks; specific weapon proficiencies match canonical weapon bases).",
+      "pf2e_counterpart": "PF2e matches weapon proficiency against canonical slugged `baseItem`, `category`, and `group` enums.",
+      "impact": "Minor capitalization or naming mismatches in custom proficiencies silently inflict a `-4` non-proficiency attack penalty."
+    },
+    {
+      "id": "RE-041",
+      "severity": "LOW",
+      "subsystem": "conditions_buffs_time_and_active_effects",
+      "category": "buff_schema_and_typo_bugs",
+      "title": "BuffModel writes unpersisted duration.start field and checks 'temporary' instead of 'temp' for alignment priority",
+      "files": [
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:37-44",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:69-71",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:220",
+        "data/pf1_repos/pf1-core/module/models/item/buff-model.mjs:237"
+      ],
+      "code_evidence": "`_preUpdate()` sets `changed.system.duration.start = game.time.worldTime` (`line 70`), but `duration` schema (`37-44`) only defines `value`, `units`, and `end`, so Foundry strips `start`. In `prepareBaseData()`, `subType` defaults to `\"temp\"` (`line 220`), yet line 237 switches on `case \"temporary\":` (unreachable dead case).",
+      "pf1e_raw_rule_broken": "Data model integrity for buff duration metadata and temporary alignment overrides.",
+      "pf2e_counterpart": "PF2e enforces strict TypeScript + Zod/DataModel schemas across all Effect metadata fields.",
+      "impact": "Dead writes during buff activation and wrong alignment-change priority for temporary buffs."
+    },
+    {
+      "id": "RE-042",
+      "severity": "LOW",
+      "subsystem": "canvas_spatial_and_tactical_automation",
+      "category": "deprecated_template_and_target_architecture",
+      "title": "TemplateLayerPF and MeasuredTemplatePF#getTokensWithin() are marked deprecated with unimplemented vision-point checks",
+      "files": [
+        "data/pf1_repos/pf1-core/module/canvas/measure.mjs:24",
+        "data/pf1_repos/pf1-core/module/canvas/measure.mjs:229",
+        "data/pf1_repos/pf1-core/module/canvas/measure.mjs:314",
+        "data/pf1_repos/pf1-core/module/documents/region.mjs:17"
+      ],
+      "code_evidence": "`measure.mjs:229` marks `getTokensWithin()` `@deprecated - Measure templates are going away`, and both `measure.mjs:314` and `region.mjs:17` carry `// TODO: Test against vision points and ensure ~third of them are inside the template instead` while using single center-point checks.",
+      "pf1e_raw_rule_broken": "CRB p. 176 (Area spell grid intersection and partial coverage).",
+      "pf2e_counterpart": "PF2e maintains unified, grid-accurate burst/cone/line templates directly integrated with Foundry's polygon occlusion system.",
+      "impact": "Gridless and large-token AoE targeting suffers edge-case misses and lacks migration parity in RegionDocumentPF."
+    }
+  ],
+  "condition_audit_matrix": {
+    "source_file": "data/pf1_repos/pf1-core/module/registry/conditions.mjs",
+    "total_conditions_defined": 34,
+    "movement_statuses_defined": 5,
+    "summary": {
+      "fully_modeled_raw": 0,
+      "partially_numeric_or_buggy": 25,
+      "pure_cosmetic_zero_mechanics": 9,
+      "notable_missing_crb_conditions": [
+        "fascinated",
+        "energyDrain (numeric actor field only, not a condition status)"
+      ]
+    },
+    "conditions": [
+      {"id": "bleed", "lines": "157-167", "status": "cosmetic_only", "modeled": [], "missing_raw": ["Per-turn bleed HP loss tick", "Heal DC 15 or magical healing auto-removal"]},
+      {"id": "blind", "lines": "168-188", "status": "partial_buggy", "modeled": ["-2 AC", "loseDexToAC flag", "Perception/Spellcraft context notes"], "missing_raw": ["-4 Str/Dex skill checks", "50% miss chance", "Half speed (Acrobatics DC 10)", "Disable canvas visual sight", "-2 AC fails to reach CMD (RE-006)"]},
+      {"id": "burning", "lines": "189-196", "status": "cosmetic_only", "modeled": [], "missing_raw": ["1d6 fire damage tick per round", "Reflex DC 15 extinguish prompt"]},
+      {"id": "confused", "lines": "197-206", "status": "cosmetic_only", "modeled": [], "missing_raw": ["Automatic d100 confusion table roll each turn", "Action restriction / self-damage / attack-nearest"]},
+      {"id": "cowering", "lines": "207-226", "status": "partial_buggy", "modeled": ["-2 AC", "loseDexToAC flag"], "missing_raw": ["Cannot take actions", "-2 AC fails to reach CMD (RE-006)"]},
+      {"id": "dazed", "lines": "227-236", "status": "cosmetic_only", "modeled": [], "missing_raw": ["Cannot take actions"]},
+      {"id": "dazzled", "lines": "237-257", "status": "partial", "modeled": ["-1 attack", "Perception context note"], "missing_raw": ["-1 numeric penalty on sight-based Perception"]},
+      {"id": "dead", "lines": "258-265", "status": "cosmetic_only", "modeled": ["dying track exclusion"], "missing_raw": ["Action/targeting lock"]},
+      {"id": "deaf", "lines": "266-287", "status": "partial", "modeled": ["-4 init", "Will/Perception/Spellcraft context notes"], "missing_raw": ["20% spell failure on verbal-component spells", "-4 opposed Perception", "Auto-fail sound Perception"]},
+      {"id": "disabled", "lines": "288-297", "status": "cosmetic_only", "modeled": ["Applies staggered secondary status"], "missing_raw": ["1 HP loss and dying transition after strenuous standard action"]},
+      {"id": "dying", "lines": "298-316", "status": "partial", "modeled": ["dex = 0", "loseDexToAC flag", "dying track"], "missing_raw": ["Automatic Con DC 10 stabilization roll each round", "Unconscious/Helpless secondary statuses"]},
+      {"id": "entangled", "lines": "317-337", "status": "partial", "modeled": ["-4 dexPen", "-2 attack"], "missing_raw": ["Half movement speed", "Cannot run or charge", "Spellcasting Concentration check (DC 15 + SL)"]},
+      {"id": "exhausted", "lines": "338-362", "status": "partial", "modeled": ["-6 strPen", "-6 dexPen", "lethargy track"], "missing_raw": ["Half movement speed", "Cannot run or charge"]},
+      {"id": "fatigued", "lines": "363-387", "status": "partial", "modeled": ["-2 strPen", "-2 dexPen", "lethargy track"], "missing_raw": ["Cannot run or charge", "Stacking fatigued + fatigued -> exhausted escalation"]},
+      {"id": "flatFooted", "lines": "388-400", "status": "partial_buggy", "modeled": ["loseDexToAC flag"], "missing_raw": ["Cannot make AoOs", "CMD Dex/Dodge loss (RE-015)", "Auto-apply on Combat Round 1 before acting", "Uncanny Dodge immunity"]},
+      {"id": "frightened", "lines": "401-436", "status": "partial", "modeled": ["-2 attack/saves/skills/checks", "fear track"], "missing_raw": ["Must flee from source", "Fear escalation (shaken + shaken -> frightened -> panicked)"]},
+      {"id": "grappled", "lines": "437-467", "status": "partial", "modeled": ["-4 dexPen", "-2 attack", "+2 cmb.grapple"], "missing_raw": ["0 movement speed", "Cannot make AoOs", "Cannot take 2-handed actions", "Spellcasting Concentration check (DC 10 + grappler CMB + SL)"]},
+      {"id": "helpless", "lines": "468-485", "status": "partial_buggy", "modeled": ["dex = 0", "loseDexToAC flag"], "missing_raw": ["Melee attackers gain +4 bonus (or -4 AC vs melee)", "Coup de grace eligibility", "CMD Dex loss (RE-015)"]},
+      {"id": "incorporeal", "lines": "486-509", "status": "partial", "modeled": ["nac = 0", "+max(1, cha.mod) deflection AC"], "missing_raw": ["Immunity to nonmagical attacks", "50% damage from magic weapons/spells", "Full damage from force/ghost touch", "noAblScore.str", "Ignore armor/shield AC"]},
+      {"id": "invisible", "lines": "510-516", "status": "cosmetic_only", "modeled": [], "missing_raw": ["+2 attack bonus vs sighted foes", "Deny target Dex to AC", "+20/+40 Stealth bonus", "50% total concealment miss chance"]},
+      {"id": "nauseated", "lines": "517-526", "status": "cosmetic_only", "modeled": [], "missing_raw": ["Move action only (blocks attacks, spells, concentration)"]},
+      {"id": "panicked", "lines": "527-561", "status": "partial", "modeled": ["-2 attack/saves/skills/checks", "fear track"], "missing_raw": ["Drops held items", "Must flee and cannot attack", "Fear escalation"]},
+      {"id": "paralyzed", "lines": "562-585", "status": "partial", "modeled": ["str = 0", "dex = 0", "loseDexToAC", "helpless secondary status"], "missing_raw": ["Blocks physical actions while allowing purely mental actions"]},
+      {"id": "petrified", "lines": "586-603", "status": "partial", "modeled": ["dex = 0", "loseDexToAC", "helpless + unconscious statuses"], "missing_raw": ["Hardness 8", "Weight x10", "Action lock"]},
+      {"id": "pinned", "lines": "604-637", "status": "partial_buggy", "modeled": ["dexMod = min(0, dex.mod) (BUG)", "-4 AC", "-4 CMD", "loseDexToAC"], "missing_raw": ["Destroys Reflex saves and Escape Artist checks via global dexMod=0", "Does not apply grappled status", "0 movement / bound-action / verbal-only spellcasting"]},
+      {"id": "prone", "lines": "638-654", "status": "partial", "modeled": ["-4 melee attack", "Crawl movement mode on TokenDocumentPF"], "missing_raw": ["-4 AC vs melee attacks", "+4 AC vs ranged attacks", "Cannot use bows/thrown weapons"]},
+      {"id": "shaken", "lines": "655-690", "status": "partial", "modeled": ["-2 attack/saves/skills/checks", "fear track"], "missing_raw": ["Fear escalation to frightened when re-applied"]},
+      {"id": "sickened", "lines": "691-730", "status": "partial_buggy", "modeled": ["-2 attack/wdamage/saves/skills/checks"], "missing_raw": ["-2 penalty to natural weapon damage (ndamage omitted)"]},
+      {"id": "sleep", "lines": "731-750", "status": "partial_buggy", "modeled": ["dex = 0", "loseDexToAC", "helpless + unconscious statuses"], "missing_raw": ["Alias typo `[\"sleeping, asleep\"]` breaks @Condition[sleeping] and @Condition[asleep]", "TokenDocumentPF checks wrong ID `sleeping` (RE-023)"]},
+      {"id": "squeezing", "lines": "751-773", "status": "partial_buggy", "modeled": ["-4 AC", "-4 attack"], "missing_raw": ["Double movement cost per square", "-4 AC fails to reach CMD (RE-006)"]},
+      {"id": "stable", "lines": "774-794", "status": "partial", "modeled": ["dex = 0", "loseDexToAC", "dying track"], "missing_raw": ["Unconscious/Helpless secondary statuses", "Hourly 10% consciousness check"]},
+      {"id": "staggered", "lines": "795-803", "status": "cosmetic_only", "modeled": [], "missing_raw": ["Single move or standard action only (blocks full attacks/full-round spells)"]},
+      {"id": "stunned", "lines": "804-823", "status": "partial_buggy", "modeled": ["-2 AC", "loseDexToAC"], "missing_raw": ["Drops held items", "Cannot take actions", "-2 AC fails to reach CMD (RE-006)"]},
+      {"id": "unconscious", "lines": "824-842", "status": "partial", "modeled": ["dex = 0", "loseDexToAC", "helpless secondary status"], "missing_raw": ["Prone status", "Action lock"]}
+    ]
+  },
+  "pf1e_vs_pf2e_architecture_comparison": [
+    {
+      "dimension": "Modifier Stacking Algebra",
+      "foundry_pf1e": "Imperative in-place mutation in `Change#applyChange()`; 3 separate stacking implementations; no penalty type; order-dependent typed penalties; zero same-source or double-ability deduplication.",
+      "foundry_pf2e": "Single commutative `StatisticModifier` separating bonuses and penalties per typed bucket with slug provenance shared by math and UI."
+    },
+    {
+      "dimension": "Derived Data & Dependencies",
+      "foundry_pf1e": "Static `buffTargets.sort` + priority queue hijacking + quadratic `_refreshDerivedData()` loop + post-change hardcoding that clobbers `reach` and leaves stale AC/CMB/Wound Threshold values.",
+      "foundry_pf2e": "Phased Rule Element lifecycle (`beforePrepareData`, `afterPrepareData`) over immutable `Statistic` objects with clean ability overrides."
+    },
+    {
+      "dimension": "Conditional Rules & Extensibility",
+      "foundry_pf1e": "Plain-text `ContextNote` HTML strings + per-action manual checkboxes + arbitrary unsandboxed JS `ScriptCall` macros.",
+      "foundry_pf2e": "Declarative JSON Rule Elements gated by `RollOption` flags and boolean `Predicate` expressions evaluated automatically on every check and defense."
+    },
+    {
+      "dimension": "Combat & Damage Pipeline",
+      "foundry_pf1e": "Open-loop rolls with zero Attack-vs-AC/CMD/SR resolution; IWR/DR/Hardness trapped in UI dialog; Vulnerability dropped on apply; DR lacks `AND` operator.",
+      "foundry_pf2e": "Closed-loop Check-vs-DC with 4 degrees of success, domain-layer IWR calculation per typed damage term, Fortification/Concealment flat checks, and outcome-coupled chat buttons."
+    },
+    {
+      "dimension": "Conditions, Effects & Time",
+      "foundry_pf1e": "9 cosmetic conditions, 25 partial/buggy conditions, no persistent damage ticks, no concentration duration, scene-local world-time expiration, target-turn default expiry.",
+      "foundry_pf2e": "Full Condition items with numeric values, persistent damage ticks, caster-turn expiry tracking, sustain tracking, and global World Clock expiration across all actors."
+    },
+    {
+      "dimension": "Canvas & Spatial Tactics",
+      "foundry_pf1e": "Good detection modes (missing See in Darkness & Scent), 2D-only templates/regions without wall occlusion, manual flanking checkbox, zero cover/aura engines.",
+      "foundry_pf2e": "Wall-occluded templates, automated flanking detection, declarative spatial `Aura` Rule Elements, and per-token vision modes."
+    },
+    {
+      "dimension": "Character Legality & Polymorph",
+      "foundry_pf1e": "Zero prerequisite, alignment, archetype, slot-limit, WBL, or polymorph gear-melding enforcement; multi-armor AC exploit; Int-buff skill rank bug.",
+      "foundry_pf2e": "Structured prerequisites, `ChoiceSet`/`GrantItem` progression, invested item limits, and `BattleForm` Rule Elements."
+    }
+  ]
+}

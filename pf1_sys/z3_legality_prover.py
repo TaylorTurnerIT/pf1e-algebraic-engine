@@ -475,7 +475,7 @@ MEDIUM_ARMOR_CLASSES: Set[str] = HEAVY_ARMOR_CLASSES | {
     "class:barbarian", "class:unchained_barbarian", "class:cleric", "class:druid",
     "class:hunter", "class:inquisitor", "class:oracle", "class:ranger",
     "class:shaman", "class:skald", "class:slayer", "class:bloodrager",
-    "class:medium", "class:occultist",
+    "class:medium", "class:occultist", "class:shifter",
 }
 LIGHT_ARMOR_CLASSES: Set[str] = MEDIUM_ARMOR_CLASSES | {
     "class:alchemist", "class:bard", "class:brawler", "class:gunslinger",
@@ -491,7 +491,7 @@ SHIELD_CLASSES: Set[str] = {
     "class:cavalier", "class:samurai", "class:cleric", "class:druid", "class:hunter",
     "class:inquisitor", "class:oracle", "class:ranger", "class:shaman", "class:skald",
     "class:slayer", "class:warpriest", "class:hellknight", "class:stalwart_defender",
-    "class:vigilante",
+    "class:vigilante", "class:occultist", "class:shifter",
 }
 TOWER_SHIELD_CLASSES: Set[str] = {
     "class:fighter", "class:hellknight", "class:stalwart_defender",
@@ -502,6 +502,15 @@ MARTIAL_ALL_CLASSES: Set[str] = {
     "class:antipaladin", "class:ranger", "class:cavalier", "class:samurai",
     "class:gunslinger", "class:swashbuckler", "class:slayer", "class:bloodrager",
     "class:magus", "class:hunter", "class:skald", "class:warpriest", "class:hellknight",
+    "class:duelist", "class:stalwart_defender",
+}
+SIMPLE_WEAPON_CLASSES: Set[str] = MARTIAL_ALL_CLASSES | {
+    "class:alchemist", "class:arcanist", "class:bard", "class:brawler",
+    "class:cleric", "class:inquisitor", "class:investigator", "class:kineticist",
+    "class:medium", "class:mesmerist", "class:occultist", "class:oracle",
+    "class:psychic", "class:shaman", "class:shifter", "class:sorcerer",
+    "class:spiritualist", "class:summoner", "class:unchained_summoner",
+    "class:vigilante", "class:witch",
 }
 
 COMPANION_OR_FAMILIAR_CLASSES: Set[str] = {
@@ -3850,7 +3859,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 min_lvls.append(_min_char_lvl_for_class_lvl(c_nm, c_rq))
             for bm_i in bab_matches:
                 b_rq = int(bm_i.group(1))
-                min_lvls.append(next((k for k in range(1, spec.level + 1) if bab_at_lvl.get(k, 0) >= b_rq), spec.level + 1))
+                min_lvls.append(next((k for k in range(1, spec.level + 1) if bab_at[k] >= b_rq), spec.level + 1))
             eff_min = min(min_lvls) if has_or else max(min_lvls)
             track(
                 fv >= eff_min,
@@ -4104,6 +4113,114 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             return norm_progression.index(cid_target) + 1
         return 1
 
+    is_kensai_arch = any(a.get("id") == "archetype:magus:kensai" for a in resolved_archs)
+    is_ecclesitheurge_arch = (
+        any(a.get("id") == "archetype:cleric:ecclesitheurge" for a in resolved_archs)
+        or "class_feature:cleric:weapon_armor_proficiency" in all_replaced_features
+    )
+    is_lore_warden_arch = any(a.get("id") == "archetype:fighter:lore-warden" for a in resolved_archs)
+
+    def _class_ir_prof_flags(cid_c: str) -> Set[str]:
+        crec_c = resolved_classes.get(cid_c) or {}
+        raw_p = crec_c.get("proficiencies")
+        if not raw_p:
+            return set()
+        txt = ("; ".join(raw_p) if isinstance(raw_p, list) else str(raw_p)).lower()
+        if "no weapon or armor proficiencies" in txt:
+            return set()
+        flags: Set[str] = set()
+        if "no armor" not in txt:
+            if "all armor" in txt or ("heavy armor" in txt and "heavy armor at" not in txt):
+                flags.update(("light", "medium", "heavy"))
+            elif "medium armor" in txt and "medium armor at" not in txt:
+                flags.update(("light", "medium"))
+            elif "light armor" in txt:
+                flags.add("light")
+        if "no shields" not in txt and "no armor or shields" not in txt:
+            if "including tower shields" in txt:
+                flags.update(("shield", "tower_shield"))
+            elif "shields" in txt:
+                flags.add("shield")
+            if "buckler" in txt:
+                flags.add("buckler")
+        if "martial weapons" in txt:
+            flags.update(("simple", "martial"))
+        elif "simple weapons" in txt:
+            flags.add("simple")
+        return flags
+
+    def _class_grants_prof(cid_c: str, prof_kind: str) -> bool:
+        if cid_c == "class:magus" and is_kensai_arch and prof_kind in ("light", "medium", "heavy"):
+            return False
+        if cid_c == "class:cleric" and is_ecclesitheurge_arch and prof_kind in ("light", "medium", "heavy", "shield"):
+            return False
+        if cid_c == "class:fighter" and is_lore_warden_arch and prof_kind in ("medium", "heavy", "shield", "tower_shield"):
+            return False
+        ir_flags = _class_ir_prof_flags(cid_c)
+        if prof_kind == "tower_shield":
+            return cid_c in TOWER_SHIELD_CLASSES or "tower_shield" in ir_flags
+        if prof_kind == "shield":
+            return cid_c in SHIELD_CLASSES or cid_c in TOWER_SHIELD_CLASSES or "shield" in ir_flags or "tower_shield" in ir_flags
+        if prof_kind == "buckler":
+            return _class_grants_prof(cid_c, "shield") or cid_c == "class:swashbuckler" or "buckler" in ir_flags
+        if prof_kind == "heavy":
+            return cid_c in HEAVY_ARMOR_CLASSES or "heavy" in ir_flags
+        if prof_kind == "medium":
+            return cid_c in MEDIUM_ARMOR_CLASSES or "medium" in ir_flags
+        if prof_kind == "light":
+            return cid_c in LIGHT_ARMOR_CLASSES or "light" in ir_flags
+        if prof_kind == "martial":
+            return cid_c in MARTIAL_ALL_CLASSES or "martial" in ir_flags
+        if prof_kind == "simple":
+            return cid_c in SIMPLE_WEAPON_CLASSES or "simple" in ir_flags
+        return False
+
+    def _auto_granted_feat_min_level(pid: str, raw_prereq_name: str = "") -> Optional[int]:
+        lvls: List[int] = []
+        if pid == "feat:weapon_finesse":
+            for mc in ("class:unchained_rogue", "class:swashbuckler"):
+                if norm_levels.get(mc, 0) >= 1:
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:improved_unarmed_strike":
+            for mc in ("class:monk", "class:unchained_monk", "class:brawler"):
+                if norm_levels.get(mc, 0) >= 1:
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:shield_proficiency":
+            pkind = "buckler" if "buckler" in raw_prereq_name.lower() else "shield"
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, pkind):
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:tower_shield_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "tower_shield"):
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:light_armor_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "light"):
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:medium_armor_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "medium"):
+                    lvls.append(_first_class_char_lvl(mc))
+            if norm_levels.get("class:magus", 0) >= 7 and not is_kensai_arch:
+                lvls.append(_min_char_lvl_for_class_lvl("magus", 7))
+        elif pid == "feat:heavy_armor_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "heavy"):
+                    lvls.append(_first_class_char_lvl(mc))
+            if norm_levels.get("class:magus", 0) >= 13 and not is_kensai_arch:
+                lvls.append(_min_char_lvl_for_class_lvl("magus", 13))
+        elif pid == "feat:martial_weapon_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "martial"):
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:simple_weapon_proficiency":
+            for mc, ml in norm_levels.items():
+                if ml >= 1 and _class_grants_prof(mc, "simple"):
+                    lvls.append(_first_class_char_lvl(mc))
+        valid = [k for k in lvls if 1 <= k <= spec.level]
+        return min(valid) if valid else None
+
     def _eitr_single_prereq_clause(
         alt_name: str, fv_dep: z3.ArithRef, ov_dep: z3.ArithRef, dep_grp: str
     ) -> z3.BoolRef:
@@ -4154,10 +4271,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 cands.append(fv_dep >= min(auto_lvls))
         if alt_slug == "deft_maneuvers" and norm_levels.get("class:unchained_rogue", 0) >= 1:
             cands.append(fv_dep >= _first_class_char_lvl("class:unchained_rogue"))
-        if alt_slug == "martial_weapon_proficiency":
-            martial_lvls = [_first_class_char_lvl(mc) for mc in MARTIAL_ALL_CLASSES if norm_levels.get(mc, 0) >= 1]
-            if martial_lvls:
-                cands.append(fv_dep >= min(martial_lvls))
+        auto_pid = prec["id"] if prec else f"feat:{alt_slug}"
+        auto_lvl = _auto_granted_feat_min_level(auto_pid, alt_name)
+        if auto_lvl is not None:
+            cands.append(fv_dep >= _iv(auto_lvl))
 
         return z3.Or(cands) if cands else z3.BoolVal(False)
 
@@ -4182,15 +4299,21 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 if not prec:
                     continue
                 pid = prec["id"]
+                auto_lvl = _auto_granted_feat_min_level(pid, pname)
                 if pid not in feat_lvl_vars:
-                    auto_ok = (
-                        (pid == "feat:weapon_finesse" and (norm_levels.get("class:unchained_rogue", 0) >= 1 or norm_levels.get("class:swashbuckler", 0) >= 1))
-                        or (pid == "feat:improved_unarmed_strike" and (norm_levels.get("class:monk", 0) >= 1 or norm_levels.get("class:unchained_monk", 0) >= 1 or norm_levels.get("class:brawler", 0) >= 1))
-                    )
-                    track(z3.BoolVal(auto_ok), "A_FEAT_01", f"Feat '{frec['name']}' requires prerequisite feat '{prec['name']}' (missing).")
+                    if auto_lvl is not None:
+                        track(
+                            fv >= _iv(auto_lvl),
+                            "A_FEAT_01",
+                            f"Feat '{frec['name']}' requires '{prec['name']}' (class-granted at level {auto_lvl}).",
+                        )
+                    else:
+                        track(z3.BoolVal(False), "A_FEAT_01", f"Feat '{frec['name']}' requires prerequisite feat '{prec['name']}' (missing).")
                 else:
+                    explicit_order = z3.Or(feat_lvl_vars[pid] < fv, z3.And(feat_lvl_vars[pid] == fv, feat_ord_vars[pid] < ov))
+                    cond = z3.Or(explicit_order, fv >= _iv(auto_lvl)) if auto_lvl is not None else explicit_order
                     track(
-                        z3.Or(feat_lvl_vars[pid] < fv, z3.And(feat_lvl_vars[pid] == fv, feat_ord_vars[pid] < ov)),
+                        cond,
                         "A_FEAT_01",
                         f"Prerequisite feat '{prec['name']}' must be acquired strictly before '{frec['name']}'.",
                     )
@@ -4240,40 +4363,39 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # ------------------------------------------------------------------
     slot_counts: Dict[str, List[Tuple[str, z3.BoolRef]]] = {}
     cost_terms: List[z3.ArithRef] = []
-    is_kensai_arch = any(a.get("id") == "archetype:magus:kensai" for a in resolved_archs)
     has_heavy_prof = (
-        any(cid in HEAVY_ARMOR_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
+        any(_class_grants_prof(cid, "heavy") and lvl > 0 for cid, lvl in norm_levels.items())
         or (norm_levels.get("class:magus", 0) >= 13 and not is_kensai_arch)
         or "feat:armor_proficiency_heavy" in seen_feat_ids
+        or "feat:heavy_armor_proficiency" in seen_feat_ids
         or "armor proficiency, heavy" in spec_feat_lowers
         or "heavy armor proficiency" in spec_feat_lowers
     )
     has_medium_prof = (
         has_heavy_prof
-        or any(cid in MEDIUM_ARMOR_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
+        or any(_class_grants_prof(cid, "medium") and lvl > 0 for cid, lvl in norm_levels.items())
         or (norm_levels.get("class:magus", 0) >= 7 and not is_kensai_arch)
         or "feat:armor_proficiency_medium" in seen_feat_ids
+        or "feat:medium_armor_proficiency" in seen_feat_ids
         or "armor proficiency, medium" in spec_feat_lowers
         or "medium armor proficiency" in spec_feat_lowers
     )
     has_light_prof = (
         has_medium_prof
-        or any(
-            cid in LIGHT_ARMOR_CLASSES and lvl > 0 and not (cid == "class:magus" and is_kensai_arch)
-            for cid, lvl in norm_levels.items()
-        )
+        or any(_class_grants_prof(cid, "light") and lvl > 0 for cid, lvl in norm_levels.items())
         or "feat:armor_proficiency_light" in seen_feat_ids
+        or "feat:light_armor_proficiency" in seen_feat_ids
         or "armor proficiency, light" in spec_feat_lowers
         or "light armor proficiency" in spec_feat_lowers
     )
     has_tower_prof = (
-        any(cid in TOWER_SHIELD_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
+        any(_class_grants_prof(cid, "tower_shield") and lvl > 0 for cid, lvl in norm_levels.items())
         or "feat:tower_shield_proficiency" in seen_feat_ids
         or "tower shield proficiency" in spec_feat_lowers
     )
     has_shield_prof = (
         has_tower_prof
-        or any(cid in SHIELD_CLASSES and lvl > 0 for cid, lvl in norm_levels.items())
+        or any(_class_grants_prof(cid, "shield") and lvl > 0 for cid, lvl in norm_levels.items())
         or "feat:shield_proficiency" in seen_feat_ids
         or "shield proficiency" in spec_feat_lowers
     )

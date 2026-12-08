@@ -1,0 +1,400 @@
+{
+  "schema_version": "1.0.0",
+  "project": "PF1e-Next",
+  "original_book_verified": false,
+  "base_system": {
+    "repository": "data/pf1_repos/pf1-core",
+    "upstream_system_id": "pf1",
+    "system_id": "pf1-next",
+    "base_version": "11.11",
+    "target_version": "1.0.0-next",
+    "distribution": "independent_self_hosted_github_releases_manifest",
+    "official_foundry_listing": false,
+    "licenses": {
+      "code": "GPL-3.0",
+      "game_content": "OGL-1.0a",
+      "upstream_attribution_preserved": true
+    },
+    "ux_inspiration": "Pathfinder: Wrath of the Righteous UI/UX + FoundryVTT PF2e Rule Elements (strict Paizo 1PP RAW; zero WotR house-rule changes)",
+    "foundry_compatibility": {
+      "minimum": "14.370",
+      "verified": "14",
+      "ui_framework": "ApplicationV2 + TypeDataModel"
+    }
+  },
+  "ir_and_formal_oracle_baseline": {
+    "dataset": "dataset/pf1_ir_v1/manifest.json",
+    "ir_version": "3.4.0",
+    "total_active_ir_records": 20484,
+    "lean4_theorems": 215,
+    "lean4_sorry_axioms": 0,
+    "z3_tracked_axioms": 67,
+    "z3_legal_builds_passed": "20/20",
+    "z3_trap_builds_caught": "135/135",
+    "eitr_2021_override_feats": 187,
+    "foundry_audit_baseline": {
+      "source": "out/foundry_pf1_audit/content_automation_report.json",
+      "total_docs_60_packs": 28179,
+      "overall_prose_only_pct": 63.9,
+      "core_spells_total": 3028,
+      "core_spells_linked_to_buff": 3,
+      "core_spell_to_buff_link_pct": 0.1,
+      "core_buffs_total": 185,
+      "core_feats_prose_only_pct": 73.1,
+      "core_class_abilities_prose_only_pct": 50.6,
+      "content_wondrous_prose_only_pct": 94.2,
+      "content_feats_prose_only_pct": 98.7,
+      "content_class_abilities_prose_only_pct": 98.7,
+      "auto_compilable_text_only_pct": 54.47
+    }
+  },
+  "build_strategy_decision": {
+    "recommended_path": "independent_gpl3_fork_distinct_id_pf1_next_with_builtin_pf1_importer",
+    "optional_phase0_ramp": "side_by_side_install_with_one_click_pf1_world_and_pack_importer",
+    "rejected_paths": [
+      {
+        "path": "clean_room_new_system_id",
+        "reason": "Breaks world.json system bindings, pf1-content, pf1-statblock-library, pf1-statblock-converter, and all Compendium.pf1.* UUID links; duplicates 18-24 months of Foundry v14 DataModel and ApplicationV2 plumbing."
+      },
+      {
+        "path": "permanent_companion_module_only",
+        "reason": "Cannot add validated TypedSchemaField system.rules to BaseItemModel; cannot cleanly replace ActorPF#prepareDerivedData or ActionUse#process without fragile monkey-patching across upstream minor releases."
+      }
+    ],
+    "upstream_isolation_directories": [
+      "module/engine/",
+      "module/rules/",
+      "module/combat-next/",
+      "module/ux-next/",
+      "module/compat/"
+    ],
+    "estimated_upstream_sync_cost_hours_per_month": 4
+  },
+  "estimate_disclaimer": "All timelines and person-week figures are engineering estimates assuming 1 to 2 experienced FoundryVTT/TypeScript engineers plus automated compiler tooling.",
+  "total_estimated_timeline_weeks": 30,
+  "total_estimated_effort_person_weeks": 30,
+  "rule_element_inventory": [
+    {
+      "key": "FlatModifier",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "formal/PF1e/BonusAlgebra.lean + pf1_sys/rules_compiler.py (BonusLedger)",
+      "key_invariants": ["order_independence", "23_bonus_types", "same_source_dedup", "faq_double_ability_mod_guard", "inherent_plus5_cap", "hierarchical_target_projection"]
+    },
+    {
+      "key": "StatReplacement",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "pf1_sys/z3_legality_prover.py (Trap_118, Trap_130)",
+      "key_invariants": ["no_double_ability_addition", "max_dex_cap_respect", "flat_footed_denial"]
+    },
+    {
+      "key": "RollOption",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "engine/overrides.py",
+      "key_invariants": ["mutual_exclusion_enforcement", "eitr_2021_scope_gating"]
+    },
+    {
+      "key": "ChoiceSet",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "dataset/pf1_ir_v1/eitr_2021_overrides.json",
+      "key_invariants": ["persisted_flag_stability", "eitr_weapon_group_upgrade"]
+    },
+    {
+      "key": "GrantItem",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "pf1_sys/z3_legality_prover.py (A_FEAT_01..05)",
+      "key_invariants": ["in_memory_synthetic_option", "cascade_delete_safety", "bonus_feat_slot_accounting"]
+    },
+    {
+      "key": "DamageDice",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "engine/types.py (AttackSpec) + formal/PF1e/CombatRules.lean",
+      "key_invariants": ["no_crit_mult_on_precision_or_elemental", "single_actual_plus_single_effective_size_step"]
+    },
+    {
+      "key": "ResistanceDR",
+      "target_phase": "phase_0",
+      "formal_oracle_source": "pf1_sys/z3_legality_prover.py (Trap_120) + pf1.config.enhancementMaterialPenetration",
+      "key_invariants": ["enhancement_bypass_hierarchy_1_3_4_5", "adamantine_hardness_below_20", "non_stacking_dr_max_only", "finite_pool_depletion"]
+    },
+    {
+      "key": "CriticalSpec",
+      "target_phase": "phase_1",
+      "formal_oracle_source": "engine/overrides.py (CRB_KEEN_IMPCRIT_NEVER_STACK)",
+      "key_invariants": ["threat_doublers_never_stack", "confirm_bonus_separation"]
+    },
+    {
+      "key": "ActionTrigger",
+      "target_phase": "phase_1",
+      "formal_oracle_source": "pf1_sys/z3_legality_prover.py (weapon_preconditions)",
+      "key_invariants": ["weapon_type_precondition_enforcement", "evasion_and_stalwart_save_scaling"]
+    },
+    {
+      "key": "SpellEffectLink",
+      "target_phase": "phase_2",
+      "formal_oracle_source": "engine/types.py (is_personal_range_buff) + engine/shadow_magic.py",
+      "key_invariants": ["personal_range_guard", "inline_effect_self_containment", "shadow_reality_disbelief_binding"]
+    },
+    {
+      "key": "PolymorphForm",
+      "target_phase": "phase_2",
+      "formal_oracle_source": "engine/types.py (PolymorphSpec) + Paizo FAQ #v5748eaic9t5u",
+      "key_invariants": ["single_polymorph_exclusivity", "melded_gear_suppression", "wild_armor_exemption", "size_spell_suppression"]
+    },
+    {
+      "key": "Aura",
+      "target_phase": "phase_2",
+      "formal_oracle_source": "engine/overrides.py (CRB_ANTIMAGIC_FIELD_SUPPRESSES_MAGIC)",
+      "key_invariants": ["line_of_effect_check", "enter_exit_cleanup_symmetry", "amf_tier6_suppression"]
+    },
+    {
+      "key": "MetamagicModifier",
+      "target_phase": "phase_2",
+      "formal_oracle_source": "pf1_sys/z3_legality_prover.py (A_METAMAGIC_01..05) + engine/overrides.py",
+      "key_invariants": ["max_slot_level_9", "reducer_floor_0", "spontaneous_full_round_except_quicken_swift", "solid_shadows_cap_100pct"]
+    },
+    {
+      "key": "ArchetypeReplace",
+      "target_phase": "phase_3",
+      "formal_oracle_source": "dataset/pf1_ir_v1/archetypes.jsonl + pf1_sys/z3_legality_prover.py (A_ARCH_01..03)",
+      "key_invariants": ["zero_overlapping_replacements_or_alterations", "delayed_feature_level_propagation"]
+    }
+  ],
+  "phases": [
+    {
+      "id": "phase_0",
+      "name": "Phase 0: Fork Foundation, Algebraic BonusLedger & Rule Element Engine",
+      "weeks": "1-6",
+      "estimated_duration_weeks": 6,
+      "estimated_effort_person_weeks": 6,
+      "roi_rank": 2,
+      "dependencies": [],
+      "objective": "Establish the drop-in pf1-core v11.11 fork, headless TypeScript/Vitest CI backed by Z3/Lean golden vectors, the 14-type Rule Element schema, and the O(N) 5-stage prepareDerivedData DAG with full legacy world compatibility.",
+      "workstreams": [
+        {
+          "id": "P0-W1",
+          "title": "Fork Bootstrap, TypeScript Pipeline & Headless Vitest CI",
+          "targets": ["package.json", "vite.config.mjs", "tsconfig.json", "vitest.config.ts"],
+          "details": "Fork pf1-core v11.11 keeping system ID 'pf1' (version 12.0.0-next). Add TypeScript compilation for module/engine/ and Vitest runner executing in <3s on every PR."
+        },
+        {
+          "id": "P0-W2",
+          "title": "Pure-TS Algebraic Core & Z3/Lean Golden Vector Exporter",
+          "targets": ["module/engine/bonus-ledger.ts", "module/engine/predicate.ts", "module/engine/override-engine.ts", "module/engine/resistance-dr.ts", "tests/golden/pf1e_oracle_vectors.json"],
+          "details": "Port BonusLedger (23 types, same-source guard, FAQ double-ability-mod guard, inherent +5 cap, hierarchical target projection, shadowed-bonus diagnostics), Predicate DSL evaluator, SpecificityTier 0-6 RuleOverrideEngine, and DR enhancement-bypass resolver (+1/+3/+4/+5, Adamantine <20 hardness). Export 135 Z3 traps + 20 legal builds + 14 EitR checks + 191 Lean theorem witness cases as golden vectors."
+        },
+        {
+          "id": "P0-W3",
+          "title": "Rule Element DataModels & BaseItemModel Schema Seam",
+          "targets": ["module/models/item/abstract/base-item-model.mjs", "module/rules/base-rule-element.ts", "module/rules/elements/*.ts"],
+          "details": "Register system.rules ArrayField(TypedSchemaField) on BaseItemModel with schemas for all 14 RE types and full runtime evaluators for core 7 (FlatModifier, StatReplacement, RollOption, ChoiceSet, GrantItem, DamageDice, ResistanceDR)."
+        },
+        {
+          "id": "P0-W4",
+          "title": "Deterministic 5-Stage prepareDerivedData Pipeline & LegacyChangeAdapter",
+          "targets": ["module/documents/actor.mjs", "module/rules/actor-pipeline.ts", "module/compat/legacy-change-adapter.ts"],
+          "details": "Replace O(N*(M+K)) applyChanges loop with the 5-stage acyclic pipeline. Lift legacy item.system.changes, changeFlags, and dr/eres transparently at runtime so unmigrated worlds work with zero DB edits."
+        }
+      ],
+      "highest_roi_wins": [
+        "Eliminates circular modifier dependency loops and priority-queue fragility permanently.",
+        ">=5x faster actor data preparation on high-level buffed characters.",
+        "Automatic detection of shadowed/wasted typed bonuses and illegal FAQ double-ability stacks.",
+        "100% existing world, pf1-content, and pf1-statblock-library compatibility preserved."
+      ],
+      "exit_criteria": [
+        "All 25 existing pf1-core Quench suites pass with zero regressions.",
+        "100% bit-for-bit parity on golden oracle vectors (135/135 Z3 traps, 20/20 legal builds, 14/14 EitR checks, Lean BonusAlgebra/RuleOverride witnesses).",
+        "fast-check property tests pass 10,000 random permutations proving BonusLedger order independence.",
+        "Level-15 fully buffed actor (120 items, 40 active buffs) completes prepareDerivedData in <5 ms.",
+        "Unmigrated pf1 v11 world opens and matches expected baseline stats (except documented illegal-stacking fixes)."
+      ],
+      "risks_and_mitigations": [
+        {
+          "risk": "Existing community modules depend on actor.changeOverrides or pf1.change.targets hooks.",
+          "mitigation": "Maintain compatibility proxy in module/compat/ that projects Stage-3 BonusLedger outputs into legacy actor.changeOverrides and invokes pf1.change.defaults/targets hooks."
+        }
+      ]
+    },
+    {
+      "id": "phase_1",
+      "name": "Phase 1: Unified Strikes, Situational Dock & Target-Aware Interactive Combat",
+      "weeks": "7-14",
+      "estimated_duration_weeks": 8,
+      "estimated_effort_person_weeks": 8,
+      "roi_rank": 1,
+      "dependencies": ["phase_0"],
+      "objective": "Deliver immediate PF2e-grade table feel: eliminate Weapon/Attack duplication, ship the live Situational Roll Options Dock, and replace target-blind chat cards with an interactive Target-Aware Attack, Damage, DR/ER, and Spell pipeline.",
+      "workstreams": [
+        {
+          "id": "P1-W1",
+          "title": "Unified Strikes & Actions Tab (ApplicationV2)",
+          "targets": ["module/combat-next/strike-factory.ts", "module/ux-next/sheets/strikes-part.ts", "public/templates/actors/parts/strikes-tab.hbs"],
+          "details": "Synthesize live StrikeViewModels directly from equipped Weapons, Natural Attacks, Unarmed Strike, and Maneuvers. Render grip/ammo toggles, 1-click full-attack iterative chips, damage/crit/material badges, and legacy AttackModel merge button."
+        },
+        {
+          "id": "P1-W2",
+          "title": "Persistent Situational Roll Options Dock & Token Quick Bar",
+          "targets": ["module/ux-next/sheets/roll-options-dock.ts", "module/ux-next/hud/token-action-bar.ts"],
+          "details": "Render toggleable pills for Power Attack/Risky Strike, Deadly Aim, Piranha Strike, Fighting Defensively/Defensive Stance, Rage, Smite Evil, Bane, Studied Target, Rapid Shot, Manyshot, TWF, Flanking, Charge, High Ground, Cover, Concealment, Haste, and Inspire Courage with <2 ms live sheet stat updates."
+        },
+        {
+          "id": "P1-W3",
+          "title": "Target-Aware Attack, Crit, Concealment, Mirror Image & Auto-DR Chat Pipeline",
+          "targets": ["module/combat-next/action-resolver.ts", "module/combat-next/damage-pipeline.ts", "module/models/chat/action-message.mjs", "module/rules/elements/critical-spec.ts", "module/rules/elements/action-trigger.ts"],
+          "details": "Implement Stage-5 target context, auto AC/Touch/FF comparison (with GM privacy mode), auto Concealment & Mirror Image checks (including miss-by-5 image pop), auto Crit Confirm, clickable Damage Card with full DR (+1/+3/+4/+5 & materials)/ER/Hardness/Precision/Evasion breakdown, and 1-click Apply HP & Apply Condition badges."
+        },
+        {
+          "id": "P1-W4",
+          "title": "Target-Aware AoE Spell Pipeline & Upgraded Inline Enrichers",
+          "targets": ["module/combat-next/spell-resolver.ts", "module/chat/text-enrichers.mjs", "module/chat/chat-actions.mjs"],
+          "details": "Automate Template placement -> disposition-filtered token capture -> per-target SR checks -> clickable @Check Save buttons + GM Batch Save -> per-target Evasion/Immunity damage table -> 1-click Apply All Damage/Effect. Add @Check, @Effect, @Template enrichers alongside existing pf1-core enrichers."
+        }
+      ],
+      "highest_roi_wins": [
+        "Cuts typical martial full-attack turn from 6+ clicks / 2 modals + manual DR math to 2 clicks (<4 seconds).",
+        "Eliminates Weapon vs Attack item synchronization drift completely.",
+        "Auto-computes DR enhancement bypass (+3/+4/+5), precision crit immunity, Stoneskin pools, Mirror Image, SR, and Evasion directly in chat."
+      ],
+      "exit_criteria": [
+        "Playwright + Quench E2E tests pass for: 3-iterative melee full attack with Power Attack + Flanking + Haste, ranged Manyshot + Rapid Shot + Point-Blank Shot, Mirror Image pop on miss-by-4, Crit Confirm + non-multiplied Sneak Attack/Flaming dice, Stoneskin DR pool depletion, and Fireball vs SR + Evasion + Fire Immunity.",
+        "Situational Roll Options Dock toggle updates visible sheet attack/damage/AC/save totals in <16 ms (1 frame).",
+        "GM privacy mode hides NPC AC/DR/SR numeric totals from player clients while still showing clear Hit/Crit/Miss/Save badges."
+      ],
+      "risks_and_mitigations": [
+        {
+          "risk": "Tables using manual dice or theater-of-the-mind without token targeting.",
+          "mitigation": "Make targeting gracefully optional: zero targets falls back cleanly to standard clickable Attack/Damage/Save cards with 1-click Apply to Selected Token."
+        }
+      ]
+    },
+    {
+      "id": "phase_2",
+      "name": "Phase 2: Automated Compendium Compiler, Polymorph/Auras, Creative Spells & EitR 2021",
+      "weeks": "15-22",
+      "estimated_duration_weeks": 8,
+      "estimated_effort_person_weeks": 8,
+      "roi_rank": 3,
+      "dependencies": ["phase_0", "phase_1"],
+      "objective": "Mechanically compile dataset/pf1_ir_v1/ (20,484 records) + pf1-core/pf1-content into validated Rule Elements and linked Spell Effects, while shipping full Polymorph, spatial Aura, Metamagic, EitR 2021, and Tier-C Creative Spell UX.",
+      "workstreams": [
+        {
+          "id": "P2-W1",
+          "title": "Five-Stage Compendium Compiler & Z3 Parity CI Gate",
+          "targets": ["tools/compile_pf1_next_packs.py", "packs/overrides/", "out/compiler_coverage_report.json"],
+          "details": "Build deterministic compiler reconciling IR IDs to pf1-core/pf1-content UUIDs, lowering Tier A (~60-70%) feats, traits, wondrous items, buffs, spells, and prerequisite DAGs into validated REs + SpellEffectLink records + inline enrichers, verified via Z3/BonusLedger parity gate."
+        },
+        {
+          "id": "P2-W2",
+          "title": "Tier-B Declarative Template Library (45 Core Mechanics) & EitR 2021 World Setting",
+          "targets": ["packs/overrides/templates/", "module/settings.mjs", "module/rules/elements/metamagic-modifier.ts"],
+          "details": "Instantiate parametric RE templates for Rage/Bloodrage, Smite, Bane, Judgment, Studied Target, Sneak Attack, Bombs, Channel Energy, Kinetic Blast, Lay on Hands, Inspire Courage, and full Metamagic suite. Wire global rulesetVariant setting ('paizo_1pp' | 'eitr_2021') backed by compiled eitr_2021_overrides.json."
+        },
+        {
+          "id": "P2-W3",
+          "title": "PolymorphForm Gear-Melding Engine & Spatial Aura Canvas Engine",
+          "targets": ["module/engine/polymorph-engine.ts", "module/rules/elements/polymorph-form.ts", "module/rules/elements/aura.ts", "module/combat-next/aura-manager.ts"],
+          "details": "Ship Beast Shape, Elemental Body, Form of the Dragon, and Wild Shape forms with automatic melded-gear suppression, Wild armor support, and non-polymorph size-spell suppression. Ship canvas-tracked Auras (Paladin, Bard, Magic Circle, Antimagic Field) with automatic enter/exit effect lifecycle."
+        },
+        {
+          "id": "P2-W4",
+          "title": "Tier-C Creative Spell UX (Figments, Shadow Magic Disbelief, Conceal Spell, Contingency)",
+          "targets": ["module/engine/shadow-disbelief.ts", "module/combat-next/figment-manager.ts", "module/ux-next/apps/disbelief-tracker.ts"],
+          "details": "Deliver token-placed Figment markers with GM-only per-observer Disbelief Tracker, per-client ghost rendering on disbelief, Shadow Conjuration/Evocation/Shades reality scaling (+Solid Shadows), Swift-Concentration timer badge, Fleeting Spell 1-click dismiss, Shadow Gambit snap attack button, Conceal Spell auto-opposed prompt, and Contingency HUD trigger."
+        }
+      ],
+      "highest_roi_wins": [
+        "Raises spell-to-effect automation from 6.1% (185/3,028) to >=75% without hand-authoring 3,000 buffs.",
+        "Raises feat and wondrous item automation from <5% to >=70% automatically via existing 20,484-record IR.",
+        "Makes Polymorph, Wild Shape, Auras, Illusions, Shadow Magic, and EitR 2021 effortless at live tables."
+      ],
+      "exit_criteria": [
+        "Compiler finishes with 0 JSON schema errors, 0 dangling UUIDs, 0 unknown @rollData references, and 0 Z3 prerequisite drift failures.",
+        "Measured pack coverage reaches >=75% on core spells (SpellEffectLink / action automation) and >=70% on core+content feats, traits, and wondrous items.",
+        "All 14/14 EitR 2021 verification cases pass when rulesetVariant === 'eitr_2021' and remain strictly inactive under 'paizo_1pp'.",
+        "Shadow Magic disbelief tests match engine/shadow_magic.py outputs to within 1e-9 across all 5 canonical shadow spells with and without Solid Shadows.",
+        "Polymorph integration tests verify melded armor suppression, Wild armor retention, constant Cloak/Ring retention, and Enlarge Person suppression."
+      ],
+      "risks_and_mitigations": [
+        {
+          "risk": "Prose variance in pf1-content leads to false-positive bonus extraction.",
+          "mitigation": "Gate compiler lowering on IR confidence thresholds and schema validation; route low-confidence records to Tier C enricher-only output and log them in compiler_coverage_report.json for incremental curation."
+        }
+      ]
+    },
+    {
+      "id": "phase_3",
+      "name": "Phase 3: Guided Character Builder, Archetype Swapper, Legality Linter & GM Cockpit",
+      "weeks": "23-30",
+      "estimated_duration_weeks": 8,
+      "estimated_effort_person_weeks": 8,
+      "roi_rank": 4,
+      "dependencies": ["phase_1", "phase_2"],
+      "objective": "Complete PF2e-grade character creation, live build validation, GM encounter tooling, automated buff clocks, tactical canvas overlays, and safe world migration for the 12.0.0-next release.",
+      "workstreams": [
+        {
+          "id": "P3-W1",
+          "title": "Guided Character Builder, Archetype Swapper & Live Prerequisite Browser",
+          "targets": ["module/applications/level-up.mjs", "module/rules/elements/archetype-replace.ts", "module/engine/prerequisite-dag.ts", "module/ux-next/apps/character-builder.ts"],
+          "details": "Upgrade LevelUpForm into a full ApplicationV2 workbench with ArchetypeReplace Level 1-20 feature diff table, overlap conflict blocker (A_ARCH_01..03), and live 2,929-feat Prerequisite DAG browser supporting 1PP and EitR 2021."
+        },
+        {
+          "id": "P3-W2",
+          "title": "Live Sheet Legality & Optimization Linter",
+          "targets": ["module/ux-next/apps/legality-linter-panel.ts"],
+          "details": "Surface non-blocking header shield diagnostics: shadowed bonuses from BonusLedger (e.g. Barkskin vs Amulet of Natural Armor), illegal double-ability-mod claims, temporarily broken prerequisites, weapon-precondition mismatches, arcane spell failure %, and encumbrance."
+        },
+        {
+          "id": "P3-W3",
+          "title": "GM Combat Cockpit: Compact NPC Sheet, Party Monitor & Buff Clock Manager",
+          "targets": ["module/ux-next/sheets/npc-compact-sheet.ts", "module/ux-next/apps/party-monitor.ts", "module/combat-next/buff-clock-manager.ts"],
+          "details": "Ship 1-screen PF2e-style NPC sheet, Party Overview HUD with secret group roll buttons (Perception/Sense Motive/Knowledge), and automatic round/minute/hour Buff Clock Manager wired to CombatPF turn ticks and World Time advances."
+        },
+        {
+          "id": "P3-W4",
+          "title": "Canvas Tactical Overlays & Reversible World Migration Wizard",
+          "targets": ["module/ux-next/canvas/flanking-overlay.ts", "module/ux-next/canvas/cover-raycaster.ts", "module/ux-next/canvas/reach-overlay.ts", "module/compat/migration-wizard.ts"],
+          "details": "Ship opt-in PIXI overlays for auto-flanking geometry (feeding attack:flanking to Stage 5), CRB p. 195 corner-to-corner Cover/Soft Cover checks, and Reach/Dead-Zone rings. Ship Migration Wizard with dry-run stat-delta table and 1-click rollback."
+        }
+      ],
+      "highest_roi_wins": [
+        "Builds a verified Level-10 archetyped PC in <5 minutes with zero manual feature deletion or hidden prerequisite errors.",
+        "Eliminates wasted GP and spell slots via live shadowed-bonus warnings.",
+        "Lets GMs run 6-creature encounters from compact 1-screen NPC sheets with automated buff expiry, flanking detection, and cover rays."
+      ],
+      "exit_criteria": [
+        "Archetype Swapper blocks 100% of overlapping archetype pairs in dataset/pf1_ir_v1/archetypes.jsonl and accurately propagates delayed feature unlocks (e.g. Cave Druid Wild Shape L6).",
+        "Buff Clock Manager passes automated multi-round combat and +10m/+1h/+8h rest expiry tests without stray active effects.",
+        "Canvas Flanking and Cover raycaster pass geometric unit tests across Medium, Large (2x2), and Huge (3x3) footprints and reach weapons.",
+        "Dry-run Migration Wizard validated cleanly on >=5 real pf1 v11 campaign worlds with 1-click rollback verified.",
+        "All 3 CI test tiers (Vitest engine, mocked-Foundry integration, Foundry v14 Quench + Playwright E2E) pass with zero P0/P1 defects for v12.0.0-next release candidate."
+      ],
+      "risks_and_mitigations": [
+        {
+          "risk": "Canvas tactical overlays hurt frame rate on large battlemaps with 40+ tokens.",
+          "mitigation": "Compute flanking/cover/reach lazily only on hovered/selected token with spatial grid hashing and a per-client toggle setting."
+        }
+      ]
+    }
+  ],
+  "quality_engineering_gates": {
+    "tier_1_headless_vitest": {
+      "trigger": "every_pr",
+      "budget_seconds": 3,
+      "oracle_coverage": ["135_z3_traps", "20_z3_legal_builds", "14_eitr_checks", "191_lean4_theorem_witnesses", "shadow_magic_exact_checks", "fast_check_10k_permutations"]
+    },
+    "tier_2_mocked_foundry_pipeline": {
+      "trigger": "every_pr",
+      "budget_seconds": 15,
+      "performance_budget_ms_lvl15_actor": 5
+    },
+    "tier_3_live_foundry_quench_playwright": {
+      "trigger": "nightly_and_release",
+      "preserves_legacy_quench_suites": 25,
+      "adds_playwright_e2e_flows": 10
+    },
+    "compendium_compiler_gate": {
+      "trigger": "pack_build_and_release",
+      "checks": ["json_schema_validation", "zero_dangling_uuids", "roll_data_symbol_check", "z3_prereq_parity", "coverage_floor_guard"]
+    }
+  }
+}

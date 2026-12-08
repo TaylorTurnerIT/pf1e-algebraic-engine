@@ -756,6 +756,125 @@ def test_generalized_ir_rule_shapes() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_generalized_class_proficiency_auto_grants() -> None:
+    """Verify generalized class-proficiency feat auto-grants (1PP, EitR, chrono, archetypes)."""
+    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+    from pf1_sys.build_inventory import entry_to_build_spec
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "Wizard6_ShieldFocus_NoShieldProf",
+            "A_FEAT_01",
+            BuildSpec("T_Wiz_SF", 6, {"class:wizard": 6}, feats=["Shield Focus"]),
+        ),
+        (
+            "Paladin11_TowerShieldSpecialist_NoTowerProf",
+            "A_FEAT_01",
+            BuildSpec("T_Pal_TSS", 11, {"class:paladin": 11}, alignment="LG", feats=["Shield Focus", "Tower Shield Specialist"]),
+        ),
+        (
+            "Chrono_Wiz5Ftr1_ShieldFocus_L3",
+            "A_FEAT_01",
+            BuildSpec(
+                "T_Chrono_SF",
+                6,
+                {"class:wizard": 5, "class:fighter": 1},
+                class_progression=["class:wizard"] * 5 + ["class:fighter"],
+                feats=["Shield Focus"],
+                pinned_feat_levels={"Shield Focus": 3},
+            ),
+        ),
+        (
+            "EcclesitheurgeCleric6_ShieldFocus",
+            "A_FEAT_01",
+            BuildSpec(
+                "T_Eccl_SF",
+                6,
+                {"class:cleric": 6},
+                alignment="NG",
+                archetypes=["archetype:cleric:ecclesitheurge"],
+                feats=["Shield Focus"],
+            ),
+        ),
+        (
+            "Magus6_ArcaneArmorMastery_PreL7",
+            "A_FEAT_01",
+            BuildSpec("T_Mag6_AAM", 6, {"class:magus": 6}, feats=["Arcane Armor Training", "Arcane Armor Mastery"]),
+        ),
+        (
+            "KensaiMagus7_ArcaneArmorTraining",
+            "A_FEAT_01",
+            BuildSpec(
+                "T_Kensai_AAT",
+                7,
+                {"class:magus": 7},
+                archetypes=["archetype:magus:kensai"],
+                feats=["Arcane Armor Training"],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res.get("unsat_core", [])}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "Fighter8_ShieldFocus_AutoGranted_1PP",
+            BuildSpec("P_Ftr8_SF", 8, {"class:fighter": 8}, feats=["Shield Focus", "Greater Shield Focus"]),
+        ),
+        (
+            "Fighter11_TowerShieldSpecialist_AutoGranted",
+            BuildSpec("P_Ftr11_TSS", 11, {"class:fighter": 11}, feats=["Shield Focus", "Tower Shield Specialist"]),
+        ),
+        (
+            "Fighter8_ShieldFocus_AutoGranted_EitR",
+            BuildSpec(
+                "P_Ftr8_SF_EitR",
+                8,
+                {"class:fighter": 8},
+                feats=["Shield Focus", "Greater Shield Focus"],
+                use_elephant_in_the_room=True,
+            ),
+        ),
+        (
+            "Magus7_ArcaneArmorMastery_Boundary",
+            BuildSpec(
+                "P_Mag7_AAM",
+                7,
+                {"class:magus": 7},
+                feats=["Arcane Armor Training", "Arcane Armor Mastery"],
+                pinned_feat_levels={"Arcane Armor Training": 3, "Arcane Armor Mastery": 7},
+            ),
+        ),
+        (
+            "Chrono_Wiz5Ftr1_ShieldFocus_L6",
+            BuildSpec(
+                "P_Chrono_SF",
+                6,
+                {"class:wizard": 5, "class:fighter": 1},
+                class_progression=["class:wizard"] * 5 + ["class:fighter"],
+                feats=["Shield Focus"],
+                pinned_feat_levels={"Shield Focus": 6},
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=True)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        assert res["lean_kernel_verified"] is True, f"{label}: Lean failed ({res.get('lean_kernel_message')})"
+
+    import json as _json
+    import pathlib as _pathlib
+
+    std03_path = _pathlib.Path(__file__).resolve().parent.parent / "builds" / "standard_30" / "entries" / "std_03_fighter_sword_and_board.json"
+    std03_spec = entry_to_build_spec(_json.loads(std03_path.read_text(encoding="utf-8")))
+    std03_res = verify_build_z3(std03_spec, cat, check_lean=False)
+    assert std03_res["status"] == "PROVEN_LEGAL", f"std_03 backcompat failed: {std03_res.get('unsat_core')}"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -765,6 +884,7 @@ if __name__ == "__main__":
         ("test_cross_class_brokenness_dna_convergence", test_cross_class_brokenness_dna_convergence),
         ("test_cegar_sealed_axiom_cracks_and_zero_archive_leaks", test_cegar_sealed_axiom_cracks_and_zero_archive_leaks),
         ("test_generalized_ir_rule_shapes", test_generalized_ir_rule_shapes),
+        ("test_generalized_class_proficiency_auto_grants", test_generalized_class_proficiency_auto_grants),
     ]
     for name, fn in tests:
         fn()

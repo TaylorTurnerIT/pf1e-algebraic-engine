@@ -1,0 +1,601 @@
+{
+  "metadata": {
+    "audit_role": "Foundry Audit Subagent C — Foundry UX & PF2e Parity Benchmark Auditor",
+    "target_repository": "data/pf1_repos/pf1-core",
+    "target_system_version": "11.11 (master branch targeting PF1 v12 / Foundry v14, coreVersion 14.370)",
+    "target_git_head": "de54641",
+    "benchmark": "FoundryVTT Pathfinder 2e (PF2e) Core System UX",
+    "original_book_verified": false,
+    "audit_date": "2026-12-08"
+  },
+  "executive_summary": {
+    "core_finding": "pf1-core completed its technical migration to Foundry ApplicationV2 (97 V2 application/sheet classes, 0 production V1 classes), yet gameplay still feels click-heavy and spreadsheet-like because the system preserved legacy PF1e UX abstractions: split Weapon/Attack documents, scattered combat toggles across 4 UI surfaces, non-interactive hit/miss and condition resolution, an incomplete 4-panel Level-Up dialog, zero metamagic/archetype/polymorph workflows, an 800x840 10-tab NPC sheet, and a severe 3rd-party module tax.",
+    "headline_metrics": {
+      "appv2_classes": 97,
+      "appv1_production_classes": 0,
+      "appv1_legacy_compat_guards": 3,
+      "character_and_npc_primary_tabs": 10,
+      "default_sheet_dimensions_px": "800x840",
+      "core_compendium_spells": 3037,
+      "core_compendium_feats": 390,
+      "core_compendium_basic_monsters": 15,
+      "core_compendium_archetypes": 0,
+      "core_compendium_buffs": 207,
+      "core_compendium_effects": 3,
+      "enricher_adoption_apply_across_8190_items": 7,
+      "enricher_adoption_apply_in_3037_spells": 1,
+      "enricher_adoption_condition_across_8190_items": 34,
+      "enricher_adoption_save_across_8190_items": 0,
+      "enricher_adoption_toggle_across_8190_items": 0,
+      "average_click_and_manual_step_multiplier_vs_pf2e": "3.1x to 4.5x higher friction per combat turn"
+    },
+    "verified_code_and_data_defects_affecting_ux": [
+      {
+        "id": "UX-BUG-01",
+        "file": "data/pf1_repos/pf1-core/module/chat/text-enrichers.mjs",
+        "lines": "999-1038",
+        "description": "onApply places `return Promise.all(promises);` inside the `for (const actor of actors)` loop, so clicking an @Apply[Buff] button with 4 selected party tokens only applies the buff to the first token."
+      },
+      {
+        "id": "UX-BUG-02",
+        "file": "data/pf1_repos/pf1-core/module/applications/settings/accessibility.mjs",
+        "lines": "4-10",
+        "description": "AccessibilitySettings is an unfinished stub (`static SETTINGS = [{ id: \"???\", keys: [] }]`)."
+      },
+      {
+        "id": "UX-BUG-03",
+        "file": "data/pf1_repos/pf1-core/public/templates/actors/character/character-summary.hbs",
+        "lines": "187",
+        "description": "Typo `system.movement.burror.total` instead of `burrow` breaks placeholder CSS styling on burrow speed."
+      },
+      {
+        "id": "UX-BUG-04",
+        "file": "data/pf1_repos/pf1-core/module/chat/chat-actions.mjs",
+        "lines": "291, 313",
+        "description": "Chat card Concentration and Caster Level Check buttons contain explicit TODOs and drop CL/SL offsets and situational bonuses entered in ActionDialog."
+      },
+      {
+        "id": "UX-BUG-05",
+        "file": "data/pf1_repos/pf1-core/packs/class-abilities/smite-evil.2TsDfK0SKC8IGVx4.yaml",
+        "lines": "56",
+        "description": "Smite Evil maxFormula uses `@attributes.hd.total` instead of Paladin class level, giving multiclass Fighter 10 / Paladin 2 four smites per day instead of one, while automating zero attack/damage/AC/DR effects."
+      },
+      {
+        "id": "UX-BUG-06",
+        "file": "data/pf1_repos/pf1-core/packs/class-abilities/swashbuckler-deeds/opportune-parry-and-riposte.Vvm6rtmeg1DwIEAC.yaml",
+        "lines": "12-38",
+        "description": "Parry action ignores the equipped weapon's enhancement bonus, Weapon Focus, Weapon Training, crit range, and size difference penalty; Riposte action has no actionType, attack roll, or damage roll."
+      },
+      {
+        "id": "UX-BUG-07",
+        "file": "data/pf1_repos/pf1-core/module/models/components/action.mjs",
+        "lines": "1908-1910",
+        "description": "Inline developer comment warns that `c.applyChange(this.actor)` during rollAttack potentially mutates live actor state."
+      }
+    ]
+  },
+  "pillars": [
+    {
+      "id": "pillar_1_identity_crisis",
+      "title": "The Inventory vs. Attacks vs. Buffs vs. Features Identity Crisis",
+      "severity": "CRITICAL",
+      "pf1_core_evidence": [
+        "data/pf1_repos/pf1-core/public/templates/actors/character-sheet.hbs (10 primary tabs)",
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/base-character-sheet.mjs:132-148",
+        "data/pf1_repos/pf1-core/public/templates/actors/character/character-combat.hbs:54-159",
+        "data/pf1_repos/pf1-core/public/templates/actors/parts/actor-inventory-contents.hbs:48-131",
+        "data/pf1_repos/pf1-core/public/templates/actors/character/character-buffs.hbs:1-139",
+        "data/pf1_repos/pf1-core/public/templates/actors/character/character-features.hbs:1-161",
+        "data/pf1_repos/pf1-core/module/applications/item/weapon-sheet.mjs:95-119",
+        "data/pf1_repos/pf1-core/module/models/item/attack-model.mjs:269-322",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:328-350",
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/actor-sheet.mjs:3159-3179",
+        "data/pf1_repos/pf1-core/public/templates/items/parts/item-sidebar-inputs.hbs:72-86",
+        "data/pf1_repos/pf1-core/module/applications/action-dialog.mjs:419-559"
+      ],
+      "root_problems": [
+        {
+          "problem": "Weapon-to-Attack Document Split & One-Way Snapshot Drift",
+          "details": "Dragging any weapon from `packs/weapons-and-ammo/` (0 of 507 items set `showInCombat: true`) puts it only in Inventory. Equipping it still hides it from the Combat tab. Players must either (A) click 'Create Attack' (`weapon-details.hbs:6` -> `WeaponSheetPF._onCreateLinkedAttack`), which clones a static snapshot via `AttackModel.fromItem()` into a separate `attack` document whose `children` link only propagates deletion (`actor.mjs:328-350`) and NEVER syncs enhancement bonus, modifications, material, or equipped state, OR (B) open the weapon sheet sidebar (`item-sidebar-inputs.hbs:81-85`) and manually enable `showInCombat`, which ignores whether the weapon is even equipped (`actor-sheet.mjs:3161`)."
+        },
+        {
+          "problem": "Combat Modifiers Scattered Across 4 Disconnected UI Surfaces",
+          "details": "Active combat modifiers live in four incompatible locations: (1) Transient `ActionDialog` checkboxes (`action-dialog.mjs:419-559`) for a tiny hardcoded set (`flanking`, `charge`, `highGround`, `haste`, `powerAttack`, `piranhaStrike`, `deadlyAim`, `manyshot`, `rapidShot`, `pointBlankShot`); (2) Persistent `Buff` items on Tab 8 (`character-buffs.hbs`) for `Haste`, `Rage`, `Inspire Courage`, `Mutagen`, where Haste requires BOTH toggling the Buff on Tab 8 AND checking Haste in `ActionDialog` on Tab 3; (3) Per-action `Conditionals` buried inside each weapon/attack's Action sub-sheet (`action-conditionals.hbs`), forcing players to re-author Sneak Attack or Smite on every individual weapon; (4) Feature daily uses on Tab 5 (`character-features.hbs`) that are NOT linked to the Buff applying their stats (e.g., Rage, Smite Evil, Wild Shape)."
+        },
+        {
+          "problem": "Edit/Play Mode Lock Friction",
+          "details": "`ActorSheetPF` (`actor-sheet.mjs:342-343, 4154-4189`) enforces a global Edit vs. Play mode lock. In Play mode (`@root.play`), item create/edit/duplicate/delete buttons disappear on Combat, Features, Spells, and Summary tabs. In Edit mode (`@root.edit`), all roll buttons (`rollBAB`, `useGenericAttack`, `rollInit`, `useItem`, `toggleCondition`) become disabled. Adjusting a weapon grip, adding a conditional, or fixing a spell offset mid-combat forces two extra mode-switch clicks."
+        }
+      ],
+      "pf2e_gold_standard": "PF2e unifies carried physical weapons directly into the Actions -> Strikes panel with live 1H/2H/thrown/versatile/MAP buttons (zero cloned documents, automatic rune/potency sync), exposes a persistent Roll Options toggle panel right above Strikes for Power Attack / Rage / Smite / Flanking / Inspire Courage, and links class features directly to toggleable Rule Element effects.",
+      "replacement_primitives": [
+        "Unified Strikes view auto-generated from equipped Weapons, Natural Attacks, and Unarmed Strikes (retire AttackModel.fromItem duplication).",
+        "Persistent Roll Options / Stance / Combat State toggle bar docked above Strikes on the Combat tab and synced to Token HUD.",
+        "Unified Feature-Effect binding where clicking 'Use' on Rage, Smite Evil, or Mutagen decrements the resource AND toggles its linked Effect in one click."
+      ]
+    },
+    {
+      "id": "pillar_2_combat_friction",
+      "title": "Turn-by-Turn Combat Friction Audit (5 Real Table Turns)",
+      "severity": "CRITICAL",
+      "turns": [
+        {
+          "turn_id": "Turn_A",
+          "scenario": "Level 12 Fighter/Paladin full attack with Power Attack + Smite Evil + Haste + Flanking + Inspire Courage + DR/evil target",
+          "pf1_core_workflow": {
+            "estimated_clicks_and_inputs": "18-24 clicks + 3 manual text/math entries + 1-2 tab switches (assuming buffs already exist on sheet; +12 clicks if importing Haste/Inspire Courage from Compendium Browser)",
+            "exact_steps": [
+              "1. Open Buffs tab (Tab 8) -> verify Haste level = CL -> check Haste Active; verify Inspire Courage level = Bard level -> check Active.",
+              "2. Open Features tab (Tab 5) -> click Smite Evil dice icon -> click confirm -> decrements 1/day (BUG: max uses uses HD, not Paladin level) and posts text card ONLY (zero bonus applied).",
+              "3. Manually create or toggle a custom Buff for +Cha deflection AC vs Smite target (no core Smite Evil buff exists).",
+              "4. Switch to Combat tab (Tab 3) -> click weapon Attack dice icon -> opens ActionDialog.",
+              "5. In ActionDialog: check Power Attack, check Flanking, check Haste (if Haste buff active), select 2H hold if needed.",
+              "6. Manually compute and type `+Cha` into `attackBonus` text field AND `+PaladinLvl` (and remember extra `+PaladinLvl` on first hit vs evil outsider/dragon/undead!) into `damageBonus` text field.",
+              "7. Click Full Attack -> chat card posts 4 attack rolls (`+12/+7/+2` + Haste `+12`) with NO hit/miss comparison against target AC (`attack-roll-targets.hbs` only shows raw AC numbers to GM).",
+              "8. GM manually compares all 4 attack totals (plus any crit confirmation roll) against target AC.",
+              "9. For EACH hitting attack (up to 4 times), GM selects target token -> clicks Apply Damage hammer icon -> opens `ApplyDamage` dialog -> MUST MANUALLY UNCHECK `DR/evil` checkbox (`apply-damage-dialog.hbs:136`) because `ApplyDamage` only reads weapon material/alignment, not Smite Evil universal DR bypass -> clicks Apply (repeated up to 4 times)."
+            ],
+            "manual_math_required": [
+              "Smite Evil attack bonus (+Cha) and damage bonus (+Paladin level, or +2x Paladin level on first hit vs evil outsider/dragon/undead).",
+              "Manual hit/miss comparison for all 4 iterative attacks + crit confirms.",
+              "Manual DR bypass override on every hit in ApplyDamage dialog.",
+              "Manual tracking of Smite Evil AC deflection bonus only against the smited target."
+            ]
+          },
+          "pf2e_workflow": {
+            "estimated_clicks_and_inputs": "4-6 clicks, 0 manual math",
+            "exact_steps": [
+              "1. Toggle Smite/Inspire Courage/Haste pills (or receive aura automatically from Bard token) + target token (`T`).",
+              "2. Click Strike 1, Strike 2 (-5), Strike 3 (-10) directly on Strikes panel or HUD; chat card immediately announces Hit/Crit/Miss against target AC with hoverable modifier breakdown.",
+              "3. Click Damage -> click Apply Damage (single click; weakness/resistance/bypass calculated automatically)."
+            ]
+          },
+          "friction_delta": "PF1e requires ~3.5x-4.5x more clicks, 2 tab switches, manual formula typing every turn, and manual DR unchecking on every hit."
+        },
+        {
+          "turn_id": "Turn_B",
+          "scenario": "Wizard casting Fireball or Glitterdust on 4 enemies with Spell Resistance, Evasion, and ongoing Blinded condition",
+          "pf1_core_workflow": {
+            "estimated_clicks_and_inputs": "20-28 clicks across Wizard + GM + manual SR, Evasion, and end-of-turn save tracking",
+            "exact_steps": [
+              "1. Wizard switches to Spells tab (Tab 7) -> clicks Fireball (or Glitterdust) dice icon -> opens ActionDialog.",
+              "2. For Fireball against SR enemies: `clCheck` defaults to UNCHECKED (`action-use.mjs:166`; `fireball.yaml` does not set `clCheck: true`), so Wizard must manually check `Caster Level Check` AND `Area Template` (and `Concentration` if threatened).",
+              "3. Place 20-ft circle template (note: template does not auto-target tokens unless player manually targets all 4 tokens).",
+              "4. Spell card posts to chat -> Wizard clicks `Caster Level Check` button on card (`attack-roll-footer.hbs:31`) -> rolls ONCE (ignoring any `clOffset` entered in ActionDialog per `chat-actions.mjs:313` TODO!). For 4 enemies with SR, Wizard must click Caster Level Check 4 separate times and GM manually compares each roll against each monster's SR.",
+              "5. GM clicks each of the 4 target Ref/Will icons on `attack-roll-targets.hbs` (or selects tokens and clicks Save button); chat posts 4 separate save messages (card does NOT update with pass/fail badges per `chat-actions.mjs:167` TODO!).",
+              "6. For Fireball damage: GM selects all affected tokens -> clicks Apply Damage -> `ApplyDamage` opens showing all 4 targets, ALL defaulting to `x1.0` ratio (`apply-damage.mjs:609`). GM must manually click `x0.5` for each enemy who saved AND manually click `None` for any enemy with Evasion (`evasion.yaml` is only a text contextNote; zero automation!).",
+              "7. For Glitterdust: `glitterdust.yaml` contains ZERO `@Condition[blinded]` enricher and ZERO `-40 Stealth` buff link. For each enemy who failed Will, GM must select each token -> open Token HUD -> find & click `Blinded`, manually create/apply a `-40 Stealth` buff, and manually remember to roll a new Will save at the end of every enemy's turn."
+            ],
+            "manual_math_required": [
+              "Manual SR comparison for each enemy (plus manual CL offset addition if boosted).",
+              "Manual Evasion detection and damage ratio selection (`x1.0` / `x0.5` / `None`) per target.",
+              "Manual Blinded condition toggling, -40 Stealth tracking, and recurring end-of-turn Will saves."
+            ]
+          },
+          "pf2e_workflow": {
+            "estimated_clicks_and_inputs": "5-8 clicks, 0 manual math",
+            "exact_steps": [
+              "1. Cast spell -> click `@Template[burst|distance:20]` directly on card (auto-highlights/targets tokens in burst).",
+              "2. Click Save button (or prompt targets) -> each save message automatically shows Critical Success / Success / Failure / Critical Failure vs exact DC (with Evasion/Juggernaut degree-of-success upgrade applied automatically!).",
+              "3. Click Apply Damage (Full/Half/Double/None buttons inline) or click/drag `@Condition[blinded]` / Effect pill directly onto failing tokens; flat checks and end-of-turn duration ticks track automatically in the combat tracker."
+            ]
+          },
+          "friction_delta": "PF1e requires ~3.5x more clicks and forces the GM to manually arbitrate SR, Evasion, save-to-damage mapping, condition application, and end-of-turn saves."
+        },
+        {
+          "turn_id": "Turn_C",
+          "scenario": "Druid activating Wild Shape (melded gear, new size/natural attacks/reach/AC) or Alchemist drinking Mutagen + Alchemical Allocation",
+          "pf1_core_workflow": {
+            "estimated_clicks_and_inputs": "Wild Shape: 15-30+ manual sheet edits/clicks; Mutagen + Alchemical Allocation: 10-14 clicks + manual potion quantity restore",
+            "exact_steps": [
+              "Wild Shape Path:",
+              "1. Features tab -> click Wild Shape (`wild-shape.yaml`) -> ONLY decrements 1/day and prints text; ZERO polymorph engine exists in `pf1-core`.",
+              "2. Buffs tab -> manually create (once) and activate custom Beast Shape / Elemental Body / Plant Shape buff for Size, Str/Dex/Con, and Natural Armor.",
+              "3. Inventory tab -> manually unequip armor, shield, and held weapons (melded gear), and manually check whether `Wild` armor property keeps armor bonus.",
+              "4. Combat tab -> manually maintain separate permanent `Attack` items for every animal form's Bite, Claws, Gore, Talons, Rake, Grab, and Pounce (cluttering Combat tab).",
+              "5. Canvas -> right-click Token -> Token Config -> Appearance -> manually change token dimensions (2x2 Huge = 3x3), artwork, and manually track reach changes.",
+              "Alchemist Mutagen + Alchemical Allocation Path:",
+              "1. Buffs tab -> open `Mutagen, Str` (`mutagen-str.yaml`, defaults `level: 1`) -> manually verify/edit `level` to Alchemist class level so `10 min/lvl` duration is accurate -> check Active (also manually track 1/brewed mutagen state; no link between Mutagen feature and Mutagen buff).",
+              "2. Spells tab -> click `Alchemical Allocation` (`alchemical-allocation.yaml`) -> decrements 2nd-level extract slot and posts text ONLY.",
+              "3. Inventory tab -> find Potion (e.g., Barkskin +5 or Heroism) -> click Use (which decrements potion quantity by 1) -> manually click `+` button (`adjustQuantity +1`) to restore the unconsumed potion -> switch to Buffs tab -> manually import/toggle the potion's Buff with the potion's CL."
+            ],
+            "manual_math_required": [
+              "Wild Shape: manual polymorph stat overrides, gear melding, natural attack damage dice scaling, token grid resize, reach override, and full manual teardown on revert.",
+              "Alchemist: manual Mutagen level sync, manual potion quantity refund after Alchemical Allocation, manual potion CL Buff sync."
+            ]
+          },
+          "pf2e_workflow": {
+            "estimated_clicks_and_inputs": "Wild Shape / Battle Form: 2 clicks (cast Untamed Form -> drag Battle Form Effect onto actor; PF2e Rule Elements automatically replace Strikes, AC, speed, size, and temporary HP, and revert cleanly on expiry); Mutagen/Elixir: 1-2 clicks via embedded Effect pills.",
+            "exact_steps": [
+              "1. Cast Untamed Form / drink Mutagen -> click or drag embedded Battle Form / Mutagen Effect onto actor.",
+              "2. Rule Elements automatically swap unarmed Strikes, adjust size/reach/AC/temp HP, suppress incompatible bonuses, and restore everything cleanly when dismissed."
+            ]
+          },
+          "friction_delta": "Wild Shape in PF1e is an order-of-magnitude gap (15-30+ manual edits vs 2 clicks in PF2e), directly driving adoption of community polymorpher modules."
+        },
+        {
+          "turn_id": "Turn_D",
+          "scenario": "Swashbuckler / Fighter triggering an AoO or Opportune Parry & Riposte out-of-turn",
+          "pf1_core_workflow": {
+            "estimated_clicks_and_inputs": "9-14 clicks + manual AoO/Immediate/Size-penalty math",
+            "exact_steps": [
+              "1. Enemy declares melee attack (no reaction interrupt prompt exists in `pf1-core`). Player interrupts verbally.",
+              "2. Swashbuckler opens Features tab -> clicks `Opportune Parry and Riposte` -> Action Selector asks `Parry` vs `Riposte`.",
+              "3. PROBLEM: Clicking `Parry` (`opportune-parry-and-riposte.yaml:12-26`) deducts 1 Panache, BUT rolls a generic `mwak` with `dex` and `critRange: 20` — it does NOT pull the equipped Rapier's enhancement bonus, Weapon Focus, Weapon Training, Inspired Blade bonuses, or 18-20 crit range, AND does NOT apply the `-2 per size category larger` penalty! So experienced players either manually type all weapon bonuses into ActionDialog OR ignore the Parry roll and manually edit Panache `-1` then roll their Rapier on Tab 3.",
+              "4. Manually compare Parry roll against enemy's attack roll (no opposed-roll comparison).",
+              "5. Manually track AoO counter (1/round or `1 + Dex` with Combat Reflexes — `pf1-core` has NO AoO budget tracker!).",
+              "6. On successful parry, player wants to Riposte: clicking `Riposte` action (`opportune-parry-and-riposte.yaml:27-38`) ONLY prints an empty text card with ZERO attack or damage roll! Player must switch to Combat tab -> click Rapier -> open ActionDialog -> click `Single Attack` (default button is `Full Attack`, `action-dialog.mjs:401`!) -> manually remember their Immediate Action consumes next turn's Swift Action."
+            ],
+            "manual_math_required": [
+              "Weapon bonus reconstruction or manual Panache deduction.",
+              "-2 per size category larger attacker penalty.",
+              "Manual AoO budget tracking (Combat Reflexes) and Immediate-eats-next-Swift tracking.",
+              "Manual opposed attack roll comparison."
+            ]
+          },
+          "pf2e_workflow": {
+            "estimated_clicks_and_inputs": "2-3 clicks",
+            "exact_steps": [
+              "1. Click single Strike button (1st attack, no MAP) directly from Combat panel or HUD (or Reaction card).",
+              "2. Instant Hit/Crit/Miss resolution against attacker AC + 1-click Damage application."
+            ]
+          },
+          "friction_delta": "PF1e requires 3x-5x more clicks, splits Parry/Riposte across Features and Combat tabs, and ships a broken out-of-the-box Parry/Riposte item definition."
+        },
+        {
+          "turn_id": "Turn_E",
+          "scenario": "GM running 5 Bestiary monsters with spells, SLAs, DR, conditions, and aura saves",
+          "pf1_core_workflow": {
+            "estimated_clicks_and_inputs": "25-40+ clicks/tab-switches per round across 5 monster sheets + severe screen real-estate exhaustion",
+            "exact_steps": [
+              "1. First, `pf1-core` ships only 15 `basic-monsters` — GM must already have installed `pf1-statblock-library` (or hand-imported statblocks).",
+              "2. Opening each monster defaults to `NPCSheetPF` (`npc-sheet.mjs:14-30`), an 800x840 10-tab clone of the PC sheet. Five open monsters cannot fit on screen simultaneously.",
+              "3. To run ONE monster's turn, GM bounces across 5 tabs: Tab 3 (Combat) for natural/weapon attacks -> Tab 7 (Spells) and sub-tabs for Spells vs Spell-Like Abilities -> Tab 2 (Attributes) to read DR/ER/SR/Senses -> Tab 5 (Features) to read Aura text/DCs -> Tab 8 (Buffs) to check/toggle Conditions.",
+              "4. Switching to `NPCLiteSheetPF` (`npc-lite-sheet.mjs`) shrinks the window to 420x580, but strips out Touch/FF AC, DR/SR/ER/Immunities, Conditions/Buffs, Spells/SLAs, Skills, and attack/damage preview columns (`npc-lite-summary.hbs`).",
+              "5. Zero built-in Aura automation: when PCs enter a monster's 30-ft Frightful Presence or Unholy Aura, GM must manually measure distance, open monster Tab 5 to find DC, verbally call for saves (or type `@Save[will;dc=24]`), and manually toggle Shaken/Frightened on failing PC tokens.",
+              "6. Zero Elite/Weak or Simple Template 1-click adjuster on NPC sheets (`packs/monster-templates` has 198 templates, requiring drag-and-drop onto sheet and manual CR/ability cleanup)."
+            ],
+            "manual_math_required": [
+              "Manual aura radius tracking and entry triggers.",
+              "Manual multi-tab mental context switching across 5 actors.",
+              "Manual round-by-round ongoing condition/SLA/DR management."
+            ]
+          },
+          "pf2e_workflow": {
+            "estimated_clicks_and_inputs": "6-10 clicks across compact single-page statblock sheets",
+            "exact_steps": [
+              "1. Compact ~650px PF2e NPC sheet shows AC, HP, Saves, Immunities/Weaknesses/Resistances, Senses, Speeds, Strikes (with inline MAP buttons), Auras/Reactions (with clickable `@Check` and `@Template` pills), and active Conditions ALL on one Main tab.",
+              "2. Aura Rule Elements automatically project aura effects to tokens within radius on canvas movement.",
+              "3. One-click Elite/Weak toggle buttons scale any Bestiary monster instantly."
+            ]
+          },
+          "friction_delta": "PF1e GM cognitive load scales catastrophically with monster count because `NPCSheetPF` is a 10-tab 800x840 PC spreadsheet with zero aura projection."
+        }
+      ]
+    },
+    {
+      "id": "pillar_3_chargen_levelup_archetypes",
+      "title": "Character Creation, Level-Up & Archetype UX",
+      "severity": "CRITICAL",
+      "pf1_core_evidence": [
+        "data/pf1_repos/pf1-core/module/applications/level-up.mjs:1-1516",
+        "data/pf1_repos/pf1-core/public/templates/apps/level-up.hbs:1-11",
+        "data/pf1_repos/pf1-core/public/templates/apps/level-up/summary.hbs:1-106",
+        "data/pf1_repos/pf1-core/module/applications/point-buy-calculator.mjs",
+        "data/pf1_repos/pf1-core/module/applications/compendium-browser/compendium-browser.mjs:267-275",
+        "data/pf1_repos/pf1-core/module/applications/actor/character-sheet.mjs:61-99"
+      ],
+      "what_level_up_automates": [
+        "Simulates next level via `_simulacra` actor clone to preview BAB, Fort/Ref/Will, HD, and Skill Rank deltas (`level-up.mjs:284-364`).",
+        "Hit Points gain (Auto / Maximized / Roll / Manual).",
+        "Favored Class Bonus (+1 HP, +1 Skill Rank, or free-text Alternate FCB note).",
+        "Every-4th-level (+1) Ability Score increment (stored as a hidden `levelUp: true` feat item, `level-up.mjs:1402-1475`).",
+        "Auto-grants unconditional class features linked in `system.links.supplements` at the exact new level (`level-up.mjs:449-542`)."
+      ],
+      "what_level_up_abandons_to_manual_work": [
+        "Feats: displays only a read-only `Feats: +1` number (`summary.hbs:28`) and a passive red `Missing: 1` warning badge on Tab 5 (`character-features.hbs:101-104`). Zero feat picker, zero bonus combat/metamagic feat filtering.",
+        "Prerequisite Validation: ZERO prerequisite parsing or enforcement anywhere in `pf1-core/module/` (`grep -ri prereq module/` = 0 matches). Players can drag Greater Weapon Focus or Improved Critical onto a Level 1 Wizard with zero warning.",
+        "Class Feature Choice Sets: ZERO `ChoiceSet` prompt system! Selecting Rogue Talents, Rage Powers, Alchemist Discoveries, Magus Arcana, Cleric Domains, Sorcerer Bloodlines, Oracle Mysteries, Witch Hexes, Fighter Weapon Training, or Ranger Favored Enemy requires manually opening the Compendium Browser, searching through 4,714 flat `class-abilities`, guessing which ones belong to the choice slot, and dragging them onto Tab 5.",
+        "Archetype Management: ZERO archetype document type, ZERO archetype pack (`packs/` has 0 archetypes), ZERO feature replacement/alteration workflow! Applying a single archetype (e.g., Kensai Magus or Archeologist Bard) forces the player to open the Class item sheet -> manually edit `links.supplements` to delete replaced features -> manually edit proficiencies/casting/skills -> manually hunt down and link every archetype feature from 3rd-party modules or type them from scratch.",
+        "Skill Rank Allocation: Level-Up does not let you spend your newly gained skill ranks; player must close the wizard, switch to Tab 6 (Skills), and manually increment ranks row-by-row.",
+        "Spellbook Learning / Spells Known: Wizard 2 free spells/level, Sorcerer spells known swaps, and Domain/Bloodline bonus spells are completely absent from Level-Up.",
+        "Point Buy / Chargen: `PointBuyCalculator` exists as a standalone button on Attributes, and CharacterSheet shows a bare 'Missing class' notification (`character-sheet.mjs:63-70`), with no unified Ancestry/Race -> Class -> Archetype -> Ability -> Skills -> Feats -> Equipment guided flow."
+      ],
+      "pf2e_gold_standard": "PF2e provides a guided character sheet with structured Ancestry/Background/Class slots, automatic `ChoiceSet` modal dialogs for every subclass/talent/domain/bloodline/skill-increase choice, `GrantItem` chains, integrated Compendium Browser links scoped to the exact legal trait/level pool (e.g., Level 4 Fighter Feats), and first-class Class Archetype / Dedication support.",
+      "replacement_primitives": [
+        "Declarative `ChoiceSet` & `GrantItem` prompt engine triggered during `LevelUpForm` for Feats, Talents, Discoveries, Domains, Bloodlines, Weapon Training, and Spell Learning.",
+        "First-class `Archetype` item type with structured `replaces`, `alters`, and `adds` feature diffs applied cleanly on drop.",
+        "Data-driven prerequisite filter/validator inside the Compendium Browser (`Show Eligible Only` toggle checking BAB, Ability Scores, Class Levels, Features, Alignment, and Casting)."
+      ]
+    },
+    {
+      "id": "pillar_4_spellcasting_ux",
+      "title": "Spellcasting & Preparation UX",
+      "severity": "HIGH",
+      "pf1_core_evidence": [
+        "data/pf1_repos/pf1-core/public/templates/actors/character/character-spellcasting-tab.hbs:1-16",
+        "data/pf1_repos/pf1-core/public/templates/actors/character/character-spellcasting-profile.hbs:1-217",
+        "data/pf1_repos/pf1-core/module/applications/spellcasting-manager.mjs:1-519",
+        "data/pf1_repos/pf1-core/public/templates/items/spellcasting-sheet.hbs:1-201",
+        "data/pf1_repos/pf1-core/public/templates/items/tabs/spell-details.hbs:1-252",
+        "data/pf1_repos/pf1-core/module/models/item/spellcasting-model.mjs:319-329, 660-767, 1260-1345",
+        "data/pf1_repos/pf1-core/packs/items/magic-items/rods/furious-metamagic-rod-lesser.N9hOIkIXM7BbjQNU.yaml",
+        "data/pf1_repos/pf1-core/packs/spells/transmutation/alchemical-allocation.lni0xmn8z19ha7dp.yaml"
+      ],
+      "improvements_acknowledged_in_v12_dev": [
+        "Dedicated `spellcasting` Item type + `SpellcastingManager` AppV2 UI supports arbitrary spellcasting profiles, automatic slot tables, and `hybrid` (Arcanist) prepared-pool + spontaneous-casts-left tracking (`spellcasting-model.mjs:319-329`).",
+        "Inline scroll-wheel (`wheel-adjust`) on prepared/remaining counts and Domain/School slot indicators (`character-spellcasting-profile.hbs:154-173`)."
+      ],
+      "critical_gaps": [
+        {
+          "gap": "Zero Metamagic Preparation or Metamagic Rod Workflow",
+          "details": "Zero code in `pf1-core/module/` mentions metamagic. To prepare an Empowered Fireball (5th-level slot, 3rd-level DC, 1.5x damage), a player must enter Edit mode -> Duplicate Fireball -> edit name -> change `system.level` to 5 -> manually apply `slOffset: -2` (otherwise DC wrongly increases by +2!) -> manually rewrite the damage roll formula. Metamagic Rods (e.g., `furious-metamagic-rod-lesser.yaml`) are inert `equipment` items with `uses: 3/day` and zero hook into `ActionDialog`."
+        },
+        {
+          "gap": "No Spellbook / Formula Book Separation vs. Daily Slot Grid",
+          "details": "Prepared casters store known spellbook entries and prepared daily spells in a single cluttered list (`character-spellcasting-profile.hbs:135-208`), relying on `0 / 0` vs `1 / 1` counters instead of a PF2e-style Preparation drawer + explicit slot boxes."
+        },
+        {
+          "gap": "Zero Spell Slot Recovery / Pearl of Power / Quick Study UI",
+          "details": "Pearl of Power items do not even exist in `pf1-core` (all 10 live in `pf1-content/src/pf-wondrous/`). There is no one-click 'Recall / Restore 1 Cast' button on spent spells, nor an Arcanist Quick Study swap helper."
+        },
+        {
+          "gap": "Alchemist Open-Slot Extraction & Potion Synergy Missing",
+          "details": "Alchemist (`casting.spells: alchemy, type: prepared`) lacks a dedicated 'Leave Slot Open (1-min brew)' UI, does not distinguish extracts from arcane/divine spells for caster prerequisites, and has zero linkage between `Alchemical Allocation` and Inventory potions."
+        },
+        {
+          "gap": "Clunky Concentration & Cast-Defensively Flow",
+          "details": "`spellcasting-model.mjs:1264` explicitly admits `@todo - Add support for concentration check type, e.g. defensive casting`. Casting defensively requires checking `Concentration` in `ActionDialog` -> posting the spell card -> clicking the card's `Concentration` button (which drops `clOffset`/`slOffset` per `chat-actions.mjs:291`) -> clicking Roll -> manually checking against `15 + 2*SL`."
+        }
+      ],
+      "pf2e_gold_standard": "PF2e provides a dedicated Spell Preparation drawer with drag-to-slot grids, automatic Heightening / Signature Spell upcasting at cast time without duplicating items, Focus/Staff/Wand integration, and inline DC/Concentration prompts.",
+      "replacement_primitives": [
+        "First-class Metamagic & Metamagic Rod selector inside both Spell Preparation (slot-level bump with DC preservation, except Heighten) and `ActionDialog` (on-the-fly rod charge deduction + spontaneous full-round warning + automatic Empower/Maximize/Extend math).",
+        "Dual-pane Spellbook vs. Prepared Slots view with one-click 'Recall Spell' (Pearl of Power / Arcane Bond) and 'Open Slot (1-min Brew / 15-min Prep)' buttons.",
+        "Pre-cast Defensive Casting toggle in `ActionDialog` that auto-computes `DC = 15 + 2*SL` (respecting `clOffset`/`slOffset`) and rolls before slot expenditure."
+      ]
+    },
+    {
+      "id": "pillar_5_chat_enrichers_transparency",
+      "title": "Chat Cards, Enrichers & Modifier Transparency",
+      "severity": "HIGH",
+      "pf1_core_evidence": [
+        "data/pf1_repos/pf1-core/module/chat/text-enrichers.mjs:1-1747",
+        "data/pf1_repos/pf1-core/module/chat/chat-actions.mjs:1-378",
+        "data/pf1_repos/pf1-core/public/templates/chat/attack-roll.hbs:1-210",
+        "data/pf1_repos/pf1-core/public/templates/chat/parts/attack-roll-targets.hbs:1-58",
+        "data/pf1_repos/pf1-core/public/templates/chat/parts/attack-roll-footer.hbs:1-40",
+        "data/pf1_repos/pf1-core/public/templates/chat/roll-ext.hbs:1-66",
+        "data/pf1_repos/pf1-core/public/templates/tooltips/source-breakdown-tooltip.hbs:1-60",
+        "data/pf1_repos/pf1-core/module/documents/actor.mjs:918-955",
+        "data/pf1_repos/pf1-core/module/models/components/action.mjs:1930-1940"
+      ],
+      "enricher_comparison": {
+        "pf1_core_enrichers_implemented": [
+          "@Apply (buffs only; BUG at line 1037 breaks multi-token apply)",
+          "@Toggle",
+          "@Save",
+          "@Ability",
+          "@Skill",
+          "@Use",
+          "@Action",
+          "@Heal",
+          "@Damage (cannot attach damage types when card=true, line 1434 TODO)",
+          "@Browse",
+          "@Weight",
+          "@Distance",
+          "@Condition",
+          "@Draw",
+          "@Source"
+        ],
+        "pf1_core_missing_enrichers": [
+          "@Template (no inline clickable area template enricher in text descriptions!)",
+          "@Check unified syntax with traits/defense targeting"
+        ],
+        "compendium_adoption_chasm": "Across 8,190 core spells/class-abilities/feats/monster-abilities, `@Apply` appears only 7 times (1 of 3,037 spells!), `@Condition` appears 34 times (4 spells!), `@Damage` appears 2 times, and `@Save`, `@Heal`, `@Toggle` appear 0 times. The enricher engine exists on paper, but core compendium content almost never uses it."
+      },
+      "chat_card_and_transparency_gaps": [
+        {
+          "gap": "Zero Hit/Miss or Degree-of-Success Evaluation on Attack Cards",
+          "details": "`attack-roll-targets.hbs` only lists target portraits and GM-visible AC/Touch/FF numbers. Neither attack rolls nor crit confirms compare against target AC, and saving throws never write pass/fail status back onto the attack/spell card (`chat-actions.mjs:167` TODO)."
+        },
+        {
+          "gap": "Asymmetric Modifier Transparency (Good on Sheet, Stripped in Chat)",
+          "details": "Credit where due: on the actor sheet, `actor.getSourceDetails()` (`actor.mjs:924-952`) + `source-breakdown-tooltip.hbs:32-48` DOES render typed bonus stacking and marks suppressed/overridden bonuses as `disabled`. However, in chat cards (`action.mjs:1931-1935`), `rollAttack` filters through `getHighestChanges()` and silently drops all suppressed bonuses! Players and GMs inspecting a chat roll cannot see which typed bonuses competed, which one won, or why Bless (+1 morale) was suppressed by Heroism (+2 morale)."
+        },
+        {
+          "gap": "No One-Click Condition/Effect Application on Spell/Ability Cards",
+          "details": "`chat-actions.mjs:8-24` supports only `save`, `applyDamage`, `concentration`, `casterLevel`, `recoverAmmo`, and `showDefenses`. Cards have no structured Effects/Conditions action bar."
+        }
+      ],
+      "pf2e_gold_standard": "PF2e embeds `@Check`, `@Damage`, `@Template`, `@Condition`, and Effect UUID pills throughout every spell/feat/monster description, evaluates Hit/Crit/Miss and 4 degrees of success automatically against targets, and renders interactive modifier pills on every chat roll showing active AND suppressed/strikethrough typed modifiers.",
+      "replacement_primitives": [
+        "Fix `onApply` multi-token bug (`text-enrichers.mjs:1037`), add `@Template`, and batch-enrich all core spells/abilities with structured `@Condition` and `@Apply` pills.",
+        "Preserve full winning + suppressed typed modifier metadata on `D20RollPF` and render PF2e-style hoverable modifier badges on every chat roll card.",
+        "Add automatic target Hit/Crit/Miss, SR pass/fail, and Save pass/fail (with Evasion awareness) badges onto `attack-roll.hbs`."
+      ]
+    },
+    {
+      "id": "pillar_6_appv2_visual_ergonomics",
+      "title": "ApplicationV1 vs ApplicationV2 & Visual/Responsive Polish",
+      "severity": "MEDIUM-HIGH",
+      "pf1_core_evidence": [
+        "Full scan of all 176 .mjs files under data/pf1_repos/pf1-core/module/applications/",
+        "data/pf1_repos/pf1-core/module/applications/actor/abstract/actor-sheet.mjs:8-10",
+        "data/pf1_repos/pf1-core/module/applications/actor/npc-sheet.mjs:8-30",
+        "data/pf1_repos/pf1-core/module/applications/actor/npc-lite-sheet.mjs:8-63",
+        "data/pf1_repos/pf1-core/module/applications/settings/accessibility.mjs:4-10",
+        "data/pf1_repos/pf1-core/module/canvas/token-hud.mjs:9-216",
+        "data/pf1_repos/pf1-core/css/ (100+ modular CSS files using @scope (.theme-dark)/(.theme-light))",
+        "data/pf1_repos/pf1-core/module/tours/actor-sheet-tour.mjs"
+      ],
+      "appv1_vs_appv2_inventory": {
+        "v2_application_and_sheet_classes": 97,
+        "v1_production_classes": 0,
+        "legacy_v1_compat_checks": [
+          "module/utils/lib.mjs:1064-1065 (`instanceof foundry.appv1.sheets.ActorSheet / ItemSheet`)",
+          "module/utils/internal.mjs:540 (JSDoc WeakRef comment)"
+        ],
+        "key_architectural_lesson": "Completing the Foundry AppV2 migration did NOT modernize the UX. Wrapping a 10-tab 800x840 spreadsheet and modal form dialogs in `HandlebarsApplicationMixin(ApplicationV2)` modernized the lifecycle API without fixing information architecture, click density, or workflow automation."
+      },
+      "strengths_in_pf1_core": [
+        "100% production AppV2 adoption across all Actor/Item sheets, Compendium Browsers, Level-Up, ActionDialog, ApplyDamage, and Settings.",
+        "Clean modular CSS architecture with native Foundry v13/v14 `@scope (.theme-dark)` and `@scope (.theme-light)` theming, `prefers-reduced-motion`, and `prefers-reduced-transparency`.",
+        "Token HUD (`token-hud.mjs`) integrates Quick Actions (with hover melee reach grid rendering via `attack-reach.mjs`) and Buff toggles below a separator in status effects.",
+        "Built-in interactive Actor Sheet Tour (`module/tours/actor-sheet-tour.mjs`) and Help Browser (`help-browser.mjs`)."
+      ],
+      "remaining_visual_and_ergonomic_gaps": [
+        {
+          "gap": "Zero Responsive Layout / Container Queries",
+          "details": "0 responsive `@media (max-width: ...)` or `@container` rules exist across the entire `css/` directory. `CharacterSheetPF` (800x840), `NPCSheetPF` (800x840), `LevelUpForm` (820px, `resizable: false`!), and `CompendiumBrowser` (800px) break or clip on 1280px laptops and narrow split-screen GM setups."
+        },
+        {
+          "gap": "Unfinished Accessibility & Weak Keyboard Ergonomics",
+          "details": "`AccessibilitySettings` (`accessibility.mjs:4-10`) is an empty `\"???\"` stub. Almost no `aria-` attributes, `role` landmarks, or `tabindex` keyboard navigation exist across the Handlebars templates; clickable sheet actions rely heavily on non-button `<a>` and `<div>` elements with `data-action`, plus hover-only extended tooltips that are inaccessible to keyboard/touch users."
+        },
+        {
+          "gap": "No Statblock-Style Compact NPC Sheet for GMs",
+          "details": "GMs face a binary choice between the bloated 10-tab 800x840 `NPCSheetPF` or the crippled `NPCLiteSheetPF` (missing DR/SR/ER, Conditions, Spells/SLAs, Touch/FF AC, and attack/damage stats)."
+        },
+        {
+          "gap": "Token HUD Quick Actions Require Per-Item Opt-In & Lack Modifiers",
+          "details": "Items default to `showInQuickbar: false`. The Token HUD has no Roll Options toggles, no Save/Skill bar, and no Buff duration counters."
+        }
+      ],
+      "replacement_primitives": [
+        "Single-page compact Statblock NPC Sheet (default for `npc` actors, ~620px wide) showing Defenses/DR/SR/ER, Strikes, Special Abilities/Auras, Conditions, and collapsible Spells/SLAs in one view.",
+        "Container-query responsive sheet layouts (`@container`) and resizable dialogs (make `LevelUpForm` resizable).",
+        "Semantic `<button>` controls, full keyboard focus/tab order, and real accessibility settings."
+      ]
+    },
+    {
+      "id": "pillar_7_third_party_module_tax",
+      "title": "The 3rd-Party Module Tax (Features PF2e Ships Out-of-the-Box)",
+      "severity": "CRITICAL",
+      "ranked_module_tax": [
+        {
+          "rank": 1,
+          "table_pain": "EXTREME",
+          "missing_core_capability": "Full 1PP Rules Content (Feats, Traits, Racial Traits, Magic/Wondrous Items, Companions, Archetypes)",
+          "pf1e_community_module_required": "Pathfinder 1e Content (`pf1-content`, inspected at `data/pf1_repos/pf1-content/`)",
+          "evidence": "`pf1-core` ships only 390 feats, 0 traits, 0 alternate racial traits, 0 archetypes, and omits core items like Pearl of Power. `pf1-content` adds 3,251 feats (8.3x core), 1,998 traits, 1,872 racial traits, 2,864 wondrous items, 761 magic items, 768 class abilities, 261 buffs, 205 companions, 175 familiars, 121 UMRs, and 109 eidolon evolutions.",
+          "pf2e_native_status": "100% included in core `pf2e` system compendiums on install."
+        },
+        {
+          "rank": 2,
+          "table_pain": "EXTREME",
+          "missing_core_capability": "Bestiary & NPC Statblock Library",
+          "pf1e_community_module_required": "PF1e Statblock Library (`pf1-statblock-library`, inspected at `data/pf1_repos/pf1-statblock-library/`) + Statblock Converter (`sbc`)",
+          "evidence": "`pf1-core/packs/basic-monsters/` contains only 15 actors total. `pf1-statblock-library` supplies 9,000+ creatures across Bestiaries 1-6 (1,750), NPCs & Villains (825), PFS (1,726), and 30+ Adventure Paths.",
+          "pf2e_native_status": "All Bestiaries, Monster Core, NPC Core, and AP creature statblocks ship natively in core `pf2e`."
+        },
+        {
+          "rank": 3,
+          "table_pain": "EXTREME",
+          "missing_core_capability": "Weapon-Specific / Situational / Typed Roll Bonuses (Weapon Focus, Weapon Training, Bane, Smite, Studied Target, Favored Enemy, Sneak Attack)",
+          "pf1e_community_module_required": "PF1e Roll Bonuses (`ckl-roll-bonuses`)",
+          "evidence": "`pf1-core` Changes cannot cleanly target specific weapon groups/baseTypes/traits or conditional predicates (e.g., `+2 vs Evil Outsiders` or `+1/+1 with Longswords only`), forcing fragile per-action Conditionals or manual typing into `ActionDialog`.",
+          "pf2e_native_status": "Native Predicate-based Rule Elements (`FlatModifier`, `DamageDice`, `RollOption`) included in core."
+        },
+        {
+          "rank": 4,
+          "table_pain": "HIGH",
+          "missing_core_capability": "Automated Hit/Miss, Target AC/SR Comparison, Save Resolution & Condition/Buff Chat Automation",
+          "pf1e_community_module_required": "PF1e Koboldworks / Better Chat / Midi-like Target Helpers & Auto-Buffs",
+          "evidence": "`attack-roll-targets.hbs` never compares attack rolls vs target AC, never compares CL checks vs target SR, never updates target cards with save outcomes (`chat-actions.mjs:167` TODO), and never auto-applies Evasion or spell conditions.",
+          "pf2e_native_status": "Built-in target-aware attack/save degree-of-success evaluation, IWR damage engine, and clickable Effect/Condition pills."
+        },
+        {
+          "rank": 5,
+          "table_pain": "HIGH",
+          "missing_core_capability": "Archetype Manager & Character Build Automation",
+          "pf1e_community_module_required": "PF1e Archetype Manager (`pf1-archetypes` / community archetype tools)",
+          "evidence": "0 archetype code lines in `pf1-core/module/`, 0 archetype compendium packs, and manual `links.supplements` surgery required on every class item.",
+          "pf2e_native_status": "First-class Class Archetypes & Dedications with `ChoiceSet` and `GrantItem` built in."
+        },
+        {
+          "rank": 6,
+          "table_pain": "HIGH",
+          "missing_core_capability": "Buffs Automation, Active Auras & Party Buff Projection (Inspire Courage, Paladin Auras, Haste, Prayer)",
+          "pf1e_community_module_required": "PF1e Buffs (`pf1-buffs` / `ActiveAuras` / `pf1-actor-auras`)",
+          "evidence": "Only 1 of 3,037 spells in `pf1-core` embeds `@Apply[...]`; `Inspire Courage` and `Haste` buffs instruct players to manually copy and edit `@item.level`; `onApply` has a multi-target early-return bug (`text-enrichers.mjs:1037`); zero canvas aura engine exists.",
+          "pf2e_native_status": "Native `Aura` Rule Elements project effects automatically across canvas radius and expire cleanly."
+        },
+        {
+          "rank": 7,
+          "table_pain": "HIGH",
+          "missing_core_capability": "Wild Shape & Polymorph Engine (Beast Shape, Elemental Body, Form of the Dragon, Enlarge/Reduce)",
+          "pf1e_community_module_required": "PF1e Polymorpher (`pf1-polymorpher` / `pf1-wild-shape` macros)",
+          "evidence": "`wild-shape.yaml` only decrements a counter; `grep -i polymorph module/` finds only 3 config strings and 0 automation logic.",
+          "pf2e_native_status": "Native `BattleForm` Rule Element automatically handles Strikes, AC, speed, reach, size, and clean revert."
+        },
+        {
+          "rank": 8,
+          "table_pain": "MEDIUM-HIGH",
+          "missing_core_capability": "Token Action HUD / Always-Visible Combat Bar",
+          "pf1e_community_module_required": "Token Action HUD Core + Token Action HUD PF1",
+          "evidence": "Because `CharacterSheetPF` and `NPCSheetPF` are 800x840 10-tab windows and native `TokenHUDPF` Quick Actions require opt-in per item without saves/skills/toggles, tables install Token Action HUD just to avoid opening sheets every turn.",
+          "pf2e_native_status": "Compact sheets + PF2e HUD ecosystem, with unified Strikes/Actions/Toggles on one tab reducing sheet juggling dramatically."
+        },
+        {
+          "rank": 9,
+          "table_pain": "MEDIUM",
+          "missing_core_capability": "Spell Preparation / Metamagic / Scroll-Wand-Potion Helpers",
+          "pf1e_community_module_required": "PF1e Magic Item / Metamagic / Spellbook Macros & Modules",
+          "evidence": "0 lines of metamagic logic in `pf1-core/module/`; players must duplicate spells and hand-edit level/slOffset/formulas for every metamagic combination or rod charge.",
+          "pf2e_native_status": "Native drag-to-slot preparation, automatic Heightening, Signature Spells, and integrated Wand/Staff/Scroll casting."
+        }
+      ]
+    }
+  ],
+  "prioritized_pf2e_ux_port_blueprint": [
+    {
+      "priority": "P0",
+      "primitive": "Unified Strikes + Persistent Roll Options Panel",
+      "replaces": "Weapon -> Attack cloning (`AttackModel.fromItem`) + scattered Buffs/ActionDialog/Conditionals",
+      "expected_impact": "Eliminates weapon drift bugs and cuts martial turn clicks by ~60-70%."
+    },
+    {
+      "priority": "P0",
+      "primitive": "Target-Aware Chat Resolution & Suppressed-Modifier Transparency",
+      "replaces": "Passive `attack-roll-targets.hbs` + silent `getHighestChanges` filtering in `action.mjs:1931`",
+      "expected_impact": "Auto-computes Hit/Crit/Miss, SR pass/fail, Save pass/fail + Evasion, and shows winning vs suppressed typed bonuses right on chat cards."
+    },
+    {
+      "priority": "P0",
+      "primitive": "Compact Single-Page Statblock NPC Sheet (Default for NPCs)",
+      "replaces": "10-tab 800x840 `NPCSheetPF` default and feature-stripped `NPCLiteSheetPF`",
+      "expected_impact": "Cuts GM multi-monster turn switching from 5 tabs per monster to 1 compact view."
+    },
+    {
+      "priority": "P0",
+      "primitive": "Predicate-Based Roll Bonuses & Effect-Bound Features/Auras",
+      "replaces": "Text-only Smite Evil / Evasion / Inspire Courage / Rage split + `ckl-roll-bonuses` + `ActiveAuras` tax",
+      "expected_impact": "Makes Smite Evil (including DR bypass), Weapon Focus/Training, Inspire Courage auras, and Rage work out of the box with zero manual typing."
+    },
+    {
+      "priority": "P1",
+      "primitive": "Guided Level-Up with ChoiceSets, Archetype Diffs & Prerequisite Filtering",
+      "replaces": "4-panel `LevelUpForm` + manual `links.supplements` surgery",
+      "expected_impact": "Eliminates illegal feat builds and replaces manual drag-and-drop hunting for Talents, Discoveries, Domains, Bloodlines, and Archetypes."
+    },
+    {
+      "priority": "P1",
+      "primitive": "First-Class Metamagic, Rod Toggles, Spellbook Drawer & Defensive Casting DC",
+      "replaces": "Manual spell duplication + `slOffset` hacks + `spellcasting-model.mjs:1264` TODO",
+      "expected_impact": "Makes prepared/spontaneous/Arcanist/Alchemist spellcasting fast and RAW-accurate."
+    },
+    {
+      "priority": "P1",
+      "primitive": "Declarative Polymorph / BattleForm Engine + Batch Compendium `@Apply`/`@Condition`/`@Template` Enrichment",
+      "replaces": "15-30 manual edits for Wild Shape + fixing `text-enrichers.mjs:1037` multi-token bug",
+      "expected_impact": "Turns Wild Shape, Enlarge Person, Haste, and Glitterdust into 1-2 click table actions."
+    },
+    {
+      "priority": "P2",
+      "primitive": "Container-Query Responsive Layouts, Semantic Keyboard Controls & Real Accessibility Settings",
+      "replaces": "Fixed 800px sheets, non-resizable `LevelUpForm`, and `accessibility.mjs` `\"???\"` stub",
+      "expected_impact": "Makes sheets usable on laptops, split screens, keyboards, and assistive technologies."
+    }
+  ]
+}

@@ -1,0 +1,3404 @@
+{
+  "schema_version": "pf1_gm_encounter_tuner_showcase_v1",
+  "original_book_verified": false,
+  "ap_corpora_available": 23,
+  "bestiary_priors_total_records": 3658,
+  "verified_builds_indexed": 41,
+  "target_zone": {
+    "win_rate_min": 0.7,
+    "win_rate_max": 0.95,
+    "cakewalk_rate_max": 0.35,
+    "tpk_rate_max": 0.25,
+    "mean_hp_attrition_min": 0.2,
+    "mean_hp_attrition_max": 0.7,
+    "spotlight_gini_max": 0.35
+  },
+  "trials_per_evaluation": 8,
+  "ruleset": "paizo_1pp",
+  "scenarios": [
+    {
+      "scenario_id": "scenario_a_balanced_std4_runelords",
+      "title": "Scenario A: Balanced Standard-4 vs Rise of the Runelords",
+      "report": {
+        "schema_version": "pf1_gm_encounter_tuner_v1",
+        "original_book_verified": false,
+        "ap_key": "rise_of_runelords",
+        "ap_name": "Rise of the Runelords",
+        "target_zone": {
+          "win_rate_min": 0.7,
+          "win_rate_max": 0.95,
+          "cakewalk_rate_max": 0.35,
+          "tpk_rate_max": 0.25,
+          "mean_hp_attrition_min": 0.2,
+          "mean_hp_attrition_max": 0.7,
+          "spotlight_gini_max": 0.35
+        },
+        "party": {
+          "party_name": "Balanced Standard-4 (Fighter, Unchained Rogue, Reach Cleric, Conjurer Wizard)",
+          "party_size": 4,
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "ruleset": "paizo_1pp",
+          "role_pillars_covered": [
+            "frontliner",
+            "support",
+            "controller"
+          ],
+          "role_balance_score": 0.75,
+          "companion_count": 0,
+          "original_book_verified": false,
+          "members": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Weapon Master (Fighter 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_01_fighter_greatsword_2h",
+              "class_summary": "Fighter 12",
+              "role": "frontliner",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 142,
+              "ac": 28,
+              "touch_ac": 14,
+              "fort": 15,
+              "ref": 9,
+              "will": 11,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 1,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_10_urogue_twf_finesse",
+              "class_summary": "Unchained Rogue 12",
+              "role": "flanker",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 117,
+              "ac": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "init_mod": 11,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 2,
+              "label": "Reach Battle-Buffer (Cleric 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_25_cleric_reach_buffer",
+              "class_summary": "Cleric 12",
+              "role": "support",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 94,
+              "ac": 26,
+              "touch_ac": 15,
+              "fort": 13,
+              "ref": 10,
+              "will": 18,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 3,
+              "label": "Conjurer Battlefield Controller (Wizard 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_19_wizard_conjurer_controller",
+              "class_summary": "Wizard 12",
+              "role": "controller",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 104,
+              "ac": 15,
+              "touch_ac": 14,
+              "fort": 11,
+              "ref": 10,
+              "will": 13,
+              "init_mod": 9,
+              "sr_pen": 2
+            }
+          ]
+        },
+        "ap_threat_audit": {
+          "ap_key": "rise_of_runelords",
+          "ap_name": "Rise of the Runelords",
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "bestiary_cr_band": "CR 9-12",
+          "ap_offense_benchmarks": {
+            "cr_window": [
+              9.0,
+              15.0
+            ],
+            "empirical_statblocks_scanned": 100,
+            "empirical_band_statblocks": 45,
+            "attack_bonus_mean": 18.24,
+            "touch_attack_mean": 14.11,
+            "fort_dc_mean": 23.4,
+            "ref_dc_mean": 21.48,
+            "will_dc_mean": 23.06,
+            "band_enemy_ac_mean": 26.53,
+            "band_enemy_touch_ac_mean": 12.93,
+            "band_enemy_sr_mean": 22.54,
+            "sr_prevalence": 0.2,
+            "biome_tags": [
+              "humanoid",
+              "undead",
+              "outsider",
+              "monstrous humanoid"
+            ],
+            "top_trigger_deltas_vs_baseline": [
+              {
+                "trigger": "evil_aligned",
+                "ap_prevalence": 0.73,
+                "baseline_prevalence": 0.3846,
+                "delta_percentage_points": 34.54,
+                "relative_ratio": 1.898
+              },
+              {
+                "trigger": "grab_paralyze",
+                "ap_prevalence": 0.22,
+                "baseline_prevalence": 0.376,
+                "delta_percentage_points": -15.6,
+                "relative_ratio": 0.585
+              },
+              {
+                "trigger": "sr",
+                "ap_prevalence": 0.2,
+                "baseline_prevalence": 0.2966,
+                "delta_percentage_points": -9.66,
+                "relative_ratio": 0.674
+              },
+              {
+                "trigger": "energy_drain_death",
+                "ap_prevalence": 0.2,
+                "baseline_prevalence": 0.1171,
+                "delta_percentage_points": 8.29,
+                "relative_ratio": 1.708
+              },
+              {
+                "trigger": "fear",
+                "ap_prevalence": 0.05,
+                "baseline_prevalence": 0.128,
+                "delta_percentage_points": -7.8,
+                "relative_ratio": 0.391
+              }
+            ]
+          },
+          "member_audits": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Weapon Master (Fighter 12)",
+              "role": "frontliner",
+              "hp": 142,
+              "ac_effective": 28,
+              "touch_ac": 14,
+              "fort": 15,
+              "ref": 9,
+              "will": 11,
+              "fort_fail_rate": 0.37,
+              "ref_fail_rate": 0.594,
+              "will_fail_rate": 0.594,
+              "primary_ac_hit_rate": 0.555,
+              "touch_ac_hit_rate": 0.889,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "will_save",
+                  "member": "Greatsword Weapon Master (Fighter 12)",
+                  "fail_rate": 0.594,
+                  "message": "Greatsword Weapon Master (Fighter 12) fails 59% of Rise of the Runelords Will saves (Will +11 vs AP CR-band mean DC 23.1; compulsion/summon 28%, fear 5%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Greatsword Weapon Master (Fighter 12)",
+                  "fail_rate": 0.594,
+                  "message": "Greatsword Weapon Master (Fighter 12) fails 59% of Rise of the Runelords Ref saves (Ref +9 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Greatsword Weapon Master (Fighter 12)",
+                  "hit_rate": 0.889,
+                  "message": "Greatsword Weapon Master (Fighter 12) faces 89% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 14 vs AP mean touch +14.1; incorporeal 2.0%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 1,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "role": "flanker",
+              "hp": 117,
+              "ac_effective": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "fort_fail_rate": 0.42,
+              "ref_fail_rate": 0.081,
+              "will_fail_rate": 0.444,
+              "primary_ac_hit_rate": 0.601,
+              "touch_ac_hit_rate": 0.744,
+              "sr_bypass_rate": null,
+              "flags": []
+            },
+            {
+              "slot_idx": 2,
+              "label": "Reach Battle-Buffer (Cleric 12)",
+              "role": "support",
+              "hp": 94,
+              "ac_effective": 26,
+              "touch_ac": 15,
+              "fort": 13,
+              "ref": 10,
+              "will": 18,
+              "fort_fail_rate": 0.47,
+              "ref_fail_rate": 0.544,
+              "will_fail_rate": 0.256,
+              "primary_ac_hit_rate": 0.647,
+              "touch_ac_hit_rate": 0.872,
+              "sr_bypass_rate": 0.523,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "fort_save",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "fail_rate": 0.47,
+                  "message": "Reach Battle-Buffer (Cleric 12) fails 47% of Rise of the Runelords Fort saves (Fort +13 vs AP CR-band mean DC 23.4; energy_drain/death 20%, grab/paralyze 22%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "fail_rate": 0.544,
+                  "message": "Reach Battle-Buffer (Cleric 12) fails 54% of Rise of the Runelords Ref saves (Ref +10 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "hit_rate": 0.872,
+                  "message": "Reach Battle-Buffer (Cleric 12) faces 87% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 15 vs AP mean touch +14.1; incorporeal 2.0%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "bypass_rate": 0.523,
+                  "message": "Reach Battle-Buffer (Cleric 12) penetrates only 52% of Rise of the Runelords Spell Resistance checks (CL+0 vs AP CR-band mean SR 22.5, SR in 20% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            },
+            {
+              "slot_idx": 3,
+              "label": "Conjurer Battlefield Controller (Wizard 12)",
+              "role": "controller",
+              "hp": 104,
+              "ac_effective": 19,
+              "touch_ac": 14,
+              "fort": 11,
+              "ref": 10,
+              "will": 13,
+              "fort_fail_rate": 0.57,
+              "ref_fail_rate": 0.544,
+              "will_fail_rate": 0.494,
+              "primary_ac_hit_rate": 0.878,
+              "touch_ac_hit_rate": 0.889,
+              "sr_bypass_rate": 0.623,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "will_save",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "fail_rate": 0.494,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) fails 49% of Rise of the Runelords Will saves (Will +13 vs AP CR-band mean DC 23.1; compulsion/summon 28%, fear 5%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "fort_save",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "fail_rate": 0.57,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) fails 57% of Rise of the Runelords Fort saves (Fort +11 vs AP CR-band mean DC 23.4; energy_drain/death 20%, grab/paralyze 22%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "fail_rate": 0.544,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) fails 54% of Rise of the Runelords Ref saves (Ref +10 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "hit_rate": 0.878,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) is hit on 88% of Rise of the Runelords primary attacks (eff. AC 19 vs AP CR-band mean attack +18.2)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "hit_rate": 0.889,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) faces 89% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 14 vs AP mean touch +14.1; incorporeal 2.0%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "bypass_rate": 0.623,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) penetrates only 62% of Rise of the Runelords Spell Resistance checks (CL+2 vs AP CR-band mean SR 22.5, SR in 20% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            }
+          ],
+          "weak_link_flags": [
+            {
+              "severity": "HIGH",
+              "vector": "fort_save",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "fail_rate": 0.57,
+              "message": "Conjurer Battlefield Controller (Wizard 12) fails 57% of Rise of the Runelords Fort saves (Fort +11 vs AP CR-band mean DC 23.4; energy_drain/death 20%, grab/paralyze 22%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Greatsword Weapon Master (Fighter 12)",
+              "fail_rate": 0.594,
+              "message": "Greatsword Weapon Master (Fighter 12) fails 59% of Rise of the Runelords Ref saves (Ref +9 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "will_save",
+              "member": "Greatsword Weapon Master (Fighter 12)",
+              "fail_rate": 0.594,
+              "message": "Greatsword Weapon Master (Fighter 12) fails 59% of Rise of the Runelords Will saves (Will +11 vs AP CR-band mean DC 23.1; compulsion/summon 28%, fear 5%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "fort_save",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "fail_rate": 0.47,
+              "message": "Reach Battle-Buffer (Cleric 12) fails 47% of Rise of the Runelords Fort saves (Fort +13 vs AP CR-band mean DC 23.4; energy_drain/death 20%, grab/paralyze 22%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "hit_rate": 0.878,
+              "message": "Conjurer Battlefield Controller (Wizard 12) is hit on 88% of Rise of the Runelords primary attacks (eff. AC 19 vs AP CR-band mean attack +18.2)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "fail_rate": 0.544,
+              "message": "Conjurer Battlefield Controller (Wizard 12) fails 54% of Rise of the Runelords Ref saves (Ref +10 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "fail_rate": 0.544,
+              "message": "Reach Battle-Buffer (Cleric 12) fails 54% of Rise of the Runelords Ref saves (Ref +10 vs AP CR-band mean DC 21.5; fire/AoE 11%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "bypass_rate": 0.623,
+              "message": "Conjurer Battlefield Controller (Wizard 12) penetrates only 62% of Rise of the Runelords Spell Resistance checks (CL+2 vs AP CR-band mean SR 22.5, SR in 20% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "bypass_rate": 0.523,
+              "message": "Reach Battle-Buffer (Cleric 12) penetrates only 52% of Rise of the Runelords Spell Resistance checks (CL+0 vs AP CR-band mean SR 22.5, SR in 20% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "hit_rate": 0.889,
+              "message": "Conjurer Battlefield Controller (Wizard 12) faces 89% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 14 vs AP mean touch +14.1; incorporeal 2.0%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Greatsword Weapon Master (Fighter 12)",
+              "hit_rate": 0.889,
+              "message": "Greatsword Weapon Master (Fighter 12) faces 89% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 14 vs AP mean touch +14.1; incorporeal 2.0%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "hit_rate": 0.872,
+              "message": "Reach Battle-Buffer (Cleric 12) faces 87% hit rate against Rise of the Runelords touch/incorporeal attacks (Touch AC 15 vs AP mean touch +14.1; incorporeal 2.0%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "will_save",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "fail_rate": 0.494,
+              "message": "Conjurer Battlefield Controller (Wizard 12) fails 49% of Rise of the Runelords Will saves (Will +13 vs AP CR-band mean DC 23.1; compulsion/summon 28%, fear 5%)."
+            }
+          ],
+          "high_risk_flag_count": 3,
+          "campaign_advisories": [
+            "Rise of the Runelords has elevated invisibility (28.0% of statblocks); ensure See Invisibility, Glitterdust, or Blindsense coverage.",
+            "Rise of the Runelords has heavy energy drain / death effects (20.0% of statblocks); prepare Death Ward and Restoration scrolls.",
+            "Rise of the Runelords features heavy compulsion/summon pressure (28.0% of statblocks); Protection from Evil / Magic Circle is high-EV."
+          ],
+          "original_book_verified": false
+        },
+        "diagnosis": "TOO_LETHAL_TPK_RISK",
+        "before": {
+          "tweak": {
+            "tweak_id": "baseline",
+            "label": "Baseline AP Day (Unmodified)",
+            "direction": "none",
+            "complexity_cost": 0.0,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Run standard 4-encounter AP adventuring day as written."
+          },
+          "metrics": {
+            "tweak_id": "baseline",
+            "tweak_label": "Baseline AP Day (Unmodified)",
+            "n_trials": 8,
+            "seed": 202611,
+            "total_encounters_simulated": 29,
+            "win_rate": 0.25,
+            "encounter_win_rate": 0.7931,
+            "tpk_rate": 0.75,
+            "cakewalk_rate": 0.069,
+            "mean_hp_attrition_pct": 0.5437,
+            "mean_rounds": 6.55,
+            "spotlight_gini": 0.1575,
+            "damage_gini": 0.4114,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [
+              "Halfling Finesse Shadowblade (Unchained Rogue 12)"
+            ],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Weapon Master (Fighter 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.3215,
+                "damage_share": 0.5962,
+                "total_damage": 6733,
+                "total_healing": 33,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 47,
+                "ko_count": 7,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.1131,
+                "damage_share": 0.1959,
+                "total_damage": 2213,
+                "total_healing": 90,
+                "control_support_actions": 1,
+                "control_hp_equiv": 66,
+                "kills": 12,
+                "ko_count": 8,
+                "spotlight_status": "SIDELINED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Reach Battle-Buffer (Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.285,
+                "damage_share": 0.1425,
+                "total_damage": 1609,
+                "total_healing": 1746,
+                "control_support_actions": 42,
+                "control_hp_equiv": 2385,
+                "kills": 5,
+                "ko_count": 9,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Conjurer Battlefield Controller (Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.2803,
+                "damage_share": 0.0654,
+                "total_damage": 739,
+                "total_healing": 34,
+                "control_support_actions": 87,
+                "control_hp_equiv": 5125,
+                "kills": 2,
+                "ko_count": 7,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 12.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.3047,
+                "mean_rounds": 4.25
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.4642,
+                "mean_rounds": 6.62
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 0.625,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.6934,
+                "mean_rounds": 7.5
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 13.5,
+                "fights_reached": 5,
+                "win_rate": 0.4,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.814,
+                "mean_rounds": 8.6
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 2.625,
+          "in_target_zone": false,
+          "violations": [
+            "win_rate 0.25 < 0.70",
+            "tpk_rate 0.75 > 0.25"
+          ]
+        },
+        "after": {
+          "tweak": {
+            "tweak_id": "cr_minus_1_and_rest",
+            "label": "Shift CR -1 + Mid-Day Rest & Scroll Cache",
+            "direction": "dial_back",
+            "complexity_cost": 2.5,
+            "cr_delta": -1.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": true,
+            "gm_instructions": "Lower encounter budgets by -1 CR and add a mid-day rest/supply cache between Encounters 2 and 3."
+          },
+          "metrics": {
+            "tweak_id": "cr_minus_1_and_rest",
+            "tweak_label": "Shift CR -1 + Mid-Day Rest & Scroll Cache",
+            "n_trials": 8,
+            "seed": 202611,
+            "total_encounters_simulated": 32,
+            "win_rate": 0.75,
+            "encounter_win_rate": 0.9375,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.2812,
+            "mean_hp_attrition_pct": 0.3647,
+            "mean_rounds": 8.22,
+            "spotlight_gini": 0.1581,
+            "damage_gini": 0.3506,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [
+              "Halfling Finesse Shadowblade (Unchained Rogue 12)"
+            ],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Weapon Master (Fighter 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.2694,
+                "damage_share": 0.529,
+                "total_damage": 5918,
+                "total_healing": 74,
+                "control_support_actions": 1,
+                "control_hp_equiv": 51,
+                "kills": 42,
+                "ko_count": 6,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.1173,
+                "damage_share": 0.2183,
+                "total_damage": 2442,
+                "total_healing": 169,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 19,
+                "ko_count": 3,
+                "spotlight_status": "SIDELINED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Reach Battle-Buffer (Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.2929,
+                "damage_share": 0.1777,
+                "total_damage": 1988,
+                "total_healing": 1287,
+                "control_support_actions": 65,
+                "control_hp_equiv": 3113,
+                "kills": 12,
+                "ko_count": 3,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Conjurer Battlefield Controller (Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.3203,
+                "damage_share": 0.0751,
+                "total_damage": 840,
+                "total_healing": 94,
+                "control_support_actions": 123,
+                "control_hp_equiv": 6250,
+                "kills": 4,
+                "ko_count": 0,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 11.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.2339,
+                "mean_rounds": 6.88
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 11.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.4365,
+                "mean_rounds": 7.12
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 11.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.25,
+                "mean_hp_attrition_pct": 0.3285,
+                "mean_rounds": 8.75
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 0.75,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.4598,
+                "mean_rounds": 10.12
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 0.0,
+          "in_target_zone": true,
+          "violations": []
+        },
+        "improvement_summary": {
+          "tweak_applied": true,
+          "selected_tweak_id": "cr_minus_1_and_rest",
+          "selected_tweak_label": "Shift CR -1 + Mid-Day Rest & Scroll Cache",
+          "gm_instructions": "Lower encounter budgets by -1 CR and add a mid-day rest/supply cache between Encounters 2 and 3.",
+          "zone_distance_delta": -2.625,
+          "win_rate_delta": 0.5,
+          "tpk_rate_delta": -0.5,
+          "cakewalk_rate_delta": 0.2122,
+          "mean_hp_attrition_delta": -0.179,
+          "spotlight_gini_delta": 0.0006,
+          "candidates_evaluated_count": 7
+        },
+        "candidates_tested": [
+          {
+            "tweak_id": "midday_rest_scroll_cache",
+            "label": "Add Mid-Day Rest & Scroll/Potion Cache",
+            "complexity_cost": 1.0,
+            "win_rate": 0.25,
+            "tpk_rate": 0.75,
+            "cakewalk_rate": 0.0645,
+            "mean_hp_attrition_pct": 0.5026,
+            "spotlight_gini": 0.127,
+            "zone_distance": 2.625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.25 < 0.70",
+              "tpk_rate 0.75 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "remove_1_minion",
+            "label": "Remove -1 Minion per Multi-Foe Room",
+            "complexity_cost": 1.2,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.2903,
+            "mean_hp_attrition_pct": 0.2871,
+            "spotlight_gini": 0.1531,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "strip_elite_template",
+            "label": "Remove Elite / Advanced Templates",
+            "complexity_cost": 1.3,
+            "win_rate": 0.25,
+            "tpk_rate": 0.75,
+            "cakewalk_rate": 0.069,
+            "mean_hp_attrition_pct": 0.5437,
+            "spotlight_gini": 0.1575,
+            "zone_distance": 2.625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.25 < 0.70",
+              "tpk_rate 0.75 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "smooth_pacing_early_mook_trim_boss",
+            "label": "Smooth Day Pacing (+1 Early Mook, Trim Boss CR -1)",
+            "complexity_cost": 1.4,
+            "win_rate": 0.25,
+            "tpk_rate": 0.75,
+            "cakewalk_rate": 0.0,
+            "mean_hp_attrition_pct": 0.5873,
+            "spotlight_gini": 0.1372,
+            "zone_distance": 2.625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.25 < 0.70",
+              "tpk_rate 0.75 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "template_young",
+            "label": "Apply Young (Quick) Template to Leads",
+            "complexity_cost": 1.5,
+            "win_rate": 0.375,
+            "tpk_rate": 0.625,
+            "cakewalk_rate": 0.1724,
+            "mean_hp_attrition_pct": 0.429,
+            "spotlight_gini": 0.1384,
+            "zone_distance": 1.9375,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.38 < 0.70",
+              "tpk_rate 0.62 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "cr_minus_1",
+            "label": "Shift Encounter Budget CR -1",
+            "complexity_cost": 1.8,
+            "win_rate": 0.5,
+            "tpk_rate": 0.5,
+            "cakewalk_rate": 0.1935,
+            "mean_hp_attrition_pct": 0.4489,
+            "spotlight_gini": 0.1443,
+            "zone_distance": 1.25,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.50 < 0.70",
+              "tpk_rate 0.50 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "cr_minus_1_and_rest",
+            "label": "Shift CR -1 + Mid-Day Rest & Scroll Cache",
+            "complexity_cost": 2.5,
+            "win_rate": 0.75,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.2812,
+            "mean_hp_attrition_pct": 0.3647,
+            "spotlight_gini": 0.1581,
+            "zone_distance": 0.0,
+            "in_target_zone": true,
+            "violations": []
+          }
+        ],
+        "spotlight_equalization_tips": [
+          "Carry spotlight concentration detected (composite Gini 0.158, damage Gini 0.351): Greatsword Weapon Master (Fighter 12) drives disproportionate encounter output. Add split-arena secondary objectives (disrupting a ritual, disabling a haunt, or holding a flanking choke) so one carry cannot solve every threat alone.",
+          "Deploy targeted anti-carry counterplay rather than global stat inflation: pair bosses with a Dispel Magic caster (stripping Barkskin/Strong Jaw/Haste) or terrain/elevation barriers instead of boosting global monster AC/DCs that punish non-carry PCs.",
+          "Elevate sidelined flanker (Halfling Finesse Shadowblade (Unchained Rogue 12)): include tight corridors, rear-line enemy casters, and non-ooze/non-elemental targets vulnerable to precision damage and flanking.",
+          "Protect repeat-KO target (Greatsword Weapon Master (Fighter 12), 6 KOs across 8 trials): telegraph Rise of the Runelords save/ambush hazards and seed tactical cover or a single-use ward scroll."
+        ]
+      }
+    },
+    {
+      "scenario_id": "scenario_b_mixed_spotlight_strange_aeons",
+      "title": "Scenario B: Mixed Spotlight Table (3 Standard + Cave Ooze Druid Carry) vs Strange Aeons",
+      "report": {
+        "schema_version": "pf1_gm_encounter_tuner_v1",
+        "original_book_verified": false,
+        "ap_key": "strange_aeons",
+        "ap_name": "Strange Aeons",
+        "target_zone": {
+          "win_rate_min": 0.7,
+          "win_rate_max": 0.95,
+          "cakewalk_rate_max": 0.35,
+          "tpk_rate_max": 0.25,
+          "mean_hp_attrition_min": 0.2,
+          "mean_hp_attrition_max": 0.7,
+          "spotlight_gini_max": 0.35
+        },
+        "party": {
+          "party_name": "Mixed Spotlight-4 (Invulnerable Rager, Unchained Rogue, Channel Cleric, Cave Ooze Druid Carry)",
+          "party_size": 4,
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "ruleset": "paizo_1pp",
+          "role_pillars_covered": [
+            "tank",
+            "frontliner",
+            "support"
+          ],
+          "role_balance_score": 0.75,
+          "companion_count": 1,
+          "original_book_verified": false,
+          "members": [
+            {
+              "slot_idx": 0,
+              "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_04_barbarian_invulnerable_rager",
+              "class_summary": "Barbarian 12",
+              "role": "frontliner",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 203,
+              "ac": 22,
+              "touch_ac": 12,
+              "fort": 22,
+              "ref": 11,
+              "will": 14,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 1,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_10_urogue_twf_finesse",
+              "class_summary": "Unchained Rogue 12",
+              "role": "flanker",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 117,
+              "ac": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "init_mod": 11,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 2,
+              "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_26_cleric_caster_channeler",
+              "class_summary": "Cleric 12",
+              "role": "support",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 106,
+              "ac": 29,
+              "touch_ac": 13,
+              "fort": 14,
+              "ref": 9,
+              "will": 20,
+              "init_mod": 7,
+              "sr_pen": 2
+            },
+            {
+              "slot_idx": 3,
+              "label": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+              "source_kind": "verified_build",
+              "source_id": "druid12_cave_ooze_shaper",
+              "class_summary": "Unchained Monk 1 / Druid 11",
+              "role": "tank",
+              "tier": "verified_carry",
+              "level": 12,
+              "has_companion": true,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 96,
+              "ac": 30,
+              "touch_ac": 22,
+              "fort": 18,
+              "ref": 14,
+              "will": 19,
+              "init_mod": 8,
+              "sr_pen": 0
+            }
+          ]
+        },
+        "ap_threat_audit": {
+          "ap_key": "strange_aeons",
+          "ap_name": "Strange Aeons",
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "bestiary_cr_band": "CR 9-12",
+          "ap_offense_benchmarks": {
+            "cr_window": [
+              9.0,
+              15.0
+            ],
+            "empirical_statblocks_scanned": 138,
+            "empirical_band_statblocks": 57,
+            "attack_bonus_mean": 16.52,
+            "touch_attack_mean": 14.78,
+            "fort_dc_mean": 23.25,
+            "ref_dc_mean": 21.12,
+            "will_dc_mean": 22.44,
+            "band_enemy_ac_mean": 24.42,
+            "band_enemy_touch_ac_mean": 14.81,
+            "band_enemy_sr_mean": 22.11,
+            "sr_prevalence": 0.2899,
+            "biome_tags": [
+              "undead",
+              "humanoid",
+              "outsider",
+              "aberration"
+            ],
+            "top_trigger_deltas_vs_baseline": [
+              {
+                "trigger": "evil_aligned",
+                "ap_prevalence": 0.7101,
+                "baseline_prevalence": 0.3846,
+                "delta_percentage_points": 32.55,
+                "relative_ratio": 1.846
+              },
+              {
+                "trigger": "invisibility",
+                "ap_prevalence": 0.3551,
+                "baseline_prevalence": 0.2069,
+                "delta_percentage_points": 14.82,
+                "relative_ratio": 1.716
+              },
+              {
+                "trigger": "energy_drain_death",
+                "ap_prevalence": 0.1884,
+                "baseline_prevalence": 0.1171,
+                "delta_percentage_points": 7.13,
+                "relative_ratio": 1.609
+              },
+              {
+                "trigger": "fire",
+                "ap_prevalence": 0.0435,
+                "baseline_prevalence": 0.104,
+                "delta_percentage_points": -6.05,
+                "relative_ratio": 0.418
+              },
+              {
+                "trigger": "grab_paralyze",
+                "ap_prevalence": 0.4275,
+                "baseline_prevalence": 0.376,
+                "delta_percentage_points": 5.15,
+                "relative_ratio": 1.137
+              }
+            ]
+          },
+          "member_audits": [
+            {
+              "slot_idx": 0,
+              "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "role": "frontliner",
+              "hp": 203,
+              "ac_effective": 22,
+              "touch_ac": 12,
+              "fort": 22,
+              "ref": 11,
+              "will": 14,
+              "fort_fail_rate": 0.097,
+              "ref_fail_rate": 0.492,
+              "will_fail_rate": 0.372,
+              "primary_ac_hit_rate": 0.738,
+              "touch_ac_hit_rate": 0.944,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "fail_rate": 0.492,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) fails 49% of Strange Aeons Ref saves (Ref +11 vs AP CR-band mean DC 21.1; fire/AoE 4%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "hit_rate": 0.738,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) is hit on 74% of Strange Aeons primary attacks (eff. AC 22 vs AP CR-band mean attack +16.5)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "hit_rate": 0.944,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) faces 94% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 12 vs AP mean touch +14.8; incorporeal 8.7%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 1,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "role": "flanker",
+              "hp": 117,
+              "ac_effective": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "fort_fail_rate": 0.412,
+              "ref_fail_rate": 0.1,
+              "will_fail_rate": 0.372,
+              "primary_ac_hit_rate": 0.53,
+              "touch_ac_hit_rate": 0.783,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                  "hit_rate": 0.783,
+                  "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 78% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 19 vs AP mean touch +14.8; incorporeal 8.7%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 2,
+              "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "role": "support",
+              "hp": 106,
+              "ac_effective": 29,
+              "touch_ac": 13,
+              "fort": 14,
+              "ref": 9,
+              "will": 20,
+              "fort_fail_rate": 0.412,
+              "ref_fail_rate": 0.592,
+              "will_fail_rate": 0.128,
+              "primary_ac_hit_rate": 0.438,
+              "touch_ac_hit_rate": 0.933,
+              "sr_bypass_rate": 0.642,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "fail_rate": 0.592,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) fails 59% of Strange Aeons Ref saves (Ref +9 vs AP CR-band mean DC 21.1; fire/AoE 4%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "hit_rate": 0.933,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) faces 93% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 13 vs AP mean touch +14.8; incorporeal 8.7%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "bypass_rate": 0.642,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) penetrates only 64% of Strange Aeons Spell Resistance checks (CL+2 vs AP CR-band mean SR 22.1, SR in 29% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            },
+            {
+              "slot_idx": 3,
+              "label": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+              "role": "tank",
+              "hp": 96,
+              "ac_effective": 30,
+              "touch_ac": 22,
+              "fort": 18,
+              "ref": 14,
+              "will": 19,
+              "fort_fail_rate": 0.237,
+              "ref_fail_rate": 0.342,
+              "will_fail_rate": 0.156,
+              "primary_ac_hit_rate": 0.392,
+              "touch_ac_hit_rate": 0.672,
+              "sr_bypass_rate": 0.544,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+                  "bypass_rate": 0.544,
+                  "message": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11) penetrates only 54% of Strange Aeons Spell Resistance checks (CL+0 vs AP CR-band mean SR 22.1, SR in 29% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            }
+          ],
+          "weak_link_flags": [
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "fail_rate": 0.592,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) fails 59% of Strange Aeons Ref saves (Ref +9 vs AP CR-band mean DC 21.1; fire/AoE 4%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "hit_rate": 0.933,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) faces 93% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 13 vs AP mean touch +14.8; incorporeal 8.7%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "hit_rate": 0.944,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) faces 94% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 12 vs AP mean touch +14.8; incorporeal 8.7%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "hit_rate": 0.738,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) is hit on 74% of Strange Aeons primary attacks (eff. AC 22 vs AP CR-band mean attack +16.5)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "fail_rate": 0.492,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) fails 49% of Strange Aeons Ref saves (Ref +11 vs AP CR-band mean DC 21.1; fire/AoE 4%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "bypass_rate": 0.642,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) penetrates only 64% of Strange Aeons Spell Resistance checks (CL+2 vs AP CR-band mean SR 22.1, SR in 29% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+              "bypass_rate": 0.544,
+              "message": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11) penetrates only 54% of Strange Aeons Spell Resistance checks (CL+0 vs AP CR-band mean SR 22.1, SR in 29% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "hit_rate": 0.783,
+              "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 78% hit rate against Strange Aeons touch/incorporeal attacks (Touch AC 19 vs AP mean touch +14.8; incorporeal 8.7%)."
+            }
+          ],
+          "high_risk_flag_count": 3,
+          "campaign_advisories": [
+            "Strange Aeons has elevated invisibility (35.5% of statblocks); ensure See Invisibility, Glitterdust, or Blindsense coverage.",
+            "Strange Aeons has heavy energy drain / death effects (18.8% of statblocks); prepare Death Ward and Restoration scrolls.",
+            "Strange Aeons features frequent grab/paralyze threats (42.8% of statblocks); Freedom of Movement or high CMD is essential.",
+            "Strange Aeons features elevated incorporeal enemies (8.7% of statblocks); verify magic/ghost-touch weapons and Force effects.",
+            "Strange Aeons features heavy compulsion/summon pressure (26.1% of statblocks); Protection from Evil / Magic Circle is high-EV."
+          ],
+          "original_book_verified": false
+        },
+        "diagnosis": "TOO_EASY_CAKEWALK",
+        "before": {
+          "tweak": {
+            "tweak_id": "baseline",
+            "label": "Baseline AP Day (Unmodified)",
+            "direction": "none",
+            "complexity_cost": 0.0,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Run standard 4-encounter AP adventuring day as written."
+          },
+          "metrics": {
+            "tweak_id": "baseline",
+            "tweak_label": "Baseline AP Day (Unmodified)",
+            "n_trials": 8,
+            "seed": 202622,
+            "total_encounters_simulated": 32,
+            "win_rate": 1.0,
+            "encounter_win_rate": 1.0,
+            "tpk_rate": 0.0,
+            "cakewalk_rate": 0.4375,
+            "mean_hp_attrition_pct": 0.2111,
+            "mean_rounds": 6.78,
+            "spotlight_gini": 0.2183,
+            "damage_gini": 0.3474,
+            "spotlight_hogs": [
+              "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)"
+            ],
+            "sidelined_pcs": [
+              "Halfling Finesse Shadowblade (Unchained Rogue 12)"
+            ],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.2583,
+                "damage_share": 0.3456,
+                "total_damage": 5277,
+                "total_healing": 37,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 30,
+                "ko_count": 0,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.1027,
+                "damage_share": 0.137,
+                "total_damage": 2092,
+                "total_healing": 20,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 14,
+                "ko_count": 0,
+                "spotlight_status": "SIDELINED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.2486,
+                "damage_share": 0.0618,
+                "total_damage": 944,
+                "total_healing": 1363,
+                "control_support_actions": 50,
+                "control_hp_equiv": 2608,
+                "kills": 5,
+                "ko_count": 0,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+                "role": "tank",
+                "spotlight_share": 0.3905,
+                "damage_share": 0.4555,
+                "total_damage": 6955,
+                "total_healing": 337,
+                "control_support_actions": 11,
+                "control_hp_equiv": 700,
+                "kills": 28,
+                "ko_count": 0,
+                "spotlight_status": "SPOTLIGHT_HOG"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 12.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.2965,
+                "mean_rounds": 9.62
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.625,
+                "mean_hp_attrition_pct": 0.141,
+                "mean_rounds": 5.25
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.2064,
+                "mean_rounds": 6.62
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 13.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.2004,
+                "mean_rounds": 5.62
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 0.235,
+          "in_target_zone": false,
+          "violations": [
+            "win_rate 1.00 > 0.95",
+            "cakewalk_rate 0.44 > 0.35"
+          ]
+        },
+        "after": {
+          "tweak": {
+            "tweak_id": "template_giant",
+            "label": "Apply Giant (Quick) Template to Frontliners",
+            "direction": "escalate",
+            "complexity_cost": 1.4,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "Giant (Quick)",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Apply the Giant (Quick) simple template (+1 size step, reach, Str/Con boost) to lead bruisers and bosses."
+          },
+          "metrics": {
+            "tweak_id": "template_giant",
+            "tweak_label": "Apply Giant (Quick) Template to Frontliners",
+            "n_trials": 8,
+            "seed": 202622,
+            "total_encounters_simulated": 32,
+            "win_rate": 0.75,
+            "encounter_win_rate": 0.9375,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.3125,
+            "mean_hp_attrition_pct": 0.3376,
+            "mean_rounds": 7.94,
+            "spotlight_gini": 0.1804,
+            "damage_gini": 0.3463,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.2391,
+                "damage_share": 0.3306,
+                "total_damage": 5632,
+                "total_healing": 33,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 31,
+                "ko_count": 3,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.139,
+                "damage_share": 0.1852,
+                "total_damage": 3155,
+                "total_healing": 60,
+                "control_support_actions": 1,
+                "control_hp_equiv": 73,
+                "kills": 13,
+                "ko_count": 4,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.244,
+                "damage_share": 0.0355,
+                "total_damage": 605,
+                "total_healing": 1877,
+                "control_support_actions": 50,
+                "control_hp_equiv": 3022,
+                "kills": 2,
+                "ko_count": 1,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+                "role": "tank",
+                "spotlight_share": 0.3779,
+                "damage_share": 0.4488,
+                "total_damage": 7646,
+                "total_healing": 413,
+                "control_support_actions": 12,
+                "control_hp_equiv": 839,
+                "kills": 29,
+                "ko_count": 2,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 12.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.5,
+                "mean_hp_attrition_pct": 0.2196,
+                "mean_rounds": 7.25
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.3144,
+                "mean_rounds": 10.12
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.25,
+                "mean_hp_attrition_pct": 0.3635,
+                "mean_rounds": 8.62
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 13.5,
+                "fights_reached": 8,
+                "win_rate": 0.75,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.4528,
+                "mean_rounds": 5.75
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 0.0,
+          "in_target_zone": true,
+          "violations": []
+        },
+        "improvement_summary": {
+          "tweak_applied": true,
+          "selected_tweak_id": "template_giant",
+          "selected_tweak_label": "Apply Giant (Quick) Template to Frontliners",
+          "gm_instructions": "Apply the Giant (Quick) simple template (+1 size step, reach, Str/Con boost) to lead bruisers and bosses.",
+          "zone_distance_delta": -0.235,
+          "win_rate_delta": -0.25,
+          "tpk_rate_delta": 0.25,
+          "cakewalk_rate_delta": -0.125,
+          "mean_hp_attrition_delta": 0.1265,
+          "spotlight_gini_delta": -0.0379,
+          "candidates_evaluated_count": 4
+        },
+        "candidates_tested": [
+          {
+            "tweak_id": "reinforce_early_rooms_mook",
+            "label": "Reinforce Early Rooms (+1 AP Mook in Scout & Bruiser Rooms)",
+            "complexity_cost": 0.9,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.25,
+            "mean_hp_attrition_pct": 0.387,
+            "spotlight_gini": 0.1974,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "add_1_mook",
+            "label": "Add +1 AP-Themed Mook",
+            "complexity_cost": 1.0,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.1786,
+            "mean_hp_attrition_pct": 0.3862,
+            "spotlight_gini": 0.19,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "template_advanced",
+            "label": "Apply Advanced (+2) Template to Leaders",
+            "complexity_cost": 1.2,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.2143,
+            "mean_hp_attrition_pct": 0.3838,
+            "spotlight_gini": 0.1488,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "template_giant",
+            "label": "Apply Giant (Quick) Template to Frontliners",
+            "complexity_cost": 1.4,
+            "win_rate": 0.75,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.3125,
+            "mean_hp_attrition_pct": 0.3376,
+            "spotlight_gini": 0.1804,
+            "zone_distance": 0.0,
+            "in_target_zone": true,
+            "violations": []
+          }
+        ],
+        "spotlight_equalization_tips": [
+          "Carry spotlight concentration detected (composite Gini 0.180, damage Gini 0.346): Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11) drives disproportionate encounter output. Add split-arena secondary objectives (disrupting a ritual, disabling a haunt, or holding a flanking choke) so one carry cannot solve every threat alone.",
+          "Deploy targeted anti-carry counterplay rather than global stat inflation: pair bosses with a Dispel Magic caster (stripping Barkskin/Strong Jaw/Haste) or terrain/elevation barriers instead of boosting global monster AC/DCs that punish non-carry PCs.",
+          "Protect repeat-KO target (Halfling Finesse Shadowblade (Unchained Rogue 12), 4 KOs across 8 trials): telegraph Strange Aeons save/ambush hazards and seed tactical cover or a single-use ward scroll."
+        ]
+      }
+    },
+    {
+      "scenario_id": "scenario_c_creative_illusionist_skull_shackles",
+      "title": "Scenario C: Creative Illusionist Party vs Skull & Shackles",
+      "report": {
+        "schema_version": "pf1_gm_encounter_tuner_v1",
+        "original_book_verified": false,
+        "ap_key": "skull_shackles",
+        "ap_name": "Skull & Shackles",
+        "target_zone": {
+          "win_rate_min": 0.7,
+          "win_rate_max": 0.95,
+          "cakewalk_rate_max": 0.35,
+          "tpk_rate_max": 0.25,
+          "mean_hp_attrition_min": 0.2,
+          "mean_hp_attrition_max": 0.7,
+          "spotlight_gini_max": 0.35
+        },
+        "party": {
+          "party_name": "Creative Illusionist-4 (Standard Fighter, Reach Cleric, Unchained Rogue, Custom Gnome Illusionist)",
+          "party_size": 4,
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "ruleset": "paizo_1pp",
+          "role_pillars_covered": [
+            "frontliner",
+            "support",
+            "controller"
+          ],
+          "role_balance_score": 0.75,
+          "companion_count": 0,
+          "original_book_verified": false,
+          "members": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Weapon Master (Fighter 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_01_fighter_greatsword_2h",
+              "class_summary": "Fighter 12",
+              "role": "frontliner",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 142,
+              "ac": 28,
+              "touch_ac": 14,
+              "fort": 15,
+              "ref": 9,
+              "will": 11,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 1,
+              "label": "Reach Battle-Buffer (Cleric 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_25_cleric_reach_buffer",
+              "class_summary": "Cleric 12",
+              "role": "support",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 94,
+              "ac": 26,
+              "touch_ac": 15,
+              "fort": 13,
+              "ref": 10,
+              "will": 18,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 2,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_10_urogue_twf_finesse",
+              "class_summary": "Unchained Rogue 12",
+              "role": "flanker",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 117,
+              "ac": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "init_mod": 11,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 3,
+              "label": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "source_kind": "verified_build",
+              "source_id": "custom_01_gnome_illusionist_tactician",
+              "class_summary": "Wizard 12",
+              "role": "controller",
+              "tier": "custom_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 92,
+              "ac": 16,
+              "touch_ac": 16,
+              "fort": 11,
+              "ref": 10,
+              "will": 12,
+              "init_mod": 2,
+              "sr_pen": 0
+            }
+          ]
+        },
+        "ap_threat_audit": {
+          "ap_key": "skull_shackles",
+          "ap_name": "Skull & Shackles",
+          "party_level": 12,
+          "effective_apl": 12.0,
+          "bestiary_cr_band": "CR 9-12",
+          "ap_offense_benchmarks": {
+            "cr_window": [
+              9.0,
+              15.0
+            ],
+            "empirical_statblocks_scanned": 186,
+            "empirical_band_statblocks": 55,
+            "attack_bonus_mean": 15.84,
+            "touch_attack_mean": 19.5,
+            "fort_dc_mean": 22.22,
+            "ref_dc_mean": 22.15,
+            "will_dc_mean": 19.76,
+            "band_enemy_ac_mean": 24.69,
+            "band_enemy_touch_ac_mean": 13.24,
+            "band_enemy_sr_mean": 22.33,
+            "sr_prevalence": 0.0591,
+            "biome_tags": [
+              "humanoid",
+              "magical beast",
+              "undead",
+              "outsider"
+            ],
+            "top_trigger_deltas_vs_baseline": [
+              {
+                "trigger": "sr",
+                "ap_prevalence": 0.0591,
+                "baseline_prevalence": 0.2966,
+                "delta_percentage_points": -23.75,
+                "relative_ratio": 0.199
+              },
+              {
+                "trigger": "grab_paralyze",
+                "ap_prevalence": 0.2151,
+                "baseline_prevalence": 0.376,
+                "delta_percentage_points": -16.09,
+                "relative_ratio": 0.572
+              },
+              {
+                "trigger": "fear",
+                "ap_prevalence": 0.0215,
+                "baseline_prevalence": 0.128,
+                "delta_percentage_points": -10.65,
+                "relative_ratio": 0.168
+              },
+              {
+                "trigger": "evil_aligned",
+                "ap_prevalence": 0.4785,
+                "baseline_prevalence": 0.3846,
+                "delta_percentage_points": 9.39,
+                "relative_ratio": 1.244
+              },
+              {
+                "trigger": "compulsion_or_summon",
+                "ap_prevalence": 0.1559,
+                "baseline_prevalence": 0.2286,
+                "delta_percentage_points": -7.27,
+                "relative_ratio": 0.682
+              }
+            ]
+          },
+          "member_audits": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Weapon Master (Fighter 12)",
+              "role": "frontliner",
+              "hp": 142,
+              "ac_effective": 28,
+              "touch_ac": 14,
+              "fort": 15,
+              "ref": 9,
+              "will": 11,
+              "fort_fail_rate": 0.311,
+              "ref_fail_rate": 0.625,
+              "will_fail_rate": 0.395,
+              "primary_ac_hit_rate": 0.446,
+              "touch_ac_hit_rate": 0.925,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Greatsword Weapon Master (Fighter 12)",
+                  "fail_rate": 0.625,
+                  "message": "Greatsword Weapon Master (Fighter 12) fails 62% of Skull & Shackles Ref saves (Ref +9 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Greatsword Weapon Master (Fighter 12)",
+                  "hit_rate": 0.925,
+                  "message": "Greatsword Weapon Master (Fighter 12) faces 92% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 14 vs AP mean touch +19.5; incorporeal 3.2%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 1,
+              "label": "Reach Battle-Buffer (Cleric 12)",
+              "role": "support",
+              "hp": 94,
+              "ac_effective": 26,
+              "touch_ac": 15,
+              "fort": 13,
+              "ref": 10,
+              "will": 18,
+              "fort_fail_rate": 0.411,
+              "ref_fail_rate": 0.575,
+              "will_fail_rate": 0.095,
+              "primary_ac_hit_rate": 0.538,
+              "touch_ac_hit_rate": 0.92,
+              "sr_bypass_rate": 0.533,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "fail_rate": 0.575,
+                  "message": "Reach Battle-Buffer (Cleric 12) fails 57% of Skull & Shackles Ref saves (Ref +10 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Reach Battle-Buffer (Cleric 12)",
+                  "hit_rate": 0.92,
+                  "message": "Reach Battle-Buffer (Cleric 12) faces 92% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 15 vs AP mean touch +19.5; incorporeal 3.2%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 2,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "role": "flanker",
+              "hp": 117,
+              "ac_effective": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "fort_fail_rate": 0.361,
+              "ref_fail_rate": 0.085,
+              "will_fail_rate": 0.245,
+              "primary_ac_hit_rate": 0.492,
+              "touch_ac_hit_rate": 0.88,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                  "hit_rate": 0.88,
+                  "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 88% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 19 vs AP mean touch +19.5; incorporeal 3.2%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 3,
+              "label": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "role": "controller",
+              "hp": 92,
+              "ac_effective": 20,
+              "touch_ac": 16,
+              "fort": 11,
+              "ref": 10,
+              "will": 12,
+              "fort_fail_rate": 0.511,
+              "ref_fail_rate": 0.575,
+              "will_fail_rate": 0.345,
+              "primary_ac_hit_rate": 0.797,
+              "touch_ac_hit_rate": 0.91,
+              "sr_bypass_rate": 0.533,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "fort_save",
+                  "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                  "fail_rate": 0.511,
+                  "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) fails 51% of Skull & Shackles Fort saves (Fort +11 vs AP CR-band mean DC 22.2; energy_drain/death 5%, grab/paralyze 22%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                  "fail_rate": 0.575,
+                  "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) fails 57% of Skull & Shackles Ref saves (Ref +10 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                  "hit_rate": 0.797,
+                  "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) is hit on 80% of Skull & Shackles primary attacks (eff. AC 20 vs AP CR-band mean attack +15.8)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                  "hit_rate": 0.91,
+                  "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) faces 91% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 16 vs AP mean touch +19.5; incorporeal 3.2%)."
+                }
+              ]
+            }
+          ],
+          "weak_link_flags": [
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Greatsword Weapon Master (Fighter 12)",
+              "fail_rate": 0.625,
+              "message": "Greatsword Weapon Master (Fighter 12) fails 62% of Skull & Shackles Ref saves (Ref +9 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "fail_rate": 0.575,
+              "message": "Reach Battle-Buffer (Cleric 12) fails 57% of Skull & Shackles Ref saves (Ref +10 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "fail_rate": 0.575,
+              "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) fails 57% of Skull & Shackles Ref saves (Ref +10 vs AP CR-band mean DC 22.1; fire/AoE 4%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Greatsword Weapon Master (Fighter 12)",
+              "hit_rate": 0.925,
+              "message": "Greatsword Weapon Master (Fighter 12) faces 92% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 14 vs AP mean touch +19.5; incorporeal 3.2%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "hit_rate": 0.88,
+              "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 88% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 19 vs AP mean touch +19.5; incorporeal 3.2%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Reach Battle-Buffer (Cleric 12)",
+              "hit_rate": 0.92,
+              "message": "Reach Battle-Buffer (Cleric 12) faces 92% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 15 vs AP mean touch +19.5; incorporeal 3.2%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "hit_rate": 0.91,
+              "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) faces 91% hit rate against Skull & Shackles touch/incorporeal attacks (Touch AC 16 vs AP mean touch +19.5; incorporeal 3.2%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "fort_save",
+              "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "fail_rate": 0.511,
+              "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) fails 51% of Skull & Shackles Fort saves (Fort +11 vs AP CR-band mean DC 22.2; energy_drain/death 5%, grab/paralyze 22%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+              "hit_rate": 0.797,
+              "message": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12) is hit on 80% of Skull & Shackles primary attacks (eff. AC 20 vs AP CR-band mean attack +15.8)."
+            }
+          ],
+          "high_risk_flag_count": 7,
+          "campaign_advisories": [
+            "Skull & Shackles has elevated invisibility (25.3% of statblocks); ensure See Invisibility, Glitterdust, or Blindsense coverage."
+          ],
+          "original_book_verified": false
+        },
+        "diagnosis": "TOO_LETHAL_TPK_RISK",
+        "before": {
+          "tweak": {
+            "tweak_id": "baseline",
+            "label": "Baseline AP Day (Unmodified)",
+            "direction": "none",
+            "complexity_cost": 0.0,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Run standard 4-encounter AP adventuring day as written."
+          },
+          "metrics": {
+            "tweak_id": "baseline",
+            "tweak_label": "Baseline AP Day (Unmodified)",
+            "n_trials": 8,
+            "seed": 202633,
+            "total_encounters_simulated": 25,
+            "win_rate": 0.375,
+            "encounter_win_rate": 0.8,
+            "tpk_rate": 0.625,
+            "cakewalk_rate": 0.12,
+            "mean_hp_attrition_pct": 0.4971,
+            "mean_rounds": 8.6,
+            "spotlight_gini": 0.0914,
+            "damage_gini": 0.3472,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Weapon Master (Fighter 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.2903,
+                "damage_share": 0.486,
+                "total_damage": 5270,
+                "total_healing": 43,
+                "control_support_actions": 1,
+                "control_hp_equiv": 59,
+                "kills": 28,
+                "ko_count": 8,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Reach Battle-Buffer (Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.278,
+                "damage_share": 0.139,
+                "total_damage": 1507,
+                "total_healing": 1677,
+                "control_support_actions": 33,
+                "control_hp_equiv": 1716,
+                "kills": 9,
+                "ko_count": 7,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.1758,
+                "damage_share": 0.2987,
+                "total_damage": 3239,
+                "total_healing": 15,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 13,
+                "ko_count": 5,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.2559,
+                "damage_share": 0.0764,
+                "total_damage": 828,
+                "total_healing": 37,
+                "control_support_actions": 70,
+                "control_hp_equiv": 3871,
+                "kills": 3,
+                "ko_count": 5,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 12.0,
+                "fights_reached": 8,
+                "win_rate": 0.875,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.4357,
+                "mean_rounds": 7.62
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 12.5,
+                "fights_reached": 7,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.1429,
+                "mean_hp_attrition_pct": 0.322,
+                "mean_rounds": 7.71
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 12.5,
+                "fights_reached": 7,
+                "win_rate": 0.4286,
+                "cakewalk_rate": 0.1429,
+                "mean_hp_attrition_pct": 0.7069,
+                "mean_rounds": 9.14
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 13.5,
+                "fights_reached": 3,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.5798,
+                "mean_rounds": 12.0
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 1.9375,
+          "in_target_zone": false,
+          "violations": [
+            "win_rate 0.38 < 0.70",
+            "tpk_rate 0.62 > 0.25"
+          ]
+        },
+        "after": {
+          "tweak": {
+            "tweak_id": "remove_1_minion",
+            "label": "Remove -1 Minion per Multi-Foe Room",
+            "direction": "dial_back",
+            "complexity_cost": 1.2,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": -1,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Remove 1 supporting minion from multi-enemy rooms to reduce incoming flanking and focus-fire spikes."
+          },
+          "metrics": {
+            "tweak_id": "remove_1_minion",
+            "tweak_label": "Remove -1 Minion per Multi-Foe Room",
+            "n_trials": 8,
+            "seed": 202633,
+            "total_encounters_simulated": 32,
+            "win_rate": 0.75,
+            "encounter_win_rate": 0.9375,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.1875,
+            "mean_hp_attrition_pct": 0.3729,
+            "mean_rounds": 5.12,
+            "spotlight_gini": 0.1115,
+            "damage_gini": 0.4126,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Weapon Master (Fighter 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.2735,
+                "damage_share": 0.5301,
+                "total_damage": 5059,
+                "total_healing": 58,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 29,
+                "ko_count": 5,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Reach Battle-Buffer (Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.3054,
+                "damage_share": 0.1194,
+                "total_damage": 1139,
+                "total_healing": 1857,
+                "control_support_actions": 44,
+                "control_hp_equiv": 2450,
+                "kills": 6,
+                "ko_count": 4,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.1614,
+                "damage_share": 0.3078,
+                "total_damage": 2937,
+                "total_healing": 76,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 11,
+                "ko_count": 4,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Smoke & Shadow Tactician (Gnome Illusionist Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.2597,
+                "damage_share": 0.0428,
+                "total_damage": 408,
+                "total_healing": 36,
+                "control_support_actions": 75,
+                "control_hp_equiv": 4418,
+                "kills": 5,
+                "ko_count": 2,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 12.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.2003,
+                "mean_rounds": 3.62
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.2331,
+                "mean_rounds": 3.5
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 12.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.6463,
+                "mean_rounds": 8.12
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 13.5,
+                "fights_reached": 8,
+                "win_rate": 0.75,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.4118,
+                "mean_rounds": 5.25
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 0.0,
+          "in_target_zone": true,
+          "violations": []
+        },
+        "improvement_summary": {
+          "tweak_applied": true,
+          "selected_tweak_id": "remove_1_minion",
+          "selected_tweak_label": "Remove -1 Minion per Multi-Foe Room",
+          "gm_instructions": "Remove 1 supporting minion from multi-enemy rooms to reduce incoming flanking and focus-fire spikes.",
+          "zone_distance_delta": -1.9375,
+          "win_rate_delta": 0.375,
+          "tpk_rate_delta": -0.375,
+          "cakewalk_rate_delta": 0.0675,
+          "mean_hp_attrition_delta": -0.1242,
+          "spotlight_gini_delta": 0.0201,
+          "candidates_evaluated_count": 2
+        },
+        "candidates_tested": [
+          {
+            "tweak_id": "midday_rest_scroll_cache",
+            "label": "Add Mid-Day Rest & Scroll/Potion Cache",
+            "complexity_cost": 1.0,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.1724,
+            "mean_hp_attrition_pct": 0.4957,
+            "spotlight_gini": 0.1074,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "remove_1_minion",
+            "label": "Remove -1 Minion per Multi-Foe Room",
+            "complexity_cost": 1.2,
+            "win_rate": 0.75,
+            "tpk_rate": 0.25,
+            "cakewalk_rate": 0.1875,
+            "mean_hp_attrition_pct": 0.3729,
+            "spotlight_gini": 0.1115,
+            "zone_distance": 0.0,
+            "in_target_zone": true,
+            "violations": []
+          }
+        ],
+        "spotlight_equalization_tips": [
+          "Carry spotlight concentration detected (composite Gini 0.112, damage Gini 0.413): Greatsword Weapon Master (Fighter 12) drives disproportionate encounter output. Add split-arena secondary objectives (disrupting a ritual, disabling a haunt, or holding a flanking choke) so one carry cannot solve every threat alone.",
+          "Deploy targeted anti-carry counterplay rather than global stat inflation: pair bosses with a Dispel Magic caster (stripping Barkskin/Strong Jaw/Haste) or terrain/elevation barriers instead of boosting global monster AC/DCs that punish non-carry PCs.",
+          "Protect repeat-KO target (Greatsword Weapon Master (Fighter 12), 5 KOs across 8 trials): telegraph Skull & Shackles save/ambush hazards and seed tactical cover or a single-use ward scroll."
+        ]
+      }
+    },
+    {
+      "scenario_id": "scenario_d_large_6pc_tyrants_grasp",
+      "title": "Scenario D: Large 6-PC Table vs Tyrant's Grasp",
+      "report": {
+        "schema_version": "pf1_gm_encounter_tuner_v1",
+        "original_book_verified": false,
+        "ap_key": "tyrants_grasp",
+        "ap_name": "Tyrant's Grasp",
+        "target_zone": {
+          "win_rate_min": 0.7,
+          "win_rate_max": 0.95,
+          "cakewalk_rate_max": 0.35,
+          "tpk_rate_max": 0.25,
+          "mean_hp_attrition_min": 0.2,
+          "mean_hp_attrition_max": 0.7,
+          "spotlight_gini_max": 0.35
+        },
+        "party": {
+          "party_name": "Large Balanced-6 (Paladin, Barbarian, Unchained Rogue, Pure Archer Ranger, Channel Cleric, Conjurer Wizard)",
+          "party_size": 6,
+          "party_level": 12,
+          "effective_apl": 13.0,
+          "ruleset": "paizo_1pp",
+          "role_pillars_covered": [
+            "tank",
+            "frontliner",
+            "support",
+            "controller"
+          ],
+          "role_balance_score": 1.0,
+          "companion_count": 0,
+          "original_book_verified": false,
+          "members": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Smite Tank (Paladin 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_05_paladin_2h_smiter",
+              "class_summary": "Paladin 12",
+              "role": "tank",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 130,
+              "ac": 26,
+              "touch_ac": 12,
+              "fort": 18,
+              "ref": 11,
+              "will": 14,
+              "init_mod": 7,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 1,
+              "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_04_barbarian_invulnerable_rager",
+              "class_summary": "Barbarian 12",
+              "role": "frontliner",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 203,
+              "ac": 22,
+              "touch_ac": 12,
+              "fort": 22,
+              "ref": 11,
+              "will": 14,
+              "init_mod": 8,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 2,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_10_urogue_twf_finesse",
+              "class_summary": "Unchained Rogue 12",
+              "role": "flanker",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 117,
+              "ac": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "init_mod": 11,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 3,
+              "label": "Elven Longbow Turret (Ranger 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_08_ranger_pure_archer",
+              "class_summary": "Ranger 12",
+              "role": "ranged",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": false,
+              "is_caster": false,
+              "caster_level": 0,
+              "original_book_verified": false,
+              "hp": 118,
+              "ac": 28,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 18,
+              "will": 12,
+              "init_mod": 9,
+              "sr_pen": 0
+            },
+            {
+              "slot_idx": 4,
+              "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_26_cleric_caster_channeler",
+              "class_summary": "Cleric 12",
+              "role": "support",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 106,
+              "ac": 29,
+              "touch_ac": 13,
+              "fort": 14,
+              "ref": 9,
+              "will": 20,
+              "init_mod": 7,
+              "sr_pen": 2
+            },
+            {
+              "slot_idx": 5,
+              "label": "Conjurer Battlefield Controller (Wizard 12)",
+              "source_kind": "verified_build",
+              "source_id": "std_19_wizard_conjurer_controller",
+              "class_summary": "Wizard 12",
+              "role": "controller",
+              "tier": "standard_verified",
+              "level": 12,
+              "has_companion": false,
+              "bypasses_sr": true,
+              "has_dispel": true,
+              "is_caster": true,
+              "caster_level": 12,
+              "original_book_verified": false,
+              "hp": 104,
+              "ac": 15,
+              "touch_ac": 14,
+              "fort": 11,
+              "ref": 10,
+              "will": 13,
+              "init_mod": 9,
+              "sr_pen": 2
+            }
+          ]
+        },
+        "ap_threat_audit": {
+          "ap_key": "tyrants_grasp",
+          "ap_name": "Tyrant's Grasp",
+          "party_level": 12,
+          "effective_apl": 13.0,
+          "bestiary_cr_band": "CR 13-16",
+          "ap_offense_benchmarks": {
+            "cr_window": [
+              10.0,
+              16.0
+            ],
+            "empirical_statblocks_scanned": 140,
+            "empirical_band_statblocks": 61,
+            "attack_bonus_mean": 18.81,
+            "touch_attack_mean": 12.71,
+            "fort_dc_mean": 23.67,
+            "ref_dc_mean": 21.7,
+            "will_dc_mean": 20.75,
+            "band_enemy_ac_mean": 25.52,
+            "band_enemy_touch_ac_mean": 14.13,
+            "band_enemy_sr_mean": 24.16,
+            "sr_prevalence": 0.2143,
+            "biome_tags": [
+              "undead",
+              "humanoid",
+              "construct",
+              "outsider"
+            ],
+            "top_trigger_deltas_vs_baseline": [
+              {
+                "trigger": "evil_aligned",
+                "ap_prevalence": 0.6214,
+                "baseline_prevalence": 0.3846,
+                "delta_percentage_points": 23.68,
+                "relative_ratio": 1.616
+              },
+              {
+                "trigger": "energy_drain_death",
+                "ap_prevalence": 0.2643,
+                "baseline_prevalence": 0.1171,
+                "delta_percentage_points": 14.72,
+                "relative_ratio": 2.257
+              },
+              {
+                "trigger": "invisibility",
+                "ap_prevalence": 0.3143,
+                "baseline_prevalence": 0.2069,
+                "delta_percentage_points": 10.74,
+                "relative_ratio": 1.519
+              },
+              {
+                "trigger": "grab_paralyze",
+                "ap_prevalence": 0.2714,
+                "baseline_prevalence": 0.376,
+                "delta_percentage_points": -10.46,
+                "relative_ratio": 0.722
+              },
+              {
+                "trigger": "sr",
+                "ap_prevalence": 0.2143,
+                "baseline_prevalence": 0.2966,
+                "delta_percentage_points": -8.23,
+                "relative_ratio": 0.723
+              }
+            ]
+          },
+          "member_audits": [
+            {
+              "slot_idx": 0,
+              "label": "Greatsword Smite Tank (Paladin 12)",
+              "role": "tank",
+              "hp": 130,
+              "ac_effective": 26,
+              "touch_ac": 12,
+              "fort": 18,
+              "ref": 11,
+              "will": 14,
+              "fort_fail_rate": 0.239,
+              "ref_fail_rate": 0.485,
+              "will_fail_rate": 0.283,
+              "primary_ac_hit_rate": 0.673,
+              "touch_ac_hit_rate": 0.9,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Greatsword Smite Tank (Paladin 12)",
+                  "fail_rate": 0.485,
+                  "message": "Greatsword Smite Tank (Paladin 12) fails 48% of Tyrant's Grasp Ref saves (Ref +11 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Greatsword Smite Tank (Paladin 12)",
+                  "hit_rate": 0.673,
+                  "message": "Greatsword Smite Tank (Paladin 12) is hit on 67% of Tyrant's Grasp primary attacks (eff. AC 26 vs AP CR-band mean attack +18.8)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Greatsword Smite Tank (Paladin 12)",
+                  "hit_rate": 0.9,
+                  "message": "Greatsword Smite Tank (Paladin 12) faces 90% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 12 vs AP mean touch +12.7; incorporeal 8.6%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 1,
+              "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "role": "frontliner",
+              "hp": 203,
+              "ac_effective": 22,
+              "touch_ac": 12,
+              "fort": 22,
+              "ref": 11,
+              "will": 14,
+              "fort_fail_rate": 0.078,
+              "ref_fail_rate": 0.485,
+              "will_fail_rate": 0.283,
+              "primary_ac_hit_rate": 0.816,
+              "touch_ac_hit_rate": 0.9,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "fail_rate": 0.485,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) fails 48% of Tyrant's Grasp Ref saves (Ref +11 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "full_ac",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "hit_rate": 0.816,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) is hit on 82% of Tyrant's Grasp primary attacks (eff. AC 22 vs AP CR-band mean attack +18.8)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                  "hit_rate": 0.9,
+                  "message": "Half-Orc Invulnerable Rager (Barbarian 12) faces 90% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 12 vs AP mean touch +12.7; incorporeal 8.6%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 2,
+              "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "role": "flanker",
+              "hp": 117,
+              "ac_effective": 27,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 20,
+              "will": 14,
+              "fort_fail_rate": 0.433,
+              "ref_fail_rate": 0.08,
+              "will_fail_rate": 0.283,
+              "primary_ac_hit_rate": 0.63,
+              "touch_ac_hit_rate": 0.725,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                  "hit_rate": 0.63,
+                  "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) is hit on 63% of Tyrant's Grasp primary attacks (eff. AC 27 vs AP CR-band mean attack +18.8)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                  "hit_rate": 0.725,
+                  "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 72% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 19 vs AP mean touch +12.7; incorporeal 8.6%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 3,
+              "label": "Elven Longbow Turret (Ranger 12)",
+              "role": "ranged",
+              "hp": 118,
+              "ac_effective": 28,
+              "touch_ac": 19,
+              "fort": 14,
+              "ref": 18,
+              "will": 12,
+              "fort_fail_rate": 0.433,
+              "ref_fail_rate": 0.14,
+              "will_fail_rate": 0.383,
+              "primary_ac_hit_rate": 0.586,
+              "touch_ac_hit_rate": 0.725,
+              "sr_bypass_rate": null,
+              "flags": [
+                {
+                  "severity": "MODERATE",
+                  "vector": "touch_ac",
+                  "member": "Elven Longbow Turret (Ranger 12)",
+                  "hit_rate": 0.725,
+                  "message": "Elven Longbow Turret (Ranger 12) faces 72% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 19 vs AP mean touch +12.7; incorporeal 8.6%)."
+                }
+              ]
+            },
+            {
+              "slot_idx": 4,
+              "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "role": "support",
+              "hp": 106,
+              "ac_effective": 29,
+              "touch_ac": 13,
+              "fort": 14,
+              "ref": 9,
+              "will": 20,
+              "fort_fail_rate": 0.433,
+              "ref_fail_rate": 0.585,
+              "will_fail_rate": 0.061,
+              "primary_ac_hit_rate": 0.541,
+              "touch_ac_hit_rate": 0.886,
+              "sr_bypass_rate": 0.542,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "ref_save",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "fail_rate": 0.585,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) fails 59% of Tyrant's Grasp Ref saves (Ref +9 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "hit_rate": 0.886,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) faces 89% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 13 vs AP mean touch +12.7; incorporeal 8.6%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                  "bypass_rate": 0.542,
+                  "message": "Bastion Caster & Channeler (Dwarf Cleric 12) penetrates only 54% of Tyrant's Grasp Spell Resistance checks (CL+2 vs AP CR-band mean SR 24.2, SR in 21% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            },
+            {
+              "slot_idx": 5,
+              "label": "Conjurer Battlefield Controller (Wizard 12)",
+              "role": "controller",
+              "hp": 104,
+              "ac_effective": 19,
+              "touch_ac": 14,
+              "fort": 11,
+              "ref": 10,
+              "will": 13,
+              "fort_fail_rate": 0.583,
+              "ref_fail_rate": 0.535,
+              "will_fail_rate": 0.333,
+              "primary_ac_hit_rate": 0.887,
+              "touch_ac_hit_rate": 0.864,
+              "sr_bypass_rate": 0.542,
+              "flags": [
+                {
+                  "severity": "HIGH",
+                  "vector": "fort_save",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "fail_rate": 0.583,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) fails 58% of Tyrant's Grasp Fort saves (Fort +11 vs AP CR-band mean DC 23.7; energy_drain/death 26%, grab/paralyze 27%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "ref_save",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "fail_rate": 0.535,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) fails 54% of Tyrant's Grasp Ref saves (Ref +10 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "full_ac",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "hit_rate": 0.887,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) is hit on 89% of Tyrant's Grasp primary attacks (eff. AC 19 vs AP CR-band mean attack +18.8)."
+                },
+                {
+                  "severity": "HIGH",
+                  "vector": "touch_ac",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "hit_rate": 0.864,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) faces 86% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 14 vs AP mean touch +12.7; incorporeal 8.6%)."
+                },
+                {
+                  "severity": "MODERATE",
+                  "vector": "sr_bypass",
+                  "member": "Conjurer Battlefield Controller (Wizard 12)",
+                  "bypass_rate": 0.542,
+                  "message": "Conjurer Battlefield Controller (Wizard 12) penetrates only 54% of Tyrant's Grasp Spell Resistance checks (CL+2 vs AP CR-band mean SR 24.2, SR in 21% of statblocks). Mitigated by SR-ignoring spells."
+                }
+              ]
+            }
+          ],
+          "weak_link_flags": [
+            {
+              "severity": "HIGH",
+              "vector": "fort_save",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "fail_rate": 0.583,
+              "message": "Conjurer Battlefield Controller (Wizard 12) fails 58% of Tyrant's Grasp Fort saves (Fort +11 vs AP CR-band mean DC 23.7; energy_drain/death 26%, grab/paralyze 27%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "full_ac",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "hit_rate": 0.816,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) is hit on 82% of Tyrant's Grasp primary attacks (eff. AC 22 vs AP CR-band mean attack +18.8)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "ref_save",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "fail_rate": 0.585,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) fails 59% of Tyrant's Grasp Ref saves (Ref +9 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "hit_rate": 0.886,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) faces 89% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 13 vs AP mean touch +12.7; incorporeal 8.6%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "hit_rate": 0.864,
+              "message": "Conjurer Battlefield Controller (Wizard 12) faces 86% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 14 vs AP mean touch +12.7; incorporeal 8.6%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Greatsword Smite Tank (Paladin 12)",
+              "hit_rate": 0.9,
+              "message": "Greatsword Smite Tank (Paladin 12) faces 90% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 12 vs AP mean touch +12.7; incorporeal 8.6%)."
+            },
+            {
+              "severity": "HIGH",
+              "vector": "touch_ac",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "hit_rate": 0.9,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) faces 90% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 12 vs AP mean touch +12.7; incorporeal 8.6%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "hit_rate": 0.887,
+              "message": "Conjurer Battlefield Controller (Wizard 12) is hit on 89% of Tyrant's Grasp primary attacks (eff. AC 19 vs AP CR-band mean attack +18.8)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Greatsword Smite Tank (Paladin 12)",
+              "hit_rate": 0.673,
+              "message": "Greatsword Smite Tank (Paladin 12) is hit on 67% of Tyrant's Grasp primary attacks (eff. AC 26 vs AP CR-band mean attack +18.8)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "full_ac",
+              "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "hit_rate": 0.63,
+              "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) is hit on 63% of Tyrant's Grasp primary attacks (eff. AC 27 vs AP CR-band mean attack +18.8)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "fail_rate": 0.535,
+              "message": "Conjurer Battlefield Controller (Wizard 12) fails 54% of Tyrant's Grasp Ref saves (Ref +10 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Greatsword Smite Tank (Paladin 12)",
+              "fail_rate": 0.485,
+              "message": "Greatsword Smite Tank (Paladin 12) fails 48% of Tyrant's Grasp Ref saves (Ref +11 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "ref_save",
+              "member": "Half-Orc Invulnerable Rager (Barbarian 12)",
+              "fail_rate": 0.485,
+              "message": "Half-Orc Invulnerable Rager (Barbarian 12) fails 48% of Tyrant's Grasp Ref saves (Ref +11 vs AP CR-band mean DC 21.7; fire/AoE 6%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+              "bypass_rate": 0.542,
+              "message": "Bastion Caster & Channeler (Dwarf Cleric 12) penetrates only 54% of Tyrant's Grasp Spell Resistance checks (CL+2 vs AP CR-band mean SR 24.2, SR in 21% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "sr_bypass",
+              "member": "Conjurer Battlefield Controller (Wizard 12)",
+              "bypass_rate": 0.542,
+              "message": "Conjurer Battlefield Controller (Wizard 12) penetrates only 54% of Tyrant's Grasp Spell Resistance checks (CL+2 vs AP CR-band mean SR 24.2, SR in 21% of statblocks). Mitigated by SR-ignoring spells."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Elven Longbow Turret (Ranger 12)",
+              "hit_rate": 0.725,
+              "message": "Elven Longbow Turret (Ranger 12) faces 72% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 19 vs AP mean touch +12.7; incorporeal 8.6%)."
+            },
+            {
+              "severity": "MODERATE",
+              "vector": "touch_ac",
+              "member": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+              "hit_rate": 0.725,
+              "message": "Halfling Finesse Shadowblade (Unchained Rogue 12) faces 72% hit rate against Tyrant's Grasp touch/incorporeal attacks (Touch AC 19 vs AP mean touch +12.7; incorporeal 8.6%)."
+            }
+          ],
+          "high_risk_flag_count": 7,
+          "campaign_advisories": [
+            "Tyrant's Grasp has elevated invisibility (31.4% of statblocks); ensure See Invisibility, Glitterdust, or Blindsense coverage.",
+            "Tyrant's Grasp has heavy energy drain / death effects (26.4% of statblocks); prepare Death Ward and Restoration scrolls.",
+            "Tyrant's Grasp features elevated incorporeal enemies (8.6% of statblocks); verify magic/ghost-touch weapons and Force effects."
+          ],
+          "original_book_verified": false
+        },
+        "diagnosis": "TOO_LETHAL_TPK_RISK",
+        "before": {
+          "tweak": {
+            "tweak_id": "baseline",
+            "label": "Baseline AP Day (Unmodified)",
+            "direction": "none",
+            "complexity_cost": 0.0,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": 0,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Run standard 4-encounter AP adventuring day as written."
+          },
+          "metrics": {
+            "tweak_id": "baseline",
+            "tweak_label": "Baseline AP Day (Unmodified)",
+            "n_trials": 8,
+            "seed": 202644,
+            "total_encounters_simulated": 29,
+            "win_rate": 0.375,
+            "encounter_win_rate": 0.8276,
+            "tpk_rate": 0.625,
+            "cakewalk_rate": 0.069,
+            "mean_hp_attrition_pct": 0.4941,
+            "mean_rounds": 6.34,
+            "spotlight_gini": 0.225,
+            "damage_gini": 0.4434,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [
+              "Halfling Finesse Shadowblade (Unchained Rogue 12)"
+            ],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Smite Tank (Paladin 12)",
+                "role": "tank",
+                "spotlight_share": 0.1141,
+                "damage_share": 0.1551,
+                "total_damage": 2688,
+                "total_healing": 541,
+                "control_support_actions": 1,
+                "control_hp_equiv": 82,
+                "kills": 11,
+                "ko_count": 6,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.1718,
+                "damage_share": 0.2937,
+                "total_damage": 5090,
+                "total_healing": 18,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 36,
+                "ko_count": 5,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.0441,
+                "damage_share": 0.0687,
+                "total_damage": 1190,
+                "total_healing": 107,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 10,
+                "ko_count": 5,
+                "spotlight_status": "SIDELINED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Elven Longbow Turret (Ranger 12)",
+                "role": "ranged",
+                "spotlight_share": 0.2363,
+                "damage_share": 0.401,
+                "total_damage": 6949,
+                "total_healing": 0,
+                "control_support_actions": 1,
+                "control_hp_equiv": 78,
+                "kills": 29,
+                "ko_count": 5,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 4,
+                "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.2349,
+                "damage_share": 0.0336,
+                "total_damage": 583,
+                "total_healing": 3013,
+                "control_support_actions": 49,
+                "control_hp_equiv": 2939,
+                "kills": 1,
+                "ko_count": 4,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 5,
+                "label": "Conjurer Battlefield Controller (Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.1988,
+                "damage_share": 0.0479,
+                "total_damage": 831,
+                "total_healing": 16,
+                "control_support_actions": 82,
+                "control_hp_equiv": 5064,
+                "kills": 9,
+                "ko_count": 7,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 13.0,
+                "fights_reached": 8,
+                "win_rate": 0.875,
+                "cakewalk_rate": 0.25,
+                "mean_hp_attrition_pct": 0.3668,
+                "mean_rounds": 4.5
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 13.5,
+                "fights_reached": 7,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.2159,
+                "mean_rounds": 4.71
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 13.5,
+                "fights_reached": 7,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.5714,
+                "mean_rounds": 8.0
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 14.5,
+                "fights_reached": 7,
+                "win_rate": 0.4286,
+                "cakewalk_rate": 0.0,
+                "mean_hp_attrition_pct": 0.8402,
+                "mean_rounds": 8.43
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 1.9375,
+          "in_target_zone": false,
+          "violations": [
+            "win_rate 0.38 < 0.70",
+            "tpk_rate 0.62 > 0.25"
+          ]
+        },
+        "after": {
+          "tweak": {
+            "tweak_id": "remove_1_minion",
+            "label": "Remove -1 Minion per Multi-Foe Room",
+            "direction": "dial_back",
+            "complexity_cost": 1.2,
+            "cr_delta": 0.0,
+            "boss_cr_delta": 0.0,
+            "early_minion_delta": 0,
+            "minion_delta": -1,
+            "apply_template_name": "",
+            "strip_elite_templates": false,
+            "add_dispel_support_caster": false,
+            "midday_rest_and_scroll_cache": false,
+            "gm_instructions": "Remove 1 supporting minion from multi-enemy rooms to reduce incoming flanking and focus-fire spikes."
+          },
+          "metrics": {
+            "tweak_id": "remove_1_minion",
+            "tweak_label": "Remove -1 Minion per Multi-Foe Room",
+            "n_trials": 8,
+            "seed": 202644,
+            "total_encounters_simulated": 32,
+            "win_rate": 0.875,
+            "encounter_win_rate": 0.9688,
+            "tpk_rate": 0.125,
+            "cakewalk_rate": 0.3438,
+            "mean_hp_attrition_pct": 0.2399,
+            "mean_rounds": 4.97,
+            "spotlight_gini": 0.2082,
+            "damage_gini": 0.4022,
+            "spotlight_hogs": [],
+            "sidelined_pcs": [
+              "Halfling Finesse Shadowblade (Unchained Rogue 12)"
+            ],
+            "member_spotlight": [
+              {
+                "slot_idx": 0,
+                "label": "Greatsword Smite Tank (Paladin 12)",
+                "role": "tank",
+                "spotlight_share": 0.1214,
+                "damage_share": 0.1683,
+                "total_damage": 2553,
+                "total_healing": 632,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 16,
+                "ko_count": 2,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 1,
+                "label": "Half-Orc Invulnerable Rager (Barbarian 12)",
+                "role": "frontliner",
+                "spotlight_share": 0.1823,
+                "damage_share": 0.3207,
+                "total_damage": 4865,
+                "total_healing": 53,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 34,
+                "ko_count": 1,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 2,
+                "label": "Halfling Finesse Shadowblade (Unchained Rogue 12)",
+                "role": "flanker",
+                "spotlight_share": 0.0563,
+                "damage_share": 0.0897,
+                "total_damage": 1360,
+                "total_healing": 81,
+                "control_support_actions": 1,
+                "control_hp_equiv": 68,
+                "kills": 11,
+                "ko_count": 2,
+                "spotlight_status": "SIDELINED"
+              },
+              {
+                "slot_idx": 3,
+                "label": "Elven Longbow Turret (Ranger 12)",
+                "role": "ranged",
+                "spotlight_share": 0.191,
+                "damage_share": 0.3386,
+                "total_damage": 5136,
+                "total_healing": 21,
+                "control_support_actions": 0,
+                "control_hp_equiv": 0,
+                "kills": 14,
+                "ko_count": 2,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 4,
+                "label": "Bastion Caster & Channeler (Dwarf Cleric 12)",
+                "role": "support",
+                "spotlight_share": 0.1852,
+                "damage_share": 0.0363,
+                "total_damage": 550,
+                "total_healing": 1304,
+                "control_support_actions": 49,
+                "control_hp_equiv": 2956,
+                "kills": 5,
+                "ko_count": 1,
+                "spotlight_status": "BALANCED"
+              },
+              {
+                "slot_idx": 5,
+                "label": "Conjurer Battlefield Controller (Wizard 12)",
+                "role": "controller",
+                "spotlight_share": 0.2638,
+                "damage_share": 0.0465,
+                "total_damage": 705,
+                "total_healing": 20,
+                "control_support_actions": 95,
+                "control_hp_equiv": 6399,
+                "kills": 3,
+                "ko_count": 2,
+                "spotlight_status": "BALANCED"
+              }
+            ],
+            "per_encounter_slots": [
+              {
+                "slot": 1,
+                "title": "Scout / Skirmish",
+                "mean_cr": 13.0,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.625,
+                "mean_hp_attrition_pct": 0.1391,
+                "mean_rounds": 3.88
+              },
+              {
+                "slot": 2,
+                "title": "Bruiser Pack",
+                "mean_cr": 13.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.375,
+                "mean_hp_attrition_pct": 0.146,
+                "mean_rounds": 3.25
+              },
+              {
+                "slot": 3,
+                "title": "Caster / Dispel Ambush",
+                "mean_cr": 13.5,
+                "fights_reached": 8,
+                "win_rate": 1.0,
+                "cakewalk_rate": 0.125,
+                "mean_hp_attrition_pct": 0.28,
+                "mean_rounds": 5.38
+              },
+              {
+                "slot": 4,
+                "title": "Boss + Minions",
+                "mean_cr": 14.5,
+                "fights_reached": 8,
+                "win_rate": 0.875,
+                "cakewalk_rate": 0.25,
+                "mean_hp_attrition_pct": 0.3943,
+                "mean_rounds": 7.38
+              }
+            ],
+            "original_book_verified": false
+          },
+          "zone_distance": 0.0,
+          "in_target_zone": true,
+          "violations": []
+        },
+        "improvement_summary": {
+          "tweak_applied": true,
+          "selected_tweak_id": "remove_1_minion",
+          "selected_tweak_label": "Remove -1 Minion per Multi-Foe Room",
+          "gm_instructions": "Remove 1 supporting minion from multi-enemy rooms to reduce incoming flanking and focus-fire spikes.",
+          "zone_distance_delta": -1.9375,
+          "win_rate_delta": 0.5,
+          "tpk_rate_delta": -0.5,
+          "cakewalk_rate_delta": 0.2748,
+          "mean_hp_attrition_delta": -0.2542,
+          "spotlight_gini_delta": -0.0168,
+          "candidates_evaluated_count": 2
+        },
+        "candidates_tested": [
+          {
+            "tweak_id": "midday_rest_scroll_cache",
+            "label": "Add Mid-Day Rest & Scroll/Potion Cache",
+            "complexity_cost": 1.0,
+            "win_rate": 0.625,
+            "tpk_rate": 0.375,
+            "cakewalk_rate": 0.1034,
+            "mean_hp_attrition_pct": 0.4146,
+            "spotlight_gini": 0.2014,
+            "zone_distance": 0.5625,
+            "in_target_zone": false,
+            "violations": [
+              "win_rate 0.62 < 0.70",
+              "tpk_rate 0.38 > 0.25"
+            ]
+          },
+          {
+            "tweak_id": "remove_1_minion",
+            "label": "Remove -1 Minion per Multi-Foe Room",
+            "complexity_cost": 1.2,
+            "win_rate": 0.875,
+            "tpk_rate": 0.125,
+            "cakewalk_rate": 0.3438,
+            "mean_hp_attrition_pct": 0.2399,
+            "spotlight_gini": 0.2082,
+            "zone_distance": 0.0,
+            "in_target_zone": true,
+            "violations": []
+          }
+        ],
+        "spotlight_equalization_tips": [
+          "Elevate sidelined flanker (Halfling Finesse Shadowblade (Unchained Rogue 12)): include tight corridors, rear-line enemy casters, and non-ooze/non-elemental targets vulnerable to precision damage and flanking.",
+          "Protect repeat-KO target (Greatsword Smite Tank (Paladin 12), 2 KOs across 8 trials): telegraph Tyrant's Grasp save/ambush hazards and seed tactical cover or a single-use ward scroll."
+        ]
+      }
+    }
+  ]
+}
