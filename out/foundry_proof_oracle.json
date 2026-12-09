@@ -1,0 +1,2503 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-09T22:23:52Z",
+  "prover_commit": "0145552",
+  "original_book_verified": false,
+  "build_count": 10,
+  "negative_trap_count": 15,
+  "builds": [
+    {
+      "build_id": "alchemist12_fast_bombs_eitr",
+      "name": "Fast Bombs Touch-AC Nova (Alchemist 12, EitR 2021)",
+      "category": "player_viable",
+      "role": "Ranged Touch-AC Striker / AoE Controller",
+      "ruleset": "elephant_in_the_room_2021",
+      "foundry_ruleset": "eitr_2021",
+      "level": 12,
+      "race": "Human",
+      "alignment": "CN",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 10,
+        "dex": 16,
+        "con": 12,
+        "int": 18,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "int": 2
+      },
+      "level_up_bumps": {
+        "level_4": "dex",
+        "level_8": "int",
+        "level_12": "int"
+      },
+      "gear_ability_bonuses": {
+        "dex": 4,
+        "int": 6
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Reactionary",
+        "Indomitable Faith"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Precise Shot",
+          "purpose": "0 prerequisites under EitR 2021; eliminates -4 penalty throwing bombs into melee from Level 1"
+        },
+        {
+          "level": 1,
+          "feat": "Point-Blank Shot",
+          "purpose": "+1 attack/damage within 30 ft (requires Precise Shot in EitR 2021)"
+        },
+        {
+          "level": 3,
+          "feat": "Rapid Shot",
+          "purpose": "+1 bomb per full-attack at full BAB (-2 all attacks)"
+        },
+        {
+          "level": 5,
+          "feat": "Two-Weapon Fighting",
+          "purpose": "+1 off-hand bomb with Fast Bombs"
+        },
+        {
+          "level": 7,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to nova before enemy defenses come online"
+        },
+        {
+          "level": 9,
+          "feat": "Greater Two-Weapon Fighting",
+          "purpose": "Replaces removed Improved TWF at Dex 15, BAB +6 (+1 second off-hand bomb now, auto-scales to third off-hand at BAB +11)"
+        },
+        {
+          "level": 11,
+          "feat": "Extra Bombs",
+          "purpose": "+2 daily bombs (total 22/day at Int 26)"
+        }
+      ],
+      "skill_ranks": {
+        "Craft (alchemy)": 12,
+        "Perception": 12,
+        "Spellcraft": 12,
+        "Stealth": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +6",
+          "slot": "headband",
+          "cost_gp": 36000,
+          "ability_bonuses": {
+            "int": 6
+          },
+          "notes": "Raises Int to 26 (+8) for bomb damage, splash, DC, and daily pool"
+        },
+        {
+          "name": "Belt of Incredible Dexterity +4",
+          "slot": "belt",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "dex": 4
+          },
+          "notes": "Raises Dex to 21 (+5) for Touch AC accuracy and Reflex"
+        },
+        {
+          "name": "Boots of Speed",
+          "slot": "feet",
+          "cost_gp": 12000,
+          "notes": "10 rounds/day free-action Haste (+1 bomb, +1 attack/AC/Ref)"
+        },
+        {
+          "name": "+2 Mithral Chain Shirt",
+          "slot": "armor",
+          "cost_gp": 5100,
+          "base_enhancement": 2,
+          "armor_weight": "light",
+          "is_mithral": true,
+          "notes": "+6 AC, Max Dex +6, 0 ACP"
+        },
+        {
+          "name": "Cloak of Resistance +4",
+          "slot": "shoulders",
+          "cost_gp": 16000,
+          "notes": "+4 resistance to all saves"
+        },
+        {
+          "name": "Ring of Protection +2",
+          "slot": "ring",
+          "cost_gp": 8000,
+          "notes": "+2 deflection AC"
+        },
+        {
+          "name": "Amulet of Natural Armor +2",
+          "slot": "neck",
+          "cost_gp": 8000,
+          "notes": "+2 natural armor enhancement"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 10,
+          "dex": 17,
+          "con": 12,
+          "int": 20,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 10,
+          "dex": 21,
+          "con": 12,
+          "int": 26,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 0,
+          "dex": 5,
+          "con": 1,
+          "int": 8,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "cloak_resistance": 4,
+        "ring_deflection": 2,
+        "amulet_natural_armor": 2,
+        "divine_grace": 0,
+        "indomitable_faith": 1,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 17,
+          "will": 9
+        },
+        "total_cost_gp": 101100,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "alchemist12_fast_bombs_nova",
+      "name": "Fast Bombs Touch-AC Nova (Alchemist 12)",
+      "category": "player_viable",
+      "role": "Ranged Touch-AC Striker / AoE Controller",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "CN",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 10,
+        "dex": 16,
+        "con": 12,
+        "int": 18,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "int": 2
+      },
+      "level_up_bumps": {
+        "level_4": "dex",
+        "level_8": "int",
+        "level_12": "int"
+      },
+      "gear_ability_bonuses": {
+        "dex": 4,
+        "int": 6
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Reactionary",
+        "Indomitable Faith"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Point-Blank Shot",
+          "purpose": "+1 attack/damage within 30 ft and ranged prerequisite"
+        },
+        {
+          "level": 1,
+          "feat": "Precise Shot",
+          "purpose": "Eliminates -4 penalty throwing bombs into melee"
+        },
+        {
+          "level": 3,
+          "feat": "Rapid Shot",
+          "purpose": "+1 bomb per full-attack at full BAB (-2 all attacks)"
+        },
+        {
+          "level": 5,
+          "feat": "Two-Weapon Fighting",
+          "purpose": "+1 off-hand bomb with Fast Bombs"
+        },
+        {
+          "level": 7,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to nova before enemy defenses come online"
+        },
+        {
+          "level": 9,
+          "feat": "Improved Two-Weapon Fighting",
+          "purpose": "+1 second off-hand bomb (legally gated on BAB +6 at Alchemist 8 and Dex 17)"
+        },
+        {
+          "level": 11,
+          "feat": "Extra Bombs",
+          "purpose": "+2 daily bombs (total 22/day at Int 26)"
+        }
+      ],
+      "skill_ranks": {
+        "Craft (alchemy)": 12,
+        "Perception": 12,
+        "Spellcraft": 12,
+        "Stealth": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +6",
+          "slot": "headband",
+          "cost_gp": 36000,
+          "ability_bonuses": {
+            "int": 6
+          },
+          "notes": "Raises Int to 26 (+8) for bomb damage, splash, DC, and daily pool"
+        },
+        {
+          "name": "Belt of Incredible Dexterity +4",
+          "slot": "belt",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "dex": 4
+          },
+          "notes": "Raises Dex to 21 (+5) for Touch AC accuracy and Reflex"
+        },
+        {
+          "name": "Boots of Speed",
+          "slot": "feet",
+          "cost_gp": 12000,
+          "notes": "10 rounds/day free-action Haste (+1 bomb, +1 attack/AC/Ref)"
+        },
+        {
+          "name": "+2 Mithral Chain Shirt",
+          "slot": "armor",
+          "cost_gp": 5100,
+          "base_enhancement": 2,
+          "armor_weight": "light",
+          "is_mithral": true,
+          "notes": "+6 AC, Max Dex +6, 0 ACP"
+        },
+        {
+          "name": "Cloak of Resistance +4",
+          "slot": "shoulders",
+          "cost_gp": 16000,
+          "notes": "+4 resistance to all saves"
+        },
+        {
+          "name": "Ring of Protection +2",
+          "slot": "ring",
+          "cost_gp": 8000,
+          "notes": "+2 deflection AC"
+        },
+        {
+          "name": "Amulet of Natural Armor +2",
+          "slot": "neck",
+          "cost_gp": 8000,
+          "notes": "+2 natural armor enhancement"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 10,
+          "dex": 17,
+          "con": 12,
+          "int": 20,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 10,
+          "dex": 21,
+          "con": 12,
+          "int": 26,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 0,
+          "dex": 5,
+          "con": 1,
+          "int": 8,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "cloak_resistance": 4,
+        "ring_deflection": 2,
+        "amulet_natural_armor": 2,
+        "divine_grace": 0,
+        "indomitable_faith": 1,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 17,
+          "will": 9
+        },
+        "total_cost_gp": 101100,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "alchemist12_valet_craft_potion_champion",
+      "name": "Valet Crafter & Potion Pareto Champion (Alchemist 12)",
+      "category": "player_viable",
+      "role": "Wondrous/Potion Crafter & Consumable Melee Skirmisher",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "class_progression": null,
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 17,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "con",
+        "level_8": "int",
+        "level_12": "str"
+      },
+      "gear_ability_bonuses": {
+        "int": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Accelerated Drinker",
+        "Hedge Magician"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to trigger Sipping Jacket Displacement and combat potions first"
+        },
+        {
+          "level": 1,
+          "feat": "Toughness",
+          "purpose": "+12 HP to reinforce front-line d8 melee chassis"
+        },
+        {
+          "level": 3,
+          "feat": "Power Attack",
+          "purpose": "Earliest legal BAB +2 melee damage scaling on Bite and Claws"
+        },
+        {
+          "level": 5,
+          "feat": "Master Craftsman",
+          "purpose": "Uses Craft (alchemy) ranks as CL for Craft Wondrous Item (CRB p. 130; Alchemist extracts lack CL)"
+        },
+        {
+          "level": 7,
+          "feat": "Craft Wondrous Item",
+          "purpose": "Crafts Headband, Cloak, Boro Beads, Sipping Jacket, Poisoner's Gloves, and Elixirs at 47.5% cost"
+        },
+        {
+          "level": 9,
+          "feat": "Iron Will",
+          "purpose": "+2 Will to shore up Alchemist weak Will save"
+        },
+        {
+          "level": 11,
+          "feat": "Extra Discovery",
+          "purpose": "Fits Tumor Familiar (Valet) alongside Vestigial Arm, Feral Mutagen, Enhance/Extend Potion, Infusion, and Greater Mutagen"
+        }
+      ],
+      "skill_ranks": {
+        "Craft (alchemy)": 12,
+        "Perception": 12,
+        "Spellcraft": 12,
+        "Stealth": 12,
+        "Use Magic Device": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +4",
+          "slot": "headband",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "int": 4
+          },
+          "notes": "Crafted wondrous item (7,600 gp actual craft outlay with Hedge Magician); Int 20 (+5)"
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "cost_gp": 9000,
+          "notes": "Crafted wondrous item (4,275 gp actual outlay); +3 resistance to all saves"
+        },
+        {
+          "name": "Boro Bead (2nd) #1",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+        },
+        {
+          "name": "Boro Bead (2nd) #2",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+        },
+        {
+          "name": "Sipping Jacket",
+          "slot": "chest",
+          "cost_gp": 5000,
+          "notes": "Crafted wondrous item (2,375 gp outlay); absorbs 1 round/level potion/day (5 rds Displacement)"
+        },
+        {
+          "name": "Poisoner's Gloves",
+          "slot": "hands",
+          "cost_gp": 5000,
+          "notes": "Crafted wondrous item (2,375 gp outlay); pre-loads 2 potions/day"
+        },
+        {
+          "name": "+1 Mithral Chain Shirt",
+          "slot": "armor",
+          "cost_gp": 2100,
+          "base_enhancement": 1,
+          "armor_weight": "light",
+          "is_mithral": true,
+          "notes": "0 ACP base armor upgraded to +3 via Enhance Potion + Magic Vestment"
+        },
+        {
+          "name": "Handy Haversack",
+          "slot": "slotless",
+          "cost_gp": 2000,
+          "notes": "Crafted wondrous item (950 gp outlay); organizes full potion vault"
+        },
+        {
+          "name": "Formula Alembic",
+          "slot": "slotless",
+          "cost_gp": 200,
+          "notes": "Distills potions into formula book entries"
+        },
+        {
+          "name": "Spring-Loaded Wrist Sheaths (pair)",
+          "slot": "slotless",
+          "cost_gp": 10,
+          "notes": "Swift-action draw for 2 emergency potions"
+        },
+        {
+          "name": "Potion of Greater Magic Fang +5 (CL 20)",
+          "slot": "slotless",
+          "cost_gp": 3000,
+          "notes": "Reusable Alchemical Allocation master vial: +5 to one natural weapon (20 hrs)"
+        },
+        {
+          "name": "Potion of Heroism (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Reusable Alchemical Allocation vial: +2 morale atk/saves/skills (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Barkskin (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1200,
+          "notes": "Reusable Alchemical Allocation vial: +5 enhancement natural armor (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Haste (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 rounds Haste"
+        },
+        {
+          "name": "Potion of Fly (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 min Fly (20 min Extended)"
+        },
+        {
+          "name": "Potion of Protection from Energy (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 120 pts energy absorption"
+        },
+        {
+          "name": "Potion of Resist Energy (CL 11)",
+          "slot": "slotless",
+          "cost_gp": 1100,
+          "notes": "Reusable Alchemical Allocation vial: Resist 30 (220 min Extended)"
+        },
+        {
+          "name": "Elixir of Shadewalking",
+          "slot": "slotless",
+          "cost_gp": 3500,
+          "notes": "Crafted wondrous elixir (1,662.5 gp outlay) + reusable Alchemical Allocation escape"
+        },
+        {
+          "name": "Elixir of Spirit Sight",
+          "slot": "slotless",
+          "cost_gp": 1000,
+          "notes": "Crafted wondrous elixir (475 gp outlay) + reusable See Invisibility / Ghost Touch"
+        },
+        {
+          "name": "Elixir of Vision",
+          "slot": "slotless",
+          "cost_gp": 250,
+          "notes": "Crafted wondrous elixir (118.75 gp outlay) + reusable +10 Perception"
+        },
+        {
+          "name": "12x Potion of Shield of Faith (CL 1, Enhance->CL12 +4 Defl)",
+          "slot": "slotless",
+          "cost_gp": 600,
+          "notes": "Brewed at 23.75 gp each (Hedge Magician) -> +4 deflection AC for 12 min"
+        },
+        {
+          "name": "10x Potion of Enlarge Person (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 500,
+          "notes": "12 min Large reach via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Protection from Evil (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 300,
+          "notes": "12 min anti-compulsion ward via Enhance Potion"
+        },
+        {
+          "name": "8x Potion of Displacement (CL 5, Sipping Jacket)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Daily Sipping Jacket fuel + backup 5-rd combat Displacement"
+        },
+        {
+          "name": "8x Potion of Haste (CL 5, Sipping Jacket / Move Drink)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Accelerated Drinker move-action Haste"
+        },
+        {
+          "name": "8x Potion of Cure Serious Wounds (CL 5, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "3d8+12 healing via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Good Hope (CL 7)",
+          "slot": "slotless",
+          "cost_gp": 6300,
+          "notes": "+2 morale attack, damage, saves, skills"
+        },
+        {
+          "name": "6x Potion of Magic Vestment (CL 5, Enhance->CL12 +3)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "+3 armor enhancement for 12 hrs via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Invisibility (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Move-action vanish via Accelerated Drinker for 6d6 Sneak Attack"
+        },
+        {
+          "name": "6x Potion of Blur (CL 3, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "12 min 20% concealment via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Lesser Restoration (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Emergency ability damage recovery"
+        },
+        {
+          "name": "6x Potion of Neutralize Poison / Remove Curse (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "Status removal bandolier"
+        },
+        {
+          "name": "5x Potion of Fly (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 3750,
+          "notes": "Party backup flight consumables"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 16,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 20,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 4,
+          "dex": 2,
+          "con": 2,
+          "int": 5,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "cloak_resistance": 3,
+        "ring_deflection": 0,
+        "amulet_natural_armor": 0,
+        "divine_grace": 0,
+        "indomitable_faith": 0,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 13,
+          "will": 7
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "alchemist12_valet_craft_potion_eitr",
+      "name": "Valet Crafter & Potion Champion (Alchemist 12, EitR 2021)",
+      "category": "player_viable",
+      "role": "Wondrous/Potion Crafter & Skirmisher (EitR 2021 Optional)",
+      "ruleset": "elephant_in_the_room_2021",
+      "foundry_ruleset": "eitr_2021",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "class_progression": null,
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 17,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "con",
+        "level_8": "int",
+        "level_12": "str"
+      },
+      "gear_ability_bonuses": {
+        "int": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Accelerated Drinker",
+        "Hedge Magician"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to trigger Sipping Jacket Displacement and combat potions first"
+        },
+        {
+          "level": 1,
+          "feat": "Toughness",
+          "purpose": "+12 HP to reinforce front-line d8 melee chassis"
+        },
+        {
+          "level": 3,
+          "feat": "Dodge",
+          "purpose": "EitR 2021 freed Power Attack slot (universal Risky Strike at BAB +1); +1 AC and +5 AC vs movement AoOs"
+        },
+        {
+          "level": 5,
+          "feat": "Master Craftsman",
+          "purpose": "Uses Craft (alchemy) ranks as CL for Craft Wondrous Item (CRB p. 130)"
+        },
+        {
+          "level": 7,
+          "feat": "Craft Wondrous Item",
+          "purpose": "Crafts Headband, Cloak, Boro Beads, Sipping Jacket, Poisoner's Gloves, and Elixirs at 47.5% cost"
+        },
+        {
+          "level": 9,
+          "feat": "Iron Will",
+          "purpose": "+2 Will to shore up Alchemist weak Will save"
+        },
+        {
+          "level": 11,
+          "feat": "Extra Discovery",
+          "purpose": "Fits Tumor Familiar (Valet) alongside Vestigial Arm, Feral Mutagen, Enhance/Extend Potion, Infusion, and Greater Mutagen"
+        }
+      ],
+      "skill_ranks": {
+        "Craft (alchemy)": 12,
+        "Perception": 12,
+        "Spellcraft": 12,
+        "Stealth": 12,
+        "Use Magic Device": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +4",
+          "slot": "headband",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "int": 4
+          },
+          "notes": "Crafted wondrous item (7,600 gp actual craft outlay with Hedge Magician); Int 20 (+5)"
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "cost_gp": 9000,
+          "notes": "Crafted wondrous item (4,275 gp actual outlay); +3 resistance to all saves"
+        },
+        {
+          "name": "Boro Bead (2nd) #1",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+        },
+        {
+          "name": "Boro Bead (2nd) #2",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Crafted wondrous item (1,900 gp outlay); extra Alchemical Allocation recast"
+        },
+        {
+          "name": "Sipping Jacket",
+          "slot": "chest",
+          "cost_gp": 5000,
+          "notes": "Crafted wondrous item (2,375 gp outlay); absorbs 1 round/level potion/day (5 rds Displacement)"
+        },
+        {
+          "name": "Poisoner's Gloves",
+          "slot": "hands",
+          "cost_gp": 5000,
+          "notes": "Crafted wondrous item (2,375 gp outlay); pre-loads 2 potions/day"
+        },
+        {
+          "name": "+1 Mithral Chain Shirt",
+          "slot": "armor",
+          "cost_gp": 2100,
+          "base_enhancement": 1,
+          "armor_weight": "light",
+          "is_mithral": true,
+          "notes": "0 ACP base armor upgraded to +3 via Enhance Potion + Magic Vestment"
+        },
+        {
+          "name": "Handy Haversack",
+          "slot": "slotless",
+          "cost_gp": 2000,
+          "notes": "Crafted wondrous item (950 gp outlay); organizes full potion vault"
+        },
+        {
+          "name": "Formula Alembic",
+          "slot": "slotless",
+          "cost_gp": 200,
+          "notes": "Distills potions into formula book entries"
+        },
+        {
+          "name": "Spring-Loaded Wrist Sheaths (pair)",
+          "slot": "slotless",
+          "cost_gp": 10,
+          "notes": "Swift-action draw for 2 emergency potions"
+        },
+        {
+          "name": "Potion of Greater Magic Fang +5 (CL 20)",
+          "slot": "slotless",
+          "cost_gp": 3000,
+          "notes": "Reusable Alchemical Allocation master vial: +5 to one natural weapon (20 hrs)"
+        },
+        {
+          "name": "Potion of Heroism (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Reusable Alchemical Allocation vial: +2 morale atk/saves/skills (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Barkskin (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1200,
+          "notes": "Reusable Alchemical Allocation vial: +5 enhancement natural armor (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Haste (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 rounds Haste"
+        },
+        {
+          "name": "Potion of Fly (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 min Fly (20 min Extended)"
+        },
+        {
+          "name": "Potion of Protection from Energy (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 120 pts energy absorption"
+        },
+        {
+          "name": "Potion of Resist Energy (CL 11)",
+          "slot": "slotless",
+          "cost_gp": 1100,
+          "notes": "Reusable Alchemical Allocation vial: Resist 30 (220 min Extended)"
+        },
+        {
+          "name": "Elixir of Shadewalking",
+          "slot": "slotless",
+          "cost_gp": 3500,
+          "notes": "Crafted wondrous elixir (1,662.5 gp outlay) + reusable Alchemical Allocation escape"
+        },
+        {
+          "name": "Elixir of Spirit Sight",
+          "slot": "slotless",
+          "cost_gp": 1000,
+          "notes": "Crafted wondrous elixir (475 gp outlay) + reusable See Invisibility / Ghost Touch"
+        },
+        {
+          "name": "Elixir of Vision",
+          "slot": "slotless",
+          "cost_gp": 250,
+          "notes": "Crafted wondrous elixir (118.75 gp outlay) + reusable +10 Perception"
+        },
+        {
+          "name": "12x Potion of Shield of Faith (CL 1, Enhance->CL12 +4 Defl)",
+          "slot": "slotless",
+          "cost_gp": 600,
+          "notes": "Brewed at 23.75 gp each (Hedge Magician) -> +4 deflection AC for 12 min"
+        },
+        {
+          "name": "10x Potion of Enlarge Person (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 500,
+          "notes": "12 min Large reach via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Protection from Evil (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 300,
+          "notes": "12 min anti-compulsion ward via Enhance Potion"
+        },
+        {
+          "name": "8x Potion of Displacement (CL 5, Sipping Jacket)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Daily Sipping Jacket fuel + backup 5-rd combat Displacement"
+        },
+        {
+          "name": "8x Potion of Haste (CL 5, Sipping Jacket / Move Drink)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Accelerated Drinker move-action Haste"
+        },
+        {
+          "name": "8x Potion of Cure Serious Wounds (CL 5, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "3d8+12 healing via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Good Hope (CL 7)",
+          "slot": "slotless",
+          "cost_gp": 6300,
+          "notes": "+2 morale attack, damage, saves, skills"
+        },
+        {
+          "name": "6x Potion of Magic Vestment (CL 5, Enhance->CL12 +3)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "+3 armor enhancement for 12 hrs via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Invisibility (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Move-action vanish via Accelerated Drinker for 6d6 Sneak Attack"
+        },
+        {
+          "name": "6x Potion of Blur (CL 3, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "12 min 20% concealment via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Lesser Restoration (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Emergency ability damage recovery"
+        },
+        {
+          "name": "6x Potion of Neutralize Poison / Remove Curse (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "Status removal bandolier"
+        },
+        {
+          "name": "5x Potion of Fly (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 3750,
+          "notes": "Party backup flight consumables"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 16,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 20,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 4,
+          "dex": 2,
+          "con": 2,
+          "int": 5,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "cloak_resistance": 3,
+        "ring_deflection": 0,
+        "amulet_natural_armor": 0,
+        "divine_grace": 0,
+        "indomitable_faith": 0,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 13,
+          "will": 7
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "alchemist12_vivisectionist_potion_master",
+      "name": "Consumable Potion Cheese Vivisectionist (Alchemist 12)",
+      "category": "player_viable",
+      "role": "Consumable-Driven Melee Skirmisher / Self-Buffer",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:alchemist": 12
+      },
+      "class_progression": null,
+      "archetypes": [
+        "Vivisectionist"
+      ],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 17,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "con",
+        "level_8": "int",
+        "level_12": "str"
+      },
+      "gear_ability_bonuses": {
+        "int": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Accelerated Drinker",
+        "Hedge Magician"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to fire buffs and Displacement before enemies act"
+        },
+        {
+          "level": 1,
+          "feat": "Toughness",
+          "purpose": "+12 HP to reinforce front-line d8 melee chassis"
+        },
+        {
+          "level": 3,
+          "feat": "Power Attack",
+          "purpose": "Earliest legal BAB +2 melee damage scaling on Bite and Claws"
+        },
+        {
+          "level": 5,
+          "feat": "Extra Discovery",
+          "purpose": "Unlocks Vestigial Arm so a combat potion stays in hand for Accelerated Drinker"
+        },
+        {
+          "level": 7,
+          "feat": "Weapon Focus",
+          "purpose": "+1 attack on Claws"
+        },
+        {
+          "level": 9,
+          "feat": "Iron Will",
+          "purpose": "+2 Will to patch Alchemist's weak Will save"
+        },
+        {
+          "level": 11,
+          "feat": "Improved Critical",
+          "purpose": "Doubles Claw critical threat range (19-20/x2)"
+        }
+      ],
+      "skill_ranks": {
+        "Craft (alchemy)": 12,
+        "Perception": 12,
+        "Spellcraft": 12,
+        "Stealth": 12,
+        "Use Magic Device": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +4",
+          "slot": "headband",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "int": 4
+          },
+          "notes": "Raises Int to 20 (+5) for 5/day Enhance/Extend Potion and extra 2nd-level slots"
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "cost_gp": 9000,
+          "notes": "+3 resistance to all saves"
+        },
+        {
+          "name": "Boro Bead (2nd) #1",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Extra daily Alchemical Allocation recast"
+        },
+        {
+          "name": "Boro Bead (2nd) #2",
+          "slot": "slotless",
+          "cost_gp": 4000,
+          "notes": "Extra daily Alchemical Allocation recast"
+        },
+        {
+          "name": "Sipping Jacket",
+          "slot": "chest",
+          "cost_gp": 5000,
+          "notes": "Absorbs 1 round/level potion/day (Displacement or Haste) for swift-action 1-round toggles"
+        },
+        {
+          "name": "Poisoner's Gloves",
+          "slot": "hands",
+          "cost_gp": 5000,
+          "notes": "Pre-loads 2 potions/day for touch or claw delivery"
+        },
+        {
+          "name": "+1 Mithral Chain Shirt",
+          "slot": "armor",
+          "cost_gp": 2100,
+          "base_enhancement": 1,
+          "armor_weight": "light",
+          "is_mithral": true,
+          "notes": "0 ACP base armor upgraded to +3 via Enhance Potion + Magic Vestment"
+        },
+        {
+          "name": "Handy Haversack",
+          "slot": "slotless",
+          "cost_gp": 2000,
+          "notes": "Stores full potion vault and bandolier"
+        },
+        {
+          "name": "Formula Alembic",
+          "slot": "slotless",
+          "cost_gp": 200,
+          "notes": "Distills potions into formula book entries"
+        },
+        {
+          "name": "Spring-Loaded Wrist Sheaths (pair)",
+          "slot": "slotless",
+          "cost_gp": 10,
+          "notes": "Swift-action draw for 2 emergency potions"
+        },
+        {
+          "name": "Potion of Greater Magic Fang +5 (CL 20)",
+          "slot": "slotless",
+          "cost_gp": 3000,
+          "notes": "Reusable Alchemical Allocation master vial: +5 to one natural weapon (20 hrs)"
+        },
+        {
+          "name": "Potion of Heroism (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Reusable Alchemical Allocation vial: +2 morale atk/saves/skills (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Barkskin (CL 12)",
+          "slot": "slotless",
+          "cost_gp": 1200,
+          "notes": "Reusable Alchemical Allocation vial: +5 enhancement to natural armor (4 hrs Extended)"
+        },
+        {
+          "name": "Potion of Haste (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 rounds Haste"
+        },
+        {
+          "name": "Potion of Fly (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 10 min Fly (20 min Extended)"
+        },
+        {
+          "name": "Potion of Protection from Energy (CL 10)",
+          "slot": "slotless",
+          "cost_gp": 1500,
+          "notes": "Reusable Alchemical Allocation vial: 120 pts energy absorption"
+        },
+        {
+          "name": "Potion of Resist Energy (CL 11)",
+          "slot": "slotless",
+          "cost_gp": 1100,
+          "notes": "Reusable Alchemical Allocation vial: Resist 30 (220 min Extended)"
+        },
+        {
+          "name": "Elixir of Shadewalking",
+          "slot": "slotless",
+          "cost_gp": 3500,
+          "notes": "Reusable Alchemical Allocation elixir: Shadow Walk travel and escape"
+        },
+        {
+          "name": "Elixir of Spirit Sight",
+          "slot": "slotless",
+          "cost_gp": 1000,
+          "notes": "Reusable Alchemical Allocation elixir: See Invisibility + Ghost Touch"
+        },
+        {
+          "name": "Elixir of Vision",
+          "slot": "slotless",
+          "cost_gp": 250,
+          "notes": "Reusable Alchemical Allocation elixir: +10 competence Perception (1 hr)"
+        },
+        {
+          "name": "12x Potion of Shield of Faith (CL 1, Enhance->CL12 +4 Defl)",
+          "slot": "slotless",
+          "cost_gp": 600,
+          "notes": "50 gp market (23.75 gp brewed) -> +4 deflection AC for 12 min via Enhance Potion"
+        },
+        {
+          "name": "10x Potion of Enlarge Person (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 500,
+          "notes": "12 min Large reach via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Protection from Evil (CL 1, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 300,
+          "notes": "12 min anti-compulsion ward via Enhance Potion"
+        },
+        {
+          "name": "8x Potion of Displacement (CL 5, Sipping Jacket)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Daily Sipping Jacket fuel for swift-action 50% miss chance"
+        },
+        {
+          "name": "8x Potion of Haste (CL 5, Sipping Jacket / Move Drink)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "Accelerated Drinker move-action Haste or Sipping Jacket fuel"
+        },
+        {
+          "name": "8x Potion of Cure Serious Wounds (CL 5, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 6000,
+          "notes": "3d8+12 via Enhance Potion (Empowered with Amplify Elixir)"
+        },
+        {
+          "name": "6x Potion of Good Hope (CL 7)",
+          "slot": "slotless",
+          "cost_gp": 6300,
+          "notes": "+2 morale attack, damage, saves, skills"
+        },
+        {
+          "name": "6x Potion of Magic Vestment (CL 5, Enhance->CL12 +3)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "+3 armor enhancement for 12 hrs via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Invisibility (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Move-action vanish via Accelerated Drinker to trigger 6d6 Sneak Attack"
+        },
+        {
+          "name": "6x Potion of Blur (CL 3, Enhance->CL12)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "12 min 20% concealment via Enhance Potion"
+        },
+        {
+          "name": "6x Potion of Lesser Restoration (CL 3)",
+          "slot": "slotless",
+          "cost_gp": 1800,
+          "notes": "Emergency ability damage recovery"
+        },
+        {
+          "name": "6x Potion of Neutralize Poison / Remove Curse (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 4500,
+          "notes": "Status removal bandolier"
+        },
+        {
+          "name": "5x Potion of Fly (CL 5)",
+          "slot": "slotless",
+          "cost_gp": 3750,
+          "notes": "Party backup flight consumables"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 16,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 20,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 4,
+          "dex": 2,
+          "con": 2,
+          "int": 5,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 4
+        },
+        "cloak_resistance": 3,
+        "ring_deflection": 0,
+        "amulet_natural_armor": 0,
+        "divine_grace": 0,
+        "indomitable_faith": 0,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 13,
+          "will": 7
+        },
+        "total_cost_gp": 107510,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "druid12_cave_ooze_shaper",
+      "name": "Well-Rounded Living Ooze (Unchained Monk 1 / Cave Druid 11)",
+      "category": "player_viable",
+      "role": "24/7 Unarmored Ooze Wild-Shaper / Vital-Strike Tank, Flanker & 6th-Level Controller",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Half-Orc",
+      "alignment": "LN",
+      "class_levels": {
+        "class:unchained_monk": 1,
+        "class:druid": 11
+      },
+      "class_progression": [
+        "class:unchained_monk",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid",
+        "class:druid"
+      ],
+      "archetypes": [
+        "Cave Druid"
+      ],
+      "alternate_racial_traits": [
+        "Sacred Tattoo"
+      ],
+      "base_abilities": {
+        "str": 17,
+        "dex": 14,
+        "con": 14,
+        "int": 10,
+        "wis": 15,
+        "cha": 7
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "wis",
+        "level_8": "str",
+        "level_12": "wis"
+      },
+      "gear_ability_bonuses": {
+        "str": 2,
+        "wis": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Reactionary",
+        "Fate's Favored"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative (+8 total) so the ooze acts first with Air Walk, Wall of Thorns, or Tar Pool"
+        },
+        {
+          "level": 1,
+          "feat": "Dodge",
+          "purpose": "Unchained Monk 1 bonus feat (+1 AC and Touch AC while unarmored in Ooze form)"
+        },
+        {
+          "level": 3,
+          "feat": "Boon Companion",
+          "purpose": "Restores Cave Druid Animal Companion to full character HD (12 HD at L12), erasing the Levels 1-5 early trough and providing permanent +2 flanking"
+        },
+        {
+          "level": 5,
+          "feat": "Power Attack",
+          "purpose": "Legal at BAB +4 (+9 damage with 1.5x sole natural slam scaling at BAB +9; full -3 penalty honestly applied)"
+        },
+        {
+          "level": 7,
+          "feat": "Natural Spell",
+          "purpose": "Taken at exact Cave Druid 6 Wild Shape unlock (char level 7); casts Strong Jaw, Resinous Skin, Wall of Thorns, and Tar Pool in Ooze form"
+        },
+        {
+          "level": 9,
+          "feat": "Vital Strike",
+          "purpose": "Doubles Carnivorous Crystal 7d8 slam to 14d8 zero-spell (28d8 with Strong Jaw) on a Standard Action, keeping Move Action free"
+        },
+        {
+          "level": 11,
+          "feat": "Weapon Focus",
+          "purpose": "Weapon Focus (Slam): strict-RAW +1 attack replacing non-RAW Furious Focus (APG p. 161 FAQ excludes natural attacks)"
+        }
+      ],
+      "skill_ranks": {
+        "Knowledge (dungeoneering)": 11,
+        "Knowledge (nature)": 11,
+        "Perception": 12,
+        "Spellcraft": 11,
+        "Survival": 3
+      },
+      "items": [
+        {
+          "name": "Bracers of Armor +4",
+          "slot": "wrists",
+          "cost_gp": 16000,
+          "notes": "Constant passive +4 armor AC active while melded (CRB p. 212) without breaking Monk unarmored AC Bonus"
+        },
+        {
+          "name": "Monk's Robe",
+          "slot": "body",
+          "cost_gp": 13000,
+          "notes": "Constant passive +1 untyped AC and Touch AC while unarmored in Ooze form (no Druid's Vestment conflict; 3 x 9h = 27h/day Wild Shape already exceeds 24h)"
+        },
+        {
+          "name": "Amulet of Mighty Fists (+1 Corrosive)",
+          "slot": "neck",
+          "cost_gp": 16000,
+          "base_enhancement": 1,
+          "special_equiv": 1,
+          "special_abilities": [
+            "Corrosive"
+          ],
+          "notes": "Constant passive bonus active while melded (CRB p. 212): adds +1d6 acid damage to every Ooze slam"
+        },
+        {
+          "name": "Belt of Giant Strength +2",
+          "slot": "belt",
+          "cost_gp": 4000,
+          "ability_bonuses": {
+            "str": 2
+          },
+          "notes": "Constant passive Str 20 -> Str 24 (+7) in Medium Carnivorous Crystal (upgrade to +4 Belt at L13)"
+        },
+        {
+          "name": "Headband of Inspired Wisdom +4",
+          "slot": "headband",
+          "cost_gp": 16000,
+          "ability_bonuses": {
+            "wis": 4
+          },
+          "notes": "Constant passive Wis 21 (+5) powering Monk AC/Touch AC, Will save, and 6th-level Druid spell DCs"
+        },
+        {
+          "name": "Cloak of Resistance +5",
+          "slot": "shoulders",
+          "cost_gp": 25000,
+          "notes": "Constant passive +5 resistance to all saves while melded"
+        },
+        {
+          "name": "Ring of Protection +2",
+          "slot": "ring",
+          "cost_gp": 8000,
+          "notes": "Constant passive +2 deflection AC and Touch AC while melded"
+        },
+        {
+          "name": "Dusty Rose Prism Ioun Stone",
+          "slot": "slotless",
+          "cost_gp": 5000,
+          "notes": "+1 insight AC and Touch AC (orbits outside Wild Shape meld)"
+        },
+        {
+          "name": "Lesser Metamagic Rod of Extend",
+          "slot": "slotless",
+          "cost_gp": 3000,
+          "notes": "Used BEFORE shifting (never while melded) to double Barkskin (+4 nat AC, 3.6h) and Resinous Skin (DR 5/piercing, 3.6h)"
+        },
+        {
+          "name": "Handy Haversack",
+          "slot": "slotless",
+          "cost_gp": 2000,
+          "notes": "Stores out-of-combat scrolls, wands, and components"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 18,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 17,
+          "cha": 7
+        },
+        "final_abilities": {
+          "str": 20,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 21,
+          "cha": 7
+        },
+        "ability_mods": {
+          "str": 5,
+          "dex": 2,
+          "con": 2,
+          "int": 0,
+          "wis": 5,
+          "cha": -2
+        },
+        "bab": 9,
+        "base_saves": {
+          "fort": 9,
+          "ref": 5,
+          "will": 7
+        },
+        "cloak_resistance": 5,
+        "ring_deflection": 2,
+        "amulet_natural_armor": 0,
+        "divine_grace": 0,
+        "indomitable_faith": 0,
+        "luck_saves": 2,
+        "total_saves": {
+          "fort": 18,
+          "ref": 14,
+          "will": 19
+        },
+        "total_cost_gp": 108000,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "fighter12_spring_heeled_reach_reaper",
+      "name": "Spring-Heeled Reach Reaper (Fighter 12)",
+      "category": "player_viable",
+      "role": "Mobile Reach Striker / Skirmisher",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "NG",
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 17,
+        "dex": 16,
+        "con": 14,
+        "int": 10,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "dex",
+        "level_8": "str",
+        "level_12": "str"
+      },
+      "gear_ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Reactionary",
+        "Indomitable Faith"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Power Attack",
+          "purpose": "2H 1.5x damage scaling (+12 at BAB +12)"
+        },
+        {
+          "level": 1,
+          "feat": "Dodge",
+          "purpose": "+1 dodge AC and Spring Attack prerequisite"
+        },
+        {
+          "level": 1,
+          "feat": "Combat Reflexes",
+          "purpose": "Up to 6 reach AoOs/round with Dex 21"
+        },
+        {
+          "level": 2,
+          "feat": "Mobility",
+          "purpose": "+4 dodge AC vs movement AoOs and prerequisite"
+        },
+        {
+          "level": 3,
+          "feat": "Furious Focus",
+          "purpose": "Negates Power Attack penalty on first swing each turn"
+        },
+        {
+          "level": 4,
+          "feat": "Spring Attack",
+          "purpose": "Earliest legal entry at BAB +4"
+        },
+        {
+          "level": 5,
+          "feat": "Spring-Heeled Style",
+          "purpose": "Unlocks Armor Master's Handbook Spring-Heeled chain"
+        },
+        {
+          "level": 6,
+          "feat": "Lunge",
+          "purpose": "Extends strike reach to 15 ft during passes"
+        },
+        {
+          "level": 7,
+          "feat": "Spring-Heeled Sprint",
+          "purpose": "Move up to 2x speed (60 ft base, 120 ft hasted) during Spring Attack"
+        },
+        {
+          "level": 8,
+          "feat": "Improved Critical",
+          "purpose": "Bardiche threat range 19-20/x2 -> 17-20/x2"
+        },
+        {
+          "level": 9,
+          "feat": "Circling Mongoose",
+          "purpose": "Solo-boss full attack with 5-ft step self-flanking (+2 attack)"
+        },
+        {
+          "level": 10,
+          "feat": "Weapon Focus",
+          "purpose": "+1 attack with Bardiche and specialization prerequisite"
+        },
+        {
+          "level": 11,
+          "feat": "Spring-Heeled Reaping",
+          "purpose": "Strike 2 different targets at full BAB during Spring Attack without AoOs from either"
+        },
+        {
+          "level": 12,
+          "feat": "Weapon Specialization",
+          "purpose": "+2 damage with Bardiche"
+        }
+      ],
+      "skill_ranks": {
+        "Acrobatics": 12,
+        "Perception": 12,
+        "Intimidate": 12
+      },
+      "items": [
+        {
+          "name": "+3 Bardiche",
+          "slot": "weapon",
+          "cost_gp": 18313,
+          "base_enhancement": 3,
+          "notes": "1d10, 17-20/x2, 10 ft reach, bypasses Cold Iron and Silver DR"
+        },
+        {
+          "name": "+2 Mithral Breastplate",
+          "slot": "armor",
+          "cost_gp": 8200,
+          "base_enhancement": 2,
+          "armor_weight": "medium",
+          "is_mithral": true,
+          "notes": "Counts as light armor for speed, 0 ACP, +8 AC, Max Dex +8 via Armor Training 3"
+        },
+        {
+          "name": "Belt of Physical Might +4 (Str/Dex)",
+          "slot": "belt",
+          "cost_gp": 40000,
+          "ability_bonuses": {
+            "str": 4,
+            "dex": 4
+          },
+          "notes": "Raises Str to 23 (+6) and Dex to 21 (+5)"
+        },
+        {
+          "name": "Gloves of Dueling",
+          "slot": "hands",
+          "cost_gp": 15000,
+          "notes": "Boosts Polearms Weapon Training from +2/+2 to +4/+4"
+        },
+        {
+          "name": "Boots of Speed",
+          "slot": "feet",
+          "cost_gp": 12000,
+          "notes": "10 rounds/day free-action Haste (60 ft speed / 120 ft sprint)"
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "cost_gp": 9000,
+          "notes": "+3 resistance to all saves"
+        },
+        {
+          "name": "Ring of Protection +1",
+          "slot": "ring",
+          "cost_gp": 2000,
+          "notes": "+1 deflection AC"
+        },
+        {
+          "name": "Amulet of Natural Armor +1",
+          "slot": "neck",
+          "cost_gp": 2000,
+          "notes": "+1 natural armor enhancement"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 19,
+          "dex": 17,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 23,
+          "dex": 21,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 6,
+          "dex": 5,
+          "con": 2,
+          "int": 0,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 12,
+        "base_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "cloak_resistance": 3,
+        "ring_deflection": 1,
+        "amulet_natural_armor": 1,
+        "divine_grace": 0,
+        "indomitable_faith": 1,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 12,
+          "will": 8
+        },
+        "total_cost_gp": 106513,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "fighter12_spring_heeled_savage_reaper_eitr",
+      "name": "Spring-Heeled Savage Reaper (Fighter 12, EitR 2021)",
+      "category": "player_viable",
+      "role": "Mobile Vital-Strike Reach Striker / Skirmisher",
+      "ruleset": "elephant_in_the_room_2021",
+      "foundry_ruleset": "eitr_2021",
+      "level": 12,
+      "race": "Human",
+      "alignment": "NG",
+      "class_levels": {
+        "class:fighter": 12
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 17,
+        "dex": 16,
+        "con": 14,
+        "int": 10,
+        "wis": 10,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "str": 2
+      },
+      "level_up_bumps": {
+        "level_4": "dex",
+        "level_8": "str",
+        "level_12": "str"
+      },
+      "gear_ability_bonuses": {
+        "str": 4,
+        "dex": 4
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Reactionary",
+        "Indomitable Faith"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Dodge",
+          "purpose": "+1 dodge AC and includes Mobility (+5 dodge AC vs movement AoOs at BAB +12)"
+        },
+        {
+          "level": 1,
+          "feat": "Combat Reflexes",
+          "purpose": "Up to 6 reach AoOs/round with Dex 21"
+        },
+        {
+          "level": 1,
+          "feat": "Furious Focus",
+          "purpose": "Negates Risky Strike (unlocked free at BAB +1) penalty on first swing each turn"
+        },
+        {
+          "level": 2,
+          "feat": "Weapon Focus (Polearms)",
+          "purpose": "+1 attack across the entire Polearms weapon group (EitR group feat)"
+        },
+        {
+          "level": 3,
+          "feat": "Deft Maneuvers",
+          "purpose": "Trip, Disarm, and Feint without AoO (+2 CMB) with 10 ft Reach Bardiche"
+        },
+        {
+          "level": 4,
+          "feat": "Spring Attack",
+          "purpose": "Earliest legal EitR entry at BAB +4 (needs only Dex 13, Dodge, BAB +4)"
+        },
+        {
+          "level": 5,
+          "feat": "Spring-Heeled Style",
+          "purpose": "Unlocks Armor Master's Handbook Spring-Heeled chain"
+        },
+        {
+          "level": 6,
+          "feat": "Vital Strike",
+          "purpose": "2x weapon dice (2d10) and Savage Charge prerequisite at BAB +6"
+        },
+        {
+          "level": 7,
+          "feat": "Spring-Heeled Sprint",
+          "purpose": "Move up to 2x speed (60 ft base, 120 ft hasted) during Spring Attack"
+        },
+        {
+          "level": 8,
+          "feat": "Savage Charge",
+          "purpose": "EitR feat (Str 15, Spring Attack, Vital Strike, BAB +8) allowing Vital Strike on Spring Attack and Charge"
+        },
+        {
+          "level": 9,
+          "feat": "Circling Mongoose",
+          "purpose": "Solo-boss full attack with 5-ft step self-flanking (+2 attack)"
+        },
+        {
+          "level": 10,
+          "feat": "Improved Critical (Polearms)",
+          "purpose": "Doubles threat range across the entire Polearms group (19-20/x2 -> 17-20/x2)"
+        },
+        {
+          "level": 11,
+          "feat": "Improved Vital Strike",
+          "purpose": "3d10 weapon dice on Spring Attack or Charge via Savage Charge (BAB +11)"
+        },
+        {
+          "level": 12,
+          "feat": "Spring-Heeled Reaping",
+          "purpose": "Strike 2 different targets at full BAB during Spring Attack without AoOs from either"
+        }
+      ],
+      "skill_ranks": {
+        "Acrobatics": 12,
+        "Perception": 12,
+        "Intimidate": 12
+      },
+      "items": [
+        {
+          "name": "+3 Bardiche",
+          "slot": "weapon",
+          "cost_gp": 18313,
+          "base_enhancement": 3,
+          "notes": "1d10 (3d10 w/ Improved Vital Strike), 17-20/x2, 10 ft reach, bypasses Cold Iron and Silver DR"
+        },
+        {
+          "name": "+2 Mithral Breastplate",
+          "slot": "armor",
+          "cost_gp": 8200,
+          "base_enhancement": 2,
+          "armor_weight": "medium",
+          "is_mithral": true,
+          "notes": "Counts as light armor for speed, 0 ACP, +8 AC, Max Dex +8 via Armor Training 3"
+        },
+        {
+          "name": "Belt of Physical Might +4 (Str/Dex)",
+          "slot": "belt",
+          "cost_gp": 40000,
+          "ability_bonuses": {
+            "str": 4,
+            "dex": 4
+          },
+          "notes": "Raises Str to 23 (+6) and Dex to 21 (+5)"
+        },
+        {
+          "name": "Gloves of Dueling",
+          "slot": "hands",
+          "cost_gp": 15000,
+          "notes": "Boosts Polearms Weapon Training from +2/+2 to +4/+4"
+        },
+        {
+          "name": "Boots of Speed",
+          "slot": "feet",
+          "cost_gp": 12000,
+          "notes": "10 rounds/day free-action Haste (60 ft speed / 120 ft sprint)"
+        },
+        {
+          "name": "Cloak of Resistance +3",
+          "slot": "shoulders",
+          "cost_gp": 9000,
+          "notes": "+3 resistance to all saves"
+        },
+        {
+          "name": "Ring of Protection +1",
+          "slot": "ring",
+          "cost_gp": 2000,
+          "notes": "+1 deflection AC"
+        },
+        {
+          "name": "Amulet of Natural Armor +1",
+          "slot": "neck",
+          "cost_gp": 2000,
+          "notes": "+1 natural armor enhancement"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 19,
+          "dex": 17,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 23,
+          "dex": 21,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": 6,
+          "dex": 5,
+          "con": 2,
+          "int": 0,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 12,
+        "base_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 4
+        },
+        "cloak_resistance": 3,
+        "ring_deflection": 1,
+        "amulet_natural_armor": 1,
+        "divine_grace": 0,
+        "indomitable_faith": 1,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 13,
+          "ref": 12,
+          "will": 8
+        },
+        "total_cost_gp": 106513,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    },
+    {
+      "build_id": "l12_11class_franken_save_dip",
+      "name": "11-Class Lawful Good Save Dip Monster (L12)",
+      "category": "legal_raw_extreme",
+      "role": "Save-Immunity RAW Benchmark (CEGAR T04)",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "LG",
+      "class_levels": {
+        "class:paladin": 2,
+        "class:monk": 1,
+        "class:warpriest": 1,
+        "class:inquisitor": 1,
+        "class:cleric": 1,
+        "class:ranger": 1,
+        "class:slayer": 1,
+        "class:brawler": 1,
+        "class:gunslinger": 1,
+        "class:vigilante": 1,
+        "class:magus": 1
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 14,
+        "int": 10,
+        "wis": 14,
+        "cha": 20
+      },
+      "racial_ability_bonuses": {
+        "cha": 2
+      },
+      "level_up_bumps": {
+        "level_4": "cha",
+        "level_8": "cha",
+        "level_12": "cha"
+      },
+      "gear_ability_bonuses": {
+        "cha": 6
+      },
+      "inherent_bonuses": {},
+      "traits": [],
+      "feats_by_level": [],
+      "skill_ranks": {},
+      "items": [
+        {
+          "name": "Headband of Alluring Charisma +6",
+          "slot": "headband",
+          "cost_gp": 36000,
+          "ability_bonuses": {
+            "cha": 6
+          },
+          "notes": "Raises Cha to 29 (+9 mod) for Paladin 2 Divine Grace (+27 combined saves)"
+        },
+        {
+          "name": "Cloak of Resistance +5",
+          "slot": "shoulders",
+          "cost_gp": 25000,
+          "notes": "+5 resistance to Fort, Ref, and Will (+15 combined saves)"
+        }
+      ],
+      "metamagic_claims": [],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 14,
+          "cha": 23
+        },
+        "final_abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 14,
+          "cha": 29
+        },
+        "ability_mods": {
+          "str": 0,
+          "dex": 2,
+          "con": 2,
+          "int": 0,
+          "wis": 2,
+          "cha": 9
+        },
+        "bab": 6,
+        "base_saves": {
+          "fort": 21,
+          "ref": 12,
+          "will": 15
+        },
+        "cloak_resistance": 5,
+        "ring_deflection": 0,
+        "amulet_natural_armor": 0,
+        "divine_grace": 9,
+        "indomitable_faith": 0,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 37,
+          "ref": 28,
+          "will": 31
+        },
+        "total_cost_gp": 61000,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 32
+      }
+    },
+    {
+      "build_id": "wizard12_metamagic_fireball_compressor",
+      "name": "Dual-Trait Metamagic Compressor (Wizard 12)",
+      "category": "player_viable",
+      "role": "Full Arcane Caster / Metamagic Blaster-Controller",
+      "ruleset": "paizo_1pp",
+      "foundry_ruleset": "paizo_1pp",
+      "level": 12,
+      "race": "Human",
+      "alignment": "N",
+      "class_levels": {
+        "class:wizard": 12
+      },
+      "class_progression": null,
+      "archetypes": [],
+      "alternate_racial_traits": [],
+      "base_abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 14,
+        "int": 19,
+        "wis": 11,
+        "cha": 8
+      },
+      "racial_ability_bonuses": {
+        "int": 2
+      },
+      "level_up_bumps": {
+        "level_4": "int",
+        "level_8": "int",
+        "level_12": "int"
+      },
+      "gear_ability_bonuses": {
+        "int": 6
+      },
+      "inherent_bonuses": {},
+      "traits": [
+        "Magical Lineage",
+        "Wayang Spellhunter"
+      ],
+      "feats_by_level": [
+        {
+          "level": 1,
+          "feat": "Improved Initiative",
+          "purpose": "+4 Initiative to act before enemy casters"
+        },
+        {
+          "level": 1,
+          "feat": "Spell Focus",
+          "purpose": "+1 Save DC (Evocation or Conjuration)"
+        },
+        {
+          "level": 3,
+          "feat": "Greater Spell Focus",
+          "purpose": "+2 total Save DC"
+        },
+        {
+          "level": 5,
+          "feat": "Empower Spell",
+          "purpose": "+50% variable numeric spell effects (+2 slot)"
+        },
+        {
+          "level": 5,
+          "feat": "Spell Penetration",
+          "purpose": "+2 CL vs Spell Resistance (Wizard L5 bonus slot)"
+        },
+        {
+          "level": 7,
+          "feat": "Maximize Spell",
+          "purpose": "Max variable dice (+3 slot)"
+        },
+        {
+          "level": 9,
+          "feat": "Greater Spell Penetration",
+          "purpose": "+4 total CL vs CR 12+ Spell Resistance"
+        },
+        {
+          "level": 10,
+          "feat": "Quicken Spell",
+          "purpose": "Swift-action metamagic option (Wizard L10 bonus slot)"
+        },
+        {
+          "level": 11,
+          "feat": "Persistent Spell",
+          "purpose": "Force targets to roll saving throws twice on control spells"
+        }
+      ],
+      "skill_ranks": {
+        "Spellcraft": 12,
+        "Knowledge (arcana)": 12,
+        "Perception": 12
+      },
+      "items": [
+        {
+          "name": "Headband of Vast Intelligence +6",
+          "slot": "headband",
+          "cost_gp": 36000,
+          "ability_bonuses": {
+            "int": 6
+          },
+          "notes": "Raises Int to 28 (+9 modifier) for Save DC and bonus slots"
+        },
+        {
+          "name": "Metamagic Rod, Quicken, Lesser",
+          "slot": "slotless",
+          "cost_gp": 35000,
+          "notes": "3/day swift-action cast on <= 3rd-level spells (max 1 rod per spell)"
+        },
+        {
+          "name": "Cloak of Resistance +4",
+          "slot": "shoulders",
+          "cost_gp": 16000,
+          "notes": "+4 resistance to all saves"
+        },
+        {
+          "name": "Ring of Protection +2",
+          "slot": "ring",
+          "cost_gp": 8000,
+          "notes": "+2 deflection AC"
+        },
+        {
+          "name": "Amulet of Natural Armor +2",
+          "slot": "neck",
+          "cost_gp": 8000,
+          "notes": "+2 natural armor enhancement"
+        }
+      ],
+      "metamagic_claims": [
+        {
+          "class_id": "class:wizard",
+          "spell_name": "Fireball",
+          "original_level": 3,
+          "metamagic_feats": [
+            "Empower Spell",
+            "Maximize Spell"
+          ],
+          "metamagic_adjustments": [
+            2,
+            3
+          ],
+          "reducer_total": 2,
+          "claimed_effective_slot": 6
+        }
+      ],
+      "expected": {
+        "z3_status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "pre_gear_abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 22,
+          "wis": 11,
+          "cha": 8
+        },
+        "final_abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 28,
+          "wis": 11,
+          "cha": 8
+        },
+        "ability_mods": {
+          "str": -1,
+          "dex": 2,
+          "con": 2,
+          "int": 9,
+          "wis": 0,
+          "cha": -1
+        },
+        "bab": 6,
+        "base_saves": {
+          "fort": 4,
+          "ref": 4,
+          "will": 8
+        },
+        "cloak_resistance": 4,
+        "ring_deflection": 2,
+        "amulet_natural_armor": 2,
+        "divine_grace": 0,
+        "indomitable_faith": 0,
+        "luck_saves": 0,
+        "total_saves": {
+          "fort": 10,
+          "ref": 10,
+          "will": 12
+        },
+        "total_cost_gp": 103000,
+        "wbl_cap_gp": 108000,
+        "point_buy_verified": 20
+      }
+    }
+  ],
+  "negative_traps": [
+    {
+      "trap_id": "trap_cave_druid_l5_natural_spell",
+      "title": "Cave Druid L5 Natural Spell blocked (Wild Shape delayed to L6)",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "builder_cave_druid_l5_blocked_l6_legal"
+    },
+    {
+      "trap_id": "trap_metamagic_exceeds_9th_slot",
+      "title": "Fireball + Empower + Maximize + Quicken = 12th slot exceeds 9th-level cap",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "metamagic_slot_over_9_blocked"
+    },
+    {
+      "trap_id": "trap_metamagic_below_original_level",
+      "title": "Magical Lineage + Wayang Spellhunter cannot reduce Fireball below 3rd level",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "metamagic_floor_original_level"
+    },
+    {
+      "trap_id": "trap_greater_weapon_focus_non_fighter",
+      "title": "Greater Weapon Focus blocked on Wizard 12 (missing Fighter level 8th)",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "z3_only_prover_verified"
+    },
+    {
+      "trap_id": "trap_power_attack_bab0",
+      "title": "Power Attack blocked at BAB +0 (Wizard 1)",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "builder_power_attack_bab0_blocked"
+    },
+    {
+      "trap_id": "trap_alignment_paladin_chaotic",
+      "title": "Paladin alignment restriction rejects Chaotic Evil",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "z3_only_prover_verified"
+    },
+    {
+      "trap_id": "trap_precise_shot_without_pbs_1pp",
+      "title": "Precise Shot without Point-Blank Shot is illegal in Paizo 1PP (legal in EitR 2021)",
+      "oracle_kind": "z3_unsat",
+      "z3_status": "PROVEN_ILLEGAL_UNSAT",
+      "unsat_axioms": [],
+      "foundry_check": "eitr_vs_1pp_precise_shot_contrast"
+    },
+    {
+      "trap_id": "trap_multiple_metamagic_rods",
+      "title": "CRB p. 542 forbids applying two Metamagic Rods to one spell",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "metamagic_multiple_rods_forbidden"
+    },
+    {
+      "trap_id": "trap_same_type_bonus_stacking",
+      "title": "Two enhancement bonuses (+4 and +2) keep only +4 and shadow +2",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "bonus_ledger_same_type_non_stacking"
+    },
+    {
+      "trap_id": "trap_faq2015_double_ability_addition",
+      "title": "Paizo 2015 FAQ forbids adding the same ability score twice as untyped bonus",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "bonus_ledger_faq2015_same_ability"
+    },
+    {
+      "trap_id": "trap_plus4_non_adamantine_vs_hardness",
+      "title": "+4 steel weapon bypasses DR/adamantine but NOT Hardness 10",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "hardness_requires_actual_adamantine"
+    },
+    {
+      "trap_id": "trap_archetype_feature_collision",
+      "title": "Two archetypes replacing the same class feature trigger a hard conflict",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "archetype_replace_conflict"
+    },
+    {
+      "trap_id": "trap_non_magical_vs_incorporeal",
+      "title": "Incorporeal targets take 0 from non-magical weapons, 50% from +1, 100% from Ghost Touch",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "incorporeal_0_50_100_parity"
+    },
+    {
+      "trap_id": "trap_er_before_vulnerability",
+      "title": "Energy Resistance applies BEFORE Vulnerability (+50%): 20 fire vs ER 10 + vuln = 15",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "er_before_vulnerability_15"
+    },
+    {
+      "trap_id": "trap_light_weapon_no_15x_2h",
+      "title": "CRB p. 141: Light weapons do not gain 1.5x Str damage when held two-handed",
+      "oracle_kind": "foundry_runtime_law",
+      "foundry_check": "light_weapon_2h_str_cap"
+    }
+  ]
+}
