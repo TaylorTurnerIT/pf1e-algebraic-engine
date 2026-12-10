@@ -116,9 +116,11 @@ inductive MoraleTarget where
   | abilityScore
   deriving Repr, DecidableEq, BEq
 
+/-- Paizo Courageous Weapon FAQ: Courageous increases morale bonuses ONLY on saving throws against fear,
+    adding half the weapon's enhancement bonus (minimum +1 for any positive enhancement bonus). -/
 def courageousBonusDelta (weaponEnhancement : Nat) (target : MoraleTarget) : Nat :=
   match target with
-  | .fearSave => weaponEnhancement / 2
+  | .fearSave => if weaponEnhancement > 0 then max 1 (weaponEnhancement / 2) else 0
   | _ => 0
 
 /-- Paizo Mithral Heavy Armor FAQ: Mithral heavy armor counts as medium for speed/class limits,
@@ -204,6 +206,16 @@ theorem courageous_never_boosts_non_fear (enh : Nat) (t : MoraleTarget) (h : t �
   | nonFearSave => rfl
   | attackOrDamage => rfl
   | abilityScore => rfl
+
+/-- Round-1 hardening: A +1 Courageous weapon still adds the minimum +1 morale bonus to fear saves,
+    while enhancement 0 adds 0 and +4 adds +2. -/
+theorem courageous_fear_save_min_one_at_plus_one :
+    courageousBonusDelta 0 .fearSave = 0 ∧
+    courageousBonusDelta 1 .fearSave = 1 ∧
+    courageousBonusDelta 2 .fearSave = 1 ∧
+    courageousBonusDelta 4 .fearSave = 2 ∧
+    courageousBonusDelta 1 .attackOrDamage = 0 := by
+  decide
 
 /-- Paizo Mithral FAQ: Mithral Full Plate moves like Medium armor, yet STILL requires Heavy Armor Proficiency. -/
 theorem mithral_heavy_still_requires_heavy_proficiency :

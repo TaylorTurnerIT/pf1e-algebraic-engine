@@ -233,3 +233,19 @@ import Main
 #print axioms witness_eitr_furious_focus_risky_strike_bab1
 #print axioms witness_eitr_maneuver_chains_and_unarmed_combatant
 #print axioms witness_eitr_gtwf_and_savage_charge_combat_parity
+-- Round-1 Luna Proof-vs-RAW Hardening Theorems (15)
+#print axioms PF1e.asf_requires_arcane_somatic_without_still
+#print axioms PF1e.silence_requires_verbal_without_silent_spell
+#print axioms PF1e.amf_exception_preserves_exempt_effects
+#print axioms PF1e.courageous_fear_save_min_one_at_plus_one
+#print axioms PF1e.unarmed_strict_crb_magic_weapon_and_fang_verified
+#print axioms PF1e.maneuver_weapon_bonus_requires_used_weapon_and_matching_trait
+#print axioms PF1e.master_summoner_l10_eidolon_max_4_attacks
+#print axioms PF1e.good_summon_bypasses_protection_from_evil
+#print axioms PF1e.paragon_surge_requires_half_elf_and_single_feat
+#print axioms PF1e.simulacrum_respects_half_subject_hd_and_2x_cl
+#print axioms PF1e.kineticist_negative_con_mod_reduces_daily_burn_cap
+#print axioms PF1e.kineticist_multiclass_burn_uses_character_level
+#print axioms PF1e.kineticist_buffer_and_gather_hands_enforced
+#print axioms PF1e.advanced_firearm_never_explodes_on_misfire
+#print axioms PF1e.dhampir_and_construct_energy_polarity_verified

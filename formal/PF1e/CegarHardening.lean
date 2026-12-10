@@ -569,7 +569,17 @@ inductive EnergyPolarity where
 inductive EnergyEffect where
   | damage (amount : Nat)
   | heal (amount : Nat)
+  | noEffect
   deriving Repr, DecidableEq
+
+/-- Round-1 hardening: Explicit creature energy affinity separating living, undead,
+    living creatures with negative energy affinity (e.g., Dhampir), and immune constructs. -/
+inductive CreatureEnergyAffinity where
+  | living
+  | undead
+  | negativeEnergyAffinity
+  | constructImmune
+  deriving Repr, DecidableEq, BEq
 
 def resolveEnergyOnCreature (isUndead : Bool) (polarity : EnergyPolarity) (amount : Nat) : EnergyEffect :=
   match isUndead, polarity with
@@ -578,10 +588,39 @@ def resolveEnergyOnCreature (isUndead : Bool) (polarity : EnergyPolarity) (amoun
   | true, .negative => .heal amount
   | true, .positive => .damage amount
 
+def resolveEnergyWithAffinity (affinity : CreatureEnergyAffinity) (polarity : EnergyPolarity) (amount : Nat) : EnergyEffect :=
+  match affinity, polarity with
+  | .living, .positive => .heal amount
+  | .living, .negative => .damage amount
+  | .undead, .negative => .heal amount
+  | .undead, .positive => .damage amount
+  | .negativeEnergyAffinity, .negative => .heal amount
+  | .negativeEnergyAffinity, .positive => .damage amount
+  | .constructImmune, _ => .noEffect
+
 def applyEnergyHp (isUndead : Bool) (polarity : EnergyPolarity) (hp maxHp amount : Nat) : Nat :=
   match resolveEnergyOnCreature isUndead polarity amount with
   | .heal h => min maxHp (hp + h)
   | .damage d => hp - d
+  | .noEffect => hp
+
+def applyEnergyHpWithAffinity (affinity : CreatureEnergyAffinity) (polarity : EnergyPolarity) (hp maxHp amount : Nat) : Nat :=
+  match resolveEnergyWithAffinity affinity polarity amount with
+  | .heal h => min maxHp (hp + h)
+  | .damage d => hp - d
+  | .noEffect => hp
+
+/-- Round-1 hardening: Living creatures with negative energy affinity (Dhampir) heal from negative
+    energy and take damage from positive energy; constructs are unaffected by Cure/Inflict polarity. -/
+theorem dhampir_and_construct_energy_polarity_verified (hp maxHp amount : Nat) :
+    resolveEnergyWithAffinity .negativeEnergyAffinity .negative amount = .heal amount ∧
+    resolveEnergyWithAffinity .negativeEnergyAffinity .positive amount = .damage amount ∧
+    resolveEnergyWithAffinity .constructImmune .positive amount = .noEffect ∧
+    resolveEnergyWithAffinity .constructImmune .negative amount = .noEffect ∧
+    applyEnergyHpWithAffinity .negativeEnergyAffinity .negative 12 20 6 = 18 ∧
+    applyEnergyHpWithAffinity .negativeEnergyAffinity .positive 12 20 6 = 6 ∧
+    applyEnergyHpWithAffinity .constructImmune .positive hp maxHp amount = hp := by
+  refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, rfl⟩
 
 /-- 14. Undead creatures are healed by negative energy and damaged by positive energy
     (exact polarity inversion relative to living creatures). -/

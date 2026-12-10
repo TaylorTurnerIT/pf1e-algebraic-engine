@@ -60,14 +60,32 @@ def maxBurnPerRound (lvl : Nat) : Nat :=
   else if lvl ≥ 20 then 7
   else min 6 (2 + (lvl - 6) / 3)
 
-/-- Occult Adventures p. 11: Daily burn capacity `3 + Con modifier`. -/
+/-- Occult Adventures p. 11: Daily burn capacity `3 + Con modifier` (non-negative Con compatibility alias). -/
 def dailyBurnCap (conMod : Nat) : Nat :=
   3 + conMod
+
+/-- Round-1 hardening (OA p. 11): Signed daily burn capacity `max(0, 3 + conMod)` supporting negative Con modifiers. -/
+def dailyBurnCapInt (conMod : Int) : Nat :=
+  Int.toNat (max 0 (3 + conMod))
 
 def kineticistTurnLegal (lvl conMod priorBurn burnThisRound : Nat) : Bool :=
   (lvl ≥ 1) &&
   (burnThisRound ≤ maxBurnPerRound lvl) &&
   (priorBurn + burnThisRound ≤ dailyBurnCap conMod)
+
+/-- Round-1 hardening (OA p. 11): Signed kineticist turn legality using `dailyBurnCapInt`. -/
+def kineticistTurnLegalInt (lvl : Nat) (conMod : Int) (priorBurn burnThisRound : Nat) : Bool :=
+  (lvl ≥ 1) &&
+  (burnThisRound ≤ maxBurnPerRound lvl) &&
+  (priorBurn + burnThisRound ≤ dailyBurnCapInt conMod)
+
+theorem kineticist_negative_con_mod_reduces_daily_burn_cap :
+    dailyBurnCapInt (-2) = 1 ∧
+    dailyBurnCapInt (-4) = 0 ∧
+    dailyBurnCapInt 4 = 7 ∧
+    kineticistTurnLegalInt 5 (-2) 1 1 = false ∧
+    kineticistTurnLegalInt 5 (-2) 0 1 = true := by
+  decide
 
 theorem kineticist_burn_round_and_daily_caps
     (lvl conMod priorBurn burnThisRound : Nat)
@@ -93,9 +111,22 @@ theorem kineticist_burn_round_and_daily_caps
 theorem maxBurnPerRound_20_eq_7 : maxBurnPerRound 20 = 7 := by
   decide
 
-/-- Occult Adventures p. 11: Each point of burn inflicts `1` nonlethal damage per kineticist level. -/
+/-- Occult Adventures p. 11: Each point of burn inflicts `1` nonlethal damage per character level.
+    (`lvl` parameter represents character level; see `kineticistNonlethalByCharLevel` for explicit multiclass separation.) -/
 def kineticistNonlethal (lvl burn : Nat) : Nat :=
   lvl * burn
+
+/-- Round-1 hardening (OA p. 11): Explicit character-level burn nonlethal damage separating total
+    character level from kineticist class level for multiclass builds. -/
+def kineticistNonlethalByCharLevel (characterLevel _kineticistLevel burn : Nat) : Nat :=
+  characterLevel * burn
+
+theorem kineticist_multiclass_burn_uses_character_level
+    (charLvl kinLvl burn : Nat) (hmulti : kinLvl < charLvl) (hburn : burn ≥ 1) :
+    kineticistNonlethalByCharLevel charLvl kinLvl burn = charLvl * burn ∧
+    kineticistNonlethal kinLvl burn < kineticistNonlethalByCharLevel charLvl kinLvl burn := by
+  unfold kineticistNonlethalByCharLevel kineticistNonlethal
+  refine ⟨rfl, Nat.mul_lt_mul_of_pos_right hmulti hburn⟩
 
 theorem kineticist_burn_nonlethal_scales_linearly
     (lvl b1 b2 l1 l2 burn : Nat) :
@@ -141,6 +172,38 @@ theorem kineticist_gather_power_infusion_net_burn_floor
   · omega
   · intro hg
     omega
+
+/-- Occult Adventures pp. 11-12: Internal Buffer capacity (`1@L6, 2@L11, 3@L16`). -/
+def internalBufferCap (kinLvl : Nat) : Nat :=
+  (if kinLvl ≥ 6 then 1 else 0) + (if kinLvl ≥ 11 then 1 else 0) + (if kinLvl ≥ 16 then 1 else 0)
+
+/-- Round-1 hardening (OA pp. 11-12): Supercharge (`+1` Gather Power reduction at kineticist L11+). -/
+def gatherPowerReductionWithSupercharge (kinLvl : Nat) (mode : GatherMode) (hasBothHandsFree : Bool) : Nat :=
+  let base := gatherPowerMaxReduction mode hasBothHandsFree
+  if base > 0 && kinLvl ≥ 11 then base + 1 else base
+
+/-- Round-1 hardening (OA pp. 11-12): Full kineticist turn state enforcing signed daily burn cap,
+    Internal Buffer cap, and Gather Power free-hands requirement. -/
+def kineticistTurnWithBufferLegal
+    (kinLvl : Nat) (conMod : Int) (priorBurn burnThisRound : Nat)
+    (rawInfusion infusionSpec extraBurn bufferUsed : Nat)
+    (mode : GatherMode) (hasBothHandsFree : Bool) : Bool :=
+  let gatherRed := gatherPowerReductionWithSupercharge kinLvl mode hasBothHandsFree
+  let minNet := (kineticistInfusionNet rawInfusion infusionSpec + extraBurn) - gatherRed - bufferUsed
+  kineticistTurnLegalInt kinLvl conMod priorBurn burnThisRound &&
+  (bufferUsed ≤ internalBufferCap kinLvl) &&
+  (mode == .none || hasBothHandsFree) &&
+  (burnThisRound ≥ minNet)
+
+theorem kineticist_buffer_and_gather_hands_enforced :
+    internalBufferCap 5 = 0 ∧
+    internalBufferCap 6 = 1 ∧
+    internalBufferCap 11 = 2 ∧
+    internalBufferCap 16 = 3 ∧
+    kineticistTurnWithBufferLegal 6 2 0 1 1 1 1 2 .none true = false ∧
+    kineticistTurnWithBufferLegal 6 2 0 0 1 1 1 1 .none true = true ∧
+    kineticistTurnWithBufferLegal 6 2 0 0 1 0 0 0 .move false = false := by
+  decide
 
 /-! ### 6-9. Mythic Power Pool, Surge Die, Amazing Initiative & Hard to Kill -/
 
@@ -261,11 +324,23 @@ def effectiveMisfireRange (base : Nat) (broken : Bool) : Nat :=
 def misfireExplodes (broken : Bool) : Bool :=
   broken
 
+/-- Round-1 hardening (UC p. 137): Only broken *early* firearms explode on a second misfire;
+    *advanced* firearms gain the broken condition and never explode on misfire. -/
+def misfireExplodesByType (isAdvanced broken : Bool) : Bool :=
+  broken && !isAdvanced
+
 theorem broken_firearm_misfire_expands_by_4_and_explodes (base : Nat) :
     effectiveMisfireRange base true = effectiveMisfireRange base false + 4 ∧
     misfireExplodes true = true ∧
     misfireExplodes false = false := by
   simp [effectiveMisfireRange, misfireExplodes]
+
+theorem advanced_firearm_never_explodes_on_misfire :
+    misfireExplodesByType false true = true ∧
+    misfireExplodesByType false false = false ∧
+    misfireExplodesByType true true = false ∧
+    misfireExplodesByType true false = false := by
+  decide
 
 /-! ### 12. Rage Cycling Fatigue Immunity Gate -/
 

@@ -62,10 +62,25 @@ def subjectToASF : AbilityKind → Bool
   | .spellArcane => true
   | .spellDivine | .spellPsychic | .spellLike | .supernatural | .extraordinary | .natural => false
 
+/-- Component-sensitive ASF check (CRB p. 151): applies iff arcane spell has a somatic component
+    and is not modified by Still Spell. -/
+def subjectToASFWithComponents (k : AbilityKind) (hasSomatic isStill : Bool) : Bool :=
+  subjectToASF k && hasSomatic && !isStill
+
 /-- Whether *silence* blocks casting due to verbal components (SLAs and psychic spells have no verbal components). -/
 def blockedBySilence : AbilityKind → Bool
   | .spellArcane | .spellDivine => true
   | .spellPsychic | .spellLike | .supernatural | .extraordinary | .natural => false
+
+/-- Component-sensitive Silence check (CRB p. 343): blocks iff arcane/divine spell has a verbal
+    component and is not modified by Silent Spell. -/
+def blockedBySilenceWithComponents (k : AbilityKind) (hasVerbal isSilent : Bool) : Bool :=
+  blockedBySilence k && hasVerbal && !isSilent
+
+/-- Effect-aware Antimagic Field check (CRB p. 242): exempt effects (Wall of Force, instantaneous
+    conjurations, artifacts) are not suppressed even when their base kind is magical. -/
+def suppressedByAMFWithException (k : AbilityKind) (amfExempt : Bool) : Bool :=
+  suppressedByAMF k && !amfExempt
 
 /-- Paizo 2015 SLA Prerequisite FAQ: SLAs satisfy *specific named spell* prerequisites (e.g. crafting),
     but not generic spell-level/tradition category prerequisites. -/
@@ -261,5 +276,33 @@ theorem supernatural_bypasses_sr_aoo_and_dispel :
     subjectToDispel .supernatural = false ∧
     suppressedByAMF .supernatural = true := by
   decide
+
+/-- 9. Round-1 hardening: ASF requires an arcane spell with somatic components not removed by Still Spell. -/
+theorem asf_requires_arcane_somatic_without_still :
+    subjectToASFWithComponents .spellArcane true false = true ∧
+    subjectToASFWithComponents .spellArcane false false = false ∧
+    subjectToASFWithComponents .spellArcane true true = false ∧
+    subjectToASFWithComponents .spellDivine true false = false ∧
+    subjectToASFWithComponents .spellPsychic true false = false ∧
+    subjectToASFWithComponents .spellLike true false = false := by
+  decide
+
+/-- 10. Round-1 hardening: Silence blocks casting only when an arcane or divine spell requires
+    a verbal component not removed by Silent Spell. -/
+theorem silence_requires_verbal_without_silent_spell :
+    blockedBySilenceWithComponents .spellArcane true false = true ∧
+    blockedBySilenceWithComponents .spellDivine true false = true ∧
+    blockedBySilenceWithComponents .spellArcane false false = false ∧
+    blockedBySilenceWithComponents .spellDivine true true = false ∧
+    blockedBySilenceWithComponents .spellPsychic true false = false ∧
+    blockedBySilenceWithComponents .spellLike true false = false := by
+  decide
+
+/-- 11. Round-1 hardening: Explicit AMF exceptions (Wall of Force, instantaneous conjurations, artifacts)
+    survive an Antimagic Field while non-exempt magical abilities remain suppressed. -/
+theorem amf_exception_preserves_exempt_effects (k : AbilityKind) :
+    suppressedByAMFWithException k true = false ∧
+    suppressedByAMFWithException k false = suppressedByAMF k := by
+  cases k <;> decide
 
 end PF1e

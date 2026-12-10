@@ -875,6 +875,315 @@ def test_generalized_class_proficiency_auto_grants() -> None:
     assert std03_res["status"] == "PROVEN_LEGAL", f"std_03 backcompat failed: {std03_res.get('unsat_core')}"
 
 
+def test_round1_luna_hardening_traps_and_boundaries() -> None:
+    """Round-1 Luna Proof-vs-RAW hardening: paired negative traps + positive boundary checks."""
+    from pf1_sys.z3_legality_prover import (
+        AbilityTypeClaim,
+        BuildSpec,
+        EidolonClaim,
+        EquipmentClaim,
+        ExploitClaim,
+        InheritedRuleClaim,
+        OccultClaim,
+        PF1Catalog,
+        PoolAndFirearmClaim,
+        SummonClaim,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R1_Kineticist_NegCon_DailyBurnOverflow",
+            "A_OCCULT_01",
+            BuildSpec(
+                "R1_T1", 5, {"class:kineticist": 5},
+                base_abilities={"str": 10, "dex": 16, "con": 6, "int": 10, "wis": 12, "cha": 10},
+                occult_claim=OccultClaim(is_kineticist=True, kineticist_level=5, con_mod=-2, burn_this_round=1, total_burn_today=2, claimed_nonlethal_burn=10),
+            ),
+        ),
+        (
+            "R1_Kineticist_Multiclass_UnderreportsNonlethal",
+            "A_OCCULT_01",
+            BuildSpec(
+                "R1_T2", 10, {"class:fighter": 5, "class:kineticist": 5},
+                base_abilities={"str": 14, "dex": 16, "con": 16, "int": 10, "wis": 12, "cha": 10},
+                occult_claim=OccultClaim(is_kineticist=True, kineticist_level=5, con_mod=3, burn_this_round=1, total_burn_today=2, claimed_nonlethal_burn=10),
+            ),
+        ),
+        (
+            "R1_EarlyFirearm_BrokenMisfire_ClaimsSurvived",
+            "A_POOL_01",
+            BuildSpec(
+                "R1_T3", 5, {"class:gunslinger": 5},
+                pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="early", is_broken=True, misfired_while_broken=True, claims_weapon_survived=True),
+            ),
+        ),
+        (
+            "R1_Eidolon_UnchainedRuleset_OverBudget",
+            "A_MULTIBODY_02",
+            BuildSpec(
+                "R1_T4", 4, {"class:summoner": 4},
+                eidolon=EidolonClaim(base_form="quadruped", natural_attacks=3, evolution_points_spent=4, ruleset="unchained"),
+            ),
+        ),
+        (
+            "R1_Summoner_TwoActiveSLAs_Rejected",
+            "A_MULTIBODY_02",
+            BuildSpec(
+                "R1_T5", 5, {"class:summoner": 5},
+                eidolon=EidolonClaim(base_form="quadruped", natural_attacks=3, evolution_points_spent=4, is_active=False),
+                summon_claims=[
+                    SummonClaim(spell_level=3, is_summoner_sla=True, is_active=True),
+                    SummonClaim(spell_level=3, is_summoner_sla=True, is_active=True),
+                ],
+            ),
+        ),
+        (
+            "R1_PfE_EvilSummon_HedgedOut",
+            "A_SUMMON_01",
+            BuildSpec(
+                "R1_T6", 5, {"class:wizard": 5},
+                summon_claims=[SummonClaim(spell_level=3, target_has_pfe=True, is_eidolon=False, is_evil_summon=True, beats_sr=False)],
+            ),
+        ),
+        (
+            "R1_SacredSummons_PartialSubtypeMismatch",
+            "A_SUMMON_01",
+            BuildSpec(
+                "R1_T7", 5, {"class:cleric": 5},
+                alignment="LG",
+                feats=["Sacred Summons"],
+                summon_claims=[
+                    SummonClaim(
+                        spell_level=3,
+                        claimed_standard_action=True,
+                        has_sacred_summons=True,
+                        creature_matches_alignment_subtype=True,
+                        caster_aura_subtypes=["lawful", "good"],
+                        creature_alignment_subtypes=["good"],
+                    )
+                ],
+            ),
+        ),
+        (
+            "R1_ParagonSurge_NonHalfElf_Rejected",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R1_T8", 7, {"class:sorcerer": 7},
+                race="Human",
+                exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=1),
+            ),
+        ),
+        (
+            "R1_Simulacrum_ExceedsHalfSubjectHD",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R1_T9", 15, {"class:wizard": 15},
+                exploit_claim=ExploitClaim(simulacrum_recursion_depth=0, simulacrum_claimed_hd=12, simulacrum_subject_hd=20, simulacrum_caster_level=15),
+            ),
+        ),
+        (
+            "R1_NamedSLA_WrongSpell_Rejected",
+            "A_ABILITY_TYPE_01",
+            BuildSpec(
+                "R1_T10", 5, {"class:wizard": 5},
+                ability_type_claim=AbilityTypeClaim(
+                    ability_kind="sp",
+                    uses_for_named_spell_prereq=True,
+                    required_named_spell="Mage Hand",
+                    granted_sla_spells=["Dancing Lights"],
+                ),
+            ),
+        ),
+        (
+            "R1_ASF_SomaticArcane_WithoutStill",
+            "A_ABILITY_TYPE_01",
+            BuildSpec(
+                "R1_T11", 5, {"class:wizard": 5},
+                ability_type_claim=AbilityTypeClaim(ability_kind="spell_arcane", has_somatic=True, is_still=False, casts_in_armor_with_asf=True),
+            ),
+        ),
+        (
+            "R1_Silence_VerbalDivine_WithoutSilent",
+            "A_ABILITY_TYPE_01",
+            BuildSpec(
+                "R1_T12", 5, {"class:cleric": 5},
+                ability_type_claim=AbilityTypeClaim(ability_kind="spell_divine", has_verbal=True, is_silent=False, casts_in_silence=True),
+            ),
+        ),
+        (
+            "R1_AMF_NonExemptSpell_Rejected",
+            "A_ABILITY_TYPE_01",
+            BuildSpec(
+                "R1_T13", 9, {"class:wizard": 9},
+                ability_type_claim=AbilityTypeClaim(ability_kind="spell_arcane", uses_inside_antimagic_field=True, amf_exempt=False),
+            ),
+        ),
+        (
+            "R1_NonMonk_Unarmed_MagicWeapon_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R1_T14", 5, {"class:fighter": 5},
+                inherited_rule_claim=InheritedRuleClaim(casts_magic_weapon_on_unarmed=True, is_monk_unarmed=False),
+            ),
+        ),
+        (
+            "R1_Unarmed_Disarm_ClaimsWeaponBonus_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R1_T15", 5, {"class:fighter": 5},
+                items=[EquipmentClaim("+2 Longsword", slot="weapon", cost_gp=8315, base_enhancement=2)],
+                inherited_rule_claim=InheritedRuleClaim(maneuver_name="disarm", claims_weapon_specific_bonus_on_maneuver=True, uses_weapon_for_maneuver=False),
+            ),
+        ),
+        (
+            "R1_TripTraitWeapon_OnBullRush_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R1_T16", 5, {"class:fighter": 5},
+                inherited_rule_claim=InheritedRuleClaim(
+                    maneuver_name="bull_rush",
+                    claims_weapon_specific_bonus_on_maneuver=True,
+                    weapon_has_maneuver_quality=True,
+                    weapon_maneuver_traits=["trip"],
+                ),
+            ),
+        ),
+    ]
+    for label, expected_axiom, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected PROVEN_ILLEGAL_UNSAT, got {res['status']}"
+        core = {c["axiom_id"] for c in res.get("unsat_core", [])}
+        assert expected_axiom in core, f"{label}: expected {expected_axiom} in {sorted(core)}"
+
+    legals = [
+        (
+            "R1_Kineticist_NegCon_DailyBurnBoundary",
+            BuildSpec(
+                "R1_P1", 5, {"class:kineticist": 5},
+                base_abilities={"str": 10, "dex": 16, "con": 6, "int": 10, "wis": 12, "cha": 10},
+                occult_claim=OccultClaim(is_kineticist=True, kineticist_level=5, con_mod=-2, burn_this_round=1, total_burn_today=1, claimed_nonlethal_burn=5),
+            ),
+        ),
+        (
+            "R1_Kineticist_Multiclass_CharLevelNonlethal",
+            BuildSpec(
+                "R1_P2", 10, {"class:fighter": 5, "class:kineticist": 5},
+                base_abilities={"str": 14, "dex": 16, "con": 16, "int": 10, "wis": 12, "cha": 10},
+                occult_claim=OccultClaim(is_kineticist=True, kineticist_level=5, con_mod=3, burn_this_round=1, total_burn_today=2, claimed_nonlethal_burn=20),
+            ),
+        ),
+        (
+            "R1_AdvancedFirearm_BrokenMisfire_Survives",
+            BuildSpec(
+                "R1_P3", 5, {"class:gunslinger": 5},
+                pool_and_firearm_claim=PoolAndFirearmClaim(firearm_type="advanced", is_broken=True, misfired_while_broken=True, claims_weapon_survived=True),
+            ),
+        ),
+        (
+            "R1_Eidolon_UnchainedRuleset_ExactBudget3EP",
+            BuildSpec(
+                "R1_P4", 4, {"class:summoner": 4},
+                eidolon=EidolonClaim(base_form="quadruped", natural_attacks=3, evolution_points_spent=3, ruleset="unchained"),
+            ),
+        ),
+        (
+            "R1_Summoner_SequentialInactiveSLA_Legal",
+            BuildSpec(
+                "R1_P5", 5, {"class:summoner": 5},
+                eidolon=EidolonClaim(base_form="quadruped", natural_attacks=3, evolution_points_spent=4, is_active=False),
+                summon_claims=[
+                    SummonClaim(spell_level=3, is_summoner_sla=True, is_active=True),
+                    SummonClaim(spell_level=3, is_summoner_sla=True, is_active=False),
+                ],
+            ),
+        ),
+        (
+            "R1_PfE_GoodSummon_NotHedged",
+            BuildSpec(
+                "R1_P6", 5, {"class:wizard": 5},
+                summon_claims=[SummonClaim(spell_level=3, target_has_pfe=True, is_eidolon=False, is_evil_summon=False, beats_sr=False)],
+            ),
+        ),
+        (
+            "R1_SacredSummons_ExactSubtypeMatch",
+            BuildSpec(
+                "R1_P7", 5, {"class:cleric": 5},
+                alignment="LG",
+                feats=["Sacred Summons"],
+                summon_claims=[
+                    SummonClaim(
+                        spell_level=3,
+                        claimed_standard_action=True,
+                        has_sacred_summons=True,
+                        creature_matches_alignment_subtype=True,
+                        caster_aura_subtypes=["lawful", "good"],
+                        creature_alignment_subtypes=["lawful", "good"],
+                    )
+                ],
+            ),
+        ),
+        (
+            "R1_ParagonSurge_HalfElf_SingleFeat",
+            BuildSpec(
+                "R1_P8", 7, {"class:sorcerer": 7},
+                race="Half-Elf",
+                exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=1),
+            ),
+        ),
+        (
+            "R1_Simulacrum_ExactHalfSubjectHD",
+            BuildSpec(
+                "R1_P9", 15, {"class:wizard": 15},
+                exploit_claim=ExploitClaim(simulacrum_recursion_depth=0, simulacrum_claimed_hd=10, simulacrum_subject_hd=20, simulacrum_caster_level=15),
+            ),
+        ),
+        (
+            "R1_NamedSLA_ExactMatch_Legal",
+            BuildSpec(
+                "R1_P10", 5, {"class:wizard": 5},
+                ability_type_claim=AbilityTypeClaim(
+                    ability_kind="sp",
+                    uses_for_named_spell_prereq=True,
+                    required_named_spell="Mage Hand",
+                    granted_sla_spells=["Mage Hand"],
+                ),
+            ),
+        ),
+        (
+            "R1_ASF_StillSpell_And_Silence_SilentSpell_And_AMF_WallOfForce",
+            BuildSpec(
+                "R1_P11", 9, {"class:wizard": 9},
+                ability_type_claims=[
+                    AbilityTypeClaim(ability_kind="spell_arcane", has_somatic=True, is_still=True, casts_in_armor_with_asf=True),
+                    AbilityTypeClaim(ability_kind="spell_arcane", has_verbal=True, is_silent=True, casts_in_silence=True),
+                    AbilityTypeClaim(ability_kind="spell_arcane", uses_inside_antimagic_field=True, amf_exempt=True),
+                ],
+            ),
+        ),
+        (
+            "R1_Monk_Unarmed_MagicWeapon_And_BullRushTrait_Legal",
+            BuildSpec(
+                "R1_P12", 5, {"class:monk": 5},
+                alignment="LG",
+                inherited_rule_claims=[
+                    InheritedRuleClaim(casts_magic_weapon_on_unarmed=True, is_monk_unarmed=True),
+                    InheritedRuleClaim(
+                        maneuver_name="bull_rush",
+                        claims_weapon_specific_bonus_on_maneuver=True,
+                        weapon_has_maneuver_quality=True,
+                        weapon_maneuver_traits=["bull_rush"],
+                    ),
+                ],
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -885,6 +1194,7 @@ if __name__ == "__main__":
         ("test_cegar_sealed_axiom_cracks_and_zero_archive_leaks", test_cegar_sealed_axiom_cracks_and_zero_archive_leaks),
         ("test_generalized_ir_rule_shapes", test_generalized_ir_rule_shapes),
         ("test_generalized_class_proficiency_auto_grants", test_generalized_class_proficiency_auto_grants),
+        ("test_round1_luna_hardening_traps_and_boundaries", test_round1_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

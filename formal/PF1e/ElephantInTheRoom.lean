@@ -21,7 +21,7 @@ def citeEitR2021Optional : RuleCitation :=
     sourceBook := "The Elephant in the Room: Feat Taxes in Pathfinder (2021, v2.2)"
     pageRef := "pp. 5-37 (Appendix I-V)"
     errataSummary := "Optional 3PP feat-tax ruleset replacing 19 1PP feats with universal options, consolidated feats, and Fighter weapon-group scoping."
-    originalBookVerified := true }
+    originalBookVerified := false }
 
 /-- All 19 Appendix I removed 1PP feat IDs (normalized lowercase; EitR 2021 PDF pp. 33-34). -/
 def eitrRemovedFeatIds : List String :=

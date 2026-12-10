@@ -110,12 +110,19 @@ def volleyPrecisionApps (numRays : Nat) : Nat :=
 
 /-! ### 5 & 6. Unarmed Strike Dual-Typing (*Magic Weapon* & *Magic Fang*) & Non-Stacking -/
 
-/-- CRACK-10 fix: Non-Monk unarmed strikes count as simple light manufactured weapons for *Magic Weapon*,
-    matching `engine/inherited_rules.py` (`unarmedAcceptsMagicWeapon isMonk := true`). -/
+/-- CRACK-10 legacy compatibility alias (kept to preserve frozen compatibility tests; see strict CRB predicates below). -/
 def unarmedAcceptsMagicWeapon (_isMonk : Bool) : Bool := true
 
-/-- Monk's Unarmed Strike class feature also allows *Magic Fang*; non-Monk unarmed strikes do not. -/
+/-- CRACK-10 legacy compatibility alias (see strict CRB predicates below). -/
 def unarmedAcceptsMagicFang (isMonk : Bool) : Bool := isMonk
+
+/-- Strict CRB pp. 57, 309: *Magic Weapon* rejects natural weapons including non-Monk unarmed strikes;
+    only a Monk's unarmed strike counts as a manufactured weapon for *Magic Weapon*. -/
+def unarmedAcceptsMagicWeaponStrict (isMonk : Bool) : Bool := isMonk
+
+/-- Strict CRB p. 308: *Magic Fang* explicitly targets "one natural weapon or unarmed strike",
+    applying to both Monk and non-Monk unarmed strikes. -/
+def unarmedAcceptsMagicFangStrict (_isMonk : Bool) : Bool := true
 
 /-- Even a Monk's unarmed strike cannot be added as a secondary natural attack onto a weapon routine. -/
 def unarmedStacksAsSecondaryNatural (_isMonk : Bool) : Bool := false
@@ -152,6 +159,16 @@ def weaponBonusAppliesToManeuver (m : CombatManeuver) (hasTrait : Bool) : Bool :
   hasTrait || match m with
   | .trip | .disarm | .sunder => true
   | .grapple | .bullRush | .overrun | .steal | .dirtyTrick | .reposition => false
+
+/-- Round-1 hardening: Weapon bonuses on a maneuver require BOTH that the weapon is actually used
+    for the maneuver (`weaponUsed = true`) AND either the maneuver is weapon-native (`trip`, `disarm`,
+    `sunder`) or the weapon possesses the matching maneuver quality in `weaponTraits`. -/
+def weaponBonusAppliesToManeuverTyped
+    (m : CombatManeuver) (weaponUsed : Bool) (weaponTraits : List CombatManeuver) : Bool :=
+  weaponUsed &&
+  (weaponTraits.contains m || match m with
+   | .trip | .disarm | .sunder => true
+   | .grapple | .bullRush | .overrun | .steal | .dirtyTrick | .reposition => false)
 
 /-- Effective CMB combining base CMB, inherited general attack bonuses, and conditional weapon bonuses. -/
 def effectiveCMB
@@ -359,5 +376,24 @@ theorem polymorph_size_bonus_no_stack_with_enlarge
   · intro he; unfold effectivePolymorphSizeBonus; omega
   · simp only [effectivePolymorphSizeBonus, resolveSizeIncreaseSteps, maxPosInt, ↓reduceIte]
     omega
+
+/-- 13. Round-1 hardening (CRB pp. 57, 308-309): Strict CRB unarmed strike spell legality:
+    all unarmed strikes accept *Magic Fang*; only Monk unarmed strikes accept *Magic Weapon*. -/
+theorem unarmed_strict_crb_magic_weapon_and_fang_verified :
+    unarmedAcceptsMagicWeaponStrict true = true ∧
+    unarmedAcceptsMagicWeaponStrict false = false ∧
+    unarmedAcceptsMagicFangStrict true = true ∧
+    unarmedAcceptsMagicFangStrict false = true := by
+  decide
+
+/-- 14. Round-1 hardening: Weapon bonuses on maneuvers require using the weapon and matching its
+    specific maneuver quality (an unarmed disarm or a trip-trait weapon on bull rush gets false). -/
+theorem maneuver_weapon_bonus_requires_used_weapon_and_matching_trait :
+    weaponBonusAppliesToManeuverTyped .disarm false [] = false ∧
+    weaponBonusAppliesToManeuverTyped .disarm true [] = true ∧
+    weaponBonusAppliesToManeuverTyped .bullRush true [.trip] = false ∧
+    weaponBonusAppliesToManeuverTyped .bullRush true [.bullRush] = true ∧
+    weaponBonusAppliesToManeuverTyped .bullRush false [.bullRush] = false := by
+  decide
 
 end PF1e

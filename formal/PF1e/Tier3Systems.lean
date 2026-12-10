@@ -230,12 +230,23 @@ theorem fractional_save_prevents_good_save_dip_stacking (k : Nat) (hk : k ≥ 2)
 def paragonSurgeDailyValid (distinctFeatsPerDay : Nat) : Bool :=
   distinctFeatsPerDay ≤ 1
 
+/-- Round-1 hardening (ARG p. 146): Paragon Surge requires Half-Elf race eligibility (or Racial Heritage)
+    in addition to the daily single-feat lock. -/
+def paragonSurgeEligible (isHalfElf : Bool) (distinctFeatsPerDay : Nat) : Bool :=
+  isHalfElf && paragonSurgeDailyValid distinctFeatsPerDay
+
 theorem paragon_surge_locks_daily_feat (distinctFeatsPerDay : Nat)
     (hclaim : distinctFeatsPerDay ≥ 2) :
     paragonSurgeDailyValid distinctFeatsPerDay = false := by
   unfold paragonSurgeDailyValid
   simp only [decide_eq_false_iff_not]
   omega
+
+theorem paragon_surge_requires_half_elf_and_single_feat :
+    paragonSurgeEligible false 1 = false ∧
+    paragonSurgeEligible true 1 = true ∧
+    paragonSurgeEligible true 2 = false := by
+  decide
 
 /-! ### 11. Exploit Loop Bounds (Blood Money, Simulacrum, Army Across Time Coven) -/
 
@@ -247,9 +258,23 @@ def bloodMoneyPermanentCrafting (isPermanentCrafting : Bool) : Bool :=
 def simulacrumValid (recursionDepth targetHD casterLevel : Nat) : Bool :=
   (recursionDepth == 0) && (targetHD ≤ 2 * casterLevel)
 
+/-- Round-1 hardening (CRB p. 343): Simulacrum is capped at BOTH `2 * casterLevel` AND `subjectHD / 2`. -/
+def simulacrumValidWithSubject (recursionDepth targetHD subjectHD casterLevel : Nat) : Bool :=
+  simulacrumValid recursionDepth targetHD casterLevel && (targetHD ≤ subjectHD / 2)
+
 /-- Army Across Time + Coven CL stacking bounded at `+4` (`<= 4`). -/
 def armyAcrossTimeCovenValid (covenCLBonus : Nat) : Bool :=
   covenCLBonus ≤ 4
+
+theorem simulacrum_respects_half_subject_hd_and_2x_cl
+    (recursionDepth targetHD subjectHD casterLevel : Nat)
+    (hvalid : simulacrumValidWithSubject recursionDepth targetHD subjectHD casterLevel = true) :
+    recursionDepth = 0 ∧
+    targetHD ≤ 2 * casterLevel ∧
+    targetHD ≤ subjectHD / 2 := by
+  unfold simulacrumValidWithSubject simulacrumValid at hvalid
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hvalid
+  exact ⟨hvalid.1.1, hvalid.1.2, hvalid.2⟩
 
 theorem exploit_loop_bounds_enforced
     (recursionDepth targetHD casterLevel covenCLBonus : Nat) :

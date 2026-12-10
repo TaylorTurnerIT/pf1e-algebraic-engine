@@ -19,13 +19,13 @@ def eidolonApgEvolutionPool (summonerLevel : Nat) : Nat :=
   | 11 => 15 | 12 => 16 | 13 => 17 | 14 => 19 | 15 => 20
   | 16 => 21 | 17 => 22 | 18 => 23 | 19 => 25 | _ => 26
 
-/-- Pathfinder Unchained Table 1-6 (p. 26): Unchained Eidolon Evolution Pool by Summoner level. -/
+/-- Pathfinder Unchained Table 1-6 (p. 26): Unchained Eidolon Evolution Pool by Summoner level (`lvl - lvl / 4`, 1..15). -/
 def eidolonUnchainedEvolutionPool (summonerLevel : Nat) : Nat :=
   match summonerLevel with
-  | 0 => 0 | 1 => 3 | 2 => 4 | 3 => 5 | 4 => 5 | 5 => 6
-  | 6 => 7 | 7 => 8 | 8 => 9 | 9 => 9 | 10 => 10
-  | 11 => 10 | 12 => 11 | 13 => 12 | 14 => 13 | 15 => 13
-  | 16 => 14 | 17 => 15 | 18 => 15 | 19 => 15 | _ => 15
+  | 0 => 0 | 1 => 1 | 2 => 2 | 3 => 3 | 4 => 3 | 5 => 4
+  | 6 => 5 | 7 => 6 | 8 => 6 | 9 => 7 | 10 => 8
+  | 11 => 9 | 12 => 9 | 13 => 10 | 14 => 11 | 15 => 12
+  | 16 => 12 | 17 => 13 | 18 => 14 | 19 => 15 | _ => 15
 
 inductive EidolonBaseForm where
   | biped | quadruped | serpentine | aquatic | tauric
@@ -70,7 +70,7 @@ def eidolonEvolutionPoolFor (e : EidolonBuild) : Nat :=
 
 def eidolonBuildLegal (e : EidolonBuild) : Bool :=
   e.summonerLevel ≥ 1 &&
-  e.naturalAttackCount ≤ eidolonMaxNaturalAttacks e.summonerLevel &&
+  e.naturalAttackCount ≤ eidolonMaxNaturalAttacks (eidolonEffectiveLevel e) &&
   e.evolutionPointsSpent ≤ eidolonEvolutionPoolFor e &&
   (!e.hasPounceEvolution || e.isUnchained || e.baseForm == .quadruped)
 
@@ -92,9 +92,14 @@ def quadrupedSlotAllowed (slot : BodySlot) (hasExtraItemSlot : Bool) : Bool :=
 def effectiveSummonCount (baseCount : Nat) (hasSuperiorSummoning : Bool) : Nat :=
   if hasSuperiorSummoning && baseCount > 1 then baseCount + 1 else baseCount
 
-/-- PZO1131 p. 25 vs CRB p. 327: Eidolons bypass Protection from Evil hedging; regular Summon Monster is hedged out. -/
-def canMeleeAttackWardedTarget (isEidolon : Bool) (targetHasProtectionFromEvil : Bool) (beatSpellResistance : Bool) : Bool :=
-  !targetHasProtectionFromEvil || isEidolon || beatSpellResistance
+/-- PZO1131 p. 25 vs CRB p. 327: Protection from Evil hedges bodily contact only by non-good
+    (evil) summoned creatures unless SR is beaten; Eidolons and good summons are not hedged out. -/
+def canMeleeAttackWardedTarget
+    (isEidolon : Bool)
+    (targetHasProtectionFromEvil : Bool)
+    (beatSpellResistance : Bool)
+    (isEvilSummon : Bool := true) : Bool :=
+  !targetHasProtectionFromEvil || isEidolon || !isEvilSummon || beatSpellResistance
 
 /-! ### Machine-Checked PF1e Multi-Body & Summon Theorems (Zero `sorry`) -/
 
@@ -128,13 +133,19 @@ theorem master_summoner_eidolon_plus_one_sla_cap :
     summonerConcurrencyLegal true true 2 = false := by
   decide
 
-/-- APG Table 2-9: Exceeding Eidolon max natural attacks cap is provably illegal. -/
+/-- APG Table 2-9 & UM p. 80: Exceeding Eidolon max natural attacks cap at effective Summoner level is provably illegal. -/
 theorem eidolon_exceeding_max_attacks_illegal (e : EidolonBuild)
-    (hover : e.naturalAttackCount > eidolonMaxNaturalAttacks e.summonerLevel) :
+    (hover : e.naturalAttackCount > eidolonMaxNaturalAttacks (eidolonEffectiveLevel e)) :
     eidolonBuildLegal e = false := by
   unfold eidolonBuildLegal
-  have hle : ¬ (e.naturalAttackCount ≤ eidolonMaxNaturalAttacks e.summonerLevel) := by omega
+  have hle : ¬ (e.naturalAttackCount ≤ eidolonMaxNaturalAttacks (eidolonEffectiveLevel e)) := by omega
   simp [hle]
+
+/-- Round-1 hardening: Master Summoner L10 uses effective level 5 (max 4 natural attacks), rejecting 5 attacks. -/
+theorem master_summoner_l10_eidolon_max_4_attacks :
+    eidolonBuildLegal ({ summonerLevel := 10, baseForm := .quadruped, naturalAttackCount := 5, evolutionPointsSpent := 4, hasPounceEvolution := false, isUnchained := false, isMasterSummoner := true } : EidolonBuild) = false ∧
+    eidolonBuildLegal ({ summonerLevel := 10, baseForm := .quadruped, naturalAttackCount := 4, evolutionPointsSpent := 4, hasPounceEvolution := false, isUnchained := false, isMasterSummoner := true } : EidolonBuild) = true := by
+  decide
 
 /-- APG p. 62: A non-quadruped APG Eidolon CANNOT take the Pounce evolution. -/
 theorem non_quadruped_apg_pounce_illegal (e : EidolonBuild)
@@ -170,10 +181,18 @@ theorem superior_summoning_never_boosts_single_creature :
     effectiveSummonCount 1 true = 1 ∧ effectiveSummonCount 2 true = 3 := by
   decide
 
-/-- PZO1131 p. 25 vs CRB p. 327: Eidolon bypasses Protection from Evil; regular Summon Monster without SR bypass is hedged out. -/
+/-- PZO1131 p. 25 vs CRB p. 327: Eidolon bypasses Protection from Evil; regular evil Summon Monster without SR bypass is hedged out. -/
 theorem eidolon_bypasses_pfe_regular_summon_hedged :
     canMeleeAttackWardedTarget true true false = true ∧
     canMeleeAttackWardedTarget false true false = false := by
+  decide
+
+/-- Round-1 hardening (CRB p. 327): Protection from Evil hedges bodily contact only from evil
+    summoned creatures; good/non-evil summons are not hedged out. -/
+theorem good_summon_bypasses_protection_from_evil :
+    canMeleeAttackWardedTarget false true false false = true ∧
+    canMeleeAttackWardedTarget false true false true = false ∧
+    canMeleeAttackWardedTarget false true true true = true := by
   decide
 
 end PF1e

@@ -103,6 +103,36 @@ def citeSlotExclusivity : RuleCitation :=
     pageRef := "p. 459"
     errataSummary := "Characters have 1 item per body slot, 2 ring slots, and unbounded slotless items." }
 
+def citeArcaneSpellFailure : RuleCitation :=
+  { axiomId := "A_ABILITY_TYPE_ASF"
+    sourceBook := "Core Rulebook"
+    pageRef := "p. 151, p. 221-222"
+    errataSummary := "Arcane Spell Failure applies only to arcane spells with somatic components not removed by Still Spell; divine, psychic, and spell-like abilities ignore ASF." }
+
+def citeSilenceVerbal : RuleCitation :=
+  { axiomId := "A_ABILITY_TYPE_SILENCE"
+    sourceBook := "Core Rulebook"
+    pageRef := "p. 343, p. 221-222"
+    errataSummary := "Silence blocks spells with verbal components unless modified by Silent Spell; psychic spells and spell-like abilities have no verbal components." }
+
+def citeAntimagicFieldExceptions : RuleCitation :=
+  { axiomId := "A_ABILITY_TYPE_AMF"
+    sourceBook := "Core Rulebook"
+    pageRef := "p. 242, p. 221-222"
+    errataSummary := "Antimagic field suppresses magical abilities except Extraordinary, Natural, and explicitly exempt effects (such as Wall of Force, instantaneous conjurations, and artifacts)." }
+
+def citeKineticistBurn : RuleCitation :=
+  { axiomId := "A_OCCULT_01"
+    sourceBook := "Occult Adventures"
+    pageRef := "p. 11-12"
+    errataSummary := "Kineticist daily burn cap is 3 + Con modifier (allowing negative modifiers), nonlethal burn damage equals 1 per character level per burn, and Gather Power requires both hands free." }
+
+def citeFirearmMisfire : RuleCitation :=
+  { axiomId := "A_POOL_01"
+    sourceBook := "Ultimate Combat"
+    pageRef := "p. 136-137"
+    errataSummary := "Broken early firearms explode on a second misfire; advanced firearms gain the broken condition on misfire and never explode." }
+
 def allCitations : List RuleCitation :=
   [ citeBonusStacking
   , citeSameSourceNoStack
@@ -119,6 +149,11 @@ def allCitations : List RuleCitation :=
   , citeTraitCategoryExclusivity
   , citeConditionEscalation
   , citeSlotExclusivity
+  , citeArcaneSpellFailure
+  , citeSilenceVerbal
+  , citeAntimagicFieldExceptions
+  , citeKineticistBurn
+  , citeFirearmMisfire
   ]
 
 end PF1e

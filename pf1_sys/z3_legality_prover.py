@@ -1565,6 +1565,8 @@ class SummonClaim:
     caster_aura_subtypes: List[str] = field(default_factory=list)
     creature_alignment_subtypes: List[str] = field(default_factory=list)
     claims_sacred_summons_standard_action: bool = False
+    is_active: bool = True
+    is_evil_summon: bool = True
 
 
 @dataclass
@@ -1582,6 +1584,7 @@ class ExploitClaim:
     simulacrum_claimed_hd: int = 0
     simulacrum_caster_level: int = 0
     army_across_time_coven_cl_bonus: int = 0
+    simulacrum_subject_hd: Optional[int] = None
 
 
 @dataclass
@@ -1702,6 +1705,15 @@ class AbilityTypeClaim:
     uses_with_amazing_initiative: bool = False
     amazing_initiative_policy: str = "block_spells_and_sla"  # "block_spells_and_sla" | "raw_spells_only"
     claims_effect_feat_like_augment_summoning: bool = False
+    required_named_spell: Optional[str] = None
+    granted_sla_spells: List[str] = field(default_factory=list)
+    amf_exempt: bool = False
+    has_somatic: bool = True
+    is_still: bool = False
+    has_verbal: bool = True
+    is_silent: bool = False
+    casts_in_armor_with_asf: bool = False
+    casts_in_silence: bool = False
 
 
 @dataclass
@@ -1718,11 +1730,14 @@ class InheritedRuleClaim:
     claimed_volley_precision_applications: int = 0
     # Unarmed Strike
     casts_magic_fang_on_unarmed: bool = False
+    casts_magic_weapon_on_unarmed: bool = False
     is_monk_unarmed: bool = False
     # Maneuver Weapon Bonus
     maneuver_name: str = ""
     claims_weapon_specific_bonus_on_maneuver: bool = False
     weapon_has_maneuver_quality: bool = False
+    uses_weapon_for_maneuver: bool = True
+    weapon_maneuver_traits: List[str] = field(default_factory=list)
     # Scroll / Wand / Staff
     item_kind: str = ""  # "" | "scroll" | "wand" | "staff"
     claims_no_aoo: bool = False
@@ -3398,9 +3413,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     if spec.inherited_rule_claims:
         all_inherited_rule_claims.extend(spec.inherited_rule_claims)
 
+    def _sla_claim_matches_named_spell(atc: AbilityTypeClaim, target_spell: str) -> bool:
+        if (atc.ability_kind or "").strip().lower() not in ("spell_arcane", "spell_divine", "spell_psychic", "sp"):
+            return False
+        if not atc.uses_for_named_spell_prereq:
+            return False
+        target_l = target_spell.strip().lower()
+        if atc.granted_sla_spells:
+            return any(s.strip().lower() == target_l for s in atc.granted_sla_spells)
+        if atc.required_named_spell:
+            return atc.required_named_spell.strip().lower() == target_l
+        return True
+
     has_sla_named_spell_prereq = any(
-        (atc.ability_kind or "").strip().lower() in ("spell_arcane", "spell_divine", "spell_psychic", "sp")
-        and atc.uses_for_named_spell_prereq
+        _sla_claim_matches_named_spell(atc, "dimension door")
         for atc in all_ability_type_claims
     )
 
@@ -4247,6 +4273,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
         for alias_fid in EITR_PREREQ_ALIAS_MAP.get(alt_slug, ()):
             for pkey in feat_keys_by_base_id.get(alias_fid, []):
+                p_grp = feat_group_by_key.get(pkey, "")
+                if (
+                    dep_grp in EITR_FIGHTER_WEAPON_GROUPS
+                    and p_grp in EITR_FIGHTER_WEAPON_GROUPS
+                    and dep_grp != p_grp
+                ):
+                    continue
                 cands.append(
                     z3.Or(
                         feat_lvl_vars[pkey] < fv_dep,
@@ -4897,7 +4930,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     sum_lvl = norm_levels.get("class:summoner", 0) + norm_levels.get("class:unchained_summoner", 0)
     is_unchained_sum = norm_levels.get("class:unchained_summoner", 0) > 0
     is_master_sum = "archetype:summoner:master-summoner" in active_arch_ids
-    sla_claims_count = sum(1 for sc in spec.summon_claims if sc.is_summoner_sla and not sc.is_eidolon)
+    sla_claims_count = sum(1 for sc in spec.summon_claims if sc.is_summoner_sla and not sc.is_eidolon and sc.is_active)
 
     # A. Eidolon Sub-Prover (APG Table 2-9, PZO1131, Shared-Slots FAQ, Master Summoner concurrency)
     if spec.eidolon is not None:
@@ -4908,7 +4941,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         bform_l = (eid.base_form or "quadruped").strip().lower()
         if sum_lvl >= 1:
             max_atks = EIDOLON_APG_MAX_ATTACKS.get(min(20, eff_sum_lvl), 7)
-            ep_table = EIDOLON_UNCHAINED_EVOLUTION_POOL if is_unchained_sum else EIDOLON_APG_EVOLUTION_POOL
+            ep_table = catalog.eidolon_evolution_pools.get(
+                eff_ruleset,
+                EIDOLON_UNCHAINED_EVOLUTION_POOL if eff_ruleset == "unchained" else EIDOLON_APG_EVOLUTION_POOL,
+            )
             max_ep = ep_table.get(min(20, eff_sum_lvl), 15)
 
             # Auto-count Eidolon natural attacks & limb-pair consumption from base_form + evolutions
@@ -5313,18 +5349,24 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             f"Summon claimed {sc.claimed_count} creatures from base {sc.base_count} (Superior Summoning adds +1 ONLY when base > 1; max={max_cnt}; APG p. 167).",
         )
         if sc.claimed_standard_action:
-            std_ok = sc.is_summoner_sla or (sc.has_sacred_summons and sc.creature_matches_alignment_subtype)
+            if sc.has_sacred_summons and (sc.caster_aura_subtypes or sc.creature_alignment_subtypes):
+                c_set = {x.strip().lower() for x in sc.caster_aura_subtypes if x.strip()}
+                m_set = {x.strip().lower() for x in sc.creature_alignment_subtypes if x.strip()}
+                sacred_match = bool(c_set) and bool(m_set) and c_set == m_set
+            else:
+                sacred_match = sc.creature_matches_alignment_subtype
+            std_ok = sc.is_summoner_sla or (sc.has_sacred_summons and sacred_match)
             track(
                 z3.BoolVal(std_ok),
                 "A_SUMMON_01",
-                f"Standard-action Summon requires Summoner SLA or Sacred Summons + matching alignment subtype (CRB p. 323).",
+                f"Standard-action Summon requires Summoner SLA or Sacred Summons + exact matching alignment subtype (CRB p. 323; UM p. 156).",
             )
         if sc.target_has_pfe:
-            pfe_ok = sc.is_eidolon or sc.beats_sr
+            pfe_ok = sc.is_eidolon or (not sc.is_evil_summon) or sc.beats_sr
             track(
                 z3.BoolVal(pfe_ok),
                 "A_SUMMON_01",
-                f"Regular summoned creature without SR bypass is hedged out by Protection from Evil (CRB p. 327; Eidolons bypass per PZO1131 p. 25).",
+                f"Regular evil summoned creature without SR bypass is hedged out by Protection from Evil (CRB p. 327; Eidolons bypass per PZO1131 p. 25).",
             )
         if sc.claims_sacred_summons_standard_action:
             caster_set = {x.strip().lower() for x in sc.caster_aura_subtypes if x.strip()}
@@ -5712,6 +5754,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_EXPLOIT_01",
             f"Paragon Surge distinct feats/day ({ex.paragon_surge_distinct_feats_per_day}) exceeds max {ps_max} (ARG Errata).",
         )
+        if ex.paragon_surge_distinct_feats_per_day >= 1:
+            race_norm = (spec.race or "").strip().lower().replace("_", "-").replace(" ", "-")
+            ps_race_ok = ("half-elf" in race_norm) or ("halfelf" in race_norm) or ("racial heritage" in spec_feat_lowers)
+            track(
+                z3.BoolVal(ps_race_ok),
+                "A_EXPLOIT_01",
+                f"Paragon Surge requires Half-Elf race (or Racial Heritage), got '{spec.race}' (ARG p. 146).",
+            )
         if bm_pol.get("blocks_permanent_crafting", True):
             track(
                 z3.Not(z3.BoolVal(ex.blood_money_permanent_crafting)),
@@ -5731,6 +5781,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_EXPLOIT_01",
                 f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) exceeds {sim_hd_mult} * CL ({sim_hd_mult * ex.simulacrum_caster_level}; CRB p. 343).",
             )
+            if ex.simulacrum_subject_hd is not None:
+                track(
+                    z3.IntVal(ex.simulacrum_claimed_hd) <= ex.simulacrum_subject_hd // 2,
+                    "A_EXPLOIT_01",
+                    f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) exceeds half subject HD ({ex.simulacrum_subject_hd // 2}; CRB p. 343).",
+                )
         aat_max_bonus = int(aat_pol.get("max_coven_cl_bonus", 4))
         track(
             z3.IntVal(ex.army_across_time_coven_cl_bonus) <= aat_max_bonus,
@@ -5780,8 +5836,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 max_round_burn = 6
             else:
                 max_round_burn = 7
-            daily_burn_cap = 3 + max(0, oc.con_mod)
-            expected_nonlethal = klvl * oc.total_burn_today
+            daily_burn_cap = max(0, 3 + oc.con_mod)
+            expected_nonlethal = spec.level * oc.total_burn_today
             int_buf_cap = (1 if klvl >= 6 else 0) + (1 if klvl >= 11 else 0) + (1 if klvl >= 16 else 0)
             track(
                 z3.And(z3.IntVal(oc.internal_buffer_used) >= 0, z3.IntVal(oc.internal_buffer_used) <= int_buf_cap),
@@ -5806,7 +5862,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(
                 z3.And(z3.IntVal(oc.total_burn_today) >= 0, z3.IntVal(oc.total_burn_today) <= daily_burn_cap),
                 "A_OCCULT_01",
-                f"Kineticist daily burn ({oc.total_burn_today}) exceeds 3 + max(0, Con mod) = {daily_burn_cap} (OA p. 12).",
+                f"Kineticist daily burn ({oc.total_burn_today}) exceeds max(0, 3 + Con mod) = {daily_burn_cap} (OA p. 11).",
             )
             track(
                 z3.IntVal(oc.burn_this_round) <= oc.total_burn_today,
@@ -5816,7 +5872,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             track(
                 z3.IntVal(oc.claimed_nonlethal_burn) == expected_nonlethal,
                 "A_OCCULT_01",
-                f"Kineticist nonlethal burn damage ({oc.claimed_nonlethal_burn}) must equal level ({klvl}) * total_burn ({oc.total_burn_today}) = {expected_nonlethal} (OA p. 12).",
+                f"Kineticist nonlethal burn damage ({oc.claimed_nonlethal_burn}) must equal character level ({spec.level}) * total_burn ({oc.total_burn_today}) = {expected_nonlethal} (OA p. 11).",
             )
             if gmode != "none":
                 has_equipped_shield = any((e.slot or "").lower() == "shield" for e in all_claims)
@@ -5985,11 +6041,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_POOL_01",
                 f"Advanced firearm resolves against touch AC only within first 5 range increments ({pf.distance_ft} ft > {5 * pf.range_increment_ft} ft; UC p. 136).",
             )
-        if pf.is_broken and pf.misfired_while_broken:
+        if pf.is_broken and pf.misfired_while_broken and ftype != "advanced":
             track(
                 z3.Not(z3.BoolVal(pf.claims_weapon_survived)),
                 "A_POOL_01",
-                "Broken firearm misfire causes weapon explosion (cannot claim weapon survived; UC p. 136).",
+                "Broken early firearm misfire causes weapon explosion (cannot claim weapon survived; UC p. 137; advanced firearms do not explode).",
             )
         if pf.claimed_grit_max is not None:
             wis_mod = (ability_expr_at("wis", spec.level) - 10) / 2
@@ -6100,10 +6156,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     f"Ability kind '{kind}' cannot satisfy category spell prerequisites ('cast Nth-level spells'); only true spells qualify (Paizo 2015 SLA FAQ).",
                 )
             if atc.uses_for_named_spell_prereq:
+                named_ok = is_spell or is_sp
+                if named_ok and atc.required_named_spell:
+                    req_sp = atc.required_named_spell.strip().lower()
+                    if is_sp:
+                        granted_low = {s.strip().lower() for s in atc.granted_sla_spells if s.strip()}
+                        named_ok = req_sp in granted_low
+                    else:
+                        cast_low = {sp.strip().lower() for _, sp in spec.spells_cast}
+                        granted_low = {s.strip().lower() for s in atc.granted_sla_spells if s.strip()}
+                        named_ok = (req_sp in cast_low) or (req_sp in granted_low)
                 track(
-                    z3.BoolVal(is_spell or is_sp),
+                    z3.BoolVal(named_ok),
                     "A_ABILITY_TYPE_01",
-                    f"Ability kind '{kind}' cannot satisfy a named-spell prerequisite; only true spells or SLAs qualify (Paizo 2015 SLA FAQ).",
+                    f"Ability kind '{kind}' cannot satisfy named-spell prerequisite '{atc.required_named_spell or ''}' (must be a matching spell or SLA; Paizo 2015 SLA FAQ).",
                 )
             if atc.applies_standard_metamagic_feat:
                 track(
@@ -6126,9 +6192,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     )
             if atc.uses_inside_antimagic_field:
                 track(
-                    z3.BoolVal(is_nonmagical),
+                    z3.BoolVal(is_nonmagical or atc.amf_exempt),
                     "A_ABILITY_TYPE_01",
-                    f"Ability kind '{kind}' is suppressed inside an Antimagic Field; only Extraordinary (ex) and Natural (na) abilities function (CRB p. 221-222, p. 242).",
+                    f"Ability kind '{kind}' is suppressed inside an Antimagic Field unless Extraordinary (ex), Natural (na), or explicitly AMF-exempt (CRB p. 221-222, p. 242).",
+                )
+            if atc.casts_in_armor_with_asf:
+                asf_blocked = (kind == "spell_arcane") and atc.has_somatic and (not atc.is_still)
+                track(
+                    z3.Not(z3.BoolVal(asf_blocked)),
+                    "A_ABILITY_TYPE_01",
+                    f"Arcane spell with somatic component is subject to Arcane Spell Failure unless Still Spell or non-somatic (CRB p. 151).",
+                )
+            if atc.casts_in_silence:
+                silence_blocked = (kind in ("spell_arcane", "spell_divine")) and atc.has_verbal and (not atc.is_silent)
+                track(
+                    z3.Not(z3.BoolVal(silence_blocked)),
+                    "A_ABILITY_TYPE_01",
+                    f"Ability kind '{kind}' with verbal component is blocked by Silence unless Silent Spell or non-verbal (CRB p. 343).",
                 )
             if atc.uses_with_spell_combat_without_override:
                 track(
@@ -6201,30 +6281,43 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_INHERIT_01",
                     "Magic Fang affects natural weapons (or Monk unarmed strikes treated as natural weapons), not non-Monk unarmed strikes (CRB p. 57, p. 308).",
                 )
+            if irc.casts_magic_weapon_on_unarmed:
+                track(
+                    z3.BoolVal(irc.is_monk_unarmed),
+                    "A_INHERIT_01",
+                    "Magic Weapon cannot target a non-Monk unarmed strike; only a Monk's unarmed strike counts as a manufactured weapon for Magic Weapon (CRB p. 57, p. 309).",
+                )
 
             # 4. Maneuver Weapon Bonus
             if irc.claims_weapon_specific_bonus_on_maneuver:
                 mname = (irc.maneuver_name or "").strip().lower()
+                explicit_traits = {t.strip().lower() for t in irc.weapon_maneuver_traits if t.strip()}
                 has_actual_maneuver_weapon = True
                 if mname not in ("trip", "disarm", "sunder") and irc.weapon_has_maneuver_quality:
-                    equipped_weapons = [e for e in all_claims if (e.slot or "").strip().lower() == "weapon"]
-                    if equipped_weapons:
-                        has_actual_maneuver_weapon = False
-                        for ew in equipped_weapons:
-                            ew_nm = ew.name.strip().lower()
-                            ew_sp = [s.strip().lower() for s in (ew.special_abilities or [])]
-                            if any(tok in ew_nm or any(tok in ab for ab in ew_sp) for tok in ("maneuver", "maneuvering", mname)):
-                                has_actual_maneuver_weapon = True
-                                break
-                            base_wnm = re.sub(r"\+\d+\s*", "", ew_nm).strip()
-                            w_rec = catalog.weapons.get(base_wnm) or catalog.weapons.get(f"weapon:{_slug(base_wnm)}")
-                            if w_rec and any(mname in str(p).lower() or "maneuver" in str(p).lower() for p in (w_rec.get("properties") or [])):
-                                has_actual_maneuver_weapon = True
-                                break
+                    if explicit_traits:
+                        has_actual_maneuver_weapon = (mname in explicit_traits)
+                    else:
+                        equipped_weapons = [e for e in all_claims if (e.slot or "").strip().lower() == "weapon"]
+                        if equipped_weapons:
+                            has_actual_maneuver_weapon = False
+                            for ew in equipped_weapons:
+                                ew_nm = ew.name.strip().lower()
+                                ew_sp = [s.strip().lower() for s in (ew.special_abilities or [])]
+                                if any(tok in ew_nm or any(tok in ab for ab in ew_sp) for tok in ("maneuver", "maneuvering", mname)):
+                                    has_actual_maneuver_weapon = True
+                                    break
+                                base_wnm = re.sub(r"\+\d+\s*", "", ew_nm).strip()
+                                w_rec = catalog.weapons.get(base_wnm) or catalog.weapons.get(f"weapon:{_slug(base_wnm)}")
+                                if w_rec and any(mname in str(p).lower() or "maneuver" in str(p).lower() for p in (w_rec.get("properties") or [])):
+                                    has_actual_maneuver_weapon = True
+                                    break
                 track(
-                    z3.BoolVal((mname in ("trip", "disarm", "sunder")) or (irc.weapon_has_maneuver_quality and has_actual_maneuver_weapon)),
+                    z3.BoolVal(
+                        irc.uses_weapon_for_maneuver
+                        and ((mname in ("trip", "disarm", "sunder")) or (irc.weapon_has_maneuver_quality and has_actual_maneuver_weapon))
+                    ),
                     "A_INHERIT_01",
-                    f"Weapon-specific bonuses apply to combat maneuver '{irc.maneuver_name}' only for trip, disarm, sunder, or maneuver-quality weapons (CRB p. 198; Paizo FAQ).",
+                    f"Weapon-specific bonuses apply to combat maneuver '{irc.maneuver_name}' only when using the weapon for trip, disarm, sunder, or a matching maneuver-quality weapon (CRB p. 198; Paizo FAQ).",
                 )
 
             # 5. Scroll / Wand / Staff
