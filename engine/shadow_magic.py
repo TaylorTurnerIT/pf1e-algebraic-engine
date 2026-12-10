@@ -225,6 +225,9 @@ def evaluate_shadow_cast(
         metamagic_rod_charges=metamagic_rod_charges,
     )
     v = float(base_value)
+    # Round-9 (R9-07 #5): Reject NaN, infinite, or negative base_value inputs
+    if not math.isfinite(v) or v < 0.0:
+        raise ValueError(f"base_value must be finite and nonnegative, got {base_value!r}")
     p_sec_fail = clamp(float(secondary_save_fail_prob), 0.0, 1.0)
     sec_part = clamp(float(secondary_partial_mult), 0.0, 1.0)
 

@@ -651,9 +651,9 @@ def test_engine_round2_subsystems() -> None:
     assert bomb_pool.max_points == 18
     assert bomb_pool.current_points == 18
 
-    # 8. resolve_kinetic_blast burn KO
+    # 8. resolve_kinetic_blast burn KO (L10 max_hp=60 + EO +10 = 70 HP; burn=8 -> 80 NL > 70 HP = KO)
     ko_blast = resolve_kinetic_blast(
-        KineticistState(level=10, con_mod=5, dex_mod=4, current_burn=7, max_hp=60.0)
+        KineticistState(level=10, con_mod=5, dex_mod=4, current_burn=8, max_hp=60.0)
     )
     assert ko_blast.can_use_blast is False
     assert ko_blast.blocked_reason is not None and "burn_nonlethal_ko" in ko_blast.blocked_reason

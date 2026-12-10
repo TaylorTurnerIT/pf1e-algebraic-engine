@@ -1575,7 +1575,7 @@ def test_round3_luna_hardening_traps_and_boundaries() -> None:
         (
             "R3_TwoDistinctNamedRods_3UsesEachLegal",
             BuildSpec(
-                "R3_P4", 9, {"class:wizard": 9},
+                "R3_P4", 11, {"class:wizard": 11},
                 base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
                 items=[
                     EquipmentClaim("Lesser Metamagic Rod (Empower) A", slot="slotless", cost_gp=9000),
@@ -2742,6 +2742,344 @@ def test_round8_luna_hardening_traps_and_boundaries() -> None:
     assert bs_res.bypassed is False and bs_res.pinpointed_only is True and bs_res.sense_triggered == "blindsense"
 
 
+def test_round9_luna_hardening_traps_and_boundaries() -> None:
+    """Round-9 Luna 10-scout hardening regression traps + positive boundaries + RAW false-positive checks."""
+    import numpy as np
+    from engine.illusion_runtime import (
+        IllusionBoard,
+        SensoryProfile,
+        build_gnome_illusionist_unit,
+    )
+    from engine.spatial import BattleMap
+    from engine.occult_kineticist import KineticistState, resolve_kinetic_blast
+    from engine.shadow_magic import evaluate_shadow_cast
+    from pf1_sys.z3_legality_prover import (
+        BrewPotionClaim,
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        CompanionClaim,
+        DefenseLedgerClaim,
+        EidolonClaim,
+        EquipmentClaim,
+        FamiliarClaim,
+        InheritedRuleClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        ShareSpellsClaim,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+
+    traps = [
+        # R9-02 #1: Mixed class-feature OR feat prerequisite (Extra Grit requires Grit OR Amateur Gunslinger)
+        (
+            "R9_ExtraGrit_NoGritNoAmateurGunslinger_Unsat",
+            "A_FEAT_04",
+            BuildSpec("R9_T1", 5, {"class:fighter": 5}, feats=["Extra Grit"]),
+        ),
+        # R9-02 negated class-feature shape: Gunslinger cannot take Amateur Gunslinger ("no levels in a class that has the grit class feature")
+        (
+            "R9_AmateurGunslinger_OnGunslinger_Unsat",
+            "A_FEAT_04",
+            BuildSpec("R9_T1b", 5, {"class:gunslinger": 5}, feats=["Amateur Gunslinger"]),
+        ),
+        # R9-02 #2: Generic armor-or-shield proficiency (Fortified Armor Training on unproficient Wizard)
+        (
+            "R9_FortifiedArmorTraining_WizardUnproficient_Unsat",
+            "A_FEAT_04",
+            BuildSpec("R9_T2", 5, {"class:wizard": 5}, feats=["Fortified Armor Training"]),
+        ),
+        # R9-03 #1/#2: Non-Int headband or fabricated associated skill name
+        (
+            "R9_Headband_FabricatedAssociatedSkill_Unsat",
+            "A_SKILL_02",
+            BuildSpec(
+                "R9_T3", 6, {"class:fighter": 6},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Headband of Vast Intelligence +2", slot="headband", cost_gp=4000, ability_bonuses={"int": 2}, associated_skills=["Quantum Basketweaving"])],
+            ),
+        ),
+        (
+            "R9_Headband_ArbitraryName_NoIntIdentity_Unsat",
+            "A_SKILL_02",
+            BuildSpec(
+                "R9_T4", 6, {"class:fighter": 6},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Circlet of Sneaky Tricks", slot="headband", cost_gp=4000, ability_bonuses={"int": 2}, associated_skills=["Perception"])],
+            ),
+        ),
+        # R9-03 #3: Per-class FCB count exceeds taken levels even without class_progression
+        (
+            "R9_FCB_PerClassExceedsLevels_NoProgression_Unsat",
+            "A_MODIFIER_01",
+            BuildSpec(
+                "R9_T5", 5, {"class:fighter": 1, "class:wizard": 4},
+                fcb_selections=[
+                    {"level": 1, "class": "fighter", "choice": "hp"},
+                    {"level": 2, "class": "fighter", "choice": "hp"},
+                ],
+            ),
+        ),
+        # R9-04 #1: Explicit Haste extra attack with has_haste_source=False rejected
+        (
+            "R9_HasteExtraAttack_Unsourced_Unsat",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R9_T6", 1, {"class:fighter": 1},
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    haste_extra_kind="manufactured",
+                    has_haste_source=False,
+                    attack_count=2,
+                ),
+            ),
+        ),
+        # R9-04 #3: Duplicate natural attacks on the SAME canonical limb rejected
+        (
+            "R9_DuplicateNaturalAttackSameLimb_Unsat",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R9_T7", 6, {"class:barbarian": 6},
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=False,
+                    total_natural_attacks=2,
+                    natural_attack_limbs=["right_hand", "r_hand"],
+                ),
+            ),
+        ),
+        # R9-04 #5: Substring "Tripwire" must NOT satisfy maneuver quality for "trip" / bull_rush
+        (
+            "R9_ManeuverSubstringTripwire_BullRush_Unsat",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R9_T8", 6, {"class:fighter": 6},
+                items=[EquipmentClaim("+1 Bullrushy Club", slot="weapon", cost_gp=2300, base_enhancement=1)],
+                inherited_rule_claim=InheritedRuleClaim(
+                    maneuver_name="bull_rush",
+                    claims_weapon_specific_bonus_on_maneuver=True,
+                    weapon_has_maneuver_quality=True,
+                ),
+            ),
+        ),
+        # R9-05 #1: Leadership score inflated above level + Cha mod + max reputation bonus
+        (
+            "R9_LeadershipScore_InflatedAboveLevelPlusCha_Unsat",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R9_T9", 7, {"class:fighter": 7},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=5, has_leadership_feat=True, leadership_score=24),
+            ),
+        ),
+        # R9-05 #2: Companion claimed_tricks exceeds CRB Table 3-8 cap (Int 2 -> 6 + 2 bonus = 8 at EDL 5)
+        (
+            "R9_CompanionTricks_ExceedsCap_Unsat",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R9_T10", 8, {"class:ranger": 8},
+                companion=CompanionClaim(claimed_edl=5, companion_int=2, claimed_tricks=15),
+            ),
+        ),
+        # R9-05 #4: Share Spells targeting a Leadership cohort rejected
+        (
+            "R9_ShareSpells_CohortTarget_Unsat",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R9_T11", 8, {"class:wizard": 8},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=6, has_leadership_feat=True),
+                share_spells_claims=[ShareSpellsClaim(spell_name="Shield", target_kind="cohort", target_owned_by_caster=True, in_touch_range=True)],
+            ),
+        ),
+        # R9-07 #1: Brew Potion declared spell_level disagrees with catalog level (4th-level spell declared as 1st)
+        (
+            "R9_BrewPotion_DeclaredLevelMismatch_Unsat",
+            "A_SPELL_02",
+            BuildSpec(
+                "R9_T12", 8, {"class:wizard": 8},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Dimension Door", class_id="class:wizard", spell_level=1)],
+            ),
+        ),
+        # R9-07 #3: Combined ordinary + metamagic casts at the same slot level exceed daily slots
+        (
+            "R9_CombinedOrdinaryAndMetamagic_ExceedsDailySlots_Unsat",
+            "A_SPELL_05",
+            BuildSpec(
+                "R9_T13", 3, {"class:wizard": 3},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 12, "wis": 10, "cha": 10},
+                feats=["Extend Spell"],
+                # Level 3 Wizard with Int 12 gets max 1 base + 1 specialist + 0 Int bonus = 2 2nd-level slots!
+                spells_cast=[("class:wizard", "Mirror Image"), ("class:wizard", "Mirror Image")],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Mage Armor", original_level=1, metamagic_feats=["Extend Spell"]),
+                ],
+            ),
+        ),
+        # R9-08 #1: Weapon base price missing (+1 Greatsword costs 2000 + 300 + 50 = 2350 gp; 2303 gp rejected!)
+        (
+            "R9_WeaponBasePriceFloor_Greatsword2303gp_Unsat",
+            "A_WBL_02",
+            BuildSpec(
+                "R9_T14", 5, {"class:fighter": 5},
+                items=[EquipmentClaim("+1 Greatsword", slot="weapon", cost_gp=2303, base_enhancement=1)],
+            ),
+        ),
+        # R9-08 #2: Adamantine weapon material surcharge missing (+1 Adamantine Greatsword requires >= 5050 gp)
+        (
+            "R9_AdamantineWeaponMaterialSurcharge_Unsat",
+            "A_WBL_02",
+            BuildSpec(
+                "R9_T15", 6, {"class:fighter": 6},
+                items=[EquipmentClaim("+1 Adamantine Greatsword", slot="weapon", cost_gp=2350, base_enhancement=1, material="adamantine")],
+            ),
+        ),
+        # R9-08 #5: Non-Monk Fighter claiming Monk AC Bonus rejected in Z3
+        (
+            "R9_NonMonk_ClaimsMonkAcBonus_Unsat",
+            "A_STACKING_01",
+            BuildSpec(
+                "R9_T16", 6, {"class:fighter": 6},
+                defense_ledger=DefenseLedgerClaim(claims_monk_ac_bonus=True, wearing_armor=False, using_shield=False, encumbrance_load="light"),
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        # R9-02 #1 positive: Extra Grit with Amateur Gunslinger feat
+        (
+            "R9_ExtraGrit_ViaAmateurGunslinger_Legal",
+            False,
+            BuildSpec("R9_P1", 5, {"class:fighter": 5}, feats=["Amateur Gunslinger", "Extra Grit"]),
+        ),
+        # R9-01 #2 RAW false-positive guard: +2 Headband of Vast Intelligence grants full HD (20) ranks at L20 (CRB p. 517)!
+        (
+            "R9_HeadbandVastInt_FullHDRanksAtL20_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "R9_P2", 20, {"class:fighter": 20},
+                race="Dwarf",
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                items=[EquipmentClaim("Headband of Vast Intelligence +2", slot="headband", cost_gp=4000, ability_bonuses={"int": 2}, associated_skills=["Perception"])],
+                skill_ranks={"Perception": 20, "Climb": 20, "Swim": 20},
+            ),
+        ),
+        # R9-05 #2 RAW false-positive guard: Ranger 8 Animal Companion at EDL 5 without Boon Companion IS legal (CRB p. 64)!
+        (
+            "R9_Ranger8_CompanionEDL5_NoBoon_Legal",
+            False,
+            BuildSpec(
+                "R9_P3", 8, {"class:ranger": 8},
+                companion=CompanionClaim(claimed_edl=5, has_boon_companion=False, companion_int=2, claimed_tricks=8),
+            ),
+        ),
+        # R9-06 #2/#3 RAW false-positive guard: Bard 5 -> Dragon Disciple 4 (spontaneous arcane without Sorcerer!) IS legal (CRB p. 380)!
+        (
+            "R9_Bard5_DragonDisciple4_Legal",
+            False,
+            BuildSpec(
+                "R9_P4", 9, {"class:bard": 5, "class:dragon_disciple": 4},
+                class_progression=["class:bard"] * 5 + ["class:dragon_disciple"] * 4,
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                skill_ranks={"Knowledge (arcana)": 5},
+                special_prereq_evidence=["draconic_language"],
+                spells_cast=[("class:bard", "Haste")],
+            ),
+        ),
+        # R9-06 #4 positive: Prestigious Spellcaster recovers Eldritch Knight level-1 dead casting level!
+        (
+            "R9_PrestigiousSpellcaster_RecoversEKDeadLevel_Legal",
+            False,
+            BuildSpec(
+                "R9_P5", 7, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 1},
+                class_progression=["class:wizard"] * 5 + ["class:fighter", "class:eldritch_knight"],
+                base_abilities={"str": 14, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 8},
+                feats=["Favored Prestige Class", "Prestigious Spellcaster"],
+                # Effective Wizard CL = 5 + 1 (recovered EK1) = 6 -> still casts 3rd-level spells legally
+                spells_cast=[("class:wizard", "Fireball")],
+            ),
+        ),
+        # R9-05 #5 / R9-01 #3 / R9-07 #4 positive: Synthesist + Metamagic + Exclusive Prestige Target full Lean kernel verification!
+        (
+            "R9_SynthesistFusedCombat_Z3AndLeanCert_Legal",
+            True,
+            BuildSpec(
+                "R9_P6", 8, {"class:summoner": 8},
+                archetypes=["Synthesist"],
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 14, "wis": 12, "cha": 18},
+                eidolon=EidolonClaim(
+                    base_form="quadruped",
+                    is_synthesist_fused=True,
+                    pc_max_hp=45,
+                    eidolon_max_hp=35,
+                    claimed_permanent_hp=45,
+                    claimed_temp_hp=35,
+                    wears_armor_while_fused=False,
+                    claimed_standard_actions_per_round=1,
+                ),
+            ),
+        ),
+        # R9-08 #1/#2 positive: Properly priced +1 Adamantine Greatsword (2000 + 3000 + 50 = 5050 gp)
+        (
+            "R9_AdamantineGreatsword5050gp_Legal",
+            False,
+            BuildSpec(
+                "R9_P7", 6, {"class:fighter": 6},
+                items=[EquipmentClaim("+1 Adamantine Greatsword", slot="weapon", cost_gp=5050, base_enhancement=1, material="adamantine")],
+            ),
+        ),
+    ]
+    for label, run_lean, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+    # Stage 9A Engine parity checks (R9-10 #1/#2, R9-07 #5, R9-09 #2/#3, R9-01 #5)
+    # R9-10 #1: nonlethal == HP is staggered & legal (matching Tier5Unified.lean:99), > HP is blocked
+    kin_eq = resolve_kinetic_blast(KineticistState(level=5, con_mod=3, dex_mod=3, max_hp=25, current_burn=4, raw_infusion_burn=2))
+    assert kin_eq.can_use_blast is True and kin_eq.unhealable_nonlethal_damage == 25
+    kin_over = resolve_kinetic_blast(KineticistState(level=5, con_mod=3, dex_mod=3, max_hp=25, current_burn=5, raw_infusion_burn=2))
+    assert kin_over.can_use_blast is False and kin_over.unhealable_nonlethal_damage == 30 and "burn_nonlethal_ko" in (kin_over.blocked_reason or "")
+
+    # R9-07 #5: Non-finite or negative base_value rejected in shadow_magic
+    for bad_val in (-1.0, float("nan"), float("inf")):
+        raised = False
+        try:
+            evaluate_shadow_cast("shadow_evocation", target_will_mod=5, base_value=bad_val)
+        except ValueError:
+            raised = True
+        assert raised, f"evaluate_shadow_cast must reject base_value={bad_val}"
+
+    # R9-09 #2/#3 & R9-01 #5: Casting another spell drops active concentration; solid wall blocks Scent LoS; move_through spends move action
+    board = IllusionBoard()
+    wiz, _ = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    obs, _ = build_gnome_illusionist_unit(uid=1, team=1, x=4, y=5)
+    eff1 = board.add_illusion(wiz, "Silent Image", cells={(2, 5)}, dc=20, kind="fake_creature")
+    assert eff1.is_concentrating is True
+    board.add_illusion(wiz, "Mirror Image", cells={(1, 5)}, dc=20, kind="glamer")
+    assert eff1.is_concentrating is False
+
+    bmap = BattleMap(width=10, height=10, walls=frozenset((3, wy) for wy in range(10)))
+    fig_wall = board.add_illusion(wiz, "Silent Image", cells={(2, 5)}, dc=20, kind="fake_creature")
+    scent_blocked = board.evaluate_senses(obs, fig_wall, SensoryProfile(scent=True, scent_range_sq=6), bmap=bmap)
+    assert scent_blocked.bypassed is False and scent_blocked.reason == "illusion_holds"
+    scent_open = board.evaluate_senses(obs, fig_wall, SensoryProfile(scent=True, scent_range_sq=6), bmap=BattleMap(width=10, height=10))
+    assert scent_open.bypassed is True and scent_open.sense_triggered == "scent"
+    bad_mt = board.interact_with_illusion(obs, fig_wall.effect_id, "move_through", np.random.default_rng(1), action_cost="free")
+    assert bad_mt.action_succeeded is False and bad_mt.reason == "invalid_action_cost_for_move_through"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -2760,6 +3098,7 @@ if __name__ == "__main__":
         ("test_round6_luna_hardening_traps_and_boundaries", test_round6_luna_hardening_traps_and_boundaries),
         ("test_round7_luna_hardening_traps_and_boundaries", test_round7_luna_hardening_traps_and_boundaries),
         ("test_round8_luna_hardening_traps_and_boundaries", test_round8_luna_hardening_traps_and_boundaries),
+        ("test_round9_luna_hardening_traps_and_boundaries", test_round9_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

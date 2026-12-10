@@ -310,3 +310,12 @@ import Main
 #print axioms PF1e.synthesist_fused_temp_hp_armor_and_action_pool_verified
 #print axioms PF1e.supercharge_level_11_exact_reduction_verified
 #print axioms PF1e.situational_ev_valid_prevalence_monotonic
+-- Round-9 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.prestige_casting_exclusive_target_enforced_in_lean
+#print axioms PF1e.certificate_enforces_item_cost_sum_gear_backing_and_bounded_wbl
+#print axioms PF1e.certificate_enforces_leadership_score_familiar_feature_and_synthesist
+#print axioms PF1e.certificate_enforces_headband_skills_and_metamagic_claims
+#print axioms PF1e.effective_cmb_typed_rejects_unused_weapon_bonus
+#print axioms PF1e.accelerated_drinker_potion_only_in_hand_verified
+#print axioms PF1e.kineticist_exact_burn_rejects_overpayment
+#print axioms PF1e.broken_early_vs_advanced_firearm_misfire_equivalence

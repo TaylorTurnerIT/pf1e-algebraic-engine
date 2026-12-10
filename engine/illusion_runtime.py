@@ -698,9 +698,9 @@ class IllusionBoard:
         eff_id = effect_id or self._next_id(tmpl.spell_name)
         eff_kind = kind or tmpl.default_kind
 
-        # If this spell requires concentration and caster is already concentrating on another,
-        # stop concentrating on the previous spell (shifting it to Extended Illusions autopilot if eligible).
-        if tmpl.requires_concentration and caster.uid in self.caster_concentration:
+        # Round-9 (R9-09 #2, CRB p. 206): Casting ANY new spell interrupts active concentration on a prior spell
+        # (shifting the prior spell to Extended Illusions autopilot if eligible, or ending it).
+        if caster.uid in self.caster_concentration:
             prev_id = self.caster_concentration[caster.uid]
             if prev_id != eff_id:
                 self.stop_concentration(caster.uid, prev_id)
@@ -879,6 +879,7 @@ class IllusionBoard:
         *,
         target_unit: Optional[UnitV2] = None,
         caster_unit: Optional[UnitV2] = None,
+        bmap: Optional[BattleMap] = None,
     ) -> SensoryCheckResult:
         """Evaluate whether `observer`'s special senses bypass or detect `effect`."""
         if not effect.active or senses is None:
@@ -997,32 +998,51 @@ class IllusionBoard:
 
         # 5. Scent (Bestiary UMR p. 304): beats Silent Image & Minor Image creature figments
         # (no olfactory component), DEFEATED by Major Image (olfactory + thermal, CRB p. 308)!
+        # Round-9 (R9-09 #3): Solid barriers (`bmap` line-of-effect blocked) prevent scent from exposing a figment.
         if senses.scent and dist_3d <= senses.scent_range_sq:
-            if effect.kind == "fake_creature":
-                if "olfactory" not in effect.sensory_modalities:
-                    return SensoryCheckResult(
-                        bypassed=True,
-                        reason="scent_exposes_odorless_figment",
-                        foiled_by_mind_blank=mind_blank_foiled,
-                        sense_triggered="scent",
-                        citation="Bestiary 1 p. 304 (Scent) vs CRB p. 343 (Silent Image)",
+            scent_path_clear = True
+            if bmap is not None:
+                if target_unit is not None and effect.kind in ("invisibility", "displacement", "mirror_image"):
+                    scent_path_clear = has_los(
+                        bmap,
+                        observer.x,
+                        observer.y,
+                        observer.spec.footprint,
+                        target_unit.x,
+                        target_unit.y,
+                        target_unit.spec.footprint,
                     )
-                return SensoryCheckResult(
-                    bypassed=False,
-                    reason="major_image_olfactory_thermal_defeats_scent",
-                    foiled_by_mind_blank=mind_blank_foiled,
-                    sense_triggered="scent_foiled",
-                    citation="CRB p. 308 (Major Image includes smell and thermal)",
-                )
-            if effect.kind == "invisibility" and dist_3d <= 1:
-                return SensoryCheckResult(
-                    bypassed=False,
-                    reason="scent_pinpoints_adjacent_invisible_creature",
-                    foiled_by_mind_blank=mind_blank_foiled,
-                    pinpointed_only=True,
-                    sense_triggered="scent",
-                    citation="Bestiary 1 p. 304 (Scent)",
-                )
+                elif effect.cells:
+                    scent_path_clear = any(
+                        has_los(bmap, observer.x, observer.y, observer.spec.footprint, sqx, sqy, 1)
+                        for (sqx, sqy) in effect.cells
+                    )
+            if scent_path_clear:
+                if effect.kind == "fake_creature":
+                    if "olfactory" not in effect.sensory_modalities:
+                        return SensoryCheckResult(
+                            bypassed=True,
+                            reason="scent_exposes_odorless_figment",
+                            foiled_by_mind_blank=mind_blank_foiled,
+                            sense_triggered="scent",
+                            citation="Bestiary 1 p. 304 (Scent) vs CRB p. 343 (Silent Image)",
+                        )
+                    return SensoryCheckResult(
+                        bypassed=False,
+                        reason="major_image_olfactory_thermal_defeats_scent",
+                        foiled_by_mind_blank=mind_blank_foiled,
+                        sense_triggered="scent_foiled",
+                        citation="CRB p. 308 (Major Image includes smell and thermal)",
+                    )
+                if effect.kind == "invisibility" and dist_3d <= 1:
+                    return SensoryCheckResult(
+                        bypassed=False,
+                        reason="scent_pinpoints_adjacent_invisible_creature",
+                        foiled_by_mind_blank=mind_blank_foiled,
+                        pinpointed_only=True,
+                        sense_triggered="scent",
+                        citation="Bestiary 1 p. 304 (Scent)",
+                    )
 
         if mind_blank_foiled:
             return SensoryCheckResult(
@@ -1247,6 +1267,18 @@ class IllusionBoard:
                     disbelieved=False,
                     reason="invalid_action_cost_for_attack",
                 )
+            # Round-9 (R9-01 #5): `move_through` / `physical_proof` cannot bypass movement via "none"/"free"
+            if kind in ("move_through", "physical_proof") and cost not in ("move", "move_through", "full"):
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent="none",
+                    action_succeeded=False,
+                    rolled=False,
+                    disbelieved=False,
+                    reason="invalid_action_cost_for_move_through",
+                )
 
         # Round-6 hardening (R6-08 #1): Check passive continuous sensory bypass (Blindsight,
         # True Seeing, See Invisibility, Tremorsense) BEFORE charging a move/standard study action!
@@ -1268,7 +1300,7 @@ class IllusionBoard:
                 )
 
         # Enforce real TurnActionBudget cost!
-        if cost == "move":
+        if cost in ("move", "move_through"):
             if not observer.action_budget.spend_move():
                 return DisbeliefResult(
                     effect_id=effect_id,

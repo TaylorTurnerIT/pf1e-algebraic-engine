@@ -763,20 +763,22 @@ def resolve_kinetic_blast(
     # Unhealable nonlethal damage = character_level * total_burn (OA p. 11)
     eff_char_level = int(state.character_level) if state.character_level is not None else state.level
     unhealable_nl = eff_char_level * (total_burn_after if can_use else state.current_burn)
-    # Default max HP: d8 hit die (8 at L1 + 4.5*(L-1) + L*Con_mod)
+    # Round-9 (R9-10 #2): Fallback max HP estimate uses character_level (matching burn nonlethal scaling)
     base_max_hp = (
         float(state.max_hp)
         if state.max_hp is not None
-        else (8.0 + 4.5 * (state.level - 1) + state.level * state.con_mod)
+        else (8.0 + 4.5 * max(0, eff_char_level - 1) + eff_char_level * state.con_mod)
     )
     # Note: overflow Con increases current/max HP too, while unhealable NL subtracts directly
-    max_hp_with_ov = base_max_hp + state.level * ov_con_mod
+    max_hp_with_ov = base_max_hp + eff_char_level * ov_con_mod
     rem_hp = max_hp_with_ov - unhealable_nl
     hp_ratio = round(rem_hp / max(1.0, max_hp_with_ov), 4)
-    if rem_hp <= 0:
+    # Round-9 (R9-10 #1, CRB p. 191 & Tier5Unified.lean:99): nonlethal == HP is staggered (legal);
+    # strictly nonlethal > HP (`rem_hp < 0`) knocks the kineticist unconscious and blocks the blast!
+    if rem_hp < 0:
         can_use = False
         if blocked_reason is None:
-            blocked_reason = f"burn_nonlethal_ko:{unhealable_nl}>={max_hp_with_ov}"
+            blocked_reason = f"burn_nonlethal_ko:{unhealable_nl}>{max_hp_with_ov}"
 
     # Base blast dice & flat bonus
     base_dice = (state.level + 1) // 2

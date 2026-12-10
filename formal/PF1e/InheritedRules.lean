@@ -177,6 +177,22 @@ def effectiveCMB
     (baseCMB generalBonus weaponBonus : Int) : Int :=
   baseCMB + generalBonus + (if weaponBonusAppliesToManeuver m hasTrait then weaponBonus else 0)
 
+/-- Round-9 hardening (R9-04 #4): Typed effective CMB requiring `weaponUsed = true` and exact maneuver-trait membership. -/
+def effectiveCMBTyped
+    (m : CombatManeuver)
+    (weaponUsed : Bool)
+    (weaponTraits : List CombatManeuver)
+    (baseCMB generalBonus weaponBonus : Int) : Int :=
+  baseCMB + generalBonus + (if weaponBonusAppliesToManeuverTyped m weaponUsed weaponTraits then weaponBonus else 0)
+
+theorem effective_cmb_typed_rejects_unused_weapon_bonus :
+    effectiveCMBTyped .bullRush false [.bullRush] 10 1 3 = 11 ∧
+    effectiveCMBTyped .bullRush true [.bullRush] 10 1 3 = 14 ∧
+    effectiveCMBTyped .bullRush true [.trip] 10 1 3 = 11 ∧
+    effectiveCMBTyped .trip false [] 10 1 3 = 11 ∧
+    effectiveCMBTyped .trip true [] 10 1 3 = 14 := by
+  decide
+
 /-! ### 9 & 10. Scrolls vs Wands vs Staves -/
 
 /-- Spell-completion (`scroll`) vs spell-trigger (`wand`, `staff`) magic item categories. -/
@@ -437,6 +453,19 @@ theorem wand_caps_at_4th_level_and_scroll_cl_check_verified :
     wandSpellLevelLegal 5 = false ∧
     scrollNoCheckActivationLegal 7 7 = true ∧
     scrollNoCheckActivationLegal 5 7 = false := by
+  decide
+
+/-- 17. Round-9 hardening (R9-10 #5, Cheliax Empire of Devils p. 19 / Paizo FAQ 2013):
+    Accelerated Drinker reduces drinking a potion to a move action ONLY when the character has
+    the trait, the item is a true potion (NEVER an Alchemist extract!), and the potion starts in hand. -/
+def acceleratedDrinkerMoveActionLegal (hasTrait isActualPotion isInHand : Bool) : Bool :=
+  hasTrait && isActualPotion && isInHand
+
+theorem accelerated_drinker_potion_only_in_hand_verified :
+    acceleratedDrinkerMoveActionLegal true true true = true ∧
+    acceleratedDrinkerMoveActionLegal true false true = false ∧
+    acceleratedDrinkerMoveActionLegal true true false = false ∧
+    acceleratedDrinkerMoveActionLegal false true true = false := by
   decide
 
 end PF1e

@@ -212,6 +212,25 @@ def kineticistTurnWithBufferLegal
   (mode == .none || hasBothHandsFree) &&
   (burnThisRound ≥ minNet)
 
+/-- Round-9 hardening (R9-10 #3): Exact-cost kineticist turn requiring `burnThisRound = minNet`
+    (rejects paying arbitrary unmodeled extra burn above the blast's exact net burn). -/
+def kineticistTurnExactBurnLegal
+    (kinLvl : Nat) (conMod : Int) (priorBurn burnThisRound : Nat)
+    (rawInfusion infusionSpec extraBurn bufferUsed : Nat)
+    (mode : GatherMode) (hasBothHandsFree : Bool) : Bool :=
+  let gatherRed := gatherPowerReductionWithSupercharge kinLvl mode hasBothHandsFree
+  let minNet := (kineticistInfusionNet rawInfusion infusionSpec + extraBurn) - gatherRed - bufferUsed
+  kineticistTurnLegalInt kinLvl conMod priorBurn burnThisRound &&
+  (bufferUsed ≤ internalBufferCap kinLvl) &&
+  (mode == .none || hasBothHandsFree) &&
+  (burnThisRound == minNet)
+
+theorem kineticist_exact_burn_rejects_overpayment :
+    kineticistTurnExactBurnLegal 6 2 0 1 2 1 0 0 .none true = true ∧
+    kineticistTurnExactBurnLegal 6 2 0 2 2 1 0 0 .none true = false ∧
+    kineticistTurnExactBurnLegal 11 4 0 0 2 1 2 0 .fullPlusMove true = true := by
+  decide
+
 theorem kineticist_buffer_and_gather_hands_enforced :
     internalBufferCap 5 = 0 ∧
     internalBufferCap 6 = 1 ∧
@@ -334,17 +353,24 @@ theorem early_firearm_touch_ac_within_first_increment
   · unfold firearmTouchAC firearmFullAC
     omega
 
-/-- Ultimate Combat p. 137: A broken firearm increases its misfire value by 4 and explodes on misfire. -/
+/-- Ultimate Combat p. 137: A broken early firearm increases its misfire value by 4 and explodes on misfire.
+    (Use `misfireExplodesByType` when distinguishing early vs advanced firearms.) -/
 def effectiveMisfireRange (base : Nat) (broken : Bool) : Nat :=
   base + (if broken then 4 else 0)
 
+/-- Early-firearm misfire explosion helper (legacy alias for `misfireExplodesByType false broken`). -/
 def misfireExplodes (broken : Bool) : Bool :=
   broken
 
-/-- Round-1 hardening (UC p. 137): Only broken *early* firearms explode on a second misfire;
+/-- Round-1 & Round-9 hardening (UC p. 137, R9-10 #4): Only broken *early* firearms explode on a second misfire;
     *advanced* firearms gain the broken condition and never explode on misfire. -/
 def misfireExplodesByType (isAdvanced broken : Bool) : Bool :=
   broken && !isAdvanced
+
+theorem broken_early_vs_advanced_firearm_misfire_equivalence (broken : Bool) :
+    misfireExplodesByType false broken = misfireExplodes broken ∧
+    misfireExplodesByType true broken = false := by
+  cases broken <;> decide
 
 theorem broken_firearm_misfire_expands_by_4_and_explodes (base : Nat) :
     effectiveMisfireRange base true = effectiveMisfireRange base false + 4 ∧

@@ -458,21 +458,77 @@ def prestigeCastingAdvanceForTarget (prestigeCid : String) (prestigeLvl : Nat) (
       if isArcane || targetTrack == .divine then min 10 prestigeLvl else 0
   | _ => 0
 
-/-- CRACK-15 + Round-3/Round-4/Round-8 soundness fix: Validates `SpellCastClaim` against active casting classes,
-    max spell level, unlock caster level, track-exact prestige casting advancement, AND requires non-empty
-    `baseAbilities` to back `castingStat` using archetype-aware casting ability resolution. -/
-def spellCastClaimLegalInBuildWithAbilities
+/-- Round-9 hardening (R9-06 #1): Validate exclusive prestige casting target assignments.
+    Non-Mystic-Theurge prestige classes can advance at most ONE base casting class; Mystic Theurge
+    can advance at most ONE arcane class and at most ONE divine class. -/
+def prestigeCastingTargetsLegal
     (classes : List ClassLevelEntry)
     (archs : List ArchetypeSpec)
+    (targets : List (String × String)) : Bool :=
+  let active := classes.filter (fun cl => cl.levels > 0)
+  let rec noDupPrestigeTarget : List (String × String) → Bool
+    | [] => true
+    | (prCid, baseCid) :: rest =>
+        let baseOk := active.any (fun cl =>
+          cl.classId == baseCid &&
+          prestigeCastingAdvanceForTarget prCid 10 (castingTrackForClassWithArchetypes cl archs) > 0)
+        let dupConflict :=
+          if prCid == "class:mystic_theurge" then
+            let baseIsDivine := active.any (fun cl => cl.classId == baseCid && castingTrackForClassWithArchetypes cl archs == .divine)
+            rest.any (fun (p2, b2) =>
+              p2 == prCid &&
+              (b2 == baseCid ||
+               active.any (fun cl => cl.classId == b2 && (castingTrackForClassWithArchetypes cl archs == .divine) == baseIsDivine)))
+          else
+            rest.any (fun (p2, _) => p2 == prCid)
+        baseOk && !dupConflict && noDupPrestigeTarget rest
+  noDupPrestigeTarget targets
+
+/-- Round-9 hardening (R9-06 #1): Compute exclusive prestige casting advancement for base class `cl`.
+    When `targets` specifies a target for prestige class `pr`, ONLY that target receives `pr`'s advancement.
+    When `targets` has no entry for `pr`, ONLY the first eligible active base class for `pr`'s track receives it
+    (preventing Wizard 5 / Sorcerer 5 / Arcane Trickster 5 from advancing BOTH Wizard and Sorcerer!). -/
+def exclusivePrestigeAdvanceForClass
+    (active : List ClassLevelEntry)
+    (archs : List ArchetypeSpec)
+    (targets : List (String × String))
+    (cl : ClassLevelEntry) : Nat :=
+  let track := castingTrackForClassWithArchetypes cl archs
+  active.foldl (fun acc pr =>
+    if !resolvedIsPrestige pr then acc
+    else
+      let adv := prestigeCastingAdvanceForTarget pr.classId pr.levels track
+      if adv == 0 then acc
+      else
+        let explicitForPr := targets.filter (fun (p, _) => p == pr.classId)
+        if !explicitForPr.isEmpty then
+          if explicitForPr.any (fun (_, b) => b == cl.classId) then acc + adv else acc
+        else
+          -- Default when unannotated: only the FIRST eligible base class matching `pr`'s track (or same arcane/divine side for MT)
+          let sameSide := fun (other : ClassLevelEntry) =>
+            let ot := castingTrackForClassWithArchetypes other archs
+            prestigeCastingAdvanceForTarget pr.classId pr.levels ot > 0 &&
+            (pr.classId != "class:mystic_theurge" || ((ot == .divine) == (track == .divine)))
+          match active.find? sameSide with
+          | some firstEligible => if firstEligible.classId == cl.classId then acc + adv else acc
+          | none => acc
+  ) 0
+
+/-- CRACK-15 + Round-3/Round-4/Round-8/Round-9 soundness fix: Validates `SpellCastClaim` against active casting classes,
+    max spell level, unlock caster level, EXCLUSIVE track-exact prestige casting advancement, AND requires non-empty
+    `baseAbilities` to back `castingStat` using archetype-aware casting ability resolution. -/
+def spellCastClaimLegalInBuildWithTargets
+    (classes : List ClassLevelEntry)
+    (archs : List ArchetypeSpec)
+    (prestigeTargets : List (String × String))
     (baseAbilities inherentBonuses : List (String × Nat))
     (totalLvl : Nat)
     (c : SpellCastClaim) : Bool :=
   let active := classes.filter (fun cl => cl.levels > 0)
   spellCastClaimLegal c &&
+  prestigeCastingTargetsLegal classes archs prestigeTargets &&
   active.any fun cl =>
-    let track := castingTrackForClassWithArchetypes cl archs
-    let prestigeAdvance := active.foldl (fun acc pr =>
-      if resolvedIsPrestige pr then acc + prestigeCastingAdvanceForTarget pr.classId pr.levels track else acc) 0
+    let prestigeAdvance := exclusivePrestigeAdvanceForClass active archs prestigeTargets cl
     let statBacked :=
       match castingAbilityForClassWithArchetypes cl archs with
       | none => true
@@ -489,6 +545,14 @@ def spellCastClaimLegalInBuildWithAbilities
     c.requiredCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
     c.effectiveCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
     statBacked
+
+def spellCastClaimLegalInBuildWithAbilities
+    (classes : List ClassLevelEntry)
+    (archs : List ArchetypeSpec)
+    (baseAbilities inherentBonuses : List (String × Nat))
+    (totalLvl : Nat)
+    (c : SpellCastClaim) : Bool :=
+  spellCastClaimLegalInBuildWithTargets classes archs [] baseAbilities inherentBonuses totalLvl c
 
 def spellCastClaimLegalInBuild (classes : List ClassLevelEntry) (c : SpellCastClaim) : Bool :=
   spellCastClaimLegalInBuildWithAbilities classes [] [("int", 20), ("wis", 20), ("cha", 20)] [] 20 c
@@ -525,21 +589,25 @@ def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
 def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
   blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
 
-/-- Round-7/Round-8 hardening (R7-01 #2, R8-05 #5): Cohort + Table 7-5 followers certified directly inside `BuildCertificate`. -/
+/-- Round-7/Round-8/Round-9 hardening (R7-01 #2, R8-05 #5, R9-05 #1): Cohort + Table 7-5 followers +
+    reputation modifier bound certified directly inside `BuildCertificate`. -/
 structure CohortClaimData where
   cohortLevel : Nat
   leadershipScore : Option Nat := none
   hasLeadershipFeat : Bool := true
   followerCounts : List Nat := []
+  leadershipModBonus : Nat := 0
   deriving Repr, DecidableEq
 
-/-- Round-8 hardening (R8-05 #2): Familiar HP (half master max HP) & skill sharing certified inside `BuildCertificate`. -/
+/-- Round-8/Round-9 hardening (R8-05 #2, R9-05 #3): Familiar eligibility feature, HP (half master max HP) &
+    skill sharing certified inside `BuildCertificate`. -/
 structure FamiliarCertClaim where
   masterMaxHp : Nat
   claimedFamiliarHp : Nat
   familiarOwnRanks : Nat
   masterRanks : Nat
   claimedSkillRanks : Nat
+  hasFamiliarFeature : Bool := true
   deriving Repr, DecidableEq
 
 /-- Round-8 hardening (R8-08 #5): Monk AC Bonus conditions (unarmored, unshielded, light load) certified inside `BuildCertificate`. -/
@@ -550,7 +618,30 @@ structure MonkAcCertClaim where
   isLightLoad : Bool
   deriving Repr, DecidableEq
 
-/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..8 hardened whole-build certificate
+/-- Round-9 hardening (R9-05 #5, R9-01 #3, UM p. 80): Synthesist fused combat constraints certified directly in `BuildCertificate`. -/
+structure SynthesistCertClaim where
+  isSynthesist : Bool
+  pcMaxHp : Nat
+  eidolonMaxHp : Nat
+  claimedPermanentHp : Nat
+  claimedTempHp : Nat
+  wearsArmorWhileFused : Bool
+  claimedStandardActionsPerRound : Nat
+  deriving Repr, DecidableEq
+
+/-- Round-9 hardening (R9-07 #4): Metamagic cast slot-budget & casting-time constraints certified directly in `BuildCertificate`. -/
+structure MetamagicCertClaim where
+  baseSpellLevel : Nat
+  metamagicAdjust : Nat
+  reducerTotal : Nat
+  effectiveSlot : Nat
+  maxSpellLevel : Nat
+  hasRequiredFeats : Bool
+  isSpontaneous : Bool := false
+  castingTimeLegal : Bool := true
+  deriving Repr, DecidableEq
+
+/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..9 hardened whole-build certificate
     verified directly by Lean 4's kernel. -/
 structure BuildCertificate where
   alignment : Alignment
@@ -568,7 +659,9 @@ structure BuildCertificate where
   equippedSlots : List BodySlot
   enchants : List EnchantSpec
   prestigeEntries : List PrestigeEntryData
+  prestigeCastingTargets : List (String × String) := []
   spellCasts : List SpellCastClaim := []
+  metamagicClaims : List MetamagicCertClaim := []
   dependents : List CertDependentRecord := []
   shareSpellsClaims : List CertShareSpellsClaim := []
   simulacrumClaim : Option SimulacrumCertClaim := none
@@ -576,10 +669,13 @@ structure BuildCertificate where
   cohortClaim : Option CohortClaimData := none
   familiarClaim : Option FamiliarCertClaim := none
   monkAcClaim : Option MonkAcCertClaim := none
+  synthesistClaim : Option SynthesistCertClaim := none
   maxSkillRanks : Option Nat := none
+  headbandAssociatedSkillRanks : Nat := 0
   totalGoldSpent : Nat
   wblCap : Nat
   wblOverrideAllowed : Bool := false
+  wblOverrideCap : Option Nat := none
   useFractionalBonuses : Bool := false
   baseAbilities : List (String × Nat) := []
   gearAbilities : List (String × Nat) := []
@@ -748,7 +844,10 @@ def listNatLePairwise : List Nat → List Nat → Bool
   | x :: xs, y :: ys => (x ≤ y) && listNatLePairwise xs ys
   | _, _ => false
 
-def certCohortClaimLegal (totalLvl : Nat) (cc : CohortClaimData) : Bool :=
+def certCohortClaimLegal
+    (totalLvl : Nat)
+    (baseAbilities gearAbilities inherentBonuses : List (String × Nat))
+    (cc : CohortClaimData) : Bool :=
   cc.hasLeadershipFeat &&
   totalLvl ≥ 7 &&
   cc.cohortLevel ≥ 1 &&
@@ -761,12 +860,59 @@ def certCohortClaimLegal (totalLvl : Nat) (cc : CohortClaimData) : Bool :=
     else match cc.leadershipScore with
       | none => false
       | some ls => listNatLePairwise cc.followerCounts (certLeadershipTableMaxFollowers ls)
-  (cc.cohortLevel ≤ maxCap) && followersOk
+  -- Round-9 (R9-05 #1, CRB p. 129): When `cha` is present in `baseAbilities`, bound claimed Leadership score
+  -- by `totalLvl + max(0, chaMod) + min(8, leadershipModBonus)` (rejects inflated score claims like L7 Cha 10 claiming 24!).
+  let scoreBacked :=
+    match cc.leadershipScore, lookupAbilityOpt baseAbilities "cha" with
+    | some ls, some baseCha =>
+        let maxCha := baseCha + totalLvl / 4 + lookupInherentZero inherentBonuses "cha" + lookupInherentZero gearAbilities "cha"
+        let chaModPos := if maxCha ≥ 10 then (maxCha - 10) / 2 else 0
+        (cc.leadershipModBonus ≤ 8) && (ls ≤ totalLvl + chaModPos + cc.leadershipModBonus)
+    | _, _ => cc.leadershipModBonus ≤ 8
+  (cc.cohortLevel ≤ maxCap) && followersOk && scoreBacked
 
-/-- Round-8 hardening (R8-05 #2): Certificate-level familiar HP & skill-rank verification (CRB p. 82). -/
+/-- Round-8/Round-9 hardening (R8-05 #2, R9-05 #3): Certificate-level familiar feature, HP & skill-rank verification (CRB p. 82). -/
 def certFamiliarClaimLegal (fc : FamiliarCertClaim) : Bool :=
+  fc.hasFamiliarFeature &&
   fc.claimedFamiliarHp ≤ fc.masterMaxHp / 2 &&
   fc.claimedSkillRanks ≤ max fc.familiarOwnRanks fc.masterRanks
+
+/-- Round-9 hardening (R9-05 #5, R9-01 #3, UM p. 80): Certificate-level Synthesist fused combat check. -/
+def certSynthesistClaimLegal (sc : SynthesistCertClaim) : Bool :=
+  sc.isSynthesist &&
+  (sc.claimedPermanentHp ≤ sc.pcMaxHp) &&
+  (sc.claimedTempHp ≤ sc.eidolonMaxHp) &&
+  !sc.wearsArmorWhileFused &&
+  (sc.claimedStandardActionsPerRound ≤ 1)
+
+/-- Round-9 hardening (R9-07 #4): Certificate-level metamagic slot-level & feat/casting-time verification. -/
+def certMetamagicClaimLegal (mc : MetamagicCertClaim) : Bool :=
+  mc.hasRequiredFeats &&
+  mc.castingTimeLegal &&
+  (mc.effectiveSlot ≥ max mc.baseSpellLevel (mc.baseSpellLevel + mc.metamagicAdjust - mc.reducerTotal)) &&
+  (mc.effectiveSlot ≤ mc.maxSpellLevel) &&
+  (mc.effectiveSlot ≤ 9)
+
+/-- Round-9 hardening (R9-01 #4): Minimum gp cost floor for gear enhancement bonuses (`+2` = 4000, `+4` = 16000, `+6` = 36000). -/
+def minGearAbilityCostGp (gearAbilities : List (String × Nat)) : Nat :=
+  let maxPhysical := max (lookupInherentZero gearAbilities "str") (max (lookupInherentZero gearAbilities "dex") (lookupInherentZero gearAbilities "con"))
+  let maxMental := max (lookupInherentZero gearAbilities "int") (max (lookupInherentZero gearAbilities "wis") (lookupInherentZero gearAbilities "cha"))
+  let tierCost := fun b =>
+    if b ≥ 6 then 36000
+    else if b ≥ 4 then 16000
+    else if b ≥ 2 then 4000
+    else 0
+  tierCost maxPhysical + tierCost maxMental
+
+/-- Round-9 hardening (R9-08 #3): Sum non-negative `itemCosts` inside Lean to bind `totalGoldSpent`. -/
+def sumNonNegItemCosts (costs : List Int) : Nat :=
+  costs.foldl (fun acc c => acc + (if c ≥ 0 then c.toNat else 0)) 0
+
+/-- Round-9 hardening (R9-03 #4, #5): Bound Headband associated skill ranks by `(intGearBonus / 2) * totalLvl`
+    (CRB p. 517: 1 associated skill per +2 Int enhancement, granting total HD ranks each). -/
+def certHeadbandSkillsLegal (gearAbilities : List (String × Nat)) (totalLvl hbRanks : Nat) : Bool :=
+  let intGear := lookupInherentZero gearAbilities "int"
+  hbRanks ≤ (intGear / 2) * totalLvl
 
 /-- Round-8 hardening (R8-08 #5): Certificate-level Monk AC Bonus verification (CRB p. 57). -/
 def certMonkAcClaimLegal (classes : List ClassLevelEntry) (mc : MonkAcCertClaim) : Bool :=
@@ -815,8 +961,13 @@ def buildCertificateLegalWithSchedule
   b.gearAbilities.all (fun (_, v) => v ≤ 6) &&
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
-  (match b.maxSkillRanks with | none => true | some cap => (b.skillRanks.foldl (fun acc p => acc + p.2) 0) ≤ cap) &&
+  certHeadbandSkillsLegal b.gearAbilities totalLvl b.headbandAssociatedSkillRanks &&
+  (match b.maxSkillRanks with
+   | none => true
+   | some cap => (b.skillRanks.foldl (fun acc p => acc + p.2) 0) ≤ cap + b.headbandAssociatedSkillRanks) &&
   b.itemCosts.all (fun c => c ≥ 0) &&
+  (b.totalGoldSpent ≥ sumNonNegItemCosts b.itemCosts) &&
+  (minGearAbilityCostGp b.gearAbilities ≤ b.totalGoldSpent) &&
   (b.raceBonusFeats ≤ raceBonusFeatAllowanceWithArts b.raceId b.replacedRacialTraits) &&
   scheduleOk
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
@@ -833,14 +984,22 @@ def buildCertificateLegalWithSchedule
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
   certClassProgressionConsistent b.classLevels b.classProgression totalLvl &&
   b.prestigeEntries.all (prestigeEntryLegalWithChronology b.alignment b.classLevels b.classProgression b.useFractionalBonuses preBab preHd) &&
-  b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.archetypes b.baseAbilities b.inherentBonuses totalLvl) &&
+  prestigeCastingTargetsLegal b.classLevels b.archetypes b.prestigeCastingTargets &&
+  b.spellCasts.all (spellCastClaimLegalInBuildWithTargets b.classLevels b.archetypes b.prestigeCastingTargets b.baseAbilities b.inherentBonuses totalLvl) &&
+  b.metamagicClaims.all certMetamagicClaimLegal &&
   b.shareSpellsClaims.all (certShareSpellsClaimLegal b.dependents) &&
   (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
   certAlchemicalAllocationLegal b.classLevels b.baseAbilities b.inherentBonuses totalLvl b.alchemicalAllocationUses &&
-  (match b.cohortClaim with | none => true | some cc => certCohortClaimLegal totalLvl cc) &&
+  (match b.cohortClaim with | none => true | some cc => certCohortClaimLegal totalLvl b.baseAbilities b.gearAbilities b.inherentBonuses cc) &&
   (match b.familiarClaim with | none => true | some fc => certFamiliarClaimLegal fc) &&
   (match b.monkAcClaim with | none => true | some mc => certMonkAcClaimLegal b.classLevels mc) &&
-  (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
+  (match b.synthesistClaim with | none => true | some sc => certSynthesistClaimLegal sc) &&
+  (if b.wblOverrideAllowed then
+     (match b.wblOverrideCap with
+      | some cap => b.wblCap ≤ cap && cap ≤ 2000000
+      | none => b.wblCap ≤ 2000000)
+   else
+     b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
 /-- Strict 1PP Paizo RAW whole-build legality predicate (v1.2.0 baseline). -/
@@ -1672,6 +1831,115 @@ theorem certificate_gear_ability_enables_feat_prereq :
         archetypes := [], requiredFeatures := [], scheduledFeats := [itwf], traits := [], equippedSlots := [], enchants := [],
         prestigeEntries := [], baseAbilities := [("dex", 13)], gearAbilities := [("dex", 8)],
         totalGoldSpent := 4000, wblCap := 33000 } = false := by
+  decide
+
+/-- Round-9 soundness (R9-06 #1): Exclusive prestige casting target prevents Wizard 5 / Sorcerer 5 /
+    Arcane Trickster 5 from simultaneously advancing BOTH Wizard AND Sorcerer caster levels. -/
+theorem prestige_casting_exclusive_target_enforced_in_lean :
+    let cls := [
+      { classId := "class:wizard", className := "Wizard", levels := 5 },
+      { classId := "class:sorcerer", className := "Sorcerer", levels := 5 },
+      { classId := "class:arcane_trickster", className := "Arcane Trickster", levels := 5 }
+    ]
+    prestigeCastingTargetsLegal cls []
+      [("class:arcane_trickster", "class:wizard"), ("class:arcane_trickster", "class:sorcerer")] = false ∧
+    spellCastClaimLegalInBuildWithTargets cls []
+      [("class:arcane_trickster", "class:wizard")] [("int", 20), ("cha", 20)] [] 15
+      { classId := "class:wizard", spellId := "spell:teleport", spellLevel := 5, castingStat := 20, effectiveCasterLevel := 10, requiredCasterLevel := 9 } = true ∧
+    spellCastClaimLegalInBuildWithTargets cls []
+      [("class:arcane_trickster", "class:wizard")] [("int", 20), ("cha", 20)] [] 15
+      { classId := "class:sorcerer", spellId := "spell:teleport", spellLevel := 5, castingStat := 20, effectiveCasterLevel := 10, requiredCasterLevel := 10 } = false := by
+  decide
+
+/-- Round-9 soundness (R9-01 #4, R9-08 #3, #4): `BuildCertificate` binds `totalGoldSpent >= sum(itemCosts)`,
+    requires gold backing for gear ability bonuses, and enforces bounded WBL override caps. -/
+theorem certificate_enforces_item_cost_sum_gear_backing_and_bounded_wbl :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], itemCosts := [50000], totalGoldSpent := 0, wblCap := 33000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("dex", 13)], gearAbilities := [("dex", 2)],
+        totalGoldSpent := 0, wblCap := 33000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], totalGoldSpent := 0, wblCap := 5000000, wblOverrideAllowed := true } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("dex", 13)], gearAbilities := [("dex", 2)],
+        itemCosts := [4000], totalGoldSpent := 4000, wblCap := 33000 } = true := by
+  decide
+
+/-- Round-9 soundness (R9-05 #1, #3, #5): `BuildCertificate` enforces Leadership score Cha bound,
+    familiar feature ownership, and Synthesist fused combat claim. -/
+theorem certificate_enforces_leadership_score_familiar_feature_and_synthesist :
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 7 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("cha", 10)],
+        cohortClaim := some { cohortLevel := 5, leadershipScore := some 24, hasLeadershipFeat := true },
+        totalGoldSpent := 0, wblCap := 23500 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 5 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        familiarClaim := some { masterMaxHp := 30, claimedFamiliarHp := 15, familiarOwnRanks := 1, masterRanks := 5, claimedSkillRanks := 5, hasFamiliarFeature := false },
+        totalGoldSpent := 0, wblCap := 10500 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:summoner", className := "Summoner", levels := 5 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        synthesistClaim := some { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 30, claimedPermanentHp := 70, claimedTempHp := 0, wearsArmorWhileFused := false, claimedStandardActionsPerRound := 1 },
+        totalGoldSpent := 0, wblCap := 10500 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:summoner", className := "Summoner", levels := 5 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        synthesistClaim := some { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 30, claimedPermanentHp := 40, claimedTempHp := 30, wearsArmorWhileFused := false, claimedStandardActionsPerRound := 1 },
+        totalGoldSpent := 0, wblCap := 10500 } = true := by
+  decide
+
+/-- Round-9 soundness (R9-03 #5, R9-07 #4): `BuildCertificate` enforces Headband associated-skill rank ceiling
+    and certifies metamagic slot-level & feat/casting-time claims. -/
+theorem certificate_enforces_headband_skills_and_metamagic_claims :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 10 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], gearAbilities := [("int", 2)], headbandAssociatedSkillRanks := 11,
+        itemCosts := [4000], totalGoldSpent := 4000, wblCap := 62000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 10 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], gearAbilities := [("int", 2)], headbandAssociatedSkillRanks := 10,
+        itemCosts := [4000], totalGoldSpent := 4000, wblCap := 62000 } = true ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 9 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        metamagicClaims := [{ baseSpellLevel := 3, metamagicAdjust := 2, reducerTotal := 0, effectiveSlot := 4, maxSpellLevel := 5, hasRequiredFeats := true }],
+        totalGoldSpent := 0, wblCap := 46000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 9 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        metamagicClaims := [{ baseSpellLevel := 3, metamagicAdjust := 2, reducerTotal := 0, effectiveSlot := 5, maxSpellLevel := 5, hasRequiredFeats := true }],
+        totalGoldSpent := 0, wblCap := 46000 } = true := by
   decide
 
 end PF1e

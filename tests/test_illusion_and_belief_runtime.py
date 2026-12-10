@@ -208,7 +208,8 @@ def test_zero_leak_no_free_save_on_sight_and_interaction_cost() -> None:
     # Non-disbeliever cannot communicate proof
     assert board.communicate_proof(wall.effect_id, enemy_low_will, [enemy2], np.random.default_rng(3)) == {}
 
-    # Physical proof (walking straight through illusory stone wall) auto-disbelieves without rolling!
+    # Physical proof (walking straight through illusory stone wall) spends a move action and auto-disbelieves without rolling!
+    enemy1.action_budget.start_turn()
     proof_res = board.interact_with_illusion(enemy1, wall.effect_id, "move_through", np.random.default_rng(2))
     assert proof_res.disbelieved is True
     assert proof_res.auto_proof is True
