@@ -257,3 +257,12 @@ import Main
 #print axioms PF1e.metamagic_rod_does_not_reduce_other_feats
 #print axioms PF1e.paralyzed_forbids_physical_actions
 #print axioms PF1e.derived_skill_budget_matches_per_level_gains
+-- Round-3 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.empty_base_abilities_cannot_satisfy_ability_prereq
+#print axioms PF1e.unknown_class_id_forged_metadata_rejected
+#print axioms PF1e.forged_wbl_cap_above_level_table_rejected
+#print axioms PF1e.non_human_race_bonus_feat_rejected
+#print axioms PF1e.forged_casting_stat_above_derived_ability_rejected
+#print axioms PF1e.inherent_bonus_zeroed_on_non_ability_target
+#print axioms PF1e.twf_without_feat_incurs_stricter_penalties
+#print axioms PF1e.ability_score_parameterized_bound_verified

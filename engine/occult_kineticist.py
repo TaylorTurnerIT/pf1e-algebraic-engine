@@ -590,6 +590,8 @@ class KineticistState:
     raw_metakinesis_burn: int = 0
     raw_composite_burn: Optional[int] = None
     gather_mode: str = "none"
+    hands_free: bool = True
+    used_move_action_this_turn: bool = False
     damage_multiplier: float = 1.0
     character_level: Optional[int] = None
 
@@ -662,6 +664,8 @@ def resolve_kinetic_blast(
         raise ValueError(f"blast_kind must be 'physical' or 'energy', got {state.blast_kind!r}")
     if state.level < 1 or state.level > 20:
         raise ValueError(f"level must be in 1..20, got {state.level}")
+    if state.character_level is not None and int(state.character_level) < state.level:
+        raise ValueError(f"character_level ({state.character_level}) cannot be lower than kineticist level ({state.level})")
 
     round_cap = max_burn_per_round(state.level)
     day_cap = daily_burn_cap(state.con_mod)
@@ -673,17 +677,26 @@ def resolve_kinetic_blast(
     comp_spec = composite_specialization_reduction(state.level, state.is_composite)
     comp_after_spec = max(0, raw_comp - comp_spec)
 
-    gather_red = gather_power_reduction(state.gather_mode)
+    blocked_reason: Optional[str] = None
+    norm_gather = (state.gather_mode or "none").strip().lower()
+    if norm_gather != "none" and not state.hands_free:
+        blocked_reason = "gather_power_requires_both_hands_free"
+        gather_red = 0
+    elif norm_gather in ("move", "move_action", "full_round", "full_plus_move") and state.used_move_action_this_turn:
+        blocked_reason = f"gather_power_{norm_gather}_conflicts_with_move_action"
+        gather_red = 0
+    else:
+        gather_red = gather_power_reduction(state.gather_mode)
     # Exact PF1e distinction: Infusion Specialization reduces ONLY infusion burn;
     # Gather Power reduces total blast burn after specialization.
     net_burn = max(0, inf_after_spec + state.raw_metakinesis_burn + comp_after_spec - gather_red)
     total_burn_after = state.current_burn + net_burn
 
-    blocked_reason: Optional[str] = None
-    if net_burn > round_cap:
-        blocked_reason = f"exceeds_max_burn_per_round:{net_burn}>{round_cap}"
-    elif total_burn_after > day_cap:
-        blocked_reason = f"exceeds_daily_burn_cap:{total_burn_after}>{day_cap}"
+    if blocked_reason is None:
+        if net_burn > round_cap:
+            blocked_reason = f"exceeds_max_burn_per_round:{net_burn}>{round_cap}"
+        elif total_burn_after > day_cap:
+            blocked_reason = f"exceeds_daily_burn_cap:{total_burn_after}>{day_cap}"
     can_use = blocked_reason is None
 
     overflow_burn = total_burn_after if can_use else state.current_burn

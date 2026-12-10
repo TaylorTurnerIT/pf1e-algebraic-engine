@@ -308,19 +308,82 @@ def spellCastClaimLegal (c : SpellCastClaim) : Bool :=
   spellCastableByStat c.castingStat c.spellLevel &&
   c.effectiveCasterLevel ≥ c.requiredCasterLevel
 
-/-- CRACK-15 fix: Validates `SpellCastClaim` against actual active casting classes, max spell level,
-    and unlock caster level in `classLevels` (prevents Level 1 Fighter casting 9th-level *Wish*). -/
-def spellCastClaimLegalInBuild (classes : List ClassLevelEntry) (c : SpellCastClaim) : Bool :=
+/-- CRB Table 12-4: Canonical Wealth by Level (gp) lookup for levels 1..20. -/
+def wblCapForLevel : Nat → Nat
+  | 1 => 1000
+  | 2 => 1000
+  | 3 => 3000
+  | 4 => 6000
+  | 5 => 10500
+  | 6 => 16000
+  | 7 => 23500
+  | 8 => 33000
+  | 9 => 46000
+  | 10 => 62000
+  | 11 => 82000
+  | 12 => 108000
+  | 13 => 140000
+  | 14 => 185000
+  | 15 => 240000
+  | 16 => 315000
+  | 17 => 410000
+  | 18 => 530000
+  | 19 => 685000
+  | 20 => 880000
+  | _ => 0
+
+/-- Canonical racial bonus feat allowance (`1` for Human, `0` for non-bonus-feat races). -/
+def raceBonusFeatAllowance (raceId : String) : Nat :=
+  let r := asciiLower raceId
+  if r == "human" || r == "race:human" then 1 else 0
+
+/-- Canonical primary casting ability per PF1e casting class. -/
+def castingAbilityForClass : String → Option String
+  | "class:wizard" | "class:witch" | "class:arcanist" | "class:alchemist"
+  | "class:magus" | "class:investigator" | "class:psychic" | "class:occultist" => some "int"
+  | "class:cleric" | "class:druid" | "class:inquisitor" | "class:ranger"
+  | "class:shaman" | "class:warpriest" | "class:hunter" | "class:spiritualist" => some "wis"
+  | "class:sorcerer" | "class:bard" | "class:oracle" | "class:paladin"
+  | "class:antipaladin" | "class:summoner" | "class:unchained_summoner"
+  | "class:bloodrager" | "class:skald" | "class:mesmerist" | "class:medium" => some "cha"
+  | _ => none
+
+def lookupInherentZero (bonuses : List (String × Nat)) (ab : String) : Nat :=
+  let key := asciiLower ab
+  match bonuses.find? (fun p => asciiLower p.1 == key) with
+  | some (_, v) => v
+  | none => 0
+
+/-- CRACK-15 + Round-3 soundness fix: Validates `SpellCastClaim` against active casting classes,
+    max spell level, unlock caster level, AND (when `baseAbilities` is supplied) bounds `castingStat`
+    by the build's actual casting ability + level bumps + inherent bonus + max +6 enhancement bonus. -/
+def spellCastClaimLegalInBuildWithAbilities
+    (classes : List ClassLevelEntry)
+    (baseAbilities inherentBonuses : List (String × Nat))
+    (totalLvl : Nat)
+    (c : SpellCastClaim) : Bool :=
   let active := classes.filter (fun cl => cl.levels > 0)
   let prestigeLvls := active.foldl (fun acc cl => if resolvedIsPrestige cl then acc + cl.levels else acc) 0
   spellCastClaimLegal c &&
   active.any fun cl =>
+    let statBacked :=
+      if baseAbilities.isEmpty then true
+      else match castingAbilityForClass cl.classId with
+        | none => true
+        | some ab =>
+            let baseVal := lookupAbility baseAbilities ab
+            let inhVal := lookupInherentZero inherentBonuses ab
+            c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
     (c.classId == "" || cl.classId == c.classId) &&
     maxSpellLevelForClass cl.classId > 0 &&
     c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
     c.effectiveCasterLevel ≤ cl.levels + prestigeLvls &&
     c.requiredCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
-    c.effectiveCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel
+    c.effectiveCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
+    statBacked
+
+def spellCastClaimLegalInBuild (classes : List ClassLevelEntry) (c : SpellCastClaim) : Bool :=
+  spellCastClaimLegalInBuildWithAbilities classes [] [] 20 c
 
 /-- Condition escalation lattices (CRB p. 565-569). -/
 inductive FearLevel where
@@ -364,6 +427,7 @@ structure BuildCertificate where
   scheduledFeats : List ScheduledFeat := []
   traits : List TraitChoice
   drawbacks : Nat := 0
+  raceId : String := "human"
   raceBonusFeats : Nat := 1
   baseAbilityCap : Option Nat := none
   equippedSlots : List BodySlot
@@ -372,6 +436,7 @@ structure BuildCertificate where
   spellCasts : List SpellCastClaim := []
   totalGoldSpent : Nat
   wblCap : Nat
+  wblOverrideAllowed : Bool := false
   useFractionalBonuses : Bool := false
   baseAbilities : List (String × Nat) := []
   inherentBonuses : List (String × Nat) := []
@@ -462,6 +527,7 @@ def buildCertificateLegalWithSchedule
   let hasNamedPrestigeEntries := b.prestigeEntries.any (fun pe => pe.classId != "")
   (1 ≤ totalLvl && totalLvl ≤ 20) &&
   noDupList (activeClasses.map (·.classId)) &&
+  activeClasses.all (fun c => (lookupClassCatalog c.classId).isSome) &&
   b.classLevels.all (fun c => c.levels ≤ resolvedMaxLevel c) &&
   activeClasses.all (fun c => satisfiesAlignment b.alignment (resolvedAlignmentReq c) && satisfiesAlignment b.alignment c.alignmentReq) &&
   coreAndUnchainedMutuallyExclusive (activeClasses.map (·.classId)) &&
@@ -472,7 +538,7 @@ def buildCertificateLegalWithSchedule
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
   b.itemCosts.all (fun c => c ≥ 0) &&
-  (b.raceBonusFeats ≤ 1) &&
+  (b.raceBonusFeats ≤ raceBonusFeatAllowance b.raceId) &&
   scheduleOk
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
     abilityAt
@@ -487,7 +553,8 @@ def buildCertificateLegalWithSchedule
   (b.prestigeEntries.length ≥ activePrestige.length) &&
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
   b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
-  b.spellCasts.all (spellCastClaimLegalInBuild b.classLevels) &&
+  b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.baseAbilities b.inherentBonuses totalLvl) &&
+  (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
 /-- Strict 1PP Paizo RAW whole-build legality predicate (v1.2.0 baseline). -/
@@ -826,6 +893,106 @@ theorem eitr_dodge_satisfies_spring_attack_without_mobility :
 /-- Under 1PP RAW (`useElephantInTheRoom = false`), the exact same build without `Mobility` IS REJECTED. -/
 theorem eitr_1pp_rejects_spring_attack_without_mobility :
     buildCertificateLegal (springAttackWithoutMobilityCert false) = false := by
+  decide
+
+/-! ### Round-3 Certificate Interface Soundness Theorems (Zero `sorry`) -/
+
+/-- Round-3 soundness: an unknown `classId` with forged BAB/maxLevel metadata is rejected. -/
+theorem unknown_class_id_forged_metadata_rejected :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:forged_overlord", className := "Forged", levels := 1, maxLevel := 99, babRate := .full }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = false := by
+  decide
+
+/-- Round-3 soundness: a level-1 character supplying an inflated `wblCap := 1000000` is rejected. -/
+theorem forged_wbl_cap_above_level_table_rejected :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 500000
+        wblCap := 1000000
+      } = false := by
+  decide
+
+/-- Round-3 soundness: a non-Human race (`dwarf`) claiming `raceBonusFeats := 1` is rejected,
+    while claiming `0` is accepted. -/
+theorem non_human_race_bonus_feat_rejected :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        raceId := "dwarf"
+        raceBonusFeats := 1
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        raceId := "dwarf"
+        raceBonusFeats := 0
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = true := by
+  decide
+
+/-- Round-3 soundness: a base-7 Int Wizard at level 17 cannot forge `castingStat := 19` to cast a 9th-level spell,
+    while a base-18 Int Wizard at level 17 passes. -/
+theorem forged_casting_stat_above_derived_ability_rejected :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 17 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("int", 7)]
+        spellCasts := [{ classId := "class:wizard", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 17, requiredCasterLevel := 17 }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 410000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 17 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("int", 18)]
+        spellCasts := [{ classId := "class:wizard", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 17, requiredCasterLevel := 17 }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 410000
+      } = true := by
   decide
 
 end PF1e

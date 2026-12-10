@@ -105,9 +105,15 @@ def bonusBucketOf (e : BonusEntry) : BonusBucket :=
   else
     .typed e.btype
 
-/-- CRB p. 15 & p. 537: Inherent bonuses to an ability score are capped at +5. -/
+/-- CRB p. 15, p. 208 & p. 537: Inherent bonuses apply ONLY to ability scores (capped at +5);
+    positive inherent bonuses on non-ability targets (e.g., AC or saves) are illegal and zeroed. -/
 def clampEntryValue (e : BonusEntry) : Int :=
-  if e.btype == .inherent && isAbilityTarget e.target && e.value > 5 then 5 else e.value
+  if e.btype == .inherent then
+    if isAbilityTarget e.target then
+      if e.value > 5 then 5 else e.value
+    else
+      if e.value > 0 then 0 else e.value
+  else e.value
 
 /-- Generic order-independent associative/commutative bucket insertion helper. -/
 def insertCombine [DecidableEq α] (f : β → β → β) (k : α) (v : β) : List (α × β) → List (α × β)
@@ -798,5 +804,12 @@ theorem keen_improved_crit_no_stack (baseRange : Nat) :
 theorem polymorph_suppresses_size_spell (polyDelta sizeSpellDelta : Int) :
     effectiveSizeDelta true polyDelta sizeSpellDelta = polyDelta := by
   rfl
+
+/-- Round-3 soundness fix (CRB p. 208): Positive inherent bonuses on non-ability targets (e.g., AC)
+    resolve to `0`, while positive inherent bonuses on ability targets remain legal up to `+5`. -/
+theorem inherent_bonus_zeroed_on_non_ability_target :
+    resolveLedger .ac [{ source := "wish_ac", btype := .inherent, target := .ac, value := 5 }] = 0 ∧
+    resolveLedger .str [{ source := "wish_str", btype := .inherent, target := .str, value := 5 }] = 5 := by
+  decide
 
 end PF1e

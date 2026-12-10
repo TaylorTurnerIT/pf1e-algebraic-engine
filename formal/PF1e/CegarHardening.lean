@@ -26,7 +26,7 @@ private theorem clamp_inherent_le_five (tgt : StatTarget) (hab : isAbilityTarget
     clampEntryValue e ≤ 5 := by
   unfold clampEntryValue
   rw [hinh, htgt]
-  simp only [beq_self_eq_true, hab, Bool.true_and, decide_eq_true_eq]
+  simp only [beq_self_eq_true, hab, ↓reduceIte]
   split <;> omega
 
 private theorem nonStack_all_inherent_bound (tgt : StatTarget) (hab : isAbilityTarget tgt = true)
@@ -767,5 +767,21 @@ theorem mythic_tier_zero_has_zero_power_and_surge (tier claimedRemaining : Nat) 
     simp only [guardedMythicPowerPool, clampedMythicPower, hne, Bool.false_eq_true, ↓reduceIte,
       mythicPowerPool]
     exact ⟨trivial, Nat.min_le_right _ _⟩
+
+/-! ### 17. Parameterized Ability Score Cap Domain (Unifying Base-20 Creation & Base-25 Z3 Extended) -/
+
+def abilityScoreCapsLegalForDomain (maxBase base enh inh levelBumps : Nat) : Bool :=
+  base ≤ maxBase && enh ≤ 6 && inh ≤ 5 && levelBumps ≤ 5
+
+/-- Round-3 parity theorem: parameterized ability score cap proves `totalAbilityScore ≤ maxBase + 16`
+    for any base-score domain (instantiating both creation-time `20 → 36` and Z3 extended `25 → 41`). -/
+theorem ability_score_parameterized_bound_verified
+    (maxBase base enh inh levelBumps : Nat)
+    (h : abilityScoreCapsLegalForDomain maxBase base enh inh levelBumps = true) :
+    totalAbilityScore base enh inh levelBumps ≤ maxBase + 16 := by
+  unfold abilityScoreCapsLegalForDomain at h
+  unfold totalAbilityScore
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  omega
 
 end PF1e

@@ -54,13 +54,15 @@ def featsTakenByLevel (schedule : List ScheduledFeat) (k : Nat) : Nat :=
   schedule.foldl (fun acc f => if f.takenLevel ≤ k then acc + 1 else acc) 0
 
 /-- Check per-ability feat prerequisites against `baseAbilities` plus level-up advancement bumps (`level / 4`).
-    Empty `baseAbilities` skips the per-stat check for backward compatibility. -/
+    Round-3 soundness fix: when `reqAbilities` is non-empty, an empty `baseAbilities` list MUST fail
+    (closing the omitted-ability bypass while still allowing ability-free feats without `baseAbilities`). -/
 def featAbilityPrereqsMet
     (baseAbilities : List (String × Nat))
     (level : Nat)
     (reqAbilities : List (String × Nat)) : Bool :=
-  baseAbilities.isEmpty ||
-  reqAbilities.all (fun (ab, reqVal) => lookupAbility baseAbilities ab + level / 4 ≥ reqVal)
+  reqAbilities.isEmpty ||
+  (!baseAbilities.isEmpty &&
+    reqAbilities.all (fun (ab, reqVal) => lookupAbility baseAbilities ab + level / 4 ≥ reqVal))
 
 /-- Parameterized whole-schedule feat legality supporting 1PP and optional feat-policy overlays. -/
 def featScheduleLegalWithPolicy
@@ -240,14 +242,24 @@ theorem feat_ability_prereqs_reject_low_stat
     (hlow : lookupAbility baseAbilities ab + level / 4 < reqVal) :
     featAbilityPrereqsMet baseAbilities level reqAbilities = false := by
   unfold featAbilityPrereqsMet
+  have hreqne : reqAbilities.isEmpty = false := by
+    cases reqAbilities with
+    | nil => cases hmem
+    | cons _ _ => rfl
   have hempty : baseAbilities.isEmpty = false := by
     cases baseAbilities with
     | nil => exact absurd rfl hne
     | cons _ _ => rfl
-  simp only [hempty, Bool.false_or, List.all_eq_false, decide_eq_true_eq]
+  simp only [hreqne, hempty, Bool.false_or, Bool.not_false, Bool.true_and, List.all_eq_false, decide_eq_true_eq]
   refine ⟨(ab, reqVal), hmem, ?_⟩
   dsimp only
   omega
+
+/-- Round-3 soundness fix: omitting `baseAbilities` (`[]`) can never satisfy a feat with ability prerequisites. -/
+theorem empty_base_abilities_cannot_satisfy_ability_prereq
+    (level : Nat) (ab : String) (reqVal : Nat) (rest : List (String × Nat)) :
+    featAbilityPrereqsMet [] level ((ab, reqVal) :: rest) = false := by
+  rfl
 
 /-- Any feat rejected by `featAllowed` causes `featScheduleLegalWithPolicy` to return `false`. -/
 theorem feat_schedule_policy_rejects_disallowed_feat

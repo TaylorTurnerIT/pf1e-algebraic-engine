@@ -75,7 +75,7 @@ def test_compendium_embedded_payload_exact_counts() -> None:
     assert ov["z3_axioms_count"] == 67
     assert len(ov["z3_axioms"]) == 67
     assert ov["lean_version"] == "v1.3.0"
-    assert ov["lean_theorems_count"] >= 237
+    assert ov["lean_theorems_count"] >= 245
     assert ov["legal_passed"] == 20 and ov["legal_total"] == 20
     assert ov["traps_caught"] == 135 and ov["traps_total"] == 135
     assert ov["eitr_passed"] == 14 and ov["eitr_total"] == 14

@@ -1396,6 +1396,221 @@ def test_round2_luna_hardening_traps_and_boundaries() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_round3_luna_hardening_traps_and_boundaries() -> None:
+    """Round-3 Luna hardening: Lean cert soundness, fail-closed exporter, Gather Power & Amazing Initiative engine parity, Keen name, Simulacrum subject_hd, CRB Table 8-7 TWF, maneuver traits, Paragon Surge exact race."""
+    from engine.occult_kineticist import KineticistState, resolve_kinetic_blast
+    from engine.mythic_and_pools import MythicProfile, resolve_mythic_turn
+    from pf1_sys.z3_legality_prover import (
+        BuildSpec,
+        CombatRoutineClaim,
+        EquipmentClaim,
+        ExploitClaim,
+        InheritedRuleClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        _lean_slot,
+        _lean_trait_cat,
+        verify_build_z3,
+    )
+
+    # 1. Python engine parity checks (R3-10)
+    occupied_hands = resolve_kinetic_blast(
+        KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move", hands_free=False)
+    )
+    assert occupied_hands.can_use_blast is False
+    assert occupied_hands.blocked_reason == "gather_power_requires_both_hands_free"
+
+    move_conflict = resolve_kinetic_blast(
+        KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move", hands_free=True, used_move_action_this_turn=True)
+    )
+    assert move_conflict.can_use_blast is False
+    assert move_conflict.blocked_reason is not None and "conflicts_with_move_action" in move_conflict.blocked_reason
+
+    free_gather = resolve_kinetic_blast(
+        KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move", hands_free=True, used_move_action_this_turn=False)
+    )
+    assert free_gather.can_use_blast is True
+    assert free_gather.gather_power_reduction == 1
+
+    ai_first = resolve_mythic_turn(MythicProfile(tier=2, mythic_power_remaining=5), use_amazing_initiative=True)
+    assert ai_first.amazing_initiative_used is True and ai_first.extra_action_legal is True
+    ai_second = resolve_mythic_turn(
+        MythicProfile(tier=2, mythic_power_remaining=4, amazing_initiative_used_this_round=True),
+        use_amazing_initiative=True,
+    )
+    assert ai_second.amazing_initiative_used is False
+    assert ai_second.extra_action_legal is False
+    assert ai_second.extra_action_blocked_reason == "amazing_initiative_already_used_this_round"
+
+    # 2. Fail-closed Lean exporter checks (R3-03)
+    for bad_slot in ("beltt", "unknown_slot"):
+        raised = False
+        try:
+            _lean_slot(bad_slot)
+        except ValueError:
+            raised = True
+        assert raised, f"_lean_slot({bad_slot!r}) must raise ValueError"
+    assert _lean_slot("belt") == ".belt"
+    bad_trait_raised = False
+    try:
+        _lean_trait_cat("forged_category")
+    except ValueError:
+        bad_trait_raised = True
+    assert bad_trait_raised
+
+    # 3. Z3 Round-3 paired negative traps & positive boundaries
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R3_UnknownEquipSlot_TypoBeltt",
+            "A_SLOT_01",
+            BuildSpec(
+                "R3_T1", 6, {"class:fighter": 6},
+                items=[EquipmentClaim("Belt of Giant Strength +2", slot="beltt", cost_gp=4000)],
+            ),
+        ),
+        (
+            "R3_KeenNamedInWeaponName_WithImprovedCritical",
+            "A_EQUIP_01",
+            BuildSpec(
+                "R3_T2", 8, {"class:fighter": 8},
+                feats=["Improved Critical (Falchion)"],
+                items=[EquipmentClaim("+1 Keen Falchion", slot="weapon", cost_gp=8375, base_enhancement=1, special_equiv=1)],
+            ),
+        ),
+        (
+            "R3_Simulacrum_MissingSubjectHD",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R3_T3", 15, {"class:wizard": 15},
+                exploit_claim=ExploitClaim(simulacrum_recursion_depth=0, simulacrum_claimed_hd=20, simulacrum_caster_level=15, simulacrum_subject_hd=None),
+            ),
+        ),
+        (
+            "R3_ParagonSurge_SubstringNotHalfElf",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R3_T4", 7, {"class:sorcerer": 7},
+                race="not-half-elf",
+                exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=1),
+            ),
+        ),
+        (
+            "R3_TWF_NoFeat_Minus2LightPenaltyTooLenient",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R3_T5", 6, {"class:fighter": 6},
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_twf=True, offhand_is_light=True, twf_penalty=-2, attack_count=2),
+            ),
+        ),
+        (
+            "R3_TWF_NoFeat_Minus4NonLightPenaltyTooLenient",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R3_T6", 6, {"class:fighter": 6},
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_twf=True, offhand_is_light=False, twf_penalty=-4, attack_count=2),
+            ),
+        ),
+        (
+            "R3_ManufacturedFullAttack_ExplicitNoHaste_ExceedsBAB",
+            "A_ATTACK_ECONOMY_02",
+            BuildSpec(
+                "R3_T7", 1, {"class:fighter": 1},
+                combat_routine=CombatRoutineClaim(has_manufactured=True, action_kind="full_attack", haste_extra_kind="none", attack_count=2),
+            ),
+        ),
+        (
+            "R3_NamedRodInstance_4UsesOnOneNamedRod_TwoOwned",
+            "A_METAMAGIC_04",
+            BuildSpec(
+                "R3_T8", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                items=[
+                    EquipmentClaim("Lesser Metamagic Rod (Empower) A", slot="slotless", cost_gp=9000),
+                    EquipmentClaim("Lesser Metamagic Rod (Empower) B", slot="slotless", cost_gp=9000),
+                ],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=2, rod_used="Lesser Metamagic Rod (Empower) A")
+                    for _ in range(4)
+                ],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "R3_ExplicitManeuverTraits_BullRush_LegacyFlagFalse",
+            BuildSpec(
+                "R3_P1", 6, {"class:fighter": 6},
+                inherited_rule_claim=InheritedRuleClaim(
+                    claims_weapon_specific_bonus_on_maneuver=True,
+                    maneuver_name="bull_rush",
+                    weapon_has_maneuver_quality=False,
+                    uses_weapon_for_maneuver=True,
+                    weapon_maneuver_traits=["bull_rush"],
+                ),
+            ),
+        ),
+        (
+            "R3_TWF_NoFeat_LegalMinus4LightPenalty",
+            BuildSpec(
+                "R3_P2", 6, {"class:fighter": 6},
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_twf=True, offhand_is_light=True, twf_penalty=-4, attack_count=2),
+            ),
+        ),
+        (
+            "R3_TWF_WithFeat_LegalMinus2LightPenalty",
+            BuildSpec(
+                "R3_P3", 6, {"class:fighter": 6},
+                base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Two-Weapon Fighting"],
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_twf=True, offhand_is_light=True, twf_penalty=-2, attack_count=3),
+            ),
+        ),
+        (
+            "R3_TwoDistinctNamedRods_3UsesEachLegal",
+            BuildSpec(
+                "R3_P4", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                items=[
+                    EquipmentClaim("Lesser Metamagic Rod (Empower) A", slot="slotless", cost_gp=9000),
+                    EquipmentClaim("Lesser Metamagic Rod (Empower) B", slot="slotless", cost_gp=9000),
+                ],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=2, rod_used="Lesser Metamagic Rod (Empower) A")
+                    for _ in range(3)
+                ] + [
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=2, rod_used="Lesser Metamagic Rod (Empower) B")
+                    for _ in range(3)
+                ],
+            ),
+        ),
+        (
+            "R3_Simulacrum_LegalHalfSubjectHD",
+            BuildSpec(
+                "R3_P5", 15, {"class:wizard": 15},
+                exploit_claim=ExploitClaim(simulacrum_recursion_depth=0, simulacrum_claimed_hd=10, simulacrum_caster_level=15, simulacrum_subject_hd=20),
+            ),
+        ),
+        (
+            "R3_ParagonSurge_CanonicalHalfElf",
+            BuildSpec(
+                "R3_P6", 7, {"class:sorcerer": 7},
+                race="Half-Elf",
+                exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=1),
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -1408,6 +1623,7 @@ if __name__ == "__main__":
         ("test_generalized_class_proficiency_auto_grants", test_generalized_class_proficiency_auto_grants),
         ("test_round1_luna_hardening_traps_and_boundaries", test_round1_luna_hardening_traps_and_boundaries),
         ("test_round2_luna_hardening_traps_and_boundaries", test_round2_luna_hardening_traps_and_boundaries),
+        ("test_round3_luna_hardening_traps_and_boundaries", test_round3_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

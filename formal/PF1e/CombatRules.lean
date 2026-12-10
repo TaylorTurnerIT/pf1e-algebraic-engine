@@ -207,4 +207,23 @@ theorem vital_strike_exception_false_preserves_1pp (act : AttackActionKind) :
     vitalStrikeLegalWithException false act = vitalStrikeLegalOn act := by
   cases act <;> rfl
 
+/-- CRB p. 202 Table 8-7: Minimum main-hand Two-Weapon Fighting attack penalty based on
+    owning the Two-Weapon Fighting feat (or Brawler's Flurry) and light off-hand weapon.
+    Characters without TWF may still make 1 off-hand attack, at stricter penalties (-4 light, -6 non-light). -/
+def twfMainHandMinPenalty (hasTwfFeat offhandIsLight : Bool) : Int :=
+  match hasTwfFeat, offhandIsLight with
+  | true, true => -2
+  | true, false => -4
+  | false, true => -4
+  | false, false => -6
+
+/-- Round-3 CRB Table 8-7 verification: Fighting with two weapons without the TWF feat incurs
+    stricter main-hand penalties (-4 light / -6 non-light) than with the feat (-2 / -4). -/
+theorem twf_without_feat_incurs_stricter_penalties :
+    twfMainHandMinPenalty true true = -2 ∧
+    twfMainHandMinPenalty true false = -4 ∧
+    twfMainHandMinPenalty false true = -4 ∧
+    twfMainHandMinPenalty false false = -6 := by
+  decide
+
 end PF1e

@@ -25,8 +25,8 @@ def sampleLegalQinggongZenArcher : BuildCertificate :=
     equippedSlots := [.belt, .headband, .shoulders, .ring, .ring, .slotless, .slotless]
     enchants := [{ baseEnhancement := 5, specialEquiv := 5 }]
     prestigeEntries := []
-    totalGoldSpent := 140000
-    wblCap := 185000
+    totalGoldSpent := 90000
+    wblCap := 108000
   }
 
 def sampleIllegalVivisectionistBombchucker : BuildCertificate :=

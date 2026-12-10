@@ -2702,7 +2702,17 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             f"{owner_label} equipment '{eq.name}' has illegal negative cost {eq.cost_gp} gp.",
         )
         nl = eq.name.strip().lower()
-        claimed_sl = (eq.slot or "slotless").lower()
+        claimed_sl = (eq.slot or "slotless").strip().lower()
+        valid_slots = {
+            "head", "headband", "eyes", "shoulders", "neck", "chest", "body",
+            "armor", "shield", "belt", "wrists", "hands", "feet", "ring",
+            "slotless", "weapon",
+        }
+        track_bool(
+            claimed_sl in valid_slots,
+            "A_SLOT_01",
+            f"{owner_label} equipment '{eq.name}' specifies unrecognized body slot '{eq.slot}' (must be a canonical PF1e slot).",
+        )
         eff_base, eff_spec, derived_spec = _effective_item_enhancements(eq)
 
         if derived_spec > int(eq.special_equiv):
@@ -4510,7 +4520,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 track_bool(not (eff_spec_eq > 0 and eff_base_eq < 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
             track_bool(eff_base_eq + eff_spec_eq <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
 
-        has_keen_special = any("keen" in s.strip().lower() for s in (eq.special_abilities or []))
+        has_keen_special = (
+            any("keen" in s.strip().lower() for s in (eq.special_abilities or []))
+            or bool(re.search(r"\bkeen\b", eq_nl))
+        )
         if (eq.claims_keen_stack_with_improved_crit or has_keen_special) and has_improved_crit:
             track_bool(False, "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
         aw = (eq.armor_weight or "").strip().lower()
@@ -4780,6 +4793,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
     quicken_claim_count = 0
     rod_uses_by_key: Dict[str, int] = {}
+    rod_uses_by_instance: Dict[str, int] = {}
     trait_reducer_spells: Dict[str, int] = {}  # spell_lower -> max trait reduction claimed on that spell
     for mm in spec.metamagic_claims:
         crec_mm = catalog.resolve_class(mm.class_id)
@@ -4873,6 +4887,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_METAMAGIC_04",
                     f"Metamagic Rod '{rod_key_used}' used {rod_uses_by_key[rod_key_used]} times, exceeding 3/day cap ({max_rod_uses}; CRB p. 536).",
                 )
+            if mm.rod_used and mm.rod_used.strip():
+                inst_key = mm.rod_used.strip().lower()
+                rod_uses_by_instance[inst_key] = rod_uses_by_instance.get(inst_key, 0) + 1
+                same_name_count = sum(1 for r in equipped_rods if r[3].strip().lower() == inst_key)
+                # Each distinct named rod instance caps at 3/day (unless literally multiple identically named items exist)
+                inst_cap = 3 * max(1, same_name_count)
+                if rod_uses_by_instance[inst_key] > inst_cap:
+                    track(
+                        z3.BoolVal(False),
+                        "A_METAMAGIC_04",
+                        f"Metamagic Rod instance '{mm.rod_used}' used {rod_uses_by_instance[inst_key]} times, exceeding 3/day per-rod cap ({inst_cap}; CRB p. 536).",
+                    )
 
         # A_METAMAGIC_03: Bound reducer_total by owned traits + at most 1 rod adjustment (each trait bound to ONE chosen spell)
         has_ml_trait = "magical lineage" in resolved_trait_names_lower
@@ -5572,18 +5598,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"TWF off-hand damage > 50% Str ({cr.claimed_offhand_dmg_pct}%) requires Double Slice feat (CRB p. 122).",
             )
         if cr.uses_twf and cr.twf_penalty is not None:
-            if not cr.offhand_is_light:
-                track(
-                    z3.IntVal(cr.twf_penalty) <= -4,
-                    "A_ATTACK_ECONOMY_01",
-                    f"TWF with non-light off-hand weapon incurs at least -4 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
-                )
+            has_twf_feat_or_brawler = (
+                "two-weapon fighting" in spec_feat_lowers
+                or norm_levels.get("class:brawler", 0) >= 2
+            )
+            if has_twf_feat_or_brawler:
+                min_twf_pen = -2 if cr.offhand_is_light else -4
             else:
-                track(
-                    z3.IntVal(cr.twf_penalty) <= -2,
-                    "A_ATTACK_ECONOMY_01",
-                    f"TWF with light off-hand weapon incurs at least -2 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
-                )
+                # CRB p. 202 Table 8-7: Without the TWF feat, main-hand penalty is -4 (light off-hand) or -6 (non-light)
+                min_twf_pen = -4 if cr.offhand_is_light else -6
+            track(
+                z3.IntVal(cr.twf_penalty) <= min_twf_pen,
+                "A_ATTACK_ECONOMY_01",
+                f"TWF (has_feat={has_twf_feat_or_brawler}, light_offhand={cr.offhand_is_light}) incurs at least {min_twf_pen} attack penalty (got {cr.twf_penalty}; CRB p. 202 Table 8-7).",
+            )
         if cr.is_mounted_charge and (cr.attacks_on_charge > 1 or cr.spirited_charge_iteratives):
             has_ms_feat = ("mounted skirmisher" in spec_feat_lowers) and int(spec.skill_ranks.get("Ride", 0)) >= 14 and spec.level >= 14
             track(
@@ -5745,7 +5773,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
             is_melee_routine = (wg in ("1h", "2h", "light")) or cr.uses_two_handed_grip or (has_melee_item and not has_ranged_item)
             rapid_shot_extra = 1 if ("rapid shot" in spec_feat_lowers and not is_melee_routine) else 0
-            max_mfg_atks = bab_iter + 1 + twf_off + rapid_shot_extra
+            mfg_haste_max = 0 if (cr.haste_extra_kind is not None and cr.haste_extra_kind.strip().lower() == "none") else 1
+            max_mfg_atks = bab_iter + mfg_haste_max + twf_off + rapid_shot_extra
             if cr.attack_count > max_mfg_atks:
                 if "rapid shot" in spec_feat_lowers and is_melee_routine and cr.attack_count == max_mfg_atks + 1:
                     atk_ax = "A_ATTACK_ECONOMY_04"
@@ -5756,7 +5785,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 track(
                     z3.BoolVal(False),
                     atk_ax,
-                    f"Full-attack count ({cr.attack_count}) exceeds legal maximum {max_mfg_atks} (BAB_iter={bab_iter} + 1_haste_max + twf={twf_off} + rapid_shot={rapid_shot_extra}).",
+                    f"Full-attack count ({cr.attack_count}) exceeds legal maximum {max_mfg_atks} (BAB_iter={bab_iter} + haste_max={mfg_haste_max} + twf={twf_off} + rapid_shot={rapid_shot_extra}).",
                 )
         if cr.action_kind == "aoo":
             dex_mod_aoo = (ability_expr_at("dex", spec.level) - 10) / 2
@@ -5835,7 +5864,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "racial heritage" in f and ("half-elf" in f or "half elf" in f or "halfelf" in f)
                 for f in spec_feat_lowers
             )
-            ps_race_ok = ("half-elf" in race_norm) or ("halfelf" in race_norm) or has_half_elf_heritage
+            canonical_half_elf_races = {"half-elf", "halfelf", "race:half-elf", "race:halfelf"}
+            ps_race_ok = (race_norm in canonical_half_elf_races) or has_half_elf_heritage
             track(
                 z3.BoolVal(ps_race_ok),
                 "A_EXPLOIT_01",
@@ -5860,7 +5890,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_EXPLOIT_01",
                 f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) exceeds {sim_hd_mult} * CL ({sim_hd_mult * ex.simulacrum_caster_level}; CRB p. 343).",
             )
-            if ex.simulacrum_subject_hd is not None:
+            if ex.simulacrum_subject_hd is None:
+                track(
+                    z3.BoolVal(False),
+                    "A_EXPLOIT_01",
+                    f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) must declare simulacrum_subject_hd to verify half-subject-HD cap (CRB p. 343).",
+                )
+            else:
                 track(
                     z3.And(
                         z3.IntVal(ex.simulacrum_subject_hd) >= 2,
@@ -6370,34 +6406,35 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "Magic Weapon cannot target a non-Monk unarmed strike; only a Monk's unarmed strike counts as a manufactured weapon for Magic Weapon (CRB p. 57, p. 309).",
                 )
 
-            # 4. Maneuver Weapon Bonus
+            # 4. Maneuver Weapon Bonus (mirrors engine/maneuvers.py: explicit weapon_maneuver_traits match directly!)
             if irc.claims_weapon_specific_bonus_on_maneuver:
                 mname = (irc.maneuver_name or "").strip().lower()
                 explicit_traits = {t.strip().lower() for t in irc.weapon_maneuver_traits if t.strip()}
-                has_actual_maneuver_weapon = True
-                if mname not in ("trip", "disarm", "sunder") and irc.weapon_has_maneuver_quality:
-                    if explicit_traits:
-                        has_actual_maneuver_weapon = (mname in explicit_traits)
+                if mname in ("trip", "disarm", "sunder"):
+                    maneuver_quality_ok = True
+                elif explicit_traits:
+                    maneuver_quality_ok = (mname in explicit_traits)
+                elif irc.weapon_has_maneuver_quality:
+                    equipped_weapons = [e for e in all_claims if (e.slot or "").strip().lower() == "weapon"]
+                    if equipped_weapons:
+                        maneuver_quality_ok = False
+                        for ew in equipped_weapons:
+                            ew_nm = ew.name.strip().lower()
+                            ew_sp = [s.strip().lower() for s in (ew.special_abilities or [])]
+                            if any(tok in ew_nm or any(tok in ab for ab in ew_sp) for tok in ("maneuver", "maneuvering", mname)):
+                                maneuver_quality_ok = True
+                                break
+                            base_wnm = re.sub(r"\+\d+\s*", "", ew_nm).strip()
+                            w_rec = catalog.weapons.get(base_wnm) or catalog.weapons.get(f"weapon:{_slug(base_wnm)}")
+                            if w_rec and any(mname in str(p).lower() or "maneuver" in str(p).lower() for p in (w_rec.get("properties") or [])):
+                                maneuver_quality_ok = True
+                                break
                     else:
-                        equipped_weapons = [e for e in all_claims if (e.slot or "").strip().lower() == "weapon"]
-                        if equipped_weapons:
-                            has_actual_maneuver_weapon = False
-                            for ew in equipped_weapons:
-                                ew_nm = ew.name.strip().lower()
-                                ew_sp = [s.strip().lower() for s in (ew.special_abilities or [])]
-                                if any(tok in ew_nm or any(tok in ab for ab in ew_sp) for tok in ("maneuver", "maneuvering", mname)):
-                                    has_actual_maneuver_weapon = True
-                                    break
-                                base_wnm = re.sub(r"\+\d+\s*", "", ew_nm).strip()
-                                w_rec = catalog.weapons.get(base_wnm) or catalog.weapons.get(f"weapon:{_slug(base_wnm)}")
-                                if w_rec and any(mname in str(p).lower() or "maneuver" in str(p).lower() for p in (w_rec.get("properties") or [])):
-                                    has_actual_maneuver_weapon = True
-                                    break
+                        maneuver_quality_ok = True
+                else:
+                    maneuver_quality_ok = False
                 track(
-                    z3.BoolVal(
-                        irc.uses_weapon_for_maneuver
-                        and ((mname in ("trip", "disarm", "sunder")) or (irc.weapon_has_maneuver_quality and has_actual_maneuver_weapon))
-                    ),
+                    z3.BoolVal(irc.uses_weapon_for_maneuver and maneuver_quality_ok),
                     "A_INHERIT_01",
                     f"Weapon-specific bonuses apply to combat maneuver '{irc.maneuver_name}' only when using the weapon for trip, disarm, sunder, or a matching maneuver-quality weapon (CRB p. 198; Paizo FAQ).",
                 )
@@ -7014,7 +7051,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 spell_casts=lean_spell_casts,
                 total_gold=sum(e.cost_gp for e in all_claims),
                 wbl_cap=wbl_cap,
+                wbl_override_allowed=(spec.wbl_override_gp is not None),
                 drawbacks=valid_drawback_count,
+                race_id=spec.race,
                 race_bonus_feats=race_bonus_feats,
                 use_fractional_bonuses=bool(spec.use_fractional_bonuses),
                 use_elephant_in_the_room=bool(spec.use_elephant_in_the_room),
@@ -7059,8 +7098,11 @@ def _lean_str_list(xs: Sequence[str]) -> str:
 
 
 def _lean_slot(s: str) -> str:
+    sl = (s or "").strip().lower()
     valid = {"head", "headband", "eyes", "shoulders", "neck", "chest", "body", "armor", "shield", "belt", "wrists", "hands", "feet", "ring", "slotless", "weapon"}
-    return f".{s}" if s in valid else ".slotless"
+    if sl not in valid:
+        raise ValueError(f"Unrecognized equipment body slot {s!r}; refusing permissive .slotless fallback.")
+    return f".{sl}"
 
 
 def _lean_trait_cat(c: str) -> str:
@@ -7068,7 +7110,9 @@ def _lean_trait_cat(c: str) -> str:
     if c_norm == "region":
         c_norm = "regional"
     valid = {"combat", "magic", "faith", "social", "regional", "religion", "race", "campaign", "equipment", "exemplar"}
-    return f".{c_norm}" if c_norm in valid else ".social"
+    if c_norm not in valid:
+        raise ValueError(f"Unrecognized trait category {c!r}; refusing permissive .social fallback.")
+    return f".{c_norm}"
 
 
 def verify_certificate_in_lean_kernel_v2(
@@ -7092,6 +7136,8 @@ def verify_certificate_in_lean_kernel_v2(
     inherent_bonuses: Optional[List[Tuple[str, int]]] = None,
     skill_ranks: Optional[List[Tuple[str, int]]] = None,
     item_costs: Optional[List[int]] = None,
+    race_id: str = "human",
+    wbl_override_allowed: bool = False,
 ) -> Tuple[bool, str]:
     """Emit a Lean 4.31.0 v1.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
     cls_strs = [
@@ -7162,6 +7208,7 @@ def exportedCert : BuildCertificate :=
     scheduledFeats := [{", ".join(sf_strs)}]
     traits := [{", ".join(trait_strs)}]
     drawbacks := {drawbacks}
+    raceId := {_lean_str(race_id)}
     raceBonusFeats := {race_bonus_feats}
     equippedSlots := [{", ".join(slot_strs)}]
     enchants := [{", ".join(ench_strs)}]
@@ -7169,6 +7216,7 @@ def exportedCert : BuildCertificate :=
     spellCasts := [{", ".join(sp_strs)}]
     totalGoldSpent := {total_gold}
     wblCap := {wbl_cap}
+    wblOverrideAllowed := {'true' if wbl_override_allowed else 'false'}
     useFractionalBonuses := {'true' if use_fractional_bonuses else 'false'}
 {eitr_field_line}    baseAbilities := {base_ab_str}
     inherentBonuses := {inh_ab_str}
