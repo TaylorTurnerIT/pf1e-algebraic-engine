@@ -88,6 +88,20 @@ def quadrupedSlotAllowed (slot : BodySlot) (hasExtraItemSlot : Bool) : Bool :=
   | .ring | .hands | .wrists | .feet => hasExtraItemSlot
   | _ => true
 
+/-- Round-4 hardening (Animal Archive p. 20): Each Extra Item Slot feat unlocks ONLY the specific
+    forbidden slot type chosen for that feat, not all four forbidden quadruped slot types at once. -/
+def quadrupedSlotAllowedWithGrants (grantedSlots : List BodySlot) (slot : BodySlot) : Bool :=
+  match slot with
+  | .ring | .hands | .wrists | .feet => grantedSlots.contains slot
+  | _ => true
+
+theorem extra_item_slot_grants_only_selected_slot :
+    quadrupedSlotAllowedWithGrants [.hands] .hands = true ∧
+    quadrupedSlotAllowedWithGrants [.hands] .feet = false ∧
+    quadrupedSlotAllowedWithGrants [.hands] .ring = false ∧
+    quadrupedSlotAllowedWithGrants [.hands, .feet] .feet = true := by
+  decide
+
 /-- APG p. 167: Superior Summoning adds +1 creature ONLY when the base summoning option summons > 1 creature. -/
 def effectiveSummonCount (baseCount : Nat) (hasSuperiorSummoning : Bool) : Nat :=
   if hasSuperiorSummoning && baseCount > 1 then baseCount + 1 else baseCount

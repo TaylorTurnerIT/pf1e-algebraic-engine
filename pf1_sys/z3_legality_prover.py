@@ -1546,7 +1546,16 @@ class CompanionClaim:
     feats: List[str] = field(default_factory=list)
     body_form: str = "quadruped"
     has_extra_item_slot: bool = False
+    extra_item_slots_granted: List[str] = field(default_factory=list)
     items: List[EquipmentClaim] = field(default_factory=list)
+
+
+@dataclass
+class ShareSpellsClaim:
+    spell_name: str = "Shield"
+    target_kind: str = "animal_companion"  # animal_companion | eidolon | familiar | mount | cohort | summon | unrelated
+    target_owned_by_caster: bool = True
+    in_touch_range: bool = True
 
 
 @dataclass
@@ -1854,6 +1863,9 @@ class AnimateDeadClaim:
     is_bloody_or_burning: bool = False
     is_bloody: bool = False
     variant_bloody_or_burning_hd: int = 0
+    undead_creatures: List[Tuple[int, str]] = field(default_factory=list)  # [(base_hd, template), ...]
+    create_undead_hd: int = 0
+    create_undead_cap: Optional[int] = None
 
 
 @dataclass
@@ -1880,6 +1892,7 @@ class BuildSpec:
     wbl_override_gp: Optional[int] = None
     eidolon: Optional[EidolonClaim] = None
     companion: Optional[CompanionClaim] = None
+    share_spells_claims: List[ShareSpellsClaim] = field(default_factory=list)
     summon_claims: List[SummonClaim] = field(default_factory=list)
     combat_routine: Optional[CombatRoutineClaim] = None
     # Tier 1.4: Explicit chronological level 1..N class sequence & spell acquisition timing
@@ -2119,6 +2132,19 @@ def _parse_prereq_skills(raw: str) -> List[List[Tuple[str, int]]]:
                 sk = m.group(1).strip()
                 if sk:
                     or_opts.append((sk, int(m.group(2))))
+            else:
+                # Round-4 hardening: preserve unranked skill prerequisites (e.g. "Knowledge (engineering)"
+                # in "Knowledge (engineering) | Profession (siege engineer) 7", or standalone "Linguistics")
+                # as minimum 1 rank (trained) instead of silently dropping the branch.
+                m_unranked = re.match(
+                    r"^(?:and\s+|or\s+)?(Acrobatics|Appraise|Bluff|Climb|Craft(?:\s*\([^)]+\))?|Diplomacy|Disable Device|Disguise|Escape Artist|Fly|Handle Animal|Heal|Intimidate|Knowledge(?:\s*\([^)]+\))?|Linguistics|Perception|Perform(?:\s*\([^)]+\))?|Profession(?:\s*\([^)]+\))?|Ride|Sense Motive|Sleight of Hand|Spellcraft|Stealth|Survival|Swim|Use Magic Device)\.?$",
+                    part,
+                    re.I,
+                )
+                if m_unranked:
+                    sk = m_unranked.group(1).strip()
+                    if sk:
+                        or_opts.append((sk, 1))
         if or_opts:
             groups.append(or_opts)
     return groups
@@ -2442,6 +2468,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     trait_vars: List[z3.BoolRef] = []
     lean_traits: List[Tuple[str, str]] = []
     has_adopted_trait = any(t.strip().lower() == "adopted" for t in spec.traits)
+    adopted_cross_race_used = 0
     spec_race_l = spec.race.strip().lower()
     for raw_t in spec.traits:
         trec = catalog.resolve_trait(raw_t)
@@ -2462,11 +2489,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             continue
         seen_trait_ids.add(tid)
         resolved_trait_names_lower.add(trec["name"].strip().lower())
-        if cat == "race" and not has_adopted_trait:
+        if cat == "race":
             m_tr_race = re.search(r"\(([^)]+)\)\s*$", trec["name"])
             if m_tr_race:
-                raw_races = re.split(r"[,;/]", m_tr_race.group(1))
-                # First token before ';' is primary race; comma lists multiple eligible races
                 allowed_races: Set[str] = set()
                 for seg in m_tr_race.group(1).split(","):
                     base_r = seg.split(";")[0].strip().lower()
@@ -2478,11 +2503,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     spec_race_l == "half-orc" and ("orc" in allowed_races or "human" in allowed_races)
                 )
                 if allowed_races and not race_matches:
-                    track(
-                        z3.BoolVal(False),
-                        "A_TRAIT_01",
-                        f"Race trait '{trec['name']}' requires race in {sorted(allowed_races)} (character is '{spec.race}').",
-                    )
+                    if has_adopted_trait and adopted_cross_race_used < 1:
+                        adopted_cross_race_used += 1
+                    else:
+                        track(
+                            z3.BoolVal(False),
+                            "A_TRAIT_01",
+                            f"Race trait '{trec['name']}' requires race in {sorted(allowed_races)} (character is '{spec.race}'; Adopted covers at most 1 cross-race trait).",
+                        )
         tv = z3.Bool(f"trait_{_slug(tid)}")
         s.add(tv)
         trait_vars.append(tv)
@@ -3497,7 +3525,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # Archetype Propagation, Spell-Level Casting, and Feat Alignment)
     # =========================================================================
     has_kensai_arch = any(a["id"] == "archetype:magus:kensai" for a in resolved_archs)
-    _FTR_EQUIV_CLASSES = {"class:fighter", "class:brawler", "class:swashbuckler", "class:warpriest", "class:magus"}
+    _FTR_EQUIV_CLASSES = {
+        "class:fighter", "class:brawler", "class:swashbuckler",
+        "class:warpriest", "class:magus", "class:eldritch_knight",
+    }
     _CLS_EQUIV_MAP: Dict[str, Tuple[str, ...]] = {
         "monk": ("class:monk", "class:unchained_monk"),
         "rogue": ("class:rogue", "class:unchained_rogue", "class:ninja"),
@@ -3512,6 +3543,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 + cmap.get("class:brawler", 0)
                 + cmap.get("class:swashbuckler", 0)
                 + cmap.get("class:warpriest", 0)
+                + cmap.get("class:eldritch_knight", 0)  # CRB p. 381 Diverse Training
             )
             m_lvl = cmap.get("class:magus", 0)
             if m_lvl > 0:
@@ -5280,7 +5312,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             cap = 2 if sl == "ring" else 1
             if cnt > cap:
                 track(z3.BoolVal(False), "A_MULTIBODY_03", f"Companion body slot '{sl}' count {cnt} exceeds cap {cap}.")
-        extra_slot_feats = sum(1 for cf in comp.feats if cf.strip().lower() == "extra item slot")
+        extra_slot_feats = sum(1 for cf in comp.feats if cf.strip().lower().startswith("extra item slot"))
+        granted_extra_slots: Set[str] = {s.strip().lower() for s in (comp.extra_item_slots_granted or []) if s.strip()}
+        for cf in comp.feats:
+            m_eis = re.match(r"^\s*extra\s+item\s+slot\s*\(([^)]+)\)\s*$", cf, re.I)
+            if m_eis:
+                granted_extra_slots.add(m_eis.group(1).strip().lower())
         if comp.has_extra_item_slot and extra_slot_feats == 0:
             track(
                 z3.BoolVal(False),
@@ -5293,6 +5330,29 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_MULTIBODY_03",
                 f"{comp.body_form} companion uses {len(forbidden_slots_used)} forbidden slot(s) {sorted(forbidden_slots_used)} with {extra_slot_feats} Extra Item Slot feat(s) (Animal Archive p. 20).",
             )
+            if granted_extra_slots:
+                ungranted = forbidden_slots_used - granted_extra_slots
+                if ungranted:
+                    track(
+                        z3.BoolVal(False),
+                        "A_MULTIBODY_03",
+                        f"{comp.body_form} companion equips forbidden slot(s) {sorted(ungranted)} not covered by Extra Item Slot grant(s) {sorted(granted_extra_slots)} (Animal Archive p. 20).",
+                    )
+
+    # Share Spells dependent ownership & eligible-kind verification (CRB p. 50 / APG p. 55)
+    for ssc in spec.share_spells_claims:
+        tk = (ssc.target_kind or "").strip().lower()
+        eligible_dep_kind = tk in ("animal_companion", "eidolon", "familiar", "mount")
+        has_matching_dependent = (
+            (tk in ("animal_companion", "mount") and (spec.companion is not None or any(norm_levels.get(c, 0) > 0 for c in ("class:druid", "class:hunter", "class:ranger", "class:cavalier", "class:paladin", "class:samurai"))))
+            or (tk == "eidolon" and (spec.eidolon is not None or norm_levels.get("class:summoner", 0) > 0 or norm_levels.get("class:unchained_summoner", 0) > 0))
+            or (tk == "familiar" and any(norm_levels.get(c, 0) > 0 for c in ("class:wizard", "class:witch", "class:shaman", "class:sorcerer", "class:magus", "class:arcanist", "class:bloodrager")))
+        )
+        track(
+            z3.BoolVal(eligible_dep_kind and ssc.target_owned_by_caster and ssc.in_touch_range and has_matching_dependent),
+            "A_MULTIBODY_03",
+            f"Share Spells for '{ssc.spell_name}' requires an owned bonded dependent in touch range (got target_kind='{ssc.target_kind}', owned={ssc.target_owned_by_caster}, touch={ssc.in_touch_range}; CRB p. 50).",
+        )
 
     # Unified Multi-Body WBL check (PC + Eidolon + Companion <= wbl_cap)
     eid_gold = sum(e.cost_gp for e in spec.eidolon.items) if spec.eidolon is not None else 0
@@ -5383,7 +5443,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if ad.caster_level >= 1:
             is_2x_tpl = ad.is_bloody_or_burning or ad.is_bloody or (ad.template or "").strip().lower() in ("bloody", "burning", "bloody_skeleton", "burning_skeleton")
             eff_single_hd = (2 * ad.single_cast_hd) if is_2x_tpl else (ad.single_cast_hd + min(ad.single_cast_hd, max(0, int(ad.variant_bloody_or_burning_hd))))
-            eff_total_hd = (2 * ad.total_controlled_hd) if is_2x_tpl else (ad.total_controlled_hd + max(0, int(ad.variant_bloody_or_burning_hd)))
+            if ad.undead_creatures:
+                per_creature_eff = sum(
+                    (2 * max(0, int(hd)) if (tpl or "").strip().lower() in ("bloody", "burning", "bloody_skeleton", "burning_skeleton", "fast") else max(0, int(hd)))
+                    for hd, tpl in ad.undead_creatures
+                )
+                eff_total_hd = max(per_creature_eff, ad.total_controlled_hd)
+            else:
+                eff_total_hd = (2 * ad.total_controlled_hd) if is_2x_tpl else (ad.total_controlled_hd + max(0, int(ad.variant_bloody_or_burning_hd)))
             single_cap = (4 if ad.has_desecrate else 2) * ad.caster_level
             total_cap = 4 * ad.caster_level
             track(
@@ -5396,6 +5463,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_MULTIBODY_04",
                 f"Animate Dead effective controlled HD ({eff_total_hd}) exceeds 4 * CL = {total_cap} (CRB p. 241 / Bestiary p. 251).",
             )
+            if ad.create_undead_hd > 0 or ad.create_undead_cap is not None:
+                cu_cap = int(ad.create_undead_cap) if ad.create_undead_cap is not None else (2 * ad.caster_level)
+                track(
+                    z3.And(z3.IntVal(ad.create_undead_hd) >= 0, z3.IntVal(ad.create_undead_hd) <= cu_cap),
+                    "A_MULTIBODY_04",
+                    f"Create Undead separate control pool HD ({ad.create_undead_hd}) exceeds pool cap ({cu_cap}; CRB p. 261).",
+                )
 
     # C. Summon Monster I-IX Claims (Caster Access, Superior Summoning, Sacred Summons, Protection from Evil)
     for sc in spec.summon_claims:
@@ -6628,7 +6702,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             bool(i.is_polymorphed_melded_gear) for i in all_inherited_rule_claims
         )
         has_wild_armor = any(
-            ("wild" in (e.name or "").lower() or any("wild" in str(sa).lower() for sa in (e.special_abilities or [])))
+            (
+                bool(re.search(r"\bwild\b", (e.name or "").lower()))
+                or any(str(sa).strip().lower() == "wild" for sa in (e.special_abilities or []))
+            )
             for e in all_claims
             if (e.slot or "").lower() in ("armor", "shield")
         )

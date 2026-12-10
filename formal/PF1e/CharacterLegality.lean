@@ -354,11 +354,35 @@ def lookupInherentZero (bonuses : List (String × Nat)) (ab : String) : Nat :=
   | some (_, v) => v
   | none => 0
 
-/-- CRACK-15 + Round-3 soundness fix: Validates `SpellCastClaim` against active casting classes,
-    max spell level, unlock caster level, AND (when `baseAbilities` is supplied) bounds `castingStat`
-    by the build's actual casting ability + level bumps + inherent bonus + max +6 enhancement bonus. -/
+/-- Round-4 hardening: Derive effective casting ability accounting for official PF1e archetype
+    casting-stat swaps (Sage -> int, Empyreal -> wis, Eldritch Scion/Seducer/Feyspeaker -> cha,
+    Living Grimoire -> int, Elder Mythos Cultist -> cha). -/
+def archetypeCastingStatOverride (a : ArchetypeSpec) : Option String :=
+  let aid := asciiLower a.id
+  if aid == "archetype:sorcerer:sage" || aid == "sage" then some "int"
+  else if aid == "archetype:sorcerer:empyreal" || aid == "empyreal" then some "wis"
+  else if aid == "archetype:magus:eldritch-scion" || aid == "archetype:magus:eldritch_scion" then some "cha"
+  else if aid == "archetype:witch:seducer" || aid == "archetype:druid:feyspeaker"
+      || aid == "archetype:cleric:elder-mythos-cultist" then some "cha"
+  else if aid == "archetype:inquisitor:living-grimoire" || aid == "archetype:inquisitor:living_grimoire" then some "int"
+  else none
+
+def castingAbilityForClassWithArchetypes
+    (cl : ClassLevelEntry) (archs : List ArchetypeSpec) : Option String :=
+  match archs.findSome? (fun a =>
+    let applies := cl.levels > 0 &&
+      (asciiLower cl.className == asciiLower a.baseClass ||
+       (a.baseClassId != "" && asciiLower cl.classId == asciiLower a.baseClassId))
+    if applies then archetypeCastingStatOverride a else none) with
+  | some ab => some ab
+  | none => castingAbilityForClass cl.classId
+
+/-- CRACK-15 + Round-3/Round-4 soundness fix: Validates `SpellCastClaim` against active casting classes,
+    max spell level, unlock caster level, AND requires non-empty `baseAbilities` to back `castingStat`
+    using archetype-aware casting ability resolution. -/
 def spellCastClaimLegalInBuildWithAbilities
     (classes : List ClassLevelEntry)
+    (archs : List ArchetypeSpec)
     (baseAbilities inherentBonuses : List (String × Nat))
     (totalLvl : Nat)
     (c : SpellCastClaim) : Bool :=
@@ -367,13 +391,13 @@ def spellCastClaimLegalInBuildWithAbilities
   spellCastClaimLegal c &&
   active.any fun cl =>
     let statBacked :=
-      if baseAbilities.isEmpty then true
-      else match castingAbilityForClass cl.classId with
-        | none => true
-        | some ab =>
-            let baseVal := lookupAbility baseAbilities ab
-            let inhVal := lookupInherentZero inherentBonuses ab
-            c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
+      match castingAbilityForClassWithArchetypes cl archs with
+      | none => true
+      | some ab =>
+          !baseAbilities.isEmpty &&
+          let baseVal := lookupAbility baseAbilities ab
+          let inhVal := lookupInherentZero inherentBonuses ab
+          c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
     (c.classId == "" || cl.classId == c.classId) &&
     maxSpellLevelForClass cl.classId > 0 &&
     c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
@@ -383,7 +407,7 @@ def spellCastClaimLegalInBuildWithAbilities
     statBacked
 
 def spellCastClaimLegalInBuild (classes : List ClassLevelEntry) (c : SpellCastClaim) : Bool :=
-  spellCastClaimLegalInBuildWithAbilities classes [] [] 20 c
+  spellCastClaimLegalInBuildWithAbilities classes [] [("int", 20), ("wis", 20), ("cha", 20)] [] 20 c
 
 /-- Condition escalation lattices (CRB p. 565-569). -/
 inductive FearLevel where
@@ -553,7 +577,7 @@ def buildCertificateLegalWithSchedule
   (b.prestigeEntries.length ≥ activePrestige.length) &&
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
   b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
-  b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.baseAbilities b.inherentBonuses totalLvl) &&
+  b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.archetypes b.baseAbilities b.inherentBonuses totalLvl) &&
   (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
@@ -993,6 +1017,57 @@ theorem forged_casting_stat_above_derived_ability_rejected :
         totalGoldSpent := 0
         wblCap := 410000
       } = true := by
+  decide
+
+/-- Round-4 soundness: archetype casting-stat swap (Sage Sorcerer Int 18 / Cha 7) passes,
+    whereas unswapped base Sorcerer with the exact same stats is rejected. -/
+theorem archetype_casting_stat_swap_verified :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:sorcerer", className := "Sorcerer", levels := 18 }]
+        archetypes := [{ id := "archetype:sorcerer:sage", baseClass := "Sorcerer", baseClassId := "class:sorcerer", replaces := [], alters := [] }]
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("int", 18), ("cha", 7)]
+        spellCasts := [{ classId := "class:sorcerer", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 18, requiredCasterLevel := 18 }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 530000
+      } = true ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:sorcerer", className := "Sorcerer", levels := 18 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("int", 18), ("cha", 7)]
+        spellCasts := [{ classId := "class:sorcerer", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 18, requiredCasterLevel := 18 }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 530000
+      } = false := by
+  decide
+
+/-- Round-4 soundness: omitting `baseAbilities` cannot satisfy a spell-casting claim. -/
+theorem empty_base_abilities_cannot_back_spell_cast :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 17 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := []
+        spellCasts := [{ classId := "class:wizard", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 17, requiredCasterLevel := 17 }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 410000
+      } = false := by
   decide
 
 end PF1e

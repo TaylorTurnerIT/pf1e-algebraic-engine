@@ -57,6 +57,34 @@ theorem share_spells_rejects_unrelated_creature :
     shareSpellsOwnedLegal 1 2 1 .familiar true true = true := by
   decide
 
+/-- Round-4 hardening: Registered dependent record binding target identity to its authoritative owner and kind. -/
+structure DependentRecord where
+  targetId : Nat
+  ownerId : Nat
+  kind : DependentKind
+  deriving Repr, DecidableEq
+
+def shareSpellsRegisteredLegal
+    (dependents : List DependentRecord)
+    (casterId targetId : Nat)
+    (hasShareSpells inTouchRange : Bool) : Bool :=
+  (casterId == targetId) ||
+  (hasShareSpells && inTouchRange &&
+    dependents.any fun d =>
+      d.targetId == targetId && d.ownerId == casterId && isShareSpellsEligibleKind d.kind)
+
+theorem share_spells_requires_registered_bonded_dependent :
+    let deps : List DependentRecord :=
+      [ { targetId := 2, ownerId := 1, kind := .animalCompanion }
+      , { targetId := 3, ownerId := 9, kind := .familiar }
+      , { targetId := 4, ownerId := 1, kind := .summon }
+      ]
+    shareSpellsRegisteredLegal deps 1 2 true true = true ∧
+    shareSpellsRegisteredLegal deps 1 3 true true = false ∧
+    shareSpellsRegisteredLegal deps 1 4 true true = false ∧
+    shareSpellsRegisteredLegal deps 1 99 true true = false := by
+  decide
+
 theorem share_spells_requires_linked_dependent
     (casterId targetId ownerId : Nat) (hdiff : casterId ≠ targetId) :
     shareSpellsLegal casterId targetId ownerId false true = false ∧

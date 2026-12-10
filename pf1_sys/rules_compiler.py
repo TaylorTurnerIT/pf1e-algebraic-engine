@@ -171,7 +171,10 @@ class BonusLedger:
             if e.target != tgt_norm:
                 continue
             if e.value > 0:
-                cval = 5.0 if (e.btype == "inherent" and tgt_is_ability and e.value > 5.0) else e.value
+                if e.btype == "inherent":
+                    cval = min(5.0, e.value) if tgt_is_ability else 0.0
+                else:
+                    cval = e.value
                 if e.btype in _POSITIVE_STACKING_TYPES:
                     bt = "untyped" if e.btype == "" else e.btype
                     ab_opt: Optional[str] = e.ability_source if e.ability_source else None

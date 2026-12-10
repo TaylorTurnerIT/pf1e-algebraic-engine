@@ -1611,6 +1611,183 @@ def test_round3_luna_hardening_traps_and_boundaries() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_round4_luna_hardening_traps_and_boundaries() -> None:
+    """Round-4 Luna hardening: free_hands >= 2 Gather Power, rules_compiler non-ability inherent zeroing, unranked skill prereq preservation, Eldritch Knight Diverse Training, Share Spells ownership, Extra Item Slot per-slot grant, Bloody mixed per-creature HD, Create Undead independent pool, Wildwood vs Wild Armor, Adopted single cross-race cap."""
+    from engine.occult_kineticist import KineticistState, resolve_kinetic_blast
+    from pf1_sys.rules_compiler import BonusLedger
+    from pf1_sys.z3_legality_prover import (
+        AnimateDeadClaim,
+        BonusLedgerEntry,
+        BuildSpec,
+        CombatRoutineClaim,
+        CompanionClaim,
+        DefenseLedgerClaim,
+        EquipmentClaim,
+        PF1Catalog,
+        ShareSpellsClaim,
+        _parse_prereq_skills,
+        verify_build_z3,
+    )
+
+    # 1. Engine & parser checks
+    one_hand = resolve_kinetic_blast(
+        KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move", hands_free=True, free_hands=1)
+    )
+    assert one_hand.can_use_blast is False
+    assert one_hand.blocked_reason == "gather_power_requires_both_hands_free"
+
+    bl = BonusLedger()
+    bl.add("ac", "inherent", 5, "Wish AC")
+    bl.add("str", "inherent", 5, "Wish Str")
+    assert bl.total("ac") == 0.0
+    assert bl.total("str") == 5.0
+
+    parsed_cm = _parse_prereq_skills("Knowledge (engineering) | Profession (siege engineer) 7")
+    assert parsed_cm == [[("Knowledge (engineering)", 1), ("Profession (siege engineer)", 7)]]
+    assert _parse_prereq_skills("Linguistics") == [[("Linguistics", 1)]]
+
+    # 2. Z3 Round-4 paired negative traps & positive boundaries
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R4_ShareSpells_SummonRejected",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R4_T1", 5, {"class:wizard": 5},
+                share_spells_claims=[ShareSpellsClaim(spell_name="Shield", target_kind="summon", target_owned_by_caster=True, in_touch_range=True)],
+            ),
+        ),
+        (
+            "R4_ShareSpells_UnownedFamiliarRejected",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R4_T2", 5, {"class:wizard": 5},
+                share_spells_claims=[ShareSpellsClaim(spell_name="Shield", target_kind="familiar", target_owned_by_caster=False, in_touch_range=True)],
+            ),
+        ),
+        (
+            "R4_ExtraItemSlot_HandsGrantCannotUnlockFeet",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R4_T3", 7, {"class:druid": 7},
+                companion=CompanionClaim(
+                    claimed_edl=7,
+                    companion_int=3,
+                    body_form="quadruped",
+                    has_extra_item_slot=True,
+                    feats=["Extra Item Slot (Hands)"],
+                    items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
+                ),
+            ),
+        ),
+        (
+            "R4_BloodyMixedUndead_PerCreatureOverflow",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R4_T4", 6, {"class:cleric": 6},
+                animate_dead_claim=AnimateDeadClaim(
+                    caster_level=6,
+                    single_cast_hd=6,
+                    total_controlled_hd=20,
+                    undead_creatures=[(6, "bloody"), (14, "standard")],  # 12 + 14 = 26 > 24
+                ),
+            ),
+        ),
+        (
+            "R4_CreateUndead_SeparatePoolOverflow",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R4_T5", 11, {"class:cleric": 11},
+                animate_dead_claim=AnimateDeadClaim(
+                    caster_level=11,
+                    single_cast_hd=10,
+                    total_controlled_hd=40,
+                    create_undead_hd=30,
+                    create_undead_cap=22,
+                ),
+            ),
+        ),
+        (
+            "R4_WildwoodArmor_DoesNotAuthorizePolymorphArmor",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R4_T6", 8, {"class:druid": 8},
+                items=[EquipmentClaim("+1 Wildwood Breastplate", slot="armor", cost_gp=2000, base_enhancement=1, armor_weight="medium")],
+                combat_routine=CombatRoutineClaim(polymorph_active=True),
+                defense_ledger=DefenseLedgerClaim(
+                    bonus_entries=[BonusLedgerEntry(target="ac", btype="armor", source="wildwood_breastplate", value=6)],
+                ),
+            ),
+        ),
+        (
+            "R4_Cavalier8_DoesNotCountAsFighterForGreaterWeaponFocus",
+            "A_FEAT_04",
+            BuildSpec(
+                "R4_T7", 8, {"class:cavalier": 8},
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Weapon Focus (Longsword)", "Greater Weapon Focus (Longsword)"],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "R4_ShareSpells_OwnedCompanionLegal",
+            BuildSpec(
+                "R4_P1", 5, {"class:druid": 5},
+                companion=CompanionClaim(claimed_edl=5, companion_int=2),
+                share_spells_claims=[ShareSpellsClaim(spell_name="Barkskin", target_kind="animal_companion", target_owned_by_caster=True, in_touch_range=True)],
+            ),
+        ),
+        (
+            "R4_ExtraItemSlot_HandsGrantUnlocksHands",
+            BuildSpec(
+                "R4_P2", 7, {"class:druid": 7},
+                companion=CompanionClaim(
+                    claimed_edl=7,
+                    companion_int=3,
+                    body_form="quadruped",
+                    has_extra_item_slot=True,
+                    feats=["Extra Item Slot (Hands)"],
+                    items=[EquipmentClaim("Gloves of Reconnaissance", slot="hands", cost_gp=2000)],
+                ),
+            ),
+        ),
+        (
+            "R4_BloodyMixedUndead_AtExactCapPlusCreateUndead",
+            BuildSpec(
+                "R4_P3", 11, {"class:cleric": 11},
+                animate_dead_claim=AnimateDeadClaim(
+                    caster_level=11,
+                    single_cast_hd=10,
+                    total_controlled_hd=38,
+                    undead_creatures=[(6, "bloody"), (32, "standard")],  # 12 + 32 = 44 == 4*11
+                    create_undead_hd=22,
+                    create_undead_cap=22,
+                ),
+            ),
+        ),
+        (
+            "R4_EldritchKnight_DiverseTrainingCountsAsFighterForGWF",
+            BuildSpec(
+                "R4_P4", 14, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 8},
+                class_progression=["class:wizard"] * 5 + ["class:fighter"] + ["class:eldritch_knight"] * 8,
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 8},
+                feats=["Weapon Focus (Longsword)", "Greater Weapon Focus (Longsword)"],
+                pinned_feat_levels={"Weapon Focus (Longsword)": 7, "Greater Weapon Focus (Longsword)": 13},
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -1624,6 +1801,7 @@ if __name__ == "__main__":
         ("test_round1_luna_hardening_traps_and_boundaries", test_round1_luna_hardening_traps_and_boundaries),
         ("test_round2_luna_hardening_traps_and_boundaries", test_round2_luna_hardening_traps_and_boundaries),
         ("test_round3_luna_hardening_traps_and_boundaries", test_round3_luna_hardening_traps_and_boundaries),
+        ("test_round4_luna_hardening_traps_and_boundaries", test_round4_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

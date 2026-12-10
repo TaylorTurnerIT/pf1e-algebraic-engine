@@ -92,4 +92,22 @@ theorem situational_ev_monotone_in_prevalence (p1 p2 lift cost : Int)
   have hmul : p1 * lift ≤ p2 * lift := Int.mul_le_mul_of_nonneg_right hp hlift
   omega
 
+/-- Round-4 hardening: Explicit probability-domain validity guard `pPermille ∈ [0, 1000]`. -/
+def situationalPrevalenceValid (pPermille : Int) : Bool :=
+  0 ≤ pPermille && pPermille ≤ 1000
+
+theorem situational_ev_bounded_in_valid_prevalence_domain
+    (p lift cost : Int)
+    (hvalid : situationalPrevalenceValid p = true)
+    (hlift : lift ≥ 0) :
+    situationalNetEvX1000 p lift cost ≤ 1000 * lift - cost ∧
+    situationalPrevalenceValid 1001 = false := by
+  unfold situationalPrevalenceValid at hvalid
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hvalid
+  constructor
+  · unfold situationalNetEvX1000
+    have hmul : p * lift ≤ 1000 * lift := Int.mul_le_mul_of_nonneg_right hvalid.2 hlift
+    omega
+  · rfl
+
 end PF1e

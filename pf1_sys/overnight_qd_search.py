@@ -2089,7 +2089,8 @@ def _evaluate_combat_and_value(
         can_brew_3 = bool(econ.get("can_brew_lvl3_potions"))
         hm_mult = (0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50) if can_brew_3 else 1.0
         # Drinking raw combat potions (Displacement/SoF) outside the 1/day Sipping Jacket costs combat actions!
-        action_tax_mult = 0.94 if "Accelerated Drinker" in traits else 0.88
+        uses_raw_potions = (econ.get("consumable_cost_gp", 0) > 0) or bool(econ.get("has_shield_of_faith"))
+        action_tax_mult = (0.94 if "Accelerated Drinker" in traits else 0.88) if uses_raw_potions else 1.0
         expected_dpr *= action_tax_mult
         rspec.full_tempo_dpr = round(rspec.full_tempo_dpr * action_tax_mult, 2)
         if rspec.offense_pool_kind == "daily_ammo" and rspec.dmg_per_ammo > 0:

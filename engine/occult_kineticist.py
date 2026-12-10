@@ -591,6 +591,7 @@ class KineticistState:
     raw_composite_burn: Optional[int] = None
     gather_mode: str = "none"
     hands_free: bool = True
+    free_hands: int = 2
     used_move_action_this_turn: bool = False
     damage_multiplier: float = 1.0
     character_level: Optional[int] = None
@@ -679,7 +680,7 @@ def resolve_kinetic_blast(
 
     blocked_reason: Optional[str] = None
     norm_gather = (state.gather_mode or "none").strip().lower()
-    if norm_gather != "none" and not state.hands_free:
+    if norm_gather != "none" and ((not state.hands_free) or int(state.free_hands) < 2):
         blocked_reason = "gather_power_requires_both_hands_free"
         gather_red = 0
     elif norm_gather in ("move", "move_action", "full_round", "full_plus_move") and state.used_move_action_this_turn:

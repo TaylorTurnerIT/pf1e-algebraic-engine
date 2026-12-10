@@ -226,4 +226,23 @@ theorem twf_without_feat_incurs_stricter_penalties :
     twfMainHandMinPenalty false false = -6 := by
   decide
 
+/-- Round-4 hardening: Whole-routine derived Strength multiplier for natural attacks.
+    Automatically normalizes every natural attack against manufactured weapons in the routine
+    so mixed manufactured + natural routines NEVER award 1.5x Strength. -/
+def routineNaturalAttackStrMultPct (routine : List RoutineAttack) (a : RoutineAttack) : Nat :=
+  let normKind := normalizeAttackKind routine a
+  let natCount := routine.foldl (fun acc x =>
+    match x.kind with
+    | .manufactured => acc
+    | .naturalPrimary | .naturalSecondary => acc + 1) 0
+  naturalAttackStrMultPct natCount normKind
+
+theorem mixed_routine_never_grants_150_str_to_natural_attack :
+    let sword : RoutineAttack := { kind := .manufactured, limbId := "right_hand" }
+    let bite : RoutineAttack := { kind := .naturalPrimary, limbId := "mouth" }
+    routineNaturalAttackStrMultPct [sword, bite] bite = 50 ∧
+    routineNaturalAttackStrMultPct [bite] bite = 150 ∧
+    routineNaturalAttackStrMultPct [bite, { kind := .naturalPrimary, limbId := "left_hand" }] bite = 100 := by
+  decide
+
 end PF1e

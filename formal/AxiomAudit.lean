@@ -266,3 +266,11 @@ import Main
 #print axioms PF1e.inherent_bonus_zeroed_on_non_ability_target
 #print axioms PF1e.twf_without_feat_incurs_stricter_penalties
 #print axioms PF1e.ability_score_parameterized_bound_verified
+-- Round-4 Luna Proof-vs-RAW Hardening Theorems (7)
+#print axioms PF1e.archetype_casting_stat_swap_verified
+#print axioms PF1e.empty_base_abilities_cannot_back_spell_cast
+#print axioms PF1e.mixed_routine_never_grants_150_str_to_natural_attack
+#print axioms PF1e.extra_item_slot_grants_only_selected_slot
+#print axioms PF1e.share_spells_requires_registered_bonded_dependent
+#print axioms PF1e.shadow_ev_bounded_respects_probability_domain
+#print axioms PF1e.situational_ev_bounded_in_valid_prevalence_domain

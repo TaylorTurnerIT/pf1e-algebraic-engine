@@ -138,6 +138,23 @@ theorem shadow_solid_shadows_dominates_base_reality
     have hm2 : p * r * V < p * solidReality r * V := Nat.mul_lt_mul_of_pos_right hm1 hV
     exact Nat.add_lt_add_left hm2 ((100 - p) * 100 * V)
 
+/-- Round-4 hardening: Shadow EV boundedness holds strictly on the valid probability domain `r ≤ 100, p ≤ 100`,
+    whereas invalid `p = 101` exceeds `10000 * V` under Nat subtraction. -/
+theorem shadow_ev_bounded_respects_probability_domain
+    (V r p : Nat) (hr : r ≤ 100) (hp : p ≤ 100) :
+    shadowEV V r p ≤ 10000 * V ∧ shadowEV 1 100 101 = 10100 := by
+  constructor
+  · unfold shadowEV
+    have h1 : p * r ≤ p * 100 := Nat.mul_le_mul_left p hr
+    have h2 : (100 - p) * 100 + p * r ≤ (100 - p) * 100 + p * 100 := Nat.add_le_add_left h1 _
+    have h3 : (100 - p) * 100 + p * 100 = 10000 := by omega
+    have h4 : (100 - p) * 100 + p * r ≤ 10000 := h3 ▸ h2
+    have h5 : ((100 - p) * 100 + p * r) * V ≤ 10000 * V := Nat.mul_le_mul_right V h4
+    have hdist : (100 - p) * 100 * V + p * r * V = ((100 - p) * 100 + p * r) * V :=
+      (Nat.add_mul ((100 - p) * 100) (p * r) V).symm
+    omega
+  · decide
+
 /-! ### 6. Psychic Center Self DC Reduction -/
 
 theorem psychic_center_self_reduces_dc_by_10 (baseDC : Nat) :
