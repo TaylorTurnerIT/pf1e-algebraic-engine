@@ -784,4 +784,19 @@ theorem ability_score_parameterized_bound_verified
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   omega
 
+/-- Round-7 parity (R7-08 #2): Production Z3 extended base-25 ability cap predicate aligned with
+    `CharacterLegality.lean` (`3 ≤ base ≤ 25`, `+6` enhancement, `+5` inherent, `+5` level bumps -> total ≤ 41). -/
+def abilityScoreCapsLegal25 (base enh inh levelBumps : Nat) : Bool :=
+  abilityScoreCapsLegalForDomain 25 base enh inh levelBumps
+
+theorem ability_score_caps_25_domain_aligned_with_z3 :
+    abilityScoreCapsLegal25 25 6 5 5 = true ∧
+    abilityScoreCapsLegal25 26 6 5 5 = false ∧
+    (∀ base enh inh levelBumps : Nat,
+      abilityScoreCapsLegal25 base enh inh levelBumps = true →
+      totalAbilityScore base enh inh levelBumps ≤ 41) := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro base enh inh levelBumps h
+  exact ability_score_parameterized_bound_verified 25 base enh inh levelBumps h
+
 end PF1e

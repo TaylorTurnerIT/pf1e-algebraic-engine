@@ -733,8 +733,10 @@ class IllusionBoard:
         for ally in briefed_allies:
             known_set.add(observer_key(ally))
 
+        caster_feats_l = {str(f).strip().lower() for f in getattr(caster.spec, "feats", ())}
+        eff_threatening = bool(threatening_illusion) and (tmpl.subschool == "figment") and ("threatening illusion" in caster_feats_l)
         eff_slot = slot_level if slot_level is not None else (
-            tmpl.base_spell_level + (1 if threatening_illusion else 0)
+            tmpl.base_spell_level + (1 if eff_threatening else 0)
         )
         eff_blocks_los = tmpl.blocks_los_default if blocks_los is None else bool(blocks_los)
         eff_blocks_move = tmpl.blocks_move_default if blocks_perceived_move is None else bool(blocks_perceived_move)
@@ -773,7 +775,7 @@ class IllusionBoard:
             blocks_los=eff_blocks_los,
             blocks_perceived_move=eff_blocks_move,
             concealment=eff_conc,
-            threatening_illusion=bool(threatening_illusion),
+            threatening_illusion=eff_threatening,
             fleeting=bool(fleeting),
             persistent_rod=bool(persistent_rod),
             requires_concentration=tmpl.requires_concentration,
@@ -1763,6 +1765,29 @@ class IllusionBoard:
                 raw_damage=0,
                 final_damage=0,
                 reason="figment_unavailable_or_not_eligible",
+            )
+        if eff.subschool != "figment":
+            return ShadowGambitResult(
+                effect_id=effect_id,
+                succeeded=False,
+                target_uid=target.uid,
+                damage_type=damage_type,
+                spell_level=eff.spell_level,
+                raw_damage=0,
+                final_damage=0,
+                reason="not_figment_subschool",
+            )
+        caster_feats_l = {str(f).strip().lower() for f in getattr(caster.spec, "feats", ())}
+        if "shadow gambit" not in caster_feats_l:
+            return ShadowGambitResult(
+                effect_id=effect_id,
+                succeeded=False,
+                target_uid=target.uid,
+                damage_type=damage_type,
+                spell_level=eff.spell_level,
+                raw_damage=0,
+                final_damage=0,
+                reason="missing_shadow_gambit_feat",
             )
         if eff.caster_uid != caster.uid:
             return ShadowGambitResult(

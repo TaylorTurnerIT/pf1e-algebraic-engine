@@ -2252,6 +2252,199 @@ def test_round6_luna_hardening_traps_and_boundaries() -> None:
             assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
 
 
+def test_round7_luna_hardening_traps_and_boundaries() -> None:
+    """Round-7 Proof-vs-RAW hardening: FCB range, Brawler L2 flurry, Create Undead CL,
+    Wand <= 4th / Scroll CL check, Wizard opposition schools (2 slots), Slotless 2x pricing,
+    Lean certificate export of Alchemical Allocation / Leadership / Skill Budget, and engine parity."""
+    from pf1_sys.z3_legality_prover import (
+        AnimateDeadClaim,
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        EquipmentClaim,
+        InheritedRuleClaim,
+        PF1Catalog,
+        verify_build_z3,
+    )
+    from engine.occult_kineticist import KineticistState, resolve_kinetic_blast
+    from engine.shadow_magic import evaluate_shadow_cast
+    from engine.illusion_runtime import IllusionBoard, build_gnome_illusionist_unit
+    from engine.maneuvers import compute_effective_maneuver_cmb
+    import numpy as np
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R7_OutOfRangeFcbLevel_Rejected",
+            "A_MODIFIER_01",
+            BuildSpec(
+                "R7_T1", 4, {"class:fighter": 4},
+                fcb_selections=[{"level": 99, "choice": "skill"}],
+            ),
+        ),
+        (
+            "R7_BrawlerLevel1_FlurryPlusTwf_Rejected",
+            "A_ATTACK_ECONOMY_03",
+            BuildSpec(
+                "R7_T2", 5, {"class:brawler": 1, "class:fighter": 4},
+                feats=["Two-Weapon Fighting"],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    uses_flurry=True,
+                    uses_twf=True,
+                    attack_count=2,
+                ),
+            ),
+        ),
+        (
+            "R7_CreateUndeadUnboundCL99_Rejected",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R7_T3", 11, {"class:wizard": 11},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                animate_dead_claim=AnimateDeadClaim(caster_level=99, create_undead_hd=24),
+            ),
+        ),
+        (
+            "R7_Wand5thLevelSpell_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R7_T4", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(item_kind="wand", item_spell_level=5),
+            ),
+        ),
+        (
+            "R7_ScrollSkipCLCheckBelowItemCL_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R7_T5", 3, {"class:wizard": 3},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(
+                    item_kind="scroll",
+                    item_caster_level=9,
+                    claims_no_scroll_cl_check=True,
+                ),
+            ),
+        ),
+        (
+            "R7_WizardOppositionSchoolDoubleSlotOverflow_Rejected",
+            "A_SPELL_05",
+            BuildSpec(
+                "R7_T6", 5, {"class:wizard": 5},
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 14, "wis": 10, "cha": 10},
+                opposition_schools=["Evocation"],
+                # L5 Wizard Int 14 has 1 base + 0 bonus (need Int 16 for 3rd-lvl bonus) = 1 slot (2 w/ school spec);
+                # 2 Evocation 3rd-level spells cost 2 * 2 = 4 slots -> UNSAT!
+                spells_cast=[("class:wizard", "Fireball"), ("class:wizard", "Fireball")],
+            ),
+        ),
+        (
+            "R7_SlotlessCustomEnhancementUnderpriced_Rejected",
+            "A_WBL_02",
+            BuildSpec(
+                "R7_T7", 6, {"class:fighter": 6},
+                items=[EquipmentClaim("Custom +2 Lucky Stone", slot="slotless", cost_gp=4000, base_enhancement=2)],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "R7_BrawlerLevel2_FlurryPlusTwf_Legal",
+            False,
+            BuildSpec(
+                "R7_P1", 5, {"class:brawler": 2, "class:fighter": 3},
+                feats=["Two-Weapon Fighting"],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    uses_flurry=True,
+                    uses_twf=True,
+                    attack_count=2,
+                ),
+            ),
+        ),
+        (
+            "R7_AlchemicalAllocation_Z3AndLeanCert_Legal",
+            True,
+            BuildSpec(
+                "R7_P2", 4, {"class:alchemist": 4},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(alchemical_allocation_uses=2),
+            ),
+        ),
+        (
+            "R7_LeadershipAndSkills_Z3AndLeanCert_Legal",
+            True,
+            BuildSpec(
+                "R7_P3", 12, {"class:fighter": 12},
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 12, "wis": 10, "cha": 12},
+                feats=["Leadership"],
+                skill_ranks={"Perception": 12, "Climb": 12},
+                cohort_claim=CohortClaim(cohort_level=6, has_leadership_feat=True, leadership_score=9),
+            ),
+        ),
+        (
+            "R7_CreateUndeadWandScrollOppositionWithinBudget_Legal",
+            False,
+            BuildSpec(
+                "R7_P4", 11, {"class:wizard": 11},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                opposition_schools=["Evocation"],
+                spells_cast=[("class:wizard", "Fireball")],
+                animate_dead_claim=AnimateDeadClaim(caster_level=11, create_undead_hd=22),
+                inherited_rule_claims=[
+                    InheritedRuleClaim(item_kind="wand", item_spell_level=4),
+                    InheritedRuleClaim(item_kind="scroll", item_caster_level=11, claims_no_scroll_cl_check=True),
+                ],
+                items=[EquipmentClaim("Custom +2 Lucky Stone", slot="slotless", cost_gp=8000, base_enhancement=2)],
+            ),
+        ),
+    ]
+    for label, run_lean, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+    # Engine parity checks (R7-10 #1, R7-10 #3, R7-07 #1/#2, R7-04 #4)
+    k_move = resolve_kinetic_blast(KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move"))
+    k_alias = resolve_kinetic_blast(KineticistState(level=5, con_mod=4, dex_mod=3, raw_infusion_burn=2, gather_mode="move_action"))
+    assert k_alias.can_use_blast is True and k_alias.expected_dpr == k_move.expected_dpr
+
+    sh_overflow = evaluate_shadow_cast(
+        spell_key="shades",
+        target_will_mod=10,
+        base_value=100.0,
+        caster_stat_mod=6,
+        solid_shadows=True,
+        mimicked_spell_level=None,
+    )
+    assert sh_overflow["legal"] is False and sh_overflow["expected_value"] == 0.0
+
+    board = IllusionBoard()
+    wiz, _ = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    blaster, _ = build_gnome_illusionist_unit(uid=1, team=0, x=2, y=5, naive_blaster=True)
+    glamer = board.add_illusion(wiz, "Greater Invisibility", cells={(7, 5)}, dc=20, threatening_illusion=True)
+    assert glamer.threatening_illusion is False
+    untrained_fig = board.add_illusion(blaster, "Silent Image", cells={(7, 5)}, dc=20, kind="fake_creature", threatening_illusion=True)
+    assert untrained_fig.threatening_illusion is False
+    sg_no_feat = board.trigger_shadow_gambit(blaster, untrained_fig.effect_id, wiz, np.random.default_rng(1))
+    assert sg_no_feat.succeeded is False and sg_no_feat.reason == "missing_shadow_gambit_feat"
+
+    c_trip = compute_effective_maneuver_cmb(12, "trip", weapon_specific_bonus=3)
+    c_br = compute_effective_maneuver_cmb(12, "bull_rush", weapon_specific_bonus=3)
+    c_br_q = compute_effective_maneuver_cmb(12, "bull_rush", weapon_specific_bonus=3, weapon_maneuver_traits=["bull_rush"])
+    assert c_trip["effective_cmb"] == 15 and c_br["effective_cmb"] == 12 and c_br_q["effective_cmb"] == 15
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -2268,6 +2461,7 @@ if __name__ == "__main__":
         ("test_round4_luna_hardening_traps_and_boundaries", test_round4_luna_hardening_traps_and_boundaries),
         ("test_round5_luna_hardening_traps_and_boundaries", test_round5_luna_hardening_traps_and_boundaries),
         ("test_round6_luna_hardening_traps_and_boundaries", test_round6_luna_hardening_traps_and_boundaries),
+        ("test_round7_luna_hardening_traps_and_boundaries", test_round7_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

@@ -332,6 +332,7 @@ def test_shadow_magic_disbelief_engine() -> None:
             spell_focus_bonus=2,
             solid_shadows=False,
         )
+        req_red = 1 if spell_key == "shades" else 0
         res_solid = evaluate_shadow_cast(
             spell_key=spell_key,
             target_will_mod=will_mod,
@@ -339,7 +340,19 @@ def test_shadow_magic_disbelief_engine() -> None:
             caster_stat_mod=6,
             spell_focus_bonus=2,
             solid_shadows=True,
+            metamagic_reducer=req_red,
         )
+        if spell_key == "shades":
+            # Shades (L9) + Solid Shadows (+1) without reducer/rod overflows 9th-level slot -> illegal, 0 EV
+            res_illegal = evaluate_shadow_cast(
+                spell_key="shades",
+                target_will_mod=will_mod,
+                base_value=base_v,
+                caster_stat_mod=6,
+                spell_focus_bonus=2,
+                solid_shadows=True,
+            )
+            assert res_illegal["legal"] is False and res_illegal["expected_value"] == 0.0
 
         # Monotonicity in reality r
         assert res_solid["effective_reality"] >= res_base["effective_reality"]
@@ -362,6 +375,7 @@ def test_shadow_magic_disbelief_engine() -> None:
                 caster_stat_mod=6,
                 spell_focus_bonus=2,
                 solid_shadows=solid,
+                metamagic_reducer=(req_red if solid else 0),
             )
             assert tb["p_applicable_toolbox"] > tb["p_single_reference"]
             assert abs(tb["toolbox_expected_value"] - tb["p_applicable_toolbox"] * ev) < 1e-9
@@ -375,6 +389,7 @@ def test_shadow_magic_disbelief_engine() -> None:
                 caster_stat_mod=6,
                 spell_focus_bonus=2,
                 solid_shadows=solid,
+                metamagic_reducer=(req_red if solid else 0),
                 n_trials=50_000,
                 seed=2026,
             )

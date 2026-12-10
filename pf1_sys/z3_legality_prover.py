@@ -1773,6 +1773,9 @@ class InheritedRuleClaim:
     weapon_maneuver_traits: List[str] = field(default_factory=list)
     # Scroll / Wand / Staff
     item_kind: str = ""  # "" | "scroll" | "wand" | "staff"
+    item_spell_level: Optional[int] = None
+    item_caster_level: Optional[int] = None
+    claims_no_scroll_cl_check: bool = False
     claims_no_aoo: bool = False
     claims_wielder_cl_dc: bool = False
     uses_class_list_before_slots: bool = False
@@ -1961,6 +1964,8 @@ class BuildSpec:
     use_elephant_in_the_room: bool = False
     # Round-2 Proof-vs-RAW hardening claims
     shadow_magic_claims: List[ShadowMagicClaim] = field(default_factory=list)
+    # Round-7 Proof-vs-RAW hardening claims (Wizard Arcane School opposition schools: CRB p. 79)
+    opposition_schools: List[str] = field(default_factory=list)
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -2642,8 +2647,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             else:
                 track(z3.BoolVal(False), "A_MODIFIER_01", f"Invalid FCB entry {fcb_entry!r}.")
                 continue
+            if fcb_lvl < 1 or fcb_lvl > spec.level:
+                track(
+                    z3.BoolVal(False),
+                    "A_MODIFIER_01",
+                    f"FCB level {fcb_lvl} is outside valid character level range [1, {spec.level}] (CRB p. 31).",
+                )
+                continue
             if fcb_lvl in seen_fcb_levels:
                 track(z3.BoolVal(False), "A_MODIFIER_01", f"Multiple FCB choices at level {fcb_lvl} (CRB p. 31: 1 FCB per level).")
+                continue
             seen_fcb_levels.add(fcb_lvl)
             if fcb_choice not in ("hp", "skill", "racial"):
                 track(z3.BoolVal(False), "A_MODIFIER_01", f"Invalid FCB choice '{fcb_choice}' (must be hp, skill, or racial).")
@@ -2909,6 +2922,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 elif claimed_sl in ("armor", "shield"):
                     base_arm_gp = 1500 if "full plate" in nl else 0
                     min_enh_cost = (tot_enh ** 2) * 1000 + 150 + base_arm_gp
+                elif claimed_sl == "slotless":
+                    min_enh_cost = (tot_enh ** 2) * 2000
                 else:
                     min_enh_cost = (tot_enh ** 2) * 1000
                 track_bool(
@@ -4850,7 +4865,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 )
 
         if s_lvl_i > 0:
-            casts_by_cls_lvl[(cid, s_lvl_i)] = casts_by_cls_lvl.get((cid, s_lvl_i), 0) + 1
+            slot_cost_sp = 1
+            if cid == "class:wizard" and spec.opposition_schools:
+                opp_set = {os_s.strip().lower() for os_s in spec.opposition_schools if os_s and os_s.strip()}
+                sp_sch = str(sprec.get("school") or "").strip().lower()
+                sp_sch_head = sp_sch.split()[0].rstrip("([") if sp_sch else ""
+                if sp_sch_head in opp_set or sp_sch in opp_set:
+                    slot_cost_sp = 2
+            casts_by_cls_lvl[(cid, s_lvl_i)] = casts_by_cls_lvl.get((cid, s_lvl_i), 0) + slot_cost_sp
         resolved_spell_claims.append((cid, sprec["id"], s_lvl_i, cast_ab, req_clvl))
 
     # SPELL-SLOTS-01 (Opt 3 hardened): Daily spells-per-day cap tied to A_SPELL_03 exclusive prestige target + archetype casting_stat_override!
@@ -5647,11 +5669,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     if s_l_cu is not None:
                         req_c = CLASS_CASTING_PROFILE[cid_c][3].get(int(s_l_cu), 99)
                         if req_c <= 20:
-                            cu_caster_terms.append(eff_clvl_expr[cid_c] >= req_c)
+                            cu_caster_terms.append(z3.And(eff_clvl_expr[cid_c] >= req_c, z3.IntVal(ad.caster_level) <= eff_clvl_expr[cid_c]))
                 track(
                     z3.Or(cu_caster_terms) if cu_caster_terms else z3.BoolVal(False),
                     "A_MULTIBODY_04",
-                    f"Create Undead claim ({ad.create_undead_hd} HD) requires class access to Create Undead (CRB p. 261).",
+                    f"Create Undead claim ({ad.create_undead_hd} HD at CL {ad.caster_level}) requires class access to Create Undead with effective CL >= {ad.caster_level} (CRB p. 261).",
                 )
                 derived_cu_cap = 2 * ad.caster_level
                 cu_cap = min(int(ad.create_undead_cap), derived_cu_cap) if ad.create_undead_cap is not None else derived_cu_cap
@@ -6032,11 +6054,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         if cr.has_manufactured and cr.action_kind == "full_attack" and cr.attack_count > 1:
             bab_iter = 1 + max(0, (computed_bab - 1) // 5)
-            if cr.uses_flurry and cr.uses_twf and norm_levels.get("class:brawler", 0) == 0:
+            if cr.uses_flurry and cr.uses_twf and norm_levels.get("class:brawler", 0) < 2:
                 track(
                     z3.BoolVal(False),
                     "A_ATTACK_ECONOMY_03",
-                    "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack (Brawler's Flurry explicitly counts as TWF; ACG p. 25).",
+                    "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack (Brawler's Flurry requires Brawler level >= 2; ACG p. 25).",
                 )
             if cr.uses_twf:
                 if spec.use_elephant_in_the_room:
@@ -6776,12 +6798,25 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_INHERIT_01",
                     "Scroll activation requires the spell on your class list and sufficient caster level/ability score, not merely class-list access before slots (CRB p. 490).",
                 )
+                if irc.claims_no_scroll_cl_check and irc.item_caster_level is not None:
+                    scroll_cl_terms = [eff_clvl_expr[cid_c] >= int(irc.item_caster_level) for cid_c in base_caster_list]
+                    track(
+                        z3.Or(scroll_cl_terms) if scroll_cl_terms else z3.BoolVal(False),
+                        "A_INHERIT_01",
+                        f"Activating a CL {irc.item_caster_level} scroll without a caster-level check requires caster level >= {irc.item_caster_level} (CRB p. 490).",
+                    )
             elif ikind == "wand":
                 track(
                     z3.Not(z3.BoolVal(irc.claims_wielder_cl_dc)),
                     "A_INHERIT_01",
                     "Wands use the wand's fixed caster level and minimum ability DC, not the wielder's CL/DC (CRB p. 459, p. 496).",
                 )
+                if irc.item_spell_level is not None:
+                    track(
+                        z3.BoolVal(0 <= int(irc.item_spell_level) <= 4),
+                        "A_INHERIT_01",
+                        f"Wands can store only spells of 4th level or lower (got spell level {irc.item_spell_level}; CRB p. 496).",
+                    )
 
             # 6. Polymorph Melded Gear (CRB p. 211-212)
             if irc.is_polymorphed_melded_gear:
@@ -7339,6 +7374,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         or (fid_base in ONE_PP_PARAMETERIZED_REPEATABLE_FEATS)
                         or (spec.use_elephant_in_the_room and fid_base in EITR_REPEATABLE_GROUP_FEATS)
                     ),
+                    "parameterized": (
+                        (fid_base in ONE_PP_PARAMETERIZED_REPEATABLE_FEATS)
+                        or (spec.use_elephant_in_the_room and fid_base in EITR_REPEATABLE_GROUP_FEATS)
+                    ),
                     "choiceGroup": feat_group_by_key.get(fkey, ""),
                     "firstLevelOnly": bool(frec.get("first_level_only")),
                     "prereqIds": prereq_ids,
@@ -7387,6 +7426,24 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "claimedHd": int(spec.exploit_claim.simulacrum_hd),
                     "subjectHd": int(spec.exploit_claim.simulacrum_subject_hd or 0),
                 }
+            lean_aa_uses = max((max(0, int(irc.alchemical_allocation_uses)) for irc in all_inherited_rule_claims), default=0)
+            lean_cohort_claim = None
+            if spec.cohort_claim is not None:
+                lean_cohort_claim = {
+                    "cohortLevel": max(0, int(spec.cohort_claim.cohort_level)),
+                    "leadershipScore": (
+                        None if spec.cohort_claim.leadership_score is None else max(0, int(spec.cohort_claim.leadership_score))
+                    ),
+                    "hasLeadershipFeat": bool(spec.cohort_claim.has_leadership_feat),
+                }
+            lean_max_skill_ranks = None
+            if total_skill_ranks_spent > 0:
+                b_eval = fcb_skill_picks
+                for lv_i, c_at_lv in enumerate(cls_seq_all, 1):
+                    c_pts = int(resolved_classes[c_at_lv].get("skill_ranks_per_level", 2))
+                    int_v_lv = m.eval(ability_expr_at("int", lv_i), model_completion=True).as_long()
+                    b_eval += max(1, c_pts + race_bonus_skills_per_lvl + ((int_v_lv - 10) // 2))
+                lean_max_skill_ranks = max(0, int(b_eval))
             canon_race_lean = "human" if (_slug(spec.race) in ("human", "race_human", "humans") or (race_bonus_feats >= 1 and "bonus_feat" not in art_replaced_traits)) else spec.race
             lean_ok, lean_msg = verify_certificate_in_lean_kernel_v2(
                 alignment=chosen_align,
@@ -7409,6 +7466,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 dependents=lean_dependents,
                 share_spells_claims=lean_share_spells,
                 simulacrum_claim=lean_simulacrum,
+                alchemical_allocation_uses=lean_aa_uses,
+                cohort_claim=lean_cohort_claim,
+                max_skill_ranks=lean_max_skill_ranks,
                 use_fractional_bonuses=bool(spec.use_fractional_bonuses),
                 use_elephant_in_the_room=bool(spec.use_elephant_in_the_room),
                 base_abilities=[(ab, int(spec.base_abilities.get(ab, 10))) for ab in ABILITIES],
@@ -7497,6 +7557,9 @@ def verify_certificate_in_lean_kernel_v2(
     dependents: Optional[List[Dict[str, Any]]] = None,
     share_spells_claims: Optional[List[Dict[str, Any]]] = None,
     simulacrum_claim: Optional[Dict[str, Any]] = None,
+    alchemical_allocation_uses: int = 0,
+    cohort_claim: Optional[Dict[str, Any]] = None,
+    max_skill_ranks: Optional[int] = None,
     class_progression: Optional[List[str]] = None,
 ) -> Tuple[bool, str]:
     """Emit a Lean 4.31.0 v1.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
@@ -7523,11 +7586,12 @@ def verify_certificate_in_lean_kernel_v2(
     for f in scheduled_feats:
         req_ab_s = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in f.get("requiredAbilities", [])) + "]"
         rep_part = "repeatable := true, " if f.get("repeatable") else ""
+        par_part = "parameterized := true, " if f.get("parameterized") else ""
         cg_val = f.get("choiceGroup", "")
         cg_part = f"choiceGroup := {_lean_str(cg_val)}, " if cg_val else ""
         sf_strs.append(
             f"{{ id := {_lean_str(f['id'])}, takenLevel := {f['takenLevel']}, selectionOrder := {f['selectionOrder']}, "
-            f"{rep_part}{cg_part}firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
+            f"{rep_part}{par_part}{cg_part}firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
             f"requiredBab := {f.get('requiredBab', 0)}, requiredAbilities := {req_ab_s} }}"
         )
     trait_strs = [f"{{ id := {_lean_str(tid)}, category := {_lean_trait_cat(cat)} }}" for tid, cat in traits]
@@ -7570,6 +7634,15 @@ def verify_certificate_in_lean_kernel_v2(
         if simulacrum_claim is not None
         else "none"
     )
+    if cohort_claim is not None:
+        ls_opt = f"some {cohort_claim['leadershipScore']}" if cohort_claim.get("leadershipScore") is not None else "none"
+        coh_str = (
+            f"some {{ cohortLevel := {cohort_claim['cohortLevel']}, leadershipScore := {ls_opt}, "
+            f"hasLeadershipFeat := {'true' if cohort_claim.get('hasLeadershipFeat', True) else 'false'} }}"
+        )
+    else:
+        coh_str = "none"
+    max_sk_str = f"some {int(max_skill_ranks)}" if max_skill_ranks is not None else "none"
 
     eitr_field_line = "    useElephantInTheRoom := true\n" if use_elephant_in_the_room else ""
 
@@ -7595,6 +7668,9 @@ def exportedCert : BuildCertificate :=
     dependents := [{", ".join(dep_strs)}]
     shareSpellsClaims := [{", ".join(ss_strs)}]
     simulacrumClaim := {sim_str}
+    alchemicalAllocationUses := {max(0, int(alchemical_allocation_uses))}
+    cohortClaim := {coh_str}
+    maxSkillRanks := {max_sk_str}
     totalGoldSpent := {total_gold}
     wblCap := {wbl_cap}
     wblOverrideAllowed := {'true' if wbl_override_allowed else 'false'}

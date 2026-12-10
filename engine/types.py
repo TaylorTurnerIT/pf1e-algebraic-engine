@@ -274,6 +274,8 @@ class AttackSpec:
     crit_range_min: int = 20            # natural roll threshold for crit threat (e.g., 18 for 18-20)
     energy_drain_levels: int = 0        # Bestiary UMR Energy Drain negative levels on hit (blocked by Death Ward)
     is_manyshot: bool = False           # CRB p. 130: paired first-attack arrow (crit & precision once only)
+    weapon_enhancement_bonus: int = 0   # Optional explicit weapon-specific enhancement/focus bonus for maneuver separation
+    maneuver_traits: Tuple[str, ...] = ()  # Optional weapon maneuver traits (e.g., ("trip",), ("disarm",), ("bull_rush",))
 
 
 @dataclass(frozen=True)

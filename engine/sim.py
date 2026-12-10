@@ -17,6 +17,7 @@ Executes full PF1e combat resolution with:
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import asdict, dataclass, replace
 from enum import Enum
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -4002,9 +4003,28 @@ def run_battle_v2(
                                 if threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True):
                                     aoo_pen = _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
                             if u.alive:
+                                primary_wpn = u.spec.melee_single or (u.spec.melee_full[0] if u.spec.melee_full else None)
+                                wpn_bonus = 0
+                                wpn_traits: Optional[List[str]] = None
+                                if primary_wpn is not None and primary_wpn.attack_kind == "manufactured":
+                                    if int(getattr(primary_wpn, "weapon_enhancement_bonus", 0)) > 0:
+                                        wpn_bonus = int(primary_wpn.weapon_enhancement_bonus)
+                                    else:
+                                        m_enh_w = re.match(r"^\s*\+(\d+)\b", primary_wpn.name or "")
+                                        if m_enh_w:
+                                            wpn_bonus = min(5, int(m_enh_w.group(1)))
+                                    raw_mt = list(getattr(primary_wpn, "maneuver_traits", ()) or ())
+                                    for tg_w in getattr(u.spec, "tags", ()):
+                                        tg_l = str(tg_w).strip().lower()
+                                        if tg_l.startswith("weapon_maneuver_"):
+                                            raw_mt.append(tg_l.split("weapon_maneuver_", 1)[1])
+                                    if raw_mt:
+                                        wpn_traits = raw_mt
                                 m_out = resolve_combat_maneuver(
                                     u, tgt, m_name, rng, bmap=bm, units=units,
-                                    cmb_bonus=u.buff_atk_bonus() - aoo_pen,
+                                    cmb_bonus=u.buff_atk_bonus() - aoo_pen - wpn_bonus,
+                                    weapon_specific_bonus=wpn_bonus,
+                                    weapon_maneuver_traits=wpn_traits,
                                     use_elephant_in_the_room=eitr_u,
                                 )
                                 if m_out.success:

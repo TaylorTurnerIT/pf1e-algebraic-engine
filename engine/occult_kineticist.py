@@ -524,13 +524,31 @@ def composite_specialization_reduction(level: int, is_composite: bool) -> int:
     return 1 if (is_composite and level >= 16) else 0
 
 
+GATHER_POWER_MODE_ALIASES: Dict[str, str] = {
+    "none": "none",
+    "move": "move",
+    "move_action": "move",
+    "full_round": "full_round",
+    "full_round_action": "full_round",
+    "full_plus_move": "full_plus_move",
+    "full_round_plus_move": "full_plus_move",
+}
+
+
+def normalize_gather_mode(mode: str) -> str:
+    """Canonicalize Gather Power mode aliases to GATHER_POWER_REDUCTION / GATHER_POWER_BLASTS_PER_ROUND keys."""
+    raw = (mode or "none").strip().lower()
+    if raw not in GATHER_POWER_MODE_ALIASES:
+        raise ValueError(
+            f"Unknown gather mode {mode!r}. Expected one of {sorted(GATHER_POWER_MODE_ALIASES)}"
+        )
+    return GATHER_POWER_MODE_ALIASES[raw]
+
+
 def gather_power_reduction(mode: str) -> int:
     """Gather Power total burn reduction: none=0, move=1, full_round=2, full_plus_move=3."""
-    if mode not in GATHER_POWER_REDUCTION:
-        raise ValueError(
-            f"Unknown gather mode {mode!r}. Expected one of {sorted(GATHER_POWER_REDUCTION)}"
-        )
-    return GATHER_POWER_REDUCTION[mode]
+    canon = normalize_gather_mode(mode)
+    return GATHER_POWER_REDUCTION[canon]
 
 
 def elemental_overflow(level: int, total_burn: int) -> Dict[str, Any]:
@@ -691,15 +709,15 @@ def resolve_kinetic_blast(
     comp_after_spec = max(0, raw_comp - comp_spec)
 
     blocked_reason: Optional[str] = None
-    norm_gather = (state.gather_mode or "none").strip().lower()
-    if norm_gather != "none" and ((not state.hands_free) or int(state.free_hands) < 2):
+    canon_gather = normalize_gather_mode(state.gather_mode)
+    if canon_gather != "none" and ((not state.hands_free) or int(state.free_hands) < 2):
         blocked_reason = "gather_power_requires_both_hands_free"
         gather_red = 0
-    elif norm_gather in ("move", "move_action", "full_round", "full_plus_move") and state.used_move_action_this_turn:
-        blocked_reason = f"gather_power_{norm_gather}_conflicts_with_move_action"
+    elif canon_gather in ("move", "full_round", "full_plus_move") and state.used_move_action_this_turn:
+        blocked_reason = f"gather_power_{canon_gather}_conflicts_with_move_action"
         gather_red = 0
     else:
-        gather_red = gather_power_reduction(state.gather_mode)
+        gather_red = gather_power_reduction(canon_gather)
     # Exact PF1e distinction: Infusion Specialization reduces ONLY infusion burn;
     # Gather Power + legal Internal Buffer (OA p. 13) reduce total blast burn after specialization.
     buf_cap = internal_buffer_cap(state.level)
@@ -775,7 +793,7 @@ def resolve_kinetic_blast(
     avg_base_hit = (3.5 * dice_count + flat_total) * state.damage_multiplier
     # Crit multiplies blast damage x2 (Empower 1.5x is not multiplied on crit in PF1e; base multiplies)
     expected_single = (hit_prob * avg_base_hit + crit_prob * (3.5 * dice_count + flat_total)) * sr_pass_prob
-    blasts_per_round = GATHER_POWER_BLASTS_PER_ROUND[state.gather_mode]
+    blasts_per_round = GATHER_POWER_BLASTS_PER_ROUND[canon_gather]
     expected_dpr = expected_single * blasts_per_round
 
     if not can_use:

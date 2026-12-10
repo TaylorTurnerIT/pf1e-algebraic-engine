@@ -29,6 +29,7 @@ structure ScheduledFeat where
   takenLevel : Nat
   selectionOrder : Nat := 0
   repeatable : Bool := false
+  parameterized : Bool := false
   choiceGroup : String := ""
   firstLevelOnly : Bool := false
   prereqIds : List String := []
@@ -50,15 +51,17 @@ def prereqsSatisfiedAtLevel (schedule : List ScheduledFeat) (f : ScheduledFeat) 
 def firstLevelConstraintOk (f : ScheduledFeat) : Bool :=
   !f.firstLevelOnly || f.takenLevel == 1
 
-/-- FEAT-01 + Round-6 fix: Reject duplicate non-repeatable feat IDs, AND reject duplicate
-    `(id, choiceGroup)` pairs on parameterized repeatable feats (e.g. Weapon Focus (Longsword) twice)
-    while permitting distinct choices (Weapon Focus (Longsword) + Weapon Focus (Dagger)). -/
+/-- FEAT-01 + Round-6 + Round-7 fix: Reject duplicate non-repeatable feat IDs, reject duplicate
+    `(id, choiceGroup)` pairs on parameterized repeatable feats, AND reject duplicate empty
+    choices when `f.parameterized = true` (mirroring Z3's `A_FEAT_02` distinct-selection rule). -/
 def noDuplicateNonRepeatable : List ScheduledFeat → Bool
   | [] => true
   | f :: rest =>
       let conflict := rest.any (fun r =>
         r.id == f.id &&
-        (!f.repeatable || (f.choiceGroup != "" && asciiLower r.choiceGroup == asciiLower f.choiceGroup)))
+        (!f.repeatable ||
+         (f.parameterized && (f.choiceGroup == "" || r.choiceGroup == "" || asciiLower r.choiceGroup == asciiLower f.choiceGroup)) ||
+         (f.choiceGroup != "" && asciiLower r.choiceGroup == asciiLower f.choiceGroup)))
       !conflict && noDuplicateNonRepeatable rest
 
 /-- FEAT-01 fix: Cumulative feat count taken at or before level `k`. -/
@@ -343,6 +346,19 @@ theorem parameterized_feat_distinct_choices_allowed_same_choice_rejected :
 theorem partial_ability_list_missing_prereq_stat_rejected :
     featAbilityPrereqsMet [("str", 18)] 1 [("int", 10)] = false ∧
     featAbilityPrereqsMet [("str", 18), ("int", 10)] 1 [("int", 10)] = true := by
+  decide
+
+/-- Round-7 soundness (R7-01 #4): Duplicate parameterized feats with omitted `choiceGroup` (`""`)
+    are rejected in Lean just like in Z3, while distinct nonempty choices pass. -/
+theorem parameterized_feat_duplicate_empty_choice_rejected :
+    noDuplicateNonRepeatable [
+      { id := "feat:weapon_focus", takenLevel := 1, repeatable := true, parameterized := true, choiceGroup := "" },
+      { id := "feat:weapon_focus", takenLevel := 3, repeatable := true, parameterized := true, choiceGroup := "" }
+    ] = false ∧
+    noDuplicateNonRepeatable [
+      { id := "feat:weapon_focus", takenLevel := 1, repeatable := true, parameterized := true, choiceGroup := "longsword" },
+      { id := "feat:weapon_focus", takenLevel := 3, repeatable := true, parameterized := true, choiceGroup := "dagger" }
+    ] = true := by
   decide
 
 end PF1e

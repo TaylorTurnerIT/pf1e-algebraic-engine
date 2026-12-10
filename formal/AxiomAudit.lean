@@ -292,3 +292,12 @@ import Main
 #print axioms PF1e.alchemical_allocation_cannot_exceed_daily_2nd_level_slots
 #print axioms PF1e.situational_ev_rejects_out_of_domain_prevalence
 #print axioms PF1e.shadow_dominance_valid_probability_domain
+-- Round-7 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.fabricated_class_progression_counts_rejected_in_lean
+#print axioms PF1e.certificate_enforces_alchemical_allocation_slots
+#print axioms PF1e.certificate_enforces_exact_leadership_table_7_5
+#print axioms PF1e.certificate_enforces_total_skill_rank_budget
+#print axioms PF1e.parameterized_feat_duplicate_empty_choice_rejected
+#print axioms PF1e.familiar_hp_half_master_and_skill_sharing_verified
+#print axioms PF1e.wand_caps_at_4th_level_and_scroll_cl_check_verified
+#print axioms PF1e.ability_score_caps_25_domain_aligned_with_z3

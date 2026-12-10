@@ -280,32 +280,60 @@ inductive CompanionBodyForm where
 def bodyFormBaseSlotAllowed (form : CompanionBodyForm) (slot : BodySlot) : Bool :=
   match form, slot with
   | .biped, _ => true
-  | .quadruped, .ring | .quadruped, .hands | .quadruped, .wrists | .quadruped, .feet => false
+  | .quadruped, .ring | .quadruped, .hands | .quadruped, .wrists | .quadruped, .feet
+  | .quadruped, .weapon | .quadruped, .shield => false
   | .quadruped, _ => true
   | .serpentine, .armor | .serpentine, .feet | .serpentine, .hands | .serpentine, .ring
-  | .serpentine, .wrists | .serpentine, .chest => false
+  | .serpentine, .wrists | .serpentine, .chest | .serpentine, .weapon | .serpentine, .shield => false
   | .serpentine, _ => true
-  | .avian, .hands | .avian, .ring | .avian, .wrists => false
+  | .avian, .hands | .avian, .ring | .avian, .wrists | .avian, .weapon | .avian, .shield => false
   | .avian, _ => true
-  | .piscine, .armor | .piscine, .feet | .piscine, .hands | .piscine, .ring | .piscine, .wrists => false
+  | .piscine, .armor | .piscine, .feet | .piscine, .hands | .piscine, .ring
+  | .piscine, .wrists | .piscine, .weapon | .piscine, .shield => false
   | .piscine, _ => true
   | .vermin, .armor | .vermin, .belt | .vermin, .chest | .vermin, .eyes
   | .vermin, .feet | .vermin, .hands | .vermin, .head | .vermin, .headband
-  | .vermin, .neck | .vermin, .ring | .vermin, .shoulders | .vermin, .wrists => false
+  | .vermin, .neck | .vermin, .ring | .vermin, .shoulders | .vermin, .wrists
+  | .vermin, .weapon | .vermin, .shield => false
   | .vermin, _ => true
 
 def bodyFormSlotAllowedWithGrants
     (form : CompanionBodyForm) (slot : BodySlot) (grantedSlots : List BodySlot) : Bool :=
-  bodyFormBaseSlotAllowed form slot || grantedSlots.contains slot
+  -- Round-7 (R7-01 #3): Extra Item Slot cannot grant weapon/shield slots to nonhumanoid body forms!
+  if form != .biped && (slot == .weapon || slot == .shield) then false
+  else bodyFormBaseSlotAllowed form slot || grantedSlots.contains slot
 
 theorem vermin_and_serpentine_forbidden_slots_enforced :
     bodyFormSlotAllowedWithGrants .vermin .ring [] = false ∧
     bodyFormSlotAllowedWithGrants .vermin .armor [] = false ∧
+    bodyFormSlotAllowedWithGrants .vermin .weapon [] = false ∧
+    bodyFormSlotAllowedWithGrants .vermin .weapon [.weapon] = false ∧
+    bodyFormSlotAllowedWithGrants .biped .weapon [] = true ∧
     bodyFormSlotAllowedWithGrants .vermin .ring [.ring] = true ∧
     bodyFormSlotAllowedWithGrants .serpentine .armor [] = false ∧
     bodyFormSlotAllowedWithGrants .serpentine .headband [] = true ∧
     bodyFormSlotAllowedWithGrants .avian .feet [] = true ∧
     bodyFormSlotAllowedWithGrants .avian .hands [] = false := by
+  decide
+
+/-- Round-7 hardening (CRB p. 82 Familiars): A familiar has half its master's total HP (rounded down)
+    and uses either its own skill ranks or its master's ranks, whichever is better (never summing). -/
+def familiarMaxHp (masterMaxHp : Nat) : Nat :=
+  masterMaxHp / 2
+
+def familiarEffectiveSkillRanks (familiarOwnRanks masterRanks : Nat) : Nat :=
+  max familiarOwnRanks masterRanks
+
+def familiarClaimLegal
+    (masterMaxHp claimedFamiliarHp familiarOwnRanks masterRanks claimedSkillRanks : Nat) : Bool :=
+  claimedFamiliarHp ≤ familiarMaxHp masterMaxHp &&
+  claimedSkillRanks ≤ familiarEffectiveSkillRanks familiarOwnRanks masterRanks
+
+theorem familiar_hp_half_master_and_skill_sharing_verified :
+    familiarClaimLegal 60 30 2 10 10 = true ∧
+    familiarClaimLegal 60 31 2 10 10 = false ∧
+    familiarClaimLegal 60 30 2 10 11 = false ∧
+    familiarClaimLegal 60 30 2 10 12 = false := by
   decide
 
 end PF1e

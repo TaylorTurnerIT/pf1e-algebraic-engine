@@ -424,4 +424,19 @@ theorem alchemical_allocation_cannot_exceed_daily_2nd_level_slots :
     alchemicalAllocationSlotsLegal 7 4 5 = false := by
   decide
 
+/-- 16. Round-7 hardening (CRB p. 490, 496): Wands hold at most 4th-level spells; scrolls with
+    item caster level above wielder caster level require a caster level check (risking mishap). -/
+def wandSpellLevelLegal (spellLevel : Nat) : Bool :=
+  spellLevel ≤ 4
+
+def scrollNoCheckActivationLegal (wielderCL scrollCL : Nat) : Bool :=
+  wielderCL ≥ scrollCL
+
+theorem wand_caps_at_4th_level_and_scroll_cl_check_verified :
+    wandSpellLevelLegal 4 = true ∧
+    wandSpellLevelLegal 5 = false ∧
+    scrollNoCheckActivationLegal 7 7 = true ∧
+    scrollNoCheckActivationLegal 5 7 = false := by
+  decide
+
 end PF1e

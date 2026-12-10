@@ -481,7 +481,14 @@ def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
 def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
   blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
 
-/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2 hardened whole-build certificate
+/-- Round-7 hardening (R7-01 #2): Cohort claim certified directly inside `BuildCertificate`. -/
+structure CohortClaimData where
+  cohortLevel : Nat
+  leadershipScore : Option Nat := none
+  hasLeadershipFeat : Bool := true
+  deriving Repr, DecidableEq
+
+/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..7 hardened whole-build certificate
     verified directly by Lean 4's kernel. -/
 structure BuildCertificate where
   alignment : Alignment
@@ -503,6 +510,9 @@ structure BuildCertificate where
   dependents : List CertDependentRecord := []
   shareSpellsClaims : List CertShareSpellsClaim := []
   simulacrumClaim : Option SimulacrumCertClaim := none
+  alchemicalAllocationUses : Nat := 0
+  cohortClaim : Option CohortClaimData := none
+  maxSkillRanks : Option Nat := none
   totalGoldSpent : Nat
   wblCap : Nat
   wblOverrideAllowed : Bool := false
@@ -610,6 +620,59 @@ def prestigeEntryLegalWithChronology
   else
     prestigeEntryLegal align fallbackBab fallbackHd p
 
+/-- Round-7 (R7-01 #1): Certificate-level Alchemical Allocation daily 2nd-level extract slot conservation
+    (APG Table 2-1 + CRB Table 1-3, mirroring `InheritedRules.lean` & Z3). -/
+def certAlchBase2ndSlots (alchLevel : Nat) : Nat :=
+  if alchLevel < 4 then 0
+  else if alchLevel == 4 then 1
+  else if alchLevel == 5 then 2
+  else if alchLevel ≤ 7 then 3
+  else if alchLevel ≤ 11 then 4
+  else 5
+
+def certAlchemicalAllocationLegal
+    (classes : List ClassLevelEntry)
+    (baseAbilities inherentBonuses : List (String × Nat))
+    (totalLvl usesClaimed : Nat) : Bool :=
+  if usesClaimed == 0 then true
+  else
+    let alchLvl := classes.foldl (fun acc c =>
+      if c.classId == "class:alchemist" || c.classId == "class:investigator" then max acc c.levels else acc) 0
+    if alchLvl < 4 then false
+    else
+      match lookupAbilityOpt baseAbilities "int" with
+      | none => false
+      | some baseInt =>
+          let maxInt := baseInt + totalLvl / 4 + lookupInherentZero inherentBonuses "int" + 6
+          if maxInt < 12 then false
+          else
+            let intMod := (maxInt - 10) / 2
+            let bonus2nd := if intMod < 2 then 0 else (intMod + 2) / 4
+            usesClaimed ≤ certAlchBase2ndSlots alchLvl + bonus2nd
+
+/-- Round-7 (R7-01 #2): Exact 25-row CRB Table 7-5 Leadership cohort check inside `BuildCertificate`. -/
+def certLeadershipTableMaxCohortLevel (leadershipScore : Nat) : Nat :=
+  match leadershipScore with
+  | 0 | 1 => 0 | 2 => 1 | 3 => 2 | 4 | 5 => 3 | 6 => 4 | 7 | 8 => 5 | 9 => 6
+  | 10 | 11 => 7 | 12 => 8 | 13 => 9 | 14 | 15 => 10 | 16 => 11 | 17 | 18 => 12
+  | 19 => 13 | 20 => 14 | 21 | 22 => 15 | 23 => 16 | _ => 17
+
+def certCohortClaimLegal (totalLvl : Nat) (cc : CohortClaimData) : Bool :=
+  cc.hasLeadershipFeat &&
+  totalLvl ≥ 7 &&
+  cc.cohortLevel ≥ 1 &&
+  let maxByLvl := totalLvl - 2
+  let maxCap := match cc.leadershipScore with
+    | none => maxByLvl
+    | some ls => min maxByLvl (certLeadershipTableMaxCohortLevel ls)
+  cc.cohortLevel ≤ maxCap
+
+/-- Round-7 (R7-01 #5, R7-09 #3): Non-empty `classProgression` must match BOTH total length AND every class's level count. -/
+def certClassProgressionConsistent (classes : List ClassLevelEntry) (prog : List String) (totalLvl : Nat) : Bool :=
+  prog.isEmpty ||
+  (prog.length == totalLvl &&
+   classes.all (fun c => countClassInProg c.classId prog == c.levels))
+
 /-- Parameterized whole-build legality predicate shared by 1PP RAW and optional rule branches. -/
 def buildCertificateLegalWithSchedule
     (scheduleOk : (Nat → Nat) → (Nat → Nat) → (Nat → Nat) → List (String × Nat) → List ScheduledFeat → Bool)
@@ -634,6 +697,7 @@ def buildCertificateLegalWithSchedule
   b.baseAbilities.all (fun (_, v) => 3 ≤ v && v ≤ 25) &&
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
+  (match b.maxSkillRanks with | none => true | some cap => (b.skillRanks.foldl (fun acc p => acc + p.2) 0) ≤ cap) &&
   b.itemCosts.all (fun c => c ≥ 0) &&
   (b.raceBonusFeats ≤ raceBonusFeatAllowanceWithArts b.raceId b.replacedRacialTraits) &&
   scheduleOk
@@ -649,11 +713,13 @@ def buildCertificateLegalWithSchedule
   (activePrestige.isEmpty || preHd ≥ 1) &&
   (b.prestigeEntries.length ≥ activePrestige.length) &&
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
-  (b.classProgression.isEmpty || b.classProgression.length == totalLvl) &&
+  certClassProgressionConsistent b.classLevels b.classProgression totalLvl &&
   b.prestigeEntries.all (prestigeEntryLegalWithChronology b.alignment b.classLevels b.classProgression b.useFractionalBonuses preBab preHd) &&
   b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.archetypes b.baseAbilities b.inherentBonuses totalLvl) &&
   b.shareSpellsClaims.all (certShareSpellsClaimLegal b.dependents) &&
   (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
+  certAlchemicalAllocationLegal b.classLevels b.baseAbilities b.inherentBonuses totalLvl b.alchemicalAllocationUses &&
+  (match b.cohortClaim with | none => true | some cc => certCohortClaimLegal totalLvl cc) &&
   (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
@@ -1306,6 +1372,74 @@ theorem prestige_entry_out_of_order_chronology_rejected_in_lean :
         totalGoldSpent := 0
         wblCap := 16000
       } = true := by
+  decide
+
+/-- Round-7 soundness (R7-01 #5, R7-09 #3): Fabricated `classProgression` whose per-class counts
+    do not match `classLevels` is rejected by `buildCertificateLegal`. -/
+theorem fabricated_class_progression_counts_rejected_in_lean :
+    let pe : PrestigeEntryData :=
+      { classId := "class:hellknight", requiredAlignment := .anyLawful, requiredBab := 5,
+        preEntryBab := 5, preEntryHitDice := 5, requiredSkillRanks := [], buildSkillRanks := [],
+        requiredFeats := [], buildFeats := [], requiresTrueSpellcasting := false,
+        hasTrueSpellLevel := false, hasSlaOnly := false }
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [
+          { classId := "class:fighter", className := "Fighter", levels := 5 },
+          { classId := "class:hellknight", className := "Hellknight", levels := 1 }
+        ]
+        classProgression := ["class:fighter", "class:fighter", "class:fighter", "class:fighter", "class:fighter", "class:fighter"]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [pe], totalGoldSpent := 0, wblCap := 16000 } = false := by
+  decide
+
+/-- Round-7 soundness (R7-01 #1): `BuildCertificate` rejects Alchemical Allocation uses exceeding
+    derived Alchemist 2nd-level extract slots (L4 Int 14 -> max 2 without gear; L3 -> 0). -/
+theorem certificate_enforces_alchemical_allocation_slots :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:alchemist", className := "Alchemist", levels := 3 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("int", 18)], alchemicalAllocationUses := 1,
+        totalGoldSpent := 0, wblCap := 3000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:alchemist", className := "Alchemist", levels := 4 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("int", 14)], alchemicalAllocationUses := 2,
+        totalGoldSpent := 0, wblCap := 6000 } = true := by
+  decide
+
+/-- Round-7 soundness (R7-01 #2): `BuildCertificate` enforces exact CRB Table 7-5 Leadership cohort levels. -/
+theorem certificate_enforces_exact_leadership_table_7_5 :
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 12 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], cohortClaim := some { cohortLevel := 7, leadershipScore := some 9, hasLeadershipFeat := true },
+        totalGoldSpent := 0, wblCap := 108000 } = false ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 12 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], cohortClaim := some { cohortLevel := 6, leadershipScore := some 9, hasLeadershipFeat := true },
+        totalGoldSpent := 0, wblCap := 108000 } = true := by
+  decide
+
+/-- Round-7 soundness (R7-03 #3): `BuildCertificate` enforces total skill-rank sum against `maxSkillRanks`. -/
+theorem certificate_enforces_total_skill_rank_budget :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], skillRanks := [("Climb", 1), ("Swim", 1), ("Perception", 1), ("Ride", 1)],
+        maxSkillRanks := some 3, totalGoldSpent := 0, wblCap := 1000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], skillRanks := [("Climb", 1), ("Swim", 1), ("Perception", 1)],
+        maxSkillRanks := some 3, totalGoldSpent := 0, wblCap := 1000 } = true := by
   decide
 
 end PF1e

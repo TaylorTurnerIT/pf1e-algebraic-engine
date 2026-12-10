@@ -239,7 +239,7 @@ def evaluate_shadow_cast(
         legal = False
         blocked_reason = f"mimicked_spell_level_{mimicked_spell_level}_exceeds_cap_{spec.max_mimicked_level}"
 
-    if mimicked_spell_level is not None and not legal:
+    if not legal:
         expected_mult = 0.0
         expected_value = 0.0
         variance = 0.0
@@ -324,6 +324,10 @@ def toolbox_expected_value(
     dc_override: Optional[int] = None,
     secondary_save_fail_prob: float = 1.0,
     secondary_partial_mult: float = 0.5,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
+    metamagic_rod_tier: str = "greater",
+    metamagic_rod_charges: int = 3,
 ) -> Dict[str, Any]:
     """Model Shadow Magic's multi-spell toolbox option value vs one rigid spell slot.
 
@@ -343,6 +347,10 @@ def toolbox_expected_value(
         dc_override=dc_override,
         secondary_save_fail_prob=secondary_save_fail_prob,
         secondary_partial_mult=secondary_partial_mult,
+        metamagic_reducer=metamagic_reducer,
+        metamagic_rod=metamagic_rod,
+        metamagic_rod_tier=metamagic_rod_tier,
+        metamagic_rod_charges=metamagic_rod_charges,
     )
     if per_tool_probs is not None:
         probs = [clamp(float(p), 0.0, 1.0) for p in per_tool_probs]
@@ -515,6 +523,10 @@ def simulate_shadow_trials(
     dc_override: Optional[int] = None,
     secondary_save_fail_prob: float = 1.0,
     secondary_partial_mult: float = 0.5,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
+    metamagic_rod_tier: str = "greater",
+    metamagic_rod_charges: int = 3,
     n_trials: int = 100_000,
     seed: int = 42,
 ) -> Dict[str, Any]:
@@ -533,7 +545,31 @@ def simulate_shadow_trials(
         dc_override=dc_override,
         secondary_save_fail_prob=secondary_save_fail_prob,
         secondary_partial_mult=secondary_partial_mult,
+        metamagic_reducer=metamagic_reducer,
+        metamagic_rod=metamagic_rod,
+        metamagic_rod_tier=metamagic_rod_tier,
+        metamagic_rod_charges=metamagic_rod_charges,
     )
+    if not analytical.get("legal", True):
+        return {
+            "n_trials": n_trials,
+            "seed": seed,
+            "analytical_p_disbelieve": analytical["p_disbelieve"],
+            "empirical_p_disbelieve": 0.0,
+            "p_disbelieve_abs_err": analytical["p_disbelieve"],
+            "analytical_mean": 0.0,
+            "empirical_mean": 0.0,
+            "mean_abs_err": 0.0,
+            "analytical_variance": 0.0,
+            "empirical_variance": 0.0,
+            "variance_abs_err": 0.0,
+            "analytical_std_dev": 0.0,
+            "empirical_std_dev": 0.0,
+            "analytical_cvar_tail_10pct": 0.0,
+            "empirical_cvar_tail_10pct": 0.0,
+            "cvar_10pct_abs_err": 0.0,
+            "legal": False,
+        }
 
     rng = random.Random(seed)
     dc = analytical["dc"]
