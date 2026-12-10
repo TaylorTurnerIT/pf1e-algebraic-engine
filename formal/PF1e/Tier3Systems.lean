@@ -161,6 +161,17 @@ theorem sacred_summons_requires_exact_subtype_match
 def maxTraitsAllowed (drawbacks : Nat) : Nat :=
   if drawbacks ≥ 1 then 3 else 2
 
+/-- Round-2 hardening (APG p. 150): Additional Traits feat adds +2 character traits to the base cap. -/
+def maxTraitsWithFeats (drawbacks : Nat) (hasAdditionalTraits : Bool) : Nat :=
+  maxTraitsAllowed drawbacks + (if hasAdditionalTraits then 2 else 0)
+
+theorem additional_traits_adds_two_to_trait_cap :
+    maxTraitsWithFeats 0 false = 2 ∧
+    maxTraitsWithFeats 0 true = 4 ∧
+    maxTraitsWithFeats 1 true = 5 ∧
+    maxTraitsWithFeats 2 true = 5 := by
+  decide
+
 theorem drawback_grants_at_most_one_extra_trait (drawbacks : Nat) :
     maxTraitsAllowed 0 = 2 ∧
     (drawbacks ≥ 1 → maxTraitsAllowed drawbacks = 3) ∧
@@ -339,5 +350,37 @@ theorem shadow_disbelief_ev_bounds_and_monotone
     have hm1 : p * r1 ≤ p * r2 := Nat.mul_le_mul_left p hr12
     have hm2 : p * r1 * V ≤ p * r2 * V := Nat.mul_le_mul_right V hm1
     exact Nat.add_le_add_left hm2 ((100 - p) * 100 * V)
+
+/-- Round-2 hardening (CRB pp. 340-341): Mimicked spell-level ceilings for all 5 shadow illusion spells. -/
+inductive ShadowSpellKind where
+  | shadowConjuration
+  | shadowEvocation
+  | greaterShadowConjuration
+  | greaterShadowEvocation
+  | shades
+  deriving Repr, DecidableEq, BEq
+
+def shadowMaxMimickedLevel : ShadowSpellKind → Nat
+  | .shadowConjuration => 3
+  | .shadowEvocation => 4
+  | .greaterShadowConjuration => 6
+  | .greaterShadowEvocation => 7
+  | .shades => 8
+
+def shadowMimicLegal (kind : ShadowSpellKind) (mimickedSpellLevel : Nat) : Bool :=
+  mimickedSpellLevel ≤ shadowMaxMimickedLevel kind
+
+theorem shadow_spell_mimicked_level_caps_verified :
+    shadowMimicLegal .shadowConjuration 3 = true ∧
+    shadowMimicLegal .shadowConjuration 4 = false ∧
+    shadowMimicLegal .shadowEvocation 4 = true ∧
+    shadowMimicLegal .shadowEvocation 5 = false ∧
+    shadowMimicLegal .greaterShadowConjuration 6 = true ∧
+    shadowMimicLegal .greaterShadowConjuration 7 = false ∧
+    shadowMimicLegal .greaterShadowEvocation 7 = true ∧
+    shadowMimicLegal .greaterShadowEvocation 8 = false ∧
+    shadowMimicLegal .shades 8 = true ∧
+    shadowMimicLegal .shades 9 = false := by
+  decide
 
 end PF1e

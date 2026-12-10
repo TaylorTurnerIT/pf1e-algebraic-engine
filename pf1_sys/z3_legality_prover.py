@@ -1831,6 +1831,12 @@ class MetamagicClaim:
 
 
 @dataclass
+class ShadowMagicClaim:
+    spell_key: str = "shadow_conjuration"  # shadow_conjuration | shadow_evocation | greater_shadow_conjuration | greater_shadow_evocation | shades
+    mimicked_spell_level: int = 1
+
+
+@dataclass
 class CohortClaim:
     cohort_level: int = 1
     has_leadership_feat: bool = True
@@ -1906,6 +1912,8 @@ class BuildSpec:
     single_item_half_wbl_cap: bool = False
     # Optional third-party Elephant in the Room (2021) ruleset (default False preserves 1PP 100%)
     use_elephant_in_the_room: bool = False
+    # Round-2 Proof-vs-RAW hardening claims
+    shadow_magic_claims: List[ShadowMagicClaim] = field(default_factory=list)
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -2425,7 +2433,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
     std_max_traits = int(catalog.drawback_rule.get("standard_max_traits_without_drawback", 2))
     db_max_traits = int(catalog.drawback_rule.get("max_traits_with_one_drawback", 3))
-    max_traits = db_max_traits if valid_drawback_count >= 1 else std_max_traits
+    has_additional_traits_feat = any(f.strip().lower() == "additional traits" for f in spec.feats)
+    max_traits = (db_max_traits if valid_drawback_count >= 1 else std_max_traits) + (2 if has_additional_traits_feat else 0)
 
     seen_trait_ids: Set[str] = set()
     resolved_trait_names_lower: Set[str] = set()
@@ -3419,6 +3428,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if not atc.uses_for_named_spell_prereq:
             return False
         target_l = target_spell.strip().lower()
+        if atc.required_named_spell and atc.required_named_spell.strip().lower() != target_l:
+            return False
         if atc.granted_sla_spells:
             return any(s.strip().lower() == target_l for s in atc.granted_sla_spells)
         if atc.required_named_spell:
@@ -4499,7 +4510,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 track_bool(not (eff_spec_eq > 0 and eff_base_eq < 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
             track_bool(eff_base_eq + eff_spec_eq <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
 
-        if eq.claims_keen_stack_with_improved_crit and has_improved_crit:
+        has_keen_special = any("keen" in s.strip().lower() for s in (eq.special_abilities or []))
+        if (eq.claims_keen_stack_with_improved_crit or has_keen_special) and has_improved_crit:
             track_bool(False, "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
         aw = (eq.armor_weight or "").strip().lower()
         if aw == "heavy":
@@ -4767,6 +4779,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 equipped_rods.append((rod_feat, max_sl, METAMAGIC_ADJUSTMENTS.get(rod_feat, 1), eq.name))
 
     quicken_claim_count = 0
+    rod_uses_by_key: Dict[str, int] = {}
+    trait_reducer_spells: Dict[str, int] = {}  # spell_lower -> max trait reduction claimed on that spell
     for mm in spec.metamagic_claims:
         crec_mm = catalog.resolve_class(mm.class_id)
         cid_mm = crec_mm["id"] if crec_mm else mm.class_id
@@ -4812,9 +4826,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     f"Metamagic spell '{sprec_mm['name']}' claimed original_level={mm.original_level} < catalog level {s_lvl_mm} on {cid_mm}.",
                 )
 
-        # A_METAMAGIC_02 & A_METAMAGIC_04: Each metamagic feat must be owned OR covered by AT MOST ONE equipped rod
+        # A_METAMAGIC_02 & A_METAMAGIC_04: Each metamagic feat must be owned OR covered by AT MOST ONE equipped rod (max 3/day per rod)
         rods_needed = 0
         rod_adj_covered = 0
+        rod_key_used: Optional[str] = None
         if mm.rod_used:
             ru_l = mm.rod_used.strip().lower()
             matching_ru = [r for r in equipped_rods if r[0].replace(" spell", "") in ru_l or ru_l in r[3].lower()]
@@ -4824,6 +4839,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_METAMAGIC_04",
                     f"Claimed rod '{mm.rod_used}' for '{mm.spell_name}' (level {mm.original_level}) is unowned or exceeds rod spell-level cap.",
                 )
+            else:
+                elig_ru = next((r for r in matching_ru if int(mm.original_level) <= r[1]), matching_ru[0])
+                rod_key_used = f"{elig_ru[0]}:{elig_ru[1]}"
         for fn in mm_lowers:
             if fn in spec_feat_lowers:
                 continue
@@ -4831,6 +4849,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if elig_rods:
                 rods_needed += 1
                 rod_adj_covered = max(rod_adj_covered, elig_rods[0][2])
+                if rod_key_used is None:
+                    rod_key_used = f"{elig_rods[0][0]}:{elig_rods[0][1]}"
             else:
                 track(
                     z3.BoolVal(False),
@@ -4843,11 +4863,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_METAMAGIC_04",
                 f"Cannot apply {rods_needed} Metamagic Rods to the same spell '{mm.spell_name}' (CRB p. 536: max 1 rod per spell).",
             )
+        if rod_key_used is not None:
+            rod_uses_by_key[rod_key_used] = rod_uses_by_key.get(rod_key_used, 0) + 1
+            matching_rod_count = sum(1 for r in equipped_rods if f"{r[0]}:{r[1]}" == rod_key_used)
+            max_rod_uses = 3 * max(1, matching_rod_count)
+            if rod_uses_by_key[rod_key_used] > max_rod_uses:
+                track(
+                    z3.BoolVal(False),
+                    "A_METAMAGIC_04",
+                    f"Metamagic Rod '{rod_key_used}' used {rod_uses_by_key[rod_key_used]} times, exceeding 3/day cap ({max_rod_uses}; CRB p. 536).",
+                )
 
-        # A_METAMAGIC_03: Bound reducer_total by owned traits + at most 1 rod adjustment
+        # A_METAMAGIC_03: Bound reducer_total by owned traits + at most 1 rod adjustment (each trait bound to ONE chosen spell)
+        has_ml_trait = "magical lineage" in resolved_trait_names_lower
+        has_ws_trait = "wayang spellhunter" in resolved_trait_names_lower
         max_trait_reducer = (
-            (1 if "magical lineage" in resolved_trait_names_lower else 0)
-            + (1 if ("wayang spellhunter" in resolved_trait_names_lower and int(mm.original_level) <= 3) else 0)
+            (1 if has_ml_trait else 0)
+            + (1 if (has_ws_trait and int(mm.original_level) <= 3) else 0)
         )
         max_backed_reducer = max_trait_reducer + (rod_adj_covered if rods_needed == 1 else 0)
         if int(mm.reducer_total) > max_backed_reducer:
@@ -4856,6 +4888,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_METAMAGIC_03",
                 f"Metamagic reducer_total={mm.reducer_total} on '{mm.spell_name}' exceeds backed reducer {max_backed_reducer} (traits={max_trait_reducer}, rod={rod_adj_covered}).",
             )
+        trait_red_used = max(0, int(mm.reducer_total) - (rod_adj_covered if rods_needed == 1 else 0))
+        if trait_red_used > 0:
+            sp_key_mm = (mm.spell_name or "").strip().lower()
+            trait_reducer_spells[sp_key_mm] = max(trait_reducer_spells.get(sp_key_mm, 0), trait_red_used)
 
         if mm.metamagic_adjustments is not None:
             sum_adj = sum(int(x) for x in mm.metamagic_adjustments)
@@ -4911,6 +4947,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Spontaneous metamagic casting of '{mm.spell_name}' requires full-round action (got '{mm.claimed_casting_time}'; CRB p. 113).",
             )
 
+    if trait_reducer_spells:
+        owned_trait_slots = (
+            (1 if "magical lineage" in resolved_trait_names_lower else 0)
+            + (1 if "wayang spellhunter" in resolved_trait_names_lower else 0)
+        )
+        if sum(trait_reducer_spells.values()) > owned_trait_slots:
+            track(
+                z3.BoolVal(False),
+                "A_METAMAGIC_03",
+                f"Metamagic traits (Magical Lineage / Wayang Spellhunter) each apply to ONE chosen spell; claimed reductions across {sorted(trait_reducer_spells.items())} exceed {owned_trait_slots} owned trait(s).",
+            )
+
     if quicken_claim_count > 0:
         swift_budget_mm = (0 if spec.combat_routine.used_immediate_off_turn else 1) if spec.combat_routine is not None else 1
         swifts_req_mm = spec.combat_routine.swifts_requested if spec.combat_routine is not None else 0
@@ -4919,6 +4967,26 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_COMBAT_04",
             f"Quicken Spell count ({quicken_claim_count}) + swifts_requested ({swifts_req_mm}) exceeds swift action budget ({swift_budget_mm}; CRB p. 188).",
         )
+
+    # Round-2: Shadow Magic mimicked spell-level ceilings (CRB pp. 340-341)
+    SHADOW_SPELL_LEVEL_CAPS = {
+        "shadow_conjuration": 3,
+        "shadow_evocation": 4,
+        "greater_shadow_conjuration": 6,
+        "greater_shadow_evocation": 7,
+        "shades": 8,
+    }
+    for smc in spec.shadow_magic_claims:
+        sk = (smc.spell_key or "").strip().lower().replace(" ", "_")
+        cap_sl = SHADOW_SPELL_LEVEL_CAPS.get(sk)
+        if cap_sl is None:
+            track(z3.BoolVal(False), "A_SPELL_01", f"Unknown shadow spell key '{smc.spell_key}'.")
+        else:
+            track(
+                z3.And(z3.IntVal(smc.mimicked_spell_level) >= 0, z3.IntVal(smc.mimicked_spell_level) <= cap_sl),
+                "A_SPELL_01",
+                f"Shadow spell '{sk}' cannot mimic spell level {smc.mimicked_spell_level} (max {cap_sl}; CRB pp. 340-341).",
+            )
 
     # ------------------------------------------------------------------
     # 11B. Coupled Multi-Body (Eidolon, Companion, Summon I-IX, Cohort, Animate Dead)
@@ -5503,12 +5571,19 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_ATTACK_ECONOMY_01",
                 f"TWF off-hand damage > 50% Str ({cr.claimed_offhand_dmg_pct}%) requires Double Slice feat (CRB p. 122).",
             )
-        if cr.uses_twf and not cr.offhand_is_light and cr.twf_penalty is not None:
-            track(
-                z3.IntVal(cr.twf_penalty) <= -4,
-                "A_ATTACK_ECONOMY_01",
-                f"TWF with non-light off-hand weapon incurs at least -4 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
-            )
+        if cr.uses_twf and cr.twf_penalty is not None:
+            if not cr.offhand_is_light:
+                track(
+                    z3.IntVal(cr.twf_penalty) <= -4,
+                    "A_ATTACK_ECONOMY_01",
+                    f"TWF with non-light off-hand weapon incurs at least -4 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
+                )
+            else:
+                track(
+                    z3.IntVal(cr.twf_penalty) <= -2,
+                    "A_ATTACK_ECONOMY_01",
+                    f"TWF with light off-hand weapon incurs at least -2 attack penalty (got {cr.twf_penalty}; CRB p. 202).",
+                )
         if cr.is_mounted_charge and (cr.attacks_on_charge > 1 or cr.spirited_charge_iteratives):
             has_ms_feat = ("mounted skirmisher" in spec_feat_lowers) and int(spec.skill_ranks.get("Ride", 0)) >= 14 and spec.level >= 14
             track(
@@ -5639,11 +5714,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         if cr.has_manufactured and cr.action_kind == "full_attack" and cr.attack_count > 1:
             bab_iter = 1 + max(0, (computed_bab - 1) // 5)
-            if cr.uses_flurry and cr.uses_twf:
+            if cr.uses_flurry and cr.uses_twf and norm_levels.get("class:brawler", 0) == 0:
                 track(
                     z3.BoolVal(False),
                     "A_ATTACK_ECONOMY_03",
-                    "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack.",
+                    "Monk Flurry of Blows and Two-Weapon Fighting off-hand attacks cannot stack (Brawler's Flurry explicitly counts as TWF; ACG p. 25).",
                 )
             if cr.uses_twf:
                 if spec.use_elephant_in_the_room:
@@ -5756,11 +5831,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         )
         if ex.paragon_surge_distinct_feats_per_day >= 1:
             race_norm = (spec.race or "").strip().lower().replace("_", "-").replace(" ", "-")
-            ps_race_ok = ("half-elf" in race_norm) or ("halfelf" in race_norm) or ("racial heritage" in spec_feat_lowers)
+            has_half_elf_heritage = any(
+                "racial heritage" in f and ("half-elf" in f or "half elf" in f or "halfelf" in f)
+                for f in spec_feat_lowers
+            )
+            ps_race_ok = ("half-elf" in race_norm) or ("halfelf" in race_norm) or has_half_elf_heritage
             track(
                 z3.BoolVal(ps_race_ok),
                 "A_EXPLOIT_01",
-                f"Paragon Surge requires Half-Elf race (or Racial Heritage), got '{spec.race}' (ARG p. 146).",
+                f"Paragon Surge requires Half-Elf race (or Racial Heritage (Half-Elf)), got '{spec.race}' (ARG p. 146).",
             )
         if bm_pol.get("blocks_permanent_crafting", True):
             track(
@@ -5783,9 +5862,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
             if ex.simulacrum_subject_hd is not None:
                 track(
-                    z3.IntVal(ex.simulacrum_claimed_hd) <= ex.simulacrum_subject_hd // 2,
+                    z3.And(
+                        z3.IntVal(ex.simulacrum_subject_hd) >= 2,
+                        z3.IntVal(ex.simulacrum_claimed_hd) <= ex.simulacrum_subject_hd // 2,
+                    ),
                     "A_EXPLOIT_01",
-                    f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) exceeds half subject HD ({ex.simulacrum_subject_hd // 2}; CRB p. 343).",
+                    f"Simulacrum claimed HD ({ex.simulacrum_claimed_hd}) must satisfy subject HD >= 2 and <= half subject HD ({ex.simulacrum_subject_hd // 2}; CRB p. 343).",
                 )
         aat_max_bonus = int(aat_pol.get("max_coven_cl_bonus", 4))
         track(

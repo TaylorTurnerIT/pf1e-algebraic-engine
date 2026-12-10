@@ -1184,6 +1184,218 @@ def test_round1_luna_hardening_traps_and_boundaries() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_round2_luna_hardening_traps_and_boundaries() -> None:
+    """Round-2 Luna Proof-vs-RAW hardening: engine parity + Z3 generalized rule traps & boundaries."""
+    from engine.maneuvers import compute_effective_maneuver_cmb
+    from engine.mythic_and_pools import FirearmSpec, resolve_firearm_attack
+    from engine.occult_kineticist import KineticistState, daily_burn_cap, resolve_kinetic_blast
+    from pf1_sys.z3_legality_prover import (
+        BuildSpec,
+        CombatRoutineClaim,
+        EquipmentClaim,
+        ExploitClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        ShadowMagicClaim,
+        verify_build_z3,
+    )
+
+    # 1. Python engine cross-layer parity with Lean/Z3 (R2-10)
+    assert daily_burn_cap(-2) == 1
+    assert daily_burn_cap(-4) == 0
+    assert daily_burn_cap(4) == 7
+    kb_multi = resolve_kinetic_blast(
+        KineticistState(level=5, character_level=10, con_mod=3, dex_mod=3, current_burn=1, max_hp=90, raw_infusion_burn=2)
+    )
+    assert kb_multi.unhealable_nonlethal_damage == 20  # 10 char lvl * (1 prior + 1 net burn)
+
+    adv_broken = resolve_firearm_attack(
+        FirearmSpec(name="Revolver", firearm_type="advanced", is_broken=True),
+        attack_bonus=10,
+        target_full_ac=20,
+        target_touch_ac=12,
+        distance_ft=20,
+        d20_roll=1,
+    )
+    assert adv_broken.explosion_if_misfire is False
+    assert adv_broken.explosion_prob == 0.0
+    assert adv_broken.roll_outcome is not None and adv_broken.roll_outcome["explosion_triggered"] is False
+
+    early_broken = resolve_firearm_attack(
+        FirearmSpec(name="Pistol", firearm_type="early", is_broken=True),
+        attack_bonus=10,
+        target_full_ac=20,
+        target_touch_ac=12,
+        distance_ft=20,
+        d20_roll=1,
+    )
+    assert early_broken.explosion_if_misfire is True
+    assert early_broken.roll_outcome is not None and early_broken.roll_outcome["explosion_triggered"] is True
+
+    unarmed_disarm = compute_effective_maneuver_cmb(
+        10, "disarm", weapon_specific_bonus=4, uses_weapon_for_maneuver=False
+    )
+    assert unarmed_disarm["weapon_bonus_applied"] == 0
+    trip_on_grapple = compute_effective_maneuver_cmb(
+        10, "grapple", weapon_specific_bonus=4, weapon_maneuver_traits=["trip"]
+    )
+    assert trip_on_grapple["weapon_bonus_applied"] == 0
+    grapple_on_grapple = compute_effective_maneuver_cmb(
+        10, "grapple", weapon_specific_bonus=4, weapon_maneuver_traits=["grapple"]
+    )
+    assert grapple_on_grapple["weapon_bonus_applied"] == 4
+
+    # 2. Z3 Round-2 paired negative traps & positive boundaries
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R2_MetamagicRod_4UsesExceeds3PerDay",
+            "A_METAMAGIC_04",
+            BuildSpec(
+                "R2_T1", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Lesser Metamagic Rod (Empower)", slot="slotless", cost_gp=9000)],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=2, rod_used="Lesser Metamagic Rod (Empower)")
+                    for _ in range(4)
+                ],
+            ),
+        ),
+        (
+            "R2_MagicalLineage_AppliedToTwoDifferentSpells",
+            "A_METAMAGIC_03",
+            BuildSpec(
+                "R2_T2", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                traits=["Magical Lineage"],
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=1),
+                    MetamagicClaim(class_id="class:wizard", spell_name="Lightning Bolt", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=1),
+                ],
+            ),
+        ),
+        (
+            "R2_ShadowConjuration_MimicLevel4_Rejected",
+            "A_SPELL_01",
+            BuildSpec(
+                "R2_T3", 9, {"class:wizard": 9},
+                shadow_magic_claims=[ShadowMagicClaim(spell_key="shadow_conjuration", mimicked_spell_level=4)],
+            ),
+        ),
+        (
+            "R2_Shades_MimicLevel9_Rejected",
+            "A_SPELL_01",
+            BuildSpec(
+                "R2_T4", 17, {"class:wizard": 17},
+                shadow_magic_claims=[ShadowMagicClaim(spell_key="shades", mimicked_spell_level=9)],
+            ),
+        ),
+        (
+            "R2_KeenSpecialAbility_AutoDetectedWithImprovedCrit",
+            "A_EQUIP_01",
+            BuildSpec(
+                "R2_T5", 8, {"class:fighter": 8},
+                feats=["Improved Critical"],
+                items=[EquipmentClaim("+1 Keen Falchion", slot="weapon", cost_gp=8375, base_enhancement=1, special_abilities=["Keen"])],
+            ),
+        ),
+        (
+            "R2_TWF_LightOffhand_ZeroPenalty_Rejected",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R2_T6", 6, {"class:fighter": 6},
+                base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Two-Weapon Fighting"],
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_twf=True, offhand_is_light=True, twf_penalty=0, attack_count=3),
+            ),
+        ),
+        (
+            "R2_ParagonSurge_BareRacialHeritage_Rejected",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R2_T7", 7, {"class:sorcerer": 7},
+                race="Human",
+                feats=["Racial Heritage"],
+                exploit_claim=ExploitClaim(paragon_surge_distinct_feats_per_day=1),
+            ),
+        ),
+        (
+            "R2_Simulacrum_ZeroSubjectHD_Rejected",
+            "A_EXPLOIT_01",
+            BuildSpec(
+                "R2_T8", 15, {"class:wizard": 15},
+                exploit_claim=ExploitClaim(simulacrum_recursion_depth=0, simulacrum_claimed_hd=1, simulacrum_subject_hd=1, simulacrum_caster_level=15),
+            ),
+        ),
+    ]
+    for label, expected_axiom, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected PROVEN_ILLEGAL_UNSAT, got {res['status']}"
+        core = {c["axiom_id"] for c in res.get("unsat_core", [])}
+        assert expected_axiom in core, f"{label}: expected {expected_axiom} in {sorted(core)}"
+
+    legals = [
+        (
+            "R2_MetamagicRod_3UsesDailyBoundary",
+            BuildSpec(
+                "R2_P1", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Lesser Metamagic Rod (Empower)", slot="slotless", cost_gp=9000)],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=2, rod_used="Lesser Metamagic Rod (Empower)")
+                    for _ in range(3)
+                ],
+            ),
+        ),
+        (
+            "R2_MagicalLineage_And_Wayang_TwoDistinctSpells",
+            BuildSpec(
+                "R2_P2", 9, {"class:wizard": 9},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                traits=["Magical Lineage", "Wayang Spellhunter"],
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Fireball", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=1),
+                    MetamagicClaim(class_id="class:wizard", spell_name="Lightning Bolt", original_level=3, metamagic_feats=["Empower Spell"], reducer_total=1),
+                ],
+            ),
+        ),
+        (
+            "R2_ShadowSpells_All5AtExactCaps",
+            BuildSpec(
+                "R2_P3", 17, {"class:wizard": 17},
+                shadow_magic_claims=[
+                    ShadowMagicClaim(spell_key="shadow_conjuration", mimicked_spell_level=3),
+                    ShadowMagicClaim(spell_key="shadow_evocation", mimicked_spell_level=4),
+                    ShadowMagicClaim(spell_key="greater_shadow_conjuration", mimicked_spell_level=6),
+                    ShadowMagicClaim(spell_key="greater_shadow_evocation", mimicked_spell_level=7),
+                    ShadowMagicClaim(spell_key="shades", mimicked_spell_level=8),
+                ],
+            ),
+        ),
+        (
+            "R2_AdditionalTraits_4TraitsLegal",
+            BuildSpec(
+                "R2_P4", 3, {"class:fighter": 3},
+                feats=["Additional Traits"],
+                traits=["Reactionary", "Indomitable Faith", "Magical Knack", "Rich Parents"],
+            ),
+        ),
+        (
+            "R2_TWF_LightOffhand_Minus2_And_BrawlerFlurry_Legal",
+            BuildSpec(
+                "R2_P5", 6, {"class:brawler": 6},
+                base_abilities={"str": 16, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                combat_routine=CombatRoutineClaim(has_manufactured=True, uses_flurry=True, uses_twf=True, offhand_is_light=True, twf_penalty=-2, attack_count=3),
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -1195,6 +1407,7 @@ if __name__ == "__main__":
         ("test_generalized_ir_rule_shapes", test_generalized_ir_rule_shapes),
         ("test_generalized_class_proficiency_auto_grants", test_generalized_class_proficiency_auto_grants),
         ("test_round1_luna_hardening_traps_and_boundaries", test_round1_luna_hardening_traps_and_boundaries),
+        ("test_round2_luna_hardening_traps_and_boundaries", test_round2_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

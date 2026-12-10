@@ -36,6 +36,27 @@ theorem dependent_ko_lifecycle_split :
 def shareSpellsLegal (casterId targetId ownerId : Nat) (hasShareSpells inTouchRange : Bool) : Bool :=
   (casterId == targetId) || (ownerId == casterId && hasShareSpells && inTouchRange)
 
+/-- Round-2 hardening (CRB p. 50 / APG p. 55): Share Spells requires the target to be an eligible
+    bonded dependent (eidolon, animal companion, familiar, or mount) whose owner matches `casterId`. -/
+def isShareSpellsEligibleKind : DependentKind → Bool
+  | .eidolon | .animalCompanion | .familiar | .mount => true
+  | .cohort | .summon | .undead => false
+
+def shareSpellsOwnedLegal
+    (casterId targetId targetOwnerId : Nat)
+    (depKind : DependentKind)
+    (hasShareSpells inTouchRange : Bool) : Bool :=
+  (casterId == targetId) ||
+  (targetOwnerId == casterId && isShareSpellsEligibleKind depKind && hasShareSpells && inTouchRange)
+
+theorem share_spells_rejects_unrelated_creature :
+    shareSpellsOwnedLegal 1 2 99 .animalCompanion true true = false ∧
+    shareSpellsOwnedLegal 1 2 1 .cohort true true = false ∧
+    shareSpellsOwnedLegal 1 2 1 .summon true true = false ∧
+    shareSpellsOwnedLegal 1 2 1 .animalCompanion true true = true ∧
+    shareSpellsOwnedLegal 1 2 1 .familiar true true = true := by
+  decide
+
 theorem share_spells_requires_linked_dependent
     (casterId targetId ownerId : Nat) (hdiff : casterId ≠ targetId) :
     shareSpellsLegal casterId targetId ownerId false true = false ∧
@@ -71,6 +92,26 @@ theorem animate_dead_hd_pool_cap (cl usedHd newHd : Nat) (desecrate : Bool)
   unfold animateDeadLegal at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
+
+/-- Round-2 hardening (CRB pp. 241, 260): Animate Dead (`4 * CL`) and Command Undead / Create Undead
+    control pools are accounted separately and never share or overflow into each other. -/
+def necromancySeparatePoolsLegal
+    (cl animateUsedHd animateNewHd separatePoolUsedHd separatePoolCap : Nat)
+    (desecrate : Bool) : Bool :=
+  animateDeadLegal cl animateUsedHd animateNewHd desecrate &&
+  (separatePoolUsedHd ≤ separatePoolCap)
+
+theorem animate_dead_and_create_undead_pools_independent
+    (cl aUsed aNew sUsed sCap : Nat) (desecrate : Bool) :
+    (necromancySeparatePoolsLegal cl aUsed aNew sUsed sCap desecrate = true →
+      aUsed + aNew ≤ 4 * cl ∧ sUsed ≤ sCap) ∧
+    necromancySeparatePoolsLegal 10 36 8 4 10 true = false ∧
+    necromancySeparatePoolsLegal 10 36 4 10 10 false = true := by
+  refine ⟨?_, by decide, by decide⟩
+  intro h
+  unfold necromancySeparatePoolsLegal animateDeadLegal at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact ⟨h.1.2, h.2⟩
 
 /-- Bestiary 1 pp. 294-295: Celestial / Fiendish template DR & Energy Resistance by actual HD. -/
 def templateDR (hd : Nat) : Nat :=

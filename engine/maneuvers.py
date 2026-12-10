@@ -88,6 +88,8 @@ def compute_effective_maneuver_cmb(
     general_attack_bonus: int = 0,
     weapon_specific_bonus: int = 0,
     weapon_has_maneuver_quality: bool = False,
+    uses_weapon_for_maneuver: bool = True,
+    weapon_maneuver_traits: Optional[List[str]] = None,
     use_elephant_in_the_room: bool = False,
     is_finesse_weapon: bool = False,
     has_agile_combatant: bool = False,
@@ -99,12 +101,18 @@ def compute_effective_maneuver_cmb(
 
     Always adds `general_attack_bonus` (morale, competence, haste, flanking).
     Adds `weapon_specific_bonus` (enhancement, masterwork, Weapon Focus, Weapon Training)
-    ONLY when `maneuver_name` is in (`trip`, `disarm`, `sunder`) or `weapon_has_maneuver_quality=True`.
+    ONLY when `uses_weapon_for_maneuver=True` and either `maneuver_name` is in
+    (`trip`, `disarm`, `sunder`) or the weapon has a matching maneuver quality.
     When `use_elephant_in_the_room=True`, applies EitR 2021 finesse/Agile Combatant Dex-to-CMB
     and consolidated maneuver feat bonuses without affecting 1PP defaults.
     """
     m = maneuver_name.strip().lower()
-    eligible = (m in WEAPON_ELIGIBLE_MANEUVERS) or bool(weapon_has_maneuver_quality)
+    if weapon_maneuver_traits is not None:
+        normalized_traits = {t.strip().lower() for t in weapon_maneuver_traits if t.strip()}
+        trait_matches = m in normalized_traits
+    else:
+        trait_matches = bool(weapon_has_maneuver_quality)
+    eligible = bool(uses_weapon_for_maneuver) and ((m in WEAPON_ELIGIBLE_MANEUVERS) or trait_matches)
     applied_weapon = int(weapon_specific_bonus) if eligible else 0
     rejected_weapon = 0 if eligible else int(weapon_specific_bonus)
     dex_to_cmb_applies = bool(use_elephant_in_the_room) and (
@@ -115,9 +123,11 @@ def compute_effective_maneuver_cmb(
     effective_cmb = (
         int(base_cmb) + int(general_attack_bonus) + applied_weapon + dex_bonus_delta + feat_bonus
     )
-    if m in WEAPON_ELIGIBLE_MANEUVERS:
+    if not uses_weapon_for_maneuver:
+        reason = f"weapon_not_used_for_{m}"
+    elif m in WEAPON_ELIGIBLE_MANEUVERS:
         reason = "weapon_maneuver_eligible"
-    elif weapon_has_maneuver_quality:
+    elif trait_matches:
         reason = "weapon_has_maneuver_quality"
     elif rejected_weapon != 0:
         reason = f"weapon_bonus_rejected_for_{m}"

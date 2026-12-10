@@ -475,7 +475,8 @@ def resolve_firearm_attack(
     cartridge_misfire = 1 if spec.alchemical_cartridge else 0
     eff_misfire_max = min(20, max(1, spec.base_misfire + cartridge_misfire + (4 if spec.is_broken else 0)))
     misfire_prob = eff_misfire_max / 20.0
-    explosion_prob = misfire_prob if spec.is_broken else 0.0
+    can_explode = bool(spec.is_broken) and (spec.firearm_type != "advanced")
+    explosion_prob = misfire_prob if can_explode else 0.0
 
     eff_atk_bonus = attack_bonus + range_penalty + broken_atk_pen + spec.enhancement_bonus
     needed = effective_ac - eff_atk_bonus
@@ -514,9 +515,9 @@ def resolve_firearm_attack(
             raise ValueError(f"d20_roll must be in 1..20, got {d20_roll}")
         misfired = d20_roll <= eff_misfire_max
         if misfired:
-            explosion_triggered = spec.is_broken
+            explosion_triggered = can_explode
             new_is_broken = True
-            weapon_destroyed = spec.is_broken
+            weapon_destroyed = can_explode
             hit = False
             splash_avg = (
                 spec.damage_num_dice * ((spec.damage_die_sides + 1) / 2.0)
@@ -547,7 +548,7 @@ def resolve_firearm_attack(
         effective_ac=effective_ac,
         effective_misfire_max=eff_misfire_max,
         misfire_prob=round(misfire_prob, 6),
-        explosion_if_misfire=spec.is_broken,
+        explosion_if_misfire=can_explode,
         explosion_prob=round(explosion_prob, 6),
         hit_prob=round(hit_prob, 6),
         crit_prob=round(crit_prob, 6),

@@ -249,3 +249,11 @@ import Main
 #print axioms PF1e.kineticist_buffer_and_gather_hands_enforced
 #print axioms PF1e.advanced_firearm_never_explodes_on_misfire
 #print axioms PF1e.dhampir_and_construct_energy_polarity_verified
+-- Round-2 Luna Proof-vs-RAW Hardening Theorems (7)
+#print axioms PF1e.share_spells_rejects_unrelated_creature
+#print axioms PF1e.animate_dead_and_create_undead_pools_independent
+#print axioms PF1e.additional_traits_adds_two_to_trait_cap
+#print axioms PF1e.shadow_spell_mimicked_level_caps_verified
+#print axioms PF1e.metamagic_rod_does_not_reduce_other_feats
+#print axioms PF1e.paralyzed_forbids_physical_actions
+#print axioms PF1e.derived_skill_budget_matches_per_level_gains

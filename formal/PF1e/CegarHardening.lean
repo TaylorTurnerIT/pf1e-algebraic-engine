@@ -262,6 +262,26 @@ def metamagicEffectiveSlot (origSlot adj reduction : Nat) : Nat :=
 def metamagicSlotLegal (origSlot adj reduction maxCastableSlot : Nat) : Bool :=
   metamagicEffectiveSlot origSlot adj reduction ≤ maxCastableSlot && maxCastableSlot ≤ 9
 
+/-- Round-2 hardening (CRB p. 536): A Metamagic Rod covers ONLY its own metamagic adjustment
+    (at +0 slot increase, max 3/day) and cannot donate unused reduction to other feats on the same spell. -/
+def metamagicSlotWithRod (origSlot nonRodAdj traitReduction : Nat) : Nat :=
+  origSlot + (nonRodAdj - traitReduction)
+
+def metamagicRodAndTraitSlotLegal
+    (origSlot nonRodAdj traitReduction rodUsesToday rodMaxSpellLevel maxCastableSlot : Nat)
+    (usesRod : Bool) : Bool :=
+  (!usesRod || (origSlot ≤ rodMaxSpellLevel && rodUsesToday ≤ 3)) &&
+  (metamagicSlotWithRod origSlot nonRodAdj traitReduction ≤ maxCastableSlot) &&
+  (maxCastableSlot ≤ 9)
+
+theorem metamagic_rod_does_not_reduce_other_feats :
+    metamagicSlotWithRod 3 3 0 = 6 ∧
+    metamagicRodAndTraitSlotLegal 3 3 0 1 3 5 true = false ∧
+    metamagicRodAndTraitSlotLegal 3 3 0 4 3 6 true = false ∧
+    metamagicRodAndTraitSlotLegal 3 3 0 3 3 6 true = true ∧
+    metamagicRodAndTraitSlotLegal 4 0 0 1 3 9 true = false := by
+  decide
+
 /-- 5. Metamagic effective spell slot is always floored at `origSlot` and bounded by `maxCastableSlot <= 9`. -/
 theorem metamagic_effective_slot_bounded_and_floored
     (origSlot adj reduction maxCastableSlot : Nat)
@@ -396,6 +416,29 @@ def turnActionsLegalUnderCondition (nauseated staggered : Bool) (c : TurnActionC
     !c.isFullRound && (c.standardActions + c.moveActions ≤ 1)
   else
     !c.isFullRound || (c.standardActions == 0 && c.moveActions == 0)
+
+/-- Round-2 hardening (CRB p. 568): Paralyzed creatures cannot take ANY physical actions
+    (standard, move, swift, full-round, or physical attacks); only purely mental actions are permitted. -/
+def turnActionsLegalWithParalyzed (paralyzed nauseated staggered : Bool) (c : TurnActionClaim) : Bool :=
+  if paralyzed then
+    (c.standardActions == 0) &&
+    (c.moveActions == 0) &&
+    (c.swiftActions == 0) &&
+    !c.isFullRound &&
+    !c.attacksWithWeaponOrSpell
+  else
+    turnActionsLegalUnderCondition nauseated staggered c
+
+theorem paralyzed_forbids_physical_actions (nauseated staggered : Bool) (c : TurnActionClaim)
+    (hlegal : turnActionsLegalWithParalyzed true nauseated staggered c = true) :
+    c.standardActions = 0 ∧
+    c.moveActions = 0 ∧
+    c.swiftActions = 0 ∧
+    c.isFullRound = false ∧
+    c.attacksWithWeaponOrSpell = false := by
+  unfold turnActionsLegalWithParalyzed at hlegal
+  simp only [↓reduceIte, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hlegal
+  exact ⟨hlegal.1.1.1.1, hlegal.1.1.1.2, hlegal.1.1.2, hlegal.1.2, hlegal.2⟩
 
 /-- 10. Nauseated creatures can ONLY take a single move action (`standard = 0`, no attacks/spells/full-round);
     staggered creatures can take at most ONE standard OR move action (`standard + move <= 1`, no full-round). -/
@@ -656,6 +699,24 @@ def totalSkillRanksSpent (ranks : List (String × Nat)) : Nat :=
 def skillRankBudgetLegal (totalLvl : Nat) (levelGains : List Nat) (ranks : List (String × Nat)) : Bool :=
   ranks.all (fun (_, r) => r ≤ totalLvl) &&
   totalSkillRanksSpent ranks ≤ totalSkillRankBudget levelGains
+
+/-- Round-2 hardening (CRB p. 86): Derives the complete skill-rank budget directly from per-level
+    class skill points, signed Intelligence modifier (floored at 1 base rank per level), Human bonus,
+    and favored-class skill bonuses, tying `perLevelSkillGain` directly to `skillRankBudgetLegal`. -/
+def derivedLevelSkillGains (classPtsPerLevel : List Nat) (intMod : Int) (isHuman : Bool) (fcbPerLevel : List Nat) : List Nat :=
+  (classPtsPerLevel.zip fcbPerLevel).map (fun (cp, fcb) => perLevelSkillGain cp intMod isHuman fcb)
+
+def derivedSkillRankBudgetLegal
+    (classPtsPerLevel : List Nat) (intMod : Int) (isHuman : Bool)
+    (fcbPerLevel : List Nat) (ranks : List (String × Nat)) : Bool :=
+  skillRankBudgetLegal classPtsPerLevel.length (derivedLevelSkillGains classPtsPerLevel intMod isHuman fcbPerLevel) ranks
+
+theorem derived_skill_budget_matches_per_level_gains :
+    derivedLevelSkillGains [2, 2, 2] (-3) false [0, 0, 0] = [1, 1, 1] ∧
+    derivedLevelSkillGains [2, 2] (-3) true [1, 0] = [3, 2] ∧
+    derivedSkillRankBudgetLegal [2, 2, 2] (-3) false [0, 0, 0] [("Perception", 3)] = true ∧
+    derivedSkillRankBudgetLegal [2, 2, 2] (-3) false [0, 0, 0] [("Perception", 3), ("Stealth", 1)] = false := by
+  decide
 
 /-- 15. Skill-rank budget conservation bounds both each individual skill (`<= totalLvl`) and
     total allocated ranks (`<= totalSkillRankBudget levelGains`), while guaranteeing `>= 1` per level. -/

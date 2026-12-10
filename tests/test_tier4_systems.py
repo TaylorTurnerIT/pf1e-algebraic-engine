@@ -176,14 +176,15 @@ def test_occult_and_kineticist_runtime() -> None:
     assert arc_asf.ignores_asf is False and arc_asf.effective_asf_pct == 35.0
     assert abs(arc_asf.overall_cast_success_prob - 0.65) < 1e-6
 
-    # 4. Kineticist round burn cap (1..7) and daily cap (3 + max(0, con_mod))
+    # 4. Kineticist round burn cap (1..7) and daily cap (max(0, 3 + con_mod) per OA p. 11)
     expected_round_caps = {
         1: 1, 5: 1, 6: 2, 8: 2, 9: 3, 11: 3, 12: 4, 14: 4, 15: 5, 17: 5, 18: 6, 19: 6, 20: 7,
     }
     for lvl, cap in expected_round_caps.items():
         assert max_burn_per_round(lvl) == cap
 
-    assert daily_burn_cap(-2) == 3
+    assert daily_burn_cap(-4) == 0
+    assert daily_burn_cap(-2) == 1
     assert daily_burn_cap(0) == 3
     assert daily_burn_cap(5) == 8
 

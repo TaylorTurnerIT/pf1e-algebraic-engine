@@ -506,8 +506,8 @@ def max_burn_per_round(level: int) -> int:
 
 
 def daily_burn_cap(con_mod: int) -> int:
-    """Exact PF1e daily burn limit: 3 + max(0, Con mod) (OA p. 10)."""
-    return 3 + max(0, int(con_mod))
+    """Exact PF1e daily burn limit: max(0, 3 + Con mod) (OA p. 11; negative Con reduces cap)."""
+    return max(0, 3 + int(con_mod))
 
 
 def infusion_specialization(level: int) -> int:
@@ -591,6 +591,7 @@ class KineticistState:
     raw_composite_burn: Optional[int] = None
     gather_mode: str = "none"
     damage_multiplier: float = 1.0
+    character_level: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -694,8 +695,9 @@ def resolve_kinetic_blast(
     eff_con_mod = state.con_mod + ov_con_mod
     eff_dex_mod = state.dex_mod + ov_dex_mod
 
-    # Unhealable nonlethal damage = level * total_burn (OA p. 10)
-    unhealable_nl = state.level * (total_burn_after if can_use else state.current_burn)
+    # Unhealable nonlethal damage = character_level * total_burn (OA p. 11)
+    eff_char_level = int(state.character_level) if state.character_level is not None else state.level
+    unhealable_nl = eff_char_level * (total_burn_after if can_use else state.current_burn)
     # Default max HP: d8 hit die (8 at L1 + 4.5*(L-1) + L*Con_mod)
     base_max_hp = (
         float(state.max_hp)
