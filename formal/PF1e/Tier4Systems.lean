@@ -356,4 +356,31 @@ theorem rage_cycling_requires_fatigue_immunity
   have hne : (fatigueRemaining == 0) = false := beq_false_of_ne (Nat.ne_of_gt hfatigued)
   simp [hne]
 
+/-- Round-5 hardening: Explicit feature ownership predicate for Amazing Initiative (Mythic Adventures p. 12). -/
+def amazingInitiativeLegalWithFeature
+    (hasAmazingInitiative : Bool)
+    (mythicTier mythicPowerAvailable : Nat)
+    (isSpellCast : Bool)
+    (isSlaCast : Bool := false)
+    (usedThisRound : Bool := false)
+    (policy : AmazingInitPolicy := .strictBlockSpellAndSLA) : Bool :=
+  hasAmazingInitiative &&
+  amazingInitiativeActionLegal mythicTier mythicPowerAvailable isSpellCast isSlaCast usedThisRound policy
+
+theorem amazing_initiative_requires_explicit_feature_ownership
+    (mythicTier mythicPowerAvailable : Nat) :
+    amazingInitiativeLegalWithFeature false mythicTier mythicPowerAvailable false = false ∧
+    amazingInitiativeLegalWithFeature true 2 1 false = true := by
+  unfold amazingInitiativeLegalWithFeature amazingInitiativeActionLegal
+  simp
+
+/-- Round-5 hardening: Every legal firearm Touch AC shot is strictly within firearm maximum range
+    (and any shot beyond maximum range cannot target Touch AC). -/
+theorem firearm_touch_ac_implies_within_max_range
+    (isAdvanced : Bool) (dist rangeInc : Nat) :
+    targetsTouchAC isAdvanced dist rangeInc = true →
+    firearmMaxRangeLegal isAdvanced dist rangeInc = true := by
+  unfold targetsTouchAC firearmMaxRangeLegal
+  cases isAdvanced <;> simp <;> omega
+
 end PF1e

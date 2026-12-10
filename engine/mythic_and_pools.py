@@ -352,7 +352,11 @@ def resolve_mythic_turn(
 
         if not ai_available:
             extra_legal = False
-            extra_blocked_reason = f"amazing_initiative_requires_tier_2_got_{profile.tier}"
+            extra_blocked_reason = (
+                "amazing_initiative_feature_not_owned"
+                if profile.has_amazing_initiative is False
+                else f"amazing_initiative_requires_tier_2_got_{profile.tier}"
+            )
         elif profile.amazing_initiative_used_this_round or amazing_initiative_already_used:
             extra_legal = False
             extra_blocked_reason = "amazing_initiative_already_used_this_round"

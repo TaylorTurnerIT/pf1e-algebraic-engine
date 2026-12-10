@@ -118,15 +118,38 @@ def effective_reality_fraction(spell_key: str, solid_shadows: bool = False) -> f
     return min(1.0, spec.base_reality + bonus)
 
 
+_METAMAGIC_ROD_MAX_LEVEL = {
+    "lesser": 3,
+    "normal": 6,
+    "greater": 9,
+}
+
+
 def effective_slot_level(
     spell_key: str,
     solid_shadows: bool = False,
     metamagic_reducer: int = 0,
     metamagic_rod: bool = False,
+    metamagic_rod_tier: Optional[str] = None,
+    metamagic_rod_charges: Optional[int] = None,
 ) -> int:
-    """Return effective spell slot level (+1 for Solid Shadows metamagic, UM p. 156)."""
+    """Return effective spell slot level (+1 for Solid Shadows metamagic, UM p. 156).
+
+    When `metamagic_rod=True` and explicit `metamagic_rod_tier` or `metamagic_rod_charges`
+    are supplied, enforces PF1e rod ceiling (Lesser <=3, Normal <=6, Greater <=9) and >=1 charge.
+    """
     spec = get_shadow_spell(spell_key)
-    if not solid_shadows or metamagic_rod:
+    if not solid_shadows:
+        return spec.spell_level
+    rod_valid = False
+    if metamagic_rod:
+        tier_ok = True
+        if metamagic_rod_tier is not None:
+            tier_cap = _METAMAGIC_ROD_MAX_LEVEL.get(str(metamagic_rod_tier).strip().lower(), 0)
+            tier_ok = spec.spell_level <= tier_cap
+        charges_ok = True if metamagic_rod_charges is None else (int(metamagic_rod_charges) >= 1)
+        rod_valid = tier_ok and charges_ok
+    if rod_valid:
         return spec.spell_level
     adj = max(0, 1 - max(0, int(metamagic_reducer)))
     return spec.spell_level + adj

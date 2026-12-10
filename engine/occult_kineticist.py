@@ -595,6 +595,18 @@ class KineticistState:
     used_move_action_this_turn: bool = False
     damage_multiplier: float = 1.0
     character_level: Optional[int] = None
+    internal_buffer_spent: int = 0
+
+
+def internal_buffer_cap(kineticist_level: int) -> int:
+    """Occult Adventures p. 13 / Tier4Systems.lean: Internal Buffer max points (1 at L6, 2 at L11, 3 at L16)."""
+    if kineticist_level < 6:
+        return 0
+    if kineticist_level < 11:
+        return 1
+    if kineticist_level < 16:
+        return 2
+    return 3
 
 
 @dataclass(frozen=True)
@@ -689,8 +701,16 @@ def resolve_kinetic_blast(
     else:
         gather_red = gather_power_reduction(state.gather_mode)
     # Exact PF1e distinction: Infusion Specialization reduces ONLY infusion burn;
-    # Gather Power reduces total blast burn after specialization.
-    net_burn = max(0, inf_after_spec + state.raw_metakinesis_burn + comp_after_spec - gather_red)
+    # Gather Power + legal Internal Buffer (OA p. 13) reduce total blast burn after specialization.
+    buf_cap = internal_buffer_cap(state.level)
+    buf_spent = int(state.internal_buffer_spent)
+    if buf_spent < 0 or buf_spent > buf_cap:
+        if blocked_reason is None:
+            blocked_reason = f"internal_buffer_exceeds_cap:{buf_spent}>{buf_cap}"
+        buf_effective = 0
+    else:
+        buf_effective = buf_spent
+    net_burn = max(0, inf_after_spec + state.raw_metakinesis_burn + comp_after_spec - gather_red - buf_effective)
     total_burn_after = state.current_burn + net_burn
 
     if blocked_reason is None:

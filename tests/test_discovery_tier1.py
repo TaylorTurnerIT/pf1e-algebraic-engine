@@ -1788,6 +1788,224 @@ def test_round4_luna_hardening_traps_and_boundaries() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_round5_luna_hardening_traps_and_boundaries() -> None:
+    """Round-5 Luna hardening: Extra Item Slot named-slot requirement, Create Undead spell access,
+    Share Spells spell-target validation, Unchained Monk archetype feature canonicalization,
+    canonical limb alias collision + Multiattack secondary penalty, Synthesist physical tuple requirement,
+    Leadership Table 7-5 cohort cap, canonical armor proficiency weight vs explicit downgrade,
+    spontaneous metamagic omitted casting time, Brew Potion CRB p. 549 claim, shadow_magic rod tier/charges,
+    Kineticist Internal Buffer, and Mythic Amazing Initiative explicit feature ownership."""
+    from pf1_sys.z3_legality_prover import (
+        AnimateDeadClaim,
+        BrewPotionClaim,
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        CompanionClaim,
+        EidolonClaim,
+        EquipmentClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        ShareSpellsClaim,
+        verify_build_z3,
+    )
+    from engine.shadow_magic import effective_slot_level
+    from engine.occult_kineticist import KineticistState, internal_buffer_cap, resolve_kinetic_blast
+    from engine.mythic_and_pools import MythicProfile, resolve_mythic_turn
+
+    # Engine checks: Shadow Magic rod tier/charge validation (R5-07 #4)
+    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3) == 10
+    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=0) == 10
+    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=1) == 9
+
+    # Engine checks: Kineticist Internal Buffer cap & burn reduction (R5-10 #1)
+    assert internal_buffer_cap(5) == 0 and internal_buffer_cap(6) == 1 and internal_buffer_cap(16) == 3
+    k_over = resolve_kinetic_blast(KineticistState(level=6, con_mod=3, dex_mod=3, raw_infusion_burn=2, internal_buffer_spent=2))
+    assert not k_over.can_use_blast and "internal_buffer_exceeds_cap" in (k_over.blocked_reason or "")
+    k_ok = resolve_kinetic_blast(KineticistState(level=6, con_mod=3, dex_mod=3, raw_infusion_burn=2, internal_buffer_spent=1))
+    assert k_ok.can_use_blast and k_ok.net_burn == 0
+
+    # Engine checks: Mythic Amazing Initiative explicit feature ownership (R5-10 #3)
+    m_no_feat = resolve_mythic_turn(MythicProfile(tier=2, has_amazing_initiative=False), use_amazing_initiative=True, extra_action_type="attack")
+    assert not m_no_feat.extra_action_legal and m_no_feat.extra_action_blocked_reason == "amazing_initiative_feature_not_owned"
+    m_with_feat = resolve_mythic_turn(MythicProfile(tier=2, has_amazing_initiative=True), use_amazing_initiative=True, extra_action_type="attack")
+    assert m_with_feat.extra_action_legal
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R5_GenericExtraItemSlot_CannotUnlockQuadrupedFeet",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R5_T1", 7, {"class:druid": 7},
+                companion=CompanionClaim(
+                    claimed_edl=7,
+                    companion_int=3,
+                    body_form="quadruped",
+                    has_extra_item_slot=True,
+                    feats=["Extra Item Slot"],
+                    items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
+                ),
+            ),
+        ),
+        (
+            "R5_CreateUndead_WithoutSpellAccess_Rejected",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R5_T2", 7, {"class:cleric": 7},
+                animate_dead_claim=AnimateDeadClaim(
+                    caster_level=7,
+                    single_cast_hd=4,
+                    total_controlled_hd=10,
+                    create_undead_hd=6,
+                    create_undead_cap=100,
+                ),
+            ),
+        ),
+        (
+            "R5_ShareSpells_NonShareableAreaSpellFireball_Rejected",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R5_T3", 5, {"class:wizard": 5},
+                share_spells_claims=[ShareSpellsClaim(spell_name="Fireball", target_kind="familiar", target_owned_by_caster=True, in_touch_range=True)],
+            ),
+        ),
+        (
+            "R5_LimbAliasCollision_RHandVsRightHand_Rejected",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R5_T4", 5, {"class:fighter": 5},
+                combat_routine=CombatRoutineClaim(
+                    occupied_limbs=["r_hand"],
+                    natural_attack_limbs=["right_hand"],
+                ),
+            ),
+        ),
+        (
+            "R5_SecondaryNaturalPenaltyMinus2WithoutMultiattack_Rejected",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R5_T5", 5, {"class:fighter": 5},
+                combat_routine=CombatRoutineClaim(
+                    total_natural_attacks=3,
+                    claimed_secondary_natural_penalty=-2,
+                ),
+            ),
+        ),
+        (
+            "R5_LeadershipCohortAboveTable75Cap_Rejected",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R5_T6", 12, {"class:fighter": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=10, has_leadership_feat=True, leadership_score=9),
+            ),
+        ),
+        (
+            "R5_FullPlateExplicitLightArmorDowngrade_Rejected",
+            "A_EQUIP_03",
+            BuildSpec(
+                "R5_T7", 5, {"class:rogue": 5},
+                items=[EquipmentClaim("+1 Full Plate", slot="armor", cost_gp=2650, armor_weight="light", base_enhancement=1)],
+            ),
+        ),
+        (
+            "R5_SpontaneousMetamagicOmittedCastingTime_Rejected",
+            "A_METAMAGIC_01",
+            BuildSpec(
+                "R5_T8", 10, {"class:sorcerer": 10},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 20},
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(
+                        class_id="class:sorcerer",
+                        spell_name="Fireball",
+                        original_level=3,
+                        metamagic_feats=["Empower Spell"],
+                        claimed_casting_time=None,
+                    )
+                ],
+            ),
+        ),
+        (
+            "R5_BrewPotion_PersonalSpellShield_Rejected",
+            "A_SPELL_02",
+            BuildSpec(
+                "R5_T9", 5, {"class:wizard": 5},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Shield", class_id="class:wizard")],
+            ),
+        ),
+        (
+            "R5_BrewPotion_Level4Spell_Rejected",
+            "A_SPELL_02",
+            BuildSpec(
+                "R5_T10", 7, {"class:wizard": 7},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Dimension Door", class_id="class:wizard")],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "R5_LeadershipCohortAtExactTable75Cap",
+            BuildSpec(
+                "R5_P1", 12, {"class:fighter": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=8, has_leadership_feat=True, leadership_score=9),
+            ),
+        ),
+        (
+            "R5_SpontaneousMetamagicFullRoundCastingTime",
+            BuildSpec(
+                "R5_P2", 10, {"class:sorcerer": 10},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 20},
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(
+                        class_id="class:sorcerer",
+                        spell_name="Fireball",
+                        original_level=3,
+                        metamagic_feats=["Empower Spell"],
+                        claimed_casting_time="full_round",
+                    )
+                ],
+            ),
+        ),
+        (
+            "R5_BrewPotion_3rdLevelNonPersonalHasteLegal",
+            BuildSpec(
+                "R5_P3", 5, {"class:wizard": 5},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Haste", class_id="class:wizard")],
+            ),
+        ),
+        (
+            "R5_MultiattackSecondaryMinus2Legal",
+            BuildSpec(
+                "R5_P4", 5, {"class:fighter": 5},
+                feats=["Multiattack"],
+                combat_routine=CombatRoutineClaim(
+                    total_natural_attacks=3,
+                    occupied_limbs=["two_hands"],
+                    natural_attack_limbs=["mouth"],
+                    claimed_secondary_natural_penalty=-2,
+                ),
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -1802,6 +2020,7 @@ if __name__ == "__main__":
         ("test_round2_luna_hardening_traps_and_boundaries", test_round2_luna_hardening_traps_and_boundaries),
         ("test_round3_luna_hardening_traps_and_boundaries", test_round3_luna_hardening_traps_and_boundaries),
         ("test_round4_luna_hardening_traps_and_boundaries", test_round4_luna_hardening_traps_and_boundaries),
+        ("test_round5_luna_hardening_traps_and_boundaries", test_round5_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

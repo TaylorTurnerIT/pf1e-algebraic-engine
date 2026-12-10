@@ -209,4 +209,34 @@ theorem good_summon_bypasses_protection_from_evil :
     canMeleeAttackWardedTarget false true true true = true := by
   decide
 
+/-- Round-5 hardening (CRB p. 129, Table 7-5): Leadership score to maximum cohort level,
+    strictly capped by `charLevel - 2` (and `0` below character level 7). -/
+def leadershipTableMaxCohortLevel (score : Nat) : Nat :=
+  if score ≤ 1 then 1
+  else if score ≤ 2 then 1
+  else if score ≤ 17 then score - 1
+  else if score ≤ 24 then 17
+  else 17
+
+def leadershipCohortMaxLevel (charLevel leadershipScore : Nat) : Nat :=
+  if charLevel < 7 then 0
+  else min (charLevel - 2) (leadershipTableMaxCohortLevel leadershipScore)
+
+theorem leadership_cohort_never_exceeds_table_or_level_minus_two
+    (charLevel leadershipScore : Nat) :
+    leadershipCohortMaxLevel charLevel leadershipScore ≤ leadershipTableMaxCohortLevel leadershipScore ∧
+    (charLevel ≥ 7 → leadershipCohortMaxLevel charLevel leadershipScore ≤ charLevel - 2) ∧
+    (charLevel < 7 → leadershipCohortMaxLevel charLevel leadershipScore = 0) := by
+  unfold leadershipCohortMaxLevel
+  refine ⟨?_, ?_, ?_⟩
+  · split
+    · exact Nat.zero_le _
+    · exact Nat.min_le_right _ _
+  · intro hge
+    have hnot : ¬ charLevel < 7 := by omega
+    simp [hnot]
+    exact Nat.min_le_left _ _
+  · intro hlt
+    simp [hlt]
+
 end PF1e

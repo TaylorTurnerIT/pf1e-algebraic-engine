@@ -332,10 +332,49 @@ def wblCapForLevel : Nat → Nat
   | 20 => 880000
   | _ => 0
 
-/-- Canonical racial bonus feat allowance (`1` for Human, `0` for non-bonus-feat races). -/
-def raceBonusFeatAllowance (raceId : String) : Nat :=
+/-- Canonical racial bonus feat allowance (`1` for Human variants unless an Alternate Racial Trait
+    replaces `bonus_feat`, `0` for non-bonus-feat races). -/
+def raceBonusFeatAllowanceWithArts (raceId : String) (replacedTraits : List String) : Nat :=
   let r := asciiLower raceId
-  if r == "human" || r == "race:human" then 1 else 0
+  let isHuman := r == "human" || r == "race:human" || r == "humans"
+  let replacedBonusFeat := replacedTraits.any (fun t =>
+    let lt := asciiLower t
+    lt == "bonus_feat" || lt == "bonus feat" || lt == "human_bonus_feat")
+  if isHuman && !replacedBonusFeat then 1 else 0
+
+def raceBonusFeatAllowance (raceId : String) : Nat :=
+  raceBonusFeatAllowanceWithArts raceId []
+
+/-- Round-5 soundness: Certificate-level Simulacrum claim verified directly by Lean 4. -/
+structure SimulacrumCertClaim where
+  casterLevel : Nat
+  claimedHd : Nat
+  subjectHd : Nat
+  deriving Repr, DecidableEq
+
+def simulacrumCertClaimLegal (s : SimulacrumCertClaim) : Bool :=
+  s.subjectHd > 0 &&
+  s.claimedHd ≤ s.subjectHd / 2 &&
+  s.claimedHd ≤ 2 * s.casterLevel
+
+/-- Round-5 soundness: Certificate-level Share Spells claim bound to registered dependents. -/
+structure CertDependentRecord where
+  targetId : Nat
+  ownerId : Nat
+  isBondedDependent : Bool
+  deriving Repr, DecidableEq
+
+structure CertShareSpellsClaim where
+  casterId : Nat
+  targetId : Nat
+  spellTargetIsSelf : Bool
+  inTouchRange : Bool
+  deriving Repr, DecidableEq
+
+def certShareSpellsClaimLegal (deps : List CertDependentRecord) (c : CertShareSpellsClaim) : Bool :=
+  c.spellTargetIsSelf &&
+  c.inTouchRange &&
+  deps.any (fun d => d.targetId == c.targetId && d.ownerId == c.casterId && d.isBondedDependent)
 
 /-- Canonical primary casting ability per PF1e casting class. -/
 def castingAbilityForClass : String → Option String
@@ -453,11 +492,15 @@ structure BuildCertificate where
   drawbacks : Nat := 0
   raceId : String := "human"
   raceBonusFeats : Nat := 1
+  replacedRacialTraits : List String := []
   baseAbilityCap : Option Nat := none
   equippedSlots : List BodySlot
   enchants : List EnchantSpec
   prestigeEntries : List PrestigeEntryData
   spellCasts : List SpellCastClaim := []
+  dependents : List CertDependentRecord := []
+  shareSpellsClaims : List CertShareSpellsClaim := []
+  simulacrumClaim : Option SimulacrumCertClaim := none
   totalGoldSpent : Nat
   wblCap : Nat
   wblOverrideAllowed : Bool := false
@@ -558,11 +601,11 @@ def buildCertificateLegalWithSchedule
   archetypesMatchSelectedClasses b.classLevels b.archetypes &&
   archetypeListLegal b.archetypes &&
   b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
-  b.baseAbilities.all (fun (_, v) => v ≤ 25) &&
+  b.baseAbilities.all (fun (_, v) => 3 ≤ v && v ≤ 25) &&
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
   b.itemCosts.all (fun c => c ≥ 0) &&
-  (b.raceBonusFeats ≤ raceBonusFeatAllowance b.raceId) &&
+  (b.raceBonusFeats ≤ raceBonusFeatAllowanceWithArts b.raceId b.replacedRacialTraits) &&
   scheduleOk
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
     abilityAt
@@ -578,6 +621,8 @@ def buildCertificateLegalWithSchedule
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
   b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
   b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.archetypes b.baseAbilities b.inherentBonuses totalLvl) &&
+  b.shareSpellsClaims.all (certShareSpellsClaimLegal b.dependents) &&
+  (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
   (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
@@ -784,10 +829,10 @@ theorem base_ability_over_25_rejected
     (b : BuildCertificate) (ab : String) (v : Nat)
     (hmem : (ab, v) ∈ b.baseAbilities) (hover : v > 25) :
     buildCertificateLegal b = false := by
-  have hbad : b.baseAbilities.all (fun p => decide (p.2 ≤ 25)) = false := by
+  have hbad : b.baseAbilities.all (fun p => decide (3 ≤ p.2) && decide (p.2 ≤ 25)) = false := by
     rw [List.all_eq_false]
     refine ⟨(ab, v), hmem, ?_⟩
-    simp only [decide_eq_true_eq]
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
     omega
   unfold buildCertificateLegal buildCertificateLegalWithSchedule
   simp only [hbad, Bool.and_false, Bool.false_and]
@@ -1067,6 +1112,118 @@ theorem empty_base_abilities_cannot_back_spell_cast :
         prestigeEntries := []
         totalGoldSpent := 0
         wblCap := 410000
+      } = false := by
+  decide
+
+/-- Round-5 soundness: Human Alternate Racial Traits replacing `bonus_feat` (e.g. Focused Study / Dual Talent)
+    reduce the Lean racial bonus feat allowance from 1 to 0. -/
+theorem human_art_replacing_bonus_feat_removes_racial_feat :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        raceId := "human"
+        raceBonusFeats := 1
+        replacedRacialTraits := ["bonus_feat"]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        raceId := "human"
+        raceBonusFeats := 0
+        replacedRacialTraits := ["bonus_feat"]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = true := by
+  decide
+
+/-- Round-5 soundness: Base ability scores below 3 (e.g. 0 or 2) are rejected in Lean certificates. -/
+theorem ability_score_below_three_rejected :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("str", 16), ("int", 2)]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 1 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        baseAbilities := [("str", 16), ("int", 3)]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 1000
+      } = true := by
+  decide
+
+/-- Round-5 soundness: Whole-build certificate verifies Simulacrum subject HD cap (claimed <= subject/2)
+    and Share Spells bonded dependent registration directly inside Lean 4. -/
+theorem certificate_enforces_simulacrum_and_share_spells :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 15 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        simulacrumClaim := some { casterLevel := 15, claimedHd := 10, subjectHd := 16 }
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 240000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 15 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        dependents := [{ targetId := 42, ownerId := 1, isBondedDependent := true }]
+        shareSpellsClaims := [{ casterId := 1, targetId := 42, spellTargetIsSelf := true, inTouchRange := true }]
+        simulacrumClaim := some { casterLevel := 15, claimedHd := 8, subjectHd := 16 }
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 240000
+      } = true ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 15 }]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        dependents := [{ targetId := 42, ownerId := 99, isBondedDependent := true }]
+        shareSpellsClaims := [{ casterId := 1, targetId := 42, spellTargetIsSelf := true, inTouchRange := true }]
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := []
+        totalGoldSpent := 0
+        wblCap := 240000
       } = false := by
   decide
 

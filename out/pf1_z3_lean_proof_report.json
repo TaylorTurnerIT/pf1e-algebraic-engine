@@ -2245,11 +2245,20 @@
         "build_name": "T49",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 25,
+        "tracked_assertions_count": 26,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_03",
             "detail": "quadruped companion uses 1 forbidden slot(s) ['ring'] with 0 Extra Item Slot feat(s) (Animal Archive p. 20).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "quadruped companion equips forbidden slot(s) ['ring'] without explicit Extra Item Slot(<Slot>) grant(s) (got []; Animal Archive p. 20).",
             "source_book": "Core Rulebook / Animal Archive / APG",
             "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
             "errata_url": null,
@@ -2436,6 +2445,15 @@
         "tracked_assertions_count": 24,
         "unsat_core": [
           {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Precise Shot' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
+            "original_book_verified": false
+          },
+          {
             "axiom_id": "A_FEAT_02",
             "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
             "source_book": "Core Rulebook",
@@ -2446,20 +2464,11 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Point-Blank Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
             "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Precise Shot' pinned at level 1.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           },
           {
@@ -2473,7 +2482,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Point-Blank Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -3447,7 +3456,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
+            "detail": "Pinned alignment N",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3456,7 +3465,7 @@
           },
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Pinned alignment N",
+            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3800,7 +3809,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_04",
-            "detail": "Leadership cohort level (11) must lie in [1, 10] (CRB p. 139).",
+            "detail": "Leadership cohort level (11) must lie in [1, 10] (CRB p. 129 Table 7-5).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 139 (Leadership), p. 241 (Animate Dead)",
             "errata_url": null,
@@ -4338,11 +4347,20 @@
         "build_name": "T131",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 27,
+        "tracked_assertions_count": 28,
         "unsat_core": [
           {
             "axiom_id": "A_MULTIBODY_03",
             "detail": "quadruped companion uses 2 forbidden slot(s) ['feet', 'hands'] with 1 Extra Item Slot feat(s) (Animal Archive p. 20).",
+            "source_book": "Core Rulebook / Animal Archive / APG",
+            "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
+            "errata_url": null,
+            "lean_theorem": "PF1e.boon_companion_never_exceeds_hd",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_MULTIBODY_03",
+            "detail": "quadruped companion equips forbidden slot(s) ['feet', 'hands'] without explicit Extra Item Slot(<Slot>) grant(s) (got []; Animal Archive p. 20).",
             "source_book": "Core Rulebook / Animal Archive / APG",
             "page_ref": "CRB p. 51-53; APG p. 299; AA p. 20",
             "errata_url": null,

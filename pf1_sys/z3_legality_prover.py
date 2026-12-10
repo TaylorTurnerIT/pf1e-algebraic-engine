@@ -1637,6 +1637,7 @@ class CombatRoutineClaim:
     offhand_shield_equipped: bool = False
     claimed_str_pct: Optional[int] = None
     claimed_pa_pct: Optional[int] = None
+    claimed_secondary_natural_penalty: Optional[int] = None
     uses_cleave: bool = False
     uses_spring_attack: bool = False
     furious_focus_exempt_attacks: int = 0
@@ -1850,7 +1851,16 @@ class CohortClaim:
     cohort_level: int = 1
     has_leadership_feat: bool = True
     cohort_alignment: Optional[str] = None
+    leadership_score: Optional[int] = None
     items: List[EquipmentClaim] = field(default_factory=list)
+
+
+@dataclass
+class BrewPotionClaim:
+    spell_name: str
+    class_id: str = ""
+    spell_level: Optional[int] = None
+    is_personal_range: Optional[bool] = None
 
 
 @dataclass
@@ -1893,6 +1903,7 @@ class BuildSpec:
     eidolon: Optional[EidolonClaim] = None
     companion: Optional[CompanionClaim] = None
     share_spells_claims: List[ShareSpellsClaim] = field(default_factory=list)
+    brew_potion_claims: List[BrewPotionClaim] = field(default_factory=list)
     summon_claims: List[SummonClaim] = field(default_factory=list)
     combat_routine: Optional[CombatRoutineClaim] = None
     # Tier 1.4: Explicit chronological level 1..N class sequence & spell acquisition timing
@@ -2372,6 +2383,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     for arec in resolved_archs:
         for fid in _effective_replaced(arec):
             replaced_by_archs.setdefault(fid, []).append(arec["id"])
+            # Round-5 (R5-03 #3): Canonicalize monk <-> unchained_monk replacement feature IDs
+            # so compatible Unchained Monk archetypes (e.g. Scaled Fist) suppress Unchained features too.
+            if fid.startswith("class_feature:monk:"):
+                u_fid = "class_feature:unchained_monk:" + fid[len("class_feature:monk:"):]
+                replaced_by_archs.setdefault(u_fid, []).append(arec["id"])
+            elif fid.startswith("class_feature:unchained_monk:"):
+                b_fid = "class_feature:monk:" + fid[len("class_feature:unchained_monk:"):]
+                replaced_by_archs.setdefault(b_fid, []).append(arec["id"])
     all_replaced_features: Set[str] = set(replaced_by_archs.keys())
 
     active_feature_vars: Dict[str, z3.BoolRef] = {}
@@ -2620,30 +2639,35 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # 5. Equipment, Negative Costs, Catalog Price Floor, Slot Spoofing, WBL & Ability Gear
     #    (GEAR-01, EQUIP-COST-01, EQUIP-SLOT-01, A_WBL_02, A_ABILITY_CAP_01)
     # ------------------------------------------------------------------
+    _ARMOR_WEIGHT_RANK = {"light": 1, "medium": 2, "heavy": 3}
+
     def _infer_armor_weight(name_str: str, slot_str: str, cat_str: str = "", explicit_weight: Optional[str] = None) -> Optional[str]:
-        if explicit_weight:
-            return explicit_weight.strip().lower()
         nl = name_str.strip().lower()
         cf = cat_str.strip().lower()
         sl = slot_str.strip().lower()
+        inferred: Optional[str] = None
         if "heavy" in cf or any(k in nl for k in (
             "full plate", "half-plate", "half plate", "banded mail", "splint mail",
             "hellknight plate", "stoneplate", "tatami-do", "o-yoroi",
         )):
-            return "heavy"
-        if "medium" in cf or any(k in nl for k in (
+            inferred = "heavy"
+        elif "medium" in cf or any(k in nl for k in (
             "breastplate", "scale mail", "chainmail", "hide armor",
             "armored coat", "do-maru", "four-mirror",
         )):
-            return "medium"
-        if "light" in cf or any(k in nl for k in (
+            inferred = "medium"
+        elif "light" in cf or any(k in nl for k in (
             "chain shirt", "leather", "studded", "hide shirt",
             "haramaki", "silken ceremonial", "parade armor", "mithral shirt",
         )):
-            return "light"
-        if sl == "armor":
-            return "light"
-        return None
+            inferred = "light"
+        elif sl == "armor":
+            inferred = "light"
+        exp = explicit_weight.strip().lower() if explicit_weight else None
+        if exp and inferred:
+            # Never allow caller-supplied armor_weight to downgrade canonical armor proficiency weight (CRB p. 154)
+            return inferred if _ARMOR_WEIGHT_RANK.get(inferred, 0) >= _ARMOR_WEIGHT_RANK.get(exp, 0) else exp
+        return exp or inferred
 
     def _hydrate_ability_bonuses(irec: Dict[str, Any]) -> Dict[str, int]:
         out_ab: Dict[str, int] = {}
@@ -4558,7 +4582,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         )
         if (eq.claims_keen_stack_with_improved_crit or has_keen_special) and has_improved_crit:
             track_bool(False, "A_EQUIP_01", f"'{eq.name}' illegally stacks Keen with Improved Critical.")
-        aw = (eq.armor_weight or "").strip().lower()
+        aw_canonical = _infer_armor_weight(eq.name, sl, "", eq.armor_weight) or ""
+        aw_explicit = (eq.armor_weight or "").strip().lower()
+        # Reject explicit downgrade below canonical base armor proficiency weight (e.g. Full Plate claimed as light)
+        if aw_explicit and aw_canonical and _ARMOR_WEIGHT_RANK.get(aw_explicit, 0) < _ARMOR_WEIGHT_RANK.get(aw_canonical, 0):
+            track_bool(
+                False,
+                "A_EQUIP_03",
+                f"'{eq.name}' cannot downgrade canonical '{aw_canonical}' armor proficiency weight to '{aw_explicit}' (CRB p. 154).",
+            )
+        aw = aw_canonical
         if aw == "heavy":
             track_bool(has_heavy_prof, "A_EQUIP_03", f"'{eq.name}' (mithral={eq.is_mithral}) requires Heavy Armor Proficiency.")
         elif aw == "medium":
@@ -4997,12 +5030,75 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Class '{mm.class_id}' has no spellcasting progression for metamagic '{mm.spell_name}'.",
             )
             is_spont_mm = bool(mm.is_spontaneous_caster)
-        if mm.claimed_casting_time and is_spont_mm and any(f != "quicken spell" for f in mm_lowers):
-            ct_norm = mm.claimed_casting_time.strip().lower()
+        if is_spont_mm and any(f != "quicken spell" for f in mm_lowers):
+            ct_norm = (mm.claimed_casting_time or "").strip().lower()
             track(
-                z3.BoolVal(ct_norm in ("full_round", "full-round", "full")),
+                z3.BoolVal(ct_norm in ("full_round", "full-round", "full", "1 round", "1_round")),
                 "A_METAMAGIC_01",
-                f"Spontaneous metamagic casting of '{mm.spell_name}' requires full-round action (got '{mm.claimed_casting_time}'; CRB p. 113).",
+                f"Spontaneous metamagic casting of '{mm.spell_name}' requires explicit full-round action (got '{mm.claimed_casting_time}'; CRB p. 113).",
+            )
+
+    _PERSONAL_RANGE_SPELLS: Set[str] = {
+        "shield", "true strike", "mirror image", "expeditious retreat", "see invisibility",
+        "comprehend languages", "disguise self", "alter self", "false life", "divine favor",
+        "entropic shield", "lead blades", "gravity bow", "long arm", "heightened awareness",
+        "blink", "detect magic", "detect evil", "detect chaos", "detect good", "detect law",
+        "deathwatch", "speak with animals", "speak with plants", "beast shape i",
+        "monstrous physique i", "undead anatomy i", "elemental body i", "paragon surge",
+        "aspect of the falcon", "aspect of the bear", "divine power", "righteous might",
+        "echolocation", "transformation", "antimagic field", "time stop", "shapechange",
+    }
+
+    # Round-5 (R5-07 #2): Brew Potion legality claim (CRB p. 549: Brew Potion feat, spell <= 3rd, non-Personal, on caster class list & unlocked)
+    for bp in spec.brew_potion_claims:
+        track(
+            z3.BoolVal("brew potion" in spec_feat_lowers or norm_levels.get("class:alchemist", 0) >= 1),
+            "A_FEAT_04",
+            f"Brew Potion claim for '{bp.spell_name}' requires Brew Potion feat (CRB p. 119, 549).",
+        )
+        bp_rec = catalog.resolve_spell(bp.spell_name) or {}
+        bp_name_l = (bp_rec.get("name") or bp.spell_name or "").strip().lower()
+        bp_range = str(bp_rec.get("range") or "").strip().lower()
+        bp_target = str(bp_rec.get("target") or bp_rec.get("targets") or "").strip().lower()
+        is_personal_bp = (
+            bool(bp.is_personal_range)
+            if bp.is_personal_range is not None
+            else (bp_range.startswith("personal") or bp_target == "you" or bp_name_l in _PERSONAL_RANGE_SPELLS)
+        )
+        track(
+            z3.BoolVal(not is_personal_bp),
+            "A_SPELL_02",
+            f"Brew Potion cannot bottle Personal-range spell '{bp.spell_name}' (CRB p. 549).",
+        )
+        bp_lists = bp_rec.get("class_levels") or {}
+        if bp.class_id:
+            cid_bp = bp.class_id if bp.class_id.startswith("class:") else f"class:{_slug(bp.class_id)}"
+            if cid_bp in CLASS_CASTING_PROFILE:
+                col_bp = CLASS_CASTING_PROFILE[cid_bp][0]
+                cat_sl_bp = bp_lists.get(col_bp)
+                eff_sl_bp = int(cat_sl_bp) if cat_sl_bp is not None else (int(bp.spell_level) if bp.spell_level is not None else 99)
+                req_lvl_bp = CLASS_CASTING_PROFILE[cid_bp][3].get(eff_sl_bp, 99) if cat_sl_bp is not None else 99
+                track(
+                    z3.And(z3.BoolVal(cat_sl_bp is not None), z3.IntVal(eff_sl_bp) <= 3, eff_clvl_expr.get(cid_bp, z3.IntVal(0)) >= req_lvl_bp),
+                    "A_SPELL_02",
+                    f"Brew Potion '{bp.spell_name}' must be a <=3rd-level spell on {cid_bp}'s spell list unlocked at current level (CRB p. 549).",
+                )
+            else:
+                track(z3.BoolVal(False), "A_SPELL_02", f"Brew Potion class '{bp.class_id}' is not a valid spellcasting class.")
+        else:
+            bp_terms = []
+            for cid_c in base_caster_list:
+                col_c = CLASS_CASTING_PROFILE[cid_c][0]
+                sl_c = bp_lists.get(col_c)
+                if sl_c is not None and int(sl_c) <= 3:
+                    req_c = CLASS_CASTING_PROFILE[cid_c][3].get(int(sl_c), 99)
+                    if req_c <= 20:
+                        bp_terms.append(eff_clvl_expr[cid_c] >= req_c)
+            eff_bp_lvl = int(bp.spell_level) if bp.spell_level is not None else 0
+            track(
+                z3.And(z3.IntVal(eff_bp_lvl) <= 3, z3.Or(bp_terms) if bp_terms else z3.BoolVal(False)),
+                "A_SPELL_02",
+                f"Brew Potion '{bp.spell_name}' requires an eligible <=3rd-level spell on a known casting class list (CRB p. 549).",
             )
 
     if trait_reducer_spells:
@@ -5218,6 +5314,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_EVOLUTION_01",
                 "Fused Eidolon (is_synthesist_fused=True) requires Synthesist Summoner archetype (UM p. 80).",
             )
+            # Round-5 (R5-05 #1): When eidolon physical stats are declared on a fused Synthesist, require claimed physical tuple too
+            if eid.eidolon_physical_stats is not None and eid.claimed_fused_physical_stats is None:
+                track(
+                    z3.BoolVal(False),
+                    "A_EVOLUTION_01",
+                    "Synthesist fused form with eidolon_physical_stats must supply claimed_fused_physical_stats (UM p. 80).",
+                )
             if eid.claimed_fused_physical_stats is not None:
                 phys_ok = (eid.eidolon_physical_stats is not None) and (
                     tuple(int(x) for x in eid.claimed_fused_physical_stats) == tuple(int(x) for x in eid.eidolon_physical_stats)
@@ -5330,16 +5433,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_MULTIBODY_03",
                 f"{comp.body_form} companion uses {len(forbidden_slots_used)} forbidden slot(s) {sorted(forbidden_slots_used)} with {extra_slot_feats} Extra Item Slot feat(s) (Animal Archive p. 20).",
             )
-            if granted_extra_slots:
-                ungranted = forbidden_slots_used - granted_extra_slots
-                if ungranted:
-                    track(
-                        z3.BoolVal(False),
-                        "A_MULTIBODY_03",
-                        f"{comp.body_form} companion equips forbidden slot(s) {sorted(ungranted)} not covered by Extra Item Slot grant(s) {sorted(granted_extra_slots)} (Animal Archive p. 20).",
-                    )
+            # Round-5 (R5-01 #1): Every forbidden slot requires an explicit named slot grant (`Extra Item Slot (<Slot>)` or `extra_item_slots_granted`)
+            ungranted = forbidden_slots_used - granted_extra_slots
+            if ungranted:
+                track(
+                    z3.BoolVal(False),
+                    "A_MULTIBODY_03",
+                    f"{comp.body_form} companion equips forbidden slot(s) {sorted(ungranted)} without explicit Extra Item Slot(<Slot>) grant(s) (got {sorted(granted_extra_slots)}; Animal Archive p. 20).",
+                )
 
-    # Share Spells dependent ownership & eligible-kind verification (CRB p. 50 / APG p. 55)
+    # Share Spells dependent ownership, eligible-kind & spell-targeting verification (CRB p. 50 / APG p. 55)
     for ssc in spec.share_spells_claims:
         tk = (ssc.target_kind or "").strip().lower()
         eligible_dep_kind = tk in ("animal_companion", "eidolon", "familiar", "mount")
@@ -5348,10 +5451,26 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             or (tk == "eidolon" and (spec.eidolon is not None or norm_levels.get("class:summoner", 0) > 0 or norm_levels.get("class:unchained_summoner", 0) > 0))
             or (tk == "familiar" and any(norm_levels.get(c, 0) > 0 for c in ("class:wizard", "class:witch", "class:shaman", "class:sorcerer", "class:magus", "class:arcanist", "class:bloodrager")))
         )
+        # Round-5 (R5-01 #5): When spell resolves in catalog, reject offensive/non-harmless spells
+        # (non-harmless saving throw or non-harmless SR 'yes') and non-self area/ranged spells.
+        sp_ssc = catalog.resolve_spell(ssc.spell_name) if ssc.spell_name else None
+        spell_target_ok = True
+        if sp_ssc is not None:
+            sp_sv = str(sp_ssc.get("saving_throw") or "").strip().lower()
+            sp_sr = str(sp_ssc.get("sr_text") or "").strip().lower()
+            sp_rng = str(sp_ssc.get("range") or "").strip().lower()
+            sp_tgt = str(sp_ssc.get("target") or sp_ssc.get("targets") or "").strip().lower()
+            sp_area = str(sp_ssc.get("area") or "").strip().lower()
+            is_offensive_save = bool(sp_sv and sp_sv != "none" and "harmless" not in sp_sv)
+            is_offensive_sr = bool(sp_sr == "yes" and "harmless" not in sp_sr)
+            if is_offensive_save or is_offensive_sr or (sp_area and not sp_tgt):
+                spell_target_ok = False
+            elif sp_rng and not sp_rng.startswith(("personal", "touch")) and "you" not in sp_tgt:
+                spell_target_ok = False
         track(
-            z3.BoolVal(eligible_dep_kind and ssc.target_owned_by_caster and ssc.in_touch_range and has_matching_dependent),
+            z3.BoolVal(eligible_dep_kind and ssc.target_owned_by_caster and ssc.in_touch_range and has_matching_dependent and spell_target_ok),
             "A_MULTIBODY_03",
-            f"Share Spells for '{ssc.spell_name}' requires an owned bonded dependent in touch range (got target_kind='{ssc.target_kind}', owned={ssc.target_owned_by_caster}, touch={ssc.in_touch_range}; CRB p. 50).",
+            f"Share Spells for '{ssc.spell_name}' requires an owned bonded dependent in touch range and shareable spell targeting (got target_kind='{ssc.target_kind}', owned={ssc.target_owned_by_caster}, touch={ssc.in_touch_range}, spell_ok={spell_target_ok}; CRB p. 50).",
         )
 
     # Unified Multi-Body WBL check (PC + Eidolon + Companion <= wbl_cap)
@@ -5377,10 +5496,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_MULTIBODY_04",
             f"Leadership cohort requires PC level >= 7 (level={spec.level}; CRB p. 130).",
         )
+        max_cohort_lvl = spec.level - 2
+        if coh.leadership_score is not None:
+            ls = int(coh.leadership_score)
+            # CRB p. 129, Table 7-5: Leadership score to max cohort level
+            table_cap = 1 if ls <= 2 else (ls - 1 if ls <= 17 else 17)
+            max_cohort_lvl = min(max_cohort_lvl, table_cap)
         track(
-            z3.And(z3.IntVal(coh.cohort_level) >= 1, z3.IntVal(coh.cohort_level) <= spec.level - 2),
+            z3.And(z3.IntVal(coh.cohort_level) >= 1, z3.IntVal(coh.cohort_level) <= max_cohort_lvl),
             "A_MULTIBODY_04",
-            f"Leadership cohort level ({coh.cohort_level}) must lie in [1, {spec.level - 2}] (CRB p. 139).",
+            f"Leadership cohort level ({coh.cohort_level}) must lie in [1, {max_cohort_lvl}] (CRB p. 129 Table 7-5).",
         )
         if coh.items:
             for eq in coh.items:
@@ -5464,11 +5589,28 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Animate Dead effective controlled HD ({eff_total_hd}) exceeds 4 * CL = {total_cap} (CRB p. 241 / Bestiary p. 251).",
             )
             if ad.create_undead_hd > 0 or ad.create_undead_cap is not None:
-                cu_cap = int(ad.create_undead_cap) if ad.create_undead_cap is not None else (2 * ad.caster_level)
+                # Round-5 (R5-01 #2): Require Create Undead spell access & bound caller cap by derived 2 * CL
+                cu_sp = catalog.resolve_spell("Create Undead") or {}
+                cu_lists = cu_sp.get("class_levels") or {"cleric": 6, "oracle": 6, "sor": 6, "wiz": 6, "shaman": 6, "occultist": 6, "spiritualist": 6}
+                cu_caster_terms = []
+                for cid_c in base_caster_list:
+                    col_c = CLASS_CASTING_PROFILE[cid_c][0]
+                    s_l_cu = cu_lists.get(col_c)
+                    if s_l_cu is not None:
+                        req_c = CLASS_CASTING_PROFILE[cid_c][3].get(int(s_l_cu), 99)
+                        if req_c <= 20:
+                            cu_caster_terms.append(eff_clvl_expr[cid_c] >= req_c)
+                track(
+                    z3.Or(cu_caster_terms) if cu_caster_terms else z3.BoolVal(False),
+                    "A_MULTIBODY_04",
+                    f"Create Undead claim ({ad.create_undead_hd} HD) requires class access to Create Undead (CRB p. 261).",
+                )
+                derived_cu_cap = 2 * ad.caster_level
+                cu_cap = min(int(ad.create_undead_cap), derived_cu_cap) if ad.create_undead_cap is not None else derived_cu_cap
                 track(
                     z3.And(z3.IntVal(ad.create_undead_hd) >= 0, z3.IntVal(ad.create_undead_hd) <= cu_cap),
                     "A_MULTIBODY_04",
-                    f"Create Undead separate control pool HD ({ad.create_undead_hd}) exceeds pool cap ({cu_cap}; CRB p. 261).",
+                    f"Create Undead separate control pool HD ({ad.create_undead_hd}) exceeds derived pool cap ({cu_cap}; CRB p. 261).",
                 )
 
     # C. Summon Monster I-IX Claims (Caster Access, Superior Summoning, Sacred Summons, Protection from Evil)
@@ -5568,9 +5710,34 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
         if cr.has_manufactured and cr.claimed_primary_natural_attacks > 0:
             track(z3.BoolVal(False), "A_COMBAT_02", "Mixing a manufactured weapon demotes ALL natural attacks to secondary (-5, 0.5x Str; CRB p. 302).")
-        overlap_limbs = sorted(set(cr.occupied_limbs) & set(cr.natural_attack_limbs))
+        def _canon_limbs(raw_list: Sequence[str]) -> Set[str]:
+            out: Set[str] = set()
+            for r in raw_list:
+                rl = (r or "").strip().lower()
+                if rl in ("r_hand", "right_hand", "right hand", "main_hand", "main hand"):
+                    out.add("right_hand")
+                elif rl in ("l_hand", "left_hand", "left hand", "off_hand", "off hand"):
+                    out.add("left_hand")
+                elif rl in ("both_hands", "two_hands", "two hands", "2h"):
+                    out.update(("right_hand", "left_hand"))
+                elif rl:
+                    out.add(rl)
+            return out
+
+        occ_canon = _canon_limbs(cr.occupied_limbs)
+        if cr.uses_two_handed_grip or cr.weapon_grip == "2h":
+            occ_canon.update(("right_hand", "left_hand"))
+        nat_canon = _canon_limbs(cr.natural_attack_limbs)
+        overlap_limbs = sorted(occ_canon & nat_canon)
         if overlap_limbs:
             track(z3.BoolVal(False), "A_COMBAT_02", f"Occupied weapon/shield limbs {overlap_limbs} cannot also make natural attacks (CRB p. 302).")
+        if cr.claimed_secondary_natural_penalty is not None:
+            max_sec_pen = -2 if ("multiattack" in spec_feat_lowers) else -5
+            track(
+                z3.IntVal(int(cr.claimed_secondary_natural_penalty)) <= max_sec_pen,
+                "A_COMBAT_02",
+                f"Secondary natural attack penalty ({cr.claimed_secondary_natural_penalty}) cannot be better than {max_sec_pen} (multiattack={'multiattack' in spec_feat_lowers}; CRB p. 302 / Bestiary p. 315).",
+            )
         if cr.haste_extra_kind == "natural_secondary":
             track(z3.BoolVal(False), "A_COMBAT_02", "Haste NEVER grants an extra secondary natural attack (CRB Haste FAQ).")
         has_savage_charge_vs = (
@@ -7115,6 +7282,37 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "effectiveCasterLevel": eff_cl_v,
                     "requiredCasterLevel": req_clvl,
                 })
+            lean_dependents = []
+            lean_share_spells = []
+            for idx_ss, ssc in enumerate(spec.share_spells_claims, start=1):
+                sp_ssc_lean = catalog.resolve_spell(ssc.spell_name) if ssc.spell_name else None
+                sp_tgt_self = True
+                if sp_ssc_lean is not None:
+                    sp_sv = str(sp_ssc_lean.get("saving_throw") or "").strip().lower()
+                    sp_sr = str(sp_ssc_lean.get("sr_text") or "").strip().lower()
+                    sp_rng = str(sp_ssc_lean.get("range") or "").strip().lower()
+                    sp_tgt = str(sp_ssc_lean.get("target") or sp_ssc_lean.get("targets") or "").strip().lower()
+                    sp_area = str(sp_ssc_lean.get("area") or "").strip().lower()
+                    is_off_sv = bool(sp_sv and sp_sv != "none" and "harmless" not in sp_sv)
+                    is_off_sr = bool(sp_sr == "yes" and "harmless" not in sp_sr)
+                    if is_off_sv or is_off_sr or (sp_area and not sp_tgt) or (sp_rng and not sp_rng.startswith(("personal", "touch")) and "you" not in sp_tgt):
+                        sp_tgt_self = False
+                if ssc.target_owned_by_caster:
+                    lean_dependents.append({"targetId": idx_ss, "ownerId": 1, "isBondedDependent": True})
+                lean_share_spells.append({
+                    "casterId": 1,
+                    "targetId": idx_ss,
+                    "spellTargetIsSelf": sp_tgt_self,
+                    "inTouchRange": bool(ssc.in_touch_range),
+                })
+            lean_simulacrum = None
+            if spec.exploit_claim is not None and spec.exploit_claim.simulacrum_hd > 0:
+                lean_simulacrum = {
+                    "casterLevel": max(0, int(spec.exploit_claim.caster_level or spec.level)),
+                    "claimedHd": int(spec.exploit_claim.simulacrum_hd),
+                    "subjectHd": int(spec.exploit_claim.simulacrum_subject_hd or 0),
+                }
+            canon_race_lean = "human" if (_slug(spec.race) in ("human", "race_human", "humans") or (race_bonus_feats >= 1 and "bonus_feat" not in art_replaced_traits)) else spec.race
             lean_ok, lean_msg = verify_certificate_in_lean_kernel_v2(
                 alignment=chosen_align,
                 class_entries=lean_class_entries,
@@ -7130,8 +7328,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 wbl_cap=wbl_cap,
                 wbl_override_allowed=(spec.wbl_override_gp is not None),
                 drawbacks=valid_drawback_count,
-                race_id=spec.race,
+                race_id=canon_race_lean,
                 race_bonus_feats=race_bonus_feats,
+                replaced_racial_traits=sorted(art_replaced_traits),
+                dependents=lean_dependents,
+                share_spells_claims=lean_share_spells,
+                simulacrum_claim=lean_simulacrum,
                 use_fractional_bonuses=bool(spec.use_fractional_bonuses),
                 use_elephant_in_the_room=bool(spec.use_elephant_in_the_room),
                 base_abilities=[(ab, int(spec.base_abilities.get(ab, 10))) for ab in ABILITIES],
@@ -7215,6 +7417,10 @@ def verify_certificate_in_lean_kernel_v2(
     item_costs: Optional[List[int]] = None,
     race_id: str = "human",
     wbl_override_allowed: bool = False,
+    replaced_racial_traits: Optional[List[str]] = None,
+    dependents: Optional[List[Dict[str, Any]]] = None,
+    share_spells_claims: Optional[List[Dict[str, Any]]] = None,
+    simulacrum_claim: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, str]:
     """Emit a Lean 4.31.0 v1.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
     cls_strs = [
@@ -7271,6 +7477,19 @@ def verify_certificate_in_lean_kernel_v2(
     inh_ab_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (inherent_bonuses or [])) + "]"
     sk_rk_str = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in (skill_ranks or [])) + "]"
     cost_str = "[" + ", ".join(str(int(c)) for c in (item_costs or [])) + "]"
+    dep_strs = [
+        f"{{ targetId := {d['targetId']}, ownerId := {d['ownerId']}, isBondedDependent := {'true' if d.get('isBondedDependent', True) else 'false'} }}"
+        for d in (dependents or [])
+    ]
+    ss_strs = [
+        f"{{ casterId := {c['casterId']}, targetId := {c['targetId']}, spellTargetIsSelf := {'true' if c.get('spellTargetIsSelf', True) else 'false'}, inTouchRange := {'true' if c.get('inTouchRange', True) else 'false'} }}"
+        for c in (share_spells_claims or [])
+    ]
+    sim_str = (
+        f"some {{ casterLevel := {simulacrum_claim['casterLevel']}, claimedHd := {simulacrum_claim['claimedHd']}, subjectHd := {simulacrum_claim['subjectHd']} }}"
+        if simulacrum_claim is not None
+        else "none"
+    )
 
     eitr_field_line = "    useElephantInTheRoom := true\n" if use_elephant_in_the_room else ""
 
@@ -7287,10 +7506,14 @@ def exportedCert : BuildCertificate :=
     drawbacks := {drawbacks}
     raceId := {_lean_str(race_id)}
     raceBonusFeats := {race_bonus_feats}
+    replacedRacialTraits := {_lean_str_list(replaced_racial_traits or [])}
     equippedSlots := [{", ".join(slot_strs)}]
     enchants := [{", ".join(ench_strs)}]
     prestigeEntries := [{", ".join(pr_strs)}]
     spellCasts := [{", ".join(sp_strs)}]
+    dependents := [{", ".join(dep_strs)}]
+    shareSpellsClaims := [{", ".join(ss_strs)}]
+    simulacrumClaim := {sim_str}
     totalGoldSpent := {total_gold}
     wblCap := {wbl_cap}
     wblOverrideAllowed := {'true' if wbl_override_allowed else 'false'}

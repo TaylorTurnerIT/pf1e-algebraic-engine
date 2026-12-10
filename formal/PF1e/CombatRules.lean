@@ -245,4 +245,38 @@ theorem mixed_routine_never_grants_150_str_to_natural_attack :
     routineNaturalAttackStrMultPct [bite, { kind := .naturalPrimary, limbId := "left_hand" }] bite = 100 := by
   decide
 
+/-- Round-5 hardening: Canonicalize common limb aliases (`r_hand`/`right_hand`, `l_hand`/`left_hand`,
+    `both_hands`/`two_hands`) so alias variants cannot collide undetected in limb occupancy checks. -/
+def asciiLowerLimb (s : String) : String :=
+  String.ofList (s.toList.map fun c =>
+    if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c)
+
+def canonicalLimbIds (raw : String) : List String :=
+  match asciiLowerLimb raw with
+  | "r_hand" | "right_hand" | "right hand" | "main_hand" | "main hand" => ["right_hand"]
+  | "l_hand" | "left_hand" | "left hand" | "off_hand" | "off hand" => ["left_hand"]
+  | "both_hands" | "two_hands" | "two hands" | "2h" => ["right_hand", "left_hand"]
+  | other => [other]
+
+def limbExclusivityCanonicalLegal (occupiedLimbs : List String) (routine : List RoutineAttack) : Bool :=
+  let effOccupied := (occupiedLimbs ++ manufacturedLimbs routine).flatMap canonicalLimbIds
+  let natLimbs := (naturalLimbs routine).flatMap canonicalLimbIds
+  natLimbs.all (fun lid => !effOccupied.contains lid) &&
+  noDupLimbs natLimbs
+
+/-- CRB p. 302 & Bestiary p. 315: Secondary natural attacks suffer -5, reduced to -2 with Multiattack. -/
+def secondaryNaturalAttackPenalty (hasMultiattack : Bool) : Int :=
+  if hasMultiattack then -2 else -5
+
+theorem limb_alias_collision_detected_canonically :
+    limbExclusivityCanonicalLegal ["r_hand"] [{ kind := .naturalPrimary, limbId := "right_hand" }] = false ∧
+    limbExclusivityCanonicalLegal ["two_hands"] [{ kind := .naturalPrimary, limbId := "l_hand" }] = false ∧
+    limbExclusivityCanonicalLegal ["two_hands"] [{ kind := .naturalPrimary, limbId := "mouth" }] = true := by
+  decide
+
+theorem multiattack_reduces_secondary_penalty_from_five_to_two :
+    secondaryNaturalAttackPenalty false = -5 ∧
+    secondaryNaturalAttackPenalty true = -2 := by
+  decide
+
 end PF1e

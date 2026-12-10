@@ -274,3 +274,12 @@ import Main
 #print axioms PF1e.share_spells_requires_registered_bonded_dependent
 #print axioms PF1e.shadow_ev_bounded_respects_probability_domain
 #print axioms PF1e.situational_ev_bounded_in_valid_prevalence_domain
+-- Round-5 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.human_art_replacing_bonus_feat_removes_racial_feat
+#print axioms PF1e.ability_score_below_three_rejected
+#print axioms PF1e.certificate_enforces_simulacrum_and_share_spells
+#print axioms PF1e.limb_alias_collision_detected_canonically
+#print axioms PF1e.multiattack_reduces_secondary_penalty_from_five_to_two
+#print axioms PF1e.leadership_cohort_never_exceeds_table_or_level_minus_two
+#print axioms PF1e.amazing_initiative_requires_explicit_feature_ownership
+#print axioms PF1e.firearm_touch_ac_implies_within_max_range
