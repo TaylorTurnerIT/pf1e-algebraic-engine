@@ -1062,6 +1062,7 @@ class IllusionBoard:
         *,
         target_unit: Optional[UnitV2] = None,
         caster_unit: Optional[UnitV2] = None,
+        bmap: Optional[BattleMap] = None,
     ) -> bool:
         """True if `observer` has already disbelieved `effect` or bypasses it via special senses."""
         if not effect.active:
@@ -1071,7 +1072,7 @@ class IllusionBoard:
             return True
         if senses is not None:
             sres = self.evaluate_senses(
-                observer, effect, senses, target_unit=target_unit, caster_unit=caster_unit
+                observer, effect, senses, target_unit=target_unit, caster_unit=caster_unit, bmap=bmap
             )
             if sres.bypassed:
                 return True
@@ -1102,7 +1103,7 @@ class IllusionBoard:
             if eff.kind in ("invisibility", "mirror_image", "displacement"):
                 continue
             caster_u = caster_units_by_uid.get(eff.caster_uid) if caster_units_by_uid else None
-            if self.is_disbelieved_or_bypassed(observer, eff, senses, caster_unit=caster_u):
+            if self.is_disbelieved_or_bypassed(observer, eff, senses, caster_unit=caster_u, bmap=bmap):
                 continue
             if eff.blocks_los or eff.blocks_perceived_move or eff.concealment > 0.0:
                 proj.add_modifier(
@@ -1163,7 +1164,7 @@ class IllusionBoard:
         for eff in self.active_effects():
             if not eff.blocks_los or not eff.cells:
                 continue
-            if self.is_disbelieved_or_bypassed(observer, eff, senses):
+            if self.is_disbelieved_or_bypassed(observer, eff, senses, bmap=bmap):
                 continue
             tmp = bmap.copy()
             tmp.add_modifier(
@@ -1196,6 +1197,7 @@ class IllusionBoard:
         action_cost: Optional[str] = None,
         senses: Optional[SensoryProfile] = None,
         round_num: int = 1,
+        bmap: Optional[BattleMap] = None,
     ) -> DisbeliefResult:
         """Resolve an explicit interaction with an illusion (CRB p. 212).
 
@@ -1283,7 +1285,7 @@ class IllusionBoard:
         # Round-6 hardening (R6-08 #1): Check passive continuous sensory bypass (Blindsight,
         # True Seeing, See Invisibility, Tremorsense) BEFORE charging a move/standard study action!
         if senses is not None:
-            sres_pre = self.evaluate_senses(observer, eff, senses)
+            sres_pre = self.evaluate_senses(observer, eff, senses, bmap=bmap)
             if sres_pre.bypassed and sres_pre.sense_triggered in ("blindsight", "true_seeing", "see_invisibility", "tremorsense"):
                 eff.disbelieved_by.add(okey)
                 return DisbeliefResult(
@@ -1297,6 +1299,22 @@ class IllusionBoard:
                     disbelieved=True,
                     auto_proof=True,
                     reason=sres_pre.reason,
+                )
+
+        # Round-10 (R10-09 #1): Reject physical proof against non-figments BEFORE spending the move action!
+        if kind in ("move_through", "physical_proof"):
+            if eff.subschool != "figment" or eff.kind in ("invisibility", "displacement", "mirror_image"):
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent="none",
+                    action_succeeded=False,
+                    rolled=False,
+                    dc=eff.dc,
+                    disbelieved=False,
+                    auto_proof=False,
+                    reason="physical_proof_requires_figment",
                 )
 
         # Enforce real TurnActionBudget cost!
@@ -1328,21 +1346,7 @@ class IllusionBoard:
         eff.interacted_by.add(okey)
 
         # Incontrovertible physical proof (walking directly through an illusory stone wall, CRB p. 212)
-        # Round-8 (R8-07 #2): Applies strictly to physically traversable figments (never glamers like Invisibility!)
         if kind in ("move_through", "physical_proof"):
-            if eff.subschool != "figment" or eff.kind in ("invisibility", "displacement", "mirror_image"):
-                return DisbeliefResult(
-                    effect_id=effect_id,
-                    observer_key=okey,
-                    interaction_kind=kind,
-                    action_spent=cost,
-                    action_succeeded=False,
-                    rolled=False,
-                    dc=eff.dc,
-                    disbelieved=False,
-                    auto_proof=False,
-                    reason="physical_proof_requires_figment",
-                )
             eff.disbelieved_by.add(okey)
             self.event_log.append(
                 f"R{round_num}: Unit#{observer.uid} passed physically through {eff.spell_name} ({eff.effect_id}) -> auto-disbelieved"
@@ -1362,7 +1366,7 @@ class IllusionBoard:
 
         # Sensory bypass check if senses provided
         if senses is not None:
-            sres = self.evaluate_senses(observer, eff, senses)
+            sres = self.evaluate_senses(observer, eff, senses, bmap=bmap)
             if sres.bypassed:
                 eff.disbelieved_by.add(okey)
                 return DisbeliefResult(
@@ -3905,7 +3909,7 @@ def run_illusion_encounter(
                 gambit_targets = [
                     e for e in alive_e
                     if feff.min_dist_to_point(e.x, e.y, e.z, e.spec.footprint) <= 1
-                    and not illusion_board.is_disbelieved_or_bypassed(e, feff, senses_by_uid.get(e.uid))
+                    and not illusion_board.is_disbelieved_or_bypassed(e, feff, senses_by_uid.get(e.uid), bmap=bmap)
                 ]
                 if gambit_targets:
                     ftgt = min(gambit_targets, key=lambda e: e.hp)
@@ -4187,7 +4191,7 @@ def run_illusion_encounter(
         # Check Scent interaction with adjacent/nearby fake_creature figments for explicit metric tracking
         for eff in illusion_board.active_effects():
             if eff.kind == "fake_creature" and esenses.scent and eff.min_dist_to_point(enemy.x, enemy.y, enemy.z, enemy.spec.footprint) <= esenses.scent_range_sq:
-                sres = illusion_board.evaluate_senses(enemy, eff, esenses)
+                sres = illusion_board.evaluate_senses(enemy, eff, esenses, bmap=bmap)
                 if sres.sense_triggered == "scent":
                     metrics["scent_bypassed_silent_image"] += 1
                     eff.disbelieved_by.add(observer_key(enemy))
@@ -4210,7 +4214,7 @@ def run_illusion_encounter(
         )
         wiz_seen_by_enemy = wiz.alive
         if wiz_seen_by_enemy and wiz_invis_eff is not None:
-            sres_invis = illusion_board.evaluate_senses(enemy, wiz_invis_eff, esenses, target_unit=wiz, caster_unit=wiz)
+            sres_invis = illusion_board.evaluate_senses(enemy, wiz_invis_eff, esenses, target_unit=wiz, caster_unit=wiz, bmap=bmap)
             if sres_invis.foiled_by_mind_blank:
                 metrics["true_seeing_foiled_by_mind_blank"] += 1
             if sres_invis.bypassed:
@@ -4252,7 +4256,7 @@ def run_illusion_encounter(
                 # Ranged / caster spends move action to study suspicious sudden wall OR repositions around it
                 if rnd >= 2 and enemy.action_budget.can_spend_move():
                     dres = illusion_board.interact_with_illusion(
-                        enemy, wall_eff.effect_id, "study", rng, action_cost="move", senses=esenses, round_num=rnd
+                        enemy, wall_eff.effect_id, "study", rng, action_cost="move", senses=esenses, round_num=rnd, bmap=bmap
                     )
                     if dres.action_succeeded:
                         metrics["enemy_actions_wasted_disbelief"] += 1
@@ -4295,7 +4299,7 @@ def run_illusion_encounter(
                 eff for eff in illusion_board.active_effects()
                 if eff.threatening_illusion
                 and eff.caster_team == 0
-                and not illusion_board.is_disbelieved_or_bypassed(enemy, eff, esenses)
+                and not illusion_board.is_disbelieved_or_bypassed(enemy, eff, esenses, bmap=bmap)
                 and eff.min_dist_to_point(enemy.x, enemy.y, enemy.z, enemy.spec.footprint) <= 1
             ),
             None,
@@ -4305,7 +4309,7 @@ def run_illusion_encounter(
             # (the other 50% they ignore it -> triggering Fighter/Rogue flank + Shadow Gambit heads-I-win loop!)
             if float(rng.random()) < 0.45 and enemy.action_budget.can_spend_standard():
                 dres = illusion_board.interact_with_illusion(
-                    enemy, adj_figment.effect_id, "attack", rng, action_cost="standard", senses=esenses, round_num=rnd
+                    enemy, adj_figment.effect_id, "attack", rng, action_cost="standard", senses=esenses, round_num=rnd, bmap=bmap
                 )
                 if dres.action_succeeded:
                     metrics["enemy_actions_wasted_disbelief"] += 1

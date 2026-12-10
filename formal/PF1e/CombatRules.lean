@@ -50,12 +50,25 @@ def noDupLimbs : List String → Bool
   | [] => true
   | x :: xs => !xs.contains x && noDupLimbs xs
 
-/-- CRB p. 302 & FAQ (CRACK-12 hardened): A limb holding a manufactured weapon (from `occupiedLimbs`
-    or `.manufactured` attacks inside `routine`) cannot also make a natural attack, and a limb
-    cannot make duplicate natural attacks. -/
+/-- Round-5/Round-10 hardening (R10-04 #4): Canonicalize common limb aliases (`r_hand`/`right_hand`,
+    `l_hand`/`left_hand`, `both_hands`/`two_hands`, uppercase variants) before limb occupancy checks. -/
+def asciiLowerLimb (s : String) : String :=
+  String.ofList (s.toList.map fun c =>
+    if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c)
+
+def canonicalLimbIds (raw : String) : List String :=
+  match asciiLowerLimb raw with
+  | "r_hand" | "right_hand" | "right hand" | "main_hand" | "main hand" => ["right_hand"]
+  | "l_hand" | "left_hand" | "left hand" | "off_hand" | "off hand" => ["left_hand"]
+  | "both_hands" | "two_hands" | "two hands" | "2h" => ["right_hand", "left_hand"]
+  | other => [other]
+
+/-- CRB p. 302 & FAQ (CRACK-12 + Round-10 R10-04 #4 hardened): A limb holding a manufactured weapon
+    (from `occupiedLimbs` or `.manufactured` attacks inside `routine`) cannot also make a natural attack,
+    and a limb cannot make duplicate natural attacks, evaluated canonically across aliases & case. -/
 def limbExclusivityLegal (occupiedLimbs : List String) (routine : List RoutineAttack) : Bool :=
-  let effOccupied := occupiedLimbs ++ manufacturedLimbs routine
-  let natLimbs := naturalLimbs routine
+  let effOccupied := (occupiedLimbs ++ manufacturedLimbs routine).flatMap canonicalLimbIds
+  let natLimbs := (naturalLimbs routine).flatMap canonicalLimbIds
   natLimbs.all (fun lid => !effOccupied.contains lid) &&
   noDupLimbs natLimbs
 
@@ -150,7 +163,14 @@ theorem mixed_routine_demotes_natural_to_secondary
 /-- CRB p. 302: A limb wielding a weapon or shield cannot also make a natural attack. -/
 theorem occupied_limb_cannot_natural_attack (limb : String) :
     limbExclusivityLegal [limb] [{ kind := .naturalPrimary, limbId := limb }] = false := by
-  simp [limbExclusivityLegal, manufacturedLimbs, naturalLimbs]
+  unfold limbExclusivityLegal manufacturedLimbs naturalLimbs
+  have hne : canonicalLimbIds limb ≠ [] := by
+    unfold canonicalLimbIds
+    split <;> simp
+  cases h : canonicalLimbIds limb with
+  | nil => exact absurd h hne
+  | cons x xs =>
+      simp [List.flatMap, h]
 
 /-- CRB Haste FAQ: Haste NEVER grants an extra secondary natural attack. -/
 theorem haste_never_adds_secondary_natural :
@@ -245,24 +265,9 @@ theorem mixed_routine_never_grants_150_str_to_natural_attack :
     routineNaturalAttackStrMultPct [bite, { kind := .naturalPrimary, limbId := "left_hand" }] bite = 100 := by
   decide
 
-/-- Round-5 hardening: Canonicalize common limb aliases (`r_hand`/`right_hand`, `l_hand`/`left_hand`,
-    `both_hands`/`two_hands`) so alias variants cannot collide undetected in limb occupancy checks. -/
-def asciiLowerLimb (s : String) : String :=
-  String.ofList (s.toList.map fun c =>
-    if 'A' ≤ c && c ≤ 'Z' then Char.ofNat (c.toNat + 32) else c)
-
-def canonicalLimbIds (raw : String) : List String :=
-  match asciiLowerLimb raw with
-  | "r_hand" | "right_hand" | "right hand" | "main_hand" | "main hand" => ["right_hand"]
-  | "l_hand" | "left_hand" | "left hand" | "off_hand" | "off hand" => ["left_hand"]
-  | "both_hands" | "two_hands" | "two hands" | "2h" => ["right_hand", "left_hand"]
-  | other => [other]
-
+/-- Canonical alias wrapper (now equivalent to hardened `limbExclusivityLegal`). -/
 def limbExclusivityCanonicalLegal (occupiedLimbs : List String) (routine : List RoutineAttack) : Bool :=
-  let effOccupied := (occupiedLimbs ++ manufacturedLimbs routine).flatMap canonicalLimbIds
-  let natLimbs := (naturalLimbs routine).flatMap canonicalLimbIds
-  natLimbs.all (fun lid => !effOccupied.contains lid) &&
-  noDupLimbs natLimbs
+  limbExclusivityLegal occupiedLimbs routine
 
 /-- CRB p. 302 & Bestiary p. 315: Secondary natural attacks suffer -5, reduced to -2 with Multiattack. -/
 def secondaryNaturalAttackPenalty (hasMultiattack : Bool) : Int :=
@@ -272,6 +277,13 @@ theorem limb_alias_collision_detected_canonically :
     limbExclusivityCanonicalLegal ["r_hand"] [{ kind := .naturalPrimary, limbId := "right_hand" }] = false ∧
     limbExclusivityCanonicalLegal ["two_hands"] [{ kind := .naturalPrimary, limbId := "l_hand" }] = false ∧
     limbExclusivityCanonicalLegal ["two_hands"] [{ kind := .naturalPrimary, limbId := "mouth" }] = true := by
+  decide
+
+/-- Round-10 hardening (R10-04 #4): `limbExclusivityLegal` itself rejects uppercase and alias collisions. -/
+theorem limb_exclusivity_rejects_uppercase_alias :
+    limbExclusivityLegal ["RIGHT_HAND"] [{ kind := .naturalPrimary, limbId := "right_hand" }] = false ∧
+    limbExclusivityLegal ["R_HAND"] [{ kind := .naturalPrimary, limbId := "MAIN_HAND" }] = false ∧
+    limbExclusivityLegal ["RIGHT_HAND"] [{ kind := .naturalPrimary, limbId := "bite" }] = true := by
   decide
 
 theorem multiattack_reduces_secondary_penalty_from_five_to_two :

@@ -139,6 +139,8 @@ def effective_slot_level(
     are supplied, enforces PF1e rod ceiling (Lesser <=3, Normal <=6, Greater <=9) and >=1 charge.
     """
     spec = get_shadow_spell(spell_key)
+    if int(metamagic_reducer) < 0:
+        raise ValueError(f"metamagic_reducer must be nonnegative, got {metamagic_reducer!r}")
     if not solid_shadows:
         return spec.spell_level
     rod_valid = False
@@ -151,7 +153,11 @@ def effective_slot_level(
         rod_valid = tier_ok and charges_ok
     if rod_valid:
         return spec.spell_level
-    adj = max(0, 1 - max(0, int(metamagic_reducer)))
+    # Round-10 (R10-07 #4): Wayang Spellhunter caps at <= 3rd-level spells (DEP p. 29);
+    # 4th-9th level Shadow spells permit at most -1 from Magical Lineage.
+    max_trait_reducer = 2 if spec.spell_level <= 3 else 1
+    eff_reducer = min(int(metamagic_reducer), max_trait_reducer)
+    adj = max(0, 1 - eff_reducer)
     return spec.spell_level + adj
 
 
@@ -233,6 +239,10 @@ def evaluate_shadow_cast(
 
     legal = True
     blocked_reason: Optional[str] = None
+    max_trait_reducer = 2 if spec.spell_level <= 3 else 1
+    if int(metamagic_reducer) > max_trait_reducer:
+        legal = False
+        blocked_reason = f"metamagic_reducer_{metamagic_reducer}_exceeds_max_trait_cap_{max_trait_reducer}"
     if slot_lvl > 9:
         legal = False
         blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"

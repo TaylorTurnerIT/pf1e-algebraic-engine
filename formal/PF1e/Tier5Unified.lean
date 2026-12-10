@@ -249,4 +249,60 @@ theorem shadow_dominance_valid_probability_domain
     omega
   exact (shadow_ev_bounded_respects_probability_domain V (solidReality r) p hsr hp).1
 
+/-- Round-10 hardening (R10-10 #2, CRB p. 191 & OA p. 10): Prospective Kineticist burn transition
+    matching `engine/occult_kineticist.py`: burn that reaches exact HP completes (leaving staggered),
+    while burn strictly exceeding HP blocks/KOs. -/
+def kineticistProspectiveBurnCanComplete (curNonlethal burnCost hp : Nat) : Bool :=
+  curNonlethal + burnCost ≤ hp
+
+def kineticistPostBurnStaggered (curNonlethal burnCost hp : Nat) : Bool :=
+  curNonlethal + burnCost == hp
+
+theorem kineticist_prospective_burn_transition_verified
+    (curNonlethal burnCost hp : Nat) :
+    (kineticistProspectiveBurnCanComplete curNonlethal burnCost hp = true ↔
+      isUnconsciousNonlethal hp (curNonlethal + burnCost) = false) ∧
+    (kineticistPostBurnStaggered curNonlethal burnCost hp = true ↔
+      isStaggeredNonlethal hp (curNonlethal + burnCost) = true) ∧
+    kineticistProspectiveBurnCanComplete 0 40 40 = true ∧
+    kineticistPostBurnStaggered 0 40 40 = true ∧
+    kineticistProspectiveBurnCanComplete 0 41 40 = false := by
+  unfold kineticistProspectiveBurnCanComplete kineticistPostBurnStaggered
+    isUnconsciousNonlethal isStaggeredNonlethal
+  refine ⟨?_, ?_, by decide, by decide, by decide⟩
+  · simp
+  · simp
+
+/-- Round-10 hardening (R10-10 #3): Adventuring-day conservation law in basis points (`0..10000`).
+    Paid uses never exceed carried stock or demand, and paid uptime fraction never exceeds `10000` bps (100%). -/
+def enduranceFundedUses (carriedStock demanded : Nat) : Nat :=
+  min carriedStock demanded
+
+def endurancePaidUptimeBps (carriedStock demanded : Nat) : Nat :=
+  if demanded == 0 then 10000 else (min carriedStock demanded * 10000) / demanded
+
+theorem endurance_conservation_bounds_spend_and_uptime (carriedStock demanded : Nat) :
+    enduranceFundedUses carriedStock demanded ≤ carriedStock ∧
+    enduranceFundedUses carriedStock demanded ≤ demanded ∧
+    endurancePaidUptimeBps carriedStock demanded ≤ 10000 ∧
+    (carriedStock = 0 → demanded > 0 → endurancePaidUptimeBps carriedStock demanded = 0) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold enduranceFundedUses; omega
+  · unfold enduranceFundedUses; omega
+  · unfold endurancePaidUptimeBps
+    by_cases h0 : demanded = 0
+    · simp [h0]
+    · have hne : (demanded == 0) = false := beq_false_of_ne h0
+      simp only [hne, Bool.false_eq_true, ↓reduceIte]
+      have hpos : 0 < demanded := Nat.pos_of_ne_zero h0
+      have hmul : min carriedStock demanded * 10000 ≤ 10000 * demanded := by
+        have hle : min carriedStock demanded ≤ demanded := Nat.min_le_right carriedStock demanded
+        have := Nat.mul_le_mul_right 10000 hle
+        omega
+      exact (Nat.div_le_iff_le_mul_add_pred hpos).mpr (by omega)
+  · intro hc hd
+    unfold endurancePaidUptimeBps
+    have hne : (demanded == 0) = false := beq_false_of_ne (Nat.ne_of_gt hd)
+    simp [hc, hne]
+
 end PF1e

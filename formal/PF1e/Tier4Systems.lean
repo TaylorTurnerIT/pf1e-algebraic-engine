@@ -367,6 +367,19 @@ def misfireExplodes (broken : Bool) : Bool :=
 def misfireExplodesByType (isAdvanced broken : Bool) : Bool :=
   broken && !isAdvanced
 
+/-- Round-10 hardening (R10-10 #1, UC p. 137): d20-bounded effective misfire range capped at 20
+    (matching `engine/mythic_and_pools.py` `min(20, base + 4)`). -/
+def effectiveMisfireRangeCapped (base : Nat) (broken : Bool) : Nat :=
+  min 20 (effectiveMisfireRange base broken)
+
+theorem effective_misfire_range_capped_at_20 (base : Nat) (broken : Bool) :
+    effectiveMisfireRangeCapped base broken ≤ 20 ∧
+    effectiveMisfireRangeCapped 18 true = 20 ∧
+    effectiveMisfireRangeCapped 2 true = 6 := by
+  refine ⟨?_, by decide, by decide⟩
+  unfold effectiveMisfireRangeCapped
+  omega
+
 theorem broken_early_vs_advanced_firearm_misfire_equivalence (broken : Bool) :
     misfireExplodesByType false broken = misfireExplodes broken ∧
     misfireExplodesByType true broken = false := by

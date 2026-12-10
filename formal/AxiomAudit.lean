@@ -319,3 +319,11 @@ import Main
 #print axioms PF1e.accelerated_drinker_potion_only_in_hand_verified
 #print axioms PF1e.kineticist_exact_burn_rejects_overpayment
 #print axioms PF1e.broken_early_vs_advanced_firearm_misfire_equivalence
+-- Round-10 Luna Proof-vs-RAW Hardening Theorems (7)
+#print axioms PF1e.certificate_enforces_multistat_gear_cost_and_derived_synthesist
+#print axioms PF1e.certificate_enforces_leadership_17_cap_mod6_and_brawler4_monk_ac
+#print axioms PF1e.certificate_enforces_spontaneous_metamagic_full_round_structurally
+#print axioms PF1e.limb_exclusivity_rejects_uppercase_alias
+#print axioms PF1e.effective_misfire_range_capped_at_20
+#print axioms PF1e.kineticist_prospective_burn_transition_verified
+#print axioms PF1e.endurance_conservation_bounds_spend_and_uptime

@@ -253,6 +253,7 @@ def resolve_combat_maneuver(
     use_elephant_in_the_room: bool = False,
     is_finesse_weapon: Optional[bool] = None,
     is_aoo: bool = False,
+    uses_weapon_for_maneuver: bool = True,
 ) -> ManeuverOutcome:
     """Execute any of the 9 PF1e Combat Maneuvers (plus optional EitR Hamstring) with exact CRB pp. 198-201 rules and Tier 0 overrides."""
     m = maneuver.strip().lower()
@@ -352,6 +353,7 @@ def resolve_combat_maneuver(
         dex_mod=dex_mod,
         str_mod=str_mod,
         eitr_feat_cmb_bonus=eitr_feat_cmb_bonus,
+        uses_weapon_for_maneuver=uses_weapon_for_maneuver,
     )
     base_cmb = cmb_info["effective_cmb"]
     atk_pens = attacker.conditions.combat_penalties()

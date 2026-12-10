@@ -2704,15 +2704,32 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         seen_fcb_levels: Set[int] = set()
         fcb_counts_by_class: Dict[str, int] = {}
         race_sl_fcb = _slug(spec.race)
+        active_non_prestige_fcb_cids = [
+            cid for cid, lv in norm_levels.items()
+            if lv > 0 and not resolved_classes[cid].get("is_prestige")
+        ]
         for idx_fcb, fcb_entry in enumerate(spec.fcb_selections):
             if isinstance(fcb_entry, str):
                 fcb_choice = fcb_entry.strip().lower()
                 fcb_lvl = idx_fcb + 1
-                fcb_cls = next((cid for cid, lv in norm_levels.items() if lv > 0 and not resolved_classes[cid].get("is_prestige")), "")
+                if norm_progression is not None and 1 <= fcb_lvl <= len(norm_progression):
+                    fcb_cls = norm_progression[fcb_lvl - 1]
+                elif len(active_non_prestige_fcb_cids) == 1:
+                    fcb_cls = active_non_prestige_fcb_cids[0]
+                else:
+                    fcb_cls = next((cid for cid, lv in norm_levels.items() if lv > 0 and not resolved_classes[cid].get("is_prestige")), "")
             elif isinstance(fcb_entry, dict):
                 fcb_choice = str(fcb_entry.get("choice") or "").strip().lower()
                 fcb_lvl = int(fcb_entry.get("level") or (idx_fcb + 1))
                 fcb_cls = str(fcb_entry.get("class") or "").strip().lower()
+                # Round-10 (R10-03 #1): Dict FCB entries omitting 'class' cannot bypass class/prestige/count checks!
+                if not fcb_cls:
+                    if norm_progression is not None and 1 <= fcb_lvl <= len(norm_progression):
+                        fcb_cls = norm_progression[fcb_lvl - 1]
+                    elif len(active_non_prestige_fcb_cids) == 1 and not any(
+                        resolved_classes[c].get("is_prestige") and lv > 0 for c, lv in norm_levels.items()
+                    ):
+                        fcb_cls = active_non_prestige_fcb_cids[0]
             else:
                 track(z3.BoolVal(False), "A_MODIFIER_01", f"Invalid FCB entry {fcb_entry!r}.")
                 continue
@@ -2727,9 +2744,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 track(z3.BoolVal(False), "A_MODIFIER_01", f"Multiple FCB choices at level {fcb_lvl} (CRB p. 31: 1 FCB per level).")
                 continue
             seen_fcb_levels.add(fcb_lvl)
-            # Round-8/9 (R8-03 #2, R9-03 #3): Validate FCB class against active non-prestige class levels,
-            # chronology when supplied, AND per-class FCB count <= taken levels in that class!
-            if fcb_cls:
+            # Round-8/9/10 (R8-03 #2, R9-03 #3, R10-03 #1): Require resolved class for every FCB entry,
+            # validate against active non-prestige class levels, chronology when supplied, AND per-class FCB count <= taken levels!
+            if not fcb_cls:
+                track_bool(
+                    False,
+                    "A_MODIFIER_01",
+                    f"FCB at level {fcb_lvl} omits 'class' in a multiclass/prestige build (CRB p. 31).",
+                )
+            else:
                 fcb_crec = catalog.resolve_class(fcb_cls)
                 fcb_cid = fcb_crec["id"] if fcb_crec else (fcb_cls if fcb_cls.startswith("class:") else f"class:{_slug(fcb_cls)}")
                 has_fcb_cls = norm_levels.get(fcb_cid, 0) > 0 and not (resolved_classes.get(fcb_cid) or {}).get("is_prestige")
@@ -4431,22 +4454,41 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     f"Feat '{frec['name']}' requires Channel Negative Energy class feature.",
                 )
         if fn_l == "prestigious spellcaster":
+            # Round-10 (R10-06 #1, Path of the Righteous p. 11): Favored Prestige Class selects ONE prestige class;
+            # parameterized `Favored Prestige Class (<Prestige>)` binds Prestigious Spellcaster exclusively to that class.
+            fpc_targets_feat: Set[str] = set()
+            has_fpc_feat = False
+            for rf_fpc in spec.feats:
+                rfl = rf_fpc.strip().lower()
+                if rfl == "favored prestige class":
+                    has_fpc_feat = True
+                else:
+                    m_fpc = re.match(r"^\s*favored\s+prestige\s+class\s*\(([^)]+)\)\s*$", rf_fpc, re.I)
+                    if m_fpc:
+                        has_fpc_feat = True
+                        fpc_cr = catalog.resolve_class(m_fpc.group(1).strip())
+                        fpc_targets_feat.add(fpc_cr["id"] if fpc_cr else f"class:{_slug(m_fpc.group(1).strip())}")
             track(
-                z3.BoolVal("favored prestige class" in spec_feat_lowers),
+                z3.BoolVal(has_fpc_feat),
                 "A_FEAT_01",
                 "Prestigious Spellcaster requires Favored Prestige Class feat.",
             )
-            dead_prestige_lvls = 0
+            dead_by_pc: Dict[str, int] = {}
             for pc_k, pl_k in norm_levels.items():
                 pcrec_k = resolved_classes[pc_k]
                 if pcrec_k.get("is_prestige") and pl_k > 0 and isinstance(pcrec_k.get("casting_advancement"), dict):
                     adv_set = set(int(x) for x in (pcrec_k["casting_advancement"].get("levels") or []))
-                    dead_prestige_lvls += sum(1 for lv in range(1, pl_k + 1) if lv not in adv_set)
+                    dead_by_pc[pc_k] = sum(1 for lv in range(1, pl_k + 1) if lv not in adv_set)
+            if fpc_targets_feat:
+                eligible_dead_lvls = sum(dead_by_pc.get(t, 0) for t in fpc_targets_feat)
+            else:
+                # Only one favored prestige class allowed (Path of the Righteous p. 11)
+                eligible_dead_lvls = max(dead_by_pc.values(), default=0)
             ps_count = sum(1 for f in spec.feats if f.strip().lower() == "prestigious spellcaster")
             track(
-                z3.BoolVal(dead_prestige_lvls >= 1 and ps_count <= dead_prestige_lvls),
+                z3.BoolVal(eligible_dead_lvls >= 1 and ps_count <= eligible_dead_lvls),
                 "A_FEAT_04",
-                f"Prestigious Spellcaster count ({ps_count}) requires prestige class with dead casting levels (dead={dead_prestige_lvls}).",
+                f"Prestigious Spellcaster count ({ps_count}) exceeds dead casting levels in favored prestige class (eligible_dead={eligible_dead_lvls}, targets={sorted(fpc_targets_feat)}).",
             )
         if fn_l == "accomplished sneak attacker":
             track(
@@ -5088,7 +5130,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         "A_FEAT_04",
                         f"Feat '{frec_p['name']}' requires proficiency with {np_alts} (CRB weapon proficiencies).",
                     )
-        if "proficiency with selected weapon" in ptxt_p or "proficient with the weapon" in ptxt_p:
+        if (
+            "proficiency with selected weapon" in ptxt_p
+            or "proficiency with the selected weapon" in ptxt_p
+            or "proficient with the weapon" in ptxt_p
+        ):
             w_choice = feat_group_by_key.get(fid_p, "").strip().lower()
             if w_choice and w_choice not in ("ray", "touch", "touch spell", "unarmed strike", "grapple", "bite", "claw", "claws", "gore", "slam", "tail slap", "wing", "natural"):
                 w_base = re.sub(r"^composite\s+", "", w_choice).strip()
@@ -5120,6 +5166,13 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if len(items_in_slot) > cap:
             track_bool(False, "A_SLOT_01", f"Body slot '{sl}' cap is {cap}.")
 
+    if spec.wbl_override_gp is not None:
+        # Round-10 (R10-08 #3): Enforce parity with Lean BuildCertificate WBL override upper bound [0, 2_000_000] gp.
+        track_bool(
+            0 <= int(spec.wbl_override_gp) <= 2_000_000,
+            "A_WBL_01",
+            f"WBL override ({spec.wbl_override_gp} gp) must lie in [0, 2000000] gp.",
+        )
     wbl_cap = spec.wbl_override_gp if spec.wbl_override_gp is not None else WBL_TABLE.get(spec.level, 880000)
     if spec.single_item_half_wbl_cap:
         for eq in all_claims:
@@ -5161,13 +5214,39 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     caster_idx_map = {cid: idx for idx, cid in enumerate(base_caster_list)}
 
     # Create explicit Z3 advancement target variables for every prestige class (SPELL-ADVANCE-01!)
-    # Round-9 (R9-06 #4): Legal Prestigious Spellcaster feats (requiring Favored Prestige Class) recover
-    # dead prestige casting levels (capped by actual dead levels in that prestige class).
+    # Round-9/Round-10 (R9-06 #4, R10-06 #1): Legal Prestigious Spellcaster feats recover dead casting levels
+    # strictly in the SINGLE favored prestige class (explicit `Favored Prestige Class (<Prestige>)` if provided,
+    # else the single prestige class with the most dead casting levels).
+    fpc_targets_adv: Set[str] = set()
+    has_fpc_adv = False
+    for rf_fpc in spec.feats:
+        rfl = rf_fpc.strip().lower()
+        if rfl == "favored prestige class":
+            has_fpc_adv = True
+        else:
+            m_fpc = re.match(r"^\s*favored\s+prestige\s+class\s*\(([^)]+)\)\s*$", rf_fpc, re.I)
+            if m_fpc:
+                has_fpc_adv = True
+                fpc_cr = catalog.resolve_class(m_fpc.group(1).strip())
+                fpc_targets_adv.add(fpc_cr["id"] if fpc_cr else f"class:{_slug(m_fpc.group(1).strip())}")
     ps_feat_budget = (
         sum(1 for f in spec.feats if f.strip().lower() == "prestigious spellcaster")
-        if "favored prestige class" in spec_feat_lowers
+        if has_fpc_adv
         else 0
     )
+    if ps_feat_budget > 0 and not fpc_targets_adv:
+        best_pc_dead = None
+        best_dead_cnt = 0
+        for pcid_d, plvl_d in norm_levels.items():
+            pcrec_d = resolved_classes[pcid_d]
+            if pcrec_d.get("is_prestige") and plvl_d > 0 and isinstance(pcrec_d.get("casting_advancement"), dict):
+                adv_lvls_d = [int(x) for x in (pcrec_d["casting_advancement"].get("levels") or [])]
+                d_cnt = max(0, plvl_d - sum(1 for lv in adv_lvls_d if lv <= plvl_d))
+                if d_cnt > best_dead_cnt:
+                    best_dead_cnt = d_cnt
+                    best_pc_dead = pcid_d
+        if best_pc_dead is not None:
+            fpc_targets_adv.add(best_pc_dead)
     prestige_adv_terms: Dict[str, List[z3.ArithRef]] = {cid: [] for cid in base_caster_list}
     prestige_target_vars: List[Tuple[str, z3.ArithRef, List[str]]] = []
     for pcid, plvl in norm_levels.items():
@@ -5181,16 +5260,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         adv_lvls = [int(x) for x in (adv.get("levels") or [])]
         adv_gain = sum(1 for lv in adv_lvls if lv <= plvl)
         dead_lvls_pc = max(0, plvl - adv_gain)
-        if ps_feat_budget > 0 and dead_lvls_pc > 0:
+        if ps_feat_budget > 0 and dead_lvls_pc > 0 and pcid in fpc_targets_adv:
             recovered_lvls = min(ps_feat_budget, dead_lvls_pc)
             adv_gain += recovered_lvls
             ps_feat_budget -= recovered_lvls
         if adv_gain <= 0:
             continue
 
+        # Round-10 (R10-06 #2): A base class must already cast at least 1st-level spells to be advanced by a prestige class.
         if atype == "existing_arcane_and_divine":
-            arc_cands = [cid for cid in base_caster_list if CLASS_CASTING_PROFILE[cid][2].startswith("arcane")]
-            div_cands = [cid for cid in base_caster_list if CLASS_CASTING_PROFILE[cid][2].startswith("divine")]
+            arc_cands = [
+                cid for cid in base_caster_list
+                if CLASS_CASTING_PROFILE[cid][2].startswith("arcane") and _max_spell_level_for(cid, norm_levels[cid]) >= 1
+            ]
+            div_cands = [
+                cid for cid in base_caster_list
+                if CLASS_CASTING_PROFILE[cid][2].startswith("divine") and _max_spell_level_for(cid, norm_levels[cid]) >= 1
+            ]
             if arc_cands:
                 ta = z3.Int(f"adv_arc_{_slug(pcid)}")
                 track(z3.Or([ta == caster_idx_map[c] for c in arc_cands]), "A_SPELL_03", f"{pcid} arcane advancement selects 1 arcane class.")
@@ -5206,6 +5292,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         else:
             eligible_cands = []
             for cid in base_caster_list:
+                if _max_spell_level_for(cid, norm_levels[cid]) < 1:
+                    continue
                 ck = "arcane_spontaneous" if (cid == "class:magus" and is_eldritch_scion) else CLASS_CASTING_PROFILE[cid][2]
                 if (atype == "existing_arcane" and ck.startswith("arcane")) or (
                     atype == "existing_spontaneous_arcane" and ck == "arcane_spontaneous"
@@ -5487,10 +5575,22 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             sp_key_mm = (mm.spell_name or "").strip().lower()
             trait_reducer_spells[sp_key_mm] = max(trait_reducer_spells.get(sp_key_mm, 0), trait_red_used)
 
+        # Round-10 (R10-07 #1): Custom metamagic_adjustments must match the count of metamagic feats and never undercut catalog adjustments.
+        catalog_adj_list = [METAMAGIC_ADJUSTMENTS.get(fn, 1) for fn in mm_lowers]
         if mm.metamagic_adjustments is not None:
-            sum_adj = sum(int(x) for x in mm.metamagic_adjustments)
+            raw_adjs = [int(x) for x in mm.metamagic_adjustments]
+            adj_match_ok = (
+                len(raw_adjs) == len(mm_lowers)
+                and all(raw_adjs[i] >= catalog_adj_list[i] for i in range(len(mm_lowers)))
+            )
+            track(
+                z3.BoolVal(adj_match_ok),
+                "A_METAMAGIC_01",
+                f"Metamagic adjustments {raw_adjs} for '{mm.spell_name}' ({mm_lowers}) must match feat count and be >= catalog minimums {catalog_adj_list}.",
+            )
+            sum_adj = max(sum(raw_adjs), sum(catalog_adj_list))
         else:
-            sum_adj = sum(METAMAGIC_ADJUSTMENTS.get(fn, 1) for fn in mm_lowers)
+            sum_adj = sum(catalog_adj_list)
         eff_slot = max(int(mm.original_level), int(mm.original_level) + sum_adj - max(0, int(mm.reducer_total)))
         if mm.claimed_effective_slot is not None:
             track(
@@ -5554,7 +5654,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_SPELL_05",
                     f"Combined ordinary + metamagic casts at level {slot_to_check} on {cid_mm} ({casts_by_cls_lvl[(cid_mm, slot_to_check)]} slots including '{mm.spell_name}') exceed daily spell slot cap (CRB Spells per Day / p. 79).",
                 )
-            is_spont_mm = mm.is_spontaneous_caster if mm.is_spontaneous_caster is not None else ("spontaneous" in CLASS_CASTING_PROFILE[cid_mm][2])
+            # Round-10 (R10-07 #2): Derive spontaneous casting directly from class/archetype; caller cannot force False for spontaneous classes!
+            is_spont_class_mm = (
+                "spontaneous" in CLASS_CASTING_PROFILE[cid_mm][2]
+                or (cid_mm == "class:magus" and is_eldritch_scion)
+            )
+            is_spont_mm = True if is_spont_class_mm else bool(mm.is_spontaneous_caster)
         else:
             track(
                 z3.BoolVal(False),
@@ -6018,8 +6123,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     for ssc in spec.share_spells_claims:
         tk = (ssc.target_kind or "").strip().lower()
         eligible_dep_kind = tk in ("animal_companion", "eidolon", "familiar", "mount")
+        # Round-10 (R10-05 #1): Ranger unlocks Animal Companion at level 4 (CRB p. 66); Paladin Divine Bond mount at level 5 (CRB p. 63).
         has_matching_dependent = (
-            (tk in ("animal_companion", "mount") and (spec.companion is not None or any(norm_levels.get(c, 0) > 0 for c in ("class:druid", "class:hunter", "class:ranger", "class:cavalier", "class:paladin", "class:samurai"))))
+            (tk in ("animal_companion", "mount") and (
+                spec.companion is not None
+                or any(norm_levels.get(c, 0) > 0 for c in ("class:druid", "class:hunter", "class:cavalier", "class:samurai"))
+                or norm_levels.get("class:ranger", 0) >= 4
+                or norm_levels.get("class:paladin", 0) >= 5
+            ))
             or (tk == "eidolon" and (spec.eidolon is not None or norm_levels.get("class:summoner", 0) > 0 or norm_levels.get("class:unchained_summoner", 0) > 0))
             or (tk == "familiar" and any(norm_levels.get(c, 0) > 0 for c in ("class:wizard", "class:witch", "class:shaman", "class:sorcerer", "class:magus", "class:arcanist", "class:bloodrager")))
         )
@@ -6099,7 +6210,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_MULTIBODY_04",
             f"Leadership cohort requires PC level >= 7 (level={spec.level}; CRB p. 130).",
         )
-        max_cohort_lvl = spec.level - 2
+        # Round-10 (R10-05 #2): CRB Table 7-5 caps cohort level at 17 even when leadership_score is omitted.
+        max_cohort_lvl = min(spec.level - 2, 17)
         if coh.leadership_score is not None:
             ls = int(coh.leadership_score)
             # Round-9 (R9-05 #1, CRB p. 129): Leadership score is bounded by PC level + Cha mod + reputation modifiers (max +6).
@@ -6646,26 +6758,32 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_ATTACK_ECONOMY_01",
                 f"Clustered Shots requires full_attack action and Clustered Shots feat (got action_kind='{cr.action_kind}'; UC p. 93).",
             )
-        # Round-9 (R9-04 #1): Detect verified Haste/Speed/Blessing of Fervor backing across items, spells, or explicit flag
+        # Round-9/Round-10 (R9-04 #1, R10-04 #1/#2): Detect verified Haste/Speed/Blessing of Fervor backing strictly
+        # across explicit Haste items, Speed weapons, Haste/Blessing of Fervor spells, or explicit `has_haste_source=True`.
+        def _is_haste_item(eq_h: EquipmentClaim) -> bool:
+            nl_h = eq_h.name.strip().lower()
+            if re.search(r"\b(?:boots of speed|potion of haste|wand of haste|scroll of haste)\b(?!-)", nl_h):
+                return True
+            if "speed" in [sa.strip().lower() for sa in (eq_h.special_abilities or [])]:
+                return True
+            if (eq_h.slot or "").strip().lower() == "weapon" and re.search(r"\bspeed\b(?!-)", nl_h):
+                return True
+            return False
+
         has_verified_haste_source = (
             cr.has_haste_source is True
-            or any(
-                "boots of speed" in e.name.lower()
-                or "haste" in e.name.lower()
-                or "speed" in [sa.strip().lower() for sa in (e.special_abilities or [])]
-                for e in all_claims
-            )
+            or any(_is_haste_item(e) for e in all_claims)
             or any(sp.strip().lower() in ("haste", "blessing of fervor") for _, sp in spec.spells_cast)
         )
-        if cr.haste_extra_kind in ("manufactured", "natural_primary") and cr.has_haste_source is False:
+        if cr.haste_extra_kind in ("manufactured", "natural_primary") and not has_verified_haste_source:
             track(
                 z3.BoolVal(False),
                 "A_COMBAT_02",
-                f"Claimed Haste extra attack ('{cr.haste_extra_kind}') has no verified Haste/Speed source (has_haste_source=False; CRB p. 293).",
+                f"Claimed Haste extra attack ('{cr.haste_extra_kind}') requires a verified Haste/Speed source (CRB p. 293).",
             )
         # Natural-only full-attack count (no BAB iteratives!) & Manufactured full-attack bound (Haste max +1, Flurry vs TWF, Rapid Shot ranged-only)
         if not cr.has_manufactured and cr.total_natural_attacks > 0:
-            nat_haste = 1 if (cr.haste_extra_kind == "natural_primary" and cr.has_haste_source is not False) else 0
+            nat_haste = 1 if (cr.haste_extra_kind == "natural_primary" and has_verified_haste_source) else 0
             track(
                 z3.IntVal(cr.attack_count) <= cr.total_natural_attacks + nat_haste,
                 "A_COMBAT_02",
@@ -6709,13 +6827,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 rwk != "ranged" and ((wg in ("1h", "2h", "light")) or cr.uses_two_handed_grip or (has_melee_item and not has_ranged_item))
             )
             rapid_shot_extra = 1 if ("rapid shot" in spec_feat_lowers and not is_melee_routine) else 0
-            # Round-9 (R9-04 #1): Grant Haste extra attack only when not explicitly disabled AND (verified Haste source or legacy opt-in without `has_haste_source=False`)
+            # Round-9/Round-10 (R9-04 #1, R10-04 #1/#2): Grant Haste extra attack ONLY with a verified Haste source (never free when None!)
             if cr.has_haste_source is False or (cr.haste_extra_kind is not None and cr.haste_extra_kind.strip().lower() == "none"):
                 mfg_haste_max = 0
-            elif cr.haste_extra_kind is not None and cr.haste_extra_kind.strip().lower() == "manufactured":
-                mfg_haste_max = 1 if (has_verified_haste_source or cr.has_haste_source is None) else 0
             else:
-                mfg_haste_max = 1 if has_verified_haste_source else (1 if (cr.uses_twf and spec.use_elephant_in_the_room) else 0)
+                mfg_haste_max = 1 if has_verified_haste_source else 0
             max_mfg_atks = bab_iter + mfg_haste_max + twf_off + rapid_shot_extra
             if cr.attack_count > max_mfg_atks:
                 if "rapid shot" in spec_feat_lowers and is_melee_routine and cr.attack_count == max_mfg_atks + 1:
@@ -8128,7 +8244,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             lean_synthesist_claim = None
             if spec.eidolon is not None and spec.eidolon.is_synthesist_fused:
                 eid_s = spec.eidolon
-                is_synth_ok = "archetype:summoner:synthesist" in active_arch_ids
+                is_synth_ok = any(
+                    aid in active_arch_ids
+                    for aid in (
+                        "archetype:summoner:synthesist",
+                        "archetype:unchained_summoner:synthesist",
+                        "archetype:unchained-summoner:synthesist",
+                        "archetype:synthesist",
+                    )
+                )
                 lean_synthesist_claim = {
                     "isSynthesist": is_synth_ok,
                     "pcMaxHp": max(0, int(eid_s.pc_max_hp if eid_s.pc_max_hp is not None else 100)),
@@ -8149,7 +8273,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 cid_ml = crec_ml["id"] if crec_ml else mm_l.class_id
                 mml_low = [f.strip().lower() for f in mm_l.metamagic_feats if f.strip()]
                 sum_adj_ml = (
-                    sum(int(x) for x in mm_l.metamagic_adjustments)
+                    max(sum(int(x) for x in mm_l.metamagic_adjustments), sum(METAMAGIC_ADJUSTMENTS.get(fn, 1) for fn in mml_low))
                     if mm_l.metamagic_adjustments is not None
                     else sum(METAMAGIC_ADJUSTMENTS.get(fn, 1) for fn in mml_low)
                 )
@@ -8159,15 +8283,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 if cid_ml in eff_clvl_expr and cid_ml in CLASS_CASTING_PROFILE:
                     cl_ml_v = m.eval(eff_clvl_expr[cid_ml], model_completion=True).as_long()
                     max_sl_ml = _max_spell_level_for(cid_ml, cl_ml_v)
-                is_spont_ml = (
-                    mm_l.is_spontaneous_caster
-                    if mm_l.is_spontaneous_caster is not None
-                    else (cid_ml in CLASS_CASTING_PROFILE and "spontaneous" in CLASS_CASTING_PROFILE[cid_ml][2])
+                is_spont_cls_ml = cid_ml in CLASS_CASTING_PROFILE and (
+                    "spontaneous" in CLASS_CASTING_PROFILE[cid_ml][2]
+                    or (cid_ml == "class:magus" and is_eldritch_scion)
                 )
+                is_spont_ml = True if is_spont_cls_ml else bool(mm_l.is_spontaneous_caster)
+                has_non_quicken_ml = any(f != "quicken spell" for f in mml_low)
                 ct_ml = (mm_l.claimed_casting_time or "").strip().lower()
-                ct_ok_ml = (not (is_spont_ml and any(f != "quicken spell" for f in mml_low))) or (
-                    ct_ml in ("full_round", "full-round", "full", "1 round", "1_round")
-                )
+                is_full_round_ml = ct_ml in ("full_round", "full-round", "full", "1 round", "1_round")
+                ct_ok_ml = (not (is_spont_ml and has_non_quicken_ml)) or is_full_round_ml
                 lean_metamagic_claims.append({
                     "baseSpellLevel": max(0, int(mm_l.original_level)),
                     "metamagicAdjust": max(0, int(sum_adj_ml)),
@@ -8177,6 +8301,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "hasRequiredFeats": True,
                     "isSpontaneous": bool(is_spont_ml),
                     "castingTimeLegal": bool(ct_ok_ml),
+                    "hasNonQuickenMetamagic": bool(has_non_quicken_ml),
+                    "isFullRoundCast": bool(is_full_round_ml),
                 })
             lean_max_skill_ranks = None
             lean_hb_assoc_ranks = 0
@@ -8441,7 +8567,9 @@ def verify_certificate_in_lean_kernel_v2(
         f"reducerTotal := {mc['reducerTotal']}, effectiveSlot := {mc['effectiveSlot']}, "
         f"maxSpellLevel := {mc['maxSpellLevel']}, hasRequiredFeats := {'true' if mc.get('hasRequiredFeats', True) else 'false'}, "
         f"isSpontaneous := {'true' if mc.get('isSpontaneous', False) else 'false'}, "
-        f"castingTimeLegal := {'true' if mc.get('castingTimeLegal', True) else 'false'} }}"
+        f"castingTimeLegal := {'true' if mc.get('castingTimeLegal', True) else 'false'}, "
+        f"hasNonQuickenMetamagic := {'true' if mc.get('hasNonQuickenMetamagic', False) else 'false'}, "
+        f"isFullRoundCast := {'true' if mc.get('isFullRoundCast', True) else 'false'} }}"
         for mc in (metamagic_claims or [])
     ]
     wbl_ov_cap_str = f"some {max(0, int(wbl_override_cap))}" if wbl_override_cap is not None else "none"
@@ -9041,6 +9169,7 @@ def run_eitr_2021_regression_checks(cat: PF1Catalog, check_lean: bool = False) -
             use_elephant_in_the_room=True,
             base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
             feats=["Two-Weapon Fighting", "Greater Two-Weapon Fighting"],
+            items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
             combat_routine=CombatRoutineClaim(
                 has_manufactured=True,
                 action_kind="full_attack",

@@ -3080,6 +3080,322 @@ def test_round9_luna_hardening_traps_and_boundaries() -> None:
     assert bad_mt.action_succeeded is False and bad_mt.reason == "invalid_action_cost_for_move_through"
 
 
+def test_round10_luna_hardening_traps_and_boundaries():
+    """Round-10 Luna Proof-vs-RAW hardening regression traps, positive boundaries, Lean parity & engine checks."""
+    import numpy as np
+    from engine.illusion_runtime import IllusionBoard, SensoryProfile, build_gnome_illusionist_unit
+    from engine.maneuvers import resolve_combat_maneuver
+    from engine.shadow_magic import evaluate_shadow_cast
+    from engine.sim import BattleMap
+    from pf1_sys.z3_legality_prover import (
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        DefenseLedgerClaim,
+        EquipmentClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        ShareSpellsClaim,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+    traps = [
+        # R10-03 #1: Dict FCB omitting 'class' in multiclass build cannot bypass class validation
+        (
+            "R10_DictFcbOmitsClassMulticlass_Unsat",
+            "A_MODIFIER_01",
+            BuildSpec(
+                "R10_T1", 6, {"class:fighter": 3, "class:wizard": 3},
+                fcb_selections=[{"level": 1, "choice": "skill"}],
+            ),
+        ),
+        # R10-04 #1/#2: Explicit Haste extra attack with no Haste source rejected even when has_haste_source=None
+        (
+            "R10_HasteExtraManufacturedNoSource_Unsat",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R10_T2", 1, {"class:fighter": 1},
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    haste_extra_kind="manufactured",
+                    attack_count=2,
+                ),
+            ),
+        ),
+        # R10-04 #1: Unrelated item containing substring 'haste' does not count as Haste source
+        (
+            "R10_HasteExtraUnrelatedItemName_Unsat",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R10_T3", 4, {"class:fighter": 4},
+                items=[EquipmentClaim("Ring of Haste-Resistance", slot="ring", cost_gp=4000)],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    haste_extra_kind="manufactured",
+                    attack_count=2,
+                ),
+            ),
+        ),
+        # R10-05 #1: Ranger level 1 does not yet have an Animal Companion for Share Spells (unlocks at level 4)
+        (
+            "R10_ShareSpellsRangerLvl1_Unsat",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R10_T4", 1, {"class:ranger": 1},
+                share_spells_claims=[ShareSpellsClaim(spell_name="Longstrider", target_kind="animal_companion")],
+            ),
+        ),
+        # R10-05 #1: Paladin level 4 does not yet have Divine Bond mount for Share Spells (unlocks at level 5)
+        (
+            "R10_ShareSpellsPaladinLvl4_Unsat",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R10_T5", 4, {"class:paladin": 4}, alignment="LG",
+                share_spells_claims=[ShareSpellsClaim(spell_name="Divine Favor", target_kind="mount")],
+            ),
+        ),
+        # R10-05 #2: Leadership cohort level 18 rejected even when leadership_score is omitted (CRB Table 7-5 max 17)
+        (
+            "R10_CohortLevel18NoScore_Unsat",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R10_T6", 20, {"class:fighter": 20},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=18, leadership_score=None),
+            ),
+        ),
+        # R10-06 #1: Prestigious Spellcaster bound to favored prestige class (Eldritch Knight has only 1 dead level)
+        (
+            "R10_PrestigiousSpellcasterWrongFavoredClass_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "R10_T7", 8,
+                {"class:wizard": 5, "class:eldritch_knight": 2, "class:dragon_disciple": 1},
+                base_abilities={"str": 10, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 12},
+                feats=["Martial Weapon Proficiency", "Favored Prestige Class (Eldritch Knight)", "Prestigious Spellcaster", "Prestigious Spellcaster"],
+            ),
+        ),
+        # R10-06 #1: Unparameterized Favored Prestige Class only favors ONE prestige class (max single dead = 1)
+        (
+            "R10_PrestigiousSpellcasterSplitAcrossTwoPrestige_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "R10_T8", 8,
+                {"class:wizard": 5, "class:eldritch_knight": 2, "class:dragon_disciple": 1},
+                base_abilities={"str": 10, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 12},
+                feats=["Martial Weapon Proficiency", "Favored Prestige Class", "Prestigious Spellcaster", "Prestigious Spellcaster"],
+            ),
+        ),
+        # R10-07 #1: metamagic_adjustments cannot undercut catalog Empower (+2) via [] or [0]
+        (
+            "R10_MetamagicAdjustmentsUndercut_Unsat",
+            "A_METAMAGIC_01",
+            BuildSpec(
+                "R10_T9", 5, {"class:wizard": 5},
+                base_abilities={"str": 8, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(
+                        class_id="class:wizard",
+                        spell_name="Fireball",
+                        original_level=3,
+                        metamagic_feats=["Empower Spell"],
+                        metamagic_adjustments=[],
+                    )
+                ],
+            ),
+        ),
+        # R10-07 #2: Sorcerer cannot bypass spontaneous full-round casting time via is_spontaneous_caster=False
+        (
+            "R10_SorcererSuppressesSpontaneousCastingTime_Unsat",
+            "A_METAMAGIC_01",
+            BuildSpec(
+                "R10_T10", 10, {"class:sorcerer": 10},
+                base_abilities={"str": 8, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 20},
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(
+                        class_id="class:sorcerer",
+                        spell_name="Fireball",
+                        original_level=3,
+                        metamagic_feats=["Empower Spell"],
+                        is_spontaneous_caster=False,
+                        claimed_casting_time="standard",
+                    )
+                ],
+            ),
+        ),
+        # R10-08 #3: Z3 enforces parity with Lean's 2,000,000 gp WBL override ceiling
+        (
+            "R10_WblOverrideAbove2M_Unsat",
+            "A_WBL_01",
+            BuildSpec("R10_T11", 20, {"class:fighter": 20}, wbl_override_gp=5_000_000),
+        ),
+        # R10-06 #2: Dragon Disciple cannot advance Bloodrager 1 before Bloodrager unlocks 1st-level casting at level 4
+        (
+            "R10_DragonDiscipleCannotAdvanceBloodrager1_Unsat",
+            "A_SPELL_03",
+            BuildSpec(
+                "R10_T12", 10,
+                {"class:bloodrager": 1, "class:bard": 5, "class:dragon_disciple": 4},
+                class_progression=["class:bard"] * 5 + ["class:bloodrager"] + ["class:dragon_disciple"] * 4,
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 18},
+                skill_ranks={"Knowledge (arcana)": 5},
+                special_prereq_evidence={"draconic_language"},
+                spells_cast=[("class:bloodrager", "Shield")],
+            ),
+        ),
+    ]
+    for label, exp_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res.get("unsat_core", [])}
+        assert exp_ax in core_ids, f"{label}: expected {exp_ax}, got {core_ids}"
+
+    legals = [
+        # R10-03 #1 positive: Single-class Fighter dict FCB omitting 'class' auto-resolves cleanly
+        (
+            "R10_DictFcbAutoResolvesSingleClass_Legal",
+            False,
+            BuildSpec("R10_P1", 3, {"class:fighter": 3}, fcb_selections=[{"level": 1, "choice": "skill"}]),
+        ),
+        # R10-04 #1/#2 positive: Verified Boots of Speed grants +1 manufactured Haste attack
+        (
+            "R10_HasteWithBootsOfSpeed_Legal",
+            False,
+            BuildSpec(
+                "R10_P2", 1, {"class:fighter": 1},
+                wbl_override_gp=20000,
+                items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    haste_extra_kind="manufactured",
+                    attack_count=2,
+                ),
+            ),
+        ),
+        # R10-05 #1 positive: Ranger 4 unlocks Animal Companion and passes Share Spells
+        (
+            "R10_ShareSpellsRangerLvl4_Legal",
+            False,
+            BuildSpec(
+                "R10_P3", 4, {"class:ranger": 4},
+                share_spells_claims=[ShareSpellsClaim(spell_name="Longstrider", target_kind="animal_companion")],
+            ),
+        ),
+        # R10-05 #2 positive + Lean: Level 20 Fighter with Leadership cohort level 17 passes both Z3 and Lean
+        (
+            "R10_CohortLevel17NoScore_Legal",
+            True,
+            BuildSpec(
+                "R10_P4", 20, {"class:fighter": 20},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=17, leadership_score=None),
+            ),
+        ),
+        # R10-06 #1 positive: Parameterized Favored Prestige Class (Eldritch Knight) + 1x Prestigious Spellcaster
+        (
+            "R10_PrestigiousSpellcasterBoundToFavored_Legal",
+            False,
+            BuildSpec(
+                "R10_P5", 7,
+                {"class:wizard": 5, "class:eldritch_knight": 2},
+                class_progression=["class:wizard"] * 5 + ["class:eldritch_knight"] * 2,
+                base_abilities={"str": 10, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Martial Weapon Proficiency", "Favored Prestige Class (Eldritch Knight)", "Prestigious Spellcaster"],
+            ),
+        ),
+        # R10-07 #2 positive + Lean: Sorcerer spontaneous metamagic with explicit full_round passes both Z3 and Lean
+        (
+            "R10_SorcererSpontaneousMetamagicFullRound_Legal",
+            True,
+            BuildSpec(
+                "R10_P6", 10, {"class:sorcerer": 10},
+                base_abilities={"str": 8, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 20},
+                feats=["Empower Spell"],
+                metamagic_claims=[
+                    MetamagicClaim(
+                        class_id="class:sorcerer",
+                        spell_name="Fireball",
+                        original_level=3,
+                        metamagic_feats=["Empower Spell"],
+                        claimed_casting_time="full_round",
+                    )
+                ],
+            ),
+        ),
+        # R10-08 #4 positive + Lean: Brawler 4 AC Bonus passes both Z3 and Lean
+        (
+            "R10_Brawler4MonkAc_Legal",
+            True,
+            BuildSpec(
+                "R10_P7", 4, {"class:brawler": 4},
+                defense_ledger=DefenseLedgerClaim(claims_monk_ac_bonus=True, wearing_armor=False, using_shield=False, encumbrance_load="light"),
+            ),
+        ),
+        # R10-01 #1 / R10-08 #1 positive + Lean: Properly priced +6/+6 Belt of Physical Might (90,000 gp)
+        (
+            "R10_MultiStatBelt90k_Legal",
+            True,
+            BuildSpec(
+                "R10_P8", 12, {"class:fighter": 12},
+                gear_ability_bonuses={"str": 6, "dex": 6},
+                items=[EquipmentClaim("Belt of Physical Might +6 (Str, Dex)", slot="belt", cost_gp=90000, ability_bonuses={"str": 6, "dex": 6})],
+            ),
+        ),
+        # RAW false-positive guard (R10-02 #2 rejected per UC p. 88): Amateur Gunslinger at L1 before Gunslinger at L2 is LEGAL!
+        (
+            "R10_AmateurGunslingerThenGunslingerLater_Legal",
+            False,
+            BuildSpec(
+                "R10_P9", 2, {"class:fighter": 1, "class:gunslinger": 1},
+                class_progression=["class:fighter", "class:gunslinger"],
+                feats=["Amateur Gunslinger"],
+            ),
+        ),
+    ]
+    for label, run_lean, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+    # Stage 10B Engine parity checks (R10-09 #1, R10-01 #2, R10-04 #3, R10-07 #4)
+    # R10-09 #1: Attempting physical_proof on Invisibility rejects WITHOUT burning observer's move action!
+    board = IllusionBoard()
+    wiz, _ = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    obs, _ = build_gnome_illusionist_unit(uid=1, team=1, x=4, y=5)
+    invis_eff = board.add_illusion(wiz, "Greater Invisibility", cells={(1, 5)}, dc=18, kind="invisibility", target_uid=wiz.uid)
+    res_invis = board.interact_with_illusion(obs, invis_eff.effect_id, "physical_proof", np.random.default_rng(1))
+    assert res_invis.action_succeeded is False and res_invis.action_spent == "none" and res_invis.reason == "physical_proof_requires_figment"
+    assert obs.action_budget.can_spend_move() is True, "Rejected physical_proof on glamer must NOT consume move action!"
+
+    # R10-01 #2: is_disbelieved_or_bypassed forwards bmap so solid walls block Scent exposure
+    fig_scent = board.add_illusion(wiz, "Silent Image", cells={(2, 5)}, dc=20, kind="fake_creature")
+    wall_bmap = BattleMap(width=10, height=10, walls=frozenset((3, wy) for wy in range(10)))
+    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=wall_bmap) is False
+    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=BattleMap(width=10, height=10)) is True
+
+    # R10-04 #3: resolve_combat_maneuver forwards uses_weapon_for_maneuver=False (strips weapon-specific bonus even on trip)
+    m_with = resolve_combat_maneuver(wiz, obs, "trip", np.random.default_rng(7), weapon_specific_bonus=5, uses_weapon_for_maneuver=True)
+    m_without = resolve_combat_maneuver(wiz, obs, "trip", np.random.default_rng(7), weapon_specific_bonus=5, uses_weapon_for_maneuver=False)
+    assert m_with.roll_total - m_without.roll_total == 5
+
+    # R10-07 #4: shadow_magic caps trait reducer at 1 for 4th-9th level Shadow spells and rejects negative reducer
+    sh_over = evaluate_shadow_cast("shadow_evocation", target_will_mod=5, base_value=100.0, solid_shadows=True, metamagic_reducer=2)
+    assert sh_over["legal"] is False and sh_over["expected_value"] == 0.0
+    neg_raised = False
+    try:
+        evaluate_shadow_cast("shadow_evocation", target_will_mod=5, metamagic_reducer=-1)
+    except ValueError:
+        neg_raised = True
+    assert neg_raised, "evaluate_shadow_cast must reject negative metamagic_reducer"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -3099,6 +3415,7 @@ if __name__ == "__main__":
         ("test_round7_luna_hardening_traps_and_boundaries", test_round7_luna_hardening_traps_and_boundaries),
         ("test_round8_luna_hardening_traps_and_boundaries", test_round8_luna_hardening_traps_and_boundaries),
         ("test_round9_luna_hardening_traps_and_boundaries", test_round9_luna_hardening_traps_and_boundaries),
+        ("test_round10_luna_hardening_traps_and_boundaries", test_round10_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()
