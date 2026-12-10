@@ -406,8 +406,20 @@ def simulate_regime(
         lo_dmg = lo_rds * (spec.full_tempo_dpr * 0.42)
         dry_dmg = dry_rds * spec.fallback_dpr
 
-        effective_dpr = round((hi_dmg + mid_dmg + lo_dmg + dry_dmg + quicken_bonus_dmg) / max(1.0, R), 2)
-        effective_nova = round(spec.nova_dpr if (spec.high_tier_slots > 0 and spec.quicken_charges > 0) else spec.full_tempo_dpr, 2)
+        # Round-6 conservation (R6-10 #1): Apply finite-duration hour-buff decay to spell_slots builds too!
+        effective_dpr = round(
+            ((hi_dmg + mid_dmg + lo_dmg + dry_dmg + quicken_bonus_dmg) / max(1.0, R)) * hour_dpr_mult_global,
+            2,
+        )
+        effective_nova = round(
+            (spec.nova_dpr if (spec.high_tier_slots > 0 and spec.quicken_charges > 0) else spec.full_tempo_dpr)
+            * hour_dpr_mult_global,
+            2,
+        )
+        if spec.hour_buff_dpr_fraction > 0.0 and hour_uptime < 0.75:
+            warnings.append(
+                f"Hour-scale buff lapse (Mutagen/Barkskin): only {hour_uptime*100:.0f}% uptime across {H:.1f}h without safe 1-hour rest."
+            )
         nova_weight = round(0.25 * _clamp(hi_rds / max(1.0, R), 0.0, 1.0), 4)
 
         control_slot_coverage = _clamp((hi_rds + 0.75 * mid_rds + 0.35 * lo_rds) / max(1.0, R), 0.0, 1.0)

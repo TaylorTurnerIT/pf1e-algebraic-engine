@@ -209,14 +209,28 @@ theorem good_summon_bypasses_protection_from_evil :
     canMeleeAttackWardedTarget false true true true = true := by
   decide
 
-/-- Round-5 hardening (CRB p. 129, Table 7-5): Leadership score to maximum cohort level,
-    strictly capped by `charLevel - 2` (and `0` below character level 7). -/
+/-- Round-6 hardening (CRB p. 129, Table 7-5 exact 25-row table): Leadership score to maximum cohort level,
+    strictly capped by `charLevel - 2` (and `0` below character level 7 or score <= 1). -/
 def leadershipTableMaxCohortLevel (score : Nat) : Nat :=
-  if score ≤ 1 then 1
-  else if score ≤ 2 then 1
-  else if score ≤ 17 then score - 1
-  else if score ≤ 24 then 17
-  else 17
+  match score with
+  | 0 | 1 => 0
+  | 2 => 1
+  | 3 => 2
+  | 4 | 5 => 3
+  | 6 => 4
+  | 7 | 8 => 5
+  | 9 => 6
+  | 10 | 11 => 7
+  | 12 => 8
+  | 13 => 9
+  | 14 | 15 => 10
+  | 16 => 11
+  | 17 | 18 => 12
+  | 19 => 13
+  | 20 => 14
+  | 21 | 22 => 15
+  | 23 => 16
+  | _ => 17
 
 def leadershipCohortMaxLevel (charLevel leadershipScore : Nat) : Nat :=
   if charLevel < 7 then 0
@@ -238,5 +252,60 @@ theorem leadership_cohort_never_exceeds_table_or_level_minus_two
     exact Nat.min_le_left _ _
   · intro hlt
     simp [hlt]
+
+/-- Round-6 hardening: Exact CRB Table 7-5 Leadership transitions (score 1 -> 0, 9 -> 6, 17 -> 12, 23 -> 16, 24+ -> 17). -/
+theorem leadership_table_7_5_exact_transitions_verified :
+    leadershipTableMaxCohortLevel 1 = 0 ∧
+    leadershipTableMaxCohortLevel 9 = 6 ∧
+    leadershipTableMaxCohortLevel 12 = 8 ∧
+    leadershipTableMaxCohortLevel 17 = 12 ∧
+    leadershipTableMaxCohortLevel 18 = 12 ∧
+    leadershipTableMaxCohortLevel 23 = 16 ∧
+    leadershipTableMaxCohortLevel 24 = 17 ∧
+    leadershipCohortMaxLevel 12 9 = 6 ∧
+    leadershipCohortMaxLevel 20 25 = 17 := by
+  decide
+
+/-- Round-6 hardening (Animal Archive p. 20): Typed body-form slot matrix covering quadruped, serpentine,
+    avian, piscine, vermin, and biped companions with explicit Extra Item Slot grants. -/
+inductive CompanionBodyForm where
+  | biped
+  | quadruped
+  | serpentine
+  | avian
+  | piscine
+  | vermin
+  deriving Repr, DecidableEq
+
+def bodyFormBaseSlotAllowed (form : CompanionBodyForm) (slot : BodySlot) : Bool :=
+  match form, slot with
+  | .biped, _ => true
+  | .quadruped, .ring | .quadruped, .hands | .quadruped, .wrists | .quadruped, .feet => false
+  | .quadruped, _ => true
+  | .serpentine, .armor | .serpentine, .feet | .serpentine, .hands | .serpentine, .ring
+  | .serpentine, .wrists | .serpentine, .chest => false
+  | .serpentine, _ => true
+  | .avian, .hands | .avian, .ring | .avian, .wrists => false
+  | .avian, _ => true
+  | .piscine, .armor | .piscine, .feet | .piscine, .hands | .piscine, .ring | .piscine, .wrists => false
+  | .piscine, _ => true
+  | .vermin, .armor | .vermin, .belt | .vermin, .chest | .vermin, .eyes
+  | .vermin, .feet | .vermin, .hands | .vermin, .head | .vermin, .headband
+  | .vermin, .neck | .vermin, .ring | .vermin, .shoulders | .vermin, .wrists => false
+  | .vermin, _ => true
+
+def bodyFormSlotAllowedWithGrants
+    (form : CompanionBodyForm) (slot : BodySlot) (grantedSlots : List BodySlot) : Bool :=
+  bodyFormBaseSlotAllowed form slot || grantedSlots.contains slot
+
+theorem vermin_and_serpentine_forbidden_slots_enforced :
+    bodyFormSlotAllowedWithGrants .vermin .ring [] = false ∧
+    bodyFormSlotAllowedWithGrants .vermin .armor [] = false ∧
+    bodyFormSlotAllowedWithGrants .vermin .ring [.ring] = true ∧
+    bodyFormSlotAllowedWithGrants .serpentine .armor [] = false ∧
+    bodyFormSlotAllowedWithGrants .serpentine .headband [] = true ∧
+    bodyFormSlotAllowedWithGrants .avian .feet [] = true ∧
+    bodyFormSlotAllowedWithGrants .avian .hands [] = false := by
+  decide
 
 end PF1e

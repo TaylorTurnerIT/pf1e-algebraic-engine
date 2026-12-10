@@ -238,4 +238,15 @@ theorem campaign_prior_convex_ev_bounds
   intro hlt
   exact Int.mul_lt_mul_of_pos_left hlt hwpos
 
+/-- Round-6 hardening: Solid Shadows dominance explicitly restricted to valid probability domain `r ≤ 100, p ≤ 100`. -/
+theorem shadow_dominance_valid_probability_domain
+    (V r p : Nat) (hr : r ≤ 100) (hp : p ≤ 100) :
+    shadowEV V r p ≤ shadowEV V (solidReality r) p ∧
+    shadowEV V (solidReality r) p ≤ 10000 * V := by
+  refine ⟨(shadow_solid_shadows_dominates_base_reality V r p hr).1, ?_⟩
+  have hsr : solidReality r ≤ 100 := by
+    unfold solidReality
+    omega
+  exact (shadow_ev_bounded_respects_probability_domain V (solidReality r) p hsr hp).1
+
 end PF1e

@@ -792,6 +792,24 @@ EITR_REPEATABLE_GROUP_FEATS: Set[str] = {
     "feat:rapid_reload",
 }
 
+ONE_PP_PARAMETERIZED_REPEATABLE_FEATS: Set[str] = {
+    "feat:weapon_focus",
+    "feat:greater_weapon_focus",
+    "feat:weapon_specialization",
+    "feat:greater_weapon_specialization",
+    "feat:improved_critical",
+    "feat:point_blank_master",
+    "feat:rapid_reload",
+    "feat:skill_focus",
+    "feat:spell_focus",
+    "feat:greater_spell_focus",
+    "feat:exotic_weapon_proficiency",
+    "feat:martial_weapon_proficiency",
+    "feat:weapon_proficiency",
+    "feat:spell_mastery",
+    "feat:eldritch_heritage",
+}
+
 # Maps legacy 1PP feat slug -> tuple of EitR feat IDs that satisfy it as a prerequisite.
 EITR_PREREQ_ALIAS_MAP: Dict[str, Tuple[str, ...]] = {
     "mobility": ("feat:dodge",),
@@ -868,6 +886,10 @@ ANIMAL_ARCHIVE_FORBIDDEN_SLOTS: Dict[str, Set[str]] = {
     "serpentine": {"armor", "shield", "weapon", "feet", "hands", "ring", "wrists", "chest"},
     "avian": {"hands", "ring", "wrists", "shield", "weapon"},
     "piscine": {"armor", "shield", "weapon", "feet", "hands", "ring", "wrists"},
+    "vermin": {
+        "armor", "belt", "chest", "eyes", "feet", "hands", "head",
+        "headband", "neck", "ring", "shoulders", "wrists", "shield", "weapon",
+    },
 }
 NONHUMANOID_UNCONDITIONAL_FORBIDDEN_SLOTS: Set[str] = {"shield", "weapon"}
 
@@ -1732,6 +1754,7 @@ class InheritedRuleClaim:
     uses_extract_for_item_creation_prereq: bool = False
     applies_metamagic_to_extract: bool = False
     uses_alchemical_allocation_on_extract: bool = False
+    alchemical_allocation_uses: int = 0
     ally_drinks_extract: bool = False
     has_infusion_discovery: bool = False
     # Rays & Volley Precision
@@ -2148,7 +2171,7 @@ def _parse_prereq_skills(raw: str) -> List[List[Tuple[str, int]]]:
                 # in "Knowledge (engineering) | Profession (siege engineer) 7", or standalone "Linguistics")
                 # as minimum 1 rank (trained) instead of silently dropping the branch.
                 m_unranked = re.match(
-                    r"^(?:and\s+|or\s+)?(Acrobatics|Appraise|Bluff|Climb|Craft(?:\s*\([^)]+\))?|Diplomacy|Disable Device|Disguise|Escape Artist|Fly|Handle Animal|Heal|Intimidate|Knowledge(?:\s*\([^)]+\))?|Linguistics|Perception|Perform(?:\s*\([^)]+\))?|Profession(?:\s*\([^)]+\))?|Ride|Sense Motive|Sleight of Hand|Spellcraft|Stealth|Survival|Swim|Use Magic Device)\.?$",
+                    r"^(?:and\s+|or\s+)?(Acrobatics|Appraise|Artistry(?:\s*\([^)]+\))?|Bluff|Climb|Craft(?:\s*\([^)]+\))?|Diplomacy|Disable Device|Disguise|Escape Artist|Fly|Handle Animal|Heal|Intimidate|Knowledge(?:\s*\([^)]+\))?|Linguistics|Lore(?:\s*\([^)]+\))?|Perception|Perform(?:\s*\([^)]+\))?|Profession(?:\s*\([^)]+\))?|Ride|Sense Motive|Sleight of Hand|Spellcraft|Stealth|Survival|Swim|Use Magic Device)\.?$",
                     part,
                     re.I,
                 )
@@ -3416,10 +3439,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             )
 
         lean_prestige_checks.append({
+            "classId": cid,
             "requiredAlignment": class_align_reqs_map.get(cid, ".any"),
             "requiredBab": req_bab,
-            "preEntryBab": pre_bab_total,
-            "preEntryHitDice": pre_level_total,
+            "preEntryBab": eff_pre_bab,
+            "preEntryHitDice": eff_pre_hd,
             "requiredSkillRanks": req_skill_pairs,
             "buildSkillRanks": [(k, int(v)) for k, v in spec.skill_ranks.items()],
             "requiredFeats": [f.lower() for f in req_feats_list],
@@ -3615,6 +3639,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     arch_added_features: Dict[str, List[Tuple[str, int]]] = {}
     for arec in resolved_archs:
         base_cid = f"class:{_slug(str(arec.get('base_class') or ''))}"
+        if base_cid == "class:monk" and norm_levels.get("class:unchained_monk", 0) > 0:
+            base_cid = "class:unchained_monk"
         alt_set = set(arec.get("alters_features") or [])
         for af in (arec.get("adds_features") or []):
             aname = str(af.get("name") or "").lower()
@@ -3751,16 +3777,25 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         fid = frec["id"]
         m_grp = re.search(r"\(([^)]+)\)\s*$", raw_f.strip())
         grp_norm = m_grp.group(1).strip().lower() if m_grp else ""
-        is_repeatable_feat = (
-            ("multiple times" in (frec.get("prerequisites_text") or "").lower())
+        is_parameterized_feat = (
+            fid in ONE_PP_PARAMETERIZED_REPEATABLE_FEATS
             or (spec.use_elephant_in_the_room and fid in EITR_REPEATABLE_GROUP_FEATS)
         )
+        is_repeatable_feat = (
+            ("multiple times" in (frec.get("prerequisites_text") or "").lower())
+            or is_parameterized_feat
+        )
         if fid in seen_feat_ids:
-            if spec.use_elephant_in_the_room and is_repeatable_feat and grp_norm and (fid, grp_norm) not in seen_feat_group_pairs:
+            if is_parameterized_feat and grp_norm and (fid, grp_norm) not in seen_feat_group_pairs:
                 fkey = f"{fid}__grp_{_slug(grp_norm)}"
             else:
-                if (not is_repeatable_feat) or (spec.use_elephant_in_the_room and grp_norm and (fid, grp_norm) in seen_feat_group_pairs):
-                    track(z3.BoolVal(False), "A_FEAT_02", f"Duplicate non-repeatable feat '{frec['name']}' selected twice.")
+                if (not is_repeatable_feat) or (is_parameterized_feat and (not grp_norm or (fid, grp_norm) in seen_feat_group_pairs)):
+                    track(
+                        z3.BoolVal(False),
+                        "A_FEAT_02",
+                        f"Duplicate feat '{frec['name']}' selected twice"
+                        + (f" for the same choice '{grp_norm}'." if grp_norm else " without distinct selections."),
+                    )
                 continue
         else:
             fkey = fid
@@ -3891,10 +3926,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         # FEAT-SKILLS-01: Enforce structured prerequisite_skills (including '|' OR-disjunctions)!
         def _skill_ranks_for_name(sk_n: str) -> int:
             sk_nl = sk_n.strip().lower()
+            has_subtype = "(" in sk_nl
             best_r = 0
             for k_sk, v_sk in (spec.skill_ranks or {}).items():
                 kl = k_sk.strip().lower()
-                if kl == sk_nl or kl.startswith(sk_nl + " ("):
+                if kl == sk_nl or ((not has_subtype) and kl.startswith(sk_nl + " (")):
                     best_r = max(best_r, int(v_sk))
             return best_r
 
@@ -5060,10 +5096,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         bp_name_l = (bp_rec.get("name") or bp.spell_name or "").strip().lower()
         bp_range = str(bp_rec.get("range") or "").strip().lower()
         bp_target = str(bp_rec.get("target") or bp_rec.get("targets") or "").strip().lower()
+        # Round-6 (R6-01 #4): Caller `is_personal_range=False` can NEVER suppress catalog/known Personal-range checks!
         is_personal_bp = (
             bool(bp.is_personal_range)
-            if bp.is_personal_range is not None
-            else (bp_range.startswith("personal") or bp_target == "you" or bp_name_l in _PERSONAL_RANGE_SPELLS)
+            or bp_range.startswith("personal")
+            or bp_target == "you"
+            or (bp_name_l in _PERSONAL_RANGE_SPELLS)
         )
         track(
             z3.BoolVal(not is_personal_bp),
@@ -5499,8 +5537,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         max_cohort_lvl = spec.level - 2
         if coh.leadership_score is not None:
             ls = int(coh.leadership_score)
-            # CRB p. 129, Table 7-5: Leadership score to max cohort level
-            table_cap = 1 if ls <= 2 else (ls - 1 if ls <= 17 else 17)
+            # Round-6 (R6-05 #5): Exact 25-row CRB Table 7-5 Leadership score -> max cohort level
+            _LEADERSHIP_TABLE = {
+                2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 5, 8: 5, 9: 6, 10: 7, 11: 7,
+                12: 8, 13: 9, 14: 10, 15: 10, 16: 11, 17: 12, 18: 12, 19: 13,
+                20: 14, 21: 15, 22: 15, 23: 16,
+            }
+            if ls <= 1:
+                table_cap = 0
+            elif ls >= 24:
+                table_cap = 17
+            else:
+                table_cap = _LEADERSHIP_TABLE[ls]
             max_cohort_lvl = min(max_cohort_lvl, table_cap)
         track(
             z3.And(z3.IntVal(coh.cohort_level) >= 1, z3.IntVal(coh.cohort_level) <= max_cohort_lvl),
@@ -5920,22 +5968,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_ATTACK_ECONOMY_01",
                     f"2H weapon caps Power Attack at 1.5x (150%), got {cr.claimed_pa_pct}% (CRB p. 131).",
                 )
+        eff_spring = bool(cr.uses_spring_attack or cr.action_kind == "spring_attack")
         if cr.uses_vital_strike:
             if spec.use_elephant_in_the_room:
-                vs_spring_conflict = cr.uses_spring_attack and not (cr.action_kind == "spring_attack" and has_savage_charge_vs)
+                vs_spring_conflict = eff_spring and not has_savage_charge_vs
                 if cr.uses_cleave or vs_spring_conflict or cr.action_kind == "full_attack" or cr.attack_count > 1:
                     track(
                         z3.BoolVal(False),
                         "A_ATTACK_ECONOMY_01",
                         "Under EitR, Vital Strike cannot stack with Cleave, Full Attack (>1 attack), or Spring Attack without Savage Charge.",
                     )
-            elif cr.uses_cleave or cr.uses_spring_attack or cr.action_kind == "full_attack" or cr.attack_count > 1:
+            elif cr.uses_cleave or eff_spring or cr.action_kind == "full_attack" or cr.attack_count > 1:
                 track(
                     z3.BoolVal(False),
                     "A_ATTACK_ECONOMY_01",
                     "Vital Strike cannot stack with Cleave, Spring Attack, or Full Attack (>1 attack).",
                 )
-        if (cr.uses_cleave and (cr.uses_spring_attack or cr.action_kind in ("full_attack", "charge"))) or (cr.uses_spring_attack and cr.action_kind == "full_attack"):
+        if (cr.uses_cleave and (eff_spring or cr.action_kind in ("full_attack", "charge"))) or (cr.uses_spring_attack and cr.action_kind == "full_attack"):
             track(
                 z3.BoolVal(False),
                 "A_ATTACK_ECONOMY_01",
@@ -6612,6 +6661,30 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_INHERIT_01",
                     "Alchemical Allocation applies only to potions and elixirs, not Alchemist extracts (APG p. 201; Paizo FAQ).",
                 )
+            if irc.alchemical_allocation_uses > 0:
+                alch_lvl = max(norm_levels.get("class:alchemist", 0), norm_levels.get("class:investigator", 0))
+                if alch_lvl < 4:
+                    track_bool(
+                        False,
+                        "A_INHERIT_01",
+                        f"Alchemical Allocation requires Alchemist/Investigator level >= 4 for 2nd-level extract slots (got level {alch_lvl}; APG p. 27, 201).",
+                    )
+                else:
+                    base_2nd = (
+                        1 if alch_lvl == 4 else
+                        2 if alch_lvl == 5 else
+                        3 if alch_lvl <= 7 else
+                        4 if alch_lvl <= 11 else
+                        5
+                    )
+                    int_expr = ability_expr_at("int", spec.level)
+                    bonus_2nd = z3.Sum([z3.If(int_expr >= _iv(th), _iv(1), _iv(0)) for th in (14, 22, 30, 38, 46)])
+                    total_2nd = z3.If(int_expr >= _iv(12), _iv(base_2nd) + bonus_2nd, _iv(0))
+                    track(
+                        _iv(int(irc.alchemical_allocation_uses)) <= total_2nd,
+                        "A_INHERIT_01",
+                        f"Alchemical Allocation uses ({irc.alchemical_allocation_uses}) exceed daily Alchemist/Investigator 2nd-level extract slots (base={base_2nd} + Int bonus, requires Int >= 12; APG Table 2-1).",
+                    )
             if irc.ally_drinks_extract:
                 track(
                     z3.BoolVal(irc.has_infusion_discovery),
@@ -7263,8 +7336,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "selectionOrder": ord_i,
                     "repeatable": (
                         ("multiple times" in (frec.get("prerequisites_text") or "").lower())
+                        or (fid_base in ONE_PP_PARAMETERIZED_REPEATABLE_FEATS)
                         or (spec.use_elephant_in_the_room and fid_base in EITR_REPEATABLE_GROUP_FEATS)
                     ),
+                    "choiceGroup": feat_group_by_key.get(fkey, ""),
                     "firstLevelOnly": bool(frec.get("first_level_only")),
                     "prereqIds": prereq_ids,
                     "requiredBab": eff_req_bab,
@@ -7344,6 +7419,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 ],
                 skill_ranks=[(sk, int(rk)) for sk, rk in (spec.skill_ranks or {}).items()],
                 item_costs=[int(e.cost_gp) for e in all_claims],
+                class_progression=norm_progression,
             )
             result["lean_kernel_verified"] = lean_ok
             result["lean_kernel_message"] = lean_msg
@@ -7421,6 +7497,7 @@ def verify_certificate_in_lean_kernel_v2(
     dependents: Optional[List[Dict[str, Any]]] = None,
     share_spells_claims: Optional[List[Dict[str, Any]]] = None,
     simulacrum_claim: Optional[Dict[str, Any]] = None,
+    class_progression: Optional[List[str]] = None,
 ) -> Tuple[bool, str]:
     """Emit a Lean 4.31.0 v1.2.0 derived `BuildCertificate` (zero trust-me Booleans) and machine-check via `by decide`."""
     cls_strs = [
@@ -7446,9 +7523,11 @@ def verify_certificate_in_lean_kernel_v2(
     for f in scheduled_feats:
         req_ab_s = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in f.get("requiredAbilities", [])) + "]"
         rep_part = "repeatable := true, " if f.get("repeatable") else ""
+        cg_val = f.get("choiceGroup", "")
+        cg_part = f"choiceGroup := {_lean_str(cg_val)}, " if cg_val else ""
         sf_strs.append(
             f"{{ id := {_lean_str(f['id'])}, takenLevel := {f['takenLevel']}, selectionOrder := {f['selectionOrder']}, "
-            f"{rep_part}firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
+            f"{rep_part}{cg_part}firstLevelOnly := {'true' if f['firstLevelOnly'] else 'false'}, prereqIds := {_lean_str_list(f['prereqIds'])}, "
             f"requiredBab := {f.get('requiredBab', 0)}, requiredAbilities := {req_ab_s} }}"
         )
     trait_strs = [f"{{ id := {_lean_str(tid)}, category := {_lean_trait_cat(cat)} }}" for tid, cat in traits]
@@ -7458,8 +7537,9 @@ def verify_certificate_in_lean_kernel_v2(
     for p in prestige_entries:
         req_sk = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in p["requiredSkillRanks"]) + "]"
         bld_sk = "[" + ", ".join(f"({_lean_str(k)}, {v})" for k, v in p["buildSkillRanks"]) + "]"
+        pr_cid_part = f"classId := {_lean_str(p['classId'])}, " if p.get("classId") else ""
         pr_strs.append(
-            f"{{ requiredAlignment := {p['requiredAlignment']}, requiredBab := {p['requiredBab']}, "
+            f"{{ {pr_cid_part}requiredAlignment := {p['requiredAlignment']}, requiredBab := {p['requiredBab']}, "
             f"preEntryBab := {p['preEntryBab']}, preEntryHitDice := {p['preEntryHitDice']}, "
             f"requiredSkillRanks := {req_sk}, buildSkillRanks := {bld_sk}, "
             f"requiredFeats := {_lean_str_list(p['requiredFeats'])}, buildFeats := {_lean_str_list(p['buildFeats'])}, "
@@ -7499,6 +7579,7 @@ open PF1e
 def exportedCert : BuildCertificate :=
   {{ alignment := .{alignment}
     classLevels := [{", ".join(cls_strs)}]
+    classProgression := {_lean_str_list(class_progression or [])}
     archetypes := [{", ".join(arch_strs)}]
     requiredFeatures := {_lean_str_list(required_features)}
     scheduledFeats := [{", ".join(sf_strs)}]

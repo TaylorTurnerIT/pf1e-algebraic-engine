@@ -433,10 +433,11 @@ def spellCastClaimLegalInBuildWithAbilities
       match castingAbilityForClassWithArchetypes cl archs with
       | none => true
       | some ab =>
-          !baseAbilities.isEmpty &&
-          let baseVal := lookupAbility baseAbilities ab
-          let inhVal := lookupInherentZero inherentBonuses ab
-          c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
+          match lookupAbilityOpt baseAbilities ab with
+          | none => false
+          | some baseVal =>
+              let inhVal := lookupInherentZero inherentBonuses ab
+              c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
     (c.classId == "" || cl.classId == c.classId) &&
     maxSpellLevelForClass cl.classId > 0 &&
     c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
@@ -485,6 +486,7 @@ def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) 
 structure BuildCertificate where
   alignment : Alignment
   classLevels : List ClassLevelEntry
+  classProgression : List String := []
   archetypes : List ArchetypeSpec
   requiredFeatures : List String
   scheduledFeats : List ScheduledFeat := []
@@ -580,6 +582,34 @@ def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : N
     else acc + classBonusFeatsUpTo c.classId effCl) 0
   genFeats + raceBonusFeats + clsFeats
 
+/-- Round-6 soundness (R6-03 #1): When chronological `classProgression` is provided, derive the
+    exact prefix of class levels taken strictly before the prestige class's first level inside Lean 4. -/
+def takeBeforeFirst (target : String) : List String → List String
+  | [] => []
+  | x :: xs => if x == target then [] else x :: takeBeforeFirst target xs
+
+def countClassInProg (cid : String) (prog : List String) : Nat :=
+  prog.foldl (fun acc x => if x == cid then acc + 1 else acc) 0
+
+def prefixClassEntriesBefore (prog : List String) (classes : List ClassLevelEntry) (prestigeCid : String) : List ClassLevelEntry :=
+  let pref := takeBeforeFirst prestigeCid prog
+  classes.map (fun c => { c with levels := countClassInProg c.classId pref })
+
+def prestigeEntryLegalWithChronology
+    (align : Alignment)
+    (classes : List ClassLevelEntry)
+    (prog : List String)
+    (useFractional : Bool)
+    (fallbackBab fallbackHd : Nat)
+    (p : PrestigeEntryData) : Bool :=
+  if !prog.isEmpty && p.classId != "" then
+    let prefClasses := prefixClassEntriesBefore prog classes p.classId
+    let prefBab := derivedNonPrestigeBab prefClasses useFractional
+    let prefHd := derivedNonPrestigeHitDice prefClasses
+    prestigeEntryLegal align prefBab prefHd p
+  else
+    prestigeEntryLegal align fallbackBab fallbackHd p
+
 /-- Parameterized whole-build legality predicate shared by 1PP RAW and optional rule branches. -/
 def buildCertificateLegalWithSchedule
     (scheduleOk : (Nat → Nat) → (Nat → Nat) → (Nat → Nat) → List (String × Nat) → List ScheduledFeat → Bool)
@@ -619,7 +649,8 @@ def buildCertificateLegalWithSchedule
   (activePrestige.isEmpty || preHd ≥ 1) &&
   (b.prestigeEntries.length ≥ activePrestige.length) &&
   (!hasNamedPrestigeEntries || activePrestige.all (fun pc => b.prestigeEntries.any (fun pe => pe.classId == pc.classId))) &&
-  b.prestigeEntries.all (prestigeEntryLegal b.alignment preBab preHd) &&
+  (b.classProgression.isEmpty || b.classProgression.length == totalLvl) &&
+  b.prestigeEntries.all (prestigeEntryLegalWithChronology b.alignment b.classLevels b.classProgression b.useFractionalBonuses preBab preHd) &&
   b.spellCasts.all (spellCastClaimLegalInBuildWithAbilities b.classLevels b.archetypes b.baseAbilities b.inherentBonuses totalLvl) &&
   b.shareSpellsClaims.all (certShareSpellsClaimLegal b.dependents) &&
   (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
@@ -1225,6 +1256,56 @@ theorem certificate_enforces_simulacrum_and_share_spells :
         totalGoldSpent := 0
         wblCap := 240000
       } = false := by
+  decide
+
+/-- Round-6 soundness: Out-of-order prestige chronology (taking a BAB+5 prestige class before enough
+    Fighter levels) is independently rejected inside Lean 4 when `classProgression` is supplied. -/
+theorem prestige_entry_out_of_order_chronology_rejected_in_lean :
+    let pe : PrestigeEntryData :=
+      { classId := "class:hellknight"
+        requiredAlignment := .anyLawful
+        requiredBab := 5
+        preEntryBab := 5
+        preEntryHitDice := 5
+        requiredSkillRanks := []
+        buildSkillRanks := []
+        requiredFeats := []
+        buildFeats := []
+        requiresTrueSpellcasting := false
+        hasTrueSpellLevel := false
+        hasSlaOnly := false }
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [
+          { classId := "class:fighter", className := "Fighter", levels := 5 },
+          { classId := "class:hellknight", className := "Hellknight", levels := 1 }
+        ]
+        classProgression := ["class:fighter", "class:fighter", "class:hellknight", "class:fighter", "class:fighter", "class:fighter"]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := [pe]
+        totalGoldSpent := 0
+        wblCap := 16000
+      } = false ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [
+          { classId := "class:fighter", className := "Fighter", levels := 5 },
+          { classId := "class:hellknight", className := "Hellknight", levels := 1 }
+        ]
+        classProgression := ["class:fighter", "class:fighter", "class:fighter", "class:fighter", "class:fighter", "class:hellknight"]
+        archetypes := []
+        requiredFeatures := []
+        traits := []
+        equippedSlots := []
+        enchants := []
+        prestigeEntries := [pe]
+        totalGoldSpent := 0
+        wblCap := 16000
+      } = true := by
   decide
 
 end PF1e

@@ -1958,7 +1958,7 @@ def test_round5_luna_hardening_traps_and_boundaries() -> None:
             BuildSpec(
                 "R5_P1", 12, {"class:fighter": 12},
                 feats=["Leadership"],
-                cohort_claim=CohortClaim(cohort_level=8, has_leadership_feat=True, leadership_score=9),
+                cohort_claim=CohortClaim(cohort_level=8, has_leadership_feat=True, leadership_score=12),
             ),
         ),
         (
@@ -2006,6 +2006,252 @@ def test_round5_luna_hardening_traps_and_boundaries() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_round6_luna_hardening_traps_and_boundaries() -> None:
+    """Round-6 Luna hardening: Exact 25-row CRB Table 7-5 Leadership, non-overridable Brew Potion Personal check,
+    Alchemical Allocation daily 2nd-level extract slot budget, Vermin body-form forbidden slots,
+    exact subtype skill matching & Artistry/Lore unranked prereqs, unified action_kind='spring_attack' conflicts,
+    1PP parameterized feat distinct-choice repeatability + Lean choiceGroup/classProgression export,
+    evaluate_shadow_cast rod tier/charges, passive Blindsight zero-action illusion bypass,
+    spell_slots finite hour-buff decay, and CreatureV2 explicit dex_val AoO limit."""
+    import numpy as np
+    from pf1_sys.z3_legality_prover import (
+        BrewPotionClaim,
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        CompanionClaim,
+        EquipmentClaim,
+        InheritedRuleClaim,
+        PF1Catalog,
+        _parse_prereq_skills,
+        verify_build_z3,
+    )
+    from engine.shadow_magic import evaluate_shadow_cast
+    from engine.illusion_runtime import IllusionBoard, IllusoryEffect, SensoryProfile
+    from engine.types import CreatureV2, UnitV2
+    from engine.sim import effective_aoos_per_round
+    from pf1_sys.adventuring_day_regimes import (
+        GRUELING_CRAWL,
+        ResourceEnduranceSpec,
+        simulate_regime,
+    )
+
+    # 1. Shadow Magic evaluate_shadow_cast rod tier/charge forwarding (R6-01 #5, R6-07 #3)
+    ev_bad_tier = evaluate_shadow_cast("shades", target_will_mod=5, solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3)
+    assert not ev_bad_tier["legal"] and ev_bad_tier["effective_slot_level"] == 10
+    ev_no_charges = evaluate_shadow_cast("shades", target_will_mod=5, solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=0)
+    assert not ev_no_charges["legal"] and ev_no_charges["effective_slot_level"] == 10
+    ev_ok_rod = evaluate_shadow_cast("shades", target_will_mod=5, solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=1)
+    assert ev_ok_rod["legal"] and ev_ok_rod["effective_slot_level"] == 9
+
+    # 2. Passive Blindsight illusion bypass consumes ZERO actions (R6-08 #1)
+    board = IllusionBoard()
+    eff = IllusoryEffect(
+        effect_id="ill_r6",
+        spell_name="Silent Image",
+        subschool="figment",
+        spell_level=1,
+        slot_level=1,
+        caster_uid=1,
+        caster_team=0,
+        dc=20,
+        cells={(2, 0)},
+        kind="fake_creature",
+    )
+    board.effects["ill_r6"] = eff
+    obs_spec = CreatureV2(
+        name="Dragon", cr=8, ctype="dragon", size="Medium", footprint=1,
+        hp=100, ac=20, touch_ac=12, fort=8, ref=8, will=8, cmd=22,
+        init_mod=2, land_sq=6, fly_sq=12, reach_sq=1,
+    )
+    obs = UnitV2(uid=2, team=1, spec=obs_spec, x=0, y=0, hp=100)
+    res_blind = board.interact_with_illusion(
+        obs, "ill_r6", "study", np.random.default_rng(7),
+        senses=SensoryProfile(blindsight_sq=12),
+    )
+    assert res_blind.disbelieved and res_blind.action_spent == "none"
+    assert obs.action_budget.move_left == 1 and obs.action_budget.standard_left == 1
+
+    # 3. Adventuring day spell_slots finite hour-buff decay (R6-10 #1)
+    sp_no_decay = ResourceEnduranceSpec(
+        offense_pool_kind="spell_slots", high_tier_slots=12, mid_tier_slots=12, low_tier_slots=12,
+        full_tempo_dpr=100.0, nova_dpr=140.0, fallback_dpr=20.0,
+        hour_buff_duration_hours=0.5, hour_buff_daily_charges=1.0, hour_buff_dpr_fraction=0.0,
+    )
+    sp_with_decay = ResourceEnduranceSpec(
+        offense_pool_kind="spell_slots", high_tier_slots=12, mid_tier_slots=12, low_tier_slots=12,
+        full_tempo_dpr=100.0, nova_dpr=140.0, fallback_dpr=20.0,
+        hour_buff_duration_hours=0.5, hour_buff_daily_charges=1.0, hour_buff_dpr_fraction=0.40,
+    )
+    sim_base = simulate_regime(level=12, base_ac=25, base_miss_chance=0.0, spec=sp_no_decay, regime=GRUELING_CRAWL)
+    sim_decay = simulate_regime(level=12, base_ac=25, base_miss_chance=0.0, spec=sp_with_decay, regime=GRUELING_CRAWL)
+    assert sim_decay.effective_dpr < sim_base.effective_dpr, "spell_slots hour_buff_dpr_fraction must decay DPR"
+
+    # 4. Combat Reflexes AoO count uses explicit dex_val over inflated init_mod (R6-04 #4)
+    cr_spec = CreatureV2(
+        name="Diviner", cr=10, ctype="humanoid", size="Medium", footprint=1,
+        hp=70, ac=18, touch_ac=14, fort=6, ref=6, will=10, cmd=18,
+        init_mod=15, land_sq=6, fly_sq=0, reach_sq=1,
+        aoos_per_round=10, feats=("Combat Reflexes",), dex_val=12,
+    )
+    assert effective_aoos_per_round(cr_spec) == 2, f"Expected 1+1=2 AoOs for Dex 12, got {effective_aoos_per_round(cr_spec)}"
+
+    # 5. Unranked Artistry / Lore skill prerequisite parser (R6-06 #4)
+    assert _parse_prereq_skills("Artistry (philosophy) | Lore (elven)") == [[("Artistry (philosophy)", 1), ("Lore (elven)", 1)]]
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "R6_LeadershipScore9_Cohort7_AboveExactTable75_Rejected",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R6_T1", 12, {"class:fighter": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=7, has_leadership_feat=True, leadership_score=9),
+            ),
+        ),
+        (
+            "R6_LeadershipScore1_Cohort1_Rejected",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R6_T2", 12, {"class:fighter": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=1, has_leadership_feat=True, leadership_score=1),
+            ),
+        ),
+        (
+            "R6_BrewPotion_PersonalShieldWithFalseOverride_Rejected",
+            "A_SPELL_02",
+            BuildSpec(
+                "R6_T3", 5, {"class:wizard": 5},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Shield", class_id="class:wizard", is_personal_range=False)],
+            ),
+        ),
+        (
+            "R6_AlchemicalAllocation_Level3Alchemist_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R6_T4", 3, {"class:alchemist": 3},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(alchemical_allocation_uses=1),
+            ),
+        ),
+        (
+            "R6_AlchemicalAllocation_ExceedsDaily2ndLevelSlots_Rejected",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R6_T5", 4, {"class:alchemist": 4},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(alchemical_allocation_uses=3),
+            ),
+        ),
+        (
+            "R6_VerminCompanion_ForbiddenRingSlot_Rejected",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R6_T6", 7, {"class:druid": 7},
+                companion=CompanionClaim(
+                    claimed_edl=7,
+                    companion_int=3,
+                    body_form="vermin",
+                    items=[EquipmentClaim("Ring of Protection +1", slot="ring", cost_gp=2000)],
+                ),
+            ),
+        ),
+        (
+            "R6_ActionKindSpringAttack_WithCleave_Rejected",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R6_T7", 6, {"class:fighter": 6},
+                feats=["Power Attack", "Cleave"],
+                combat_routine=CombatRoutineClaim(action_kind="spring_attack", uses_cleave=True),
+            ),
+        ),
+        (
+            "R6_ActionKindSpringAttack_WithVitalStrike1PP_Rejected",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R6_T8", 6, {"class:fighter": 6},
+                feats=["Vital Strike"],
+                combat_routine=CombatRoutineClaim(action_kind="spring_attack", uses_vital_strike=True),
+            ),
+        ),
+        (
+            "R6_DuplicateParameterizedFeatSameChoice_Rejected",
+            "A_FEAT_02",
+            BuildSpec(
+                "R6_T9", 4, {"class:fighter": 4},
+                feats=["Weapon Focus (Longsword)", "Weapon Focus (Longsword)"],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        (
+            "R6_LeadershipScore9_Cohort6_ExactTable75_Legal",
+            False,
+            BuildSpec(
+                "R6_P1", 12, {"class:fighter": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=6, has_leadership_feat=True, leadership_score=9),
+            ),
+        ),
+        (
+            "R6_AlchemicalAllocation_WithinDaily2ndLevelSlots_Legal",
+            False,
+            BuildSpec(
+                "R6_P2", 4, {"class:alchemist": 4},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                inherited_rule_claim=InheritedRuleClaim(alchemical_allocation_uses=2),
+            ),
+        ),
+        (
+            "R6_VerminCompanion_WithExtraItemSlotRing_Legal",
+            False,
+            BuildSpec(
+                "R6_P3", 7, {"class:druid": 7},
+                companion=CompanionClaim(
+                    claimed_edl=7,
+                    companion_int=3,
+                    body_form="vermin",
+                    has_extra_item_slot=True,
+                    feats=["Extra Item Slot (ring)"],
+                    items=[EquipmentClaim("Ring of Protection +1", slot="ring", cost_gp=2000)],
+                ),
+            ),
+        ),
+        (
+            "R6_ParameterizedFeatDistinctChoices_1PP_Z3AndLeanLegal",
+            True,
+            BuildSpec(
+                "R6_P4", 4, {"class:fighter": 4},
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Weapon Focus (Longsword)", "Weapon Focus (Dagger)"],
+            ),
+        ),
+        (
+            "R6_PrestigeChronologyExportedToLean_Legal",
+            True,
+            BuildSpec(
+                "R6_P5", 7, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 1},
+                class_progression=["class:wizard"] * 5 + ["class:fighter", "class:eldritch_knight"],
+                base_abilities={"str": 14, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10},
+            ),
+        ),
+    ]
+    for label, run_lean, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -2021,6 +2267,7 @@ if __name__ == "__main__":
         ("test_round3_luna_hardening_traps_and_boundaries", test_round3_luna_hardening_traps_and_boundaries),
         ("test_round4_luna_hardening_traps_and_boundaries", test_round4_luna_hardening_traps_and_boundaries),
         ("test_round5_luna_hardening_traps_and_boundaries", test_round5_luna_hardening_traps_and_boundaries),
+        ("test_round6_luna_hardening_traps_and_boundaries", test_round6_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

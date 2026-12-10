@@ -283,3 +283,12 @@ import Main
 #print axioms PF1e.leadership_cohort_never_exceeds_table_or_level_minus_two
 #print axioms PF1e.amazing_initiative_requires_explicit_feature_ownership
 #print axioms PF1e.firearm_touch_ac_implies_within_max_range
+-- Round-6 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.leadership_table_7_5_exact_transitions_verified
+#print axioms PF1e.vermin_and_serpentine_forbidden_slots_enforced
+#print axioms PF1e.parameterized_feat_distinct_choices_allowed_same_choice_rejected
+#print axioms PF1e.partial_ability_list_missing_prereq_stat_rejected
+#print axioms PF1e.prestige_entry_out_of_order_chronology_rejected_in_lean
+#print axioms PF1e.alchemical_allocation_cannot_exceed_daily_2nd_level_slots
+#print axioms PF1e.situational_ev_rejects_out_of_domain_prevalence
+#print axioms PF1e.shadow_dominance_valid_probability_domain

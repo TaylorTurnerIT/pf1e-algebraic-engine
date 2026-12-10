@@ -286,8 +286,11 @@ def effective_aoos_per_round(spec: CreatureV2) -> int:
     has_cr = any("combat reflexes" in f.lower() for f in spec.feats) or ("combat_reflexes" in spec.tags)
     if not has_cr:
         return 1
-    size_mod = SIZE_AC_MOD.get(spec.size, 0)
-    dex_est = max(0, spec.init_mod, spec.touch_ac - 10 - size_mod)
+    if spec.dex_val is not None:
+        dex_est = max(0, (int(spec.dex_val) - 10) // 2)
+    else:
+        size_mod = SIZE_AC_MOD.get(spec.size, 0)
+        dex_est = max(0, spec.init_mod, spec.touch_ac - 10 - size_mod)
     return min(spec.aoos_per_round, 1 + dex_est)
 
 

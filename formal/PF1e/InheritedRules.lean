@@ -396,4 +396,32 @@ theorem maneuver_weapon_bonus_requires_used_weapon_and_matching_trait :
     weaponBonusAppliesToManeuverTyped .bullRush false [.bullRush] = false := by
   decide
 
+/-- 15. Round-6 hardening (APG Table 2-1 p. 27, p. 201 / CRB Table 1-3): Daily 2nd-level Alchemist extract slot budget
+    and Alchemical Allocation conservation (`usesClaimed <= base2ndSlots + bonus2ndSlots`, requiring Int >= 12 / mod >= 1). -/
+def alchemistBase2ndExtractSlots (alchLevel : Nat) : Nat :=
+  if alchLevel < 4 then 0
+  else if alchLevel == 4 then 1
+  else if alchLevel == 5 then 2
+  else if alchLevel ≤ 7 then 3
+  else if alchLevel ≤ 11 then 4
+  else 5
+
+def bonus2ndLevelSlotsFromIntMod (intMod : Nat) : Nat :=
+  if intMod < 2 then 0 else (intMod + 2) / 4
+
+def alchemicalAllocationSlotsLegal (alchLevel intMod usesClaimed : Nat) : Bool :=
+  let total2nd :=
+    if alchLevel < 4 || intMod < 1 then 0
+    else alchemistBase2ndExtractSlots alchLevel + bonus2ndLevelSlotsFromIntMod intMod
+  usesClaimed ≤ total2nd
+
+theorem alchemical_allocation_cannot_exceed_daily_2nd_level_slots :
+    alchemicalAllocationSlotsLegal 3 4 1 = false ∧
+    alchemicalAllocationSlotsLegal 4 0 1 = false ∧
+    alchemicalAllocationSlotsLegal 4 4 2 = true ∧
+    alchemicalAllocationSlotsLegal 4 4 3 = false ∧
+    alchemicalAllocationSlotsLegal 7 4 4 = true ∧
+    alchemicalAllocationSlotsLegal 7 4 5 = false := by
+  decide
+
 end PF1e

@@ -192,6 +192,8 @@ def evaluate_shadow_cast(
     mimicked_spell_level: Optional[int] = None,
     metamagic_reducer: int = 0,
     metamagic_rod: bool = False,
+    metamagic_rod_tier: str = "greater",
+    metamagic_rod_charges: int = 3,
 ) -> Dict[str, Any]:
     """Compute exact analytical distribution of a Shadow Magic cast against a single target.
 
@@ -219,6 +221,8 @@ def evaluate_shadow_cast(
         solid_shadows=solid_shadows,
         metamagic_reducer=metamagic_reducer,
         metamagic_rod=metamagic_rod,
+        metamagic_rod_tier=metamagic_rod_tier,
+        metamagic_rod_charges=metamagic_rod_charges,
     )
     v = float(base_value)
     p_sec_fail = clamp(float(secondary_save_fail_prob), 0.0, 1.0)

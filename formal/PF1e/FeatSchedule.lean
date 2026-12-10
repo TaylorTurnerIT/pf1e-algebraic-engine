@@ -10,11 +10,17 @@ def asciiCharLower (c : Char) : Char :=
 def asciiLower (s : String) : String :=
   String.ofList (s.toList.map asciiCharLower)
 
-/-- Case-normalized ability lookup; defaults missing ability keys to `10` when `abilities` is non-empty. -/
-def lookupAbility (abilities : List (String × Nat)) (ab : String) : Nat :=
+/-- Case-normalized fail-closed ability lookup returning `none` when an ability key is omitted. -/
+def lookupAbilityOpt (abilities : List (String × Nat)) (ab : String) : Option Nat :=
   let key := asciiLower ab
   match abilities.find? (fun p => asciiLower p.1 == key) with
-  | some (_, v) => v
+  | some (_, v) => some v
+  | none => none
+
+/-- Case-normalized ability lookup; defaults missing ability keys to `10` for legacy callers. -/
+def lookupAbility (abilities : List (String × Nat)) (ab : String) : Nat :=
+  match lookupAbilityOpt abilities ab with
+  | some v => v
   | none => 10
 
 /-- One scheduled feat acquisition in a PF1e level 1..20 progression with explicit total selection order. -/
@@ -23,6 +29,7 @@ structure ScheduledFeat where
   takenLevel : Nat
   selectionOrder : Nat := 0
   repeatable : Bool := false
+  choiceGroup : String := ""
   firstLevelOnly : Bool := false
   prereqIds : List String := []
   requiredBab : Nat := 0
@@ -43,26 +50,33 @@ def prereqsSatisfiedAtLevel (schedule : List ScheduledFeat) (f : ScheduledFeat) 
 def firstLevelConstraintOk (f : ScheduledFeat) : Bool :=
   !f.firstLevelOnly || f.takenLevel == 1
 
-/-- FEAT-01 fix: Reject duplicate non-repeatable feat IDs. -/
+/-- FEAT-01 + Round-6 fix: Reject duplicate non-repeatable feat IDs, AND reject duplicate
+    `(id, choiceGroup)` pairs on parameterized repeatable feats (e.g. Weapon Focus (Longsword) twice)
+    while permitting distinct choices (Weapon Focus (Longsword) + Weapon Focus (Dagger)). -/
 def noDuplicateNonRepeatable : List ScheduledFeat → Bool
   | [] => true
   | f :: rest =>
-      (f.repeatable || !rest.any (fun r => r.id == f.id)) && noDuplicateNonRepeatable rest
+      let conflict := rest.any (fun r =>
+        r.id == f.id &&
+        (!f.repeatable || (f.choiceGroup != "" && asciiLower r.choiceGroup == asciiLower f.choiceGroup)))
+      !conflict && noDuplicateNonRepeatable rest
 
 /-- FEAT-01 fix: Cumulative feat count taken at or before level `k`. -/
 def featsTakenByLevel (schedule : List ScheduledFeat) (k : Nat) : Nat :=
   schedule.foldl (fun acc f => if f.takenLevel ≤ k then acc + 1 else acc) 0
 
 /-- Check per-ability feat prerequisites against `baseAbilities` plus level-up advancement bumps (`level / 4`).
-    Round-3 soundness fix: when `reqAbilities` is non-empty, an empty `baseAbilities` list MUST fail
-    (closing the omitted-ability bypass while still allowing ability-free feats without `baseAbilities`). -/
+    Round-3 + Round-6 soundness fix: uses `lookupAbilityOpt` so BOTH empty AND partial `baseAbilities`
+    omitting a required prerequisite stat fail closed (never defaulting silently to 10). -/
 def featAbilityPrereqsMet
     (baseAbilities : List (String × Nat))
     (level : Nat)
     (reqAbilities : List (String × Nat)) : Bool :=
   reqAbilities.isEmpty ||
-  (!baseAbilities.isEmpty &&
-    reqAbilities.all (fun (ab, reqVal) => lookupAbility baseAbilities ab + level / 4 ≥ reqVal))
+  reqAbilities.all (fun (ab, reqVal) =>
+    match lookupAbilityOpt baseAbilities ab with
+    | some baseVal => baseVal + level / 4 ≥ reqVal
+    | none => false)
 
 /-- Parameterized whole-schedule feat legality supporting 1PP and optional feat-policy overlays. -/
 def featScheduleLegalWithPolicy
@@ -237,7 +251,7 @@ theorem wild_armor_retains_acp_asf_and_speed (ac : Nat) (acp : Int) (asf : Nat) 
 theorem feat_ability_prereqs_reject_low_stat
     (baseAbilities : List (String × Nat)) (level : Nat) (reqAbilities : List (String × Nat))
     (ab : String) (reqVal : Nat)
-    (hne : baseAbilities ≠ [])
+    (_hne : baseAbilities ≠ [])
     (hmem : (ab, reqVal) ∈ reqAbilities)
     (hlow : lookupAbility baseAbilities ab + level / 4 < reqVal) :
     featAbilityPrereqsMet baseAbilities level reqAbilities = false := by
@@ -246,14 +260,14 @@ theorem feat_ability_prereqs_reject_low_stat
     cases reqAbilities with
     | nil => cases hmem
     | cons _ _ => rfl
-  have hempty : baseAbilities.isEmpty = false := by
-    cases baseAbilities with
-    | nil => exact absurd rfl hne
-    | cons _ _ => rfl
-  simp only [hreqne, hempty, Bool.false_or, Bool.not_false, Bool.true_and, List.all_eq_false, decide_eq_true_eq]
+  simp only [hreqne, Bool.false_or, List.all_eq_false]
   refine ⟨(ab, reqVal), hmem, ?_⟩
-  dsimp only
-  omega
+  cases hopt : lookupAbilityOpt baseAbilities ab with
+  | none => simp
+  | some baseVal =>
+      simp only [decide_eq_true_eq]
+      simp only [lookupAbility, hopt] at hlow
+      omega
 
 /-- Round-3 soundness fix: omitting `baseAbilities` (`[]`) can never satisfy a feat with ability prerequisites. -/
 theorem empty_base_abilities_cannot_satisfy_ability_prereq
@@ -310,5 +324,25 @@ theorem feat_schedule_policy_rejects_low_stat
     refine ⟨f, hf, ?_⟩
     simp [hpr]
   simp [hall]
+
+/-- Round-6 soundness: Parameterized repeatable feats allow distinct choices (Longsword + Dagger)
+    and reject identical choice duplicates (Longsword twice). -/
+theorem parameterized_feat_distinct_choices_allowed_same_choice_rejected :
+    noDuplicateNonRepeatable [
+      { id := "feat:weapon_focus", takenLevel := 1, repeatable := true, choiceGroup := "longsword" },
+      { id := "feat:weapon_focus", takenLevel := 3, repeatable := true, choiceGroup := "dagger" }
+    ] = true ∧
+    noDuplicateNonRepeatable [
+      { id := "feat:weapon_focus", takenLevel := 1, repeatable := true, choiceGroup := "longsword" },
+      { id := "feat:weapon_focus", takenLevel := 3, repeatable := true, choiceGroup := "Longsword" }
+    ] = false := by
+  decide
+
+/-- Round-6 soundness: Partial `baseAbilities` omitting a required prerequisite stat fails closed
+    instead of defaulting silently to 10. -/
+theorem partial_ability_list_missing_prereq_stat_rejected :
+    featAbilityPrereqsMet [("str", 18)] 1 [("int", 10)] = false ∧
+    featAbilityPrereqsMet [("str", 18), ("int", 10)] 1 [("int", 10)] = true := by
+  decide
 
 end PF1e

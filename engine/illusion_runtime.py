@@ -1205,6 +1205,25 @@ class IllusionBoard:
             else:
                 cost = "move"
 
+        # Round-6 hardening (R6-08 #1): Check passive continuous sensory bypass (Blindsight,
+        # True Seeing, See Invisibility, Tremorsense) BEFORE charging a move/standard study action!
+        if senses is not None:
+            sres_pre = self.evaluate_senses(observer, eff, senses)
+            if sres_pre.bypassed and sres_pre.sense_triggered in ("blindsight", "true_seeing", "see_invisibility", "tremorsense"):
+                eff.disbelieved_by.add(okey)
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent="none",
+                    action_succeeded=True,
+                    rolled=False,
+                    dc=eff.dc,
+                    disbelieved=True,
+                    auto_proof=True,
+                    reason=sres_pre.reason,
+                )
+
         # Enforce real TurnActionBudget cost!
         if cost == "move":
             if not observer.action_budget.spend_move():

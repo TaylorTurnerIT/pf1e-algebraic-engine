@@ -110,4 +110,18 @@ theorem situational_ev_bounded_in_valid_prevalence_domain
     omega
   · rfl
 
+/-- Round-6 hardening: Validated EV boundary returning `none` when prevalence `pPermille ∉ [0, 1000]`. -/
+def validatedSituationalNetEvX1000 (pPermille condLift carryCostX1000 : Int) : Option Int :=
+  if situationalPrevalenceValid pPermille then
+    some (situationalNetEvX1000 pPermille condLift carryCostX1000)
+  else
+    none
+
+theorem situational_ev_rejects_out_of_domain_prevalence :
+    validatedSituationalNetEvX1000 (-1) 500 0 = none ∧
+    validatedSituationalNetEvX1000 1001 500 0 = none ∧
+    validatedSituationalNetEvX1000 0 500 100 = some (-100) ∧
+    validatedSituationalNetEvX1000 1000 500 100 = some 499900 := by
+  decide
+
 end PF1e
