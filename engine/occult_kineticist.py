@@ -545,9 +545,22 @@ def normalize_gather_mode(mode: str) -> str:
     return GATHER_POWER_MODE_ALIASES[raw]
 
 
-def gather_power_reduction(mode: str) -> int:
-    """Gather Power total burn reduction: none=0, move=1, full_round=2, full_plus_move=3."""
+GATHER_POWER_SUPERCHARGE_REDUCTION: Dict[str, int] = {
+    "none": 0,
+    "move": 2,
+    "full_round": 3,
+    "full_plus_move": 5,
+}
+
+
+def gather_power_reduction(mode: str, level: int = 1) -> int:
+    """Gather Power total burn reduction (OA p. 10-11):
+    L1-10: none=0, move=1, full_round=2, full_plus_move=3.
+    L11+ (Supercharge): none=0, move=2, full_round=3, full_plus_move=5.
+    """
     canon = normalize_gather_mode(mode)
+    if int(level) >= 11:
+        return GATHER_POWER_SUPERCHARGE_REDUCTION[canon]
     return GATHER_POWER_REDUCTION[canon]
 
 
@@ -717,7 +730,7 @@ def resolve_kinetic_blast(
         blocked_reason = f"gather_power_{canon_gather}_conflicts_with_move_action"
         gather_red = 0
     else:
-        gather_red = gather_power_reduction(canon_gather)
+        gather_red = gather_power_reduction(canon_gather, level=state.level)
     # Exact PF1e distinction: Infusion Specialization reduces ONLY infusion burn;
     # Gather Power + legal Internal Buffer (OA p. 13) reduce total blast burn after specialization.
     buf_cap = internal_buffer_cap(state.level)

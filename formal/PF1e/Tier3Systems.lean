@@ -121,6 +121,33 @@ theorem synthesist_fused_stats_physical_eidolon_mental_pc
   simp only [synthesistFusedAbilities]
   simp [heqEidPhys, heqPcMent]
 
+/-- Round-8 hardening (R8-05 #1, UM p. 80): Synthesist fused combat invariant — eidolon HP
+    functions strictly as temporary HP (never added to permanent HP), synthesist cannot wear armor
+    while fused, and fused summoner + eidolon share one single action pool per round. -/
+structure SynthesistFusedCombatClaim where
+  isSynthesist : Bool
+  pcMaxHp : Nat
+  eidolonMaxHp : Nat
+  claimedPermanentHp : Nat
+  claimedTempHp : Nat
+  wearsArmorWhileFused : Bool
+  claimedStandardActionsPerRound : Nat
+  deriving Repr, DecidableEq
+
+def synthesistFusedCombatLegal (c : SynthesistFusedCombatClaim) : Bool :=
+  c.isSynthesist &&
+  (c.claimedPermanentHp ≤ c.pcMaxHp) &&
+  (c.claimedTempHp ≤ c.eidolonMaxHp) &&
+  !c.wearsArmorWhileFused &&
+  (c.claimedStandardActionsPerRound ≤ 1)
+
+theorem synthesist_fused_temp_hp_armor_and_action_pool_verified :
+    synthesistFusedCombatLegal { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 35, claimedPermanentHp := 75, claimedTempHp := 0, wearsArmorWhileFused := false, claimedStandardActionsPerRound := 1 } = false ∧
+    synthesistFusedCombatLegal { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 35, claimedPermanentHp := 40, claimedTempHp := 35, wearsArmorWhileFused := true, claimedStandardActionsPerRound := 1 } = false ∧
+    synthesistFusedCombatLegal { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 35, claimedPermanentHp := 40, claimedTempHp := 35, wearsArmorWhileFused := false, claimedStandardActionsPerRound := 2 } = false ∧
+    synthesistFusedCombatLegal { isSynthesist := true, pcMaxHp := 40, eidolonMaxHp := 35, claimedPermanentHp := 40, claimedTempHp := 35, wearsArmorWhileFused := false, claimedStandardActionsPerRound := 1 } = true := by
+  decide
+
 /-! ### 5. Sacred Summons Exact Alignment Subtype Gate -/
 
 /-- Alignment subtypes (`UM` p. 156: Sacred Summons requires exact match with aura's alignment subtypes;

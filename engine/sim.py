@@ -4054,9 +4054,10 @@ def run_battle_v2(
                     c_item = u.combat_consumables[c_idx]
                     if int(c_item.get("qty", 0)) > 0:
                         is_actual_potion = bool(c_item.get("is_potion", True)) and not bool(c_item.get("is_extract", False))
+                        is_in_hand = bool(c_item.get("in_hand", True))
                         has_accel = any("accelerated drinker" in str(t).lower() for t in (list(u.spec.tags) + list(u.spec.feats)))
                         spent_ok = False
-                        if is_actual_potion and has_accel and u.action_budget.can_spend_move():
+                        if is_actual_potion and is_in_hand and has_accel and u.action_budget.can_spend_move():
                             spent_ok = u.action_budget.spend_move()
                         elif u.action_budget.can_spend_standard():
                             spent_ok = u.action_budget.spend_standard()

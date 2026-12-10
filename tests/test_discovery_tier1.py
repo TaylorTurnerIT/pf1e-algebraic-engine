@@ -2445,6 +2445,303 @@ def test_round7_luna_hardening_traps_and_boundaries() -> None:
     assert c_trip["effective_cmb"] == 15 and c_br["effective_cmb"] == 12 and c_br_q["effective_cmb"] == 15
 
 
+def test_round8_luna_hardening_traps_and_boundaries() -> None:
+    """Round-8 Luna hardening: Alchemical Allocation claim sum, Scroll missing CL fail-closed, textual feat proficiencies, shared-suffix class OR, mixed-OR feat prereqs, Headband associated_skills separation, FCB class validation, Synthesist fused HP/armor/actions, FamiliarClaim Z3+Lean, Leadership Table 7-5 followers Z3+Lean, track-specific prestige casting & Eldritch Scion, opposition-school metamagic slots, Brew Potion level binding, Kineticist L11 Supercharge, Illusion communicate_proof dedup / Blindsense / physical_proof figment-only / study action cost, shadow will-dist reducer forwarding."""
+    import numpy as np
+    from engine.illusion_runtime import IllusionBoard, SensoryProfile, build_gnome_illusionist_unit
+    from engine.occult_kineticist import KineticistState, gather_power_reduction, resolve_kinetic_blast
+    from engine.shadow_magic import evaluate_against_will_distribution
+    from pf1_sys.z3_legality_prover import (
+        BrewPotionClaim,
+        BuildSpec,
+        CohortClaim,
+        CombatRoutineClaim,
+        DefenseLedgerClaim,
+        EidolonClaim,
+        EquipmentClaim,
+        FamiliarClaim,
+        InheritedRuleClaim,
+        MetamagicClaim,
+        PF1Catalog,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+
+    traps = [
+        # R8-01 #1: Split Alchemical Allocation claims exceeding total daily 2nd-level extract slots (2 + 2 = 4 > 2 at Alch 4 Int 14)
+        (
+            "R8_AlchemicalAllocation_SplitClaimsSumOverCap",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R8_T1", 4, {"class:alchemist": 4},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 14, "wis": 10, "cha": 10},
+                inherited_rule_claims=[
+                    InheritedRuleClaim(alchemical_allocation_uses=2),
+                    InheritedRuleClaim(alchemical_allocation_uses=2),
+                ],
+            ),
+        ),
+        # R8-01 #3: Scroll claims_no_scroll_cl_check=True with missing item_caster_level fails closed
+        (
+            "R8_Scroll_MissingCL_FailClosed",
+            "A_INHERIT_01",
+            BuildSpec(
+                "R8_T2", 5, {"class:wizard": 5},
+                inherited_rule_claim=InheritedRuleClaim(item_kind="scroll", claims_no_scroll_cl_check=True, item_caster_level=None),
+            ),
+        ),
+        # R8-02 #1: Parameterized Weapon Focus (Longsword) on non-proficient Wizard
+        (
+            "R8_WeaponFocusLongsword_WizardUnproficient",
+            "A_FEAT_04",
+            BuildSpec(
+                "R8_T3", 5, {"class:wizard": 5},
+                feats=["Weapon Focus (Longsword)"],
+            ),
+        ),
+        # R8-03 #1: Headband of Vast Intelligence +4 associated_skills cannot inflate general skill budget
+        (
+            "R8_HeadbandInt_CannotInflateGeneralSkillBudget",
+            "A_SKILL_02",
+            BuildSpec(
+                "R8_T4", 4, {"class:fighter": 4},
+                race="Dwarf",
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                items=[EquipmentClaim("Headband of Vast Intelligence +4", slot="headband", cost_gp=16000, ability_bonuses={"int": 4}, associated_skills=["Perception", "Diplomacy"])],
+                # General budget = 4 * 2 = 8 ranks; Climb(4) + Swim(4) + Ride(4) = 12 > 8!
+                skill_ranks={"Perception": 4, "Diplomacy": 4, "Climb": 4, "Swim": 4, "Ride": 4},
+                wbl_override_gp=30000,
+            ),
+        ),
+        # R8-03 #2: FCB naming a class the build does not take
+        (
+            "R8_FCB_UntakenClassRejected",
+            "A_MODIFIER_01",
+            BuildSpec(
+                "R8_T5", 3, {"class:fighter": 3},
+                fcb_selections=[{"level": 1, "class": "class:wizard", "choice": "hp"}],
+            ),
+        ),
+        # R8-04 #3: manufactured_weapon_limbs colliding with natural_attack_limbs
+        (
+            "R8_ManufacturedWeaponLimbs_ClawCollision",
+            "A_COMBAT_02",
+            BuildSpec(
+                "R8_T6", 5, {"class:fighter": 5},
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    manufactured_weapon_limbs=["r_hand"],
+                    natural_attack_limbs=["right_hand"],
+                ),
+            ),
+        ),
+        # R8-04 #4: Monk Flurry + TWF rejected even on Monk/Brawler 2 when flurry_source=='monk'
+        (
+            "R8_MonkFlurryPlusTwf_ExplicitMonkSourceRejected",
+            "A_ATTACK_ECONOMY_03",
+            BuildSpec(
+                "R8_T7", 5, {"class:monk": 3, "class:brawler": 2},
+                alignment="LN",
+                feats=["Two-Weapon Fighting"],
+                combat_routine=CombatRoutineClaim(
+                    has_manufactured=True,
+                    action_kind="full_attack",
+                    uses_flurry=True,
+                    flurry_source="monk",
+                    uses_twf=True,
+                    attack_count=2,
+                ),
+            ),
+        ),
+        # R8-04 #5: Fortuitous non-weapon item cannot grant extra AoO
+        (
+            "R8_FortuitousNonWeapon_NoExtraAoO",
+            "A_ATTACK_ECONOMY_01",
+            BuildSpec(
+                "R8_T8", 5, {"class:fighter": 5},
+                base_abilities={"str": 16, "dex": 10, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Fortuitous Cloak", slot="shoulders", cost_gp=4000)],
+                combat_routine=CombatRoutineClaim(action_kind="aoo", attack_count=2),
+            ),
+        ),
+        # R8-05 #1: Synthesist fused adding eidolon HP to permanent HP / wearing armor
+        (
+            "R8_SynthesistFused_PermanentHpAndArmorRejected",
+            "A_EVOLUTION_01",
+            BuildSpec(
+                "R8_T9", 8, {"class:summoner": 8},
+                archetypes=["Synthesist"],
+                eidolon=EidolonClaim(
+                    base_form="quadruped",
+                    is_synthesist_fused=True,
+                    pc_max_hp=45,
+                    eidolon_max_hp=35,
+                    claimed_permanent_hp=80,
+                    claimed_temp_hp=0,
+                    wears_armor_while_fused=True,
+                    claimed_standard_actions_per_round=2,
+                ),
+            ),
+        ),
+        # R8-05 #2: Familiar claiming > half master HP or summed skill ranks
+        (
+            "R8_Familiar_OverHalfHpAndSummedSkillsRejected",
+            "A_MULTIBODY_03",
+            BuildSpec(
+                "R8_T10", 10, {"class:wizard": 10},
+                familiar=FamiliarClaim(master_max_hp=60, claimed_familiar_hp=31, familiar_own_ranks=2, master_ranks=10, claimed_skill_ranks=12),
+            ),
+        ),
+        # R8-05 #5: Leadership Table 7-5 follower overflow (score 15 -> max 20 1st-level followers)
+        (
+            "R8_Leadership_Table75FollowersOverflow",
+            "A_MULTIBODY_04",
+            BuildSpec(
+                "R8_T11", 15, {"class:fighter": 15},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=10, leadership_score=15, follower_counts=[21, 2, 1, 0, 0, 0]),
+            ),
+        ),
+        # R8-09 #1: Wizard opposition-school metamagic spell doubles adjusted slot cost (L5 Wiz Int 13 has max 2 3rd-level slots; Haste(1) + Silent Scorching Ray(2) = 3 > 2!)
+        (
+            "R8_OppositionSchool_MetamagicDoublesAdjustedSlot",
+            "A_SPELL_05",
+            BuildSpec(
+                "R8_T12", 5, {"class:wizard": 5},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 13, "wis": 10, "cha": 10},
+                feats=["Silent Spell"],
+                opposition_schools=["Evocation"],
+                spells_cast=[("class:wizard", "Haste")],
+                metamagic_claims=[
+                    MetamagicClaim(class_id="class:wizard", spell_name="Scorching Ray", original_level=2, metamagic_feats=["Silent Spell"])
+                ],
+            ),
+        ),
+        # R8-09 #2: Brew Potion omitted class_id with spoofed lower spell_level (Haste is 3rd on Wizard, cannot claim spell_level=1)
+        (
+            "R8_BrewPotion_OmittedClassId_SpoofedSpellLevel",
+            "A_SPELL_02",
+            BuildSpec(
+                "R8_T13", 5, {"class:wizard": 5},
+                feats=["Brew Potion"],
+                brew_potion_claims=[BrewPotionClaim(spell_name="Haste", class_id="", spell_level=1)],
+            ),
+        ),
+    ]
+    for label, expected_ax, spec in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res["unsat_core"]}
+        assert expected_ax in core_ids, f"{label}: expected {expected_ax} in {core_ids}"
+
+    legals = [
+        # Positive Z3 + Lean certificates covering FamiliarClaim, Leadership Table 7-5 followers, Monk AC, Headband associated_skills, gearAbilities
+        (
+            "R8_FamiliarAndGearAbilities_Z3AndLeanCert_Legal",
+            True,
+            BuildSpec(
+                "R8_P1", 10, {"class:wizard": 10},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                items=[EquipmentClaim("Headband of Vast Intelligence +2", slot="headband", cost_gp=4000, ability_bonuses={"int": 2}, associated_skills=["Perception"])],
+                familiar=FamiliarClaim(master_max_hp=60, claimed_familiar_hp=30, familiar_own_ranks=2, master_ranks=10, claimed_skill_ranks=10),
+            ),
+        ),
+        (
+            "R8_LeadershipFollowersAndMonkAc_Z3AndLeanCert_Legal",
+            True,
+            BuildSpec(
+                "R8_P2", 15, {"class:monk": 15},
+                alignment="LN",
+                base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 16, "cha": 12},
+                feats=["Leadership"],
+                cohort_claim=CohortClaim(cohort_level=10, leadership_score=15, follower_counts=[20, 2, 1, 0, 0, 0]),
+                defense_ledger=DefenseLedgerClaim(claims_monk_ac_bonus=True, wearing_armor=False, using_shield=False, encumbrance_load="light"),
+            ),
+        ),
+        (
+            "R8_SynthesistFusedCombat_Legal",
+            False,
+            BuildSpec(
+                "R8_P3", 8, {"class:summoner": 8},
+                archetypes=["Synthesist"],
+                eidolon=EidolonClaim(
+                    base_form="quadruped",
+                    is_synthesist_fused=True,
+                    pc_max_hp=45,
+                    eidolon_max_hp=35,
+                    claimed_permanent_hp=45,
+                    claimed_temp_hp=35,
+                    wears_armor_while_fused=False,
+                    claimed_standard_actions_per_round=1,
+                ),
+            ),
+        ),
+        (
+            "R8_WeaponFocusLongsword_FighterProficient_Legal",
+            False,
+            BuildSpec(
+                "R8_P4", 5, {"class:fighter": 5},
+                feats=["Weapon Focus (Longsword)"],
+            ),
+        ),
+        (
+            "R8_HeadbandInt_GeneralPlusAssociated_Legal",
+            False,
+            BuildSpec(
+                "R8_P5", 4, {"class:fighter": 4},
+                race="Dwarf",
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 12, "cha": 8},
+                items=[EquipmentClaim("Headband of Vast Intelligence +4", slot="headband", cost_gp=16000, ability_bonuses={"int": 4}, associated_skills=["Perception", "Diplomacy"])],
+                # General = Climb(4) + Swim(4) = 8 <= 8; Perception(4) & Diplomacy(4) covered by Headband!
+                skill_ranks={"Perception": 4, "Diplomacy": 4, "Climb": 4, "Swim": 4},
+                wbl_override_gp=30000,
+            ),
+        ),
+    ]
+    for label, run_lean, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+    # Engine parity checks (R8-10 #1, R8-01 #2, R8-07 #1..#4, R8-09 #3)
+    assert gather_power_reduction("move", level=10) == 1
+    assert gather_power_reduction("move", level=11) == 2
+    assert gather_power_reduction("full_round", level=11) == 3
+    assert gather_power_reduction("full_plus_move", level=11) == 5
+    k11 = resolve_kinetic_blast(KineticistState(level=11, con_mod=5, dex_mod=4, raw_infusion_burn=4, raw_metakinesis_burn=2, gather_mode="full_plus_move"))
+    assert k11.gather_power_reduction == 5 and k11.net_burn == 0
+
+    sh_dist_ill = evaluate_against_will_distribution("shades", [8, 12], base_value=100.0, solid_shadows=True, metamagic_reducer=0)
+    sh_dist_ok = evaluate_against_will_distribution("shades", [8, 12], base_value=100.0, solid_shadows=True, metamagic_reducer=1)
+    assert sh_dist_ill["legal"] is False and sh_dist_ill["mean_expected_value"] == 0.0
+    assert sh_dist_ok["legal"] is True and sh_dist_ok["mean_expected_value"] > 0.0
+
+    board = IllusionBoard()
+    wiz, _ = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    ally1, _ = build_gnome_illusionist_unit(uid=1, team=1, x=2, y=5)
+    ally2, _ = build_gnome_illusionist_unit(uid=2, team=1, x=3, y=5)
+    # R8-01 #2: Explicit slot_level=1 disables Threatening Illusion (+1 metamagic)
+    cheap_fig = board.add_illusion(wiz, "Silent Image", cells={(6, 5)}, dc=25, kind="fake_creature", threatening_illusion=True, slot_level=1)
+    assert cheap_fig.threatening_illusion is False
+    # R8-07 #4: study with action_cost='free' rejected
+    bad_study = board.interact_with_illusion(ally1, cheap_fig.effect_id, "study", np.random.default_rng(1), action_cost="free")
+    assert bad_study.action_succeeded is False and bad_study.reason == "invalid_action_cost_for_study"
+    # R8-07 #1: communicate_proof does not grant unlimited repeated saves to same observer
+    cheap_fig.disbelieved_by.add(str(ally1.uid))
+    c1 = board.communicate_proof(cheap_fig.effect_id, ally1, [ally2], np.random.default_rng(1))
+    c2 = board.communicate_proof(cheap_fig.effect_id, ally1, [ally2], np.random.default_rng(2))
+    assert str(ally2.uid) in c1 and len(c2) == 0
+    # R8-07 #2: move_through does NOT auto-disbelieve an Invisibility glamer
+    inv_eff = board.add_illusion(wiz, "Greater Invisibility", cells={(1, 5)}, dc=20)
+    mt_inv = board.interact_with_illusion(ally1, inv_eff.effect_id, "move_through", np.random.default_rng(3))
+    assert mt_inv.disbelieved is False and mt_inv.reason == "physical_proof_requires_figment"
+    # R8-07 #3: Blindsense pinpoints invisible creature square without negating concealment
+    bs_res = board.evaluate_senses(ally1, inv_eff, SensoryProfile(blindsense_sq=6), target_unit=wiz)
+    assert bs_res.bypassed is False and bs_res.pinpointed_only is True and bs_res.sense_triggered == "blindsense"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -2462,6 +2759,7 @@ if __name__ == "__main__":
         ("test_round5_luna_hardening_traps_and_boundaries", test_round5_luna_hardening_traps_and_boundaries),
         ("test_round6_luna_hardening_traps_and_boundaries", test_round6_luna_hardening_traps_and_boundaries),
         ("test_round7_luna_hardening_traps_and_boundaries", test_round7_luna_hardening_traps_and_boundaries),
+        ("test_round8_luna_hardening_traps_and_boundaries", test_round8_luna_hardening_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

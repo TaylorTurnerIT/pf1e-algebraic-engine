@@ -418,6 +418,8 @@ def evaluate_against_will_distribution(
     caster_stat_mod: int = 6,
     spell_focus_bonus: int = 0,
     solid_shadows: bool = False,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
     extra_dc_bonus: int = 0,
     dc_override: Optional[int] = None,
     k_toolbox_examples: Sequence[int] = (4, 6, 8),
@@ -434,6 +436,7 @@ def evaluate_against_will_distribution(
     within_vars: List[float] = []
     cvars: List[float] = []
 
+    legal_flag = True
     for w in will_mods:
         res = evaluate_shadow_cast(
             spell_key=spell_key,
@@ -442,9 +445,12 @@ def evaluate_against_will_distribution(
             caster_stat_mod=caster_stat_mod,
             spell_focus_bonus=spell_focus_bonus,
             solid_shadows=solid_shadows,
+            metamagic_reducer=metamagic_reducer,
+            metamagic_rod=metamagic_rod,
             extra_dc_bonus=extra_dc_bonus,
             dc_override=dc_override,
         )
+        legal_flag = legal_flag and bool(res.get("legal", True))
         p_disbs.append(res["p_disbelieve"])
         mults.append(res["expected_multiplier"])
         evs.append(res["expected_value"])
@@ -488,11 +494,17 @@ def evaluate_against_will_distribution(
         dc_override=dc_override,
     )
     eff_reality = effective_reality_fraction(spell_key, solid_shadows=solid_shadows)
-    slot_lvl = effective_slot_level(spell_key, solid_shadows=solid_shadows)
+    slot_lvl = effective_slot_level(
+        spell_key,
+        solid_shadows=solid_shadows,
+        metamagic_reducer=metamagic_reducer,
+        metamagic_rod=metamagic_rod,
+    )
 
     return {
         "spell_key": spell_key,
         "spell_name": spec.name + (" (Solid Shadows)" if solid_shadows else ""),
+        "legal": legal_flag,
         "base_spell_level": spec.spell_level,
         "effective_slot_level": slot_lvl,
         "requires_rod_or_reducer_above_9th": slot_lvl > 9,

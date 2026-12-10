@@ -735,7 +735,10 @@ class IllusionBoard:
 
         caster_feats_l = {str(f).strip().lower() for f in getattr(caster.spec, "feats", ())}
         eff_threatening = bool(threatening_illusion) and (tmpl.subschool == "figment") and ("threatening illusion" in caster_feats_l)
-        eff_slot = slot_level if slot_level is not None else (
+        if slot_level is not None and eff_threatening and int(slot_level) < tmpl.base_spell_level + 1:
+            # Round-8 (R8-01 #2): Threatening Illusion (+1 metamagic) cannot activate without paying the +1 slot adjustment
+            eff_threatening = False
+        eff_slot = int(slot_level) if slot_level is not None else (
             tmpl.base_spell_level + (1 if eff_threatening else 0)
         )
         eff_blocks_los = tmpl.blocks_los_default if blocks_los is None else bool(blocks_los)
@@ -957,6 +960,19 @@ class IllusionBoard:
                 )
             if subject_mind_blank:
                 mind_blank_foiled = True
+
+        # 3b. Blindsense (Bestiary UMR p. 298; R8-07 #3): pinpoints invisible creatures' squares
+        # within range without negating total concealment (50% miss chance) and does NOT auto-disbelieve visual figments.
+        if senses.blindsense_sq > 0 and dist_3d <= senses.blindsense_sq:
+            if effect.kind == "invisibility":
+                return SensoryCheckResult(
+                    bypassed=False,
+                    reason="blindsense_pinpoints_invisible_square_keeps_concealment",
+                    foiled_by_mind_blank=mind_blank_foiled,
+                    pinpointed_only=True,
+                    sense_triggered="blindsense",
+                    citation="Bestiary 1 p. 298 (Blindsense)",
+                )
 
         # 4. Tremorsense (Bestiary UMR p. 305): detects ground-contact vibrations ONLY (z == 0).
         if senses.tremorsense_sq > 0 and observer.z == 0 and dist_2d <= senses.tremorsense_sq:
@@ -1206,6 +1222,31 @@ class IllusionBoard:
                 cost = "move_through"
             else:
                 cost = "move"
+        else:
+            cost = str(cost).strip().lower()
+            # Round-8 (R8-07 #4): Study / attack disbelief cannot bypass action economy via "free"/"none"
+            if kind == "study" and cost not in ("move", "standard"):
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent="none",
+                    action_succeeded=False,
+                    rolled=False,
+                    disbelieved=False,
+                    reason="invalid_action_cost_for_study",
+                )
+            if kind == "attack" and cost not in ("standard", "full"):
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent="none",
+                    action_succeeded=False,
+                    rolled=False,
+                    disbelieved=False,
+                    reason="invalid_action_cost_for_attack",
+                )
 
         # Round-6 hardening (R6-08 #1): Check passive continuous sensory bypass (Blindsight,
         # True Seeing, See Invisibility, Tremorsense) BEFORE charging a move/standard study action!
@@ -1255,7 +1296,21 @@ class IllusionBoard:
         eff.interacted_by.add(okey)
 
         # Incontrovertible physical proof (walking directly through an illusory stone wall, CRB p. 212)
+        # Round-8 (R8-07 #2): Applies strictly to physically traversable figments (never glamers like Invisibility!)
         if kind in ("move_through", "physical_proof"):
+            if eff.subschool != "figment" or eff.kind in ("invisibility", "displacement", "mirror_image"):
+                return DisbeliefResult(
+                    effect_id=effect_id,
+                    observer_key=okey,
+                    interaction_kind=kind,
+                    action_spent=cost,
+                    action_succeeded=False,
+                    rolled=False,
+                    dc=eff.dc,
+                    disbelieved=False,
+                    auto_proof=False,
+                    reason="physical_proof_requires_figment",
+                )
             eff.disbelieved_by.add(okey)
             self.event_log.append(
                 f"R{round_num}: Unit#{observer.uid} passed physically through {eff.spell_name} ({eff.effect_id}) -> auto-disbelieved"
@@ -1365,7 +1420,8 @@ class IllusionBoard:
             if unit_dist_3d(shouter, ally) > earshot_sq:
                 continue
             akey = observer_key(ally)
-            if akey in eff.disbelieved_by:
+            if akey in eff.disbelieved_by or akey in eff.communicated_proof_by:
+                # Round-8 (R8-07 #1): One communicated +4 save per observer per illusion (no infinite retries)
                 continue
             eff.communicated_proof_by.add(akey)
             results[akey] = self._roll_will_disbelief(

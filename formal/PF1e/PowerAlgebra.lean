@@ -124,4 +124,17 @@ theorem situational_ev_rejects_out_of_domain_prevalence :
     validatedSituationalNetEvX1000 1000 500 100 = some 499900 := by
   decide
 
+/-- Round-8 hardening (R8-10 #5): Domain-constrained monotonicity over valid `[0, 1000]` permille prevalence. -/
+theorem situational_ev_valid_prevalence_monotonic
+    (p1 p2 lift cost : Int)
+    (hv1 : situationalPrevalenceValid p1 = true)
+    (hv2 : situationalPrevalenceValid p2 = true)
+    (hp : p1 ≤ p2) (hlift : lift ≥ 0) :
+    validatedSituationalNetEvX1000 p1 lift cost = some (situationalNetEvX1000 p1 lift cost) ∧
+    validatedSituationalNetEvX1000 p2 lift cost = some (situationalNetEvX1000 p2 lift cost) ∧
+    situationalNetEvX1000 p1 lift cost ≤ situationalNetEvX1000 p2 lift cost := by
+  refine ⟨?_, ?_, situational_ev_monotone_in_prevalence p1 p2 lift cost hp hlift⟩
+  · simp [validatedSituationalNetEvX1000, hv1]
+  · simp [validatedSituationalNetEvX1000, hv2]
+
 end PF1e

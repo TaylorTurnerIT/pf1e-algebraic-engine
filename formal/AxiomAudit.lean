@@ -301,3 +301,12 @@ import Main
 #print axioms PF1e.familiar_hp_half_master_and_skill_sharing_verified
 #print axioms PF1e.wand_caps_at_4th_level_and_scroll_cl_check_verified
 #print axioms PF1e.ability_score_caps_25_domain_aligned_with_z3
+-- Round-8 Luna Proof-vs-RAW Hardening Theorems (8)
+#print axioms PF1e.prestige_noncasting_assassin_never_advances_wizard_cl
+#print axioms PF1e.certificate_enforces_leadership_table_7_5_followers
+#print axioms PF1e.certificate_enforces_familiar_hp_and_skills
+#print axioms PF1e.certificate_enforces_monk_ac_unarmored_unshielded_light
+#print axioms PF1e.certificate_gear_ability_enables_feat_prereq
+#print axioms PF1e.synthesist_fused_temp_hp_armor_and_action_pool_verified
+#print axioms PF1e.supercharge_level_11_exact_reduction_verified
+#print axioms PF1e.situational_ev_valid_prevalence_monotonic

@@ -416,9 +416,51 @@ def castingAbilityForClassWithArchetypes
   | some ab => some ab
   | none => castingAbilityForClass cl.classId
 
-/-- CRACK-15 + Round-3/Round-4 soundness fix: Validates `SpellCastClaim` against active casting classes,
-    max spell level, unlock caster level, AND requires non-empty `baseAbilities` to back `castingStat`
-    using archetype-aware casting ability resolution. -/
+/-- Round-8 hardening (R8-06 #1): Explicit casting track per base class & archetype so prestige
+    classes only advance matching casting tracks (never non-casting Assassin/Hellknight or mismatched Divine/Arcane). -/
+inductive CastingTrack where
+  | none | arcanePrepared | arcaneSpontaneous | divine | psychic | alchemy
+  deriving Repr, DecidableEq, BEq
+
+def castingTrackForClassWithArchetypes
+    (cl : ClassLevelEntry) (archs : List ArchetypeSpec) : CastingTrack :=
+  let isEldritchScion := archs.any (fun a =>
+    cl.levels > 0 &&
+    (asciiLower cl.classId == "class:magus" || asciiLower cl.className == "magus") &&
+    (asciiLower a.id == "archetype:magus:eldritch-scion" || asciiLower a.id == "archetype:magus:eldritch_scion"))
+  match cl.classId with
+  | "class:wizard" | "class:witch" => .arcanePrepared
+  | "class:magus" => if isEldritchScion then .arcaneSpontaneous else .arcanePrepared
+  | "class:sorcerer" | "class:bard" | "class:skald" | "class:summoner"
+  | "class:unchained_summoner" | "class:bloodrager" | "class:arcanist" => .arcaneSpontaneous
+  | "class:cleric" | "class:druid" | "class:oracle" | "class:inquisitor"
+  | "class:shaman" | "class:warpriest" | "class:hunter"
+  | "class:paladin" | "class:antipaladin" | "class:ranger" => .divine
+  | "class:psychic" | "class:mesmerist" | "class:occultist"
+  | "class:spiritualist" | "class:medium" => .psychic
+  | "class:alchemist" | "class:investigator" => .alchemy
+  | _ => .none
+
+def countAdvancementMilestones (milestones : List Nat) (lvl : Nat) : Nat :=
+  milestones.foldl (fun acc m => if m ≤ lvl then acc + 1 else acc) 0
+
+/-- Round-8 hardening (R8-06 #1): Exact per-prestige-class casting advancement table matching `classes.jsonl`. -/
+def prestigeCastingAdvanceForTarget (prestigeCid : String) (prestigeLvl : Nat) (targetTrack : CastingTrack) : Nat :=
+  let isArcane := targetTrack == .arcanePrepared || targetTrack == .arcaneSpontaneous
+  match prestigeCid with
+  | "class:eldritch_knight" =>
+      if isArcane then countAdvancementMilestones [2, 3, 4, 5, 6, 7, 8, 9, 10] prestigeLvl else 0
+  | "class:arcane_trickster" =>
+      if isArcane then min 10 prestigeLvl else 0
+  | "class:dragon_disciple" =>
+      if targetTrack == .arcaneSpontaneous then countAdvancementMilestones [2, 3, 4, 6, 7, 8, 10] prestigeLvl else 0
+  | "class:mystic_theurge" =>
+      if isArcane || targetTrack == .divine then min 10 prestigeLvl else 0
+  | _ => 0
+
+/-- CRACK-15 + Round-3/Round-4/Round-8 soundness fix: Validates `SpellCastClaim` against active casting classes,
+    max spell level, unlock caster level, track-exact prestige casting advancement, AND requires non-empty
+    `baseAbilities` to back `castingStat` using archetype-aware casting ability resolution. -/
 def spellCastClaimLegalInBuildWithAbilities
     (classes : List ClassLevelEntry)
     (archs : List ArchetypeSpec)
@@ -426,9 +468,11 @@ def spellCastClaimLegalInBuildWithAbilities
     (totalLvl : Nat)
     (c : SpellCastClaim) : Bool :=
   let active := classes.filter (fun cl => cl.levels > 0)
-  let prestigeLvls := active.foldl (fun acc cl => if resolvedIsPrestige cl then acc + cl.levels else acc) 0
   spellCastClaimLegal c &&
   active.any fun cl =>
+    let track := castingTrackForClassWithArchetypes cl archs
+    let prestigeAdvance := active.foldl (fun acc pr =>
+      if resolvedIsPrestige pr then acc + prestigeCastingAdvanceForTarget pr.classId pr.levels track else acc) 0
     let statBacked :=
       match castingAbilityForClassWithArchetypes cl archs with
       | none => true
@@ -441,7 +485,7 @@ def spellCastClaimLegalInBuildWithAbilities
     (c.classId == "" || cl.classId == c.classId) &&
     maxSpellLevelForClass cl.classId > 0 &&
     c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
-    c.effectiveCasterLevel ≤ cl.levels + prestigeLvls &&
+    c.effectiveCasterLevel ≤ cl.levels + prestigeAdvance &&
     c.requiredCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
     c.effectiveCasterLevel ≥ minUnlockClForSpellLevel cl.classId c.spellLevel &&
     statBacked
@@ -481,14 +525,32 @@ def escalateFatigue : FatigueLevel → FatigueLevel → FatigueLevel
 def isDeniedDexToAC (flatFooted blinded pinned helpless hasUncannyDodge : Bool) : Bool :=
   blinded || pinned || helpless || (flatFooted && !hasUncannyDodge)
 
-/-- Round-7 hardening (R7-01 #2): Cohort claim certified directly inside `BuildCertificate`. -/
+/-- Round-7/Round-8 hardening (R7-01 #2, R8-05 #5): Cohort + Table 7-5 followers certified directly inside `BuildCertificate`. -/
 structure CohortClaimData where
   cohortLevel : Nat
   leadershipScore : Option Nat := none
   hasLeadershipFeat : Bool := true
+  followerCounts : List Nat := []
   deriving Repr, DecidableEq
 
-/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..7 hardened whole-build certificate
+/-- Round-8 hardening (R8-05 #2): Familiar HP (half master max HP) & skill sharing certified inside `BuildCertificate`. -/
+structure FamiliarCertClaim where
+  masterMaxHp : Nat
+  claimedFamiliarHp : Nat
+  familiarOwnRanks : Nat
+  masterRanks : Nat
+  claimedSkillRanks : Nat
+  deriving Repr, DecidableEq
+
+/-- Round-8 hardening (R8-08 #5): Monk AC Bonus conditions (unarmored, unshielded, light load) certified inside `BuildCertificate`. -/
+structure MonkAcCertClaim where
+  claimsMonkAcBonus : Bool
+  isArmored : Bool
+  usesShield : Bool
+  isLightLoad : Bool
+  deriving Repr, DecidableEq
+
+/-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..8 hardened whole-build certificate
     verified directly by Lean 4's kernel. -/
 structure BuildCertificate where
   alignment : Alignment
@@ -512,12 +574,15 @@ structure BuildCertificate where
   simulacrumClaim : Option SimulacrumCertClaim := none
   alchemicalAllocationUses : Nat := 0
   cohortClaim : Option CohortClaimData := none
+  familiarClaim : Option FamiliarCertClaim := none
+  monkAcClaim : Option MonkAcCertClaim := none
   maxSkillRanks : Option Nat := none
   totalGoldSpent : Nat
   wblCap : Nat
   wblOverrideAllowed : Bool := false
   useFractionalBonuses : Bool := false
   baseAbilities : List (String × Nat) := []
+  gearAbilities : List (String × Nat) := []
   inherentBonuses : List (String × Nat) := []
   skillRanks : List (String × Nat) := []
   itemCosts : List Int := []
@@ -657,6 +722,32 @@ def certLeadershipTableMaxCohortLevel (leadershipScore : Nat) : Nat :=
   | 10 | 11 => 7 | 12 => 8 | 13 => 9 | 14 | 15 => 10 | 16 => 11 | 17 | 18 => 12
   | 19 => 13 | 20 => 14 | 21 | 22 => 15 | 23 => 16 | _ => 17
 
+/-- Round-8 hardening (R8-05 #5): Exact 25-row CRB Table 7-5 Leadership follower counts `[f1..f6]`. -/
+def certLeadershipTableMaxFollowers (leadershipScore : Nat) : List Nat :=
+  match leadershipScore with
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 => [0, 0, 0, 0, 0, 0]
+  | 10 => [5, 0, 0, 0, 0, 0]
+  | 11 => [6, 0, 0, 0, 0, 0]
+  | 12 => [8, 0, 0, 0, 0, 0]
+  | 13 => [10, 1, 0, 0, 0, 0]
+  | 14 => [15, 1, 0, 0, 0, 0]
+  | 15 => [20, 2, 1, 0, 0, 0]
+  | 16 => [25, 2, 1, 0, 0, 0]
+  | 17 => [30, 3, 1, 1, 0, 0]
+  | 18 => [35, 3, 1, 1, 0, 0]
+  | 19 => [40, 4, 2, 1, 1, 0]
+  | 20 => [50, 5, 3, 2, 1, 0]
+  | 21 => [60, 6, 3, 2, 1, 1]
+  | 22 => [75, 7, 4, 2, 2, 1]
+  | 23 => [90, 9, 5, 3, 2, 1]
+  | 24 => [110, 11, 6, 3, 2, 1]
+  | _ => [135, 13, 7, 4, 2, 2]
+
+def listNatLePairwise : List Nat → List Nat → Bool
+  | [], [] => true
+  | x :: xs, y :: ys => (x ≤ y) && listNatLePairwise xs ys
+  | _, _ => false
+
 def certCohortClaimLegal (totalLvl : Nat) (cc : CohortClaimData) : Bool :=
   cc.hasLeadershipFeat &&
   totalLvl ≥ 7 &&
@@ -665,7 +756,32 @@ def certCohortClaimLegal (totalLvl : Nat) (cc : CohortClaimData) : Bool :=
   let maxCap := match cc.leadershipScore with
     | none => maxByLvl
     | some ls => min maxByLvl (certLeadershipTableMaxCohortLevel ls)
-  cc.cohortLevel ≤ maxCap
+  let followersOk :=
+    if cc.followerCounts.isEmpty then true
+    else match cc.leadershipScore with
+      | none => false
+      | some ls => listNatLePairwise cc.followerCounts (certLeadershipTableMaxFollowers ls)
+  (cc.cohortLevel ≤ maxCap) && followersOk
+
+/-- Round-8 hardening (R8-05 #2): Certificate-level familiar HP & skill-rank verification (CRB p. 82). -/
+def certFamiliarClaimLegal (fc : FamiliarCertClaim) : Bool :=
+  fc.claimedFamiliarHp ≤ fc.masterMaxHp / 2 &&
+  fc.claimedSkillRanks ≤ max fc.familiarOwnRanks fc.masterRanks
+
+/-- Round-8 hardening (R8-08 #5): Certificate-level Monk AC Bonus verification (CRB p. 57). -/
+def certMonkAcClaimLegal (classes : List ClassLevelEntry) (mc : MonkAcCertClaim) : Bool :=
+  if !mc.claimsMonkAcBonus then true
+  else
+    let hasMonk := classes.any (fun c =>
+      c.levels > 0 && (c.classId == "class:monk" || c.classId == "class:unchained_monk"))
+    hasMonk && !mc.isArmored && !mc.usesShield && mc.isLightLoad
+
+/-- Round-8 hardening (R8-08 #4): Combine base ability scores with paid gear enhancement bonuses (`<= 6`)
+    for feat-prerequisite qualification inside `BuildCertificate`. -/
+def mergeBaseAndGearAbilities (baseAbilities gearAbilities : List (String × Nat)) : List (String × Nat) :=
+  if gearAbilities.isEmpty then baseAbilities
+  else
+    baseAbilities.map (fun (k, v) => (k, v + lookupInherentZero gearAbilities k))
 
 /-- Round-7 (R7-01 #5, R7-09 #3): Non-empty `classProgression` must match BOTH total length AND every class's level count. -/
 def certClassProgressionConsistent (classes : List ClassLevelEntry) (prog : List String) (totalLvl : Nat) : Bool :=
@@ -685,6 +801,7 @@ def buildCertificateLegalWithSchedule
   let preHd := derivedNonPrestigeHitDice b.classLevels
   let abilityAt := fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4
   let hasNamedPrestigeEntries := b.prestigeEntries.any (fun pe => pe.classId != "")
+  let effectiveFeatAbilities := mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities
   (1 ≤ totalLvl && totalLvl ≤ 20) &&
   noDupList (activeClasses.map (·.classId)) &&
   activeClasses.all (fun c => (lookupClassCatalog c.classId).isSome) &&
@@ -695,6 +812,7 @@ def buildCertificateLegalWithSchedule
   archetypeListLegal b.archetypes &&
   b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
   b.baseAbilities.all (fun (_, v) => 3 ≤ v && v ≤ 25) &&
+  b.gearAbilities.all (fun (_, v) => v ≤ 6) &&
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
   b.skillRanks.all (fun (_, r) => r ≤ totalLvl) &&
   (match b.maxSkillRanks with | none => true | some cap => (b.skillRanks.foldl (fun acc p => acc + p.2) 0) ≤ cap) &&
@@ -704,7 +822,7 @@ def buildCertificateLegalWithSchedule
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
     abilityAt
     (fun k => slotBudgetAt b.classLevels b.raceBonusFeats totalLvl k b.archetypes)
-    b.baseAbilities
+    effectiveFeatAbilities
     b.scheduledFeats &&
   b.scheduledFeats.all (fun f => f.takenLevel ≤ totalLvl) &&
   traitsLegalWithDrawbacks b.drawbacks b.traits &&
@@ -720,6 +838,8 @@ def buildCertificateLegalWithSchedule
   (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
   certAlchemicalAllocationLegal b.classLevels b.baseAbilities b.inherentBonuses totalLvl b.alchemicalAllocationUses &&
   (match b.cohortClaim with | none => true | some cc => certCohortClaimLegal totalLvl cc) &&
+  (match b.familiarClaim with | none => true | some fc => certFamiliarClaimLegal fc) &&
+  (match b.monkAcClaim with | none => true | some mc => certMonkAcClaimLegal b.classLevels mc) &&
   (b.wblOverrideAllowed || b.wblCap ≤ wblCapForLevel totalLvl) &&
   (b.totalGoldSpent ≤ b.wblCap)
 
@@ -980,33 +1100,33 @@ private theorem buildCertificateLegalWithSchedule_false_of_schedule_false
       (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
       (fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4)
       (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes)
-      b.baseAbilities
+      (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities)
       b.scheduledFeats = false) :
     buildCertificateLegalWithSchedule scheduleOk b = false := by
   unfold buildCertificateLegalWithSchedule
   simp only [hsched, Bool.and_false, Bool.false_and]
 
-/-- T46_DIFF_DEX10_DODGE_FIGHTER: Any `BuildCertificate` with non-empty `baseAbilities` and a
-    scheduled feat whose `requiredAbilities` entry fails `lookupAbility + takenLevel / 4 >= reqVal` is rejected. -/
+/-- T46_DIFF_DEX10_DODGE_FIGHTER: Any `BuildCertificate` with non-empty effective (base+gear) abilities
+    and a scheduled feat whose `requiredAbilities` entry fails `lookupAbility + takenLevel / 4 >= reqVal` is rejected. -/
 theorem feat_ability_prereq_unmet_rejected
     (b : BuildCertificate) (f : ScheduledFeat) (ab : String) (reqVal : Nat)
-    (hne : b.baseAbilities ≠ [])
+    (hne : mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities ≠ [])
     (hf : f ∈ b.scheduledFeats)
     (hreq : (ab, reqVal) ∈ f.requiredAbilities)
-    (hlow : lookupAbility b.baseAbilities ab + f.takenLevel / 4 < reqVal) :
+    (hlow : lookupAbility (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) ab + f.takenLevel / 4 < reqVal) :
     buildCertificateLegal b = false := by
-  have hpr : featAbilityPrereqsMet b.baseAbilities f.takenLevel f.requiredAbilities = false :=
-    feat_ability_prereqs_reject_low_stat b.baseAbilities f.takenLevel f.requiredAbilities ab reqVal hne hreq hlow
+  have hpr : featAbilityPrereqsMet (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) f.takenLevel f.requiredAbilities = false :=
+    feat_ability_prereqs_reject_low_stat (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) f.takenLevel f.requiredAbilities ab reqVal hne hreq hlow
   unfold buildCertificateLegal
   cases hb : b.useElephantInTheRoom
   · simp only [Bool.false_eq_true, ↓reduceIte]
     apply buildCertificateLegalWithSchedule_false_of_schedule_false
     unfold featScheduleLegalWithAbilities
-    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ b.baseAbilities b.scheduledFeats f hf hpr
+    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) b.scheduledFeats f hf hpr
   · simp only [↓reduceIte]
     apply buildCertificateLegalWithSchedule_false_of_schedule_false
     unfold featScheduleLegalEitR
-    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ b.baseAbilities b.scheduledFeats f hf hpr
+    exact feat_schedule_policy_rejects_low_stat _ _ _ _ _ (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) b.scheduledFeats f hf hpr
 
 /-! ### EitR 2021 Non-Interference & Whole-Certificate Theorems (Zero `sorry`) -/
 
@@ -1028,7 +1148,7 @@ theorem eitr_rejects_all_19_removed_feats
   unfold buildCertificateLegal
   simp only [heitr, ↓reduceIte]
   apply buildCertificateLegalWithSchedule_false_of_schedule_false
-  exact eitr_schedule_rejects_removed_feat _ _ _ b.baseAbilities b.scheduledFeats f hf hrem
+  exact eitr_schedule_rejects_removed_feat _ _ _ (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities) b.scheduledFeats f hf hrem
 
 /-- Canonical Fighter 4 build taking `Dodge` at L1 and `Spring Attack` (requiring `Dodge` and `Mobility`)
     at L4 without taking `Mobility`. -/
@@ -1440,6 +1560,118 @@ theorem certificate_enforces_total_skill_rank_budget :
         archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
         prestigeEntries := [], skillRanks := [("Climb", 1), ("Swim", 1), ("Perception", 1)],
         maxSkillRanks := some 3, totalGoldSpent := 0, wblCap := 1000 } = true := by
+  decide
+
+/-- Round-8 soundness (R8-06 #1): Non-casting prestige classes (Assassin) never advance Wizard CL,
+    Eldritch Knight skips level 1 casting, and Arcane Trickster never advances divine Cleric CL. -/
+theorem prestige_noncasting_assassin_never_advances_wizard_cl :
+    spellCastClaimLegalInBuildWithAbilities
+      [{ classId := "class:wizard", className := "Wizard", levels := 1 },
+       { classId := "class:assassin", className := "Assassin", levels := 9 }]
+      [] [("int", 20)] [] 10
+      { classId := "class:wizard", spellId := "spell:fireball", spellLevel := 3, castingStat := 20, effectiveCasterLevel := 10, requiredCasterLevel := 5 } = false ∧
+    spellCastClaimLegalInBuildWithAbilities
+      [{ classId := "class:wizard", className := "Wizard", levels := 5 },
+       { classId := "class:eldritch_knight", className := "Eldritch Knight", levels := 2 }]
+      [] [("int", 20)] [] 7
+      { classId := "class:wizard", spellId := "spell:dimension_door", spellLevel := 4, castingStat := 20, effectiveCasterLevel := 7, requiredCasterLevel := 7 } = false ∧
+    spellCastClaimLegalInBuildWithAbilities
+      [{ classId := "class:wizard", className := "Wizard", levels := 5 },
+       { classId := "class:eldritch_knight", className := "Eldritch Knight", levels := 2 }]
+      [] [("int", 20)] [] 7
+      { classId := "class:wizard", spellId := "spell:fireball", spellLevel := 3, castingStat := 20, effectiveCasterLevel := 6, requiredCasterLevel := 5 } = true ∧
+    spellCastClaimLegalInBuildWithAbilities
+      [{ classId := "class:cleric", className := "Cleric", levels := 5 },
+       { classId := "class:arcane_trickster", className := "Arcane Trickster", levels := 5 }]
+      [] [("wis", 20)] [] 10
+      { classId := "class:cleric", spellId := "spell:heal", spellLevel := 6, castingStat := 20, effectiveCasterLevel := 10, requiredCasterLevel := 11 } = false := by
+  decide
+
+/-- Round-8 soundness (R8-05 #5): `BuildCertificate` enforces exact CRB Table 7-5 follower counts `[f1..f6]`. -/
+theorem certificate_enforces_leadership_table_7_5_followers :
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 15 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        cohortClaim := some { cohortLevel := 10, leadershipScore := some 15, hasLeadershipFeat := true, followerCounts := [21, 2, 1, 0, 0, 0] },
+        totalGoldSpent := 0, wblCap := 240000 } = false ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 15 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        cohortClaim := some { cohortLevel := 10, leadershipScore := some 15, hasLeadershipFeat := true, followerCounts := [20, 2, 1, 0, 0, 0] },
+        totalGoldSpent := 0, wblCap := 240000 } = true ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 20 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        cohortClaim := some { cohortLevel := 17, leadershipScore := some 25, hasLeadershipFeat := true, followerCounts := [135, 13, 7, 4, 2, 2] },
+        totalGoldSpent := 0, wblCap := 880000 } = true := by
+  decide
+
+/-- Round-8 soundness (R8-05 #2): `BuildCertificate` enforces familiar HP (`<= master/2`) and non-summed skills. -/
+theorem certificate_enforces_familiar_hp_and_skills :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 10 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        familiarClaim := some { masterMaxHp := 60, claimedFamiliarHp := 31, familiarOwnRanks := 2, masterRanks := 10, claimedSkillRanks := 10 },
+        totalGoldSpent := 0, wblCap := 62000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 10 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        familiarClaim := some { masterMaxHp := 60, claimedFamiliarHp := 30, familiarOwnRanks := 2, masterRanks := 10, claimedSkillRanks := 12 },
+        totalGoldSpent := 0, wblCap := 62000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 10 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        familiarClaim := some { masterMaxHp := 60, claimedFamiliarHp := 30, familiarOwnRanks := 2, masterRanks := 10, claimedSkillRanks := 10 },
+        totalGoldSpent := 0, wblCap := 62000 } = true := by
+  decide
+
+/-- Round-8 soundness (R8-08 #5): `BuildCertificate` enforces Monk AC Bonus requires unarmored, unshielded, light load. -/
+theorem certificate_enforces_monk_ac_unarmored_unshielded_light :
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:monk", className := "Monk", levels := 5 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        monkAcClaim := some { claimsMonkAcBonus := true, isArmored := true, usesShield := false, isLightLoad := true },
+        totalGoldSpent := 0, wblCap := 10500 } = false ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := [{ classId := "class:monk", className := "Monk", levels := 5 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [],
+        monkAcClaim := some { claimsMonkAcBonus := true, isArmored := false, usesShield := false, isLightLoad := true },
+        totalGoldSpent := 0, wblCap := 10500 } = true := by
+  decide
+
+/-- Round-8 soundness (R8-08 #4): `BuildCertificate` allows bounded paid gear bonuses (`<= +6`) to meet
+    feat ability prerequisites while rejecting forged gear bonuses `> +6`. -/
+theorem certificate_gear_ability_enables_feat_prereq :
+    let itwf : ScheduledFeat :=
+      { id := "feat:improved_twf", takenLevel := 8, selectionOrder := 1, requiredBab := 6, requiredAbilities := [("dex", 17)] }
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], scheduledFeats := [itwf], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("dex", 13)], gearAbilities := [("dex", 2)],
+        totalGoldSpent := 4000, wblCap := 33000 } = true ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:fighter", className := "Fighter", levels := 8 }]
+        archetypes := [], requiredFeatures := [], scheduledFeats := [itwf], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("dex", 13)], gearAbilities := [("dex", 8)],
+        totalGoldSpent := 4000, wblCap := 33000 } = false := by
   decide
 
 end PF1e

@@ -177,10 +177,27 @@ theorem kineticist_gather_power_infusion_net_burn_floor
 def internalBufferCap (kinLvl : Nat) : Nat :=
   (if kinLvl ≥ 6 then 1 else 0) + (if kinLvl ≥ 11 then 1 else 0) + (if kinLvl ≥ 16 then 1 else 0)
 
-/-- Round-1 hardening (OA pp. 11-12): Supercharge (`+1` Gather Power reduction at kineticist L11+). -/
+/-- Round-1 & Round-8 hardening (R8-10 #1, OA p. 10 Supercharge): At kineticist L11+,
+    Gather Power reduces burn by 2 (move), 3 (full-round), or 5 (full-round + move = 3 + 2). -/
 def gatherPowerReductionWithSupercharge (kinLvl : Nat) (mode : GatherMode) (hasBothHandsFree : Bool) : Nat :=
-  let base := gatherPowerMaxReduction mode hasBothHandsFree
-  if base > 0 && kinLvl ≥ 11 then base + 1 else base
+  if !hasBothHandsFree then 0
+  else if kinLvl ≥ 11 then
+    match mode with
+    | .none => 0
+    | .move => 2
+    | .fullRound => 3
+    | .fullPlusMove => 5
+  else gatherPowerMaxReduction mode true
+
+theorem supercharge_level_11_exact_reduction_verified :
+    gatherPowerReductionWithSupercharge 10 .move true = 1 ∧
+    gatherPowerReductionWithSupercharge 10 .fullRound true = 2 ∧
+    gatherPowerReductionWithSupercharge 10 .fullPlusMove true = 3 ∧
+    gatherPowerReductionWithSupercharge 11 .move true = 2 ∧
+    gatherPowerReductionWithSupercharge 11 .fullRound true = 3 ∧
+    gatherPowerReductionWithSupercharge 11 .fullPlusMove true = 5 ∧
+    gatherPowerReductionWithSupercharge 11 .fullPlusMove false = 0 := by
+  decide
 
 /-- Round-1 hardening (OA pp. 11-12): Full kineticist turn state enforcing signed daily burn cap,
     Internal Buffer cap, and Gather Power free-hands requirement. -/
