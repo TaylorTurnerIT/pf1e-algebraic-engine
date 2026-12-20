@@ -60,7 +60,7 @@ These rules govern all formal verification, combat modeling, build discovery, an
   PYTHONPATH=. .venv/bin/python <script_or_test.py>
   ```
 - Before committing prover, simulator, or discovery-engine changes, verify:
-  1. All 10 test suites in `tests/test_*.py` pass.
+  1. All 19 test suites in `tests/test_*.py` pass.
   2. `pf1_sys/z3_legality_prover.py` self-test passes (`20/20` legal Z3+Lean, `135/135` traps, `14/14` EitR).
   3. `pf1_sys/build_inventory.py --verify-all` passes (`10/10` builds).
 - Keep multi-megabyte raw CEGAR search archives gitignored under `out/cegar_batches/`, and store compact, git-tracked summary reports under `out/`.
