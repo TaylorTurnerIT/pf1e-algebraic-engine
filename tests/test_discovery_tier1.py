@@ -3396,6 +3396,164 @@ def test_round10_luna_hardening_traps_and_boundaries():
     assert neg_raised, "evaluate_shadow_cast must reject negative metamagic_reducer"
 
 
+def test_non_ordinal_spellcasting_prereq_seal() -> None:
+    """Verify generalized non-ordinal spellcasting prereqs (Shape 3b: A_FEAT_04, Paizo FAQ 2013)."""
+    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+
+    cat = PF1Catalog()
+    traps = [
+        (
+            "Alchemist5_ArcaneStrike_Trap",
+            BuildSpec(
+                "Trap_Alch5_AS", 5, {"class:alchemist": 5},
+                class_progression=["class:alchemist"] * 5,
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 5},
+                base_abilities={"str": 12, "dex": 14, "con": 12, "int": 16, "wis": 10, "cha": 10},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "Fighter1_ArcaneStrike_Trap",
+            BuildSpec(
+                "Trap_Ftr1_AS", 1, {"class:fighter": 1},
+                class_progression=["class:fighter"],
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 1},
+                base_abilities={"str": 16, "dex": 14, "con": 12, "int": 10, "wis": 10, "cha": 10},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "Cleric1_ArcaneStrike_Trap",
+            BuildSpec(
+                "Trap_Clr1_AS", 1, {"class:cleric": 1},
+                class_progression=["class:cleric"],
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 1},
+                base_abilities={"str": 12, "dex": 12, "con": 12, "int": 10, "wis": 16, "cha": 10},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "SlaOnly_ArcaneStrike_Trap",
+            BuildSpec(
+                "Trap_Sla_AS", 1, {"class:fighter": 1},
+                class_progression=["class:fighter"],
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 1},
+                sla_only_spell_level=3,
+                base_abilities={"str": 14, "dex": 14, "con": 12, "int": 10, "wis": 10, "cha": 12},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "Bloodrager3_ArcaneStrike_Trap",
+            BuildSpec(
+                "Trap_Br3_AS", 3, {"class:bloodrager": 3},
+                class_progression=["class:bloodrager"] * 3,
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 3},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 14},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "Fighter10_DivineInterference_Trap",
+            BuildSpec(
+                "Trap_Ftr10_DI", 10, {"class:fighter": 10},
+                class_progression=["class:fighter"] * 10,
+                feats=["Divine Interference"],
+                pinned_feat_levels={"Divine Interference": 9},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 12, "cha": 10},
+            ),
+            "A_FEAT_04",
+        ),
+        (
+            "Fighter1_SpiritSense_NoPsychic_Trap",
+            BuildSpec(
+                "Trap_Ftr1_SS", 1, {"class:fighter": 1},
+                class_progression=["class:fighter"],
+                feats=["Spirit Sense"],
+                pinned_feat_levels={"Spirit Sense": 1},
+                base_abilities={"str": 14, "dex": 14, "con": 12, "int": 10, "wis": 12, "cha": 10},
+            ),
+            "A_FEAT_04",
+        ),
+    ]
+    for label, spec, expected_ax in traps:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        ax_ids = {e["axiom_id"] for e in (res.get("unsat_core") or [])}
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected PROVEN_ILLEGAL_UNSAT, got {res['status']}"
+        assert expected_ax in ax_ids, f"{label}: expected {expected_ax} in unsat_core, got {sorted(ax_ids)}"
+
+    legals = [
+        (
+            "Wizard1_ArcaneStrike_Legal",
+            BuildSpec(
+                "Legal_Wiz1_AS", 1, {"class:wizard": 1},
+                class_progression=["class:wizard"],
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 1},
+                base_abilities={"str": 10, "dex": 14, "con": 12, "int": 16, "wis": 10, "cha": 10},
+            ),
+        ),
+        (
+            "Sorcerer1_ArcaneStrike_Legal",
+            BuildSpec(
+                "Legal_Sor1_AS", 1, {"class:sorcerer": 1},
+                class_progression=["class:sorcerer"],
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 1},
+                base_abilities={"str": 10, "dex": 14, "con": 12, "int": 10, "wis": 10, "cha": 16},
+            ),
+        ),
+        (
+            "Bloodrager5_ArcaneStrike_Legal",
+            BuildSpec(
+                "Legal_Br5_AS", 5, {"class:bloodrager": 5},
+                class_progression=["class:bloodrager"] * 5,
+                feats=["Arcane Strike"],
+                pinned_feat_levels={"Arcane Strike": 5},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 14},
+            ),
+        ),
+        (
+            "Cleric1_WarriorPriest_Legal",
+            BuildSpec(
+                "Legal_Clr1_WP", 1, {"class:cleric": 1},
+                class_progression=["class:cleric"],
+                feats=["Warrior Priest"],
+                pinned_feat_levels={"Warrior Priest": 1},
+                base_abilities={"str": 14, "dex": 10, "con": 12, "int": 10, "wis": 16, "cha": 12},
+            ),
+        ),
+        (
+            "Psychic1_SpiritSense_Legal",
+            BuildSpec(
+                "Legal_Psy1_SS", 1, {"class:psychic": 1},
+                class_progression=["class:psychic"],
+                feats=["Spirit Sense"],
+                pinned_feat_levels={"Spirit Sense": 1},
+                base_abilities={"str": 10, "dex": 12, "con": 12, "int": 16, "wis": 12, "cha": 10},
+            ),
+        ),
+        (
+            "HumanFighter1_PsychicSensitivity_SpiritSense_Legal",
+            BuildSpec(
+                "Legal_Ftr1_PS_SS", 1, {"class:fighter": 1},
+                class_progression=["class:fighter"],
+                race="Human",
+                feats=["Psychic Sensitivity", "Spirit Sense"],
+                base_abilities={"str": 14, "dex": 14, "con": 12, "int": 10, "wis": 12, "cha": 10},
+            ),
+        ),
+    ]
+    for label, spec in legals:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -3416,6 +3574,7 @@ if __name__ == "__main__":
         ("test_round8_luna_hardening_traps_and_boundaries", test_round8_luna_hardening_traps_and_boundaries),
         ("test_round9_luna_hardening_traps_and_boundaries", test_round9_luna_hardening_traps_and_boundaries),
         ("test_round10_luna_hardening_traps_and_boundaries", test_round10_luna_hardening_traps_and_boundaries),
+        ("test_non_ordinal_spellcasting_prereq_seal", test_non_ordinal_spellcasting_prereq_seal),
     ]
     for name, fn in tests:
         fn()

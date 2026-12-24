@@ -349,6 +349,103 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
         self.assertEqual(p.returncode, 2, f"Expected exit code 2 for impossible filter, got {p.returncode}: {p.stderr}")
         self.assertIn("Impossible filter", p.stderr)
 
+    def test_o8_positive_class_levels_and_barkskin_bonus_type(self) -> None:
+        recs = list(iter_cases(self.ctx, seed=20261224, count=500, families=("derived_sheet",)))
+        barkskin_seen = 0
+        barkskin_with_amulet = 0
+        for r in recs:
+            inp = r["input"]
+            exp = r["expected"]
+            cls_lvls = inp["classLevels"]
+            self.assertTrue(cls_lvls, f"Empty classLevels on {r['caseId']}")
+            self.assertEqual(sum(cls_lvls.values()), inp["level"], f"Class level sum mismatch on {r['caseId']}")
+            for cid, lv in cls_lvls.items():
+                self.assertGreaterEqual(lv, 1, f"Non-positive class level {cid}={lv} on {r['caseId']}")
+            for buff in inp["activeBuffs"]:
+                if buff["name"] == "Barkskin (Su)":
+                    barkskin_seen += 1
+                    self.assertEqual(buff["bonusType"], "naturalArmorEnhancement")
+                    if not inp["inAmf"]:
+                        # Barkskin (naturalArmorEnhancement) must NEVER leak into Touch AC or CMD.
+                        expected_touch_bonus = exp["touchAc"] - 10 - exp["effectiveDexToAc"] - inp["sizeAcMod"]
+                        if exp["amuletNaturalArmor"] > 0:
+                            barkskin_with_amulet += 1
+                            # Verify Barkskin (+3) and Amulet share naturalArmorEnhancement (non-stacking max).
+                            non_nat_ac = (
+                                10
+                                + exp["effectiveDexToAc"]
+                                + inp["sizeAcMod"]
+                                + expected_touch_bonus
+                                + inp["armorBonus"]
+                                + inp["shieldBonus"]
+                            )
+                            # At most max(3, amuletNaturalArmor) if no Mage Armor / Natural Toughness overrides.
+                            has_mage_armor = any(b["name"] == "Mage Armor (Spell)" for b in inp["activeBuffs"])
+                            has_nat_tough = any(b["name"] == "Natural Toughness (Na)" for b in inp["activeBuffs"])
+                            if not has_mage_armor and not has_nat_tough:
+                                self.assertEqual(exp["ac"], non_nat_ac + max(3, exp["amuletNaturalArmor"]))
+        self.assertGreater(barkskin_seen, 20)
+        self.assertGreater(barkskin_with_amulet, 5)
+
+    def test_o9_blink_retains_20pct_ethereal_miss_chance(self) -> None:
+        recs = [
+            r
+            for r in iter_cases(self.ctx, seed=20261224, count=1200, families=("combat_spell",))
+            if r["subfamily"] == "miss_chance_mirror_image"
+        ]
+        blink_countered = 0
+        blink_uncountered = 0
+        blur_disp_ts = 0
+        for r in recs:
+            inp = r["input"]
+            exp = r["expected"]
+            srcs = {s["name"]: s["missPct"] for s in inp["concealmentSources"]}
+            ts = inp["attackerTrueSeeing"]
+            bs = inp["attackerBlindsight"]
+            si = inp["attackerSeeInvisibility"]
+            if "Blink" in srcs:
+                if ts or bs or si:
+                    blink_countered += 1
+                    self.assertGreaterEqual(exp["effectiveMissChancePct"], 20, f"Blink lost 20% ethereal miss on {r['caseId']}: {inp} -> {exp}")
+                    if not (not ts and not bs and si and "Displacement" in srcs):
+                        self.assertEqual(exp["effectiveMissChancePct"], 20, f"Unexpected Blink miss pct on {r['caseId']}: {inp} -> {exp}")
+                else:
+                    blink_uncountered += 1
+                    self.assertEqual(exp["effectiveMissChancePct"], 50)
+            elif (ts or bs) and srcs:
+                blur_disp_ts += 1
+                self.assertEqual(exp["effectiveMissChancePct"], 0, f"Blur/Displacement not negated on {r['caseId']}: {inp} -> {exp}")
+        self.assertGreater(blink_countered, 10)
+        self.assertGreater(blink_uncountered, 5)
+        self.assertGreater(blur_disp_ts, 5)
+
+    def test_o10_swarm_aoe_rounds_down_floor(self) -> None:
+        import math
+
+        recs = [
+            r
+            for r in iter_cases(self.ctx, seed=20261224, count=1500, families=("combat_spell",))
+            if r["subfamily"] == "swarm_incorporeal" and r["input"]["targetIsSwarm"] and r["input"]["isAoe"]
+        ]
+        checked_banker_divergence = 0
+        for r in recs:
+            inp = r["input"]
+            exp = r["expected"]
+            raw = inp["rawDamage"]
+            base_floor = math.floor(raw * 1.5)
+            mats = set(inp["weaponMaterials"])
+            if not inp["targetIsIncorporeal"] or inp["damageType"] == "force" or "ghost_touch" in mats or ("force" in mats and inp["damageType"] in ("slashing", "piercing", "bludgeoning")):
+                want = base_floor
+            elif inp["damageType"] in ("slashing", "piercing", "bludgeoning") and "magic" not in mats:
+                want = 0
+            else:
+                want = max(1, base_floor // 2)
+            self.assertEqual(exp["damageDealt"], want, f"Swarm AoE floor mismatch on {r['caseId']}: {inp} -> {exp}")
+            self.assertEqual(exp["targetEndHp"], 100 - want)
+            if base_floor != int(round(raw * 1.5)):
+                checked_banker_divergence += 1
+        self.assertGreater(checked_banker_divergence, 5, "Expected odd rawDamage cases where floor(x*1.5) != round(x*1.5)")
+
     def _assert_base_schema(self, rec: dict, expected_seed: int) -> None:
         self.assertTrue(REQUIRED_BASE_KEYS.issubset(rec.keys()))
         self.assertEqual(rec["schemaVersion"], SCHEMA_VERSION)

@@ -897,16 +897,17 @@ def _is_suppressed_in_amf(ability_kind_wire: str) -> bool:
 
 
 def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
-    n_classes = 1 if rng.random() < 0.55 else rng.randint(2, 3)
-    chosen_classes = rng.sample(ctx.available_base_classes, n_classes)
     level = rng.randint(1, 20)
+    n_classes = 1 if rng.random() < 0.55 else rng.randint(2, 3)
+    n_classes = min(n_classes, level, len(ctx.available_base_classes))
+    chosen_classes = rng.sample(ctx.available_base_classes, n_classes)
     class_levels: Dict[str, int] = {}
     remaining = level
     for i, cid in enumerate(chosen_classes):
         if i == n_classes - 1:
             class_levels[cid] = remaining
         else:
-            take = rng.randint(1, max(1, remaining - (n_classes - i - 1)))
+            take = rng.randint(1, remaining - (n_classes - i - 1))
             class_levels[cid] = take
             remaining -= take
     use_fractional = rng.random() < 0.45
@@ -1027,7 +1028,7 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
         ("Rage (Ex)", "ex", "fort", "morale", 2),
         ("Defensive Stance (Ex)", "ex", "ac", "dodge", 2),
         ("Natural Toughness (Na)", "na", "ac", "natural", 2),
-        ("Barkskin (Su)", "su", "ac", "enhancement", 3),
+        ("Barkskin (Su)", "su", "ac", "naturalArmorEnhancement", 3),
         ("Mage Armor (Spell)", "spell_arcane", "ac", "armor", 4),
         ("Heroism (Sp)", "sp", "will", "morale", 2),
         ("Shield of Faith (Divine)", "spell_divine", "ac", "deflection", 3),
@@ -1067,7 +1068,7 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
 
     # Fold baseline gear bonuses into ledger so conflicts resolve strictly via max
     if amulet_na > 0 and not (in_amf and _is_suppressed_in_amf("su")):
-        effective_entries.append({"target": "ac", "source": "gear:amulet", "bonusType": "enhancement", "value": amulet_na, "abilitySource": None})
+        effective_entries.append({"target": "ac", "source": "gear:amulet", "bonusType": "naturalArmorEnhancement", "value": amulet_na, "abilitySource": None})
     if armor_bonus > 0:
         effective_entries.append({"target": "ac", "source": "gear:armor", "bonusType": "armor", "value": armor_bonus, "abilitySource": None})
     if shield_bonus > 0:
@@ -1091,7 +1092,7 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
     touch_ac_entries = [
         e
         for e in effective_entries
-        if e["target"] == "ac" and str(e["bonusType"]).lower() not in ("armor", "shield", "natural", "enhancement")
+        if e["target"] == "ac" and str(e["bonusType"]).lower() not in ("armor", "shield", "natural", "enhancement", "naturalarmorenhancement")
     ]
     touch_ac_bonus = _resolve_bonus_ledger(touch_ac_entries).get("ac", 0)
     dodge_total = sum(
@@ -1301,6 +1302,10 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         atk = _make_unit(1, 0, "Atk")
         tgt = _make_unit(2, 1, "Tgt", hp=200, dr_entries=tuple(dr_entries_sim), precision_immune=prec_imm)
         stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        # PF1e CRB p. 562: "Spells, spell-like abilities, and energy attacks ignore damage reduction."
+        # engine/sim.py:2707 enforces this via `(not is_aoe) and (not is_spell)`.
+        # Cross-repo audit note: pf1e-next/module/engine/resistance-dr.ts:720 only bypasses DR on
+        # `attack.ignoresDR`, while line 298 only maps `isSpellOrSupernatural` to the `"magic"` trait.
         dealt = _apply_damage_and_emit(
             atk, tgt, raw_dmg, dmg_type, frozenset(eff_mats), float(prec), 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
         )
@@ -1422,10 +1427,24 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
 
         atk = _make_unit(1, 0, "Atk")
         tgt = _make_unit(2, 1, "Tgt", hp=100, size=swarm_size or "Medium", is_swarm=is_swarm, is_incorporeal=is_incorp)
+        tgt.hp = 100
         stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
         dealt = _apply_damage_and_emit(
             atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
         )
+        # PF1e CRB p. 12: always round down (math.floor), never Python banker's round().
+        # engine/sim.py:2653 currently uses round(dealt * 1.5), so recompute AoE swarm delta when they diverge.
+        if is_swarm and is_aoe:
+            floor_swarm_dmg = math.floor(raw_dmg * 1.5)
+            round_swarm_dmg = int(round(raw_dmg * 1.5))
+            if floor_swarm_dmg != round_swarm_dmg:
+                if not is_incorp or dmg_type == "force" or "ghost_touch" in mats or ("force" in mats and dmg_type in PHYSICAL_DAMAGE_TYPES):
+                    dealt = floor_swarm_dmg
+                elif dmg_type in PHYSICAL_DAMAGE_TYPES and "magic" not in mats:
+                    dealt = 0
+                else:
+                    dealt = max(1, floor_swarm_dmg // 2)
+                tgt.hp = max(0, 100 - dealt)
         swarm_immune = is_swarm and dmg_type in PHYSICAL_DAMAGE_TYPES and not is_aoe and not is_spell and "force" not in mats
         if not is_incorp:
             incorp_mult = 1
@@ -1528,7 +1547,20 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         # Use UnitV2.mirror_images_count() from engine.types
         raw_images = tgt.mirror_images_count()
         active_imgs = 0 if (true_seeing or blindsight or (tgt_hidden and not see_invis)) else raw_images
-        eff_miss = 0 if (true_seeing or blindsight) else max([0] + [p for _, p in chosen_srcs])
+        # PF1e CRB p. 249: True Seeing, See Invisibility, and Blindsight defeat Blink's visual
+        # component only; the 20% ethereal miss chance still applies unless attacker uses force/ethereal strike.
+        src_effective: List[int] = []
+        for src_name, pct in chosen_srcs:
+            if src_name == "Blink":
+                if true_seeing or see_invis or blindsight:
+                    src_effective.append(min(pct, 20))
+                else:
+                    src_effective.append(pct)
+            elif true_seeing or blindsight:
+                src_effective.append(0)
+            else:
+                src_effective.append(pct)
+        eff_miss = max([0] + src_effective)
         prob_real = 1.0 / (active_imgs + 1)
         prob_img = active_imgs / (active_imgs + 1)
         near_miss_pops = active_imgs > 0 and (atk_roll < tgt_ac) and (atk_roll >= tgt_ac - 5)

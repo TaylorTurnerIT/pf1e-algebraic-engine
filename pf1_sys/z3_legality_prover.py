@@ -548,6 +548,9 @@ _RE_GEN_CLS_FEAT = re.compile(r"([a-z][a-z\s'\-]{1,34}?)\s+class\s+feature\b")
 _RE_GEN_CAST_LVL = re.compile(
     r"\bability to cast\s+(\d+)(?:st|nd|rd|th)-level\s+(?:(arcane|divine|psychic)\s+)?spells?\b"
 )
+_RE_GEN_CAST_ANY = re.compile(
+    r"\b(?:ability to cast\s+(?:the\s+)?(?:(arcane|divine|psychic)\s+)?spells?\b|(arcane|divine|psychic)\s+spellcaster\b)"
+)
 _RE_GEN_ALIGN_CLAUSE = re.compile(r"\balignment\b")
 
 # Canonical PF1e class-feature providers: feature_key -> tuple of (class_id, unlock_lvl, feature_slug)
@@ -4416,6 +4419,61 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 fv >= sl_min,
                 "A_FEAT_04",
                 f"Feat '{frec['name']}' requires ability to cast {req_sl}th-level {k_filt or 'any'} spells (earliest level={sl_min}).",
+            )
+
+        # Shape 3b: Non-ordinal spellcasting prerequisites (34 feats in PF1Catalog:
+        # "ability to cast [arcane|divine|psychic] spells" and "[arcane|divine|psychic] spellcaster").
+        # Reuses _min_char_lvl_for_spell_level(1, k_filt), which excludes Alchemist extracts (Paizo FAQ 2013)
+        # and excludes SLA-only progression unless the feat explicitly permits spell-like abilities.
+        for clause in ptxt_clauses:
+            if _RE_GEN_CAST_LVL.search(clause):
+                continue
+            m_cast_any = _RE_GEN_CAST_ANY.search(clause)
+            if not m_cast_any:
+                continue
+            if " or " in f" {clause} ":
+                # Handle explicit disjuncts (e.g. "Psychic Sensitivity or ability to cast psychic spells").
+                # Skip clauses offering spell-like abilities as an alternative (e.g. racial SLAs).
+                if "spell-like abilit" in clause:
+                    continue
+                parts_c = [p.strip() for p in clause.split(" or ") if p.strip()]
+                branch_c: List[z3.BoolRef] = []
+                all_c_parsed = True
+                for p_c in parts_c:
+                    m_pc = _RE_GEN_CAST_ANY.search(p_c)
+                    if m_pc:
+                        kf_pc = m_pc.group(1) or m_pc.group(2)
+                        sl_pc = _min_char_lvl_for_spell_level(1, kf_pc)
+                        branch_c.append(fv >= sl_pc)
+                        continue
+                    if p_c.startswith("psychic sensitivity"):
+                        ps_rec = catalog.resolve_feat("Psychic Sensitivity")
+                        ps_id = ps_rec["id"] if ps_rec else None
+                        if ps_id and ps_id in feat_lvl_vars:
+                            branch_c.append(
+                                z3.Or(
+                                    feat_lvl_vars[ps_id] < fv,
+                                    z3.And(feat_lvl_vars[ps_id] == fv, feat_ord_vars[ps_id] < ov),
+                                )
+                            )
+                        else:
+                            branch_c.append(z3.BoolVal(False))
+                        continue
+                    all_c_parsed = False
+                    break
+                if all_c_parsed and branch_c:
+                    track(
+                        z3.Or(branch_c) if len(branch_c) > 1 else branch_c[0],
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' spellcasting prerequisite ('{clause}') requires satisfying at least one branch.",
+                    )
+                continue
+            k_filt_any = m_cast_any.group(1) or m_cast_any.group(2)
+            sl_min_any = _min_char_lvl_for_spell_level(1, k_filt_any)
+            track(
+                fv >= sl_min_any,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires ability to cast {k_filt_any or 'any'} spells (earliest level={sl_min_any}; excludes Alchemist extracts and SLA-only).",
             )
 
         # Shape 4: Feat alignment prerequisites ("<X> alignment", 43 feats)
