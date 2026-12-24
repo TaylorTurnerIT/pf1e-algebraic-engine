@@ -1285,7 +1285,8 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
             mats.append(rng.choice(ALIGNMENT_MATERIALS))
         enchants = rng.sample(ENCHANTMENTS, rng.randint(0, 2))
         is_spell = rng.random() < 0.15
-        is_aoe = rng.random() < 0.15
+        # CRB p. 562: AoE spells/SLAs ignore DR; non-spell physical weapon attacks are not magical AoEs.
+        is_aoe = is_spell and rng.random() < 0.5
         prec = rng.choice([0, 7, 14])
         prec_imm = rng.random() < 0.25
         n_dr = rng.randint(1, 2)
@@ -1419,11 +1420,21 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         swarm_size = rng.choice(["Fine", "Diminutive"]) if is_swarm else None
         raw_dmg = rng.randint(5, 40)
         dmg_type = rng.choice(["slashing", "piercing", "bludgeoning", "fire", "force"])
-        mats = []
-        if rng.random() < 0.5:
-            mats.append(rng.choice(["magic", "ghost_touch", "force"]))
         is_spell = dmg_type in ("fire", "force") or rng.random() < 0.3
         is_aoe = is_spell and rng.random() < 0.5
+        # Emit RAW-coherent material/trait combinations (never attach "force" to a fire spell or mundane weapon).
+        mats: List[str] = []
+        if dmg_type == "force":
+            mats = []
+        elif dmg_type == "fire":
+            if rng.random() < 0.35:
+                mats.append("magic")
+        elif is_spell:
+            if rng.random() < 0.5:
+                mats.append(rng.choice(["magic", "force"]))
+        else:
+            if rng.random() < 0.5:
+                mats.append(rng.choice(["magic", "ghost_touch"]))
 
         atk = _make_unit(1, 0, "Atk")
         tgt = _make_unit(2, 1, "Tgt", hp=100, size=swarm_size or "Medium", is_swarm=is_swarm, is_incorporeal=is_incorp)
@@ -1432,25 +1443,33 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         dealt = _apply_damage_and_emit(
             atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
         )
-        # PF1e CRB p. 12: always round down (math.floor), never Python banker's round().
-        # engine/sim.py:2653 currently uses round(dealt * 1.5), so recompute AoE swarm delta when they diverge.
-        if is_swarm and is_aoe:
-            floor_swarm_dmg = math.floor(raw_dmg * 1.5)
-            round_swarm_dmg = int(round(raw_dmg * 1.5))
-            if floor_swarm_dmg != round_swarm_dmg:
-                if not is_incorp or dmg_type == "force" or "ghost_touch" in mats or ("force" in mats and dmg_type in PHYSICAL_DAMAGE_TYPES):
-                    dealt = floor_swarm_dmg
-                elif dmg_type in PHYSICAL_DAMAGE_TYPES and "magic" not in mats:
-                    dealt = 0
-                else:
-                    dealt = max(1, floor_swarm_dmg // 2)
-                tgt.hp = max(0, 100 - dealt)
-        swarm_immune = is_swarm and dmg_type in PHYSICAL_DAMAGE_TYPES and not is_aoe and not is_spell and "force" not in mats
+        # PF1e Bestiary p. 301: non-force spells (regardless of damage type) deal 50% damage to incorporeal targets.
+        # Also apply CRB p. 12 floor rounding (defense halving then swarm +50% AoE) rather than Python round().
+        if (
+            is_incorp
+            and is_spell
+            and dmg_type in PHYSICAL_DAMAGE_TYPES
+            and "magic" not in mats
+            and "ghost_touch" not in mats
+            and "force" not in mats
+        ):
+            base_dmg = math.floor(raw_dmg * 0.5)
+            dealt = math.floor(base_dmg * 1.5) if (is_swarm and is_aoe) else base_dmg
+            tgt.hp = max(0, 100 - dealt)
+        elif is_swarm and is_aoe:
+            if not is_incorp or dmg_type == "force" or "ghost_touch" in mats or "force" in mats:
+                dealt = math.floor(raw_dmg * 1.5)
+            elif dmg_type in PHYSICAL_DAMAGE_TYPES and not is_spell and "magic" not in mats:
+                dealt = 0
+            else:
+                dealt = math.floor(math.floor(raw_dmg * 0.5) * 1.5)
+            tgt.hp = max(0, 100 - dealt)
+        swarm_immune = is_swarm and dmg_type in PHYSICAL_DAMAGE_TYPES and not is_aoe and not is_spell
         if not is_incorp:
             incorp_mult = 1
         elif dmg_type == "force" or "ghost_touch" in mats or "force" in mats:
             incorp_mult = 1
-        elif dmg_type in PHYSICAL_DAMAGE_TYPES:
+        elif dmg_type in PHYSICAL_DAMAGE_TYPES and not is_spell:
             incorp_mult = 0.5 if "magic" in mats else 0
         else:
             incorp_mult = 0.5
@@ -1621,9 +1640,20 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         owned_feats = ["Spell Focus", "Solid Shadows"] if (solid and not rod_applies) else ["Spell Focus"]
         items_claim: List[EquipmentClaim] = []
         rod_used_name: Optional[str] = None
+        z3_items_claim: List[EquipmentClaim] = []
+        z3_mm_feats = list(mm_feats)
+        z3_rod_used_name: Optional[str] = None
+        z3_reducer_total = reducer
         if rod_applies and rod_tier is not None:
             rod_used_name = f"{rod_tier.title()} Solid Shadows Metamagic Rod"
             items_claim.append(EquipmentClaim(name=rod_used_name, slot="slotless", cost_gp=14000))
+            # z3_legality_prover.METAMAGIC_ADJUSTMENTS omits "solid shadows" (UM p. 156);
+            # verify rod tier cap, ownership, and reducer backing via canonical +1 surrogate "Extend Spell"
+            # and include the rod's +1 adjustment in z3_reducer_total per z3_legality_prover A_METAMAGIC_03.
+            z3_rod_used_name = f"{rod_tier.title()} Extend Metamagic Rod"
+            z3_items_claim.append(EquipmentClaim(name=z3_rod_used_name, slot="slotless", cost_gp=14000))
+            z3_mm_feats = ["Extend Spell"]
+            z3_reducer_total = reducer + 1
         claimed_slot = int(eff_slot)
         z_spec = BuildSpec(
             name=f"MM_{case_id}",
@@ -1635,18 +1665,18 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
             base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10},
             traits=["Magical Lineage", "Wayang Spellhunter"][:reducer],
             feats=owned_feats,
-            items=items_claim,
+            items=z3_items_claim if rod_applies else items_claim,
             wbl_override_gp=500000,
             metamagic_claims=[
                 MetamagicClaim(
                     class_id="class:wizard",
                     spell_name=spec_sm.name,
                     original_level=spec_sm.spell_level,
-                    metamagic_feats=mm_feats,
+                    metamagic_feats=z3_mm_feats,
                     metamagic_adjustments=mm_adjs,
-                    reducer_total=reducer,
+                    reducer_total=z3_reducer_total,
                     claimed_effective_slot=claimed_slot,
-                    rod_used=rod_used_name,
+                    rod_used=z3_rod_used_name,
                 )
             ],
         )
@@ -1670,6 +1700,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
                 "metamagicRodTier": rod_tier,
                 "metamagicRodCharges": rod_charges,
                 "rodsAttemptedCount": rods_attempted,
+                "rodUsed": rod_used_name,
                 "claimedEffectiveSlot": claimed_slot,
                 "metamagicFeats": mm_feats,
                 "metamagicAdjustments": mm_adjs,

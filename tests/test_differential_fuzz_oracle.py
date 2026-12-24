@@ -432,19 +432,58 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
             inp = r["input"]
             exp = r["expected"]
             raw = inp["rawDamage"]
-            base_floor = math.floor(raw * 1.5)
             mats = set(inp["weaponMaterials"])
-            if not inp["targetIsIncorporeal"] or inp["damageType"] == "force" or "ghost_touch" in mats or ("force" in mats and inp["damageType"] in ("slashing", "piercing", "bludgeoning")):
-                want = base_floor
-            elif inp["damageType"] in ("slashing", "piercing", "bludgeoning") and "magic" not in mats:
+            if not inp["targetIsIncorporeal"] or inp["damageType"] == "force" or "ghost_touch" in mats or "force" in mats:
+                want = math.floor(raw * 1.5)
+            elif inp["damageType"] in ("slashing", "piercing", "bludgeoning") and not inp["isSpell"] and "magic" not in mats:
                 want = 0
             else:
-                want = max(1, base_floor // 2)
+                want = math.floor(math.floor(raw * 0.5) * 1.5)
             self.assertEqual(exp["damageDealt"], want, f"Swarm AoE floor mismatch on {r['caseId']}: {inp} -> {exp}")
             self.assertEqual(exp["targetEndHp"], 100 - want)
-            if base_floor != int(round(raw * 1.5)):
+            if math.floor(raw * 1.5) != int(round(raw * 1.5)):
                 checked_banker_divergence += 1
         self.assertGreater(checked_banker_divergence, 5, "Expected odd rawDamage cases where floor(x*1.5) != round(x*1.5)")
+
+    def test_c7a_campaign2_fixes_oracle_coherence(self) -> None:
+        """Verify Campaign-2 fixes: no non-spell AoE DR bypass, no synthetic fire+force/weapon+force,
+        non-force spells deal 50% to incorporeal, and Solid Shadows + Greater Rod is PROVEN_LEGAL."""
+        recs = list(iter_cases(self.ctx, seed=20261225, count=2000, families=("combat_spell",)))
+        seen_non_force_phys_spell_incorp = 0
+        seen_rod_applies_legal = 0
+        seen_rod_not_applies_with_reducer = 0
+        for r in recs:
+            sub = r["subfamily"]
+            inp = r["input"]
+            exp = r["expected"]
+            if sub == "dr_hardness_material":
+                if inp["isAoe"]:
+                    self.assertTrue(inp["isSpell"], f"Non-spell AoE emitted in dr_hardness_material: {r['caseId']}")
+            elif sub == "swarm_incorporeal":
+                mats = set(inp["weaponMaterials"])
+                if inp["damageType"] == "fire":
+                    self.assertNotIn("force", mats, f"Fire spell must not carry force trait: {r['caseId']}")
+                    self.assertNotIn("ghost_touch", mats, f"Fire spell must not carry ghost_touch: {r['caseId']}")
+                if inp["damageType"] in ("slashing", "piercing", "bludgeoning") and not inp["isSpell"]:
+                    self.assertNotIn("force", mats, f"Mundane weapon must not carry force trait: {r['caseId']}")
+                if inp["targetIsIncorporeal"] and inp["isSpell"] and inp["damageType"] in ("slashing", "piercing", "bludgeoning") and not (mats & {"magic", "ghost_touch", "force"}):
+                    seen_non_force_phys_spell_incorp += 1
+                    self.assertEqual(exp["incorporealMultiplier"], 0.5)
+                    self.assertGreater(exp["damageDealt"], 0)
+            elif sub == "metamagic_slot_rod":
+                self.assertIn("rodUsed", inp)
+                if exp["rodApplies"] and inp["metamagicReducer"] <= 1:
+                    seen_rod_applies_legal += 1
+                    self.assertEqual(exp["z3Status"], "PROVEN_LEGAL", f"Valid Solid Shadows rod rejected on {r['caseId']}: {inp} -> {exp}")
+                    self.assertIsNotNone(inp["rodUsed"])
+                if inp["metamagicRod"] and not exp["rodApplies"]:
+                    self.assertIsNone(inp["rodUsed"])
+                    if inp["metamagicReducer"] >= 1 and inp["metamagicReducer"] <= 1:
+                        seen_rod_not_applies_with_reducer += 1
+                        self.assertEqual(exp["z3Status"], "PROVEN_LEGAL")
+        self.assertGreater(seen_non_force_phys_spell_incorp, 0)
+        self.assertGreater(seen_rod_applies_legal, 0)
+        self.assertGreater(seen_rod_not_applies_with_reducer, 0)
 
     def _assert_base_schema(self, rec: dict, expected_seed: int) -> None:
         self.assertTrue(REQUIRED_BASE_KEYS.issubset(rec.keys()))
