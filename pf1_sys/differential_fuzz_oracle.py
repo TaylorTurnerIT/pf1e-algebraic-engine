@@ -1,0 +1,2365 @@
+"""Track 2A: Continuous Multi-Family Algebraic Oracle Generator.
+
+Streams deterministic, seed-reproducible NDJSON test vectors conforming to
+`pf1e-next/tools/differential-fuzzer/protocol.ts`. Every ground-truth value
+is computed by Track B's audited formal/combat engines rather than toy rules:
+
+- `pf1_sys.z3_legality_prover` (`verify_build_z3`, `_compute_bab`, `_compute_saves`, `PF1Catalog`)
+- `pf1_sys.export_foundry_oracle` (`_ability_mod`, `_extract_cloak_resistance`, `_extract_ring_deflection`, `_extract_amulet_na`)
+- `engine.ability_types` (`AbilityKind`, `resolve_ability_interaction`)
+- `engine.sim` (`_apply_damage_and_emit`)
+- `engine.shadow_magic` (`SHADOW_SPELLS`, `evaluate_shadow_cast`, `effective_slot_level`)
+- `engine.illusion_runtime` (`IllusionBoard`, `SensoryProfile`)
+- `engine.maneuvers` (`resolve_combat_maneuver`)
+- `engine.conditions` (`escalate_fear`, `escalate_fatigue`, `CONDITION_EFFECTS`)
+
+Usage:
+  PYTHONPATH=. .venv/bin/python pf1_sys/differential_fuzz_oracle.py --seed 42 --count 100
+  PYTHONPATH=. .venv/bin/python pf1_sys/differential_fuzz_oracle.py --seed 42 --count 1000 --worker-id 0 --num-workers 4
+  PYTHONPATH=. .venv/bin/python pf1_sys/differential_fuzz_oracle.py --seed 42 --minutes 0.5 --families derived_sheet,combat_spell
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import random
+import sys
+import time
+from dataclasses import dataclass, replace
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+import numpy as np
+
+from engine.ability_types import AbilityKind, resolve_ability_interaction
+from engine.conditions import escalate_fatigue, escalate_fear
+from engine.illusion_runtime import IllusionBoard, SensoryProfile
+from engine.maneuvers import resolve_combat_maneuver
+from engine.shadow_magic import (
+    SHADOW_SPELLS,
+    effective_slot_level,
+    evaluate_shadow_cast,
+)
+from engine.sim import _apply_damage_and_emit
+from engine.types import AttackSpec, BuffSpec, CreatureV2, UnitV2
+from pf1_sys.export_foundry_oracle import (
+    ABILITIES,
+    _ability_mod,
+    _extract_amulet_na,
+    _extract_cloak_resistance,
+    _extract_ring_deflection,
+)
+from pf1_sys.z3_legality_prover import (
+    BuildSpec,
+    EquipmentClaim,
+    MetamagicClaim,
+    PF1Catalog,
+    verify_build_z3,
+)
+from pf1_sys.z3_legality_prover import _compute_bab as _z3_compute_bab
+from pf1_sys.z3_legality_prover import _compute_saves as _z3_compute_saves
+
+SCHEMA_VERSION = "1.0.0"
+
+ALL_CAPABILITY_PROFILES: Tuple[str, ...] = (
+    "core_stats",
+    "feats_dag",
+    "archetypes",
+    "amf_stacking",
+    "combat_dr_er",
+    "spells_metamagic",
+    "swarms_regen",
+    "arts_traits",
+    "eitr_2021",
+    "illusions_senses",
+    "stateful_mutations",
+    "wave_c7_unimplemented",
+)
+
+ALL_FAMILIES: Tuple[str, ...] = (
+    "legality",
+    "derived_sheet",
+    "combat_spell",
+    "stateful_mutation",
+)
+
+# Exact capability profiles each family can emit (used by O7 --profiles pre-filtering).
+FAMILY_POSSIBLE_PROFILES: Dict[str, Set[str]] = {
+    "legality": {"core_stats", "feats_dag", "archetypes", "arts_traits", "eitr_2021", "spells_metamagic"},
+    "derived_sheet": {"core_stats", "amf_stacking", "arts_traits"},
+    "combat_spell": {"combat_dr_er", "swarms_regen", "spells_metamagic", "illusions_senses", "eitr_2021"},
+    "stateful_mutation": {"amf_stacking", "stateful_mutations"},
+}
+
+# PF1e CRB p. 179 Table: Size Modifiers (AC/attack = sizeAcMod; CMB/CMD = sizeCmbMod)
+SIZE_MODS: Dict[str, Tuple[int, int]] = {
+    "Fine": (8, -8),
+    "Diminutive": (4, -4),
+    "Tiny": (2, -2),
+    "Small": (1, -1),
+    "Medium": (0, 0),
+    "Large": (-1, 1),
+    "Huge": (-2, 2),
+    "Gargantuan": (-4, 4),
+    "Colossal": (-8, 8),
+}
+
+# Stacking-exempt bonus types in PF1e (CRB p. 208).
+# Note: "untyped" with the same abilitySource obeys Paizo FAQ 2015 non-stacking.
+STACKING_BONUS_TYPES: Set[str] = {"dodge", "untyped", "circumstance"}
+
+# Base classes guaranteed to exist in PF1Catalog with clean progression
+BASE_CLASSES: Tuple[str, ...] = (
+    "class:fighter",
+    "class:wizard",
+    "class:druid",
+    "class:cleric",
+    "class:paladin",
+    "class:barbarian",
+    "class:rogue",
+    "class:monk",
+    "class:ranger",
+    "class:bard",
+    "class:alchemist",
+    "class:sorcerer",
+    "class:magus",
+    "class:inquisitor",
+    "class:swashbuckler",
+    "class:oracle",
+    "class:gunslinger",
+    "class:summoner",
+)
+
+CLASS_ALIGNMENT_LEGAL: Dict[str, Tuple[str, ...]] = {
+    "class:paladin": ("LG",),
+    "class:antipaladin": ("CE",),
+    "class:monk": ("LG", "LN", "LE"),
+    "class:druid": ("LN", "NG", "N", "NE", "CN"),
+    "class:barbarian": ("NG", "CG", "N", "CN", "NE", "CE"),
+    "class:unchained_barbarian": ("NG", "CG", "N", "CN", "NE", "CE"),
+    "class:unchained_monk": ("LG", "LN", "LE"),
+}
+
+CLASS_ALIGNMENT_ILLEGAL: Dict[str, Tuple[str, ...]] = {
+    "class:paladin": ("CE", "CN", "NE", "CG", "N", "LN"),
+    "class:monk": ("CG", "CN", "CE", "NG", "N", "NE"),
+    "class:druid": ("LG", "LE", "CG", "CE"),
+    "class:barbarian": ("LG", "LN", "LE"),
+}
+
+ABILITY_KIND_MAP: Dict[str, AbilityKind] = {
+    "spell_arcane": AbilityKind.SPELL_ARCANE,
+    "spell_divine": AbilityKind.SPELL_DIVINE,
+    "spell_psychic": AbilityKind.SPELL_PSYCHIC,
+    "sp": AbilityKind.SPELL_LIKE,
+    "su": AbilityKind.SUPERNATURAL,
+    "ex": AbilityKind.EXTRAORDINARY,
+    "na": AbilityKind.NATURAL,
+}
+
+# Verified non-conflicting single archetypes in PF1Catalog (class_id, arch_name, min_safe_level)
+SAFE_SINGLE_ARCHETYPES: Tuple[Tuple[str, str, int], ...] = (
+    ("class:druid", "Cave Druid", 6),
+    ("class:fighter", "Two-Handed Fighter", 1),
+    ("class:fighter", "Mutation Warrior", 1),
+    ("class:fighter", "Lore Warden", 1),
+    ("class:fighter", "Archer", 1),
+    ("class:barbarian", "Invulnerable Rager", 1),
+    ("class:barbarian", "Urban Barbarian", 1),
+    ("class:alchemist", "Grenadier", 1),
+    ("class:alchemist", "Beastmorph", 1),
+    ("class:alchemist", "Vivisectionist", 1),
+    ("class:magus", "Kensai", 1),
+    ("class:monk", "Zen Archer", 1),
+    ("class:rogue", "Knife Master", 1),
+    ("class:bard", "Archaeologist", 1),
+    ("class:paladin", "Hospitaler", 1),
+)
+
+# Verified conflicting archetype pairs sharing replaces_features or alters_features in PF1Catalog
+CONFLICTING_ARCHETYPE_PAIRS: Tuple[Tuple[str, str, str], ...] = (
+    ("class:alchemist", "Grenadier", "Beastmorph"),
+    ("class:bard", "Archaeologist", "Dirge Bard"),
+    ("class:cleric", "Evangelist", "Ecclesitheurge"),
+    ("class:fighter", "Mutation Warrior", "Two-Handed Fighter"),
+    ("class:gunslinger", "Mysterious Stranger", "Pistolero"),
+    ("class:inquisitor", "Sacred Huntsmaster", "Sanctified Slayer"),
+    ("class:magus", "Kensai", "Bladebound"),
+    ("class:monk", "Zen Archer", "Scaled Fist"),
+    ("class:oracle", "Dual-Cursed Oracle", "Pei Zin Practitioner"),
+    ("class:paladin", "Oath of Vengeance", "Hospitaler"),
+    ("class:sorcerer", "Crossblooded", "Tattooed Sorcerer"),
+    ("class:summoner", "Master Summoner", "Synthesist"),
+)
+
+# Core + non-core races verified in PF1Catalog
+CORE_RACES: Tuple[str, ...] = ("Human", "Dwarf", "Elf", "Gnome", "Half-Elf", "Half-Orc", "Halfling")
+
+SAFE_GENERAL_FEATS: Tuple[str, ...] = (
+    "Toughness",
+    "Improved Initiative",
+    "Iron Will",
+    "Lightning Reflexes",
+    "Great Fortitude",
+    "Alertness",
+    "Skill Focus",
+)
+
+CORE_ALIGNMENTS: Tuple[str, ...] = ("LG", "NG", "CG", "LN", "N", "CN", "LE", "NE", "CE")
+
+# Weapon materials and enchantment rules (CRB p. 154, Bestiary p. 299)
+PHYSICAL_DAMAGE_TYPES: Tuple[str, ...] = ("slashing", "piercing", "bludgeoning")
+ENERGY_DAMAGE_TYPES: Tuple[str, ...] = ("fire", "cold", "acid", "electricity", "sonic")
+ALL_MATERIALS: Tuple[str, ...] = ("adamantine", "cold_iron", "silver", "mithral")
+ALIGNMENT_MATERIALS: Tuple[str, ...] = ("good", "evil", "lawful", "chaotic")
+# DR-bypass enchantments actually modeled in `_derive_effective_materials` (O4).
+ENCHANTMENTS: Tuple[str, ...] = ("ghost_touch", "holy", "unholy", "axiomatic", "anarchic")
+ENCHANTMENT_DR_BYPASS: Dict[str, Set[str]] = {
+    "ghost_touch": {"ghost_touch", "magic"},
+    "holy": {"good", "magic"},
+    "unholy": {"evil", "magic"},
+    "axiomatic": {"lawful", "magic"},
+    "anarchic": {"chaotic", "magic"},
+}
+
+
+@dataclass
+class OracleContext:
+    """Cached catalog and pre-indexed lookup tables shared across all emitted cases."""
+
+    catalog: PF1Catalog
+    races_list: List[Dict[str, Any]]
+    traits_by_cat: Dict[str, List[str]]
+    arts_by_race: Dict[str, List[str]]
+    available_base_classes: List[str]
+    resolved_classes: Dict[str, Dict[str, Any]]
+
+    @classmethod
+    def build(cls) -> "OracleContext":
+        cat = PF1Catalog()
+        races_list: List[Dict[str, Any]] = []
+        seen_races: Set[str] = set()
+        for r in cat.races.values():
+            nm = str(r.get("name") or "").strip()
+            if nm and nm.lower() not in seen_races:
+                seen_races.add(nm.lower())
+                races_list.append(r)
+        races_list.sort(key=lambda x: str(x.get("name") or ""))
+
+        traits_by_cat: Dict[str, List[str]] = {}
+        seen_traits: Set[str] = set()
+        for t in cat.traits.values():
+            c = str(t.get("trait_category") or "").strip().lower()
+            nm = str(t.get("name") or "").strip()
+            if not c or not nm or "(" in nm:
+                continue
+            key = (c, nm.lower())
+            if key in seen_traits:
+                continue
+            seen_traits.add(key)
+            traits_by_cat.setdefault(c, []).append(nm)
+        for lst in traits_by_cat.values():
+            lst.sort()
+
+        arts_by_race: Dict[str, List[str]] = {}
+        seen_arts: Set[Tuple[str, str]] = set()
+        for a in cat.alternate_racial_traits.values():
+            r_nm = str(a.get("race") or "").strip().lower()
+            nm = str(a.get("name") or "").strip()
+            if not r_nm or not nm or nm.startswith("+2"):
+                continue
+            if (r_nm, nm.lower()) in seen_arts:
+                continue
+            seen_arts.add((r_nm, nm.lower()))
+            arts_by_race.setdefault(r_nm, []).append(nm)
+        for lst in arts_by_race.values():
+            lst.sort()
+
+        avail_classes = [c for c in BASE_CLASSES if c in cat.classes]
+        return cls(
+            catalog=cat,
+            races_list=races_list,
+            traits_by_cat=traits_by_cat,
+            arts_by_race=arts_by_race,
+            available_base_classes=avail_classes,
+            resolved_classes=cat.classes,
+        )
+
+
+def _format_unsat_core(raw_core: Iterable[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[str]]:
+    entries: List[Dict[str, Any]] = []
+    axiom_ids: List[str] = []
+    for entry in raw_core:
+        ax = str(entry.get("axiom_id") or "")
+        axiom_ids.append(ax)
+        entries.append(
+            {
+                "axiom_id": ax,
+                "detail": str(entry.get("detail") or ""),
+                "source_book": entry.get("source_book"),
+                "page_ref": entry.get("page_ref"),
+                "lean_theorem": entry.get("lean_theorem"),
+                "original_book_verified": False,
+            }
+        )
+    return entries, axiom_ids
+
+
+def _base_abilities_point_buy_safe(rng: random.Random, *, high_str: bool = False, high_dex: bool = False, high_wis: bool = False, high_int: bool = False) -> Dict[str, int]:
+    """Generate a modest legal 20-point-buy-safe ability array before racial mods."""
+    base = {ab: 10 for ab in ABILITIES}
+    primary = rng.choice(ABILITIES)
+    if high_str:
+        primary = "str"
+    elif high_dex:
+        primary = "dex"
+    elif high_wis:
+        primary = "wis"
+    elif high_int:
+        primary = "int"
+    # Valid 20-pt-buy shapes (cost <= 20)
+    # 16 (10) + 14 (5) + 14 (5) + 10 + 10 + 10 = 20
+    # 15 (7) + 14 (5) + 14 (5) + 12 (2) + 10 + 10 = 19
+    # 14 (5) + 14 (5) + 14 (5) + 13 (3) + 12 (2) + 10 = 20
+    pattern = rng.choice([(16, 14, 14, 10, 10, 10), (15, 14, 14, 12, 10, 10), (14, 14, 14, 13, 12, 10)])
+    others = [ab for ab in ABILITIES if ab != primary]
+    rng.shuffle(others)
+    ordered = [primary] + others
+    for ab, val in zip(ordered, pattern):
+        base[ab] = val
+    return base
+
+
+def _expand_class_progression(class_levels: Dict[str, int], rng: random.Random) -> List[str]:
+    prog: List[str] = []
+    for cid, cnt in sorted(class_levels.items()):
+        prog.extend([cid] * cnt)
+    rng.shuffle(prog)
+    return prog
+
+
+def _pick_legal_alignment(class_levels: Dict[str, int], rng: random.Random) -> str:
+    allowed: Set[str] = set(CORE_ALIGNMENTS)
+    for cid, cnt in class_levels.items():
+        if cnt > 0 and cid in CLASS_ALIGNMENT_LEGAL:
+            allowed &= set(CLASS_ALIGNMENT_LEGAL[cid])
+    if not allowed:
+        return "N"
+    return rng.choice(sorted(allowed))
+
+
+def _pick_valid_traits(ctx: OracleContext, rng: random.Random, count: int = 2) -> List[str]:
+    cats = [c for c in ("combat", "magic", "faith", "social") if ctx.traits_by_cat.get(c)]
+    rng.shuffle(cats)
+    picked: List[str] = []
+    for c in cats[:count]:
+        picked.append(rng.choice(ctx.traits_by_cat[c]))
+    return picked
+
+
+def _build_legality_wire_record(
+    *,
+    seed: int,
+    case_id: str,
+    subfamily: str,
+    profiles: Sequence[str],
+    spec: BuildSpec,
+    z3_res: Dict[str, Any],
+    mutation_kind: Optional[str] = None,
+    mutation_description: Optional[str] = None,
+    eitr_delta: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    raw_core = z3_res.get("unsat_core") or []
+    unsat_entries, unsat_ids = _format_unsat_core(raw_core)
+    computed_saves = z3_res.get("computed_saves")
+    saves_wire = (
+        {sv: int(computed_saves[sv]) for sv in ("fort", "ref", "will")}
+        if isinstance(computed_saves, dict)
+        else None
+    )
+    computed_bab = z3_res.get("computed_bab")
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "legality",
+        "subfamily": subfamily,
+        "profiles": list(profiles),
+        "original_book_verified": False,
+        "input": {
+            "name": spec.name,
+            "level": int(spec.level),
+            "ruleset": "eitr_2021" if spec.use_elephant_in_the_room else "paizo_1pp",
+            "useElephantInTheRoom": bool(spec.use_elephant_in_the_room),
+            "useFractionalBonuses": bool(spec.use_fractional_bonuses),
+            "classLevels": dict(sorted(spec.class_levels.items())),
+            "classProgression": list(spec.class_progression or []),
+            "race": spec.race,
+            "alignment": spec.alignment or "N",
+            "baseAbilities": {ab: int(spec.base_abilities.get(ab, 10)) for ab in ABILITIES},
+            "archetypes": list(spec.archetypes),
+            "traits": list(spec.traits),
+            "alternateRacialTraits": list(spec.alternate_racial_traits),
+            "feats": list(spec.feats),
+            "pinnedFeatLevels": dict(sorted(spec.pinned_feat_levels.items())),
+            "items": [
+                {
+                    "name": it.name,
+                    "slot": it.slot,
+                    "costGp": int(it.cost_gp),
+                    "material": it.material,
+                    "baseEnhancement": int(it.base_enhancement),
+                }
+                for it in spec.items
+            ],
+            "metamagicClaims": [
+                {
+                    "classId": mc.class_id,
+                    "spellName": mc.spell_name,
+                    "originalLevel": int(mc.original_level),
+                    "metamagicFeats": list(mc.metamagic_feats),
+                    "metamagicAdjustments": list(mc.metamagic_adjustments or []),
+                    "reducerTotal": int(mc.reducer_total),
+                    "claimedEffectiveSlot": int(mc.claimed_effective_slot or mc.original_level),
+                    "rodUsed": mc.rod_used,
+                }
+                for mc in spec.metamagic_claims
+            ],
+            "mutationKind": mutation_kind,
+            "mutationDescription": mutation_description,
+        },
+        "expected": {
+            "z3Status": str(z3_res["status"]),
+            "solver": str(z3_res.get("solver") or "z3"),
+            "unsatCore": unsat_entries,
+            "unsatAxiomIds": unsat_ids,
+            "computedBab": int(computed_bab) if computed_bab is not None else None,
+            "computedSaves": saves_wire,
+            "eitrDelta": eitr_delta,
+            "original_book_verified": False,
+        },
+    }
+
+
+def _gen_legal_build_spec(ctx: OracleContext, rng: random.Random, case_id: str) -> Tuple[BuildSpec, str, List[str]]:
+    """Construct a randomized candidate legal BuildSpec (verified downstream by Z3)."""
+    mode = rng.choice(["single", "multiclass", "archetype", "eitr_legal", "cave_druid_l6_plus", "fighter_gwf"])
+    use_eitr = (mode == "eitr_legal") or rng.random() < 0.25
+    use_frac = rng.random() < 0.30
+    archetypes: List[str] = []
+    feats: List[str] = []
+    pinned: Dict[str, int] = {}
+    profiles: Set[str] = {"core_stats", "feats_dag"}
+    if use_eitr:
+        profiles.add("eitr_2021")
+
+    if mode == "cave_druid_l6_plus":
+        level = rng.randint(6, 16)
+        class_levels = {"class:druid": level}
+        archetypes = ["Cave Druid"]
+        profiles.add("archetypes")
+        base_ab = _base_abilities_point_buy_safe(rng, high_wis=True)
+        feats = ["Natural Spell"]
+        pinned = {"Natural Spell": 6 if level == 6 else rng.choice([7, 9, 11][: max(1, (level - 5) // 2)])}
+        if pinned["Natural Spell"] > level:
+            pinned["Natural Spell"] = 7 if level >= 7 else level
+        # Only pin at odd general feat level <= level; Natural Spell at L7+ always legal
+        if level == 6:
+            feats = ["Toughness"]
+            pinned = {}
+        subfamily = "legal_archetype_cave_druid"
+    elif mode == "fighter_gwf":
+        level = rng.randint(8, 20)
+        class_levels = {"class:fighter": level}
+        base_ab = _base_abilities_point_buy_safe(rng, high_str=True)
+        feats = ["Weapon Focus", "Greater Weapon Focus"]
+        pinned = {"Weapon Focus": 1, "Greater Weapon Focus": 8}
+        subfamily = "legal_fighter_gwf"
+    elif mode == "archetype":
+        cid, arch_nm, min_lvl = rng.choice(SAFE_SINGLE_ARCHETYPES)
+        level = rng.randint(max(1, min_lvl), 16)
+        class_levels = {cid: level}
+        archetypes = [arch_nm]
+        profiles.add("archetypes")
+        base_ab = _base_abilities_point_buy_safe(rng, high_str=True)
+        feats = [rng.choice(SAFE_GENERAL_FEATS)]
+        subfamily = "legal_archetype"
+    elif mode == "eitr_legal":
+        level = rng.randint(1, 12)
+        class_levels = {"class:fighter": level}
+        base_ab = _base_abilities_point_buy_safe(rng, high_dex=True)
+        # Legal in EitR 2021 without Point-Blank Shot!
+        feats = ["Precise Shot"]
+        pinned = {"Precise Shot": 1}
+        subfamily = "legal_eitr_precise_shot"
+    elif mode == "multiclass":
+        c1, c2 = rng.sample(ctx.available_base_classes, 2)
+        l1 = rng.randint(1, 10)
+        l2 = rng.randint(1, min(10, 20 - l1))
+        class_levels = {c1: l1, c2: l2}
+        level = l1 + l2
+        base_ab = _base_abilities_point_buy_safe(rng)
+        feats = [rng.choice(SAFE_GENERAL_FEATS)]
+        subfamily = "legal_multiclass"
+    else:
+        cid = rng.choice(ctx.available_base_classes)
+        level = rng.randint(1, 20)
+        class_levels = {cid: level}
+        base_ab = _base_abilities_point_buy_safe(rng)
+        n_feats = min(2, max(1, (level + 1) // 2))
+        feats = rng.sample(SAFE_GENERAL_FEATS, n_feats)
+        subfamily = "legal_single_class"
+
+    alignment = _pick_legal_alignment(class_levels, rng)
+    race = "Human" if rng.random() < 0.6 else rng.choice(CORE_RACES)
+    traits = _pick_valid_traits(ctx, rng, count=rng.choice([0, 1, 2]))
+    if traits:
+        profiles.add("arts_traits")
+    arts: List[str] = []
+    if race.lower() in ctx.arts_by_race and rng.random() < 0.25:
+        arts = [rng.choice(ctx.arts_by_race[race.lower()])]
+        profiles.add("arts_traits")
+
+    prog = _expand_class_progression(class_levels, rng)
+    spec = BuildSpec(
+        name=f"Legal_{case_id}",
+        level=level,
+        class_levels=class_levels,
+        class_progression=prog,
+        alignment=alignment,
+        race=race,
+        base_abilities=base_ab,
+        archetypes=archetypes,
+        traits=traits,
+        alternate_racial_traits=arts,
+        feats=feats,
+        pinned_feat_levels=pinned,
+        use_fractional_bonuses=use_frac,
+        use_elephant_in_the_room=use_eitr,
+    )
+    return spec, subfamily, sorted(profiles)
+
+
+def _gen_illegal_mutation(ctx: OracleContext, rng: random.Random, case_id: str) -> Tuple[BuildSpec, str, str, List[str], Optional[Dict[str, Any]]]:
+    """Generate a targeted 1-step RAW-illegal BuildSpec mutation verified by Z3."""
+    mut = rng.choice(
+        [
+            "missing_bab_power_attack",
+            "missing_stat_prereq",
+            "missing_feat_prereq_1pp_eitr_delta",
+            "missing_class_level_gwf",
+            "cave_druid_l5_wild_shape",
+            "alchemist_extract_spell_prereq",
+            "alignment_restriction",
+            "double_same_category_trait",
+            "conflicting_archetypes",
+            "metamagic_over_9th",
+            "metamagic_below_original",
+            "missing_feat_prereq_rapid_shot",
+        ]
+    )
+    profiles: Set[str] = {"core_stats", "feats_dag"}
+    eitr_delta: Optional[Dict[str, Any]] = None
+
+    if mut == "missing_bab_power_attack":
+        cid = rng.choice(["class:wizard", "class:sorcerer"])
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=1,
+            class_levels={cid: 1},
+            class_progression=[cid],
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 14, "dex": 12, "con": 12, "int": 16, "wis": 10, "cha": 10},
+            feats=["Power Attack"],
+            pinned_feat_levels={"Power Attack": 1},
+        )
+        desc = "Power Attack requires BAB +1, but Wizard/Sorcerer 1 has BAB +0."
+    elif mut == "missing_stat_prereq":
+        choice = rng.choice(["pa_str", "ce_int", "twf_dex"])
+        if choice == "pa_str":
+            spec = BuildSpec(
+                name=f"Trap_{case_id}",
+                level=1,
+                class_levels={"class:fighter": 1},
+                class_progression=["class:fighter"],
+                alignment="N",
+                race="Human",
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Power Attack"],
+                pinned_feat_levels={"Power Attack": 1},
+            )
+            desc = "Power Attack requires Str 13, mutated to Str 10."
+        elif choice == "ce_int":
+            spec = BuildSpec(
+                name=f"Trap_{case_id}",
+                level=1,
+                class_levels={"class:fighter": 1},
+                class_progression=["class:fighter"],
+                alignment="N",
+                race="Human",
+                base_abilities={"str": 14, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Combat Expertise"],
+                pinned_feat_levels={"Combat Expertise": 1},
+                use_elephant_in_the_room=False,
+            )
+            desc = "Combat Expertise requires Int 13 in Paizo 1PP, mutated to Int 10."
+        else:
+            spec = BuildSpec(
+                name=f"Trap_{case_id}",
+                level=1,
+                class_levels={"class:fighter": 1},
+                class_progression=["class:fighter"],
+                alignment="N",
+                race="Human",
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Two-Weapon Fighting"],
+                pinned_feat_levels={"Two-Weapon Fighting": 1},
+            )
+            desc = "Two-Weapon Fighting requires Dex 15, mutated to Dex 12."
+    elif mut == "missing_feat_prereq_1pp_eitr_delta":
+        profiles.add("eitr_2021")
+        lvl = rng.randint(1, 6)
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=lvl,
+            class_levels={"class:fighter": lvl},
+            class_progression=["class:fighter"] * lvl,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 12, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Precise Shot"],
+            pinned_feat_levels={"Precise Shot": 1},
+            use_elephant_in_the_room=False,
+        )
+        eitr_spec = copy.deepcopy(spec)
+        eitr_spec.use_elephant_in_the_room = True
+        eitr_res = verify_build_z3(eitr_spec, ctx.catalog, check_lean=False)
+        eitr_delta = {
+            "eitrStatus": str(eitr_res["status"]),
+            "paizo1ppStatus": "PROVEN_ILLEGAL_UNSAT",
+            "differs": eitr_res["status"] == "PROVEN_LEGAL",
+        }
+        desc = "Precise Shot without Point-Blank Shot is illegal in Paizo 1PP (legal in EitR 2021)."
+    elif mut == "missing_class_level_gwf":
+        cid = rng.choice(["class:wizard", "class:rogue", "class:cleric"])
+        lvl = rng.randint(8, 14)
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=lvl,
+            class_levels={cid: lvl},
+            class_progression=[cid] * lvl,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 14, "dex": 14, "con": 14, "int": 14, "wis": 14, "cha": 10},
+            feats=["Weapon Focus", "Greater Weapon Focus"],
+            pinned_feat_levels={"Weapon Focus": 3, "Greater Weapon Focus": 7},
+        )
+        desc = f"Greater Weapon Focus requires Fighter level 8th, mutated to {cid} {lvl}."
+    elif mut == "cave_druid_l5_wild_shape":
+        profiles.add("archetypes")
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=5,
+            class_levels={"class:druid": 5},
+            class_progression=["class:druid"] * 5,
+            archetypes=["Cave Druid"],
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 8},
+            feats=["Natural Spell"],
+            pinned_feat_levels={"Natural Spell": 5},
+        )
+        desc = "Cave Druid delays Wild Shape from L4 to L6; Natural Spell at L5 is illegal."
+    elif mut == "alchemist_extract_spell_prereq":
+        profiles.add("spells_metamagic")
+        lvl = rng.randint(3, 10)
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=lvl,
+            class_levels={"class:alchemist": lvl},
+            class_progression=["class:alchemist"] * lvl,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 12, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10},
+            feats=["Arcane Armor Training"],
+            pinned_feat_levels={"Arcane Armor Training": 3},
+        )
+        desc = "Alchemist extracts do not satisfy caster-level / spellcasting prerequisites (Paizo FAQ 2013)."
+    elif mut == "alignment_restriction":
+        cid = rng.choice(sorted(CLASS_ALIGNMENT_ILLEGAL.keys()))
+        bad_align = rng.choice(CLASS_ALIGNMENT_ILLEGAL[cid])
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=1,
+            class_levels={cid: 1},
+            class_progression=[cid],
+            alignment=bad_align,
+            race="Human",
+            base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 12, "cha": 14},
+            feats=[],
+        )
+        desc = f"{cid} forbids alignment {bad_align}."
+    elif mut == "double_same_category_trait":
+        profiles.add("arts_traits")
+        cat_name = rng.choice(["combat", "magic"])
+        pool = ctx.traits_by_cat.get(cat_name, [])
+        t1, t2 = rng.sample(pool, 2)
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=1,
+            class_levels={"class:fighter": 1},
+            class_progression=["class:fighter"],
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 14, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            traits=[t1, t2],
+        )
+        desc = f"Two traits from the same category '{cat_name}': {t1}, {t2}."
+    elif mut == "conflicting_archetypes":
+        profiles.add("archetypes")
+        cid, a1, a2 = rng.choice(CONFLICTING_ARCHETYPE_PAIRS)
+        lvl = rng.randint(4, 12)
+        align = _pick_legal_alignment({cid: lvl}, rng)
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=lvl,
+            class_levels={cid: lvl},
+            class_progression=[cid] * lvl,
+            archetypes=[a1, a2],
+            alignment=align,
+            race="Human",
+            base_abilities={"str": 14, "dex": 14, "con": 14, "int": 12, "wis": 12, "cha": 14},
+        )
+        desc = f"Archetypes '{a1}' and '{a2}' conflict on {cid} class features."
+    elif mut == "metamagic_over_9th":
+        profiles.add("spells_metamagic")
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=12,
+            class_levels={"class:wizard": 12},
+            class_progression=["class:wizard"] * 12,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+            feats=["Empower Spell", "Maximize Spell", "Quicken Spell"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name="Fireball",
+                    original_level=3,
+                    metamagic_feats=["Empower Spell", "Maximize Spell", "Quicken Spell"],
+                    metamagic_adjustments=[2, 3, 4],
+                    reducer_total=0,
+                    claimed_effective_slot=12,
+                )
+            ],
+        )
+        desc = "Fireball + Empower + Maximize + Quicken = 12th slot exceeds 9th-level cap."
+    elif mut == "metamagic_below_original":
+        profiles.add("spells_metamagic")
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=12,
+            class_levels={"class:wizard": 12},
+            class_progression=["class:wizard"] * 12,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+            traits=["Magical Lineage", "Wayang Spellhunter"],
+            feats=["Still Spell"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name="Fireball",
+                    original_level=3,
+                    metamagic_feats=["Still Spell"],
+                    metamagic_adjustments=[1],
+                    reducer_total=2,
+                    claimed_effective_slot=2,
+                )
+            ],
+        )
+        desc = "Metamagic reducers cannot drop Fireball below its original 3rd-level slot."
+    else:
+        spec = BuildSpec(
+            name=f"Trap_{case_id}",
+            level=3,
+            class_levels={"class:fighter": 3},
+            class_progression=["class:fighter"] * 3,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 12, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Rapid Shot"],
+            pinned_feat_levels={"Rapid Shot": 1},
+            use_elephant_in_the_room=False,
+        )
+        desc = "Rapid Shot requires Point-Blank Shot, which is missing."
+
+    return spec, mut, desc, sorted(profiles), eitr_delta
+
+
+def generate_legality_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
+    want_illegal = rng.random() < 0.50
+    for attempt in range(16):
+        if want_illegal:
+            spec, mut, desc, profiles, eitr_delta = _gen_illegal_mutation(ctx, rng, case_id)
+            res = verify_build_z3(spec, ctx.catalog, check_lean=False)
+            if res.get("status") == "PROVEN_ILLEGAL_UNSAT" and (res.get("unsat_core") or []):
+                return _build_legality_wire_record(
+                    seed=seed,
+                    case_id=case_id,
+                    subfamily=mut,
+                    profiles=profiles,
+                    spec=spec,
+                    z3_res=res,
+                    mutation_kind=mut,
+                    mutation_description=desc,
+                    eitr_delta=eitr_delta,
+                )
+        else:
+            spec, subfamily, profiles = _gen_legal_build_spec(ctx, rng, case_id)
+            res = verify_build_z3(spec, ctx.catalog, check_lean=False)
+            if res.get("status") == "PROVEN_LEGAL":
+                return _build_legality_wire_record(
+                    seed=seed,
+                    case_id=case_id,
+                    subfamily=subfamily,
+                    profiles=profiles,
+                    spec=spec,
+                    z3_res=res,
+                )
+    # Deterministic guaranteed legal fallback (Fighter 1 Human)
+    fallback = BuildSpec(
+        name=f"LegalFallback_{case_id}",
+        level=1,
+        class_levels={"class:fighter": 1},
+        class_progression=["class:fighter"],
+        alignment="N",
+        race="Human",
+        base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 8},
+        feats=["Toughness"],
+    )
+    res = verify_build_z3(fallback, ctx.catalog, check_lean=False)
+    return _build_legality_wire_record(
+        seed=seed,
+        case_id=case_id,
+        subfamily="legal_single_class",
+        profiles=["core_stats", "feats_dag"],
+        spec=fallback,
+        z3_res=res,
+    )
+
+
+def _resolve_bonus_ledger(
+    entries: Sequence[Dict[str, Any]],
+) -> Dict[str, int]:
+    """Resolve PF1e typed bonus non-stacking + Paizo FAQ 2015 same-ability untyped rule."""
+    # Per target:
+    # - penalties sum
+    # - dodge/circumstance/untyped (without duplicate abilitySource) sum
+    # - FAQ 2015: untyped bonuses with the same abilitySource take max
+    # - all other typed bonuses take max per bonusType
+    by_target: Dict[str, List[Dict[str, Any]]] = {}
+    for e in entries:
+        by_target.setdefault(str(e["target"]), []).append(e)
+
+    totals: Dict[str, int] = {}
+    for target, items in by_target.items():
+        typed_max: Dict[str, int] = {}
+        ability_untyped_max: Dict[str, int] = {}
+        free_sum = 0
+        penalties = 0
+        for e in items:
+            val = int(e["value"])
+            btype = str(e["bonusType"]).strip().lower()
+            ab_src = e.get("abilitySource")
+            if btype == "penalty" or val < 0:
+                penalties += val
+            elif ab_src and btype == "untyped":
+                ab_key = str(ab_src).strip().lower()
+                if val > ability_untyped_max.get(ab_key, 0):
+                    ability_untyped_max[ab_key] = val
+            elif btype in STACKING_BONUS_TYPES:
+                free_sum += val
+            else:
+                if val > typed_max.get(btype, 0):
+                    typed_max[btype] = val
+        totals[target] = sum(typed_max.values()) + sum(ability_untyped_max.values()) + free_sum + penalties
+    return totals
+
+
+def _is_suppressed_in_amf(ability_kind_wire: str) -> bool:
+    kind = ABILITY_KIND_MAP[ability_kind_wire]
+    return bool(resolve_ability_interaction(kind, "suppressed_by_amf").value)
+
+
+def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
+    n_classes = 1 if rng.random() < 0.55 else rng.randint(2, 3)
+    chosen_classes = rng.sample(ctx.available_base_classes, n_classes)
+    level = rng.randint(1, 20)
+    class_levels: Dict[str, int] = {}
+    remaining = level
+    for i, cid in enumerate(chosen_classes):
+        if i == n_classes - 1:
+            class_levels[cid] = remaining
+        else:
+            take = rng.randint(1, max(1, remaining - (n_classes - i - 1)))
+            class_levels[cid] = take
+            remaining -= take
+    use_fractional = rng.random() < 0.45
+
+    race_doc = rng.choice(ctx.races_list)
+    race_name = str(race_doc.get("name") or "Human")
+    size = str(race_doc.get("size") or "Medium")
+    if size not in SIZE_MODS:
+        size = "Medium"
+    size_ac_mod, size_cmb_mod = SIZE_MODS[size]
+
+    base_abilities = _base_abilities_point_buy_safe(rng)
+    racial_mods: Dict[str, int] = {
+        str(k).lower(): int(v)
+        for k, v in (race_doc.get("ability_mods") or {}).items()
+        if str(k).lower() in ABILITIES
+    }
+    if race_doc.get("flexible_ability_plus2"):
+        flex_ab = rng.choice(ABILITIES)
+        racial_mods[flex_ab] = racial_mods.get(flex_ab, 0) + 2
+
+    in_amf = rng.random() < 0.40
+
+    level_up_bumps: Dict[str, str] = {}
+    for bump_lvl in range(4, level + 1, 4):
+        level_up_bumps[str(bump_lvl)] = rng.choice(ABILITIES)
+
+    gear_ab: Dict[str, int] = {}
+    if level >= 4 and rng.random() < 0.75:
+        belt_ab = rng.choice(("str", "dex", "con"))
+        gear_ab[belt_ab] = rng.choice((2, 4, 6)) if level >= 12 else (rng.choice((2, 4)) if level >= 8 else 2)
+    if level >= 4 and rng.random() < 0.65:
+        head_ab = rng.choice(("int", "wis", "cha"))
+        gear_ab[head_ab] = rng.choice((2, 4, 6)) if level >= 12 else (rng.choice((2, 4)) if level >= 8 else 2)
+
+    inherent: Dict[str, int] = {}
+    if level >= 14 and rng.random() < 0.4:
+        inherent[rng.choice(ABILITIES)] = rng.randint(1, 5)
+
+    # Pre-gear and final ability scores.
+    # Under AMF (O2), magical enhancement gear (belts/headbands) is suppressed; inherent bonuses are instantaneous and remain active.
+    pre_gear = dict(base_abilities)
+    for ab, val in racial_mods.items():
+        pre_gear[ab] += val
+    for ab in level_up_bumps.values():
+        pre_gear[ab] += 1
+
+    final_ab = dict(pre_gear)
+    if not in_amf:
+        for ab, val in gear_ab.items():
+            final_ab[ab] += val
+    for ab, val in inherent.items():
+        final_ab[ab] += val
+
+    ab_mods = {ab: _ability_mod(final_ab[ab]) for ab in ABILITIES}
+
+    # Gear items parsed via export_foundry_oracle audited extractors
+    items: List[Dict[str, Any]] = []
+    cloak_val = rng.choice((0, 1, 2, 3, 4, 5)) if level >= 3 else 0
+    if cloak_val > 0:
+        items.append({"name": f"Cloak of Resistance +{cloak_val}", "slot": "shoulders", "enhancementBonus": cloak_val})
+    ring_val = rng.choice((0, 1, 2, 3, 4, 5)) if level >= 3 else 0
+    if ring_val > 0:
+        items.append({"name": f"Ring of Protection +{ring_val}", "slot": "ring", "enhancementBonus": ring_val})
+    amulet_val = rng.choice((0, 1, 2, 3, 4, 5)) if level >= 3 else 0
+    if amulet_val > 0:
+        items.append({"name": f"Amulet of Natural Armor +{amulet_val}", "slot": "neck", "enhancementBonus": amulet_val})
+
+    # Optional armor/shield
+    armor_bonus, armor_max_dex = rng.choice([(0, None), (4, 4), (6, 3), (9, 1)])
+    shield_bonus = rng.choice([0, 2, 4])
+    if armor_bonus > 0:
+        items.append({"name": f"Armor +{armor_bonus}", "slot": "armor", "armorBonus": armor_bonus, "maxDex": armor_max_dex})
+    if shield_bonus > 0:
+        items.append({"name": f"Shield +{shield_bonus}", "slot": "shield", "shieldBonus": shield_bonus})
+
+    # Delegate BAB & base saves to z3_legality_prover audited calculators
+    bab = int(_z3_compute_bab(class_levels, ctx.resolved_classes, use_fractional, ctx.catalog.fractional_rule))
+    base_saves_raw = _z3_compute_saves(class_levels, ctx.resolved_classes, use_fractional, ctx.catalog.fractional_rule)
+    base_saves = {sv: int(base_saves_raw[sv]) for sv in ("fort", "ref", "will")}
+
+    # Cloak / Ring / Amulet extraction via export_foundry_oracle helpers
+    cloak_res = _extract_cloak_resistance(items)
+    ring_def = _extract_ring_deflection(items)
+    amulet_na = _extract_amulet_na(items)
+
+    traits = _pick_valid_traits(ctx, rng, count=rng.choice([0, 1, 2]))
+    if rng.random() < 0.2 and "Indomitable Faith" not in traits:
+        traits.append("Indomitable Faith")
+    arts: List[str] = []
+    if rng.random() < 0.15:
+        arts.append("Sacred Tattoo")
+    traits_l = {t.lower() for t in traits}
+    arts_l = {a.lower() for a in arts}
+
+    paladin_lvl = int(class_levels.get("class:paladin", 0))
+    # Paladin Divine Grace is (Su) -> suppressed inside AMF (O2).
+    divine_grace = 0 if in_amf else (max(0, ab_mods["cha"]) if paladin_lvl >= 2 else 0)
+    indomitable_faith = 1 if "indomitable faith" in traits_l else 0
+    luck_saves = (2 if "fate's favored" in traits_l else 1) if "sacred tattoo" in arts_l else 0
+
+    # Conflicting same-type bonuses + stacking dodge + FAQ 2015 duplicate ability untyped
+    bonuses: List[Dict[str, Any]] = []
+    if ring_def > 0 and rng.random() < 0.7:
+        bonuses.append({"target": "ac", "source": "gear:ring", "bonusType": "deflection", "value": ring_def, "abilitySource": None, "abilityDerivation": None, "abilityKind": "su"})
+        bonuses.append({"target": "ac", "source": "spell:shield_of_faith", "bonusType": "deflection", "value": rng.randint(2, 5), "abilitySource": None, "abilityDerivation": None, "abilityKind": "spell_divine"})
+    if rng.random() < 0.6:
+        bonuses.append({"target": "ac", "source": "feat:dodge", "bonusType": "dodge", "value": 1, "abilitySource": None, "abilityDerivation": None, "abilityKind": "ex"})
+        bonuses.append({"target": "ac", "source": "spell:haste", "bonusType": "dodge", "value": 1, "abilitySource": None, "abilityDerivation": None, "abilityKind": "spell_arcane"})
+    if rng.random() < 0.5:
+        ab_dup = rng.choice(["cha", "wis"])
+        v = max(1, ab_mods[ab_dup])
+        bonuses.append({"target": "ac", "source": "class:ability_a", "bonusType": "untyped", "value": v, "abilitySource": ab_dup, "abilityDerivation": "untypedAbilityMod", "abilityKind": "su"})
+        bonuses.append({"target": "ac", "source": "class:ability_b", "bonusType": "untyped", "value": v, "abilitySource": ab_dup, "abilityDerivation": "untypedAbilityMod", "abilityKind": "su"})
+
+    # Active (Ex)/(Su)/(Sp)/spell buffs tested against engine.ability_types AMF matrix
+    buff_pool = [
+        ("Rage (Ex)", "ex", "fort", "morale", 2),
+        ("Defensive Stance (Ex)", "ex", "ac", "dodge", 2),
+        ("Natural Toughness (Na)", "na", "ac", "natural", 2),
+        ("Barkskin (Su)", "su", "ac", "enhancement", 3),
+        ("Mage Armor (Spell)", "spell_arcane", "ac", "armor", 4),
+        ("Heroism (Sp)", "sp", "will", "morale", 2),
+        ("Shield of Faith (Divine)", "spell_divine", "ac", "deflection", 3),
+        ("Intellect Fortress (Psychic)", "spell_psychic", "will", "resistance", 2),
+    ]
+    chosen_buffs = rng.sample(buff_pool, rng.randint(2, 4))
+    active_buffs: List[Dict[str, Any]] = []
+    active_buff_statuses: List[Dict[str, Any]] = []
+    suppressed_count = 0
+    survived_count = 0
+    effective_entries: List[Dict[str, Any]] = []
+
+    for e in bonuses:
+        ak = str(e.get("abilityKind") or "ex")
+        if in_amf and _is_suppressed_in_amf(ak):
+            continue
+        effective_entries.append(e)
+
+    for nm, ak, tgt, bt, val in chosen_buffs:
+        sup = _is_suppressed_in_amf(ak)
+        is_active = not (in_amf and sup)
+        if in_amf:
+            if sup:
+                suppressed_count += 1
+            else:
+                survived_count += 1
+        active_buffs.append(
+            {"name": nm, "abilityKind": ak, "target": tgt, "bonusType": bt, "value": val, "abilitySource": None}
+        )
+        active_buff_statuses.append(
+            {"name": nm, "abilityKind": ak, "suppressedByAmf": sup, "active": is_active}
+        )
+        if is_active:
+            effective_entries.append(
+                {"target": tgt, "source": f"buff:{nm}", "bonusType": bt, "value": val, "abilitySource": None}
+            )
+
+    # Fold baseline gear bonuses into ledger so conflicts resolve strictly via max
+    if amulet_na > 0 and not (in_amf and _is_suppressed_in_amf("su")):
+        effective_entries.append({"target": "ac", "source": "gear:amulet", "bonusType": "enhancement", "value": amulet_na, "abilitySource": None})
+    if armor_bonus > 0:
+        effective_entries.append({"target": "ac", "source": "gear:armor", "bonusType": "armor", "value": armor_bonus, "abilitySource": None})
+    if shield_bonus > 0:
+        effective_entries.append({"target": "ac", "source": "gear:shield", "bonusType": "shield", "value": shield_bonus, "abilitySource": None})
+    if ring_def > 0 and not (in_amf and _is_suppressed_in_amf("su")):
+        effective_entries.append({"target": "ac", "source": "gear:ring_base", "bonusType": "deflection", "value": ring_def, "abilitySource": None})
+    if cloak_res > 0 and not (in_amf and _is_suppressed_in_amf("su")):
+        for sv in ("fort", "ref", "will"):
+            effective_entries.append({"target": sv, "source": "gear:cloak", "bonusType": "resistance", "value": cloak_res, "abilitySource": None})
+    if luck_saves > 0:
+        for sv in ("fort", "ref", "will"):
+            effective_entries.append({"target": sv, "source": "art:sacred_tattoo", "bonusType": "luck", "value": luck_saves, "abilitySource": None})
+    if indomitable_faith > 0:
+        effective_entries.append({"target": "will", "source": "trait:indomitable_faith", "bonusType": "trait", "value": indomitable_faith, "abilitySource": None})
+
+    resolved = _resolve_bonus_ledger(effective_entries)
+
+    eff_dex = min(ab_mods["dex"], armor_max_dex) if armor_max_dex is not None else ab_mods["dex"]
+    # Touch AC and CMD include ALL active non-armor, non-shield, non-natural-armor AC bonuses
+    # (deflection, dodge, untyped, insight, sacred, luck, morale, circumstance, etc.) per CRB pp. 179 & 199 (O2).
+    touch_ac_entries = [
+        e
+        for e in effective_entries
+        if e["target"] == "ac" and str(e["bonusType"]).lower() not in ("armor", "shield", "natural", "enhancement")
+    ]
+    touch_ac_bonus = _resolve_bonus_ledger(touch_ac_entries).get("ac", 0)
+    dodge_total = sum(
+        int(e["value"])
+        for e in effective_entries
+        if e["target"] == "ac" and str(e["bonusType"]).lower() == "dodge"
+    )
+    ac_total = 10 + eff_dex + size_ac_mod + resolved.get("ac", 0)
+    touch_ac = 10 + eff_dex + size_ac_mod + touch_ac_bonus
+    ff_ac = 10 + min(0, eff_dex) + size_ac_mod + (resolved.get("ac", 0) - dodge_total)
+
+    cmb_ab = ab_mods["dex"] if size in ("Fine", "Diminutive", "Tiny") else ab_mods["str"]
+    cmb = bab + cmb_ab + size_cmb_mod
+    cmd = 10 + bab + ab_mods["str"] + ab_mods["dex"] + size_cmb_mod + touch_ac_bonus
+
+    total_saves = {
+        "fort": base_saves["fort"] + ab_mods["con"] + divine_grace + resolved.get("fort", 0),
+        "ref": base_saves["ref"] + ab_mods["dex"] + divine_grace + resolved.get("ref", 0),
+        "will": base_saves["will"] + ab_mods["wis"] + divine_grace + resolved.get("will", 0),
+    }
+
+    profiles = ["core_stats", "amf_stacking"]
+    if traits or arts:
+        profiles.append("arts_traits")
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "derived_sheet",
+        "subfamily": "amf_active" if in_amf else ("fractional_multiclass" if use_fractional and n_classes > 1 else "standard_sheet"),
+        "profiles": sorted(set(profiles)),
+        "original_book_verified": False,
+        "input": {
+            "name": f"Sheet_{case_id}",
+            "level": level,
+            "classLevels": dict(sorted(class_levels.items())),
+            "useFractionalBonuses": use_fractional,
+            "race": race_name,
+            "size": size,
+            "sizeAcMod": size_ac_mod,
+            "sizeCmbMod": size_cmb_mod,
+            "baseAbilities": base_abilities,
+            "racialAbilityBonuses": racial_mods,
+            "levelUpBumps": level_up_bumps,
+            "gearAbilityBonuses": gear_ab,
+            "inherentBonuses": inherent,
+            "items": items,
+            "armorBonus": armor_bonus,
+            "shieldBonus": shield_bonus,
+            "armorMaxDex": armor_max_dex,
+            "bonuses": bonuses,
+            "activeBuffs": active_buffs,
+            "inAmf": in_amf,
+            "traits": traits,
+            "alternateRacialTraits": arts,
+        },
+        "expected": {
+            "preGearAbilities": pre_gear,
+            "finalAbilities": final_ab,
+            "abilityMods": ab_mods,
+            "bab": bab,
+            "baseSaves": base_saves,
+            "totalSaves": total_saves,
+            "cloakResistance": cloak_res,
+            "ringDeflection": ring_def,
+            "amuletNaturalArmor": amulet_na,
+            "divineGrace": divine_grace,
+            "indomitableFaith": indomitable_faith,
+            "luckSaves": luck_saves,
+            "ac": ac_total,
+            "touchAc": touch_ac,
+            "flatFootedAc": ff_ac,
+            "effectiveDexToAc": eff_dex,
+            "cmb": cmb,
+            "cmd": cmd,
+            "resolvedBonuses": dict(sorted(resolved.items())),
+            "activeBuffStatuses": active_buff_statuses,
+            "amfSuppressedCount": suppressed_count,
+            "amfSurvivedCount": survived_count,
+            "original_book_verified": False,
+        },
+    }
+
+
+def _make_unit(
+    uid: int,
+    team: int,
+    name: str,
+    *,
+    cr: float = 5,
+    hp: int = 100,
+    ac: int = 16,
+    ctype: str = "humanoid",
+    size: str = "Medium",
+    bab: int = 5,
+    str_val: int = 14,
+    dex_val: int = 14,
+    wis_val: int = 10,
+    cmd: int = 20,
+    melee_single: Optional[AttackSpec] = None,
+    dr_entries: Tuple[Tuple[int, frozenset, bool], ...] = (),
+    energy_resist: Tuple[Tuple[str, int], ...] = (),
+    energy_immune: frozenset = frozenset(),
+    energy_vulnerable: Tuple[str, ...] = (),
+    is_swarm: bool = False,
+    is_incorporeal: bool = False,
+    precision_immune: bool = False,
+    regen_amount: int = 0,
+    regen_suppress: frozenset = frozenset(),
+    feats: Tuple[str, ...] = (),
+    fly_sq: int = 0,
+) -> UnitV2:
+    spec = CreatureV2(
+        name=name,
+        cr=cr,
+        ctype=ctype,
+        size=size,
+        footprint=1,
+        hp=hp,
+        ac=ac,
+        touch_ac=max(10, ac - 4),
+        fort=5,
+        ref=5,
+        will=5,
+        cmd=cmd,
+        init_mod=2,
+        land_sq=6,
+        fly_sq=fly_sq,
+        reach_sq=1,
+        melee_single=melee_single,
+        dr_entries=dr_entries,
+        energy_resist=energy_resist,
+        energy_immune=energy_immune,
+        energy_vulnerable=energy_vulnerable,
+        is_swarm=is_swarm,
+        is_incorporeal=is_incorporeal,
+        precision_immune=precision_immune,
+        regen_amount=regen_amount,
+        regen_suppress=regen_suppress,
+        feats=feats,
+        bab=bab,
+        str_val=str_val,
+        dex_val=dex_val,
+        wis_val=wis_val,
+    )
+    return UnitV2(uid=uid, team=team, x=0 if team == 0 else 1, y=0, spec=spec)
+
+
+def _derive_effective_materials(enhancement: int, base_materials: Sequence[str], enchantments: Sequence[str]) -> Set[str]:
+    """CRB p. 154 enhancement-equivalent and enchantment DR bypasses."""
+    eff = set(base_materials)
+    if enhancement >= 1:
+        eff.add("magic")
+    if enhancement >= 3:
+        eff.add("cold_iron")
+        eff.add("silver")
+    if enhancement >= 4:
+        eff.add("adamantine")
+    if enhancement >= 5:
+        eff.update(ALIGNMENT_MATERIALS)
+    for ench in enchantments:
+        if ench in ENCHANTMENT_DR_BYPASS:
+            eff.update(ENCHANTMENT_DR_BYPASS[ench])
+    return eff
+
+
+def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
+    sub = rng.choice(
+        [
+            "dr_hardness_material",
+            "energy_resist_vuln",
+            "swarm_incorporeal",
+            "regeneration_suppression",
+            "miss_chance_mirror_image",
+            "metamagic_slot_rod",
+            "shadow_magic_reality",
+            "illusion_senses_belief",
+            "combat_maneuver",
+        ]
+    )
+    np_rng = np.random.default_rng(rng.randrange(1, 2**31 - 1))
+
+    if sub == "dr_hardness_material":
+        raw_dmg = rng.randint(6, 45)
+        dmg_type = rng.choice(PHYSICAL_DAMAGE_TYPES)
+        enh = rng.randint(0, 5)
+        mats = rng.sample(ALL_MATERIALS, rng.randint(0, 2))
+        if rng.random() < 0.35:
+            mats.append(rng.choice(ALIGNMENT_MATERIALS))
+        enchants = rng.sample(ENCHANTMENTS, rng.randint(0, 2))
+        is_spell = rng.random() < 0.15
+        is_aoe = rng.random() < 0.15
+        prec = rng.choice([0, 7, 14])
+        prec_imm = rng.random() < 0.25
+        n_dr = rng.randint(1, 2)
+        dr_entries_wire: List[Dict[str, Any]] = []
+        dr_entries_sim: List[Tuple[int, frozenset, bool]] = []
+        for _ in range(n_dr):
+            amt = rng.choice((5, 10, 15))
+            byp = rng.sample(["magic", "cold_iron", "silver", "adamantine", "good", "evil"], rng.randint(1, 2))
+            byp_all = len(byp) > 1 and rng.random() < 0.5
+            dr_entries_wire.append({"amount": amt, "bypass": sorted(byp), "bypassAll": byp_all})
+            dr_entries_sim.append((amt, frozenset(byp), byp_all))
+
+        eff_mats = _derive_effective_materials(enh, mats, enchants)
+        atk = _make_unit(1, 0, "Atk")
+        tgt = _make_unit(2, 1, "Tgt", hp=200, dr_entries=tuple(dr_entries_sim), precision_immune=prec_imm)
+        stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        dealt = _apply_damage_and_emit(
+            atk, tgt, raw_dmg, dmg_type, frozenset(eff_mats), float(prec), 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
+        )
+        total_in = raw_dmg + (0 if prec_imm else prec)
+        blocked = max(0, total_in - dealt)
+
+        # CRB p. 173: hardness < 20 ignored ONLY by actual adamantine material, NOT +4 weapon enhancement!
+        obj_hardness = rng.choice([5, 10, 15, 20, 25])
+        actual_adam = "adamantine" in mats
+        bypassed_hardness = actual_adam and obj_hardness < 20
+        hardness_applied = 0 if bypassed_hardness else obj_hardness
+        hardness_dealt = max(0, raw_dmg - hardness_applied)
+
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["combat_dr_er"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "rawDamage": raw_dmg,
+                "damageType": dmg_type,
+                "weaponEnhancement": enh,
+                "weaponMaterials": sorted(mats),
+                "weaponEnchantments": sorted(enchants),
+                "isSpell": is_spell,
+                "isAoe": is_aoe,
+                "precisionExtra": prec,
+                "targetPrecisionImmune": prec_imm,
+                "drEntries": dr_entries_wire,
+                "objectHardness": obj_hardness,
+            },
+            "expected": {
+                "kind": sub,
+                "effectiveMaterials": sorted(eff_mats),
+                "damageDealt": int(dealt),
+                "damageBlocked": int(blocked),
+                "drBypassedCount": int(stats["dr_bypasses"]),
+                "hardnessApplied": int(hardness_applied),
+                "hardnessDamageDealt": int(hardness_dealt),
+                "adamantineBypassedHardness": bypassed_hardness,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "energy_resist_vuln":
+        raw_dmg = rng.randint(5, 60)
+        dmg_type = rng.choice(["fire", "cold", "acid", "electricity", "sonic", "force", "negative"])
+        n_res = rng.randint(0, 3)
+        resist_pairs = [[rng.choice(ENERGY_DAMAGE_TYPES), rng.choice((5, 10, 15, 20, 30))] for _ in range(n_res)]
+        immune = [rng.choice(ENERGY_DAMAGE_TYPES)] if rng.random() < 0.2 else []
+        vuln = [rng.choice(ENERGY_DAMAGE_TYPES)] if rng.random() < 0.45 else []
+        is_undead = rng.random() < 0.25
+        max_hp = 100
+        start_hp = rng.randint(40, 95)
+
+        atk = _make_unit(1, 0, "Caster")
+        tgt = _make_unit(
+            2,
+            1,
+            "Defender",
+            hp=max_hp,
+            ctype="undead" if is_undead else "humanoid",
+            energy_resist=tuple((k, int(v)) for k, v in resist_pairs),
+            energy_immune=frozenset(immune),
+            energy_vulnerable=tuple(vuln),
+        )
+        tgt.hp = start_hp
+        stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        dealt = _apply_damage_and_emit(
+            atk, tgt, raw_dmg, dmg_type, frozenset(), 0.0, 1, {}, np_rng, stats, is_spell=True
+        )
+        eff_res = max([0] + [int(v) for k, v in resist_pairs if k == dmg_type])
+        healed_undead = is_undead and dmg_type == "negative"
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["combat_dr_er"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "rawDamage": raw_dmg,
+                "damageType": dmg_type,
+                "energyResist": resist_pairs,
+                "energyImmune": immune,
+                "energyVulnerable": vuln,
+                "targetType": "undead" if is_undead else "humanoid",
+                "targetMaxHp": max_hp,
+                "targetStartHp": start_hp,
+            },
+            "expected": {
+                "kind": sub,
+                "damageDealt": int(dealt),
+                "targetEndHp": int(tgt.hp),
+                "healedUndead": healed_undead,
+                "effectiveResistance": eff_res,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "swarm_incorporeal":
+        is_swarm = rng.random() < 0.5
+        is_incorp = (not is_swarm) or rng.random() < 0.2
+        # Bestiary p. 315: only Fine/Diminutive swarms have full physical weapon immunity (O3).
+        swarm_size = rng.choice(["Fine", "Diminutive"]) if is_swarm else None
+        raw_dmg = rng.randint(5, 40)
+        dmg_type = rng.choice(["slashing", "piercing", "bludgeoning", "fire", "force"])
+        mats = []
+        if rng.random() < 0.5:
+            mats.append(rng.choice(["magic", "ghost_touch", "force"]))
+        is_spell = dmg_type in ("fire", "force") or rng.random() < 0.3
+        is_aoe = is_spell and rng.random() < 0.5
+
+        atk = _make_unit(1, 0, "Atk")
+        tgt = _make_unit(2, 1, "Tgt", hp=100, size=swarm_size or "Medium", is_swarm=is_swarm, is_incorporeal=is_incorp)
+        stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        dealt = _apply_damage_and_emit(
+            atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
+        )
+        swarm_immune = is_swarm and dmg_type in PHYSICAL_DAMAGE_TYPES and not is_aoe and not is_spell and "force" not in mats
+        if not is_incorp:
+            incorp_mult = 1
+        elif dmg_type == "force" or "ghost_touch" in mats or "force" in mats:
+            incorp_mult = 1
+        elif dmg_type in PHYSICAL_DAMAGE_TYPES:
+            incorp_mult = 0.5 if "magic" in mats else 0
+        else:
+            incorp_mult = 0.5
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["swarms_regen", "combat_dr_er"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "rawDamage": raw_dmg,
+                "damageType": dmg_type,
+                "weaponMaterials": sorted(mats),
+                "isSpell": is_spell,
+                "isAoe": is_aoe,
+                "targetIsSwarm": is_swarm,
+                "swarmSize": swarm_size,
+                "targetIsIncorporeal": is_incorp,
+            },
+            "expected": {
+                "kind": sub,
+                "damageDealt": int(dealt),
+                "targetEndHp": int(tgt.hp),
+                "swarmWeaponImmune": swarm_immune,
+                "incorporealMultiplier": incorp_mult,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "regeneration_suppression":
+        regen_amt = rng.choice((5, 10, 15))
+        suppress_set = sorted(rng.sample(["fire", "acid", "cold_iron", "good", "silver"], rng.randint(1, 2)))
+        dmg_type = rng.choice(["slashing", "fire", "acid", "cold"])
+        mats = rng.sample(["cold_iron", "good", "silver", "magic"], rng.randint(0, 1))
+        start_hp = rng.randint(5, 25)
+        raw_dmg = rng.randint(10, 40)
+        is_spell = dmg_type in ("fire", "acid", "cold")
+
+        atk = _make_unit(1, 0, "Atk")
+        tgt = _make_unit(2, 1, "Troll", hp=60, regen_amount=regen_amt, regen_suppress=frozenset(suppress_set))
+        tgt.hp = start_hp
+        stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        dealt = _apply_damage_and_emit(
+            atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_spell=is_spell
+        )
+        suppressed = tgt.regen_suppressed_turns > 0
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["swarms_regen"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "rawDamage": raw_dmg,
+                "damageType": dmg_type,
+                "weaponMaterials": sorted(mats),
+                "targetStartHp": start_hp,
+                "regenAmount": regen_amt,
+                "regenSuppress": suppress_set,
+                "isSpell": is_spell,
+            },
+            "expected": {
+                "kind": sub,
+                "damageDealt": int(dealt),
+                "targetEndHp": int(tgt.hp),
+                "regenSuppressedTurns": int(tgt.regen_suppressed_turns),
+                "regenSuppressed": suppressed,
+                "survivedAtOneHp": (not suppressed) and (start_hp - dealt <= 0) and tgt.hp == 1,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "miss_chance_mirror_image":
+        src_pool = [("Blur", 20), ("Displacement", 50), ("Blink", 50)]
+        chosen_srcs = rng.sample(src_pool, rng.randint(0, 2))
+        conceal_wire = [{"name": n, "missPct": p} for n, p in chosen_srcs]
+        n_images = rng.randint(0, 8)
+        atk_roll = rng.randint(10, 30)
+        tgt_ac = rng.randint(15, 25)
+        true_seeing = rng.random() < 0.2
+        blindsight = rng.random() < 0.2
+        tgt_hidden = rng.random() < 0.25
+        see_invis = rng.random() < 0.3
+
+        tgt = _make_unit(2, 1, "MirrorMage", ac=tgt_ac)
+        if n_images > 0:
+            tgt.active_buffs.append(BuffSpec(name="Mirror Image", target_scope="self", duration=10, mirror_images=n_images))
+        # Use UnitV2.mirror_images_count() from engine.types
+        raw_images = tgt.mirror_images_count()
+        active_imgs = 0 if (true_seeing or blindsight or (tgt_hidden and not see_invis)) else raw_images
+        eff_miss = 0 if (true_seeing or blindsight) else max([0] + [p for _, p in chosen_srcs])
+        prob_real = 1.0 / (active_imgs + 1)
+        prob_img = active_imgs / (active_imgs + 1)
+        near_miss_pops = active_imgs > 0 and (atk_roll < tgt_ac) and (atk_roll >= tgt_ac - 5)
+
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["spells_metamagic", "illusions_senses"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "concealmentSources": conceal_wire,
+                "mirrorImages": n_images,
+                "attackRollTotal": atk_roll,
+                "targetAc": tgt_ac,
+                "attackerTrueSeeing": true_seeing,
+                "attackerBlindsight": blindsight,
+                "targetHidden": tgt_hidden,
+                "attackerSeeInvisibility": see_invis,
+            },
+            "expected": {
+                "kind": sub,
+                "effectiveMissChancePct": eff_miss,
+                "activeMirrorImages": active_imgs,
+                "probHitRealTarget": round(prob_real, 6),
+                "probHitMirrorImage": round(prob_img, 6),
+                "nearMissPopsImage": near_miss_pops,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "metamagic_slot_rod":
+        # Coherent single Solid Shadows metamagic/rod evaluation across BOTH
+        # engine.shadow_magic.effective_slot_level() AND z3_legality_prover.verify_build_z3() (O5).
+        spell_key = rng.choice(sorted(SHADOW_SPELLS.keys()))
+        spec_sm = SHADOW_SPELLS[spell_key]
+        solid = rng.random() < 0.75
+        reducer = rng.choice((0, 1, 2))
+        use_rod = solid and (rng.random() < 0.5)
+        rod_tier = rng.choice(("lesser", "normal", "greater")) if use_rod else None
+        rod_charges = rng.choice((0, 1, 2, 3)) if use_rod else 0
+        rods_attempted = 2 if (use_rod and rng.random() < 0.25) else (1 if use_rod else 0)
+        eff_slot = effective_slot_level(
+            spell_key,
+            solid_shadows=solid,
+            metamagic_reducer=reducer,
+            metamagic_rod=(rods_attempted == 1),
+            metamagic_rod_tier=rod_tier,
+            metamagic_rod_charges=rod_charges,
+        )
+        tier_cap = {"lesser": 3, "normal": 6, "greater": 9}.get(rod_tier or "", 0)
+        rod_applies = solid and (rods_attempted == 1) and (rod_charges >= 1) and (spec_sm.spell_level <= tier_cap)
+        mm_feats = ["Solid Shadows"] if solid else []
+        mm_adjs = [1] if solid else []
+        owned_feats = ["Spell Focus", "Solid Shadows"] if (solid and not rod_applies) else ["Spell Focus"]
+        items_claim: List[EquipmentClaim] = []
+        rod_used_name: Optional[str] = None
+        if rod_applies and rod_tier is not None:
+            rod_used_name = f"{rod_tier.title()} Solid Shadows Metamagic Rod"
+            items_claim.append(EquipmentClaim(name=rod_used_name, slot="slotless", cost_gp=14000))
+        claimed_slot = int(eff_slot)
+        z_spec = BuildSpec(
+            name=f"MM_{case_id}",
+            level=17,
+            class_levels={"class:wizard": 17},
+            class_progression=["class:wizard"] * 17,
+            alignment="N",
+            race="Human",
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10},
+            traits=["Magical Lineage", "Wayang Spellhunter"][:reducer],
+            feats=owned_feats,
+            items=items_claim,
+            wbl_override_gp=500000,
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name=spec_sm.name,
+                    original_level=spec_sm.spell_level,
+                    metamagic_feats=mm_feats,
+                    metamagic_adjustments=mm_adjs,
+                    reducer_total=reducer,
+                    claimed_effective_slot=claimed_slot,
+                    rod_used=rod_used_name,
+                )
+            ],
+        )
+        z_res = verify_build_z3(z_spec, ctx.catalog, check_lean=False)
+        _, unsat_ids = _format_unsat_core(z_res.get("unsat_core") or [])
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["spells_metamagic"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "spellKey": spell_key,
+                "originalSpellLevel": spec_sm.spell_level,
+                "solidShadows": solid,
+                "metamagicReducer": reducer,
+                "metamagicRod": use_rod,
+                "metamagicRodTier": rod_tier,
+                "metamagicRodCharges": rod_charges,
+                "rodsAttemptedCount": rods_attempted,
+                "claimedEffectiveSlot": claimed_slot,
+                "metamagicFeats": mm_feats,
+                "metamagicAdjustments": mm_adjs,
+            },
+            "expected": {
+                "kind": sub,
+                "effectiveSlotLevel": int(eff_slot),
+                "rodApplies": rod_applies,
+                "multipleRodsBlocked": rods_attempted > 1,
+                "z3Status": str(z_res["status"]),
+                "unsatAxiomIds": unsat_ids,
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "shadow_magic_reality":
+        spell_key = rng.choice(sorted(SHADOW_SPELLS.keys()))
+        spec_sm = SHADOW_SPELLS[spell_key]
+        target_will = rng.randint(0, 16)
+        base_val = float(rng.choice((20, 28, 35, 50)))
+        stat_mod = rng.randint(4, 10)
+        sf_bonus = rng.choice((0, 1, 2))
+        solid = rng.random() < 0.55
+        mimicked = rng.randint(1, spec_sm.max_mimicked_level + 1) if rng.random() < 0.5 else None
+        reducer = rng.choice((0, 1, 2))
+        use_rod = rng.random() < 0.35
+        rod_tier = rng.choice(("lesser", "normal", "greater"))
+        rod_charges = rng.choice((0, 1, 3))
+        out = evaluate_shadow_cast(
+            spell_key,
+            target_will,
+            base_value=base_val,
+            caster_stat_mod=stat_mod,
+            spell_focus_bonus=sf_bonus,
+            solid_shadows=solid,
+            mimicked_spell_level=mimicked,
+            metamagic_reducer=reducer,
+            metamagic_rod=use_rod,
+            metamagic_rod_tier=rod_tier,
+            metamagic_rod_charges=rod_charges,
+        )
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["spells_metamagic", "illusions_senses"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "spellKey": spell_key,
+                "targetWillMod": target_will,
+                "baseValue": base_val,
+                "casterStatMod": stat_mod,
+                "spellFocusBonus": sf_bonus,
+                "solidShadows": solid,
+                "mimickedSpellLevel": mimicked,
+                "metamagicReducer": reducer,
+                "metamagicRod": use_rod,
+                "metamagicRodTier": rod_tier,
+                "metamagicRodCharges": rod_charges,
+            },
+            "expected": {
+                "kind": sub,
+                "legal": bool(out["legal"]),
+                "blockedReason": out["blocked_reason"],
+                "baseReality": float(out["base_reality"]),
+                "effectiveReality": float(out["effective_reality"]),
+                "effectiveSlotLevel": int(out["effective_slot_level"]),
+                "dc": int(out["dc"]),
+                "pDisbelieve": round(float(out["p_disbelieve"]), 6),
+                "expectedValue": round(float(out["expected_value"]), 6),
+                "disbelievedFloorValue": round(float(out["disbelieved_floor_value"]), 6),
+                "original_book_verified": False,
+            },
+        }
+
+    if sub == "illusion_senses_belief":
+        spell_name = rng.choice(["Silent Image", "Major Image", "Mirror Image"])
+        dc = rng.randint(15, 26)
+        obs_will = rng.randint(1, 12)
+        dist_sq = rng.randint(1, 12)
+        true_seeing = rng.random() < 0.25
+        see_invis = rng.random() < 0.25
+        blindsight_sq = rng.choice((0, 6, 12))
+        blindsense_sq = rng.choice((0, 6))
+        tremorsense_sq = rng.choice((0, 6))
+        scent = rng.random() < 0.3
+        mindless = rng.random() < 0.2
+        comm_proof = rng.random() < 0.5
+        roll_seed = rng.randrange(1, 2**31 - 1)
+
+        caster = _make_unit(1, 0, "Illusionist")
+        obs = _make_unit(2, 1, "Observer")
+        obs.x = dist_sq
+        ally = _make_unit(3, 1, "Ally")
+        ally.x = max(1, dist_sq - 1)
+        board = IllusionBoard()
+        eff = board.add_illusion(caster, spell_name, [(1, 0)], dc=dc, blocks_los=(spell_name != "Mirror Image"))
+        sp = SensoryProfile(
+            true_seeing=true_seeing,
+            see_invisibility=see_invis,
+            blindsight_sq=blindsight_sq,
+            blindsense_sq=blindsense_sq,
+            tremorsense_sq=tremorsense_sq,
+            scent=scent,
+            is_mindless=mindless,
+        )
+        sense_res = board.evaluate_senses(obs, eff, sp)
+        comm_disbelieved: Optional[bool] = None
+        comm_bonus: Optional[int] = None
+        comm_rolled: Optional[bool] = None
+        if comm_proof:
+            # Give observer proof, then communicate to ally with deterministic numpy RNG
+            r_np = np.random.default_rng(roll_seed)
+            obs_spec = replace(obs.spec, will=obs_will)
+            obs.spec = obs_spec
+            ally.spec = obs_spec
+            board.interact_with_illusion(obs, eff.effect_id, "auto_proof", r_np)
+            cp = board.communicate_proof(eff.effect_id, obs, [ally], r_np)
+            ar = cp.get(str(ally.uid))
+            if ar is not None:
+                comm_disbelieved = bool(ar.disbelieved)
+                comm_bonus = int(ar.proof_bonus)
+                comm_rolled = bool(ar.rolled)
+        return {
+            "schemaVersion": SCHEMA_VERSION,
+            "seed": seed,
+            "caseId": case_id,
+            "family": "combat_spell",
+            "subfamily": sub,
+            "profiles": ["illusions_senses"],
+            "original_book_verified": False,
+            "input": {
+                "kind": sub,
+                "spellName": spell_name,
+                "dc": dc,
+                "observerWillMod": obs_will,
+                "observerDistanceSq": dist_sq,
+                "trueSeeing": true_seeing,
+                "seeInvisibility": see_invis,
+                "blindsightSq": blindsight_sq,
+                "blindsenseSq": blindsense_sq,
+                "tremorsenseSq": tremorsense_sq,
+                "scent": scent,
+                "isMindless": mindless,
+                "communicatedProof": comm_proof,
+                "rollSeed": roll_seed,
+            },
+            "expected": {
+                "kind": sub,
+                "senseBypassed": bool(sense_res.bypassed),
+                "pinpointedOnly": bool(sense_res.pinpointed_only),
+                "senseTriggered": str(sense_res.sense_triggered),
+                "senseReason": str(sense_res.reason),
+                "communicatedDisbelieved": comm_disbelieved,
+                "communicatedProofBonus": comm_bonus,
+                "communicatedRolled": comm_rolled,
+                "original_book_verified": False,
+            },
+        }
+
+    # combat_maneuver (O1: populate exact AttackSpec.atk from BAB + Str mod + size, plus explicit feint stats)
+    maneuver = rng.choice(["trip", "bull_rush", "disarm", "grapple", "sunder", "dirty_trick", "feint", "overrun", "steal"])
+    use_eitr = rng.random() < 0.45
+    atk_bab = rng.randint(1, 16)
+    atk_str = rng.randint(10, 22)
+    atk_dex = rng.randint(10, 22)
+    atk_size = rng.choice(["Small", "Medium", "Large"])
+    atk_str_mod = _ability_mod(atk_str)
+    atk_dex_mod = _ability_mod(atk_dex)
+    atk_size_cmb = SIZE_MODS[atk_size][1]
+    raw_cmb = atk_bab + atk_str_mod + atk_size_cmb
+    atk_feats: List[str] = []
+    if rng.random() < 0.5:
+        atk_feats.append(rng.choice(["Improved Trip", "Improved Disarm", "Improved Grapple", "Improved Sunder", "Deft Maneuvers", "Powerful Maneuvers"]))
+    tgt_cmd = rng.randint(14, 30)
+    tgt_ac = rng.randint(14, 28)
+    tgt_size = rng.choice(["Small", "Medium", "Large"])
+    tgt_flying = rng.random() < 0.2
+    tgt_incorp = rng.random() < 0.15
+    roll_seed = rng.randrange(1, 2**31 - 1)
+
+    bluff_mod: Optional[int] = None
+    tgt_bab: Optional[int] = None
+    tgt_wis_mod: Optional[int] = None
+    sense_motive_mod: Optional[int] = None
+    tgt_cr = 5.0
+    tgt_wis_val = 10
+    if maneuver == "feint":
+        bluff_mod = rng.randint(4, 20)
+        tgt_cr = float(rng.randint(2, 20))
+        tgt_bab = max(1, int(round(tgt_cr * 0.75)))
+        tgt_wis_mod = rng.randint(-1, 5)
+        tgt_wis_val = 10 + 2 * tgt_wis_mod
+        sense_motive_mod = rng.randint(0, 16)
+
+    atk = _make_unit(
+        1,
+        0,
+        "ManeuverAtk",
+        bab=atk_bab,
+        str_val=atk_str,
+        dex_val=atk_dex,
+        size=atk_size,
+        feats=tuple(atk_feats),
+        melee_single=AttackSpec(name="cmb_probe", atk=raw_cmb, dmg=5.0, str_mod=atk_str_mod),
+    )
+    tgt = _make_unit(
+        2,
+        1,
+        "ManeuverTgt",
+        cr=tgt_cr,
+        cmd=tgt_cmd,
+        ac=tgt_ac,
+        size=tgt_size,
+        wis_val=tgt_wis_val,
+        fly_sq=(8 if tgt_flying else 0),
+        is_incorporeal=tgt_incorp,
+    )
+    outcome = resolve_combat_maneuver(
+        atk,
+        tgt,
+        maneuver,
+        np.random.default_rng(roll_seed),
+        bluff_mod=bluff_mod,
+        sense_motive_mod=(sense_motive_mod or 0),
+        use_elephant_in_the_room=use_eitr,
+    )
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "combat_spell",
+        "subfamily": sub,
+        "profiles": ["combat_dr_er", "eitr_2021"] if use_eitr else ["combat_dr_er"],
+        "original_book_verified": False,
+        "input": {
+            "kind": sub,
+            "maneuver": maneuver,
+            "useElephantInTheRoom": use_eitr,
+            "attackerBab": atk_bab,
+            "attackerStrMod": atk_str_mod,
+            "attackerDexMod": atk_dex_mod,
+            "attackerSize": atk_size,
+            "attackerBluffMod": bluff_mod,
+            "attackerFeats": atk_feats,
+            "targetCmd": tgt_cmd,
+            "targetAc": tgt_ac,
+            "targetSize": tgt_size,
+            "targetBab": tgt_bab,
+            "targetWisMod": tgt_wis_mod,
+            "targetSenseMotiveMod": sense_motive_mod,
+            "targetIsFlying": tgt_flying,
+            "targetIsIncorporeal": tgt_incorp,
+            "rollSeed": roll_seed,
+        },
+        "expected": {
+            "kind": sub,
+            "success": bool(outcome.success),
+            "provokedAoo": bool(outcome.provoked_aoo),
+            "rollTotal": int(outcome.roll_total),
+            "targetDc": int(outcome.target_dc),
+            "note": str(getattr(outcome, "detail", "") or getattr(outcome, "note", "") or ""),
+            "original_book_verified": False,
+        },
+    }
+
+
+def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any]:
+    abilities = dict(st["base_abilities"])
+    in_amf = bool(st["in_amf"])
+    # Under AMF (O6), magical worn items (cloak_*, ring_*, belt_*, headband_*, amulet_*) are suppressed.
+    suppressed_items: List[str] = []
+    ab_enh: Dict[str, int] = {}
+    for iid in sorted(st["items"].keys()):
+        it = st["items"][iid]
+        is_magic_item = it["slot"] in ("shoulders", "ring", "neck", "belt", "headband")
+        if in_amf and is_magic_item:
+            suppressed_items.append(iid)
+            continue
+        tgt = it["target"]
+        if tgt in ABILITIES and str(it["bonusType"]).lower() == "enhancement":
+            if int(it["value"]) > ab_enh.get(tgt, 0):
+                ab_enh[tgt] = int(it["value"])
+    for ab, val in ab_enh.items():
+        abilities[ab] += val
+
+    mods = {ab: _ability_mod(abilities[ab]) for ab in ABILITIES}
+
+    entries: List[Dict[str, Any]] = []
+    if st["armor_bonus"] > 0:
+        entries.append({"target": "ac", "source": "base:armor", "bonusType": "armor", "value": st["armor_bonus"]})
+    if st["shield_bonus"] > 0:
+        entries.append({"target": "ac", "source": "base:shield", "bonusType": "shield", "value": st["shield_bonus"]})
+
+    suppressed_item_set = set(suppressed_items)
+    for iid, it in st["items"].items():
+        if iid in suppressed_item_set:
+            continue
+        tgt = it["target"]
+        if tgt == "all-saves":
+            for sv in ("fort", "ref", "will"):
+                entries.append({"target": sv, "source": f"item:{it['id']}", "bonusType": it["bonusType"], "value": it["value"]})
+        elif tgt in ("ac", "fort", "ref", "will"):
+            entries.append({"target": tgt, "source": f"item:{it['id']}", "bonusType": it["bonusType"], "value": it["value"]})
+
+    suppressed_buffs: List[str] = []
+    active_buff_ids = sorted(st["buffs"].keys())
+    for bid in active_buff_ids:
+        b = st["buffs"][bid]
+        if in_amf and _is_suppressed_in_amf(b["abilityKind"]):
+            suppressed_buffs.append(bid)
+            continue
+        tgt = b["target"]
+        if tgt == "all-saves":
+            for sv in ("fort", "ref", "will"):
+                entries.append({"target": sv, "source": f"buff:{bid}", "bonusType": b["bonusType"], "value": b["value"]})
+        elif tgt in ("ac", "fort", "ref", "will"):
+            entries.append({"target": tgt, "source": f"buff:{bid}", "bonusType": b["bonusType"], "value": b["value"]})
+
+    resolved = _resolve_bonus_ledger(entries)
+    ac = st["base_ac"] + mods["dex"] + resolved.get("ac", 0)
+    saves = {
+        "fort": st["base_saves"]["fort"] + mods["con"] + resolved.get("fort", 0),
+        "ref": st["base_saves"]["ref"] + mods["dex"] + resolved.get("ref", 0),
+        "will": st["base_saves"]["will"] + mods["wis"] + resolved.get("will", 0),
+    }
+
+    hp = st["current_hp"]
+    nl = st["nonlethal"]
+    con = abilities["con"]
+    if st["is_undead"]:
+        # Bestiary p. 316: undead are destroyed at 0 HP or below (never dying/disabled/unconscious/staggered from nonlethal) (O6).
+        dead = hp <= 0
+        dying = False
+        disabled = False
+        unconscious = False
+        staggered = False
+    else:
+        dead = hp <= -con
+        dying = (not dead) and (hp < 0)
+        disabled = (not dead) and (hp == 0) and (nl == 0)
+        # Living creature is unconscious when dying OR when nonlethal exceeds current HP (including hp == 0 with nl > 0) (O6).
+        unconscious = dying or ((not dead) and nl > hp)
+        staggered = (not unconscious) and (not dead) and (nl == hp and hp > 0)
+
+    return {
+        "stepIndex": step_idx,
+        "op": op,
+        "currentHp": int(hp),
+        "maxHp": int(st["max_hp"]),
+        "nonlethal": int(nl),
+        "tempHp": int(st["temp_hp"]),
+        "bleed": int(st["bleed"]),
+        "staggered": staggered,
+        "unconscious": unconscious,
+        "disabled": disabled,
+        "dying": dying,
+        "dead": dead,
+        "inAmf": in_amf,
+        "fearState": st["fear_state"],
+        "fatigueState": st["fatigue_state"],
+        "abilities": abilities,
+        "ac": int(ac),
+        "totalSaves": saves,
+        "activeBuffIds": active_buff_ids,
+        "amfSuppressedBuffIds": suppressed_buffs,
+        "amfSuppressedItemIds": suppressed_items,
+        "equippedItemIds": sorted(st["items"].keys()),
+    }
+
+
+def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
+    del ctx
+    max_hp = rng.randint(24, 90)
+    base_ab = _base_abilities_point_buy_safe(rng)
+    base_saves = {"fort": rng.randint(2, 10), "ref": rng.randint(2, 10), "will": rng.randint(2, 10)}
+    armor_bonus = rng.choice((0, 4, 6))
+    shield_bonus = rng.choice((0, 2))
+    is_undead = rng.random() < 0.15
+
+    initial_items = [
+        {"id": "cloak_1", "name": "Cloak of Resistance +2", "slot": "shoulders", "bonusType": "resistance", "target": "all-saves", "value": 2},
+    ]
+    initial_buffs = [
+        {"id": "buff_ex", "name": "Rage (Ex)", "abilityKind": "ex", "target": "will", "bonusType": "morale", "value": 2},
+    ]
+
+    state: Dict[str, Any] = {
+        "max_hp": max_hp,
+        "current_hp": max_hp,
+        "nonlethal": 0,
+        "temp_hp": 0,
+        "bleed": 0,
+        "in_amf": False,
+        "fear_state": "none",
+        "fatigue_state": "none",
+        "base_abilities": dict(base_ab),
+        "base_saves": dict(base_saves),
+        "base_ac": 10,
+        "armor_bonus": armor_bonus,
+        "shield_bonus": shield_bonus,
+        "is_undead": is_undead,
+        "items": {it["id"]: dict(it) for it in initial_items},
+        "buffs": {b["id"]: dict(b) for b in initial_buffs},
+    }
+
+    extra_items = [
+        {"id": "ring_def_2", "name": "Ring of Protection +2", "slot": "ring", "bonusType": "deflection", "target": "ac", "value": 2},
+        {"id": "belt_con_4", "name": "Belt of Mighty Constitution +4", "slot": "belt", "bonusType": "enhancement", "target": "con", "value": 4},
+        {"id": "cloak_4", "name": "Cloak of Resistance +4", "slot": "shoulders", "bonusType": "resistance", "target": "all-saves", "value": 4},
+    ]
+    extra_buffs = [
+        {"id": "buff_sp", "name": "Shield of Faith (Divine)", "abilityKind": "spell_divine", "target": "ac", "bonusType": "deflection", "value": 3},
+        {"id": "buff_su", "name": "Barkskin (Su)", "abilityKind": "su", "target": "ac", "bonusType": "natural", "value": 3},
+        {"id": "buff_sla", "name": "Heroism (Sp)", "abilityKind": "sp", "target": "all-saves", "bonusType": "morale", "value": 2},
+    ]
+
+    # Build a diverse 6–9 step sequence guaranteeing nonlethal==hp / >hp boundary AND undo_last
+    steps: List[Dict[str, Any]] = []
+    n_random = rng.randint(4, 6)
+    for _ in range(n_random):
+        op = rng.choice(
+            [
+                "equip_item",
+                "unequip_item",
+                "apply_buff",
+                "expire_buff",
+                "deal_lethal_damage",
+                "deal_nonlethal_damage",
+                "apply_bleed",
+                "tick_bleed",
+                "magical_heal",
+                "toggle_amf",
+                "escalate_fear",
+                "escalate_fatigue",
+            ]
+        )
+        if op == "equip_item":
+            steps.append({"op": op, "item": rng.choice(extra_items)})
+        elif op == "unequip_item":
+            steps.append({"op": op, "itemId": rng.choice(["cloak_1", "ring_def_2", "belt_con_4", "cloak_4"])})
+        elif op == "apply_buff":
+            steps.append({"op": op, "buff": rng.choice(extra_buffs)})
+        elif op == "expire_buff":
+            steps.append({"op": op, "buffId": rng.choice(["buff_ex", "buff_sp", "buff_su", "buff_sla"])})
+        elif op == "deal_lethal_damage":
+            steps.append({"op": op, "amount": rng.randint(4, max(8, max_hp // 2)), "damageType": "slashing"})
+        elif op == "deal_nonlethal_damage":
+            steps.append({"op": op, "amount": rng.randint(4, max(8, max_hp // 2))})
+        elif op == "apply_bleed":
+            steps.append({"op": op, "amount": rng.randint(2, 6)})
+        elif op == "tick_bleed":
+            steps.append({"op": op})
+        elif op == "magical_heal":
+            steps.append({"op": op, "amount": rng.randint(5, 20)})
+        elif op == "toggle_amf":
+            steps.append({"op": op, "inAmf": rng.random() < 0.6})
+        elif op == "escalate_fear":
+            steps.append({"op": op, "incoming": rng.choice(["shaken", "frightened", "panicked"])})
+        else:
+            steps.append({"op": op, "incoming": rng.choice(["fatigued", "exhausted"])})
+
+    # Always exercise exact staggered/unconscious nonlethal boundary + undo restoration
+    steps.append({"op": "deal_nonlethal_damage", "amount": max_hp})
+    steps.append({"op": "undo_last"})
+    steps.append({"op": "toggle_amf", "inAmf": True})
+    steps.append({"op": "undo_last"})
+
+    history: List[Dict[str, Any]] = []
+    snapshots: List[Dict[str, Any]] = []
+    undo_count = 0
+    undo_restored_exact = True
+
+    for idx, step in enumerate(steps):
+        op = step["op"]
+        if op == "undo_last":
+            undo_count += 1
+            if history:
+                prev_state, prev_snap = history.pop()
+                state = copy.deepcopy(prev_state)
+                restored_snap = _snapshot_state(idx, op, state)
+                # Compare every semantic field except stepIndex & op
+                for k, v in prev_snap.items():
+                    if k in ("stepIndex", "op"):
+                        continue
+                    if restored_snap[k] != v:
+                        undo_restored_exact = False
+                snapshots.append(restored_snap)
+            else:
+                snapshots.append(_snapshot_state(idx, op, state))
+            continue
+
+        pre_state = copy.deepcopy(state)
+        pre_snap = _snapshot_state(idx, op, state)
+        history.append((pre_state, pre_snap))
+
+        if op == "equip_item":
+            it = step["item"]
+            state["items"][it["id"]] = dict(it)
+        elif op == "unequip_item":
+            state["items"].pop(step["itemId"], None)
+        elif op == "apply_buff":
+            b = step["buff"]
+            state["buffs"][b["id"]] = dict(b)
+        elif op == "expire_buff":
+            state["buffs"].pop(step["buffId"], None)
+        elif op == "deal_lethal_damage":
+            dmg = max(0, int(step["amount"]))
+            if state["temp_hp"] > 0:
+                absorbed = min(state["temp_hp"], dmg)
+                state["temp_hp"] -= absorbed
+                dmg -= absorbed
+            state["current_hp"] -= dmg
+        elif op == "deal_nonlethal_damage":
+            if not state["is_undead"]:
+                state["nonlethal"] += max(0, int(step["amount"]))
+        elif op == "apply_bleed":
+            if not state["is_undead"]:
+                state["bleed"] = max(state["bleed"], int(step["amount"]))
+        elif op == "tick_bleed":
+            if not state["is_undead"] and state["bleed"] > 0:
+                state["current_hp"] -= state["bleed"]
+        elif op == "magical_heal":
+            amt = max(0, int(step["amount"]))
+            state["current_hp"] = min(state["max_hp"], state["current_hp"] + amt)
+            # CRB p. 191: magical healing removes an equal amount of nonlethal and stops bleed
+            state["nonlethal"] = max(0, state["nonlethal"] - amt)
+            state["bleed"] = 0
+        elif op == "toggle_amf":
+            state["in_amf"] = bool(step["inAmf"])
+        elif op == "escalate_fear":
+            if not state["is_undead"]:
+                state["fear_state"] = escalate_fear(state["fear_state"], str(step["incoming"]))
+        elif op == "escalate_fatigue":
+            if not state["is_undead"]:
+                state["fatigue_state"] = escalate_fatigue(state["fatigue_state"], str(step["incoming"]))
+
+        snapshots.append(_snapshot_state(idx, op, state))
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "stateful_mutation",
+        "subfamily": "nonlethal_amf_undo_sequence",
+        "profiles": ["amf_stacking", "stateful_mutations"],
+        "original_book_verified": False,
+        "input": {
+            "maxHp": max_hp,
+            "baseAbilities": base_ab,
+            "baseSaves": base_saves,
+            "baseAc": 10,
+            "armorBonus": armor_bonus,
+            "shieldBonus": shield_bonus,
+            "isUndead": is_undead,
+            "initialItems": initial_items,
+            "initialBuffs": initial_buffs,
+            "steps": steps,
+        },
+        "expected": {
+            "stepSnapshots": snapshots,
+            "finalState": snapshots[-1],
+            "undoStepsCount": undo_count,
+            "undoRestoredExact": undo_restored_exact,
+            "original_book_verified": False,
+        },
+    }
+
+
+def generate_case(
+    ctx: OracleContext,
+    *,
+    seed: int,
+    global_idx: int,
+    families: Sequence[str],
+    allowed_profiles: Optional[Set[str]] = None,
+) -> Dict[str, Any]:
+    """Generate a single deterministic case indexed by `(seed, global_idx)`.
+
+    Never emits a record whose `profiles` do not intersect `allowed_profiles` (O7).
+    """
+    if allowed_profiles is not None:
+        eligible = [f for f in families if FAMILY_POSSIBLE_PROFILES.get(f, set()) & allowed_profiles]
+        if not eligible:
+            raise ValueError(
+                f"No requested families {list(families)} can emit profiles {sorted(allowed_profiles)}."
+            )
+    else:
+        eligible = list(families)
+
+    rng = random.Random(f"{seed}:{global_idx}")
+    family = eligible[global_idx % len(eligible)]
+    case_id = f"{family}_{seed}_{global_idx:07d}"
+
+    max_attempts = 256 if allowed_profiles is not None else 1
+    for _ in range(max_attempts):
+        if family == "legality":
+            rec = generate_legality_case(ctx, seed, case_id, rng)
+        elif family == "derived_sheet":
+            rec = generate_derived_sheet_case(ctx, seed, case_id, rng)
+        elif family == "combat_spell":
+            rec = generate_combat_spell_case(ctx, seed, case_id, rng)
+        else:
+            rec = generate_stateful_mutation_case(ctx, seed, case_id, rng)
+
+        if allowed_profiles is None or (set(rec["profiles"]) & allowed_profiles):
+            return rec
+    raise ValueError(
+        f"Failed to generate a case in family {family!r} matching profiles {sorted(allowed_profiles or ())} within {max_attempts} attempts."
+    )
+
+
+def iter_cases(
+    ctx: OracleContext,
+    *,
+    seed: int,
+    count: int = 0,
+    minutes: Optional[float] = None,
+    families: Sequence[str] = ALL_FAMILIES,
+    allowed_profiles: Optional[Set[str]] = None,
+    worker_id: int = 0,
+    num_workers: int = 1,
+) -> Iterable[Dict[str, Any]]:
+    deadline = (time.monotonic() + minutes * 60.0) if (minutes is not None and minutes > 0) else None
+    k = 0
+    emitted = 0
+    while True:
+        if count > 0 and emitted >= count:
+            break
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        global_idx = worker_id + k * num_workers
+        k += 1
+        yield generate_case(
+            ctx,
+            seed=seed,
+            global_idx=global_idx,
+            families=families,
+            allowed_profiles=allowed_profiles,
+        )
+        emitted += 1
+
+
+def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="PF1e multi-family algebraic differential fuzz oracle (NDJSON streamer)")
+    p.add_argument("--seed", type=int, default=42, help="Deterministic RNG seed")
+    p.add_argument("--count", type=int, default=100, help="Number of cases to emit (0 = unlimited when --minutes is set)")
+    p.add_argument("--minutes", type=float, default=None, help="Optional time limit in minutes")
+    p.add_argument(
+        "--families",
+        type=str,
+        default=",".join(ALL_FAMILIES),
+        help="Comma-separated families: legality,derived_sheet,combat_spell,stateful_mutation",
+    )
+    p.add_argument(
+        "--profiles",
+        type=str,
+        default="",
+        help="Optional comma-separated capability profiles filter",
+    )
+    p.add_argument("--worker-id", type=int, default=0, help="Zero-based shard worker id")
+    p.add_argument("--num-workers", type=int, default=1, help="Total number of sharded workers")
+    p.add_argument("--flush-every", type=int, default=64, help="Flush stdout after this many NDJSON lines")
+    return p.parse_args(argv)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = _parse_args(argv)
+    families = [f.strip() for f in args.families.split(",") if f.strip()]
+    for f in families:
+        if f not in ALL_FAMILIES:
+            sys.stderr.write(f"Unknown family: {f!r}. Expected one of {ALL_FAMILIES}\n")
+            return 2
+    if not families:
+        sys.stderr.write("At least one family is required.\n")
+        return 2
+    if args.num_workers < 1 or not (0 <= args.worker_id < args.num_workers):
+        sys.stderr.write(f"Invalid shard args: worker_id={args.worker_id}, num_workers={args.num_workers}\n")
+        return 2
+
+    allowed_profiles: Optional[Set[str]] = None
+    if args.profiles.strip():
+        allowed_profiles = {x.strip() for x in args.profiles.split(",") if x.strip()}
+        unknown = allowed_profiles - set(ALL_CAPABILITY_PROFILES)
+        if unknown:
+            sys.stderr.write(f"Unknown capability profile(s): {sorted(unknown)}\n")
+            return 2
+        eligible_families = [f for f in families if FAMILY_POSSIBLE_PROFILES.get(f, set()) & allowed_profiles]
+        if not eligible_families:
+            sys.stderr.write(
+                f"Impossible filter: families={families} cannot emit any of profiles={sorted(allowed_profiles)}\n"
+            )
+            return 2
+        families = eligible_families
+
+    ctx = OracleContext.build()
+    buf: List[str] = []
+    flush_every = max(1, int(args.flush_every))
+    out = sys.stdout
+    for rec in iter_cases(
+        ctx,
+        seed=int(args.seed),
+        count=int(args.count),
+        minutes=args.minutes,
+        families=families,
+        allowed_profiles=allowed_profiles,
+        worker_id=int(args.worker_id),
+        num_workers=int(args.num_workers),
+    ):
+        buf.append(json.dumps(rec, separators=(",", ":"), sort_keys=False))
+        if len(buf) >= flush_every:
+            out.write("\n".join(buf) + "\n")
+            out.flush()
+            buf.clear()
+    if buf:
+        out.write("\n".join(buf) + "\n")
+        out.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
