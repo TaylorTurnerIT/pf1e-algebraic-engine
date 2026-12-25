@@ -39,8 +39,35 @@ MANEUVER_IMPROVED_FEAT: Dict[str, str] = {
     "dirty_trick": "improved dirty trick",
     "steal": "improved steal",
     "reposition": "improved reposition",
+    "overrun": "improved overrun",
     "feint": "improved feint",
 }
+
+MANEUVER_GREATER_FEAT: Dict[str, str] = {
+    "grapple": "greater grapple",
+    "trip": "greater trip",
+    "bull_rush": "greater bull rush",
+    "disarm": "greater disarm",
+    "sunder": "greater sunder",
+    "dirty_trick": "greater dirty trick",
+    "steal": "greater steal",
+    "reposition": "greater reposition",
+    "overrun": "greater overrun",
+}
+
+SIZE_CMB_MOD: Dict[str, int] = {
+    "Fine": -8,
+    "Diminutive": -4,
+    "Tiny": -2,
+    "Small": -1,
+    "Medium": 0,
+    "Large": 1,
+    "Huge": 2,
+    "Gargantuan": 4,
+    "Colossal": 8,
+}
+
+TINY_OR_SMALLER_SIZES = frozenset({"Fine", "Diminutive", "Tiny"})
 
 EITR_MANEUVER_CONSOLIDATED_FEAT: Dict[str, str] = {
     "disarm": "deft maneuvers",
@@ -96,10 +123,12 @@ def compute_effective_maneuver_cmb(
     dex_mod: int = 0,
     str_mod: int = 0,
     eitr_feat_cmb_bonus: int = 0,
+    feat_cmb_bonus: int = 0,
 ) -> Dict[str, Any]:
     """Compute effective CMB for a combat maneuver under PF1e CRB p. 198 / Paizo FAQ.
 
-    Always adds `general_attack_bonus` (morale, competence, haste, flanking).
+    Always adds `general_attack_bonus` (morale, competence, haste, flanking) and
+    `feat_cmb_bonus` (Improved/Greater Maneuver +2/+2 per CRB pp. 126-128).
     Adds `weapon_specific_bonus` (enhancement, masterwork, Weapon Focus, Weapon Training)
     ONLY when `uses_weapon_for_maneuver=True` and either `maneuver_name` is in
     (`trip`, `disarm`, `sunder`) or the weapon has a matching maneuver quality.
@@ -119,7 +148,7 @@ def compute_effective_maneuver_cmb(
         bool(has_agile_combatant) or (bool(is_finesse_weapon) and m in WEAPON_ELIGIBLE_MANEUVERS)
     )
     dex_bonus_delta = max(0, int(dex_mod) - int(str_mod)) if dex_to_cmb_applies else 0
-    feat_bonus = int(eitr_feat_cmb_bonus) if use_elephant_in_the_room else 0
+    feat_bonus = int(feat_cmb_bonus) + (int(eitr_feat_cmb_bonus) if use_elephant_in_the_room else 0)
     effective_cmb = (
         int(base_cmb) + int(general_attack_bonus) + applied_weapon + dex_bonus_delta + feat_bonus
     )
@@ -230,6 +259,54 @@ def attacker_has_improved_maneuver(
     return False
 
 
+def _compute_raw_cmb(attacker: Any) -> Tuple[int, int, int, bool]:
+    """Compute raw CMB = BAB + ability_mod + size_cmb_mod (CRB p. 198).
+
+    Tiny, Diminutive, and Fine creatures use Dexterity in place of Strength for CMB.
+    Falls back to legacy `melee_single.atk` (with size-sign adjustment) ONLY when `spec.bab` is None.
+    Returns `(raw_cmb, str_mod, dex_mod, used_dex_by_size)`.
+    """
+    size_str = str(getattr(attacker.spec, "size", "Medium") or "Medium")
+    size_cmb = SIZE_CMB_MOD.get(size_str, 0)
+    str_val = getattr(attacker.spec, "str_val", None)
+    dex_val = getattr(attacker.spec, "dex_val", None)
+    atk_tags_l = {str(t).lower() for t in getattr(attacker.spec, "tags", ())}
+    str_mod = (
+        ((int(str_val) - 10) // 2)
+        if str_val is not None
+        else (int(attacker.spec.melee_single.str_mod) if attacker.spec.melee_single is not None else 0)
+    )
+    if "atk_uses_dex" in atk_tags_l and dex_val is None:
+        dex_mod = str_mod
+    elif dex_val is not None:
+        dex_mod = (int(dex_val) - 10) // 2
+    else:
+        dex_mod = str_mod
+
+    uses_tiny_dex = size_str in TINY_OR_SMALLER_SIZES
+    spec_bab = getattr(attacker.spec, "bab", None)
+    if spec_bab is not None:
+        ab_mod = dex_mod if uses_tiny_dex else str_mod
+        return (int(spec_bab) + ab_mod + size_cmb, str_mod, dex_mod, uses_tiny_dex)
+
+    # Legacy fixture fallback when `spec.bab` is not populated (e.g., CR-only statblocks)
+    if attacker.spec.melee_single is not None:
+        # melee_single.atk includes size_ac_mod (= -size_cmb); convert sign to +size_cmb.
+        base = int(attacker.spec.melee_single.atk) + (2 * size_cmb)
+        if uses_tiny_dex:
+            base += dex_mod - str_mod
+        return (base, str_mod, dex_mod, uses_tiny_dex)
+    return (int(round(attacker.spec.cr)) + (dex_mod if uses_tiny_dex else str_mod) + size_cmb, str_mod, dex_mod, uses_tiny_dex)
+
+
+def _grapple_exempt_attack_penalty(attacker: Any, maneuver: str) -> int:
+    """CRB p. 567: Grappled -2 attack penalty does NOT apply to grapple or escape_grapple checks."""
+    atk_pen = int(attacker.conditions.combat_penalties()["attack"])
+    if maneuver in ("grapple", "escape_grapple") and ("grappled" in attacker.conditions.active_set()):
+        atk_pen += 2
+    return atk_pen
+
+
 def resolve_combat_maneuver(
     attacker: Any,
     target: Any,
@@ -255,23 +332,40 @@ def resolve_combat_maneuver(
     is_aoo: bool = False,
     uses_weapon_for_maneuver: bool = True,
 ) -> ManeuverOutcome:
-    """Execute any of the 9 PF1e Combat Maneuvers (plus optional EitR Hamstring) with exact CRB pp. 198-201 rules and Tier 0 overrides."""
+    """Execute any of the PF1e Combat Maneuvers (including Overrun and optional EitR Hamstring) with CRB pp. 198-201 rules and Tier 0 overrides."""
     m = maneuver.strip().lower()
     provokes = not attacker_has_improved_maneuver(
         attacker, m, free_rider=free_rider, use_elephant_in_the_room=use_elephant_in_the_room
     )
 
-    # Feint uses Bluff vs max(10 + BAB + Wis, 10 + Sense Motive), does NOT provoke AoO (CRB p. 195)
+    # Feint uses Bluff vs max(10 + BAB + Wis, 10 + Sense Motive), does NOT provoke AoO (CRB p. 195, 201)
     if m == "feint":
-        b_mod = bluff_mod if bluff_mod is not None else max(0, int(round(attacker.spec.cr)) + 4)
-        tgt_bab = max(1, int(round(target.spec.cr * 0.75)))
+        tgt_int = getattr(target.spec, "int_val", 10)
+        is_mindless = bool(getattr(target.spec, "is_mindless", False)) or (
+            tgt_int is not None and int(tgt_int) <= 0
+        )
+        if is_mindless:
+            return ManeuverOutcome("feint", False, False, 0, 0, 0, "feint_immune_mindless")
+        tgt_ctype = str(getattr(target.spec, "ctype", "humanoid")).strip().lower()
+        feint_pen = 0
+        if tgt_int is not None and int(tgt_int) in (1, 2):
+            feint_pen = -8
+        elif tgt_ctype != "humanoid":
+            feint_pen = -4
+        b_mod = (bluff_mod if bluff_mod is not None else max(0, int(round(attacker.spec.cr)) + 4)) + feint_pen
+        tgt_bab = (
+            int(target.spec.bab)
+            if getattr(target.spec, "bab", None) is not None
+            else max(1, int(round(target.spec.cr * 0.75)))
+        )
         tgt_wis = ((target.spec.wis_val or 10) - 10) // 2
         dc = max(10 + tgt_bab + tgt_wis, 10 + sense_motive_mod)
         d20 = int(rng.integers(1, 21))
         total = d20 + b_mod
         ok = total >= dc
         if ok:
-            target.conditions.flat_footed = True
+            # CRB p. 201: Feint denies Dex to AC against attacker's next melee attack only (NOT full flat-footed!)
+            target.__dict__["feinted_by_uid"] = getattr(attacker, "uid", 0)
         return ManeuverOutcome("feint", ok, False, total, dc, total - dc, "feint_denied_dex" if ok else "feint_failed")
 
     # Escape Grapple (CRB p. 199): Freedom of Movement escapes automatically!
@@ -282,8 +376,11 @@ def resolve_combat_maneuver(
             attacker.grappled_turns = 0
             attacker.conditions.durations.pop("grappled", None)
             attacker.conditions.durations.pop("pinned", None)
+            target.grappled_turns = 0
+            target.conditions.durations.pop("grappled", None)
             return ManeuverOutcome("escape_grapple", True, False, 99, 0, 99, "escaped_via_freedom_of_movement")
-        atk_cmb = (attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))) + cmb_bonus + attacker.conditions.combat_penalties()["attack"]
+        raw_esc_cmb, _, _, _ = _compute_raw_cmb(attacker)
+        atk_cmb = raw_esc_cmb + cmb_bonus + _grapple_exempt_attack_penalty(attacker, "escape_grapple")
         dc = target.spec.cmd + target.conditions.combat_penalties()["ac"]
         d20 = int(rng.integers(1, 21))
         total = d20 + atk_cmb
@@ -292,53 +389,66 @@ def resolve_combat_maneuver(
             attacker.grappled_turns = 0
             attacker.conditions.durations.pop("grappled", None)
             attacker.conditions.durations.pop("pinned", None)
+            target.grappled_turns = 0
+            target.conditions.durations.pop("grappled", None)
         return ManeuverOutcome("escape_grapple", ok, False, total, dc, total - dc, "escaped" if ok else "still_grappled")
 
-    # Standard CMB vs CMD check (CRB p. 198)
-    raw_cmb = attacker.spec.melee_single.atk if attacker.spec.melee_single else int(round(attacker.spec.cr))
+    # Standard CMB vs CMD check (CRB p. 198): BAB + ability_mod (Dex if Tiny or smaller) + size_cmb_mod
+    raw_cmb, str_mod, dex_mod, used_tiny_dex = _compute_raw_cmb(attacker)
     atk_feats_l = [str(f).lower() for f in getattr(attacker.spec, "feats", ())]
     atk_tags_l = {str(t).lower() for t in getattr(attacker.spec, "tags", ())}
     tgt_feats_l = [str(f).lower() for f in getattr(target.spec, "feats", ())]
 
+    # CRB pp. 126-128: Improved Maneuver (+2 CMB / +2 CMD) and Greater Maneuver (+2 CMB) apply in Paizo 1PP;
+    # EitR 2021 consolidated feats (Deft/Powerful Maneuvers, Unarmed Combatant) replace Improved Maneuver +2/+2.
+    feat_cmb_bonus = 0
+    feat_cmd_bonus = 0
     eitr_feat_cmb_bonus = 0
     eitr_feat_cmd_bonus = 0
+    imp_req = MANEUVER_IMPROVED_FEAT.get(m, "")
+    grt_req = MANEUVER_GREATER_FEAT.get(m, "")
+    has_1pp_imp_atk = bool(imp_req) and any(imp_req in f for f in atk_feats_l)
+    has_1pp_grt_atk = bool(grt_req) and any(grt_req in f for f in atk_feats_l)
+    has_1pp_imp_tgt = bool(imp_req) and any(imp_req in f for f in tgt_feats_l)
+
     has_agile_combatant = False
     eff_finesse = False
-    dex_mod = 0
-    str_mod = 0
     if use_elephant_in_the_room:
+        has_eitr_imp_atk = False
+        has_eitr_imp_tgt = False
         if m in ("disarm", "trip") and any("deft maneuvers" in f for f in atk_feats_l):
-            eitr_feat_cmb_bonus += 2
+            has_eitr_imp_atk = True
         if m in ("bull_rush", "overrun", "sunder", "hamstring") and any("powerful maneuvers" in f for f in atk_feats_l):
-            eitr_feat_cmb_bonus += 2
-        if m == "hamstring" and any("greater hamstring" in f for f in atk_feats_l):
-            eitr_feat_cmb_bonus += 2
+            has_eitr_imp_atk = True
         if m == "grapple" and any("unarmed combatant" in f for f in atk_feats_l):
+            has_eitr_imp_atk = True
+        if has_eitr_imp_atk or has_1pp_imp_atk:
+            eitr_feat_cmb_bonus += 2
+        if has_1pp_grt_atk or (m == "hamstring" and any("greater hamstring" in f for f in atk_feats_l)):
             eitr_feat_cmb_bonus += 2
         if m in ("disarm", "trip") and any("deft maneuvers" in f for f in tgt_feats_l):
-            eitr_feat_cmd_bonus += 2
+            has_eitr_imp_tgt = True
         if m in ("bull_rush", "overrun", "sunder", "hamstring") and any("powerful maneuvers" in f for f in tgt_feats_l):
-            eitr_feat_cmd_bonus += 2
+            has_eitr_imp_tgt = True
         if m == "grapple" and any("unarmed combatant" in f for f in tgt_feats_l):
+            has_eitr_imp_tgt = True
+        if has_eitr_imp_tgt or has_1pp_imp_tgt:
             eitr_feat_cmd_bonus += 2
         has_agile_combatant = (
             any("agile combatant" in f or "agile maneuvers" in f for f in atk_feats_l)
             or ("agile_combatant" in atk_tags_l)
         )
         eff_finesse = _attacker_has_eitr_finesse_weapon(attacker) if is_finesse_weapon is None else bool(is_finesse_weapon)
-        dex_val = getattr(attacker.spec, "dex_val", None)
-        str_val = getattr(attacker.spec, "str_val", None)
-        str_mod = (
-            ((int(str_val) - 10) // 2)
-            if str_val is not None
-            else (int(attacker.spec.melee_single.str_mod) if attacker.spec.melee_single is not None else 0)
-        )
-        if "atk_uses_dex" in atk_tags_l:
-            dex_mod = str_mod
-        elif dex_val is not None:
-            dex_mod = (int(dex_val) - 10) // 2
-        else:
-            dex_mod = str_mod
+    else:
+        if has_1pp_imp_atk:
+            feat_cmb_bonus += 2
+        if has_1pp_grt_atk:
+            feat_cmb_bonus += 2
+        if has_1pp_imp_tgt:
+            feat_cmd_bonus += 2
+
+    # Avoid double-adding Dex delta if Tiny/Dim/Fine already used Dex for raw CMB
+    eff_str_for_delta = dex_mod if used_tiny_dex else str_mod
 
     cmb_info = compute_effective_maneuver_cmb(
         raw_cmb,
@@ -351,24 +461,43 @@ def resolve_combat_maneuver(
         is_finesse_weapon=eff_finesse,
         has_agile_combatant=has_agile_combatant,
         dex_mod=dex_mod,
-        str_mod=str_mod,
+        str_mod=eff_str_for_delta,
         eitr_feat_cmb_bonus=eitr_feat_cmb_bonus,
+        feat_cmb_bonus=feat_cmb_bonus,
         uses_weapon_for_maneuver=uses_weapon_for_maneuver,
     )
     base_cmb = cmb_info["effective_cmb"]
-    atk_pens = attacker.conditions.combat_penalties()
+    atk_pen_eff = _grapple_exempt_attack_penalty(attacker, m)
     tgt_pens = target.conditions.combat_penalties()
 
-    # Grapple free-hand penalty (CRB p. 199): -4 without 2 free hands unless attacker has Grab
+    # Grapple free-hand penalty (CRB p. 199): -4 without TWO free hands unless attacker has Grab
+    # Also +5 circumstance bonus when maintaining a grapple (is_maintain=True)
     grapple_hand_pen = 0
+    grapple_maintain_bonus = 0
     if m == "grapple":
         has_grab = bool(getattr(attacker.spec, "has_grab", False)) or free_rider
         budget = getattr(attacker, "action_budget", None)
         free_hand_avail = bool(getattr(budget, "free_hand_available", True)) if budget is not None else True
         occ_limbs = {str(x).lower() for x in getattr(attacker.spec, "occupied_limbs", ())}
         occ_hands = {x for x in occ_limbs if "hand" in x}
-        if not has_grab and ((not free_hand_avail) or ("both_hands" in occ_limbs) or (len(occ_hands) >= 2)):
+        if not has_grab and ((not free_hand_avail) or ("both_hands" in occ_limbs) or (len(occ_hands) >= 1)):
             grapple_hand_pen = -4
+        if is_maintain:
+            grapple_maintain_bonus = 5
+
+    # Disarm unarmed penalty (CRB p. 199): -4 when attempting disarm while unarmed
+    disarm_unarmed_pen = 0
+    is_unarmed_disarm = False
+    if m == "disarm":
+        ms = getattr(attacker.spec, "melee_single", None)
+        is_unarmed_disarm = (
+            (not uses_weapon_for_maneuver)
+            or (ms is None)
+            or (getattr(ms, "attack_kind", "manufactured") != "manufactured")
+            or ("unarmed" in str(getattr(ms, "name", "")).lower())
+        )
+        if is_unarmed_disarm:
+            disarm_unarmed_pen = -4
 
     # Trip stability bonus (CRB p. 199): +2 CMD per extra leg beyond 2 (+4 for quadrupeds)
     trip_stability_bonus = 0
@@ -380,11 +509,15 @@ def resolve_combat_maneuver(
         elif "quadruped" in tgt_tags or "4_legs" in tgt_tags:
             trip_stability_bonus = 4
 
-    dc = max(5, target.spec.cmd + tgt_pens["ac"] + trip_stability_bonus + eitr_feat_cmd_bonus)
+    dc = max(5, target.spec.cmd + tgt_pens["ac"] + trip_stability_bonus + feat_cmd_bonus + eitr_feat_cmd_bonus)
     d20 = int(rng.integers(1, 21))
-    total = d20 + base_cmb + atk_pens["attack"] + grapple_hand_pen
+    total = d20 + base_cmb + atk_pen_eff + grapple_hand_pen + grapple_maintain_bonus + disarm_unarmed_pen
     ok = (d20 == 20) or ((d20 != 1) and total >= dc)
     margin = total - dc
+
+    # Bestiary 1 p. 301: Incorporeal creatures cannot be tripped, grappled, or physically manipulated
+    if bool(getattr(target.spec, "is_incorporeal", False)):
+        return ManeuverOutcome(m, False, provokes, total, dc, margin, "immune_incorporeal")
 
     if m == "grapple":
         if not ok:
@@ -398,9 +531,21 @@ def resolve_combat_maneuver(
         if applied == "immune_fom":
             return ManeuverOutcome("grapple", False, provokes, total, dc, margin, "blocked_by_freedom_of_movement")
         target.grappled_turns = max(target.grappled_turns, 2)
+        # CRB p. 199: Both grappler and target gain the grappled condition
+        attacker.conditions.apply(
+            "grappled", turns=2, active_wards=attacker.active_wards,
+            in_antimagic_field=attacker.in_antimagic_field, is_magical=False,
+            override_engine=override_engine,
+            is_maintain=False,
+        )
+        attacker.grappled_turns = max(attacker.grappled_turns, 2)
         return ManeuverOutcome("grapple", True, provokes, total, dc, margin, f"applied_{applied}", duration_rounds=2)
 
     if m == "trip":
+        atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+        tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+        if tgt_sz - atk_sz > 1:
+            return ManeuverOutcome("trip", False, provokes, total, dc, margin, "trip_target_too_large")
         tgt_tags = {str(t).lower() for t in getattr(target.spec, "tags", ())}
         tgt_ctype = str(getattr(target.spec, "ctype", "")).strip().lower()
         fly_sq = int(getattr(target.spec, "fly_sq", 0))
@@ -412,7 +557,18 @@ def resolve_combat_maneuver(
         if ok:
             target.prone = True
             target.conditions.apply("prone", turns=2, is_magical=False)
-        return ManeuverOutcome("trip", ok, provokes, total, dc, margin, "tripped_prone" if ok else "trip_failed")
+            return ManeuverOutcome("trip", True, provokes, total, dc, margin, "tripped_prone")
+        # CRB p. 201: Failing a trip attempt by 10 or more knocks the attacker prone
+        if margin <= -10:
+            has_trip_wpn = bool(weapon_has_maneuver_quality) or (
+                weapon_maneuver_traits is not None and any(str(t).strip().lower() == "trip" for t in weapon_maneuver_traits)
+            )
+            if has_trip_wpn:
+                return ManeuverOutcome("trip", False, provokes, total, dc, margin, "trip_failed_drop_weapon")
+            attacker.prone = True
+            attacker.conditions.apply("prone", turns=2, is_magical=False)
+            return ManeuverOutcome("trip", False, provokes, total, dc, margin, "trip_failed_attacker_prone")
+        return ManeuverOutcome("trip", False, provokes, total, dc, margin, "trip_failed")
 
     if m in ("bull_rush", "reposition"):
         atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
@@ -450,7 +606,13 @@ def resolve_combat_maneuver(
     if m == "disarm":
         if ok:
             target.conditions.apply("disarmed", turns=2, is_magical=False)
-        return ManeuverOutcome("disarm", ok, provokes, total, dc, margin, "disarmed_weapon" if ok else "disarm_failed", duration_rounds=2 if ok else 0)
+            return ManeuverOutcome("disarm", True, provokes, total, dc, margin, "disarmed_weapon", duration_rounds=2)
+        # CRB p. 199: Failing a disarm check by 10 or more drops the attacker's own weapon
+        if margin <= -10 and not is_unarmed_disarm:
+            attacker.conditions.apply("disarmed", turns=2, is_magical=False)
+            attacker.disarmed_turns = max(getattr(attacker, "disarmed_turns", 0), 2)
+            return ManeuverOutcome("disarm", False, provokes, total, dc, margin, "disarm_failed_self_dropped", duration_rounds=0)
+        return ManeuverOutcome("disarm", False, provokes, total, dc, margin, "disarm_failed", duration_rounds=0)
 
     if m == "sunder":
         if not ok:
@@ -508,10 +670,10 @@ def resolve_combat_maneuver(
         detail = "hamstrung_entangled_greater" if has_greater_hamstring else "hamstrung_entangled"
         return ManeuverOutcome("hamstring", True, provokes, total, dc, margin, detail, duration_rounds=dur)
 
-    if m == "overrun" and use_elephant_in_the_room:
+    if m == "overrun":
         atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
         tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
-        max_size_diff = 2 if any("scorpion stance" in f for f in atk_feats_l) else 1
+        max_size_diff = 2 if (use_elephant_in_the_room and any("scorpion stance" in f for f in atk_feats_l)) else 1
         if tgt_sz - atk_sz > max_size_diff:
             return ManeuverOutcome("overrun", False, provokes, total, dc, margin, "overrun_target_too_large")
         if not ok:

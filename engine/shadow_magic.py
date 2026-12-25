@@ -200,13 +200,18 @@ def evaluate_shadow_cast(
     metamagic_rod: bool = False,
     metamagic_rod_tier: str = "greater",
     metamagic_rod_charges: int = 3,
+    is_damaging: bool = True,
 ) -> Dict[str, Any]:
     """Compute exact analytical distribution of a Shadow Magic cast against a single target.
 
     When `secondary_save_fail_prob == 1.0` (e.g. summons, walls, no-save spells),
     outcomes reduce to the exact two-point disbelief mixture:
       - Fail disbelief (1 - p_disbelieve): V
-      - Succeed disbelief (p_disbelieve): r * V
+      - Succeed disbelief (p_disbelieve): disbelieved_mult * V
+
+    CRB p. 341: Disbelieved nondamaging Shadow Evocation / Greater Shadow Evocation
+    effects have 0% effect (`disbelieved_mult = 0.0`), whereas Shadow Conjuration /
+    Greater Shadow Conjuration / Shades retain `r` reality scaling/chance.
 
     When a mimicked spell also allows a secondary save (e.g. Reflex half with
     `secondary_partial_mult=0.5`, or save-negates with `secondary_partial_mult=0.0`),
@@ -222,6 +227,12 @@ def evaluate_shadow_cast(
     )
     p_disbelieve = disbelief_probability(dc=dc, target_will_mod=target_will_mod)
     r = effective_reality_fraction(spell_key=spell_key, solid_shadows=solid_shadows)
+    # CRB p. 341: Nondamaging Shadow Evocation / Greater Shadow Evocation has 0% effect on disbelief.
+    disbelieved_mult = (
+        0.0
+        if (not is_damaging and spec.key in ("shadow_evocation", "greater_shadow_evocation"))
+        else r
+    )
     slot_lvl = effective_slot_level(
         spell_key=spell_key,
         solid_shadows=solid_shadows,
@@ -243,9 +254,21 @@ def evaluate_shadow_cast(
     if int(metamagic_reducer) > max_trait_reducer:
         legal = False
         blocked_reason = f"metamagic_reducer_{metamagic_reducer}_exceeds_max_trait_cap_{max_trait_reducer}"
+    if solid_shadows and metamagic_rod:
+        tier_norm = str(metamagic_rod_tier).strip().lower() if metamagic_rod_tier is not None else ""
+        tier_cap = _METAMAGIC_ROD_MAX_LEVEL.get(tier_norm, 0) if metamagic_rod_tier is not None else 9
+        if metamagic_rod_charges is not None and int(metamagic_rod_charges) <= 0:
+            legal = False
+            blocked_reason = "metamagic_rod_no_charges"
+        elif metamagic_rod_tier is not None and spec.spell_level > tier_cap:
+            legal = False
+            blocked_reason = (
+                f"metamagic_rod_tier_{tier_norm or 'unknown'}_max_{tier_cap}_below_spell_level_{spec.spell_level}"
+            )
     if slot_lvl > 9:
         legal = False
-        blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"
+        if blocked_reason is None:
+            blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"
     if mimicked_spell_level is not None and (
         int(mimicked_spell_level) < 0 or int(mimicked_spell_level) > spec.max_mimicked_level
     ):
@@ -261,25 +284,25 @@ def evaluate_shadow_cast(
         cvar_tail_10pct = 0.0
         outcomes = [(1.0, 0.0)]
     elif abs(p_sec_fail - 1.0) < 1e-12:
-        expected_mult = (1.0 - p_disbelieve) + p_disbelieve * r
+        expected_mult = (1.0 - p_disbelieve) + p_disbelieve * disbelieved_mult
         expected_value = expected_mult * v
-        variance = p_disbelieve * (1.0 - p_disbelieve) * ((1.0 - r) * v) ** 2
+        variance = p_disbelieve * (1.0 - p_disbelieve) * ((1.0 - disbelieved_mult) * v) ** 2
         std_dev = math.sqrt(max(0.0, variance))
-        disbelieved_floor_value = r * v
+        disbelieved_floor_value = disbelieved_mult * v
         if p_disbelieve >= 0.10:
-            cvar_tail_10pct = r * v
+            cvar_tail_10pct = disbelieved_mult * v
         else:
-            cvar_tail_10pct = (p_disbelieve * r * v + (0.10 - p_disbelieve) * v) / 0.10
+            cvar_tail_10pct = (p_disbelieve * disbelieved_mult * v + (0.10 - p_disbelieve) * v) / 0.10
         outcomes = [
             (1.0 - p_disbelieve, v),
-            (p_disbelieve, r * v),
+            (p_disbelieve, disbelieved_mult * v),
         ]
     else:
         outcomes = [
             ((1.0 - p_disbelieve) * p_sec_fail, v),
             ((1.0 - p_disbelieve) * (1.0 - p_sec_fail), sec_part * v),
-            (p_disbelieve * p_sec_fail, r * v),
-            (p_disbelieve * (1.0 - p_sec_fail), r * sec_part * v),
+            (p_disbelieve * p_sec_fail, disbelieved_mult * v),
+            (p_disbelieve * (1.0 - p_sec_fail), disbelieved_mult * sec_part * v),
         ]
         expected_value = sum(p * val for p, val in outcomes)
         expected_mult = expected_value / v if v != 0.0 else 0.0
@@ -303,8 +326,10 @@ def evaluate_shadow_cast(
         "legal": legal,
         "blocked_reason": blocked_reason,
         "solid_shadows": solid_shadows,
+        "is_damaging": bool(is_damaging),
         "base_reality": spec.base_reality,
         "effective_reality": r,
+        "disbelieved_multiplier": disbelieved_mult,
         "dc": dc,
         "target_will_mod": target_will_mod,
         "p_disbelieve": p_disbelieve,
@@ -552,6 +577,7 @@ def simulate_shadow_trials(
     metamagic_rod: bool = False,
     metamagic_rod_tier: str = "greater",
     metamagic_rod_charges: int = 3,
+    is_damaging: bool = True,
     n_trials: int = 100_000,
     seed: int = 42,
 ) -> Dict[str, Any]:
@@ -574,6 +600,7 @@ def simulate_shadow_trials(
         metamagic_rod=metamagic_rod,
         metamagic_rod_tier=metamagic_rod_tier,
         metamagic_rod_charges=metamagic_rod_charges,
+        is_damaging=is_damaging,
     )
     if not analytical.get("legal", True):
         return {
@@ -598,7 +625,7 @@ def simulate_shadow_trials(
 
     rng = random.Random(seed)
     dc = analytical["dc"]
-    r = analytical["effective_reality"]
+    r = analytical["disbelieved_multiplier"]
     v = float(base_value)
     p_sec_fail = analytical["secondary_save_fail_prob"]
     sec_part = analytical["secondary_partial_mult"]

@@ -107,8 +107,20 @@ SIZE_MODS: Dict[str, Tuple[int, int]] = {
 }
 
 # Stacking-exempt bonus types in PF1e (CRB p. 208).
-# Note: "untyped" with the same abilitySource obeys Paizo FAQ 2015 non-stacking.
-STACKING_BONUS_TYPES: Set[str] = {"dodge", "untyped", "circumstance"}
+# Note: Same-source non-stacking still applies, and "untyped" with the same abilitySource obeys Paizo FAQ 2015.
+STACKING_BONUS_TYPES: Set[str] = {"dodge", "untyped", "circumstance", "racial"}
+
+# CRB p. 199: Exact 8 positive AC bonus types that apply to CMD (plus all AC penalties).
+CMD_POSITIVE_AC_TYPES: Set[str] = {
+    "circumstance",
+    "deflection",
+    "dodge",
+    "insight",
+    "luck",
+    "morale",
+    "profane",
+    "sacred",
+}
 
 # Base classes guaranteed to exist in PF1Catalog with clean progression
 BASE_CLASSES: Tuple[str, ...] = (
@@ -856,10 +868,12 @@ def generate_legality_case(ctx: OracleContext, seed: int, case_id: str, rng: ran
 def _resolve_bonus_ledger(
     entries: Sequence[Dict[str, Any]],
 ) -> Dict[str, int]:
-    """Resolve PF1e typed bonus non-stacking + Paizo FAQ 2015 same-ability untyped rule."""
+    """Resolve PF1e typed bonus non-stacking, same-source non-stacking (CRB p. 208),
+    and Paizo FAQ 2015 same-ability untyped rule."""
     # Per target:
-    # - penalties sum
-    # - dodge/circumstance/untyped (without duplicate abilitySource) sum
+    # - CRB p. 208: bonuses or penalties from the SAME source never stack (keep best positive / worst penalty per source)
+    # - penalties from distinct sources sum
+    # - dodge/circumstance/racial/untyped (distinct sources, without duplicate abilitySource) sum
     # - FAQ 2015: untyped bonuses with the same abilitySource take max
     # - all other typed bonuses take max per bonusType
     by_target: Dict[str, List[Dict[str, Any]]] = {}
@@ -868,17 +882,30 @@ def _resolve_bonus_ledger(
 
     totals: Dict[str, int] = {}
     for target, items in by_target.items():
+        dedup_pos: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        dedup_pen: Dict[str, int] = {}
+        for idx, e in enumerate(items):
+            val = int(e["value"])
+            btype = str(e["bonusType"]).strip().lower()
+            raw_src = e.get("source")
+            src_key = str(raw_src).strip().lower() if raw_src else f"__anon_{idx}"
+            if btype == "penalty" or val < 0:
+                if src_key not in dedup_pen or val < dedup_pen[src_key]:
+                    dedup_pen[src_key] = val
+                continue
+            key = (btype, src_key)
+            prev = dedup_pos.get(key)
+            if prev is None or val > int(prev["value"]):
+                dedup_pos[key] = e
+
         typed_max: Dict[str, int] = {}
         ability_untyped_max: Dict[str, int] = {}
         free_sum = 0
-        penalties = 0
-        for e in items:
+        for e in dedup_pos.values():
             val = int(e["value"])
             btype = str(e["bonusType"]).strip().lower()
             ab_src = e.get("abilitySource")
-            if btype == "penalty" or val < 0:
-                penalties += val
-            elif ab_src and btype == "untyped":
+            if ab_src and btype == "untyped":
                 ab_key = str(ab_src).strip().lower()
                 if val > ability_untyped_max.get(ab_key, 0):
                     ability_untyped_max[ab_key] = val
@@ -887,7 +914,7 @@ def _resolve_bonus_ledger(
             else:
                 if val > typed_max.get(btype, 0):
                     typed_max[btype] = val
-        totals[target] = sum(typed_max.values()) + sum(ability_untyped_max.values()) + free_sum + penalties
+        totals[target] = sum(typed_max.values()) + sum(ability_untyped_max.values()) + free_sum + sum(dedup_pen.values())
     return totals
 
 
@@ -915,6 +942,9 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
     race_doc = rng.choice(ctx.races_list)
     race_name = str(race_doc.get("name") or "Human")
     size = str(race_doc.get("size") or "Medium")
+    # Sample Tiny/Diminutive/Fine sizes (15%) to fuzz-test CRB p. 198 Dex-for-CMB on small creatures
+    if rng.random() < 0.15:
+        size = rng.choice(["Tiny", "Diminutive", "Fine"])
     if size not in SIZE_MODS:
         size = "Medium"
     size_ac_mod, size_cmb_mod = SIZE_MODS[size]
@@ -1025,7 +1055,7 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
 
     # Active (Ex)/(Su)/(Sp)/spell buffs tested against engine.ability_types AMF matrix
     buff_pool = [
-        ("Rage (Ex)", "ex", "fort", "morale", 2),
+        ("Rage (Ex)", "ex", "will", "morale", 2),
         ("Defensive Stance (Ex)", "ex", "ac", "dodge", 2),
         ("Natural Toughness (Na)", "na", "ac", "natural", 2),
         ("Barkskin (Su)", "su", "ac", "naturalArmorEnhancement", 3),
@@ -1083,35 +1113,50 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
             effective_entries.append({"target": sv, "source": "art:sacred_tattoo", "bonusType": "luck", "value": luck_saves, "abilitySource": None})
     if indomitable_faith > 0:
         effective_entries.append({"target": "will", "source": "trait:indomitable_faith", "bonusType": "trait", "value": indomitable_faith, "abilitySource": None})
+    if divine_grace > 0:
+        for sv in ("fort", "ref", "will"):
+            effective_entries.append({"target": sv, "source": "class:paladin:divine_grace", "bonusType": "untyped", "value": divine_grace, "abilitySource": "cha"})
 
     resolved = _resolve_bonus_ledger(effective_entries)
 
     eff_dex = min(ab_mods["dex"], armor_max_dex) if armor_max_dex is not None else ab_mods["dex"]
-    # Touch AC and CMD include ALL active non-armor, non-shield, non-natural-armor AC bonuses
-    # (deflection, dodge, untyped, insight, sacred, luck, morale, circumstance, etc.) per CRB pp. 179 & 199 (O2).
+    # Touch AC excludes armor, shield, natural armor, and natural armor enhancement (CRB p. 179).
     touch_ac_entries = [
         e
         for e in effective_entries
         if e["target"] == "ac" and str(e["bonusType"]).lower() not in ("armor", "shield", "natural", "enhancement", "naturalarmorenhancement")
     ]
     touch_ac_bonus = _resolve_bonus_ledger(touch_ac_entries).get("ac", 0)
-    dodge_total = sum(
-        int(e["value"])
+    # CRB p. 199: CMD adds strict 8 AC bonus types (circumstance, deflection, dodge, insight, luck, morale, profane, sacred) + AC penalties.
+    cmd_ac_entries = [
+        e
         for e in effective_entries
-        if e["target"] == "ac" and str(e["bonusType"]).lower() == "dodge"
-    )
+        if e["target"] == "ac"
+        and (
+            int(e["value"]) < 0
+            or str(e["bonusType"]).lower() == "penalty"
+            or str(e["bonusType"]).lower() in CMD_POSITIVE_AC_TYPES
+        )
+    ]
+    cmd_ac_bonus = _resolve_bonus_ledger(cmd_ac_entries).get("ac", 0)
+    dodge_entries = [
+        e
+        for e in effective_entries
+        if e["target"] == "ac" and str(e["bonusType"]).lower() == "dodge" and int(e["value"]) > 0
+    ]
+    dodge_total = _resolve_bonus_ledger(dodge_entries).get("ac", 0)
     ac_total = 10 + eff_dex + size_ac_mod + resolved.get("ac", 0)
     touch_ac = 10 + eff_dex + size_ac_mod + touch_ac_bonus
     ff_ac = 10 + min(0, eff_dex) + size_ac_mod + (resolved.get("ac", 0) - dodge_total)
 
     cmb_ab = ab_mods["dex"] if size in ("Fine", "Diminutive", "Tiny") else ab_mods["str"]
     cmb = bab + cmb_ab + size_cmb_mod
-    cmd = 10 + bab + ab_mods["str"] + ab_mods["dex"] + size_cmb_mod + touch_ac_bonus
+    cmd = 10 + bab + ab_mods["str"] + ab_mods["dex"] + size_cmb_mod + cmd_ac_bonus
 
     total_saves = {
-        "fort": base_saves["fort"] + ab_mods["con"] + divine_grace + resolved.get("fort", 0),
-        "ref": base_saves["ref"] + ab_mods["dex"] + divine_grace + resolved.get("ref", 0),
-        "will": base_saves["will"] + ab_mods["wis"] + divine_grace + resolved.get("will", 0),
+        "fort": base_saves["fort"] + ab_mods["con"] + resolved.get("fort", 0),
+        "ref": base_saves["ref"] + ab_mods["dex"] + resolved.get("ref", 0),
+        "will": base_saves["will"] + ab_mods["wis"] + resolved.get("will", 0),
     }
 
     profiles = ["core_stats", "amf_stacking"]
@@ -1191,6 +1236,7 @@ def _make_unit(
     bab: int = 5,
     str_val: int = 14,
     dex_val: int = 14,
+    con_val: Optional[int] = None,
     wis_val: int = 10,
     cmd: int = 20,
     melee_single: Optional[AttackSpec] = None,
@@ -1237,6 +1283,7 @@ def _make_unit(
         bab=bab,
         str_val=str_val,
         dex_val=dex_val,
+        con_val=con_val,
         wis_val=wis_val,
     )
     return UnitV2(uid=uid, team=team, x=0 if team == 0 else 1, y=0, spec=spec)
@@ -1416,9 +1463,9 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
     if sub == "swarm_incorporeal":
         is_swarm = rng.random() < 0.5
         is_incorp = (not is_swarm) or rng.random() < 0.2
-        # Bestiary p. 315: only Fine/Diminutive swarms have full physical weapon immunity (O3).
-        swarm_size = rng.choice(["Fine", "Diminutive"]) if is_swarm else None
-        raw_dmg = rng.randint(5, 40)
+        # Bestiary p. 315: Fine/Diminutive swarms are weapon-immune; Tiny swarms halve slashing/piercing & take full bludgeoning.
+        swarm_size = rng.choice(["Fine", "Diminutive", "Tiny"]) if is_swarm else None
+        raw_dmg = rng.randint(1, 40)
         dmg_type = rng.choice(["slashing", "piercing", "bludgeoning", "fire", "force"])
         is_spell = dmg_type in ("fire", "force") or rng.random() < 0.3
         is_aoe = is_spell and rng.random() < 0.5
@@ -1443,28 +1490,14 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         dealt = _apply_damage_and_emit(
             atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_aoe=is_aoe, is_spell=is_spell
         )
-        # PF1e Bestiary p. 301: non-force spells (regardless of damage type) deal 50% damage to incorporeal targets.
-        # Also apply CRB p. 12 floor rounding (defense halving then swarm +50% AoE) rather than Python round().
-        if (
-            is_incorp
-            and is_spell
+        swarm_immune = (
+            is_swarm
+            and swarm_size in ("Fine", "Diminutive")
             and dmg_type in PHYSICAL_DAMAGE_TYPES
-            and "magic" not in mats
-            and "ghost_touch" not in mats
+            and not is_aoe
+            and not is_spell
             and "force" not in mats
-        ):
-            base_dmg = math.floor(raw_dmg * 0.5)
-            dealt = math.floor(base_dmg * 1.5) if (is_swarm and is_aoe) else base_dmg
-            tgt.hp = max(0, 100 - dealt)
-        elif is_swarm and is_aoe:
-            if not is_incorp or dmg_type == "force" or "ghost_touch" in mats or "force" in mats:
-                dealt = math.floor(raw_dmg * 1.5)
-            elif dmg_type in PHYSICAL_DAMAGE_TYPES and not is_spell and "magic" not in mats:
-                dealt = 0
-            else:
-                dealt = math.floor(math.floor(raw_dmg * 0.5) * 1.5)
-            tgt.hp = max(0, 100 - dealt)
-        swarm_immune = is_swarm and dmg_type in PHYSICAL_DAMAGE_TYPES and not is_aoe and not is_spell
+        )
         if not is_incorp:
             incorp_mult = 1
         elif dmg_type == "force" or "ghost_touch" in mats or "force" in mats:
@@ -1512,13 +1545,15 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         is_spell = dmg_type in ("fire", "acid", "cold")
 
         atk = _make_unit(1, 0, "Atk")
-        tgt = _make_unit(2, 1, "Troll", hp=60, regen_amount=regen_amt, regen_suppress=frozenset(suppress_set))
+        tgt = _make_unit(2, 1, "Troll", hp=60, con_val=16, regen_amount=regen_amt, regen_suppress=frozenset(suppress_set))
         tgt.hp = start_hp
         stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
         dealt = _apply_damage_and_emit(
             atk, tgt, raw_dmg, dmg_type, frozenset(mats), 0.0, 1, {}, np_rng, stats, is_spell=is_spell
         )
         suppressed = tgt.regen_suppressed_turns > 0
+        is_dead = bool(tgt.__dict__.get("is_dead", False))
+        hp_after_tick = int(tgt.hp if suppressed else min(60, tgt.hp + regen_amt))
         return {
             "schemaVersion": SCHEMA_VERSION,
             "seed": seed,
@@ -1541,9 +1576,12 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
                 "kind": sub,
                 "damageDealt": int(dealt),
                 "targetEndHp": int(tgt.hp),
+                "hpAfterTick": hp_after_tick,
                 "regenSuppressedTurns": int(tgt.regen_suppressed_turns),
                 "regenSuppressed": suppressed,
-                "survivedAtOneHp": (not suppressed) and (start_hp - dealt <= 0) and tgt.hp == 1,
+                "isDead": is_dead,
+                "isUnconscious": bool(tgt.hp < 0 and not is_dead),
+                "survivedAtOneHp": False,
                 "original_book_verified": False,
             },
         }
@@ -1566,20 +1604,23 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         # Use UnitV2.mirror_images_count() from engine.types
         raw_images = tgt.mirror_images_count()
         active_imgs = 0 if (true_seeing or blindsight or (tgt_hidden and not see_invis)) else raw_images
-        # PF1e CRB p. 249: True Seeing, See Invisibility, and Blindsight defeat Blink's visual
-        # component only; the 20% ethereal miss chance still applies unless attacker uses force/ethereal strike.
-        src_effective: List[int] = []
+        # CRB p. 249 / Bestiary 1 p. 298:
+        # - True Seeing & See Invisibility see into the Ethereal Plane, reducing Blink from 50% to 20%.
+        # - Blindsight does NOT see ethereal creatures -> Blink remains 50%!
+        # - True Seeing & Blindsight negate visual concealment (Blur/Displacement).
+        # - Blink's ethereal miss chance combines independently with concealment: 1 - (1 - p_conc) * (1 - p_blink).
+        blink_pct = 0
+        conc_pcts: List[int] = []
         for src_name, pct in chosen_srcs:
             if src_name == "Blink":
-                if true_seeing or see_invis or blindsight:
-                    src_effective.append(min(pct, 20))
-                else:
-                    src_effective.append(pct)
+                blink_pct = min(pct, 20) if (true_seeing or see_invis) else pct
             elif true_seeing or blindsight:
-                src_effective.append(0)
+                conc_pcts.append(0)
             else:
-                src_effective.append(pct)
-        eff_miss = max([0] + src_effective)
+                conc_pcts.append(pct)
+        p_conc = max([0] + conc_pcts) / 100.0
+        p_blink = blink_pct / 100.0
+        eff_miss = int(round((1.0 - (1.0 - p_conc) * (1.0 - p_blink)) * 100))
         prob_real = 1.0 / (active_imgs + 1)
         prob_img = active_imgs / (active_imgs + 1)
         near_miss_pops = active_imgs > 0 and (atk_roll < tgt_ac) and (atk_roll >= tgt_ac - 5)
@@ -1637,23 +1678,29 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         rod_applies = solid and (rods_attempted == 1) and (rod_charges >= 1) and (spec_sm.spell_level <= tier_cap)
         mm_feats = ["Solid Shadows"] if solid else []
         mm_adjs = [1] if solid else []
-        owned_feats = ["Spell Focus", "Solid Shadows"] if (solid and not rod_applies) else ["Spell Focus"]
+        # Never silently grant Solid Shadows when a rod attempt failed (rodsAttempted > 1, charges <= 0, or tier too low)!
+        owned_feats = ["Spell Focus", "Solid Shadows"] if (solid and not use_rod) else ["Spell Focus"]
         items_claim: List[EquipmentClaim] = []
         rod_used_name: Optional[str] = None
         z3_items_claim: List[EquipmentClaim] = []
         z3_mm_feats = list(mm_feats)
         z3_rod_used_name: Optional[str] = None
         z3_reducer_total = reducer
-        if rod_applies and rod_tier is not None:
+        if use_rod and rod_tier is not None:
             rod_used_name = f"{rod_tier.title()} Solid Shadows Metamagic Rod"
-            items_claim.append(EquipmentClaim(name=rod_used_name, slot="slotless", cost_gp=14000))
-            # z3_legality_prover.METAMAGIC_ADJUSTMENTS omits "solid shadows" (UM p. 156);
-            # verify rod tier cap, ownership, and reducer backing via canonical +1 surrogate "Extend Spell"
-            # and include the rod's +1 adjustment in z3_reducer_total per z3_legality_prover A_METAMAGIC_03.
             z3_rod_used_name = f"{rod_tier.title()} Extend Metamagic Rod"
-            z3_items_claim.append(EquipmentClaim(name=z3_rod_used_name, slot="slotless", cost_gp=14000))
             z3_mm_feats = ["Extend Spell"]
-            z3_reducer_total = reducer + 1
+            if rod_applies:
+                items_claim.append(EquipmentClaim(name=rod_used_name, slot="slotless", cost_gp=14000))
+                # z3_legality_prover.METAMAGIC_ADJUSTMENTS omits "solid shadows" (UM p. 156);
+                # verify rod tier cap, ownership, and reducer backing via canonical +1 surrogate "Extend Spell"
+                # and include the rod's +1 adjustment in z3_reducer_total per z3_legality_prover A_METAMAGIC_03.
+                z3_items_claim.append(EquipmentClaim(name=z3_rod_used_name, slot="slotless", cost_gp=14000))
+                z3_reducer_total = reducer + 1
+            elif rods_attempted == 1 and rod_charges >= 1:
+                # Tier too low for spell level: include the low-tier rod so Z3 rejects via A_METAMAGIC_04.
+                z3_items_claim.append(EquipmentClaim(name=z3_rod_used_name, slot="slotless", cost_gp=14000))
+            # Else (rods_attempted > 1 or rod_charges <= 0): omit eligible rod so Z3 proves illegal (A_METAMAGIC_04).
         claimed_slot = int(eff_slot)
         z_spec = BuildSpec(
             name=f"MM_{case_id}",
@@ -1665,7 +1712,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
             base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10},
             traits=["Magical Lineage", "Wayang Spellhunter"][:reducer],
             feats=owned_feats,
-            items=z3_items_claim if rod_applies else items_claim,
+            items=z3_items_claim if use_rod else items_claim,
             wbl_override_gp=500000,
             metamagic_claims=[
                 MetamagicClaim(
@@ -1798,9 +1845,10 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         obs = _make_unit(2, 1, "Observer")
         obs.x = dist_sq
         ally = _make_unit(3, 1, "Ally")
-        ally.x = max(1, dist_sq - 1)
+        ally.x = max(0, dist_sq - 1)
         board = IllusionBoard()
-        eff = board.add_illusion(caster, spell_name, [(1, 0)], dc=dc, blocks_los=(spell_name != "Mirror Image"))
+        # Place illusion at (0, 0) so Chebyshev distance to obs at (dist_sq, 0) equals observerDistanceSq exactly
+        eff = board.add_illusion(caster, spell_name, [(0, 0)], dc=dc, blocks_los=(spell_name != "Mirror Image"))
         sp = SensoryProfile(
             true_seeing=true_seeing,
             see_invisibility=see_invis,
@@ -1870,14 +1918,30 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
     atk_bab = rng.randint(1, 16)
     atk_str = rng.randint(10, 22)
     atk_dex = rng.randint(10, 22)
-    atk_size = rng.choice(["Small", "Medium", "Large"])
+    atk_size = rng.choice(["Tiny", "Small", "Medium", "Large"])
     atk_str_mod = _ability_mod(atk_str)
     atk_dex_mod = _ability_mod(atk_dex)
     atk_size_cmb = SIZE_MODS[atk_size][1]
-    raw_cmb = atk_bab + atk_str_mod + atk_size_cmb
+    atk_cmb_ab = atk_dex_mod if atk_size in ("Fine", "Diminutive", "Tiny") else atk_str_mod
+    raw_cmb = atk_bab + atk_cmb_ab + atk_size_cmb
     atk_feats: List[str] = []
     if rng.random() < 0.5:
-        atk_feats.append(rng.choice(["Improved Trip", "Improved Disarm", "Improved Grapple", "Improved Sunder", "Deft Maneuvers", "Powerful Maneuvers"]))
+        atk_feats.append(
+            rng.choice(
+                [
+                    "Improved Trip",
+                    "Improved Disarm",
+                    "Improved Grapple",
+                    "Improved Sunder",
+                    "Improved Overrun",
+                    "Improved Bull Rush",
+                    "Improved Dirty Trick",
+                    "Improved Steal",
+                    "Deft Maneuvers",
+                    "Powerful Maneuvers",
+                ]
+            )
+        )
     tgt_cmd = rng.randint(14, 30)
     tgt_ac = rng.randint(14, 28)
     tgt_size = rng.choice(["Small", "Medium", "Large"])
@@ -1915,6 +1979,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         1,
         "ManeuverTgt",
         cr=tgt_cr,
+        bab=(tgt_bab if tgt_bab is not None else 5),
         cmd=tgt_cmd,
         ac=tgt_ac,
         size=tgt_size,
@@ -1971,6 +2036,32 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
     }
 
 
+def _effective_con_mod_for_state(st: Dict[str, Any]) -> int:
+    """Compute effective Con modifier in stateful_mutation (respecting AMF suppression of magic belts)."""
+    con_val = int(st["base_abilities"]["con"])
+    if not bool(st["in_amf"]):
+        best_enh = 0
+        for it in st["items"].values():
+            if it["target"] == "con" and str(it["bonusType"]).lower() == "enhancement":
+                best_enh = max(best_enh, int(it["value"]))
+        con_val += best_enh
+    return _ability_mod(con_val)
+
+
+def _sync_con_hp_delta(st: Dict[str, Any], old_con_mod: int) -> None:
+    """CRB p. 16: Changes in Constitution modifier adjust both max HP and current HP by delta * HD (living only)."""
+    if st.get("is_undead"):
+        return
+    hd = int(st.get("hit_dice", 0))
+    if hd <= 0:
+        return
+    new_con_mod = _effective_con_mod_for_state(st)
+    delta = (new_con_mod - old_con_mod) * hd
+    if delta != 0:
+        st["max_hp"] = max(1, int(st["max_hp"]) + delta)
+        st["current_hp"] = int(st["current_hp"]) + delta
+
+
 def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any]:
     abilities = dict(st["base_abilities"])
     in_amf = bool(st["in_amf"])
@@ -1990,6 +2081,15 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
     for ab, val in ab_enh.items():
         abilities[ab] += val
 
+    # CRB pp. 566-567: Fatigued imposes -2 Str/-2 Dex; Exhausted imposes -6 Str/-6 Dex (penalties min score 1).
+    fatigue_st = str(st.get("fatigue_state") or "none").lower()
+    if fatigue_st == "fatigued":
+        abilities["str"] = max(1, abilities["str"] - 2)
+        abilities["dex"] = max(1, abilities["dex"] - 2)
+    elif fatigue_st == "exhausted":
+        abilities["str"] = max(1, abilities["str"] - 6)
+        abilities["dex"] = max(1, abilities["dex"] - 6)
+
     mods = {ab: _ability_mod(abilities[ab]) for ab in ABILITIES}
 
     entries: List[Dict[str, Any]] = []
@@ -1997,6 +2097,12 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
         entries.append({"target": "ac", "source": "base:armor", "bonusType": "armor", "value": st["armor_bonus"]})
     if st["shield_bonus"] > 0:
         entries.append({"target": "ac", "source": "base:shield", "bonusType": "shield", "value": st["shield_bonus"]})
+
+    # CRB p. 568: Shaken / Frightened / Panicked impose -2 penalty on all saving throws.
+    fear_st = str(st.get("fear_state") or "none").lower()
+    if fear_st in ("shaken", "frightened", "panicked"):
+        for sv in ("fort", "ref", "will"):
+            entries.append({"target": sv, "source": "condition:fear", "bonusType": "penalty", "value": -2})
 
     suppressed_item_set = set(suppressed_items)
     for iid, it in st["items"].items():
@@ -2077,6 +2183,7 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
 
 def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str, rng: random.Random) -> Dict[str, Any]:
     del ctx
+    hit_dice = rng.randint(4, 12)
     max_hp = rng.randint(24, 90)
     base_ab = _base_abilities_point_buy_safe(rng)
     base_saves = {"fort": rng.randint(2, 10), "ref": rng.randint(2, 10), "will": rng.randint(2, 10)}
@@ -2092,6 +2199,7 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
     ]
 
     state: Dict[str, Any] = {
+        "hit_dice": hit_dice,
         "max_hp": max_hp,
         "current_hp": max_hp,
         "nonlethal": 0,
@@ -2117,7 +2225,7 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
     ]
     extra_buffs = [
         {"id": "buff_sp", "name": "Shield of Faith (Divine)", "abilityKind": "spell_divine", "target": "ac", "bonusType": "deflection", "value": 3},
-        {"id": "buff_su", "name": "Barkskin (Su)", "abilityKind": "su", "target": "ac", "bonusType": "natural", "value": 3},
+        {"id": "buff_su", "name": "Barkskin (Spell)", "abilityKind": "spell_divine", "target": "ac", "bonusType": "naturalArmorEnhancement", "value": 3},
         {"id": "buff_sla", "name": "Heroism (Sp)", "abilityKind": "sp", "target": "all-saves", "bonusType": "morale", "value": 2},
     ]
 
@@ -2201,10 +2309,14 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
         history.append((pre_state, pre_snap))
 
         if op == "equip_item":
+            old_con_mod = _effective_con_mod_for_state(state)
             it = step["item"]
             state["items"][it["id"]] = dict(it)
+            _sync_con_hp_delta(state, old_con_mod)
         elif op == "unequip_item":
+            old_con_mod = _effective_con_mod_for_state(state)
             state["items"].pop(step["itemId"], None)
+            _sync_con_hp_delta(state, old_con_mod)
         elif op == "apply_buff":
             b = step["buff"]
             state["buffs"][b["id"]] = dict(b)
@@ -2219,21 +2331,42 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
             state["current_hp"] -= dmg
         elif op == "deal_nonlethal_damage":
             if not state["is_undead"]:
-                state["nonlethal"] += max(0, int(step["amount"]))
+                new_nl = state["nonlethal"] + max(0, int(step["amount"]))
+                # CRB p. 191: Nonlethal damage in excess of current max HP converts to lethal damage
+                if new_nl > state["max_hp"]:
+                    overflow = new_nl - state["max_hp"]
+                    state["nonlethal"] = state["max_hp"]
+                    if state["temp_hp"] > 0:
+                        absorbed = min(state["temp_hp"], overflow)
+                        state["temp_hp"] -= absorbed
+                        overflow -= absorbed
+                    state["current_hp"] -= overflow
+                else:
+                    state["nonlethal"] = new_nl
         elif op == "apply_bleed":
             if not state["is_undead"]:
                 state["bleed"] = max(state["bleed"], int(step["amount"]))
         elif op == "tick_bleed":
             if not state["is_undead"] and state["bleed"] > 0:
-                state["current_hp"] -= state["bleed"]
+                dmg = int(state["bleed"])
+                if state["temp_hp"] > 0:
+                    absorbed = min(state["temp_hp"], dmg)
+                    state["temp_hp"] -= absorbed
+                    dmg -= absorbed
+                state["current_hp"] -= dmg
         elif op == "magical_heal":
-            amt = max(0, int(step["amount"]))
-            state["current_hp"] = min(state["max_hp"], state["current_hp"] + amt)
-            # CRB p. 191: magical healing removes an equal amount of nonlethal and stops bleed
-            state["nonlethal"] = max(0, state["nonlethal"] - amt)
-            state["bleed"] = 0
+            # CRB pp. 191, 244, 262: Magical positive healing is blocked inside AMF, on dead targets, and on undead
+            eff_con = pre_snap["abilities"]["con"]
+            is_dead_now = (state["current_hp"] <= 0) if state["is_undead"] else (state["current_hp"] <= -eff_con)
+            if (not state["in_amf"]) and (not state["is_undead"]) and (not is_dead_now):
+                amt = max(0, int(step["amount"]))
+                state["current_hp"] = min(state["max_hp"], state["current_hp"] + amt)
+                state["nonlethal"] = max(0, state["nonlethal"] - amt)
+                state["bleed"] = 0
         elif op == "toggle_amf":
+            old_con_mod = _effective_con_mod_for_state(state)
             state["in_amf"] = bool(step["inAmf"])
+            _sync_con_hp_delta(state, old_con_mod)
         elif op == "escalate_fear":
             if not state["is_undead"]:
                 state["fear_state"] = escalate_fear(state["fear_state"], str(step["incoming"]))
@@ -2252,6 +2385,7 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
         "profiles": ["amf_stacking", "stateful_mutations"],
         "original_book_verified": False,
         "input": {
+            "hitDice": hit_dice,
             "maxHp": max_hp,
             "baseAbilities": base_ab,
             "baseSaves": base_saves,

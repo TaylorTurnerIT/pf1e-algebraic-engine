@@ -831,6 +831,24 @@ def resolve_live_shadow_cast(
     }
 
 
+def _resolve_grappler_cmd(
+    caster: UnitV2,
+    units: Optional[List[UnitV2]] = None,
+    grappler_cmd: Optional[int] = None,
+) -> int:
+    """Resolve the active grappler's CMD for grappled concentration DC (CRB p. 206: 10 + grappler's CMB/CMD + SL)."""
+    if grappler_cmd is not None:
+        return int(grappler_cmd)
+    if caster.grappler_uid >= 0 and units is not None:
+        for u in units:
+            if u.uid == caster.grappler_uid:
+                return int(u.spec.cmd) + int(u.conditions.combat_penalties()["ac"])
+    override_cmd = caster.__dict__.get("grappler_cmd")
+    if override_cmd is not None:
+        return int(override_cmd)
+    return 18
+
+
 def resolve_live_psychic_cast(
     caster: UnitV2,
     spell_level: int,
@@ -843,6 +861,8 @@ def resolve_live_psychic_cast(
     moved_this_turn: bool = False,
     disruption_damage: int = 0,
     spell_name: str = "",
+    units: Optional[List[UnitV2]] = None,
+    grappler_cmd: Optional[int] = None,
 ) -> PsychicCastResolution:
     """Resolve live Psychic spellcasting (ignores ASF/Silence, Emotion fear block, Thought +10/Center Self)."""
     wants_center = bool(_get_t4_attr(caster, "psychic_center_self", True))
@@ -883,7 +903,7 @@ def resolve_live_psychic_cast(
         in_silence=in_silence,
         cast_defensively=cast_defensively,
         grappled=grappled,
-        grappler_cmd=max(18, caster.spec.cmd),
+        grappler_cmd=_resolve_grappler_cmd(caster, units=units, grappler_cmd=grappler_cmd),
         active_conditions=tuple(sorted(conds)),
         disruption_dc_override=disruption_dc,
         has_logical_spell=has_logical,
@@ -925,6 +945,8 @@ def resolve_live_spell_cast_precheck(
     moved_this_turn: bool = False,
     disruption_damage: int = 0,
     spell_name: str = "",
+    units: Optional[List[UnitV2]] = None,
+    grappler_cmd: Optional[int] = None,
 ) -> Tuple[bool, int, Optional[PsychicCastResolution]]:
     """Pre-cast check for Psychic, Divine, and Arcane casting (AMF, Silence, ASF, Grappled/Pinned concentration).
 
@@ -964,6 +986,8 @@ def resolve_live_spell_cast_precheck(
             moved_this_turn=moved_this_turn,
             disruption_damage=disruption_damage,
             spell_name=spell_name,
+            units=units,
+            grappler_cmd=grappler_cmd,
         )
         if not res.can_cast:
             return False, res.thought_dc_penalty, res
@@ -1000,7 +1024,7 @@ def resolve_live_spell_cast_precheck(
         in_silence=in_silence,
         cast_defensively=cast_defensively,
         grappled=is_grappled_or_pinned,
-        grappler_cmd=max(18, caster.spec.cmd),
+        grappler_cmd=_resolve_grappler_cmd(caster, units=units, grappler_cmd=grappler_cmd),
     )
     arc_res = resolve_arcane_cast(arc_ctx, override_engine=OCCULT_OVERRIDE_ENGINE)
     if not arc_res.can_cast:
@@ -1975,19 +1999,32 @@ def resolve_additive_multiplier(multipliers: List[int]) -> int:
     return 1 + sum(m - 1 for m in valid)
 
 
+def compute_vital_strike_extra_dice(weapon_dice_dmg: float, vital_strike_mult: int) -> float:
+    """CRB p. 136: Vital Strike adds extra weapon damage dice ONLY (never static Str/enhancement/Power Attack, never multiplied on crit)."""
+    mult = max(1, int(vital_strike_mult))
+    if mult <= 1:
+        return 0.0
+    return max(0.0, float(weapon_dice_dmg)) * float(mult - 1)
+
+
 def compute_hit_damage(
     base_weapon_dmg: float,
     multipliers: List[int],
     precision_dmg: float = 0.0,
     bonus_dice_dmg: float = 0.0,
     is_manyshot: bool = False,
+    vital_strike_mult: int = 1,
+    weapon_dice_dmg: Optional[float] = None,
 ) -> Tuple[float, float]:
-    """CRB p. 184 & Lean `precision_and_bonus_dice_never_multiply`:
-    Only base weapon/Str damage multiplies; bonus dice & precision dice NEVER multiply.
+    """CRB pp. 136, 184 & Lean `precision_and_bonus_dice_never_multiply`:
+    Only base weapon/Str damage multiplies on crit/charge; bonus dice, precision dice, and Vital Strike
+    extra weapon dice NEVER multiply. Vital Strike multiplies weapon dice only (never static bonuses).
     When `is_manyshot=True`, the second arrow adds unmultiplied base+bonus damage and NO extra precision.
     Returns `(non_precision_dmg, precision_dmg)` so precision stays subject to DR/incorporeal."""
     mult = resolve_additive_multiplier(multipliers)
-    arrow1_non_prec = max(1.0, base_weapon_dmg) * mult + max(0.0, bonus_dice_dmg)
+    vs_dice_base = float(weapon_dice_dmg) if weapon_dice_dmg is not None else float(base_weapon_dmg)
+    vs_extra = compute_vital_strike_extra_dice(vs_dice_base, vital_strike_mult)
+    arrow1_non_prec = max(1.0, base_weapon_dmg) * mult + max(0.0, bonus_dice_dmg) + vs_extra
     if is_manyshot:
         arrow2_non_prec = max(1.0, base_weapon_dmg) + max(0.0, bonus_dice_dmg)
         return (arrow1_non_prec + arrow2_non_prec, max(0.0, precision_dmg))
@@ -2598,6 +2635,72 @@ def _broadcast_event(ev: CombatEvent, boards: Dict[int, BeliefBoardV2]) -> None:
         b.observe_event(ev)
 
 
+def expand_enhancement_materials(materials: frozenset, weapon_enhancement_bonus: int = 0) -> frozenset:
+    """CRB p. 562 / Bestiary 1 p. 299: Expand weapon enhancement bonus into DR-bypassing materials.
+
+    +1 -> magic; +3 -> cold_iron & silver; +4 -> adamantine; +5 -> good, evil, lawful, chaotic.
+    """
+    enh = int(weapon_enhancement_bonus)
+    if enh <= 0:
+        return frozenset(materials)
+    eff = set(materials)
+    if enh >= 1:
+        eff.add("magic")
+    if enh >= 3:
+        eff.add("cold_iron")
+        eff.add("silver")
+    if enh >= 4:
+        eff.add("adamantine")
+    if enh >= 5:
+        eff.update(("good", "evil", "lawful", "chaotic"))
+    return frozenset(eff)
+
+
+def _swarm_weapon_multiplier(size: str, dmg_type: str) -> float:
+    """Bestiary 1 p. 315: Fine/Diminutive swarms are weapon-immune; Tiny swarms halve slashing/piercing and take full bludgeoning."""
+    sz = (size or "Medium").strip().lower()
+    if sz in ("fine", "diminutive"):
+        return 0.0
+    if sz == "tiny":
+        return 1.0 if dmg_type == "bludgeoning" else 0.5
+    return 1.0
+
+
+def is_crit_immune(target: UnitV2, materials: frozenset = frozenset()) -> bool:
+    """Bestiary 1 pp. 301, 307-308, 315: Oozes, Elementals, Swarms, and Incorporeal (without Ghost Touch) are immune to critical hits."""
+    if target.spec.is_swarm:
+        return True
+    if target.spec.is_incorporeal and ("ghost_touch" not in materials):
+        return True
+    ctype_l = target.spec.ctype.strip().lower()
+    if ctype_l in ("ooze", "elemental") or ("elemental" in ctype_l):
+        return True
+    tags_l = {str(t).strip().lower() for t in target.spec.tags}
+    if tags_l & {"crit_immune", "ooze", "elemental"}:
+        return True
+    if target.conditions.immunities & {"critical_hits", "crit_immune"}:
+        return True
+    return False
+
+
+def resolve_crit_confirmation(
+    threat_d20: int,
+    crit_range_min: int,
+    confirm_d20: int,
+    confirm_bonus: int,
+    target_ac: int,
+    target_crit_immune: bool = False,
+) -> bool:
+    """CRB p. 184: Crit confirmation respects crit immunity, nat 1 auto-fail, and nat 20 auto-confirm."""
+    if target_crit_immune or int(threat_d20) < int(crit_range_min):
+        return False
+    if int(confirm_d20) == 1:
+        return False
+    if int(confirm_d20) == 20:
+        return True
+    return (int(confirm_d20) + int(confirm_bonus)) >= int(target_ac)
+
+
 def _apply_damage_and_emit(
     attacker: UnitV2,
     target: UnitV2,
@@ -2613,14 +2716,17 @@ def _apply_damage_and_emit(
     units: Optional[List[UnitV2]] = None,
     threat_grid: Optional[IncrementalThreatGrid] = None,
     is_spell: bool = False,
+    weapon_enhancement_bonus: int = 0,
+    is_channel: bool = False,
 ) -> int:
-    """Applies exact PF1e Swarm immunity, DR, energy immunity/resistance/vulnerability, undead polarity, precision-before-DR, and regen suppression."""
+    """Applies exact PF1e Swarm traits, Incorporeal, DR (with enhancement bypass), ER/Vulnerability, undead polarity, precision-before-DR, and regeneration suppression."""
     if not target.alive:
         return 0
     was_alive = True
     raw_i = max(1, int(round(raw_dmg)))
     blocked = 0
     dealt = raw_i
+    eff_materials = expand_enhancement_materials(materials, weapon_enhancement_bonus)
 
     # Bestiary p. 316: Negative energy heals undead instead of harming them
     is_undead = target.spec.ctype.strip().lower() == "undead"
@@ -2637,22 +2743,7 @@ def _apply_damage_and_emit(
         )
         return 0
 
-    # Bestiary Swarm Traits: immune to weapon damage; AoE spells deal +50% damage!
-    if target.spec.is_swarm:
-        if dmg_type in PHYSICAL_TYPES and not is_aoe and not is_spell and "force" not in materials:
-            _broadcast_event(
-                CombatEvent(
-                    round_num=round_num, kind="immune_resist", actor_uid=attacker.uid,
-                    target_uid=target.uid, dmg_dealt=0, dmg_blocked=raw_i,
-                    dmg_type=dmg_type, detail="swarm_weapon_immune",
-                ),
-                boards,
-            )
-            return 0
-        if is_aoe:
-            dealt = int(round(dealt * 1.5))
-
-    # Energy immunity, resistance (non-stacking max), and vulnerability (+50% when not immune)
+    # Energy immunity, resistance (non-stacking max), and vulnerability (+50% when not immune; CRB p. 12 floor)
     if dmg_type in ENERGY_TYPES:
         if dmg_type in target.spec.energy_immune:
             dealt = 0
@@ -2678,6 +2769,7 @@ def _apply_damage_and_emit(
         vuln_set = {str(e).strip().lower() for e in getattr(target.spec, "energy_vulnerable", ())}
         if dmg_type in vuln_set and dealt > 0:
             dealt = int(math.floor(dealt * 1.5))
+
     # Precision / Sneak Attack damage MUST be added BEFORE DR & Incorporeal halving (CRB p. 562; fixes ExtremeRT-2!)
     if is_precision_extra > 0.0:
         if target.spec.precision_immune:
@@ -2692,48 +2784,77 @@ def _apply_damage_and_emit(
             dealt += int(round(is_precision_extra))
             stats["sneak_hits"] += 1
 
-    # Physical Damage Reduction & Incorporeal defenses (CRB p. 562: spells and AoEs ignore DR!)
-    if dmg_type in PHYSICAL_TYPES:
-        if target.spec.is_incorporeal:
-            if "ghost_touch" in materials or "force" in materials:
-                pass  # 100% full damage
-            elif "magic" in materials:
-                half_blocked = dealt - max(1, dealt // 2) if dealt > 0 else 0
-                blocked += half_blocked
-                dealt -= half_blocked
-            else:
+    # Incorporeal defenses (Bestiary 1 p. 301):
+    # - Incorporeal attacker vs incorporeal target -> 100%
+    # - Force / Ghost Touch / Channel energy (or non-spell positive channel) -> 100%
+    # - Non-magical physical weapons -> 0%
+    # - Magic weapons, physical-damage spells, and non-force energy/spells -> floor(dmg / 2) (CRB p. 12)
+    attacker_incorp = bool(getattr(attacker.spec, "is_incorporeal", False))
+    if target.spec.is_incorporeal and not attacker_incorp and dealt > 0:
+        full_vs_incorp = (
+            dmg_type == "force"
+            or "ghost_touch" in eff_materials
+            or "force" in eff_materials
+            or is_channel
+            or (dmg_type == "positive" and not is_spell)
+        )
+        if not full_vs_incorp:
+            if dmg_type in PHYSICAL_TYPES and (not is_spell) and ("magic" not in eff_materials):
                 blocked += dealt
                 dealt = 0
-        if dealt > 0 and (not is_aoe) and (not is_spell):
-            dr_list = list(getattr(target.spec, "dr_entries", ()) or ())
-            if target.spec.dr_amount > 0:
-                dr_list.append((target.spec.dr_amount, target.spec.dr_bypass, target.spec.dr_bypass_all))
-            if dr_list:
-                best_unbypassed_dr = 0
-                any_bypassed = False
-                for dr_amt, dr_byp, dr_all in dr_list:
-                    if dr_amt <= 0:
-                        continue
-                    if dr_all and dr_byp:
-                        bypassed = dr_byp.issubset(materials)
-                    else:
-                        bypassed = bool(dr_byp and (materials & dr_byp))
-                    if bypassed:
-                        any_bypassed = True
-                    elif dr_amt > best_unbypassed_dr:
-                        best_unbypassed_dr = dr_amt
-                if best_unbypassed_dr > 0:
-                    dr_blk = min(dealt, best_unbypassed_dr)
-                    blocked += dr_blk
-                    dealt -= dr_blk
-                elif any_bypassed:
-                    stats["dr_bypasses"] += 1
-    elif target.spec.is_incorporeal and dmg_type != "force" and "ghost_touch" not in materials:
-        # Corporeal non-force energy/spell effects deal 50% damage to incorporeal targets
-        if dealt > 0:
-            half_blocked = dealt - max(1, dealt // 2)
-            blocked += half_blocked
-            dealt -= half_blocked
+            else:
+                halved = math.floor(dealt * 0.5)
+                blocked += dealt - halved
+                dealt = halved
+
+    # Bestiary 1 p. 315 Swarm weapon immunity / Tiny swarm slashing-piercing halving
+    if target.spec.is_swarm and dealt > 0:
+        if dmg_type in PHYSICAL_TYPES and not is_aoe and not is_spell and "force" not in eff_materials:
+            sw_mult = _swarm_weapon_multiplier(target.spec.size, dmg_type)
+            if sw_mult <= 0.0:
+                _broadcast_event(
+                    CombatEvent(
+                        round_num=round_num, kind="immune_resist", actor_uid=attacker.uid,
+                        target_uid=target.uid, dmg_dealt=0, dmg_blocked=dealt,
+                        dmg_type=dmg_type, detail="swarm_weapon_immune",
+                    ),
+                    boards,
+                )
+                return 0
+            if sw_mult < 1.0:
+                halved = math.floor(dealt * sw_mult)
+                blocked += dealt - halved
+                dealt = halved
+
+    # Physical Damage Reduction (CRB p. 562: spells and AoEs ignore DR!)
+    if dmg_type in PHYSICAL_TYPES and dealt > 0 and (not is_aoe) and (not is_spell):
+        dr_list = list(getattr(target.spec, "dr_entries", ()) or ())
+        if target.spec.dr_amount > 0:
+            dr_list.append((target.spec.dr_amount, target.spec.dr_bypass, target.spec.dr_bypass_all))
+        if dr_list:
+            best_unbypassed_dr = 0
+            any_bypassed = False
+            for dr_amt, dr_byp, dr_all in dr_list:
+                if dr_amt <= 0:
+                    continue
+                if dr_all and dr_byp:
+                    bypassed = dr_byp.issubset(eff_materials)
+                else:
+                    bypassed = bool(dr_byp and (eff_materials & dr_byp))
+                if bypassed:
+                    any_bypassed = True
+                elif dr_amt > best_unbypassed_dr:
+                    best_unbypassed_dr = dr_amt
+            if best_unbypassed_dr > 0:
+                dr_blk = min(dealt, best_unbypassed_dr)
+                blocked += dr_blk
+                dealt -= dr_blk
+            elif any_bypassed:
+                stats["dr_bypasses"] += 1
+
+    # Bestiary 1 p. 315 & CRB p. 12: Swarms take +50% damage (rounded down via floor) from AoE effects after mitigation
+    if target.spec.is_swarm and is_aoe and dealt > 0:
+        dealt = int(math.floor(dealt * 1.5))
 
     # Tier 2.1: Synthesist temporary HP pool absorbs damage BEFORE base HP (UM p. 80)
     hp_dmg = dealt
@@ -2747,13 +2868,27 @@ def _apply_damage_and_emit(
     if hp_dmg > 0 and units is not None:
         hp_dmg = handle_life_link_damage(target, hp_dmg, units, stats)
 
+    # Check Regeneration Suppression BEFORE evaluating death/negative HP (Bestiary 1 p. 303: 1 round following attack)
+    if dealt > 0 and target.spec.regen_amount > 0 and (
+        dmg_type in target.spec.regen_suppress or (eff_materials & target.spec.regen_suppress)
+    ):
+        target.regen_suppressed_turns = 1
+        stats["regen_suppressions"] += 1
+        _broadcast_event(
+            CombatEvent(
+                round_num=round_num, kind="regen", actor_uid=attacker.uid,
+                target_uid=target.uid, dmg_dealt=0, dmg_type=dmg_type, detail="suppressed",
+            ),
+            boards,
+        )
+
     mprof_tgt: Optional[MythicProfile] = _get_t4_attr(target, "mythic_profile", None)
     if mprof_tgt is not None:
         _init_unit_tier4_state(target)
         death_hp = hard_to_kill_death_hp(mprof_tgt.con_score, is_mythic=mprof_tgt.has_hard_to_kill)
         target.death_hp_threshold = death_hp
         raw_hp = target.hp - hp_dmg
-        if raw_hp <= death_hp:
+        if raw_hp <= death_hp and not (target.spec.regen_amount > 0 and target.regen_suppressed_turns == 0):
             target.hp = death_hp
             target.is_dead = True
         else:
@@ -2761,6 +2896,15 @@ def _apply_damage_and_emit(
             target.is_dead = False
             if mprof_tgt.has_hard_to_kill and hp_dmg > 0 and raw_hp <= -mprof_tgt.con_score:
                 stats["mythic_hard_to_kill_saves"] = stats.get("mythic_hard_to_kill_saves", 0) + 1
+    elif target.spec.regen_amount > 0:
+        # Bestiary 1 p. 303: Regenerating creatures drop into unconscious negative HP instead of bouncing to 1 HP.
+        # While regeneration functions (unsuppressed), they cannot die from HP damage.
+        target.hp = target.hp - hp_dmg
+        if target.regen_suppressed_turns == 0:
+            target.is_dead = False
+        else:
+            con_score = int(target.spec.con_val) if getattr(target.spec, "con_val", None) is not None else 10
+            target.is_dead = target.hp <= -con_score
     else:
         target.hp = max(0, target.hp - hp_dmg)
 
@@ -2775,34 +2919,11 @@ def _apply_damage_and_emit(
     if target.hp <= 0 and units is not None:
         handle_owner_ko_dependents(target, units, threat_grid, stats)
 
-    # Check Regeneration Suppression!
-    if dealt > 0 and target.spec.regen_amount > 0 and (dmg_type in target.spec.regen_suppress or (materials & target.spec.regen_suppress)):
-        target.regen_suppressed_turns = 2
-        stats["regen_suppressions"] += 1
-        _broadcast_event(
-            CombatEvent(
-                round_num=round_num, kind="regen", actor_uid=attacker.uid,
-                target_uid=target.uid, dmg_dealt=0, dmg_type=dmg_type, detail="suppressed",
-            ),
-            boards,
-        )
-
-    # Exact PF1e Regeneration rule: creature with unsuppressed regeneration cannot be killed by non-suppressing damage!
-    if target.spec.regen_amount > 0 and target.regen_suppressed_turns == 0 and target.hp <= 0:
-        target.hp = 1
-        _broadcast_event(
-            CombatEvent(
-                round_num=round_num, kind="regen", actor_uid=target.uid,
-                target_uid=target.uid, dmg_dealt=target.spec.regen_amount, detail="regenerated",
-            ),
-            boards,
-        )
-
     _broadcast_event(
         CombatEvent(
             round_num=round_num, kind="damage", actor_uid=attacker.uid,
             target_uid=target.uid, dmg_dealt=dealt, dmg_blocked=blocked,
-            dmg_type=dmg_type, materials=materials,
+            dmg_type=dmg_type, materials=eff_materials,
             detail="melee" if unit_dist_3d(attacker, target) <= max(1, attacker.spec.reach_sq) else "ranged",
         ),
         boards,
@@ -2898,6 +3019,7 @@ def _resolve_single_attack(
     extra_multipliers: Optional[List[int]] = None,
     manyshot_secondary: bool = False,
     is_movement_aoo: bool = False,
+    vital_strike_mult: int = 1,
 ) -> int:
     if not target.alive:
         return 0
@@ -2956,8 +3078,13 @@ def _resolve_single_attack(
         return 0
 
     has_uncanny = ("uncanny_dodge" in target.spec.tags) or any("uncanny" in f.lower() for f in target.spec.feats)
-    denied_dex = target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny) or (
-        attacker.hidden and not tgt_see_invis and not has_uncanny
+    feinted_by_atk = (not is_ranged_atk) and (target.__dict__.get("feinted_by_uid", -1) == attacker.uid)
+    if feinted_by_atk:
+        target.__dict__["feinted_by_uid"] = -1
+    denied_dex = (
+        target.conditions.is_denied_dex_to_ac(has_uncanny_dodge=has_uncanny)
+        or feinted_by_atk
+        or (attacker.hidden and not tgt_see_invis and not has_uncanny)
     )
     if atk_spec.is_touch:
         if denied_dex:
@@ -3084,16 +3211,43 @@ def _resolve_single_attack(
             eff_bonus_dice = dmg_spec - base_bomb_part
             dmg_spec = base_bomb_part
     dmg_cond_pen = atk_cond_pens.get("damage", 0) if not atk_spec.is_spell else 0
-    base_roll = max(1.0, (dmg_spec + dmg_cond_pen) * float(rng.uniform(0.78, 1.22)) + eitr_dmg_bonus)
+    dmg_jitter = float(rng.uniform(0.78, 1.22))
+    base_roll = max(1.0, (dmg_spec + dmg_cond_pen) * dmg_jitter + eitr_dmg_bonus)
     if attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured":
         base_roll = max(1.0, base_roll * 0.45)
     if uw_slashing_bludgeon:
         base_roll = max(1.0, base_roll * 0.5)
+
+    # CRB p. 136: Vital Strike multiplies weapon dice ONLY (never static Str/enhancement/Power Attack/Risky Strike)
+    explicit_dice = float(getattr(atk_spec, "weapon_dice_avg", 0.0) or 0.0)
+    if explicit_dice > 0.0:
+        weapon_dice_roll = max(1.0, explicit_dice * dmg_jitter)
+    else:
+        static_known = max(0, int(getattr(atk_spec, "str_mod", 0))) + max(
+            0, int(getattr(atk_spec, "weapon_enhancement_bonus", 0))
+        )
+        raw_dice_est = max(1.0, dmg_spec - static_known) if dmg_spec > static_known else max(1.0, dmg_spec * 0.5)
+        weapon_dice_roll = max(1.0, raw_dice_est * dmg_jitter)
+    if attacker.disarmed_turns > 0 and atk_spec.attack_kind == "manufactured":
+        weapon_dice_roll = max(1.0, weapon_dice_roll * 0.45)
+    if uw_slashing_bludgeon:
+        weapon_dice_roll = max(1.0, weapon_dice_roll * 0.5)
+
+    eff_atk_mats = expand_enhancement_materials(
+        atk_spec.materials, int(getattr(atk_spec, "weapon_enhancement_bonus", 0))
+    )
     mults: List[int] = [] if manyshot_secondary else (list(extra_multipliers) if extra_multipliers else [])
     confirmed_crit = False
     if (not manyshot_secondary) and d20 >= atk_spec.crit_range_min:
-        confirm = int(rng.integers(1, 21)) + bonus >= eff_ac
-        if confirm:
+        confirm_d20 = int(rng.integers(1, 21))
+        if resolve_crit_confirmation(
+            d20,
+            atk_spec.crit_range_min,
+            confirm_d20,
+            bonus,
+            eff_ac,
+            target_crit_immune=is_crit_immune(target, eff_atk_mats),
+        ):
             confirmed_crit = True
             mults.append(max(2, int(round(atk_spec.crit_mult))))
 
@@ -3113,8 +3267,15 @@ def _resolve_single_attack(
         sneak_extra += float(sum(int(rng.integers(1, 7)) for _ in range(attacker.spec.sneak_dice)))
 
     use_paired_manyshot = bool(getattr(atk_spec, "is_manyshot", False)) and not manyshot_secondary
+    eff_vs_mult = 1 if manyshot_secondary else max(1, int(vital_strike_mult))
     non_prec_dmg, prec_dmg = compute_hit_damage(
-        base_roll, mults, precision_dmg=sneak_extra, bonus_dice_dmg=eff_bonus_dice, is_manyshot=use_paired_manyshot
+        base_roll,
+        mults,
+        precision_dmg=sneak_extra,
+        bonus_dice_dmg=eff_bonus_dice,
+        is_manyshot=use_paired_manyshot,
+        vital_strike_mult=eff_vs_mult,
+        weapon_dice_dmg=weapon_dice_roll,
     )
     shadow_disbelieved_atk = False
     shadow_reality_mult = 1.0
@@ -3152,7 +3313,8 @@ def _resolve_single_attack(
 
     dealt = _apply_damage_and_emit(
         attacker, target, non_prec_dmg, atk_spec.dmg_type, atk_spec.materials,
-        prec_dmg, round_num, boards, rng, stats, units=units, is_spell=atk_spec.is_spell
+        prec_dmg, round_num, boards, rng, stats, units=units, is_spell=atk_spec.is_spell,
+        weapon_enhancement_bonus=int(getattr(atk_spec, "weapon_enhancement_bonus", 0)),
     )
     eff_drain_levels = int(atk_spec.energy_drain_levels * shadow_reality_mult) if shadow_disbelieved_atk else atk_spec.energy_drain_levels
     if dealt > 0 and eff_drain_levels > 0 and target.alive:
@@ -3542,6 +3704,22 @@ def run_battle_v2(
         # Reset AoOs & tick buffs/conditions/cooldowns/regen/stealth at round start
         for u in units:
             if not u.alive:
+                # Bestiary 1 p. 303: Unconscious (negative HP) regenerating creatures continue to regenerate unless dead
+                if u.spec.regen_amount > 0 and not u.__dict__.get("is_dead", False) and not u.fled:
+                    if u.regen_suppressed_turns > 0:
+                        u.regen_suppressed_turns -= 1
+                    else:
+                        healed = min(u.spec.regen_amount, u.spec.hp - u.hp)
+                        u.hp += healed
+                        _broadcast_event(
+                            CombatEvent(
+                                round_num=rnd, kind="regen", actor_uid=u.uid,
+                                target_uid=u.uid, dmg_dealt=healed, detail="regenerated",
+                            ),
+                            boards,
+                        )
+                        if u.alive:
+                            threat_grid.update_unit(u)
                 continue
             if rnd == 1:
                 u.conditions.flat_footed = True
@@ -3939,8 +4117,7 @@ def run_battle_v2(
                         stats["spring_attacks"] += 1
                         if u.uid in per_unit_stats:
                             per_unit_stats[u.uid]["spring_attacks"] += 1
-                        vs_mult = _resolve_eitr_vital_strike_mult(u, "spring_attack")
-                        vs_extra = [vs_mult] if vs_mult is not None else None
+                        vs_mult = _resolve_eitr_vital_strike_mult(u, "spring_attack") or 1
                         for t_hit in targets_to_hit:
                             flk = is_flanking_v2(u, t_hit, units, bm)
                             stats["total_melee_attacks"] += 1
@@ -3948,7 +4125,7 @@ def run_battle_v2(
                                 stats["flank_attacks"] += 1
                             _resolve_single_attack(
                                 u, u.spec.melee_single, t_hit, units, bm, boards, rng, rnd, stats,
-                                flanking=flk, extra_multipliers=vs_extra,
+                                flanking=flk, vital_strike_mult=vs_mult,
                             )
                             if not t_hit.alive:
                                 threat_grid.update_unit(t_hit)
@@ -4145,8 +4322,7 @@ def run_battle_v2(
                                 u.action_budget.spend_standard()
                             raw_routine = u.spec.melee_full if is_full_atk else ((u.spec.melee_single,) if u.spec.melee_single else ())
                             routine = normalize_attack_routine(u, raw_routine, is_full_attack=is_full_atk)
-                            vs_mult = None if is_full_atk else _resolve_eitr_vital_strike_mult(u, act.kind)
-                            vs_extra = [vs_mult] if vs_mult is not None else None
+                            vs_mult = 1 if is_full_atk else (_resolve_eitr_vital_strike_mult(u, act.kind) or 1)
                             for a in routine:
                                 if not tgt.alive:
                                     break
@@ -4156,7 +4332,7 @@ def run_battle_v2(
                                 _resolve_single_attack(
                                     u, a, tgt, units, bm, boards, rng, rnd, stats,
                                     flanking=flk, charge=(act.kind == "charge"),
-                                    extra_multipliers=vs_extra,
+                                    vital_strike_mult=vs_mult,
                                 )
                             if not tgt.alive:
                                 threat_grid.update_unit(tgt)
@@ -4298,6 +4474,7 @@ def run_battle_v2(
                                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                                         u, 1, rng, rnd, boards, stats,
                                         cast_defensively=False, moved_this_turn=moved_action, spell_name=a.name,
+                                        units=units,
                                     )
                                     if not can_cast:
                                         break
@@ -4332,13 +4509,13 @@ def run_battle_v2(
                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                         u, aspec.spell_level, rng, rnd, boards, stats,
                         cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=aspec.name,
+                        units=units,
                     )
                     if not can_cast:
                         fizzled = True
                     else:
                         _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=aspec.name), boards)
-                        if threatened_now and not _get_t4_attr(u, "is_psychic_caster", False):
-                            _trigger_aoos(u, (u.x, u.y), u.z, units, bm, threat_grid, controllers, boards, rng, rnd, stats, max_aoos=1, is_movement=False)
+                        # CRB p. 206: Passing Cast Defensively prevents AoOs; do NOT also trigger AoOs on success!
                         if u.alive:
                             fizzled = _check_spell_interrupt(u, aspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
@@ -4434,6 +4611,7 @@ def run_battle_v2(
                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                         u, cspec.spell_level, rng, rnd, boards, stats,
                         cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=cspec.name,
+                        units=units,
                     )
                     if not can_cast:
                         fizzled = True
@@ -4587,6 +4765,7 @@ def run_battle_v2(
                                     _apply_damage_and_emit(
                                         u, ally_t, pos_dmg, "positive", frozenset(), 0.0, rnd, boards, rng, stats,
                                         units=units, threat_grid=threat_grid, is_spell=(heal_kind == "spell"),
+                                        is_channel=(heal_kind == "su" and "channel" in hspec.name.lower()),
                                     )
                                     if not ally_t.alive:
                                         threat_grid.update_unit(ally_t)
@@ -4606,6 +4785,7 @@ def run_battle_v2(
                 can_cast, _, _ = resolve_live_spell_cast_precheck(
                     u, bspec.spell_level, rng, rnd, boards, stats,
                     cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=bspec.name,
+                    units=units,
                 )
                 fizzled = (not can_cast) or _check_spell_interrupt(u, bspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
@@ -4675,6 +4855,7 @@ def run_battle_v2(
                     can_cast, _, _ = resolve_live_spell_cast_precheck(
                         u, sspec.spell_level, rng, rnd, boards, stats,
                         cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=sspec.name,
+                        units=units,
                     )
                     fizzled = (not can_cast) or _check_spell_interrupt(u, sspec.spell_level, units, bm, boards, rng, rnd, stats)
                     if u.alive and not fizzled and not u.in_antimagic_field:
@@ -4714,6 +4895,7 @@ def run_battle_v2(
                 can_cast, _, _ = resolve_live_spell_cast_precheck(
                     u, pspec.spell_level, rng, rnd, boards, stats,
                     cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=pspec.name,
+                    units=units,
                 )
                 fizzled = (not can_cast) or _check_spell_interrupt(u, pspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled:
@@ -4727,6 +4909,7 @@ def run_battle_v2(
                 can_cast, _, _ = resolve_live_spell_cast_precheck(
                     u, tspec.spell_level, rng, rnd, boards, stats,
                     cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=tspec.name,
+                    units=units,
                 )
                 if can_cast:
                     stats["terrains_cast"] += 1

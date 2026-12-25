@@ -276,6 +276,7 @@ class AttackSpec:
     is_manyshot: bool = False           # CRB p. 130: paired first-attack arrow (crit & precision once only)
     weapon_enhancement_bonus: int = 0   # Optional explicit weapon-specific enhancement/focus bonus for maneuver separation
     maneuver_traits: Tuple[str, ...] = ()  # Optional weapon maneuver traits (e.g., ("trip",), ("disarm",), ("bull_rush",))
+    weapon_dice_avg: float = 0.0        # Optional explicit weapon-dice-only average for Vital Strike (CRB p. 136)
 
 
 @dataclass(frozen=True)
@@ -521,6 +522,7 @@ class CreatureV2:
     # Optional EitR 2021 & ability score metadata (strictly opt-in; backward-compatible defaults)
     str_val: Optional[int] = None
     dex_val: Optional[int] = None
+    con_val: Optional[int] = None
     bab: Optional[int] = None
     use_elephant_in_the_room: bool = False
     has_savage_charge: bool = False

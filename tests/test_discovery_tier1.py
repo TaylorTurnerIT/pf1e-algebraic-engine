@@ -3554,6 +3554,175 @@ def test_non_ordinal_spellcasting_prereq_seal() -> None:
         assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
 
 
+def test_wave1_core_sim_maneuvers_shadow_raw_fixes() -> None:
+    """Wave 1 P0 RAW regression traps & positive boundaries across sim.py, maneuvers.py, and shadow_magic.py."""
+    import numpy as np
+    from engine.maneuvers import resolve_combat_maneuver
+    from engine.shadow_magic import evaluate_shadow_cast
+    from engine.sim import (
+        _apply_damage_and_emit,
+        compute_hit_damage,
+        expand_enhancement_materials,
+        is_crit_immune,
+        resolve_crit_confirmation,
+        resolve_live_spell_cast_precheck,
+    )
+    from engine.types import AttackSpec, CreatureV2, UnitV2
+
+    def mk(uid: int, team: int, name: str, **kw):
+        sp = CreatureV2(
+            name=name,
+            cr=kw.pop("cr", 6.0),
+            ctype=kw.pop("ctype", "humanoid"),
+            size=kw.pop("size", "Medium"),
+            footprint=1,
+            hp=kw.pop("hp", 100),
+            ac=kw.pop("ac", 18),
+            touch_ac=kw.pop("touch_ac", 12),
+            fort=kw.pop("fort", 6),
+            ref=kw.pop("ref", 6),
+            will=kw.pop("will", 6),
+            cmd=kw.pop("cmd", 20),
+            init_mod=2,
+            land_sq=6,
+            fly_sq=kw.pop("fly_sq", 0),
+            reach_sq=1,
+            **kw,
+        )
+        return UnitV2(uid=uid, team=team, spec=sp, hp=sp.hp, x=0 if team == 0 else 1, y=0)
+
+    rng = np.random.default_rng(2026)
+    stats = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+
+    # 1. Swarms: CRB p.12 floor(17*1.5)=25 (not 26); Tiny swarm 50% slashing/piercing, 100% bludgeoning; Diminutive immune
+    atk = mk(1, 0, "Hero")
+    dim_sw = mk(2, 1, "Diminutive Swarm", size="Diminutive", is_swarm=True)
+    tiny_sw = mk(3, 1, "Tiny Swarm", size="Tiny", is_swarm=True)
+    assert _apply_damage_and_emit(atk, dim_sw, 17.0, "fire", frozenset(), 0.0, 1, {}, rng, stats, is_aoe=True, is_spell=True) == 25
+    assert _apply_damage_and_emit(atk, dim_sw, 20.0, "bludgeoning", frozenset({"magic"}), 0.0, 1, {}, rng, stats) == 0
+    assert _apply_damage_and_emit(atk, tiny_sw, 15.0, "slashing", frozenset({"magic"}), 0.0, 1, {}, rng, stats) == 7
+    assert _apply_damage_and_emit(atk, tiny_sw, 15.0, "piercing", frozenset({"magic"}), 0.0, 1, {}, rng, stats) == 7
+    assert _apply_damage_and_emit(atk, tiny_sw, 15.0, "bludgeoning", frozenset({"magic"}), 0.0, 1, {}, rng, stats) == 15
+
+    # 2. Incorporeal: physical spell deals floor(dmg/2), raw=1 floors to 0, channel positive 100%, incorp-vs-incorp 100%
+    wraith = mk(4, 1, "Wraith", ctype="undead", is_incorporeal=True)
+    incorp_atk = mk(5, 0, "GhostAlly", ctype="undead", is_incorporeal=True)
+    assert _apply_damage_and_emit(atk, wraith, 15.0, "bludgeoning", frozenset(), 0.0, 1, {}, rng, stats, is_spell=True) == 7
+    assert _apply_damage_and_emit(atk, wraith, 1.0, "fire", frozenset(), 0.0, 1, {}, rng, stats, is_spell=True) == 0
+    assert _apply_damage_and_emit(atk, wraith, 20.0, "positive", frozenset(), 0.0, 1, {}, rng, stats, is_channel=True) == 20
+    assert _apply_damage_and_emit(incorp_atk, wraith, 15.0, "slashing", frozenset(), 0.0, 1, {}, rng, stats) == 15
+
+    # 3. DR enhancement bypass auto-expansion (+3 cold_iron/silver, +4 adamantine, +5 alignment)
+    assert {"magic", "cold_iron", "silver"}.issubset(expand_enhancement_materials(frozenset(), 3))
+    assert "adamantine" not in expand_enhancement_materials(frozenset(), 3)
+    assert "adamantine" in expand_enhancement_materials(frozenset(), 4)
+    assert {"good", "evil", "lawful", "chaotic"}.issubset(expand_enhancement_materials(frozenset(), 5))
+    demon = mk(6, 1, "Demon", dr_entries=((10, frozenset({"cold_iron", "good"}), True),))
+    assert _apply_damage_and_emit(atk, demon, 20.0, "slashing", frozenset(), 0.0, 1, {}, rng, stats, weapon_enhancement_bonus=4) == 10
+    assert _apply_damage_and_emit(atk, demon, 20.0, "slashing", frozenset(), 0.0, 1, {}, rng, stats, weapon_enhancement_bonus=5) == 20
+
+    # 4. Regeneration: drops to negative HP (unconscious, not hp=1); suppression lasts 1 round (not 2)
+    troll = mk(7, 1, "Troll", hp=12, con_val=16, regen_amount=5, regen_suppress=frozenset({"fire", "acid"}))
+    _apply_damage_and_emit(atk, troll, 25.0, "slashing", frozenset(), 0.0, 1, {}, rng, stats)
+    assert troll.hp == -13 and troll.regen_suppressed_turns == 0 and troll.__dict__.get("is_dead") is False
+    troll2 = mk(8, 1, "Troll2", hp=12, con_val=16, regen_amount=5, regen_suppress=frozenset({"fire", "acid"}))
+    _apply_damage_and_emit(atk, troll2, 30.0, "fire", frozenset(), 0.0, 1, {}, rng, stats, is_spell=True)
+    assert troll2.hp == -18 and troll2.regen_suppressed_turns == 1 and troll2.__dict__.get("is_dead") is True
+
+    # 5. Vital Strike: multiplies weapon dice only (never static Str/enhancement/Power Attack; never multiplied by crit)
+    # 1d8 (4.5) + 10 static = 14.5 base; x2 crit -> 29.0; Vital Strike (2x) adds +4.5 (1 extra weapon die) -> 33.5 (NOT 43.5!)
+    non_prec_vs, _ = compute_hit_damage(14.5, [2], vital_strike_mult=2, weapon_dice_dmg=4.5)
+    assert abs(non_prec_vs - 33.5) < 1e-9
+
+    # 6. Crit confirmation: nat 1 auto-fail, nat 20 auto-confirm, crit immunity (Ooze, Elemental, Swarm, Incorporeal w/o Ghost Touch)
+    assert resolve_crit_confirmation(20, 20, 1, 50, 10) is False
+    assert resolve_crit_confirmation(20, 20, 20, -5, 40) is True
+    ooze = mk(9, 1, "Ooze", ctype="ooze")
+    elem = mk(10, 1, "Elemental", ctype="elemental")
+    assert is_crit_immune(ooze) is True
+    assert is_crit_immune(elem) is True
+    assert is_crit_immune(dim_sw) is True
+    assert is_crit_immune(wraith, frozenset({"magic"})) is True
+    assert is_crit_immune(wraith, frozenset({"ghost_touch"})) is False
+
+    # 7. Grappled concentration DC uses grappler's CMD (not caster's own CMD)
+    wiz = mk(11, 0, "Wiz", cr=5.0, int_val=16, cmd=12)
+    grappler = mk(12, 1, "GiantGrappler", cr=10.0, cmd=32)
+    wiz.grappled_turns = 2
+    wiz.grappler_uid = grappler.uid
+    _, _, pre_res = resolve_live_spell_cast_precheck(
+        wiz, 3, np.random.default_rng(1), 1, {}, stats, units=[wiz, grappler], spell_name="Fireball"
+    )
+    assert pre_res is not None and pre_res.concentration_dc == 10 + 32 + 3
+
+    # 8. Maneuvers: Incorporeal immune, 1PP Overrun + Improved/Greater +2/+2, Tiny Dex CMB, Grapple/Trip/Disarm/Feint
+    tiny_rog = mk(20, 0, "TinyRogue", size="Tiny", bab=4, str_val=8, dex_val=18, feats=("Improved Overrun",))
+    med_tgt = mk(21, 1, "Guard", size="Medium", bab=4, cmd=20, int_val=10)
+    col_tgt = mk(22, 1, "Colossal", size="Colossal", bab=10, cmd=30)
+    assert resolve_combat_maneuver(tiny_rog, wraith, "trip", np.random.default_rng(1)).detail == "immune_incorporeal"
+    ov_res = resolve_combat_maneuver(tiny_rog, med_tgt, "overrun", np.random.default_rng(1), use_elephant_in_the_room=False)
+    assert ov_res.detail != "unknown_maneuver_overrun" and ov_res.provoked_aoo is False
+    # Tiny CMB: BAB 4 + Dex (+4) + Tiny (-2) + Improved Overrun (+2) = +8
+    d20_ov = int(np.random.default_rng(1).integers(1, 21))
+    assert ov_res.roll_total == d20_ov + 8
+
+    # 1PP Improved Trip gives +2 CMB and +2 CMD
+    ftr_trip = mk(23, 0, "Tripper", bab=6, str_val=16, feats=("Improved Trip", "Greater Trip"))
+    tgt_trip_def = mk(24, 1, "Defender", bab=4, cmd=18, feats=("Improved Trip",))
+    tr_1pp = resolve_combat_maneuver(ftr_trip, tgt_trip_def, "trip", np.random.default_rng(2), use_elephant_in_the_room=False)
+    d20_tr = int(np.random.default_rng(2).integers(1, 21))
+    assert tr_1pp.roll_total == d20_tr + 6 + 3 + 4  # BAB 6 + Str 3 + Imp 2 + Grt 2
+    assert tr_1pp.target_dc == 20                  # CMD 18 + Imp Trip 2
+    # Trip size limit: Medium cannot trip Colossal
+    assert resolve_combat_maneuver(ftr_trip, col_tgt, "trip", np.random.default_rng(2)).detail == "trip_target_too_large"
+
+    # Grapple: 1 occupied hand -> -4; grappled -2 exempt; +5 maintain; attacker becomes grappled
+    one_hand_atk = mk(25, 0, "SwordGuy", bab=6, str_val=16, occupied_limbs=frozenset({"right_hand"}))
+    one_hand_atk.conditions.apply("grappled", turns=2, is_magical=False)
+    g_maint = resolve_combat_maneuver(one_hand_atk, med_tgt, "grapple", np.random.default_rng(3), is_maintain=True)
+    d20_gm = int(np.random.default_rng(3).integers(1, 21))
+    # BAB 6 + Str 3 + (-4 one hand) + (+5 maintain) + (0 grappled exempt!) = +10
+    assert g_maint.roll_total == d20_gm + 10
+
+    # Disarm: unarmed -4
+    unarmed_d = resolve_combat_maneuver(ftr_trip, med_tgt, "disarm", np.random.default_rng(4), uses_weapon_for_maneuver=False)
+    d20_ud = int(np.random.default_rng(4).integers(1, 21))
+    assert unarmed_d.roll_total == d20_ud + 6 + 3 - 4
+
+    # Feint: does NOT set flat_footed (target can still take AoOs); mindless immune; nonhumanoid -4; animal Int -8
+    feint_tgt = mk(28, 1, "Guard2", size="Medium", bab=4, cmd=20, int_val=10)
+    f_ok = resolve_combat_maneuver(ftr_trip, feint_tgt, "feint", np.random.default_rng(5), bluff_mod=30)
+    assert f_ok.success is True and feint_tgt.conditions.flat_footed is False and feint_tgt.conditions.can_take_aoo() is True
+    assert feint_tgt.__dict__.get("feinted_by_uid") == ftr_trip.uid
+    mindless_tgt = mk(26, 1, "Zombie", ctype="undead", is_mindless=True, int_val=0)
+    assert resolve_combat_maneuver(ftr_trip, mindless_tgt, "feint", np.random.default_rng(5), bluff_mod=30).detail == "feint_immune_mindless"
+    wolf_tgt = mk(27, 1, "Wolf", ctype="animal", int_val=2, bab=2)
+    f_wolf = resolve_combat_maneuver(ftr_trip, wolf_tgt, "feint", np.random.default_rng(5), bluff_mod=20)
+    d20_fw = int(np.random.default_rng(5).integers(1, 21))
+    assert f_wolf.roll_total == d20_fw + 20 - 8
+
+    # 9. Shadow Magic: illegal rod (0 charges or tier too low) rejected with legal=False even for L5 spell;
+    #    nondamaging disbelieved Shadow Evocation has 0% effect (CRB p. 341)
+    sh_bad_tier = evaluate_shadow_cast(
+        "shadow_evocation", target_will_mod=5, base_value=40.0, solid_shadows=True,
+        metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3,
+    )
+    assert sh_bad_tier["legal"] is False and sh_bad_tier["expected_value"] == 0.0
+    sh_zero_chg = evaluate_shadow_cast(
+        "shadow_evocation", target_will_mod=5, base_value=40.0, solid_shadows=True,
+        metamagic_rod=True, metamagic_rod_tier="normal", metamagic_rod_charges=0,
+    )
+    assert sh_zero_chg["legal"] is False and sh_zero_chg["expected_value"] == 0.0
+    sh_nondmg_evoc = evaluate_shadow_cast(
+        "shadow_evocation", target_will_mod=5, base_value=10.0, is_damaging=False,
+    )
+    assert sh_nondmg_evoc["disbelieved_multiplier"] == 0.0 and sh_nondmg_evoc["disbelieved_floor_value"] == 0.0
+    sh_nondmg_conj = evaluate_shadow_cast(
+        "shadow_conjuration", target_will_mod=5, base_value=10.0, is_damaging=False,
+    )
+    assert abs(sh_nondmg_conj["disbelieved_multiplier"] - 0.20) < 1e-9 and abs(sh_nondmg_conj["disbelieved_floor_value"] - 2.0) < 1e-9
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -3575,6 +3744,7 @@ if __name__ == "__main__":
         ("test_round9_luna_hardening_traps_and_boundaries", test_round9_luna_hardening_traps_and_boundaries),
         ("test_round10_luna_hardening_traps_and_boundaries", test_round10_luna_hardening_traps_and_boundaries),
         ("test_non_ordinal_spellcasting_prereq_seal", test_non_ordinal_spellcasting_prereq_seal),
+        ("test_wave1_core_sim_maneuvers_shadow_raw_fixes", test_wave1_core_sim_maneuvers_shadow_raw_fixes),
     ]
     for name, fn in tests:
         fn()

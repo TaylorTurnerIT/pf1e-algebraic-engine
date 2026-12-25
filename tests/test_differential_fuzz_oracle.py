@@ -235,10 +235,15 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
                 self.assertEqual(exp["targetDc"], expected_dc)
             else:
                 size_cmb = SIZE_MODS[inp["attackerSize"]][1]
-                expected_base_cmb = inp["attackerBab"] + inp["attackerStrMod"] + size_cmb
-                # Verify rollTotal respects attackerBab + attackerStrMod + size_cmb (never hardcoded cr=5!)
+                cmb_ab = inp["attackerDexMod"] if inp["attackerSize"] in ("Fine", "Diminutive", "Tiny") else inp["attackerStrMod"]
+                expected_base_cmb = inp["attackerBab"] + cmb_ab + size_cmb
+                # Verify rollTotal respects attackerBab + ability_mod (Dex if Tiny+) + size_cmb (never hardcoded cr=5!)
                 delta = exp["rollTotal"] - (d20 + expected_base_cmb)
-                self.assertIn(delta, (0, 2, 4, inp["attackerDexMod"] - inp["attackerStrMod"], inp["attackerDexMod"] - inp["attackerStrMod"] + 2, inp["attackerDexMod"] - inp["attackerStrMod"] + 4))
+                dex_delta = max(0, inp["attackerDexMod"] - cmb_ab)
+                self.assertIn(delta, (0, 2, 4, dex_delta, dex_delta + 2, dex_delta + 4))
+                if inp["targetIsIncorporeal"]:
+                    self.assertFalse(exp["success"], f"Physical maneuver succeeded vs incorporeal on {r['caseId']}")
+                    self.assertEqual(exp["note"], "immune_incorporeal")
 
     def test_o2_derived_sheet_amf_ring_and_touch_ac(self) -> None:
         recs = list(iter_cases(self.ctx, seed=314, count=200, families=("derived_sheet",)))
@@ -260,10 +265,27 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
                     for ab in ("str", "dex", "con", "int", "wis", "cha")
                 }
                 self.assertEqual(exp["finalAbilities"], expected_final, f"Gear ability leaked in AMF on {r['caseId']}")
-            # CMD = 10 + BAB + Str + Dex + sizeCmbMod + (Touch AC - 10 - effDex - sizeAcMod)
-            touch_bonus = exp["touchAc"] - 10 - exp["effectiveDexToAc"] - inp["sizeAcMod"]
-            expected_cmd = 10 + exp["bab"] + exp["abilityMods"]["str"] + exp["abilityMods"]["dex"] + inp["sizeCmbMod"] + touch_bonus
-            self.assertEqual(exp["cmd"], expected_cmd, f"CMD mismatch with touch AC bonuses on {r['caseId']}")
+            # CMD = 10 + BAB + Str + Dex + sizeCmbMod + strict CRB p.199 8-type AC bonuses (+ AC penalties)
+            from pf1_sys.differential_fuzz_oracle import CMD_POSITIVE_AC_TYPES, _is_suppressed_in_amf, _resolve_bonus_ledger
+            eff_cmd_entries = []
+            for b in inp["bonuses"]:
+                if inp["inAmf"] and _is_suppressed_in_amf(b.get("abilityKind") or "ex"):
+                    continue
+                if b["target"] == "ac" and (b["value"] < 0 or str(b["bonusType"]).lower() in CMD_POSITIVE_AC_TYPES or str(b["bonusType"]).lower() == "penalty"):
+                    eff_cmd_entries.append(b)
+            for b in inp["activeBuffs"]:
+                if inp["inAmf"] and _is_suppressed_in_amf(b["abilityKind"]):
+                    continue
+                if b["target"] == "ac" and (b["value"] < 0 or str(b["bonusType"]).lower() in CMD_POSITIVE_AC_TYPES or str(b["bonusType"]).lower() == "penalty"):
+                    eff_cmd_entries.append({"target": "ac", "source": f"buff:{b['name']}", "bonusType": b["bonusType"], "value": b["value"], "abilitySource": None})
+            if exp["ringDeflection"] > 0 and not inp["inAmf"]:
+                eff_cmd_entries.append({"target": "ac", "source": "gear:ring_base", "bonusType": "deflection", "value": exp["ringDeflection"], "abilitySource": None})
+            cmd_bonus = _resolve_bonus_ledger(eff_cmd_entries).get("ac", 0)
+            expected_cmd = 10 + exp["bab"] + exp["abilityMods"]["str"] + exp["abilityMods"]["dex"] + inp["sizeCmbMod"] + cmd_bonus
+            self.assertEqual(exp["cmd"], expected_cmd, f"CMD mismatch with CRB p.199 8-type AC projection on {r['caseId']}")
+            # Tiny/Diminutive/Fine CMB uses Dex instead of Str (CRB p. 198)
+            cmb_ab = exp["abilityMods"]["dex"] if inp["size"] in ("Fine", "Diminutive", "Tiny") else exp["abilityMods"]["str"]
+            self.assertEqual(exp["cmb"], exp["bab"] + cmb_ab + inp["sizeCmbMod"])
 
     def test_o3_o4_o5_combat_spell_invariants(self) -> None:
         allowed_ench = {"ghost_touch", "holy", "unholy", "axiomatic", "anarchic"}
@@ -274,8 +296,8 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
             inp = r["input"]
             exp = r["expected"]
             if sub == "swarm_incorporeal" and inp["targetIsSwarm"]:
-                # O3: only Fine/Diminutive swarms have full physical weapon immunity
-                self.assertIn(inp["swarmSize"], ("Fine", "Diminutive"))
+                # Bestiary p. 315: Fine/Diminutive (weapon immune) and Tiny (half slashing/piercing, full bludgeoning) swarms
+                self.assertIn(inp["swarmSize"], ("Fine", "Diminutive", "Tiny"))
             elif sub == "dr_hardness_material":
                 # O4: only DR-bypass enchantments emitted
                 self.assertTrue(set(inp["weaponEnchantments"]).issubset(allowed_ench))
@@ -404,14 +426,19 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
             bs = inp["attackerBlindsight"]
             si = inp["attackerSeeInvisibility"]
             if "Blink" in srcs:
-                if ts or bs or si:
+                # CRB p. 249 / Bestiary 1 p. 298: True Seeing & See Invisibility reduce Blink to 20%;
+                # Blindsight does NOT see ethereal creatures (Blink stays 50%)!
+                blink_pct = 20 if (ts or si) else 50
+                conc_pct = 0
+                for nm, pct in srcs.items():
+                    if nm != "Blink" and not (ts or bs):
+                        conc_pct = max(conc_pct, pct)
+                want_miss = int(round((1.0 - (1.0 - conc_pct / 100.0) * (1.0 - blink_pct / 100.0)) * 100))
+                self.assertEqual(exp["effectiveMissChancePct"], want_miss, f"Blink miss mismatch on {r['caseId']}: {inp} -> {exp}")
+                if ts or si:
                     blink_countered += 1
-                    self.assertGreaterEqual(exp["effectiveMissChancePct"], 20, f"Blink lost 20% ethereal miss on {r['caseId']}: {inp} -> {exp}")
-                    if not (not ts and not bs and si and "Displacement" in srcs):
-                        self.assertEqual(exp["effectiveMissChancePct"], 20, f"Unexpected Blink miss pct on {r['caseId']}: {inp} -> {exp}")
                 else:
                     blink_uncountered += 1
-                    self.assertEqual(exp["effectiveMissChancePct"], 50)
             elif (ts or bs) and srcs:
                 blur_disp_ts += 1
                 self.assertEqual(exp["effectiveMissChancePct"], 0, f"Blur/Displacement not negated on {r['caseId']}: {inp} -> {exp}")
@@ -469,7 +496,9 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
                 if inp["targetIsIncorporeal"] and inp["isSpell"] and inp["damageType"] in ("slashing", "piercing", "bludgeoning") and not (mats & {"magic", "ghost_touch", "force"}):
                     seen_non_force_phys_spell_incorp += 1
                     self.assertEqual(exp["incorporealMultiplier"], 0.5)
-                    self.assertGreater(exp["damageDealt"], 0)
+                    expected_base = inp["rawDamage"] // 2
+                    expected_dealt = int(expected_base * 1.5) if (inp["targetIsSwarm"] and inp["isAoe"]) else expected_base
+                    self.assertEqual(exp["damageDealt"], expected_dealt)
             elif sub == "metamagic_slot_rod":
                 self.assertIn("rodUsed", inp)
                 if exp["rodApplies"] and inp["metamagicReducer"] <= 1:
@@ -477,13 +506,145 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
                     self.assertEqual(exp["z3Status"], "PROVEN_LEGAL", f"Valid Solid Shadows rod rejected on {r['caseId']}: {inp} -> {exp}")
                     self.assertIsNotNone(inp["rodUsed"])
                 if inp["metamagicRod"] and not exp["rodApplies"]:
-                    self.assertIsNone(inp["rodUsed"])
-                    if inp["metamagicReducer"] >= 1 and inp["metamagicReducer"] <= 1:
-                        seen_rod_not_applies_with_reducer += 1
-                        self.assertEqual(exp["z3Status"], "PROVEN_LEGAL")
+                    # Wave 1 fix: failed rod attempts (rodsAttempted > 1, charges <= 0, or tier too low)
+                    # must NOT silently grant the feat and flip Z3 to PROVEN_LEGAL!
+                    seen_rod_not_applies_with_reducer += 1
+                    self.assertIsNotNone(inp["rodUsed"])
+                    self.assertEqual(exp["z3Status"], "PROVEN_ILLEGAL_UNSAT", f"Illegal rod attempt falsely legal on {r['caseId']}: {inp} -> {exp}")
         self.assertGreater(seen_non_force_phys_spell_incorp, 0)
         self.assertGreater(seen_rod_applies_legal, 0)
         self.assertGreater(seen_rod_not_applies_with_reducer, 0)
+
+    def test_wave1_oracle_raw_fixes(self) -> None:
+        """Wave 1 regression traps & positive boundaries for oracle ledger, illusion distance, regen, stateful, and exporter saves."""
+        from pf1_sys.differential_fuzz_oracle import _resolve_bonus_ledger, _snapshot_state
+        from pf1_sys.export_foundry_oracle import _compute_expected_saves, _compute_final_abilities, _ability_mod
+
+        # 1. Bonus ledger: CRB p. 208 same-source non-stacking (untyped, dodge, circumstance, racial, penalty) + racial stacking
+        ledger_same_src = _resolve_bonus_ledger(
+            [
+                {"target": "ac", "source": "feat:dodge", "bonusType": "dodge", "value": 1},
+                {"target": "ac", "source": "feat:dodge", "bonusType": "dodge", "value": 2},
+                {"target": "will", "source": "race:a", "bonusType": "racial", "value": 1},
+                {"target": "will", "source": "race:b", "bonusType": "racial", "value": 2},
+                {"target": "will", "source": "race:a", "bonusType": "racial", "value": 1},
+                {"target": "fort", "source": "cond:sickened", "bonusType": "penalty", "value": -2},
+                {"target": "fort", "source": "cond:sickened", "bonusType": "penalty", "value": -4},
+                {"target": "fort", "source": "cond:shaken", "bonusType": "penalty", "value": -2},
+                {"target": "attack", "source": "item:ioun", "bonusType": "untyped", "value": 1},
+                {"target": "attack", "source": "item:ioun", "bonusType": "untyped", "value": 1},
+            ]
+        )
+        self.assertEqual(ledger_same_src["ac"], 2)       # same-source dodge takes max (2, not 3)
+        self.assertEqual(ledger_same_src["will"], 3)     # distinct-source racial stacks (1+2=3), duplicate race:a deduped
+        self.assertEqual(ledger_same_src["fort"], -6)    # same-source penalty takes worst (-4) + distinct (-2) = -6
+        self.assertEqual(ledger_same_src["attack"], 1)   # same-source untyped does NOT stack
+
+        # 2. Illusion senses observer distance parity (no off-by-1!)
+        ill_recs = [
+            r
+            for r in iter_cases(self.ctx, seed=20261226, count=1500, families=("combat_spell",))
+            if r["subfamily"] == "illusion_senses_belief"
+        ]
+        checked_boundary = 0
+        for r in ill_recs:
+            inp = r["input"]
+            exp = r["expected"]
+            if inp["blindsightSq"] > 0 and inp["observerDistanceSq"] == inp["blindsightSq"] + 1 and not inp["trueSeeing"] and not inp["seeInvisibility"]:
+                checked_boundary += 1
+                self.assertNotEqual(exp["senseTriggered"], "blindsight", f"Off-by-1 blindsight on {r['caseId']}: {inp} -> {exp}")
+        self.assertGreater(checked_boundary, 0)
+
+        # 3. Regeneration suppression: negative HP (no hp=1 bounce), 1-round suppression, hpAfterTick
+        reg_recs = [
+            r
+            for r in iter_cases(self.ctx, seed=20261226, count=1200, families=("combat_spell",))
+            if r["subfamily"] == "regeneration_suppression"
+        ]
+        saw_neg_hp = False
+        saw_suppressed = False
+        for r in reg_recs:
+            inp = r["input"]
+            exp = r["expected"]
+            self.assertEqual(exp["targetEndHp"], inp["targetStartHp"] - exp["damageDealt"])
+            self.assertFalse(exp["survivedAtOneHp"])
+            if exp["targetEndHp"] < 0:
+                saw_neg_hp = True
+            if exp["regenSuppressed"]:
+                saw_suppressed = True
+                self.assertEqual(exp["regenSuppressedTurns"], 1)
+                self.assertEqual(exp["hpAfterTick"], exp["targetEndHp"])
+            else:
+                self.assertEqual(exp["regenSuppressedTurns"], 0)
+                self.assertFalse(exp["isDead"])
+                self.assertEqual(exp["hpAfterTick"], min(60, exp["targetEndHp"] + inp["regenAmount"]))
+        self.assertTrue(saw_neg_hp)
+        self.assertTrue(saw_suppressed)
+
+        # 4. Stateful mutation: fear/fatigue penalties, Barkskin naturalArmorEnhancement, nonlethal overflow, AMF heal block
+        st_base = {
+            "hit_dice": 6,
+            "max_hp": 40,
+            "current_hp": 40,
+            "nonlethal": 0,
+            "temp_hp": 0,
+            "bleed": 0,
+            "in_amf": False,
+            "fear_state": "shaken",
+            "fatigue_state": "exhausted",
+            "base_abilities": {"str": 14, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            "base_saves": {"fort": 4, "ref": 4, "will": 4},
+            "base_ac": 10,
+            "armor_bonus": 0,
+            "shield_bonus": 0,
+            "is_undead": False,
+            "items": {},
+            "buffs": {},
+        }
+        snap = _snapshot_state(0, "check", st_base)
+        self.assertEqual(snap["abilities"]["str"], 8)   # 14 - 6 (exhausted)
+        self.assertEqual(snap["abilities"]["dex"], 8)   # 14 - 6 (exhausted)
+        self.assertEqual(snap["ac"], 9)                 # 10 + (-1 Dex)
+        self.assertEqual(snap["totalSaves"]["fort"], 4) # 4 + 2 Con - 2 shaken
+        self.assertEqual(snap["totalSaves"]["ref"], 1)  # 4 - 1 Dex - 2 shaken
+        self.assertEqual(snap["totalSaves"]["will"], 2) # 4 + 0 Wis - 2 shaken
+
+        # 5. Export Foundry Oracle saves: Iron Will, Great Fortitude, Lightning Reflexes, Halfling Luck, Luckstone, Pale Green Prism, Unholy Resilience
+        synth_entry = {
+            "race": "Halfling",
+            "class_levels": {"class:paladin": 2, "class:antipaladin": 2},
+            "traits": ["Indomitable Faith", "Fate's Favored"],
+            "alternate_racial_traits": ["Sacred Tattoo"],
+            "feats_by_level": [{"level": 1, "feat": "Iron Will"}, {"level": 3, "feat": "Great Fortitude"}, {"level": 5, "feat": "Lightning Reflexes"}],
+            "items": [
+                {"name": "Cloak of Resistance +3"},
+                {"name": "Stone of Good Luck (Luckstone)"},
+                {"name": "Pale Green Prism Ioun Stone"},
+            ],
+        }
+        s_res = _compute_expected_saves(
+            synth_entry,
+            {"fort": 6, "ref": 4, "will": 6},
+            {"str": 0, "dex": 2, "con": 1, "int": 0, "wis": 1, "cha": 3},
+        )
+        # Shared bonuses to all saves: Cloak +3 (res), Divine Grace +3 (Cha untyped; Unholy Resilience doesn't double-stack!),
+        # Halfling Luck +1 (racial), Luckstone/Sacred Tattoo +2 (luck + Fate's Favored, non-stacking), Pale Green Prism +1 (comp) => +10
+        self.assertEqual(s_res["total_saves"]["fort"], 6 + 1 + 10 + 2)  # +2 Great Fortitude = 19
+        self.assertEqual(s_res["total_saves"]["ref"], 4 + 2 + 10 + 2)   # +2 Lightning Reflexes = 18
+        self.assertEqual(s_res["total_saves"]["will"], 6 + 1 + 10 + 2 + 1)  # +2 Iron Will +1 Indomitable Faith = 20
+
+        # Verify all 3 live Iron Will build entries gain +2 Will over base+Wis+Cloak
+        for bid in (
+            "alchemist12_valet_craft_potion_champion",
+            "alchemist12_valet_craft_potion_eitr",
+            "alchemist12_vivisectionist_potion_master",
+        ):
+            ep = REPO_ROOT / "builds" / "entries" / f"{bid}.json"
+            entry = json.loads(ep.read_text(encoding="utf-8"))
+            mods = {ab: _ability_mod(sc) for ab, sc in _compute_final_abilities(entry).items()}
+            res_b = _compute_expected_saves(entry, {"fort": 8, "ref": 8, "will": 4}, mods)
+            # Cloak +3 + Iron Will +2 => Will = 4 + wis_mod + 5
+            self.assertEqual(res_b["total_saves"]["will"], 4 + mods["wis"] + 3 + 2, f"Iron Will missing on {bid}")
 
     def _assert_base_schema(self, rec: dict, expected_seed: int) -> None:
         self.assertTrue(REQUIRED_BASE_KEYS.issubset(rec.keys()))

@@ -100,6 +100,157 @@ def _extract_amulet_na(items: List[Dict[str, Any]]) -> int:
     return best
 
 
+def _extract_item_save_bonuses(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Extract passive save bonuses from equipped items (Cloak of Resistance, Luckstone, Pale Green Prism)."""
+    entries: List[Dict[str, Any]] = []
+    for idx, it in enumerate(items):
+        name = str(it.get("name") or "")
+        nl = name.lower()
+        m_cloak = re.search(r"cloak of resistance\s*\+(\d+)", nl)
+        if m_cloak:
+            val = int(m_cloak.group(1))
+            for sv in ("fort", "ref", "will"):
+                entries.append({"target": sv, "source": f"item:cloak:{idx}", "bonusType": "resistance", "value": val})
+        if "luckstone" in nl or "stone of good luck" in nl:
+            for sv in ("fort", "ref", "will"):
+                entries.append({"target": sv, "source": f"item:luckstone:{idx}", "bonusType": "luck", "value": 1})
+        if "pale green prism" in nl:
+            if "flawed" in nl:
+                btype = "morale"
+            else:
+                btype = "competence"
+            for sv in ("fort", "ref", "will"):
+                entries.append({"target": sv, "source": f"item:pale_green_prism:{idx}", "bonusType": btype, "value": 1})
+    return entries
+
+
+def _resolve_save_bonus_ledger(
+    entries: List[Dict[str, Any]],
+    *,
+    has_fates_favored: bool = False,
+) -> Dict[str, int]:
+    """Resolve PF1e typed save bonus stacking (CRB p. 208 + Paizo FAQ 2015 + Fate's Favored)."""
+    stacking_types = {"dodge", "untyped", "circumstance", "racial"}
+    by_target: Dict[str, List[Dict[str, Any]]] = {"fort": [], "ref": [], "will": []}
+    for e in entries:
+        tgt = str(e["target"]).strip().lower()
+        if tgt in by_target:
+            by_target[tgt].append(e)
+
+    totals: Dict[str, int] = {}
+    for sv, items in by_target.items():
+        # Deduplicate same-source bonuses/penalties first (CRB p. 208)
+        dedup_pos: Dict[tuple[str, str], Dict[str, Any]] = {}
+        dedup_pen: Dict[str, int] = {}
+        for idx, e in enumerate(items):
+            val = int(e["value"])
+            btype = str(e["bonusType"]).strip().lower()
+            src = str(e.get("source") or f"__anon_{idx}").strip().lower()
+            if btype == "penalty" or val < 0:
+                if src not in dedup_pen or val < dedup_pen[src]:
+                    dedup_pen[src] = val
+                continue
+            if btype == "luck" and has_fates_favored and val > 0:
+                val += 1
+            key = (btype, src)
+            prev = dedup_pos.get(key)
+            if prev is None or val > int(prev["value"]):
+                dedup_pos[key] = {**e, "value": val, "bonusType": btype}
+
+        typed_max: Dict[str, int] = {}
+        ability_untyped_max: Dict[str, int] = {}
+        free_sum = 0
+        for e in dedup_pos.values():
+            val = int(e["value"])
+            btype = str(e["bonusType"])
+            ab_src = e.get("abilitySource")
+            if ab_src and btype == "untyped":
+                ab_key = str(ab_src).strip().lower()
+                if val > ability_untyped_max.get(ab_key, 0):
+                    ability_untyped_max[ab_key] = val
+            elif btype in stacking_types:
+                free_sum += val
+            else:
+                if val > typed_max.get(btype, 0):
+                    typed_max[btype] = val
+        totals[sv] = sum(typed_max.values()) + sum(ability_untyped_max.values()) + free_sum + sum(dedup_pen.values())
+    return totals
+
+
+def _compute_expected_saves(
+    entry: Dict[str, Any],
+    base_saves: Dict[str, int],
+    ability_mods: Dict[str, int],
+) -> Dict[str, Any]:
+    """Compute exact PF1e total saves from feats, traits, race/ARTs, class features, and items via BonusLedger."""
+    items = entry.get("items") or []
+    traits_lower = {str(t).strip().lower() for t in (entry.get("traits") or [])}
+    alt_traits_lower = {str(t).strip().lower() for t in (entry.get("alternate_racial_traits") or [])}
+    feats_lower = {
+        str(f.get("feat") if isinstance(f, dict) else f).strip().lower()
+        for f in (entry.get("feats_by_level") or [])
+    }
+    class_levels = entry.get("class_levels") or {}
+    race_lower = str(entry.get("race") or "").strip().lower()
+
+    has_fates_favored = "fate's favored" in traits_lower
+    entries: List[Dict[str, Any]] = _extract_item_save_bonuses(items)
+
+    # Class features: Paladin 2 Divine Grace / Antipaladin 2 Unholy Resilience (FAQ 2015: same Cha abilitySource)
+    paladin_lvl = int(class_levels.get("class:paladin", 0))
+    antipaladin_lvl = int(class_levels.get("class:antipaladin", 0))
+    divine_grace = max(0, ability_mods["cha"]) if paladin_lvl >= 2 else 0
+    unholy_resilience = max(0, ability_mods["cha"]) if antipaladin_lvl >= 2 else 0
+    if divine_grace > 0:
+        for sv in ("fort", "ref", "will"):
+            entries.append({"target": sv, "source": "class:paladin:divine_grace", "bonusType": "untyped", "value": divine_grace, "abilitySource": "cha"})
+    if unholy_resilience > 0:
+        for sv in ("fort", "ref", "will"):
+            entries.append({"target": sv, "source": "class:antipaladin:unholy_resilience", "bonusType": "untyped", "value": unholy_resilience, "abilitySource": "cha"})
+
+    # Feats: Iron Will (+2 Will), Great Fortitude (+2 Fort), Lightning Reflexes (+2 Ref)
+    if "iron will" in feats_lower:
+        entries.append({"target": "will", "source": "feat:iron_will", "bonusType": "untyped", "value": 2})
+    if "great fortitude" in feats_lower:
+        entries.append({"target": "fort", "source": "feat:great_fortitude", "bonusType": "untyped", "value": 2})
+    if "lightning reflexes" in feats_lower:
+        entries.append({"target": "ref", "source": "feat:lightning_reflexes", "bonusType": "untyped", "value": 2})
+
+    # Traits
+    indomitable_faith = 1 if "indomitable faith" in traits_lower else 0
+    if indomitable_faith > 0:
+        entries.append({"target": "will", "source": "trait:indomitable_faith", "bonusType": "trait", "value": 1})
+    if "resilient" in traits_lower:
+        entries.append({"target": "fort", "source": "trait:resilient", "bonusType": "trait", "value": 1})
+    if "deft dodger" in traits_lower:
+        entries.append({"target": "ref", "source": "trait:deft_dodger", "bonusType": "trait", "value": 1})
+
+    # Race & Alternate Racial Traits
+    if race_lower == "halfling" and not (alt_traits_lower & {"adaptable luck", "craven", "human shadow", "outcast"}):
+        for sv in ("fort", "ref", "will"):
+            entries.append({"target": sv, "source": "race:halfling_luck", "bonusType": "racial", "value": 1})
+    if "sacred tattoo" in alt_traits_lower:
+        for sv in ("fort", "ref", "will"):
+            entries.append({"target": sv, "source": "art:sacred_tattoo", "bonusType": "luck", "value": 1})
+
+    resolved = _resolve_save_bonus_ledger(entries, has_fates_favored=has_fates_favored)
+    has_any_luck = any(e["bonusType"] == "luck" and int(e["value"]) > 0 for e in entries)
+    luck_saves = (2 if has_fates_favored else 1) if has_any_luck else 0
+
+    total_saves = {
+        "fort": base_saves["fort"] + ability_mods["con"] + resolved["fort"],
+        "ref": base_saves["ref"] + ability_mods["dex"] + resolved["ref"],
+        "will": base_saves["will"] + ability_mods["wis"] + resolved["will"],
+    }
+    return {
+        "total_saves": total_saves,
+        "divine_grace": divine_grace,
+        "unholy_resilience": unholy_resilience,
+        "indomitable_faith": indomitable_faith,
+        "luck_saves": luck_saves,
+    }
+
+
 def _foundry_ruleset(ruleset: str) -> str:
     return "eitr_2021" if ruleset == "elephant_in_the_room_2021" else "paizo_1pp"
 
@@ -357,20 +508,14 @@ def export_oracle(out_path: pathlib.Path = DEFAULT_OUT, mirror_path: Optional[pa
         ring_def = _extract_ring_deflection(entry.get("items") or [])
         amulet_na = _extract_amulet_na(entry.get("items") or [])
 
-        # Compute baseline total saves from base + ability mod + Cloak of Resistance
-        # (noting Paladin 2 Divine Grace / Indomitable Faith / Sacred Tattoo + Fate's Favored explicitly!)
-        traits_lower = {str(t).strip().lower() for t in (entry.get("traits") or [])}
-        alt_traits_lower = {str(t).strip().lower() for t in (entry.get("alternate_racial_traits") or [])}
-        paladin_lvl = int(entry["class_levels"].get("class:paladin", 0))
-        divine_grace = max(0, ability_mods["cha"]) if paladin_lvl >= 2 else 0
-        indomitable_faith = 1 if "indomitable faith" in traits_lower else 0
-        luck_saves = (2 if "fate's favored" in traits_lower else 1) if "sacred tattoo" in alt_traits_lower else 0
-
-        expected_total_saves = {
-            "fort": base_saves["fort"] + ability_mods["con"] + cloak_res + divine_grace + luck_saves,
-            "ref": base_saves["ref"] + ability_mods["dex"] + cloak_res + divine_grace + luck_saves,
-            "will": base_saves["will"] + ability_mods["wis"] + cloak_res + divine_grace + luck_saves + indomitable_faith,
-        }
+        # Compute total saves via data-driven BonusLedger covering feats (Iron Will, Great Fortitude,
+        # Lightning Reflexes), traits, racial/ARTs (Halfling Luck, Sacred Tattoo + Fate's Favored),
+        # class features (Divine Grace, Unholy Resilience), and items (Cloak, Luckstone, Pale Green Prism).
+        save_res = _compute_expected_saves(entry, base_saves, ability_mods)
+        divine_grace = save_res["divine_grace"]
+        indomitable_faith = save_res["indomitable_faith"]
+        luck_saves = save_res["luck_saves"]
+        expected_total_saves = save_res["total_saves"]
 
         exported_builds.append(
             {
