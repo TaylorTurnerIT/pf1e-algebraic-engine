@@ -470,10 +470,10 @@ def _build_negative_traps(cat: PF1Catalog) -> List[Dict[str, Any]]:
             "foundry_check": "incorporeal_0_50_100_parity",
         },
         {
-            "trap_id": "trap_er_before_vulnerability",
-            "title": "Energy Resistance applies BEFORE Vulnerability (+50%): 20 fire vs ER 10 + vuln = 15",
+            "trap_id": "trap_vulnerability_before_er",
+            "title": "Bestiary p. 305: Vulnerability (+50%) applies BEFORE Energy Resistance: 20 fire vs ER 10 + vuln = 20",
             "oracle_kind": "foundry_runtime_law",
-            "foundry_check": "er_before_vulnerability_15",
+            "foundry_check": "vulnerability_before_er_20",
         },
         {
             "trap_id": "trap_light_weapon_no_15x_2h",
