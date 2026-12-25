@@ -607,10 +607,10 @@ PRESTIGE_CLASSES: Dict[str, Dict[str, Any]] = {
     "Dragon Disciple": {
         "hd": 12, "bab": "med", "saves": {"fort": "high", "ref": "low", "will": "high"},
         "cl_rate": 0.7, "cl_skip_first": True, "casting_tradition": "arcane",
-        "min_total_level": 6, "prereq_desc": "Spontaneous 1st-level arcane spells, Knowledge (arcana) 5",
-        "default_entry": [("Barbarian", 1), ("Magus", 4)],
-        "role": "hybrid", "stat_prio": ("str", "con", "int"),
-        "base_stats": {"str": 17, "dex": 12, "con": 15, "int": 15, "wis": 10, "cha": 12},
+        "min_total_level": 6, "prereq_desc": "Spontaneous 1st-level arcane spells (Draconic bloodline if Sorcerer), Knowledge (arcana) 5",
+        "default_entry": [("Barbarian", 1), ("Sorcerer", 4)],
+        "role": "hybrid", "stat_prio": ("str", "con", "cha"),
+        "base_stats": {"str": 17, "dex": 12, "con": 15, "int": 12, "wis": 10, "cha": 15},
         "weapon": ("Dragon Claws & Greatsword", 7.0, "slashing", frozenset({"magic", "cold_iron"}), 1.5),
         "armor_ac": 6, "armor_max_dex": 3, "armor_vis": "light_armor", "weapon_vis": "two_handed_melee",
         "bonus_spells": ["Haste", "Mirror Image", "Fireball", "Form of the Dragon I", "Shield"],
@@ -772,18 +772,24 @@ def compile_multiclass_hero(
             if pc.get("sneak_per_2"):
                 rogue_sneak_lvls += lv
         else:
-            cp = CLASS_PROFILES.get(cls, CLASS_PROFILES["Fighter"])
-            crec = idx.classes.get(cp["core_name"]) or idx.classes.get(cls) or {"hd": 8, "bab": "med", "saves": {"fort": "low", "ref": "low", "will": "low"}}
+            cp = CLASS_PROFILES.get(cls)
+            crec = (
+                idx.classes.get(cls)
+                or (idx.classes.get(cp["core_name"]) if cp else None)
+                or {"hd": 8, "bab": "med", "saves": {"fort": "low", "ref": "low", "will": "low"}}
+            )
             hd = int(crec["hd"])
             bab += _bab_from_rate(crec["bab"], lv)
             fort_b += _save_from_rate(crec["saves"]["fort"], lv)
             ref_b += _save_from_rate(crec["saves"]["ref"], lv)
             will_b += _save_from_rate(crec["saves"]["will"], lv)
             hp_base += (hd + int(round((hd / 2.0 + 0.5) * max(0, lv - 1)))) if i_c == 0 else int(round((hd / 2.0 + 0.5) * lv))
-            if cls in ("Wizard", "Cleric", "Witch"):
+            if cls in ("Wizard", "Cleric", "Witch", "Sorcerer", "Oracle", "Druid", "Arcanist", "Psychic", "Shaman"):
                 caster_lvl += lv
-            elif cls in ("Magus", "Alchemist", "Inquisitor"):
+            elif cls in ("Magus", "Alchemist", "Inquisitor", "Bard", "Skald", "Summoner", "Mesmerist", "Occultist", "Spiritualist", "Hunter", "Warpriest", "Investigator"):
                 caster_lvl += max(1, int(round(lv * 0.75)))
+            elif cls == "Bloodrager" and lv >= 4:
+                caster_lvl += lv
             elif cls in ("Paladin", "Ranger") and lv >= 4:
                 caster_lvl += lv - 3
             if cls == "Rogue":

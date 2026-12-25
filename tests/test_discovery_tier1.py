@@ -4655,7 +4655,7 @@ def test_wave18_cegar_size_prereqs_and_combat_cracks() -> None:
 
     # 3. Combat model fixes: MODEL_VERSION bumped, EitR Vital Strike+Spring Attack requires Savage Charge,
     #    and Swashbuckler Precise Strike does not multiply on crits.
-    assert MODEL_VERSION.startswith("v2.4_")
+    assert MODEL_VERSION.startswith("v2.5_")
     bm = load_cr_benchmark(12)
     g_eitr_no_sc = OpenBuildGenome(
         chassis="fighter_two_handed",
@@ -4748,6 +4748,658 @@ def test_wave18_cegar_size_prereqs_and_combat_cracks() -> None:
         _tids.add(_tid)
 
 
+def test_wave_a_oracle_z3_lean_ir_hardening() -> None:
+    """Wave-A Oracle, Z3, Lean 4 & IR hardening: negative traps (PROVEN_ILLEGAL_UNSAT) +
+    positive boundaries (PROVEN_LEGAL) for every newly sealed axiom and catalog fix."""
+    from pf1_sys.z3_legality_prover import (
+        AlchemistBombClaim,
+        BonusLedgerEntry,
+        BuildSpec,
+        CombatRoutineClaim,
+        CompanionClaim,
+        DefenseLedgerClaim,
+        EquipmentClaim,
+        FamiliarClaim,
+        InheritedRuleClaim,
+        MetamagicClaim,
+        OccultClaim,
+        PF1Catalog,
+        COMPANION_OR_FAMILIAR_CLASSES,
+        SIMPLE_WEAPON_CLASSES,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+
+    # 1. IR Catalog & Shards: Samurai levels, 12 missing casting blocks, 10 PrC real features, Vigilante specs
+    sam = cat.resolve_class("class:samurai")
+    assert sam is not None
+    sam_fmap = {f["id"]: int(f["min_level"]) for f in sam.get("features", [])}
+    assert sam_fmap.get("class_feature:samurai:mounted_archer") == 4, f"Expected mounted_archer@4, got {sam_fmap}"
+    assert sam_fmap.get("class_feature:samurai:greater_resolve") == 9, f"Expected greater_resolve@9, got {sam_fmap}"
+
+    for cast_cid in (
+        "class:paladin", "class:unchained_summoner", "class:antipaladin", "class:hunter",
+        "class:investigator", "class:shaman", "class:skald", "class:medium",
+        "class:mesmerist", "class:occultist", "class:psychic", "class:spiritualist",
+    ):
+        crec = cat.resolve_class(cast_cid)
+        assert crec is not None and isinstance(crec.get("spellcasting"), dict), f"Missing spellcasting block on {cast_cid}"
+
+    for prc_cid in (
+        "class:arcane_trickster", "class:assassin", "class:dragon_disciple", "class:duelist",
+        "class:eldritch_knight", "class:hellknight", "class:horizon_walker", "class:mystic_theurge",
+        "class:shadowdancer", "class:stalwart_defender",
+    ):
+        prec = cat.resolve_class(prc_cid)
+        assert prec is not None and len(prec.get("features", [])) >= 2
+        for fobj in prec.get("features", []):
+            assert not str(fobj.get("name", "")).startswith("Level "), f"Stub feature left on {prc_cid}: {fobj}"
+
+    vig_rec = cat.resolve_class("class:vigilante")
+    assert vig_rec is not None and isinstance(vig_rec.get("specializations"), dict)
+    assert vig_rec["specializations"]["avenger"]["bab_rate"] == "high"
+    assert vig_rec["specializations"]["stalker"]["bab_rate"] == "med"
+
+    # 2. SIMPLE_WEAPON_CLASSES & COMPANION_OR_FAMILIAR_CLASSES
+    for sc in ("class:rogue", "class:unchained_rogue", "class:ninja"):
+        assert sc in SIMPLE_WEAPON_CLASSES
+    assert "class:antipaladin" in COMPANION_OR_FAMILIAR_CLASSES
+
+    def _assert_unsat(label: str, spec: BuildSpec, expected_ax: str) -> None:
+        r = verify_build_z3(spec, cat, check_lean=False)
+        assert r["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {r['status']}"
+        core = {c["axiom_id"] for c in r.get("unsat_core", [])}
+        assert expected_ax in core, f"{label}: expected {expected_ax} in {core}"
+
+    def _assert_legal(label: str, spec: BuildSpec, check_lean: bool = False) -> dict:
+        r = verify_build_z3(spec, cat, check_lean=check_lean)
+        assert r["status"] == "PROVEN_LEGAL", f"{label}: expected LEGAL, got {r.get('unsat_core')}"
+        if check_lean:
+            assert r.get("lean_kernel_verified") is True, f"{label}: Lean cert failed: {r.get('lean_message')}"
+        return r
+
+    # 3. Phantom auto-feature removals (negative traps + positive boundaries)
+    _assert_unsat(
+        "Ninja3_NoAutoEvasion",
+        BuildSpec("WA_T1", 3, {"class:ninja": 3}, race="Tiefling", base_abilities={"str": 10, "dex": 14, "con": 12, "int": 10, "wis": 10, "cha": 14}, feats=["Fiendish Resilience"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "Rogue3_HasEvasion",
+        BuildSpec("WA_P1", 3, {"class:rogue": 3}, race="Tiefling", base_abilities={"str": 10, "dex": 14, "con": 12, "int": 10, "wis": 10, "cha": 14}, feats=["Fiendish Resilience"]),
+    )
+    _assert_unsat(
+        "Antipaladin3_NoAutoPoisonUse",
+        BuildSpec("WA_T2", 3, {"class:antipaladin": 3}, alignment="CE", skill_ranks={"Craft (alchemy)": 1}, feats=["Improved Unarmed Strike", "Adder Strike"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "Ninja1_HasPoisonUse",
+        BuildSpec("WA_P2", 1, {"class:ninja": 1}, skill_ranks={"Craft (alchemy)": 1}, feats=["Improved Unarmed Strike", "Adder Strike"]),
+    )
+    _assert_unsat(
+        "UMonk5_NoAutoSlowFall",
+        BuildSpec("WA_T3", 5, {"class:unchained_monk": 5}, alignment="LN", feats=["Slow Faller"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "ChainedMonk5_HasSlowFall",
+        BuildSpec("WA_P3", 5, {"class:monk": 5}, alignment="LN", feats=["Slow Faller"]),
+    )
+    _assert_unsat(
+        "UMonk13_NoAutoAbundantStep",
+        BuildSpec("WA_T4", 13, {"class:unchained_monk": 13}, alignment="LN", feats=["Dimensional Agility"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "ChainedMonk13_HasAbundantStep",
+        BuildSpec("WA_P4", 13, {"class:monk": 13}, alignment="LN", feats=["Dimensional Agility"]),
+    )
+    _assert_unsat(
+        "UMonk17_NoAutoQuiveringPalm",
+        BuildSpec("WA_T5", 17, {"class:unchained_monk": 17}, alignment="LN", feats=["Quivering Palm Adept"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "ChainedMonk15_HasQuiveringPalm",
+        BuildSpec("WA_P5", 15, {"class:monk": 15}, alignment="LN", feats=["Quivering Palm Adept"]),
+    )
+    _assert_unsat(
+        "Skald1_RagingSong_NotRageFeature",
+        BuildSpec("WA_T6", 1, {"class:skald": 1}, feats=["Extra Rage"]),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "Barbarian1_HasRageFeature",
+        BuildSpec("WA_P6", 1, {"class:barbarian": 1}, alignment="CN", feats=["Extra Rage"]),
+    )
+
+    # 4. Bonus feat slots (Cavalier, Samurai, Sorcerer, Inquisitor, Magus metamagic, Gunslinger grit, Ranger Combat Style bypass)
+    _assert_legal(
+        "Cavalier6_TeamworkAndCombatSlots",
+        BuildSpec("WA_P7", 6, {"class:cavalier": 6}, race="Dwarf", feats=["Power Attack", "Weapon Focus", "Iron Will", "Paired Opportunists", "Cleave"]),
+    )
+    _assert_legal(
+        "Samurai6_CombatBonusSlot",
+        BuildSpec("WA_P8", 6, {"class:samurai": 6}, race="Dwarf", feats=["Power Attack", "Weapon Focus", "Iron Will", "Cleave"]),
+    )
+    _assert_legal(
+        "Sorcerer7_BloodlineBonusSlot",
+        BuildSpec("WA_P9", 7, {"class:sorcerer": 7}, race="Dwarf", feats=["Spell Focus", "Toughness", "Iron Will", "Improved Initiative", "Empower Spell"]),
+    )
+    _assert_legal(
+        "Inquisitor6_TeamworkSlots",
+        BuildSpec("WA_P10", 6, {"class:inquisitor": 6}, race="Dwarf", feats=["Toughness", "Iron Will", "Weapon Focus", "Outflank", "Precise Strike"]),
+    )
+    _assert_legal(
+        "Magus5_MetamagicBonusSlot",
+        BuildSpec("WA_P11", 5, {"class:magus": 5}, race="Dwarf", feats=["Toughness", "Iron Will", "Weapon Focus", "Empower Spell"]),
+    )
+    _assert_legal(
+        "Gunslinger4_GritBonusSlot",
+        BuildSpec("WA_P12", 4, {"class:gunslinger": 4}, race="Dwarf", feats=["Point-Blank Shot", "Precise Shot", "Extra Grit"]),
+    )
+    _assert_legal(
+        "Ranger6_CombatStyle_BypassesPrereqs_Z3AndLean",
+        BuildSpec(
+            "WA_P13", 6, {"class:ranger": 6},
+            base_abilities={"str": 14, "dex": 13, "con": 14, "int": 10, "wis": 14, "cha": 10},
+            feats=["Improved Precise Shot"],
+        ),
+        check_lean=True,
+    )
+    _assert_unsat(
+        "Fighter6_NoRangerStyle_ImprovedPreciseShot_Rejected",
+        BuildSpec(
+            "WA_T7", 6, {"class:fighter": 6},
+            base_abilities={"str": 14, "dex": 13, "con": 14, "int": 10, "wis": 14, "cha": 10},
+            feats=["Improved Precise Shot"],
+        ),
+        "A_FEAT_04",
+    )
+
+    # 5. Warpriest Fighter-level slot scoping, Vivisectionist Sneak Attack stacking, Class Mutual Exclusions
+    _assert_unsat(
+        "Warpriest4_WeaponSpec_GeneralSlotOnly_Rejected",
+        BuildSpec(
+            "WA_T8", 4, {"class:warpriest": 4},
+            feats=["Weapon Focus", "Weapon Specialization"],
+            pinned_feat_levels={"Weapon Focus": 3, "Weapon Specialization": 1},
+        ),
+        "A_FEAT_04",
+    )
+    _assert_legal(
+        "Warpriest6_WeaponSpec_BonusSlot_Legal",
+        BuildSpec(
+            "WA_P14", 6, {"class:warpriest": 6},
+            feats=["Weapon Focus", "Weapon Specialization"],
+            pinned_feat_levels={"Weapon Focus": 3, "Weapon Specialization": 6},
+        ),
+    )
+    _assert_unsat(
+        "Rogue1_Vivi1_AT_SneakAttackDoubleDip_Blocked",
+        BuildSpec(
+            "WA_T9", 6,
+            {"class:rogue": 1, "class:alchemist": 1, "class:wizard": 3, "class:arcane_trickster": 1},
+            archetypes=["Vivisectionist"],
+            base_abilities={"str": 10, "dex": 14, "con": 12, "int": 16, "wis": 10, "cha": 10},
+            skill_ranks={"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4},
+            spells_cast=[("class:wizard", "Mage Hand")],
+            class_progression=["class:rogue", "class:alchemist", "class:wizard", "class:wizard", "class:wizard", "class:arcane_trickster"],
+        ),
+        "A_CHRONO_01",
+    )
+    _assert_legal(
+        "Rogue1_Vivi2_AT_StackedSneak2d6_Legal",
+        BuildSpec(
+            "WA_P15", 7,
+            {"class:rogue": 1, "class:alchemist": 2, "class:wizard": 3, "class:arcane_trickster": 1},
+            archetypes=["Vivisectionist"],
+            base_abilities={"str": 10, "dex": 14, "con": 12, "int": 16, "wis": 10, "cha": 10},
+            skill_ranks={"Disable Device": 4, "Escape Artist": 4, "Knowledge (arcana)": 4},
+            spells_cast=[("class:wizard", "Mage Hand")],
+            class_progression=["class:rogue", "class:alchemist", "class:alchemist", "class:wizard", "class:wizard", "class:wizard", "class:arcane_trickster"],
+        ),
+    )
+    for ex_lbl, ex_cls in (
+        ("Rogue_Plus_URogue", {"class:rogue": 1, "class:unchained_rogue": 1}),
+        ("Monk_Plus_UMonk", {"class:monk": 1, "class:unchained_monk": 1}),
+        ("Summoner_Plus_USummoner", {"class:summoner": 1, "class:unchained_summoner": 1}),
+    ):
+        _assert_unsat(f"MutualExclusion_{ex_lbl}", BuildSpec(f"WA_ME_{ex_lbl}", 2, ex_cls, alignment="LN"), "A_CLASS_01")
+
+    # 6. A_ATTACK_ECONOMY_02: Flurry (UMonk/Monk/Brawler L2+), Feral Combat Training, Haste Bomb
+    _assert_legal(
+        "UMonk1_Flurry2Attacks_Legal",
+        BuildSpec("WA_P16", 1, {"class:unchained_monk": 1}, alignment="LN", combat_routine=CombatRoutineClaim(has_manufactured=True, action_kind="full_attack", uses_flurry=True, attack_count=2)),
+    )
+    _assert_legal(
+        "UMonk11_Flurry5Attacks_Legal",
+        BuildSpec("WA_P17", 11, {"class:unchained_monk": 11}, alignment="LN", combat_routine=CombatRoutineClaim(has_manufactured=True, action_kind="full_attack", uses_flurry=True, attack_count=5)),
+    )
+    _assert_unsat(
+        "Brawler1_FlurryTooEarly_Blocked",
+        BuildSpec("WA_T10", 1, {"class:brawler": 1}, combat_routine=CombatRoutineClaim(has_manufactured=True, action_kind="full_attack", uses_flurry=True, attack_count=2)),
+        "A_ATTACK_ECONOMY_02",
+    )
+    _assert_legal(
+        "Brawler2_Flurry2Attacks_Legal",
+        BuildSpec("WA_P18", 2, {"class:brawler": 2}, combat_routine=CombatRoutineClaim(has_manufactured=True, action_kind="full_attack", uses_flurry=True, attack_count=2)),
+    )
+    _assert_unsat(
+        "MonkFlurry_NaturalWithoutFCT_Blocked",
+        BuildSpec("WA_T11", 5, {"class:unchained_monk": 5}, alignment="LN", combat_routine=CombatRoutineClaim(has_manufactured=False, total_natural_attacks=2, action_kind="full_attack", uses_flurry=True, attack_count=2)),
+        "A_ATTACK_ECONOMY_02",
+    )
+    _assert_legal(
+        "MonkFlurry_NaturalWithFCT_Legal",
+        BuildSpec("WA_P19", 5, {"class:unchained_monk": 5}, alignment="LN", feats=["Weapon Focus", "Feral Combat Training"], combat_routine=CombatRoutineClaim(has_manufactured=False, total_natural_attacks=2, action_kind="full_attack", uses_flurry=True, attack_count=2)),
+    )
+    _assert_unsat(
+        "Alchemist8_HasteBomb_NoHasteSource_Blocked",
+        BuildSpec("WA_T12", 8, {"class:alchemist": 8}, alchemist_bomb_claim=AlchemistBombClaim(bombs_per_round=3, uses_fast_bombs=True)),
+        "A_ATTACK_ECONOMY_01",
+    )
+    _assert_legal(
+        "Alchemist8_HasteBomb_WithBootsOfSpeed_Legal",
+        BuildSpec(
+            "WA_P20", 8, {"class:alchemist": 8},
+            items=[EquipmentClaim("Boots of Speed", slot="feet", cost_gp=12000)],
+            alchemist_bomb_claim=AlchemistBombClaim(bombs_per_round=3, uses_fast_bombs=True),
+        ),
+    )
+
+    # 7. A_OCCULT_01: Kineticist Supercharge=5, Buffer<=1, Composite Spec L16, immuneNonlethal, Rage lockout, Occultist/Medium/Mesmerist/Psychic/Spiritualist
+    _assert_legal(
+        "Kineticist11_Supercharge_FullPlusMove_5_Legal",
+        BuildSpec("WA_P21", 11, {"class:kineticist": 11}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 10, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=11, con_mod=4, gather_power_mode="full_plus_move", raw_composite_burn=2, raw_metakinesis_burn=3, burn_this_round=0, total_burn_today=0, claimed_nonlethal_burn=0)),
+    )
+    _assert_unsat(
+        "Kineticist16_InternalBuffer2_PerTalent_Blocked",
+        BuildSpec("WA_T13", 16, {"class:kineticist": 16}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 10, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=16, con_mod=4, internal_buffer_used=2)),
+        "A_OCCULT_01",
+    )
+    _assert_legal(
+        "Kineticist16_CompositeSpec_Minus1_Legal",
+        BuildSpec("WA_P22", 16, {"class:kineticist": 16}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 10, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=16, con_mod=4, raw_composite_burn=2, burn_this_round=1, total_burn_today=1, claimed_nonlethal_burn=16)),
+    )
+    _assert_unsat(
+        "Kineticist_ImmuneNonlethal_BurnBlocked",
+        BuildSpec("WA_T14", 6, {"class:kineticist": 6}, base_abilities={"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 10, "cha": 10}, occult_claim=OccultClaim(is_kineticist=True, kineticist_level=6, con_mod=4, burn_this_round=1, total_burn_today=1, claimed_nonlethal_burn=6, immune_to_nonlethal=True)),
+        "A_OCCULT_01",
+    )
+    _assert_unsat(
+        "RageLockout_PsychicCasting_Blocked",
+        BuildSpec("WA_T15", 5, {"class:barbarian": 1, "class:psychic": 4}, alignment="CN", occult_claim=OccultClaim(is_psychic_caster=True, casts_thought_spell=True, thought_centered=True, active_rage_mode="rage")),
+        "A_OCCULT_01",
+    )
+    _assert_unsat(
+        "Occultist5_MentalFocusOverflow_Blocked",
+        BuildSpec("WA_T16", 5, {"class:occultist": 5}, occult_claim=OccultClaim(is_occultist=True, occultist_level=5, int_mod=4, mental_focus_allocated=10)),
+        "A_OCCULT_01",
+    )
+    _assert_legal(
+        "Occultist5_MentalFocusExactCap_Legal",
+        BuildSpec("WA_P23", 5, {"class:occultist": 5}, occult_claim=OccultClaim(is_occultist=True, occultist_level=5, int_mod=4, mental_focus_allocated=9, claimed_implements=3)),
+    )
+    _assert_unsat(
+        "Medium5_Influence5_PCControlBlocked",
+        BuildSpec("WA_T17", 5, {"class:medium": 5}, occult_claim=OccultClaim(is_medium=True, medium_level=5, medium_spirit_channeled=True, medium_influence=5, medium_pc_in_control=True)),
+        "A_OCCULT_01",
+    )
+    _assert_legal(
+        "Medium5_Influence4_SpiritSurgeLegal",
+        BuildSpec("WA_P24", 5, {"class:medium": 5}, occult_claim=OccultClaim(is_medium=True, medium_level=5, medium_spirit_channeled=True, medium_influence=4, medium_pc_in_control=True, medium_uses_spirit_surge=True)),
+    )
+    _assert_unsat(
+        "Mesmerist5_StareWillPenalty3_TooEarly",
+        BuildSpec("WA_T18", 5, {"class:mesmerist": 5}, occult_claim=OccultClaim(is_mesmerist=True, mesmerist_level=5, claimed_stare_will_penalty=3, claimed_active_stares=1)),
+        "A_OCCULT_01",
+    )
+    _assert_legal(
+        "Mesmerist8_StareWillPenalty3_Legal",
+        BuildSpec("WA_P25", 8, {"class:mesmerist": 8}, occult_claim=OccultClaim(is_mesmerist=True, mesmerist_level=8, claimed_stare_will_penalty=3, claimed_painful_stare_bonus=4, claimed_active_stares=1)),
+    )
+    _assert_unsat(
+        "Psychic6_PhrenicPoolOverflow_Blocked",
+        BuildSpec("WA_T19", 6, {"class:psychic": 6}, occult_claim=OccultClaim(is_psychic_caster=True, psychic_level=6, phrenic_ability_mod=3, phrenic_pool_spent=7)),
+        "A_OCCULT_01",
+    )
+    _assert_unsat(
+        "Spiritualist5_SharedConsciousness_WhenEctoplasmic_Blocked",
+        BuildSpec("WA_T20", 5, {"class:spiritualist": 5}, occult_claim=OccultClaim(is_spiritualist=True, spiritualist_level=5, phantom_mode="ectoplasmic", claims_shared_consciousness=True, claimed_phantom_hd=4)),
+        "A_OCCULT_01",
+    )
+    _assert_legal(
+        "Spiritualist5_SharedConsciousness_WhenHarbored_Legal",
+        BuildSpec("WA_P26", 5, {"class:spiritualist": 5}, occult_claim=OccultClaim(is_spiritualist=True, spiritualist_level=5, phantom_mode="harbored", claims_shared_consciousness=True, claimed_phantom_hd=4)),
+    )
+
+    # 8. A_STACKING_01..03: FAQ deflection+untyped Cha, distinct-source Temp HP, cross-type same-source collapse, exact replaced ability, Wild armor
+    _assert_legal(
+        "FAQ2013_SmiteDeflectionCha_Plus_NaturesWhispersUntypedCha_Legal",
+        BuildSpec(
+            "WA_P27", 4, {"class:paladin": 2, "class:oracle": 2}, alignment="LG",
+            base_abilities={"str": 14, "dex": 10, "con": 14, "int": 10, "wis": 10, "cha": 18},
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[
+                    BonusLedgerEntry("ac", "smite_evil", "deflection", 4, ability_mod="cha"),
+                    BonusLedgerEntry("ac", "natures_whispers", "untyped", 4, ability_mod="cha", is_stat_replacement=True, replaces_ability="dex"),
+                ],
+                claimed_bonus_totals={"ac": 8},
+            ),
+        ),
+    )
+    _assert_legal(
+        "TempHP_DistinctSources_AidPlusFalseLife_Legal",
+        BuildSpec(
+            "WA_P28", 5, {"class:cleric": 5},
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[
+                    BonusLedgerEntry("temp_hp", "aid", "untyped", 10),
+                    BonusLedgerEntry("temp_hp", "false_life", "untyped", 12),
+                ],
+                claimed_bonus_totals={"temp_hp": 22},
+            ),
+        ),
+    )
+    _assert_unsat(
+        "TempHP_SameSource_FalseLifeDouble_Blocked",
+        BuildSpec(
+            "WA_T21", 5, {"class:wizard": 5},
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[
+                    BonusLedgerEntry("temp_hp", "false_life #1", "untyped", 10),
+                    BonusLedgerEntry("temp_hp", "false_life #2", "untyped", 12),
+                ],
+                claimed_bonus_totals={"temp_hp": 22},
+            ),
+        ),
+        "A_STACKING_01",
+    )
+    _assert_unsat(
+        "SameSource_CrossType_DodgePlusUntyped_Blocked",
+        BuildSpec(
+            "WA_T22", 5, {"class:fighter": 5},
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[
+                    BonusLedgerEntry("ac", "single_buff", "dodge", 2),
+                    BonusLedgerEntry("ac", "single_buff", "untyped", 3),
+                ],
+                claimed_bonus_totals={"ac": 5},
+            ),
+        ),
+        "A_STACKING_01",
+    )
+    _assert_unsat(
+        "ExactReplacedAbility_WisConflict_Blocked",
+        BuildSpec(
+            "WA_T23", 5, {"class:paladin": 5}, alignment="LG",
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[
+                    BonusLedgerEntry("will", "wis_mod", "untyped", 2, ability_mod="wis"),
+                    BonusLedgerEntry("will", "steadfast_personality", "untyped", 4, ability_mod="cha", is_stat_replacement=True, replaces_ability="wis"),
+                ],
+                claimed_bonus_totals={"will": 6},
+            ),
+        ),
+        "A_STACKING_03",
+    )
+    _assert_unsat(
+        "WildArmor_OnBeastShapeSpell_NotWildShape_Blocked",
+        BuildSpec(
+            "WA_T24", 8, {"class:wizard": 8},
+            items=[EquipmentClaim("+1 Wild Full Plate", slot="armor", cost_gp=17650, armor_weight="heavy", base_enhancement=1, special_equiv=3, special_abilities=["wild"])],
+            feats=["Light Armor Proficiency", "Medium Armor Proficiency", "Heavy Armor Proficiency"],
+            combat_routine=CombatRoutineClaim(polymorph_active=True, polymorph_is_wild_shape=False),
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[BonusLedgerEntry("ac", "wild full plate", "armor", 9)],
+                claimed_bonus_totals={"ac": 9},
+            ),
+        ),
+        "A_INHERIT_01",
+    )
+    _assert_legal(
+        "WildArmor_OnDruidWildShape_Legal",
+        BuildSpec(
+            "WA_P29", 8, {"class:druid": 8}, alignment="NG",
+            items=[EquipmentClaim("+1 Wild Hide Armor", slot="armor", cost_gp=16165, armor_weight="medium", base_enhancement=1, special_equiv=3, special_abilities=["wild"])],
+            combat_routine=CombatRoutineClaim(polymorph_active=True, polymorph_is_wild_shape=True),
+            defense_ledger=DefenseLedgerClaim(
+                bonus_entries=[BonusLedgerEntry("ac", "wild hide armor", "armor", 5)],
+                claimed_bonus_totals={"ac": 5},
+            ),
+        ),
+    )
+
+    # 9. A_METAMAGIC_01 & Lean CharacterLegality.lean: Spontaneous Quicken+non-Quicken swift, Spell Perfection, Heighten, Warpriest Fervor
+    _assert_legal(
+        "Spontaneous_QuickenPlusEmpower_StandardSpell_Swift_Z3AndLean",
+        BuildSpec(
+            "WA_P30", 18, {"class:sorcerer": 18},
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 20},
+            feats=["Quicken Spell", "Empower Spell"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:sorcerer",
+                    spell_name="Fireball",
+                    original_level=3,
+                    metamagic_feats=["Quicken Spell", "Empower Spell"],
+                    claimed_casting_time="swift",
+                    base_casting_time="standard",
+                )
+            ],
+        ),
+        check_lean=True,
+    )
+    _assert_unsat(
+        "SpellPerfection_PreReductionOver9_Blocked",
+        BuildSpec(
+            "WA_T25", 15, {"class:wizard": 15},
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10},
+            skill_ranks={"Spellcraft": 15},
+            feats=["Quicken Spell", "Empower Spell", "Maximize Spell", "Spell Perfection"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name="Chain Lightning",
+                    original_level=6,
+                    metamagic_feats=["Quicken Spell"],
+                    reducer_total=4,
+                    claimed_effective_slot=6,
+                    uses_spell_perfection=True,
+                    spell_perfection_free_feat="Quicken Spell",
+                )
+            ],
+        ),
+        "A_METAMAGIC_01",
+    )
+    _assert_legal(
+        "SpellPerfection_PreReduction9_FreeQuicken_Legal",
+        BuildSpec(
+            "WA_P31", 15, {"class:wizard": 15},
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 20, "wis": 10, "cha": 10},
+            skill_ranks={"Spellcraft": 15},
+            feats=["Quicken Spell", "Empower Spell", "Maximize Spell", "Spell Perfection"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name="Cone of Cold",
+                    original_level=5,
+                    metamagic_feats=["Quicken Spell"],
+                    reducer_total=4,
+                    claimed_effective_slot=5,
+                    uses_spell_perfection=True,
+                    spell_perfection_free_feat="Quicken Spell",
+                    claimed_perfection_feat_doubling=2,
+                )
+            ],
+        ),
+    )
+    _assert_unsat(
+        "Heighten_PlusReducer_DCExceedsSlot_Blocked",
+        BuildSpec(
+            "WA_T26", 10, {"class:wizard": 10},
+            base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+            traits=["Magical Lineage"],
+            feats=["Heighten Spell"],
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:wizard",
+                    spell_name="Fireball",
+                    original_level=3,
+                    metamagic_feats=["Heighten Spell"],
+                    metamagic_adjustments=[2],
+                    reducer_total=1,
+                    claimed_effective_slot=4,
+                    heighten_target_level=5,
+                    claimed_dc_level=5,
+                )
+            ],
+        ),
+        "A_METAMAGIC_02",
+    )
+    _assert_legal(
+        "Warpriest2_FervorSwiftSelfCast_Legal",
+        BuildSpec(
+            "WA_P32", 4, {"class:warpriest": 4},
+            base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 10},
+            metamagic_claims=[
+                MetamagicClaim(
+                    class_id="class:warpriest",
+                    spell_name="Divine Favor",
+                    original_level=1,
+                    metamagic_feats=[],
+                    claimed_casting_time="swift",
+                    uses_fervor_self_cast=True,
+                    fervor_is_self_target=True,
+                )
+            ],
+        ),
+    )
+
+    # 10. A_INHERIT_01: Magic Fang legal on non-Monk unarmed strike (CRB p. 308 / InheritedRules.lean:141)
+    _assert_legal(
+        "Druid5_MagicFang_OnNonMonkUnarmed_Legal",
+        BuildSpec("WA_P33", 5, {"class:druid": 5}, alignment="NG", inherited_rule_claim=InheritedRuleClaim(casts_magic_fang_on_unarmed=True, is_monk_unarmed=False)),
+    )
+    _assert_unsat(
+        "Fighter5_MagicWeapon_OnNonMonkUnarmed_Blocked",
+        BuildSpec("WA_T27", 5, {"class:fighter": 5}, inherited_rule_claim=InheritedRuleClaim(casts_magic_weapon_on_unarmed=True, is_monk_unarmed=False)),
+        "A_INHERIT_01",
+    )
+
+    # 11. FamiliarClaim strict feature gating & Animal Companion EDL
+    _assert_unsat(
+        "BaseSorcerer_NoFamiliarFeature_Blocked",
+        BuildSpec("WA_T28", 5, {"class:sorcerer": 5}, familiar=FamiliarClaim(master_max_hp=30, claimed_familiar_hp=15)),
+        "A_MULTIBODY_03",
+    )
+    _assert_unsat(
+        "Wizard_BondedObject_FamiliarBlocked",
+        BuildSpec("WA_T29", 5, {"class:wizard": 5}, familiar=FamiliarClaim(master_max_hp=30, claimed_familiar_hp=15, wizard_bond_choice="bonded_object")),
+        "A_MULTIBODY_03",
+    )
+    _assert_legal(
+        "Witch1_Sorcerer5_BoonCompanion_FamiliarEDL5_Legal",
+        BuildSpec(
+            "WA_P34", 6, {"class:witch": 1, "class:sorcerer": 5},
+            feats=["Boon Companion"],
+            familiar=FamiliarClaim(master_max_hp=36, claimed_familiar_hp=18, has_boon_companion=True, claimed_effective_master_level=5),
+        ),
+    )
+    _assert_unsat(
+        "Witch1_Sorcerer5_NoBoon_FamiliarEDL6_Blocked",
+        BuildSpec(
+            "WA_T30", 6, {"class:witch": 1, "class:sorcerer": 5},
+            familiar=FamiliarClaim(master_max_hp=36, claimed_familiar_hp=18, claimed_effective_master_level=6),
+        ),
+        "A_MULTIBODY_03",
+    )
+    _assert_legal(
+        "SylvanSorcerer1_CompanionEDL1_Legal",
+        BuildSpec("WA_P35", 1, {"class:sorcerer": 1}, archetypes=["archetype:sorcerer:wildblooded-sylvan"], companion=CompanionClaim(claimed_edl=1)),
+    )
+    _assert_legal(
+        "Paladin5_MountEDL5_Legal",
+        BuildSpec("WA_P36", 5, {"class:paladin": 5}, alignment="LG", companion=CompanionClaim(claimed_edl=5)),
+    )
+    _assert_legal(
+        "LunarOracle4_CompanionEDL4_Legal",
+        BuildSpec("WA_P37", 4, {"class:oracle": 4}, companion=CompanionClaim(claimed_edl=4, companion_source="lunar_oracle")),
+    )
+
+    # 12. Vigilante Avenger (high BAB) vs Stalker (med BAB) in Z3 + Lean
+    r_av = _assert_legal(
+        "Vigilante4_Avenger_FullBAB_Z3AndLean",
+        BuildSpec("WA_P38", 4, {"class:vigilante": 4}, vigilante_specialization="avenger"),
+        check_lean=True,
+    )
+    assert r_av["computed_bab"] == 4, f"Expected Avenger L4 BAB 4, got {r_av['computed_bab']}"
+    r_st = _assert_legal(
+        "Vigilante4_Stalker_MedBAB_Z3AndLean",
+        BuildSpec("WA_P39", 4, {"class:vigilante": 4}, vigilante_specialization="stalker"),
+        check_lean=True,
+    )
+    assert r_st["computed_bab"] == 3, f"Expected Stalker L4 BAB 3, got {r_st['computed_bab']}"
+
+    # 13. Runtime Oracle & Combat Engine Fixes (Vulnerability-before-ER, Polymorph NA=0, Dirge of Doom, Burn floor/KO, BonusLedger, Dragon Disciple)
+    import numpy as _np
+    from engine.sim import resolve_live_polymorph_ac, _apply_damage_and_emit
+    from engine.types import CreatureV2, UnitV2
+    from engine.conditions import ConditionTracker
+    from engine.occult_kineticist import apply_nonlethal_healing, is_burn_ko
+    from pf1_sys.differential_fuzz_oracle import _resolve_bonus_ledger
+    from pf1_sys.feats_prestige import PRESTIGE_CLASSES
+
+    # (a) Vulnerability (+50%) strictly BEFORE Energy Resistance (Bestiary p. 305)
+    _base_c = dict(cr=5.0, ctype="humanoid", size="Medium", footprint=1, fort=4, ref=4, will=4, cmd=18, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1)
+    atk_u = UnitV2(uid=1, team=0, spec=CreatureV2(name="Caster", hp=50, ac=15, touch_ac=12, **_base_c), x=0, y=0, hp=50)
+    def_spec = CreatureV2(name="IceVuln", hp=100, ac=15, touch_ac=12, energy_resist=(("fire", 10),), energy_vulnerable=frozenset({"fire"}), **_base_c)
+    u_v1 = UnitV2(uid=2, team=1, spec=def_spec, x=1, y=0, hp=100)
+    dealt_10 = _apply_damage_and_emit(atk_u, u_v1, 10.0, "fire", frozenset(), 0.0, 1, {}, _np.random.default_rng(1), {}, is_spell=True)
+    assert dealt_10 == 5, f"10 fire vs Resist 10 + Vuln must deal floor(10*1.5)-10 = 5, got {dealt_10}"
+    u_v2 = UnitV2(uid=3, team=1, spec=def_spec, x=1, y=0, hp=100)
+    dealt_20 = _apply_damage_and_emit(atk_u, u_v2, 20.0, "fire", frozenset(), 0.0, 1, {}, _np.random.default_rng(1), {}, is_spell=True)
+    assert dealt_20 == 20, f"20 fire vs Resist 10 + Vuln must deal floor(20*1.5)-10 = 20, got {dealt_20}"
+
+    # (b) Polymorph replaces racial NA even when form_natural_armor == 0 (CRB p. 212)
+    poly_zero = resolve_live_polymorph_ac(
+        10, racial_natural_armor=4, form_natural_armor=0, continuous_natural_bonus=2, polymorph_active=True,
+    )
+    assert poly_zero["active_natural_armor"] == 2, f"Expected 0 form NA + 2 amulet = 2, got {poly_zero}"
+
+    # (c) Dirge of Doom + escalating fear (asymmetric: Dirge + escalating -> frightened; escalating + Dirge -> shaken)
+    ct_a = ConditionTracker()
+    ct_a.apply("shaken", turns=5, source="dirge_of_doom", allow_escalation=False)
+    ct_a.apply("shaken", turns=3, source="cause_fear", allow_escalation=True)
+    assert ct_a.active_set() == {"frightened"}, f"Dirge + escalating shaken must yield frightened, got {ct_a.active_set()}"
+    ct_b = ConditionTracker()
+    ct_b.apply("shaken", turns=3, source="cause_fear", allow_escalation=True)
+    ct_b.apply("shaken", turns=5, source="dirge_of_doom", allow_escalation=False)
+    assert ct_b.active_set() == {"shaken"}, f"Escalating shaken + Dirge must remain shaken, got {ct_b.active_set()}"
+
+    # (d) Kineticist Burn unhealable floor & Temp HP nonlethal KO
+    assert apply_nonlethal_healing(30, 25, burn_points=2, character_level=10, is_full_8h_rest=False) == 20
+    assert apply_nonlethal_healing(30, 25, burn_points=2, character_level=10, is_full_8h_rest=True) == 5
+    assert is_burn_ko(30, 20, 10) is False
+    assert is_burn_ko(31, 20, 10) is True
+
+    # (e) Differential oracle _resolve_bonus_ledger same-source cross-type dedup & +5 inherent cap
+    res_led = _resolve_bonus_ledger([
+        {"target": "ac", "source": "same_buff", "bonusType": "dodge", "value": 2},
+        {"target": "ac", "source": "same_buff", "bonusType": "untyped", "value": 3},
+        {"target": "str", "source": "wish", "bonusType": "inherent", "value": 8},
+    ])
+    assert res_led["ac"] == 3, f"Same-source dodge+untyped must collapse to 3, got {res_led}"
+    assert res_led["str"] == 5, f"Inherent bonus must cap at +5, got {res_led}"
+
+    # (f) Dragon Disciple default entry uses spontaneous arcane caster (not prepared base Magus)
+    dd_entry = PRESTIGE_CLASSES["Dragon Disciple"]["default_entry"]
+    assert all(cls_n.lower() != "magus" for cls_n, _ in dd_entry), f"Dragon Disciple default entry must not use prepared base Magus: {dd_entry}"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -4774,6 +5426,7 @@ if __name__ == "__main__":
         ("test_wave6_alg_engine_deep_hardening", test_wave6_alg_engine_deep_hardening),
         ("test_wave10a_occult_kineticist_shadow_magic", test_wave10a_occult_kineticist_shadow_magic),
         ("test_wave18_cegar_size_prereqs_and_combat_cracks", test_wave18_cegar_size_prereqs_and_combat_cracks),
+        ("test_wave_a_oracle_z3_lean_ir_hardening", test_wave_a_oracle_z3_lean_ir_hardening),
     ]
     for name, fn in tests:
         fn()

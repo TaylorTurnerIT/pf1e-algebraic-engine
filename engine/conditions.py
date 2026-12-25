@@ -438,17 +438,29 @@ class ConditionTracker:
             return ("none", 0)
 
         highest_idx = max(ladder.index(i.name) for i in active)
-        esc_active = [i for i in active if i.allow_escalation]
 
         if track == "fear":
+            # CRB pp. 37, 565: Non-escalating fear (e.g. Dirge of Doom, allow_escalation=False)
+            # applies shaken to an unaffected target and cannot worsen an existing fear condition,
+            # whereas an escalating fear source applied over Dirge of Doom escalates to frightened.
             eff = "none"
-            for inst in esc_active:
-                eff = escalate_fear(eff, inst.name)
+            for inst in active:
+                if eff == "none":
+                    eff = inst.name
+                elif inst.allow_escalation:
+                    eff = escalate_fear(eff, inst.name)
+                elif ladder.index(inst.name) > ladder.index(eff):
+                    eff = inst.name
             eff_idx = max(highest_idx, ladder.index(eff))
         elif track == "fatigue":
             eff = "none"
-            for inst in esc_active:
-                eff = escalate_fatigue(eff, inst.name)
+            for inst in active:
+                if eff == "none":
+                    eff = inst.name
+                elif inst.allow_escalation:
+                    eff = escalate_fatigue(eff, inst.name)
+                elif ladder.index(inst.name) > ladder.index(eff):
+                    eff = inst.name
             eff_idx = max(highest_idx, ladder.index(eff))
         else:
             # Grapple: pinned overrides grappled; two plain grappled do not escalate without maintain/pin
@@ -459,10 +471,14 @@ class ConditionTracker:
         if direct_matches:
             # Underlying condition at this tier keeps its full remaining duration (e.g. exhausted(10)+fatigued(1)->10, pinned(5)+grappled(1)->5)
             return (final_name, max(direct_matches))
-        # Escalated solely from overlapping lower-tier instances (e.g. shaken(10)+shaken(1) -> frightened during overlap)
-        # Duration of the escalated tier itself is the overlap length; underlying longer instance stays in `self.instances`.
-        sorted_esc = sorted((i.turns for i in esc_active), reverse=True)
-        overlap_turns = sorted_esc[1] if len(sorted_esc) >= 2 else max(i.turns for i in active)
+        # Escalated solely from overlapping lower-tier instances (e.g. shaken(10)+shaken(1) -> frightened during overlap,
+        # or dirge(10, non-esc)+cause_fear(1, esc) -> frightened for overlap duration 1).
+        # Underlying longer instance stays in `self.instances`.
+        sorted_all = sorted((i.turns for i in active), reverse=True)
+        if eff_idx == 3 and all(i.name == "shaken" for i in active) and len(sorted_all) >= 3:
+            overlap_turns = sorted_all[2]
+        else:
+            overlap_turns = sorted_all[1] if len(sorted_all) >= 2 else sorted_all[0]
         return (final_name, overlap_turns)
 
     def _sync_durations(self) -> None:

@@ -306,8 +306,8 @@ class TestWave18OracleFamilies(unittest.TestCase):
                 if inp["strongJawActive"]:
                     self.assertEqual(exp["effectiveSizeSteps"], 2)
 
-            # Non-stacking polymorph NA vs racial NA, while Amulet of NA enhancement stacks
-            want_base_na = max(inp["racialNaturalArmor"], inp["formNaturalArmor"])
+            # CRB p. 212: Polymorph replaces racial natural armor with formNaturalArmor (even when 0), while Amulet of NA enhancement stacks
+            want_base_na = inp["formNaturalArmor"] if inp["polymorphActive"] else inp["racialNaturalArmor"]
             self.assertEqual(exp["baseNaturalArmorNonStacking"], want_base_na)
             self.assertEqual(exp["activeNaturalArmor"], want_base_na + inp["amuletNaturalArmorEnhancement"])
             if inp["polymorphActive"] and inp["racialNaturalArmor"] > 0 and inp["formNaturalArmor"] > 0 and inp["amuletNaturalArmorEnhancement"] > 0:

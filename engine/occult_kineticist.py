@@ -679,6 +679,37 @@ class KineticistState:
     character_level: Optional[int] = None
     internal_buffer_spent: int = 0
     immune_nonlethal: bool = False
+    current_hp: Optional[float] = None
+    temp_hp: float = 0.0
+    existing_nonlethal: float = 0.0
+
+
+def unhealable_burn_floor(burn_points: int, character_level: int) -> int:
+    """Occult Adventures p. 10: Burn nonlethal damage (`burn * char_level`) cannot be healed until 8h rest."""
+    return max(0, int(burn_points)) * max(1, int(character_level))
+
+
+def apply_nonlethal_healing(
+    current_nonlethal: int,
+    heal_amount: int,
+    *,
+    burn_points: int = 0,
+    character_level: int = 1,
+    is_full_8h_rest: bool = False,
+) -> int:
+    """Apply healing to nonlethal damage while enforcing the OA p. 10 unhealable Burn floor (`nl_after >= burn * char_level`)."""
+    cur = max(0, int(current_nonlethal))
+    amt = max(0, int(heal_amount))
+    if is_full_8h_rest:
+        return max(0, cur - amt)
+    floor_nl = unhealable_burn_floor(burn_points, character_level)
+    effective_floor = min(cur, floor_nl)
+    return max(effective_floor, cur - amt)
+
+
+def is_burn_ko(nonlethal_total: float, current_hp: float, temp_hp: float = 0.0) -> bool:
+    """CRB pp. 190-191: Unconscious from nonlethal damage iff `nonlethal_total > current_hp + temp_hp`."""
+    return float(nonlethal_total) > (float(current_hp) + max(0.0, float(temp_hp)))
 
 
 def internal_buffer_cap(kineticist_level: int) -> int:
@@ -819,25 +850,33 @@ def resolve_kinetic_blast(
     eff_con_mod = state.con_mod + ov_con_mod
     eff_dex_mod = state.dex_mod + ov_dex_mod
 
-    # Unhealable nonlethal damage = character_level * total_burn (OA p. 11)
+    # Unhealable nonlethal damage = character_level * total_burn (OA p. 10-11)
     eff_char_level = int(state.character_level) if state.character_level is not None else state.level
-    unhealable_nl = eff_char_level * (total_burn_after if can_use else state.current_burn)
+    unhealable_nl = unhealable_burn_floor(total_burn_after if can_use else state.current_burn, eff_char_level)
     # Round-9 (R9-10 #2): Fallback max HP estimate uses character_level (matching burn nonlethal scaling)
     base_max_hp = (
         float(state.max_hp)
         if state.max_hp is not None
         else (8.0 + 4.5 * max(0, eff_char_level - 1) + eff_char_level * state.con_mod)
     )
-    # Note: overflow Con increases current/max HP too, while unhealable NL subtracts directly
+    # Note: overflow Con increases current/max HP too, while nonlethal subtracts against current_hp + temp_hp
     max_hp_with_ov = base_max_hp + eff_char_level * ov_con_mod
-    rem_hp = max_hp_with_ov - unhealable_nl
+    if state.current_hp is not None:
+        ov_before = elemental_overflow(state.level, state.current_burn)
+        delta_ov_con_mod = max(0, ov_con_mod - (ov_before["primary_stat_bonus"] // 2))
+        eff_current_hp = float(state.current_hp) + eff_char_level * delta_ov_con_mod
+    else:
+        eff_current_hp = max_hp_with_ov
+    eff_temp_hp = max(0.0, float(state.temp_hp))
+    nl_total = float(unhealable_nl) + max(0.0, float(state.existing_nonlethal))
+    rem_hp = (eff_current_hp + eff_temp_hp) - nl_total
     hp_ratio = round(rem_hp / max(1.0, max_hp_with_ov), 4)
-    # Round-9 (R9-10 #1, CRB p. 191 & Tier5Unified.lean:99): nonlethal == HP is staggered (legal);
-    # strictly nonlethal > HP (`rem_hp < 0`) knocks the kineticist unconscious and blocks the blast!
-    if rem_hp < 0:
+    # CRB pp. 190-191 & Tier5Unified.lean:99: nonlethal == current_hp + temp_hp is staggered (legal);
+    # strictly nl_total > current_hp + temp_hp knocks the kineticist unconscious and blocks the blast!
+    if is_burn_ko(nl_total, eff_current_hp, eff_temp_hp):
         can_use = False
         if blocked_reason is None:
-            blocked_reason = f"burn_nonlethal_ko:{unhealable_nl}>{max_hp_with_ov}"
+            blocked_reason = f"burn_nonlethal_ko:{nl_total}>{eff_current_hp + eff_temp_hp}"
 
     # Base blast dice & flat bonus
     base_dice = (state.level + 1) // 2

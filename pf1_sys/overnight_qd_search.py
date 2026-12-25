@@ -408,7 +408,7 @@ CONSUMABLE_STRATEGIES: Tuple[str, ...] = (
     "quicken_rod_focus",
 )
 CRAFT_MODES: Tuple[str, ...] = ("none", "cwi_discount", "brew_and_cwi")
-MODEL_VERSION = "v2.4_wave18_crit_precision_savage_charge_size_prereqs"
+MODEL_VERSION = "v2.5_wave19_overlap_raw_faq_warpriest_2hf_ooze_smite"
 SENTINEL_FLAG_PREFIXES: Tuple[str, ...] = (
     "HIGH_AC", "HIGH_DPR", "HIGH_NORM", "HIGH_MINSAVE", "HIGH_CTRL", "HIGH_EFF_MV",
 )
@@ -735,19 +735,21 @@ def _pre_sanitize_feats_and_skills(
             rem_sk -= add_r
 
     craft_ranks = skills.get("Craft (alchemy)", 0)
+    wp_lvl = class_levels.get("class:warpriest", 0)
+    wp_bonus_slots = wp_lvl // 3  # ACG p. 60: Bonus Combat Feat slots at Warpriest L3/6/9/12/15/18 ONLY
     eff_ftr_lvl = (
         class_levels.get("class:fighter", 0)
         + class_levels.get("class:swashbuckler", 0)
         + class_levels.get("class:brawler", 0)
-        + class_levels.get("class:warpriest", 0)
     )
     _mag_l = class_levels.get("class:magus", 0)
     if _mag_l >= 7 and "Kensai" in archetypes:
         eff_ftr_lvl += max(0, _mag_l - 3)
     elif _mag_l >= 10:
         eff_ftr_lvl += _mag_l // 2
+    eff_ftr_lvl_wp_bonus = eff_ftr_lvl + wp_lvl
 
-    def _feat_ok(fname: str, pool_l: Set[str]) -> bool:
+    def _feat_ok(fname: str, pool_l: Set[str], slot_kind: str = "general") -> bool:
         frec = catalog.resolve_feat_eitr(fname) if is_eitr else catalog.resolve_feat(fname)
         if not frec:
             return False
@@ -804,11 +806,13 @@ def _pre_sanitize_feats_and_skills(
             mf = _RE_FTR_LVL.search(ptxt)
             if mf:
                 req_ftr = int(mf.group(1) or mf.group(2))
+                # ACG p. 60: Warpriest Fighter-level equivalence applies ONLY in warpriest_bonus combat feat slots.
+                slot_ftr_lvl = eff_ftr_lvl_wp_bonus if (slot_kind == "warpriest_bonus" and is_combat) else eff_ftr_lvl
                 mbo = _RE_BAB_OR_FTR.search(ptxt)
                 if mbo:
-                    if bab < int(mbo.group(1)) and eff_ftr_lvl < req_ftr:
+                    if bab < int(mbo.group(1)) and slot_ftr_lvl < req_ftr:
                         return False
-                elif eff_ftr_lvl < req_ftr:
+                elif slot_ftr_lvl < req_ftr:
                     return False
         if fl == "master craftsman" and craft_ranks < 5:
             return False
@@ -834,7 +838,14 @@ def _pre_sanitize_feats_and_skills(
 
     for _ in range(4):
         pl = {f.strip().lower() for f in feats}
-        nxt = [f for f in feats if _feat_ok(f, pl)]
+        wp_used = 0
+        nxt: List[str] = []
+        for f in feats:
+            if _feat_ok(f, pl, slot_kind="general"):
+                nxt.append(f)
+            elif wp_used < wp_bonus_slots and _feat_ok(f, pl, slot_kind="warpriest_bonus"):
+                wp_used += 1
+                nxt.append(f)
         if len(nxt) == len(feats):
             break
         feats = nxt
@@ -1523,9 +1534,18 @@ def _evaluate_combat_and_value(
     heroism_sv = 2 if econ["has_heroism"] else 0
     divine_grace = max(0, mods["cha"]) if pal_lvl >= 2 else 0
     rage_will = int(round(2 * rage_uptime)) if barb_lvl >= 1 else 0
-    fort = int(base_sv["fort"]) + mods["con"] + cloak + divine_grace + heroism_sv + (2 if "Great Fortitude" in feats else 0) + (1 if "Resilient" in traits else 0)
-    ref = int(base_sv["ref"]) + mods["dex"] + cloak + divine_grace + heroism_sv + (2 if "Lightning Reflexes" in feats else 0) + (1 if "Deft Dodger" in traits else 0)
-    will = int(base_sv["will"]) + mods["wis"] + cloak + divine_grace + max(heroism_sv, rage_will) + (2 if "Iron Will" in feats else 0) + (1 if "Indomitable Faith" in traits else 0) + mut_will_pen
+    # Paizo June 2013 FAQ: Untyped ability-derived save bonuses deduplicate per (save, ability)
+    # and never double-add the save's own base ability (con/dex/wis).
+    untyped_save_ab: Dict[str, Dict[str, int]] = {"fort": {}, "ref": {}, "will": {}}
+    if divine_grace > 0:
+        for _sv in ("fort", "ref", "will"):
+            untyped_save_ab[_sv]["cha"] = max(untyped_save_ab[_sv].get("cha", 0), divine_grace)
+    fort_ab_extra = sum(v for ab, v in untyped_save_ab["fort"].items() if ab != "con")
+    ref_ab_extra = sum(v for ab, v in untyped_save_ab["ref"].items() if ab != "dex")
+    will_ab_extra = sum(v for ab, v in untyped_save_ab["will"].items() if ab != "wis")
+    fort = int(base_sv["fort"]) + mods["con"] + cloak + fort_ab_extra + heroism_sv + (2 if "Great Fortitude" in feats else 0) + (1 if "Resilient" in traits else 0)
+    ref = int(base_sv["ref"]) + mods["dex"] + cloak + ref_ab_extra + heroism_sv + (2 if "Lightning Reflexes" in feats else 0) + (1 if "Deft Dodger" in traits else 0)
+    will = int(base_sv["will"]) + mods["wis"] + cloak + will_ab_extra + max(heroism_sv, rage_will) + (2 if "Iron Will" in feats else 0) + (1 if "Indomitable Faith" in traits else 0) + mut_will_pen
 
     # AC & Max Dex strictly from ACTUAL equipped armor item (P3 fix: non-Wild armor melds in Ooze Shape!)
     armor_item = next((it for it in spec.items if it.slot == "armor"), None)
@@ -1551,26 +1571,37 @@ def _evaluate_combat_and_value(
         armor_ac = max(4, econ["armor_enh"]) + 4  # Mage Armor + Shield
         dex_cap = 99
     dex_to_ac = min(dex_cap, mods["dex"])
+    # UC p. 55: Kensai Canny Defense is a DODGE bonus to AC (stacks with other dodge, stripped when flat-footed!).
     canny_int_ac = min(main_lvl, max(0, mods["int"])) if genome.chassis == "magus_kensai" else 0
     has_std_monk = (
         ("class:monk" in clvls or "class:unchained_monk" in clvls)
         and not monk_sf
         and armor_item is None
     )
-    monk_wis_ac = (
-        (max(0, mods["wis"]) + max(0, main_lvl // 4)) if genome.chassis == "monk_zen_archer"
-        else (max(0, mods["wis"]) if has_std_monk else 0)
-    )
-    scaled_cha_ac = max(0, mods["cha"]) if monk_sf and armor_item is None else 0
+    # Paizo June 2013 FAQ: Untyped ability-to-AC bonuses deduplicate per ability key (and never stack untyped Dex on base Dex).
+    untyped_ac_by_ab: Dict[str, int] = {}
+    if genome.chassis == "monk_zen_archer" or has_std_monk:
+        untyped_ac_by_ab["wis"] = max(untyped_ac_by_ab.get("wis", 0), max(0, mods["wis"]))
+    if monk_sf and armor_item is None:
+        untyped_ac_by_ab["cha"] = max(untyped_ac_by_ab.get("cha", 0), max(0, mods["cha"]))
+    monk_level_ac = (max(0, main_lvl // 4) if genome.chassis == "monk_zen_archer" else 0)
+    untyped_ab_ac_total = sum(v for ab, v in untyped_ac_by_ab.items() if ab != "dex") + monk_level_ac
     # Strict A_STACKING_01: Amulet of Natural Armor and Barkskin do NOT stack
     barkskin_enh = 5 if (econ["has_barkskin"] or (genome.chassis == "druid_cave_ooze" and main_lvl >= 10)) else 0
     mutagen_nat = 4 if (alch_lvl >= 12) else (2 if mut_lvl >= 1 else 0)
     nat_ac = max(econ["nat_amulet"], barkskin_enh) + mutagen_nat
-    deflect_ac = max(econ["ring_deflect"], 3 if econ["has_shield_of_faith"] else 0)
-    dodge_ac = (1 if "Dodge" in feats else 0) + (1 if econ["haste_rounds_total"] >= 10.0 else 0)
+    base_deflect_ac = max(econ["ring_deflect"], 3 if econ["has_shield_of_faith"] else 0)
+    # CRB p. 60: Paladin Smite Evil grants Cha deflection AC vs smited evil target (non-stacking with Ring/SoF deflection,
+    # stacks with Scaled Fist untyped Cha per June 2013 FAQ); weighted by mixed-alignment Evil encounter share (72%).
+    if pal_lvl >= 1:
+        smite_deflect_vs_evil = max(base_deflect_ac, max(0, mods["cha"]))
+        deflect_ac = int(round(0.72 * smite_deflect_vs_evil + 0.28 * base_deflect_ac))
+    else:
+        deflect_ac = base_deflect_ac
+    dodge_ac = canny_int_ac + (1 if "Dodge" in feats else 0) + (1 if econ["haste_rounds_total"] >= 10.0 else 0)
     rage_ac_pen = -2 if (barb_lvl >= 1 and rage_uptime >= 0.5) else 0
-    ac = 10 + armor_ac + dex_to_ac + canny_int_ac + monk_wis_ac + scaled_cha_ac + nat_ac + deflect_ac + dodge_ac + rage_ac_pen
-    touch_ac = 10 + dex_to_ac + canny_int_ac + monk_wis_ac + scaled_cha_ac + deflect_ac + dodge_ac + rage_ac_pen
+    ac = 10 + armor_ac + dex_to_ac + untyped_ab_ac_total + nat_ac + deflect_ac + dodge_ac + rage_ac_pen
+    touch_ac = 10 + dex_to_ac + untyped_ab_ac_total + deflect_ac + dodge_ac + rage_ac_pen
     flat_ac = ac - max(0, dex_to_ac) - dodge_ac
 
     # ACG p. 57: Opportune Parry & Riposte ONLY works with a light or one-handed piercing melee weapon
@@ -1585,7 +1616,8 @@ def _evaluate_combat_and_value(
     )
     miss_chance = 0.50 if econ["has_displacement"] else base_miss
 
-    init_stat = max(mods["dex"], mods["cha"]) if "Noble Scion" in feats else mods["dex"]
+    # ISWG p. 287: Noble Scion (Scion of War) strictly replaces Dex with Cha for Initiative (not max(Dex, Cha)).
+    init_stat = mods["cha"] if "Noble Scion" in feats else mods["dex"]
     init_bonus = (
         init_stat
         + (4 if "Improved Initiative" in feats else 0)
@@ -1622,20 +1654,32 @@ def _evaluate_combat_and_value(
     if genome.chassis in ("fighter_mutation_warrior", "fighter_two_handed", "barbarian_invulnerable"):
         wt = (2 if main_lvl >= 9 else 1) if genome.chassis.startswith("fighter") else 0
         str_mod = _ability_mod(final_ab["str"] + mut_str + rage_str)
-        str_mult = 2.0 if genome.chassis == "fighter_two_handed" else 1.5
         pa_d = (3 * pa_pen) if has_pa else 0
         pa_p = pa_pen if has_pa else 0
         base_atk = bab + str_mod + w_enh + wt + wf + haste_atk + heroism_atk - pa_p
         it_atks = [base_atk + ff_bonus] + ([base_atk] if haste_reliable else []) + [base_atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
         crit_m = 0.25 if "Improved Critical" in feats else 0.10
-        per_hit = 5.5 + int(str_mod * str_mult) + w_enh + wt + ws + pa_d
-        if "Cornugon Smash" in feats and "Shatter Defenses" in feats:
-            per_hit *= 1.08
-        full_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
+        shatter_mult = 1.08 if ("Cornugon Smash" in feats and "Shatter Defenses" in feats) else 1.0
+        # APG p. 108 Two-Handed Fighter:
+        # - Overhand Chop (L3): 2x Str on a SINGLE attack (standard/charge/Vital Strike), NOT on multi-attack full-attack hit 0
+        # - Backswing (L7): 2x Str on all iterative/subsequent attacks AFTER the first in a full attack
+        is_2hf = genome.chassis == "fighter_two_handed"
+        full_dpr = 0.0
+        for idx_a, a in enumerate(it_atks):
+            if is_2hf:
+                if len(it_atks) == 1:
+                    atk_str_mult = 2.0 if main_lvl >= 3 else 1.5
+                else:
+                    atk_str_mult = 2.0 if (idx_a >= 1 and main_lvl >= 7) else 1.5
+            else:
+                atk_str_mult = 1.5
+            per_hit = (5.5 + int(str_mod * atk_str_mult) + w_enh + wt + ws + pa_d) * shatter_mult
+            full_dpr += _d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m)
         # Wave-18 CEGAR fix: Vital Strike + Spring Attack in EitR 2021 requires Savage Charge
         # (EitR 2021 PDF p. 26, ElephantInTheRoom.lean `eitrVitalStrikeLegal`, z3_legality_prover A_ATTACK_ECONOMY_01)!
         if is_eitr and "Savage Charge" in feats and "Improved Vital Strike" in feats and "Spring Attack" in feats:
-            vs_dpr = _d20_hit_prob(base_atk + ff_bonus, bm.mean_ac) * (3 * 5.5 + int(str_mod * str_mult) + w_enh + wt + ws + pa_d)
+            single_str_mult = 2.0 if (is_2hf and main_lvl >= 3) else 1.5
+            vs_dpr = _d20_hit_prob(base_atk + ff_bonus, bm.mean_ac) * (3 * 5.5 + int(str_mod * single_str_mult) + w_enh + wt + ws + pa_d) * shatter_mult
             full_dpr = max(full_dpr, vs_dpr * 1.10)
             kiting_denial = 0.35
         expected_dpr = full_dpr
@@ -1791,20 +1835,23 @@ def _evaluate_combat_and_value(
         sustainable_rounds = float(daily_bombs) / max(1.0, float(bombs_rd))
 
     elif genome.chassis == "druid_cave_ooze":
-        # APG p. 99: Cave Druid unlocks Wild Shape at Druid 6 and Ooze Shape (Large/Medium ooze + acid) at Druid 10!
+        # APG p. 99 + Bestiary 3 p. 45: Cave Druid unlocks Wild Shape at Druid 6 and Ooze Shape (Carnivorous Crystal
+        # Medium ooze: single 7d8 slam = 31.5 avg, 0 acid damage, 1.5x Str + 3x PA as sole natural attack) at Druid 10!
         has_ooze_shape = main_lvl >= 10
         ooze_str = final_ab["str"] + (6 if has_ooze_shape else 2) + mut_str + rage_str
         str_mod = _ability_mod(ooze_str)
-        pa_d = (2 * pa_pen) if has_pa else 0
+        pa_d = (3 * pa_pen if has_ooze_shape else 2 * pa_pen) if has_pa else 0
         pa_p = pa_pen if has_pa else 0
-        atk = bab + str_mod + max(w_enh, 2) + wf + haste_atk + heroism_atk - pa_p - (1 if has_ooze_shape else 0)
-        slam_dice = 7.0 if has_ooze_shape else 4.5
-        acid_dice = 7.0 if has_ooze_shape else 0.0
+        atk = bab + str_mod + max(w_enh, 2) + wf + haste_atk + heroism_atk - pa_p
+        slam_dice = 31.5 if has_ooze_shape else 4.5  # 7d8 Carnivorous Crystal slam (Bestiary 3 p. 45); no acid rider
+        acid_dice = 0.0
+        str_dmg = int(str_mod * 1.5) if has_ooze_shape else str_mod
+        n_slams = (2 if haste_reliable else 1) if has_ooze_shape else (3 if haste_reliable else 2)
         vs_mult = 3.0 if "Improved Vital Strike" in feats else (2.0 if "Vital Strike" in feats else 1.0)
         # P3 fix: Furious Focus does NOT apply to natural slam attacks (APG p. 161 requires 2H weapon!)
-        full_dpr = (3 if haste_reliable else 2) * _d20_hit_prob(atk, bm.mean_ac) * (slam_dice + acid_dice + str_mod + max(w_enh, 2) + pa_d)
-        vs_dpr = _d20_hit_prob(atk, bm.mean_ac) * (vs_mult * slam_dice + acid_dice + str_mod + max(w_enh, 2) + pa_d)
-        expected_dpr = max(full_dpr, vs_dpr) * (1.20 if has_ooze_shape else 1.0)
+        full_dpr = n_slams * _d20_hit_prob(atk, bm.mean_ac) * (slam_dice + acid_dice + str_dmg + max(w_enh, 2) + pa_d)
+        vs_dpr = _d20_hit_prob(atk, bm.mean_ac) * (vs_mult * slam_dice + acid_dice + str_dmg + max(w_enh, 2) + pa_d)
+        expected_dpr = max(full_dpr, vs_dpr)
         nova_dpr = expected_dpr * 1.10
         control_lockdown = (0.35 if has_ooze_shape else 0.25) if "Natural Spell" in feats else 0.14
         bypasses_dr = has_ooze_shape or w_enh >= 3
@@ -1908,13 +1955,16 @@ def _evaluate_combat_and_value(
         crit_m = 0.25 if "Improved Critical" in feats else 0.10
         per_hit_smite = 5.5 + int(str_mod * 1.5) + w_enh + pa_d + main_lvl
         per_hit_base = 5.5 + int(str_mod * 1.5) + w_enh + pa_d
-        smite_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit_smite * (1.0 + crit_m) for a in it_smite)
+        # CRB p. 60: First successful hit vs Evil Outsider / Evil Dragon / Undead deals 2x paladin level (+main_lvl extra).
+        p_any_smite_hit = 1.0 - math.prod(1.0 - _d20_hit_prob(a, bm.mean_ac) for a in it_smite)
+        smite_2x_first_hit_ev = 0.45 * p_any_smite_hit * main_lvl * (1.0 + crit_m)
+        smite_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit_smite * (1.0 + crit_m) for a in it_smite) + (smite_2x_first_hit_ev / 4.0)
         base_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit_base * (1.0 + crit_m) for a in it_base)
         # Mixed-alignment Bestiary CR 12 reality (~72% Evil targets, ~28% Neutral constructs/oozes/beasts)
         smite_mixed_dpr = 0.72 * smite_dpr + 0.28 * base_dpr
         smites_per_day = (1 + main_lvl // 3) + max(0, (main_lvl // 2 + cha_mod) // 2) + (1 if "Extra Lay on Hands" in feats else 0)
         expected_dpr = smite_mixed_dpr
-        nova_dpr = smite_dpr * 1.15
+        nova_dpr = (smite_dpr + smite_2x_first_hit_ev * 0.75) * 1.15
         bypasses_dr = True
         rspec = ResourceEnduranceSpec(
             offense_pool_kind="daily_ammo",

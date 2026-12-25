@@ -41,6 +41,7 @@ from engine.occult_kineticist import (
     EMOTION_BLOCKING_CONDITIONS,
     KineticistState,
     PsychicCastContext,
+    apply_nonlethal_healing,
     daily_burn_cap,
     elemental_overflow,
     infusion_specialization,
@@ -49,6 +50,7 @@ from engine.occult_kineticist import (
     resolve_arcane_cast,
     resolve_kinetic_blast,
     resolve_psychic_cast,
+    unhealable_burn_floor,
 )
 from engine.shadow_magic import (
     SHADOW_SPELLS,
@@ -66,11 +68,27 @@ from engine.sim import (
 from engine.types import AttackSpec, BuffSpec, CreatureV2, SizeStackingLedger, UnitV2
 from pf1_sys.export_foundry_oracle import (
     ABILITIES,
-    _ability_mod,
+    _ability_mod as _raw_ability_mod,
     _extract_amulet_na,
     _extract_cloak_resistance,
     _extract_ring_deflection,
 )
+
+
+def _is_non_ability_score(score: Any) -> bool:
+    """CRB p. 17 / Bestiary p. 298: Non-abilities are None, '-', '—', '–', or empty."""
+    if score is None:
+        return True
+    if isinstance(score, str):
+        return score.strip().lower() in ("", "-", "—", "–", "none", "null", "n/a")
+    return False
+
+
+def _ability_mod(score: Any) -> int:
+    """CRB p. 17 / Bestiary p. 298: Non-abilities have a +0 modifier."""
+    if _is_non_ability_score(score):
+        return 0
+    return _raw_ability_mod(int(score))
 from pf1_sys.z3_legality_prover import (
     BuildSpec,
     EquipmentClaim,
@@ -145,7 +163,22 @@ SIZE_MODS: Dict[str, Tuple[int, int]] = {
 # Note: Same-source non-stacking still applies, and "untyped" with the same abilitySource obeys Paizo FAQ 2015.
 STACKING_BONUS_TYPES: Set[str] = {"dodge", "untyped", "circumstance", "racial"}
 
-# CRB p. 199: Exact 8 positive AC bonus types that apply to CMD (plus all AC penalties).
+# CRB p. 179: Touch AC ignores armor, shield, and natural armor bonuses (and enhancement bonuses thereto).
+TOUCH_AC_EXCLUDED_TYPES: Set[str] = {
+    "armor",
+    "armorenhancement",
+    "armor_enhancement",
+    "shield",
+    "shieldenhancement",
+    "shield_enhancement",
+    "natural",
+    "naturalarmor",
+    "natural_armor",
+    "naturalarmorenhancement",
+    "natural_armor_enhancement",
+}
+
+# CRB p. 199: Exact 8 positive AC bonus types that apply to CMD (plus AC penalties, excluding size AC penalties).
 CMD_POSITIVE_AC_TYPES: Set[str] = {
     "circumstance",
     "deflection",
@@ -905,36 +938,66 @@ def generate_legality_case(ctx: OracleContext, seed: int, case_id: str, rng: ran
 
 def _resolve_bonus_ledger(
     entries: Sequence[Dict[str, Any]],
+    *,
+    non_abilities: Optional[Set[str]] = None,
 ) -> Dict[str, int]:
-    """Resolve PF1e typed bonus non-stacking, same-source non-stacking (CRB p. 208),
-    and Paizo FAQ 2015 same-ability untyped rule."""
+    """Resolve PF1e typed bonus non-stacking, same-source non-stacking across ALL bonus types (CRB p. 208),
+    +5 inherent bonus cap (CRB p. 208), non-ability zeroing (Bestiary p. 298), and Paizo FAQ 2013/2015
+    same-ability untyped rule."""
     # Per target:
-    # - CRB p. 208: bonuses or penalties from the SAME source never stack (keep best positive / worst penalty per source)
+    # - Non-ability entries (value None/'—', explicit non-ability abilityScore, or target/abilitySource in non_abilities) -> 0
+    # - CRB p. 208: bonuses or penalties from the SAME source never stack across ANY bonus types
+    #   (keep best positive / worst penalty per source)
+    # - CRB p. 208: inherent bonuses cap at +5
     # - penalties from distinct sources sum
     # - dodge/circumstance/racial/untyped (distinct sources, without duplicate abilitySource) sum
-    # - FAQ 2015: untyped bonuses with the same abilitySource take max
+    # - FAQ 2013/2015: untyped bonuses with the same abilitySource take max
     # - all other typed bonuses take max per bonusType
+    non_ab_set = {str(a).strip().lower() for a in (non_abilities or ())}
     by_target: Dict[str, List[Dict[str, Any]]] = {}
     for e in entries:
         by_target.setdefault(str(e["target"]), []).append(e)
 
     totals: Dict[str, int] = {}
     for target, items in by_target.items():
-        dedup_pos: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        if target.strip().lower() in non_ab_set:
+            totals[target] = 0
+            continue
+        dedup_pos: Dict[str, Dict[str, Any]] = {}
         dedup_pen: Dict[str, int] = {}
         for idx, e in enumerate(items):
-            val = int(e["value"])
+            raw_val = e.get("value")
+            if _is_non_ability_score(raw_val):
+                continue
+            if "abilityScore" in e and _is_non_ability_score(e.get("abilityScore")):
+                continue
+            ab_src_raw = e.get("abilitySource")
+            if ab_src_raw and str(ab_src_raw).strip().lower() in non_ab_set:
+                continue
+            val = int(raw_val)
             btype = str(e["bonusType"]).strip().lower()
+            if btype == "inherent" and val > 5:
+                val = 5
             raw_src = e.get("source")
             src_key = str(raw_src).strip().lower() if raw_src else f"__anon_{idx}"
             if btype == "penalty" or val < 0:
                 if src_key not in dedup_pen or val < dedup_pen[src_key]:
                     dedup_pen[src_key] = val
                 continue
-            key = (btype, src_key)
-            prev = dedup_pos.get(key)
-            if prev is None or val > int(prev["value"]):
-                dedup_pos[key] = e
+            # Same-source collapse across ALL bonus types (CRB p. 208)
+            norm_e = e if val == int(raw_val) else {**e, "value": val}
+            prev = dedup_pos.get(src_key)
+            if prev is None:
+                dedup_pos[src_key] = norm_e
+            else:
+                prev_val = int(prev["value"])
+                prev_bt = str(prev["bonusType"]).strip().lower()
+                if val > prev_val or (
+                    val == prev_val
+                    and btype in STACKING_BONUS_TYPES
+                    and prev_bt not in STACKING_BONUS_TYPES
+                ):
+                    dedup_pos[src_key] = norm_e
 
         typed_max: Dict[str, int] = {}
         ability_untyped_max: Dict[str, int] = {}
@@ -950,10 +1013,46 @@ def _resolve_bonus_ledger(
             elif btype in STACKING_BONUS_TYPES:
                 free_sum += val
             else:
+                if btype == "inherent":
+                    val = min(5, val)
                 if val > typed_max.get(btype, 0):
                     typed_max[btype] = val
         totals[target] = sum(typed_max.values()) + sum(ability_untyped_max.values()) + free_sum + sum(dedup_pen.values())
     return totals
+
+
+def _filter_touch_ac_entries(entries: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """CRB p. 179: Touch AC excludes armor, shield, natural armor, and armor/shield/natural armor enhancements."""
+    out: List[Dict[str, Any]] = []
+    for e in entries:
+        if e["target"] != "ac":
+            continue
+        bt = str(e["bonusType"]).strip().lower()
+        if bt in TOUCH_AC_EXCLUDED_TYPES:
+            continue
+        if bt == "enhancement":
+            # Exclude enhancement bonuses specifically tied to armor, shield, or natural armor; keep generic enhancement.
+            src_l = str(e.get("source") or "").strip().lower()
+            sub_l = str(e.get("subtarget") or e.get("appliesTo") or "").strip().lower()
+            if any(k in src_l or k in sub_l for k in ("armor", "shield", "natural", "amulet", "barkskin")):
+                continue
+        out.append(e)
+    return out
+
+
+def _filter_cmd_ac_entries(entries: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """CRB p. 199: CMD adds strict 8 AC bonus types + AC penalties, EXCLUDING size AC penalties."""
+    return [
+        e
+        for e in entries
+        if e["target"] == "ac"
+        and str(e["bonusType"]).strip().lower() != "size"
+        and (
+            (not _is_non_ability_score(e.get("value")) and int(e["value"]) < 0)
+            or str(e["bonusType"]).strip().lower() == "penalty"
+            or str(e["bonusType"]).strip().lower() in CMD_POSITIVE_AC_TYPES
+        )
+    ]
 
 
 def _is_suppressed_in_amf(ability_kind_wire: str) -> bool:
@@ -1158,24 +1257,11 @@ def generate_derived_sheet_case(ctx: OracleContext, seed: int, case_id: str, rng
     resolved = _resolve_bonus_ledger(effective_entries)
 
     eff_dex = min(ab_mods["dex"], armor_max_dex) if armor_max_dex is not None else ab_mods["dex"]
-    # Touch AC excludes armor, shield, natural armor, and natural armor enhancement (CRB p. 179).
-    touch_ac_entries = [
-        e
-        for e in effective_entries
-        if e["target"] == "ac" and str(e["bonusType"]).lower() not in ("armor", "shield", "natural", "enhancement", "naturalarmorenhancement")
-    ]
+    # Touch AC excludes armor, shield, natural armor, and armor/shield/natural armor enhancements (CRB p. 179).
+    touch_ac_entries = _filter_touch_ac_entries(effective_entries)
     touch_ac_bonus = _resolve_bonus_ledger(touch_ac_entries).get("ac", 0)
-    # CRB p. 199: CMD adds strict 8 AC bonus types (circumstance, deflection, dodge, insight, luck, morale, profane, sacred) + AC penalties.
-    cmd_ac_entries = [
-        e
-        for e in effective_entries
-        if e["target"] == "ac"
-        and (
-            int(e["value"]) < 0
-            or str(e["bonusType"]).lower() == "penalty"
-            or str(e["bonusType"]).lower() in CMD_POSITIVE_AC_TYPES
-        )
-    ]
+    # CRB p. 199: CMD adds strict 8 AC bonus types + AC penalties (excluding negative size AC penalties).
+    cmd_ac_entries = _filter_cmd_ac_entries(effective_entries)
     cmd_ac_bonus = _resolve_bonus_ledger(cmd_ac_entries).get("ac", 0)
     dodge_entries = [
         e
@@ -2092,8 +2178,11 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
 
 
 def _effective_con_mod_for_state(st: Dict[str, Any]) -> int:
-    """Compute effective Con modifier in stateful_mutation (respecting AMF suppression of magic belts)."""
-    con_val = int(st["base_abilities"]["con"])
+    """Compute effective Con modifier in stateful_mutation (respecting AMF suppression and non-ability Con)."""
+    raw_con = st["base_abilities"].get("con")
+    if _is_non_ability_score(raw_con):
+        return 0
+    con_val = int(raw_con)
     if not bool(st["in_amf"]):
         best_enh = 0
         for it in st["items"].values():
@@ -2134,16 +2223,21 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
             if int(it["value"]) > ab_enh.get(tgt, 0):
                 ab_enh[tgt] = int(it["value"])
     for ab, val in ab_enh.items():
-        abilities[ab] += val
+        if not _is_non_ability_score(abilities.get(ab)):
+            abilities[ab] += val
 
     # CRB pp. 566-567: Fatigued imposes -2 Str/-2 Dex; Exhausted imposes -6 Str/-6 Dex (penalties min score 1).
     fatigue_st = str(st.get("fatigue_state") or "none").lower()
     if fatigue_st == "fatigued":
-        abilities["str"] = max(1, abilities["str"] - 2)
-        abilities["dex"] = max(1, abilities["dex"] - 2)
+        if not _is_non_ability_score(abilities.get("str")):
+            abilities["str"] = max(1, abilities["str"] - 2)
+        if not _is_non_ability_score(abilities.get("dex")):
+            abilities["dex"] = max(1, abilities["dex"] - 2)
     elif fatigue_st == "exhausted":
-        abilities["str"] = max(1, abilities["str"] - 6)
-        abilities["dex"] = max(1, abilities["dex"] - 6)
+        if not _is_non_ability_score(abilities.get("str")):
+            abilities["str"] = max(1, abilities["str"] - 6)
+        if not _is_non_ability_score(abilities.get("dex")):
+            abilities["dex"] = max(1, abilities["dex"] - 6)
 
     mods = {ab: _ability_mod(abilities[ab]) for ab in ABILITIES}
 
@@ -2194,7 +2288,9 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
 
     hp = st["current_hp"]
     nl = st["nonlethal"]
-    con = abilities["con"]
+    temp_hp = max(0, int(st.get("temp_hp", 0)))
+    eff_hp_for_nl = hp + temp_hp
+    con = 0 if _is_non_ability_score(abilities.get("con")) else int(abilities["con"])
     if st["is_undead"]:
         # Bestiary p. 316: undead are destroyed at 0 HP or below (never dying/disabled/unconscious/staggered from nonlethal) (O6).
         dead = hp <= 0
@@ -2206,9 +2302,10 @@ def _snapshot_state(step_idx: int, op: str, st: Dict[str, Any]) -> Dict[str, Any
         dead = hp <= -con
         dying = (not dead) and (hp < 0)
         disabled = (not dead) and (hp == 0) and (nl == 0)
-        # Living creature is unconscious when dying OR when nonlethal exceeds current HP (including hp == 0 with nl > 0) (O6).
-        unconscious = dying or ((not dead) and nl > hp)
-        staggered = (not unconscious) and (not dead) and (nl == hp and hp > 0)
+        # CRB pp. 190-191: Living creature is unconscious when dying OR when nonlethal exceeds current HP + Temp HP
+        # (including hp + temp_hp == 0 with nl > 0); staggered when nonlethal == current HP + Temp HP (> 0).
+        unconscious = dying or ((not dead) and nl > eff_hp_for_nl)
+        staggered = (not unconscious) and (not dead) and (nl == eff_hp_for_nl and eff_hp_for_nl > 0)
 
     return {
         "stepIndex": step_idx,
@@ -2410,13 +2507,23 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
                     dmg -= absorbed
                 state["current_hp"] -= dmg
         elif op == "magical_heal":
-            # CRB pp. 191, 244, 262: Magical positive healing is blocked inside AMF, on dead targets, and on undead
-            eff_con = pre_snap["abilities"]["con"]
+            # CRB pp. 191, 244, 262; OA p. 10: Magical positive healing is blocked inside AMF, on dead targets,
+            # and on undead; Kineticist Burn nonlethal (`burn_points * char_level`) cannot be healed until 8h rest.
+            raw_eff_con = pre_snap["abilities"].get("con")
+            eff_con = 0 if _is_non_ability_score(raw_eff_con) else int(raw_eff_con)
             is_dead_now = (state["current_hp"] <= 0) if state["is_undead"] else (state["current_hp"] <= -eff_con)
             if (not state["in_amf"]) and (not state["is_undead"]) and (not is_dead_now):
                 amt = max(0, int(step["amount"]))
                 state["current_hp"] = min(state["max_hp"], state["current_hp"] + amt)
-                state["nonlethal"] = max(0, state["nonlethal"] - amt)
+                burn_pts = max(0, int(state.get("burn_points", 0)))
+                char_lvl = max(1, int(state.get("character_level", state.get("hit_dice", 1))))
+                state["nonlethal"] = apply_nonlethal_healing(
+                    state["nonlethal"],
+                    amt,
+                    burn_points=burn_pts,
+                    character_level=char_lvl,
+                    is_full_8h_rest=False,
+                )
                 state["bleed"] = 0
         elif op == "toggle_amf":
             old_con_mod = _effective_con_mod_for_state(state)
@@ -2995,11 +3102,20 @@ def generate_polymorph_size_ladder_case(
     total_size_steps = actual_steps + effective_steps
     # Polymorph forms already define their form's base natural attack die at form_target_size,
     # whereas non-polymorph actual size shifts scale from base_size.
-    scaled_from_base = scale_damage_die_by_size(
+    # APG p. 247: Apply actual size shifts first, then Strong Jaw (+2 effective or 2x dice at Gargantuan/Colossal)
+    # even when actual_steps > 0!
+    die_after_actual = scale_damage_die_by_size(
         base_die,
         initial_size=base_size,
-        size_delta=total_size_steps,
-        is_strong_jaw=(strong_jaw_active and actual_steps == 0),
+        size_delta=actual_steps,
+        is_strong_jaw=False,
+    )
+    size_after_actual = SIZE_NAMES_BY_INDEX[max(0, min(8, SIZE_INDEX_ORDER[base_size] + actual_steps))]
+    scaled_from_base = scale_damage_die_by_size(
+        die_after_actual,
+        initial_size=size_after_actual,
+        size_delta=effective_steps,
+        is_strong_jaw=strong_jaw_active,
     )
     strong_jaw_only_die = scale_damage_die_by_size(
         base_die,
@@ -3010,7 +3126,7 @@ def generate_polymorph_size_ladder_case(
 
     pre_poly_adj = dict(PRE_POLYMORPH_SIZE_ADJUSTMENTS[base_size]) if poly_active else {"str": 0, "dex": 0, "con": 0}
 
-    # Polymorph AC & non-stacking NA via engine.sim.resolve_live_polymorph_ac
+    # Polymorph AC & exact NA replacement via engine.sim.resolve_live_polymorph_ac (CRB p. 212)
     racial_na = rng.choice((0, 2, 4))
     amulet_na_enh = rng.choice((0, 2, 4))
     armor_bonus = rng.choice((0, 6, 9))
@@ -3033,6 +3149,7 @@ def generate_polymorph_size_ladder_case(
         continuous_natural_is_enhancement=True,
         size_ac_mod=size_ac_mod,
         melds_gear=poly_active,
+        polymorph_active=poly_active,
     )
 
     return {
@@ -3069,7 +3186,7 @@ def generate_polymorph_size_ladder_case(
             "strongJawOnlyDie": strong_jaw_only_die,
             "prePolymorphAdjustment": pre_poly_adj,
             "isCaveDruidOozeZeroNa": bool(form_id.startswith("cave_druid_ooze") and form_na == 0),
-            "baseNaturalArmorNonStacking": max(racial_na, form_na),
+            "baseNaturalArmorNonStacking": int(form_na) if poly_active else int(racial_na),
             "activeNaturalArmor": int(poly_ac["active_natural_armor"]),
             "activeArmorBonus": int(poly_ac["active_armor_bonus"]),
             "activeShieldBonus": int(poly_ac["active_shield_bonus"]),
@@ -3161,6 +3278,16 @@ def generate_kineticist_burn_overflow_case(
             "netBurn": int(res.net_burn),
             "totalBurnAfter": int(res.total_burn_after),
             "unhealableNonlethalDamage": int(res.unhealable_nonlethal_damage),
+            "unhealableBurnFloor": int(unhealable_burn_floor(res.total_burn_after, character_level)),
+            "nonlethalAfterMagicHeal": int(
+                apply_nonlethal_healing(
+                    res.unhealable_nonlethal_damage + 10,
+                    20,
+                    burn_points=res.total_burn_after,
+                    character_level=character_level,
+                    is_full_8h_rest=False,
+                )
+            ),
             "overflowAttackBonus": int(res.overflow_attack_bonus),
             "overflowDamageBonus": int(res.overflow_damage_bonus),
             "overflowStatBonusesBefore": list(ov_before["stat_bonuses_sorted"]),

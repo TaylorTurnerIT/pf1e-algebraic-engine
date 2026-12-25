@@ -1880,17 +1880,19 @@ def resolve_live_polymorph_ac(
     continuous_natural_is_enhancement: bool = True,
     size_ac_mod: int = 0,
     melds_gear: bool = True,
+    polymorph_active: bool = True,
 ) -> Dict[str, Any]:
-    """Compute exact PF1e Polymorph AC (CRB pp. 208, 211): melded armor/shield cease functioning,
-    continuous deflection/resistance items stay active, racial natural armor does NOT stack with
-    polymorph natural armor, and Amulet of Natural Armor (enhancement to natural armor) DOES stack
-    with form natural armor."""
+    """Compute exact PF1e Polymorph AC (CRB pp. 208, 211-212): melded armor/shield cease functioning,
+    continuous deflection/resistance items stay active, polymorph form natural armor REPLACES racial
+    natural armor (even when form_natural_armor == 0, e.g., Cave Druid Ooze Form), and Amulet of
+    Natural Armor (enhancement to natural armor) DOES stack with form natural armor."""
     active_armor = 0 if melds_gear else int(melded_armor_bonus)
     active_shield = 0 if melds_gear else int(melded_shield_bonus)
     disabled_armor = int(melded_armor_bonus) if melds_gear else 0
     disabled_shield = int(melded_shield_bonus) if melds_gear else 0
     active_deflection = int(continuous_deflection_bonus)
-    base_form_nat = max(int(racial_natural_armor), int(form_natural_armor))
+    # CRB p. 212: While polymorphed, the form's natural armor replaces racial natural armor (including 0 NA).
+    base_form_nat = int(form_natural_armor) if polymorph_active else int(racial_natural_armor)
     if continuous_natural_is_enhancement:
         # CRB pp. 208, 211: Enhancement bonus to natural armor (Amulet of Natural Armor / Barkskin)
         # stacks with the polymorph form's natural armor bonus!
@@ -2939,7 +2941,7 @@ def _apply_damage_and_emit(
         )
         return 0
 
-    # Energy immunity, resistance (non-stacking max), and vulnerability (+50% when not immune; CRB p. 12 floor)
+    # Energy immunity, vulnerability (+50% BEFORE resistance; Bestiary p. 305, CRB p. 12 floor), and resistance (non-stacking max)
     if dmg_type in ENERGY_TYPES:
         if dmg_type in target.spec.energy_immune:
             dealt = 0
@@ -2953,6 +2955,9 @@ def _apply_damage_and_emit(
                 boards,
             )
             return 0
+        vuln_set = {str(e).strip().lower() for e in getattr(target.spec, "energy_vulnerable", ())}
+        if dmg_type in vuln_set and dealt > 0:
+            dealt = int(math.floor(dealt * 1.5))
         res_map: Dict[str, int] = {}
         for et, val in target.spec.energy_resist:
             et_l = str(et).strip().lower()
@@ -2962,9 +2967,6 @@ def _apply_damage_and_emit(
         if res_v > 0:
             blocked = min(dealt, res_v)
             dealt -= blocked
-        vuln_set = {str(e).strip().lower() for e in getattr(target.spec, "energy_vulnerable", ())}
-        if dmg_type in vuln_set and dealt > 0:
-            dealt = int(math.floor(dealt * 1.5))
 
     # Precision / Sneak Attack damage MUST be added BEFORE DR & Incorporeal halving (CRB p. 562; fixes ExtremeRT-2!)
     if is_precision_extra > 0.0:

@@ -19,7 +19,20 @@
     },
     "skill_ranks_per_level": 4,
     "alignment_restriction": "None",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "challenge_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily",
+        "summary": "Challenge uses per day (1 at 1st level, +1 every 3 levels thereafter)."
+      },
+      {
+        "id": "resolve_uses",
+        "formula": "1 + floor((@level - 1) / 2)",
+        "refresh": "daily",
+        "summary": "Resolve uses per day (1 at 1st level, +1 at 3rd and every 2 levels thereafter)."
+      }
+    ],
     "features": [
       {
         "id": "class_feature:samurai:challenge",
@@ -84,7 +97,7 @@
       {
         "id": "class_feature:samurai:mounted_archer",
         "name": "Mounted Archer",
-        "min_level": 5,
+        "min_level": 4,
         "activation": "passive",
         "summary": "Reduce penalties for ranged attacks while mounted and avoid mounted movement penalties as specified.",
         "source_origin": "codex_luna",
@@ -94,12 +107,66 @@
       {
         "id": "class_feature:samurai:greater_resolve",
         "name": "Greater Resolve",
-        "min_level": 11,
+        "min_level": 9,
         "activation": "immediate",
         "summary": "Use resolve to negate damage from an attack as the class feature permits.",
         "source_origin": "codex_luna",
         "source_book": "Ultimate Combat",
         "applicable_errata": "Ultimate Combat p. 18: samurai and cavalier levels are mutually exclusive."
+      },
+      {
+        "id": "class_feature:samurai:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 6,
+        "activation": "passive",
+        "summary": "At 6th, 12th, and 18th level, gain a bonus combat feat.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:samurai:honorable_stand",
+        "name": "Honorable Stand",
+        "min_level": 11,
+        "activation": "swift",
+        "summary": "At 11th level, once per day make a stand; while challenging a foe, cannot be killed by HP damage from normal attacks and gains resolve benefits.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:samurai:demanding_challenge",
+        "name": "Demanding Challenge",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "At 12th level, the target of a samurai's challenge takes a -2 penalty to AC against attacks made by anyone other than the samurai.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:samurai:greater_banner",
+        "name": "Greater Banner",
+        "min_level": 14,
+        "activation": "standard",
+        "summary": "At 14th level, allies within 60 feet gain +2 morale bonus on saves against charm and compulsion, and waving the banner as a standard action grants an additional save.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:samurai:true_resolve",
+        "name": "True Resolve",
+        "min_level": 17,
+        "activation": "immediate",
+        "summary": "At 17th level, spend two uses of resolve as an immediate action to remain at 1 hit point when an attack or effect would kill the samurai.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:samurai:last_stand",
+        "name": "Last Stand",
+        "min_level": 20,
+        "activation": "swift",
+        "summary": "At 20th level, once per day declare a last stand and remain conscious and alive regardless of hit point damage for a number of rounds.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
       }
     ],
     "interaction_hooks": [
@@ -201,7 +268,15 @@
       "hunter_hunter_spellcasting",
       "hunter_precise_companion",
       "hunter_teamwork_feats"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_divine",
+      "ability": "wis",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -324,7 +399,16 @@
       "investigator_studied_strike",
       "investigator_poison_lore",
       "investigator_poison_resistance"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "prepared_extracts",
+      "ability": "int",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": false,
+      "counts_as_spellcasting": false
+    }
   },
   {
     "entity_type": "class",
@@ -425,7 +509,15 @@
       "shaman_shaman_spellcasting",
       "shaman_wandering_spirit",
       "shaman_wandering_hex"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "prepared_divine",
+      "ability": "wis",
+      "max_level": 9,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -537,6 +629,14 @@
       "skald_spell_kenning",
       "skald_lore_master",
       "skald_damage_reduction"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_arcane",
+      "ability": "cha",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   }
 ]

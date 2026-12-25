@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic generator for `formal/PF1e/GeneratedClassFeatures.lean`.
 
-Embeds all 54 official PF1e classes and 480 canonical `class_feature:*` definitions
+Embeds all official PF1e classes and their canonical `class_feature:*` definitions
 from `dataset/pf1_ir_v1/classes.jsonl` directly into Lean 4 so `BuildCertificate`
 derives class features, BAB rates, prestige status, and max levels inside the trusted
 kernel without trusting caller-supplied `grantedFeatures` strings (closes
@@ -41,9 +41,34 @@ def main() -> None:
         if line.strip()
     ]
 
+    entry_lines = []
+    feat_total = 0
+    for r in rows:
+        cid = r["id"]
+        bab = _bab_ctor(r.get("bab_rate", "med"))
+        is_p = "true" if r.get("is_prestige", False) else "false"
+        max_l = int(r.get("max_level", 10 if r.get("is_prestige", False) else 20) or 20)
+        raw_align = r.get("alignment_restriction")
+        if r.get("is_prestige") and isinstance(r.get("entry_prereqs"), dict):
+            raw_align = r["entry_prereqs"].get("alignment") or raw_align
+        align_ctor = _alignment_req_ctor(raw_align)
+        align_part = "" if align_ctor == ".any" else f"alignmentReq := {align_ctor}, "
+        feats = []
+        for f in r.get("features", []):
+            fid = f.get("id", "")
+            ml = int(f.get("min_level", 1) or 1)
+            if fid:
+                feats.append(f'("{_esc(fid)}", {ml})')
+                feat_total += 1
+        feat_str = "[" + ", ".join(feats) + "]"
+        entry_lines.append(
+            f'  | "{_esc(cid)}" => some {{ classId := "{_esc(cid)}", babRate := {bab}, '
+            f'isPrestige := {is_p}, maxLevel := {max_l}, {align_part}features := {feat_str} }}'
+        )
+
     lines = [
         "/-!",
-        "# Auto-Generated PF1e Class Feature & Metadata Catalog (54 Official Classes, 480 Features)",
+        f"# Auto-Generated PF1e Class Feature & Metadata Catalog ({len(rows)} Official Classes, {feat_total} Features)",
         "",
         "Generated deterministically from `dataset/pf1_ir_v1/classes.jsonl` by",
         "`pf1_sys/gen_lean_class_catalog.py`. Used inside `PF1e.CharacterLegality` to derive",
@@ -87,33 +112,7 @@ def main() -> None:
         "",
         "def lookupClassCatalog (cid : String) : Option ClassCatalogEntry :=",
         "  match cid with",
-    ]
-
-    feat_total = 0
-    for r in rows:
-        cid = r["id"]
-        bab = _bab_ctor(r.get("bab_rate", "med"))
-        is_p = "true" if r.get("is_prestige", False) else "false"
-        max_l = int(r.get("max_level", 10 if r.get("is_prestige", False) else 20) or 20)
-        raw_align = r.get("alignment_restriction")
-        if r.get("is_prestige") and isinstance(r.get("entry_prereqs"), dict):
-            raw_align = r["entry_prereqs"].get("alignment") or raw_align
-        align_ctor = _alignment_req_ctor(raw_align)
-        align_part = "" if align_ctor == ".any" else f"alignmentReq := {align_ctor}, "
-        feats = []
-        for f in r.get("features", []):
-            fid = f.get("id", "")
-            ml = int(f.get("min_level", 1) or 1)
-            if fid:
-                feats.append(f'("{_esc(fid)}", {ml})')
-                feat_total += 1
-        feat_str = "[" + ", ".join(feats) + "]"
-        lines.append(
-            f'  | "{_esc(cid)}" => some {{ classId := "{_esc(cid)}", babRate := {bab}, '
-            f'isPrestige := {is_p}, maxLevel := {max_l}, {align_part}features := {feat_str} }}'
-        )
-
-    lines.extend([
+        *entry_lines,
         "  | _ => none",
         "",
         "def catalogFeaturesForClass (cid : String) (lvls : Nat) : List String :=",
@@ -125,7 +124,7 @@ def main() -> None:
         "",
         "end PF1e",
         "",
-    ])
+    ]
 
     OUT_LEAN.write_text("\n".join(lines), encoding="utf-8")
     print(f"Generated {OUT_LEAN} ({len(rows)} classes, {feat_total} canonical features)")

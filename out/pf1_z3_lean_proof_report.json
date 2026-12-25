@@ -146,7 +146,7 @@
       "build_name": "Legal_EldritchKnight_Wiz5_Ftr1_EK10",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "CN",
+      "synthesized_alignment": "LN",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null,
@@ -160,15 +160,15 @@
         ],
         [
           "Power Attack",
-          1
+          3
+        ],
+        [
+          "Arcane Strike",
+          9
         ],
         [
           "Toughness",
           11
-        ],
-        [
-          "Arcane Strike",
-          15
         ]
       ],
       "synthesized_prestige_entries": {
@@ -183,7 +183,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 315000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 46,
+      "tracked_assertions_count": 63,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -274,7 +274,7 @@
         ],
         [
           "Furious Focus",
-          9
+          3
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -296,14 +296,14 @@
       "build_name": "Legal_Swashbuckler_Cha14_Int10_CombatExpertise",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LN",
+      "synthesized_alignment": "CN",
       "synthesized_ability_bumps": {
         "level_4": null
       },
       "synthesized_feat_schedule": [
         [
           "Combat Expertise",
-          4
+          1
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -325,7 +325,7 @@
       "build_name": "Legal_Psychic_L12",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "NG",
+      "synthesized_alignment": "LN",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null,
@@ -363,7 +363,7 @@
         ],
         [
           "Dragon Style",
-          7
+          3
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -449,7 +449,7 @@
         ],
         [
           "Augment Summoning",
-          1
+          5
         ],
         [
           "Superior Summoning",
@@ -518,7 +518,7 @@
         ],
         [
           "Improved Initiative",
-          11
+          9
         ]
       ],
       "synthesized_prestige_entries": {
@@ -542,7 +542,7 @@
       "build_name": "Legal_14_Dwarf_Fractional_Drawback_ART",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "N",
+      "synthesized_alignment": "CG",
       "synthesized_ability_bumps": {
         "level_4": null
       },
@@ -552,7 +552,7 @@
           1
         ],
         [
-          "Improved Initiative",
+          "Weapon Finesse",
           1
         ],
         [
@@ -560,7 +560,7 @@
           2
         ],
         [
-          "Weapon Finesse",
+          "Improved Initiative",
           3
         ],
         [
@@ -612,7 +612,7 @@
       "build_name": "Legal_16_Kineticist10_MythicT3_Valid",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LN",
+      "synthesized_alignment": "NE",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null
@@ -637,7 +637,7 @@
       "build_name": "Legal_17_Gunslinger8_EarlyPistol_And_RageCycleImmune",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "N",
+      "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
         "level_4": null,
         "level_8": null
@@ -686,7 +686,7 @@
       "build_name": "Legal_19_SLA_NamedPrereq_AugmentSummoning_And_ExInAMF",
       "status": "PROVEN_LEGAL",
       "solver": "z3-5.5.0",
-      "synthesized_alignment": "LN",
+      "synthesized_alignment": "LG",
       "synthesized_ability_bumps": {
         "level_4": null
       },
@@ -696,12 +696,12 @@
           1
         ],
         [
-          "Augment Summoning",
+          "Dimensional Agility",
           1
         ],
         [
-          "Dimensional Agility",
-          5
+          "Augment Summoning",
+          7
         ]
       ],
       "synthesized_prestige_entries": {},
@@ -714,7 +714,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 23500,
       "wbl_override_used": false,
-      "tracked_assertions_count": 25,
+      "tracked_assertions_count": 27,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -739,7 +739,7 @@
       "total_cost_gp": 0,
       "wbl_cap_gp": 62000,
       "wbl_override_used": false,
-      "tracked_assertions_count": 37,
+      "tracked_assertions_count": 47,
       "unsat_core": [],
       "lean_kernel_verified": true,
       "lean_kernel_message": "Lean 4.31.0 v1.2.0 kernel verified `exported_cert_kernel_legal` via `by decide` (0 errors)."
@@ -790,7 +790,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_LEVEL_01",
-            "detail": "class:barbarian level == 5",
+            "detail": "class:unchained_barbarian level == 5",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -799,7 +799,7 @@
           },
           {
             "axiom_id": "A_LEVEL_01",
-            "detail": "class:unchained_barbarian level == 5",
+            "detail": "class:barbarian level == 5",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -880,21 +880,21 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_LEVEL_01",
-            "detail": "class:samurai level == 5",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_CLASS_01",
             "detail": "Cannot take both class:cavalier and class:samurai (Ultimate Combat p. 18).",
             "source_book": "Pathfinder Unchained / APG / UC",
             "page_ref": "PU p. 8; APG p. 118; UC p. 13, 18",
             "errata_url": null,
             "lean_theorem": "PF1e.unchained_barbarian_conflict",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:samurai level == 5",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
             "original_book_verified": false
           }
         ],
@@ -913,6 +913,15 @@
         "unsat_core": [
           {
             "axiom_id": "A_ARCH_02",
+            "detail": "Feature class_feature:alchemist:bombs is replaced by active archetype(s) ['archetype:alchemist:vivisectionist'].",
+            "source_book": "Advanced Player's Guide",
+            "page_ref": "p. 71",
+            "errata_url": null,
+            "lean_theorem": "PF1e.replaced_feature_unavailable",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ARCH_02",
             "detail": "Item 'Bombchucker' requires active class feature 'class_feature:alchemist:bombs'.",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71",
@@ -927,15 +936,6 @@
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
             "lean_theorem": "PF1e.archetype_overlap_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_ARCH_02",
-            "detail": "Feature class_feature:alchemist:bombs is replaced by active archetype(s) ['archetype:alchemist:vivisectionist'].",
-            "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71",
-            "errata_url": null,
-            "lean_theorem": "PF1e.replaced_feature_unavailable",
             "original_book_verified": false
           }
         ],
@@ -953,12 +953,12 @@
         "tracked_assertions_count": 23,
         "unsat_core": [
           {
-            "axiom_id": "A_ARCH_02",
-            "detail": "Feature class_feature:fighter:armor_training is replaced by active archetype(s) ['archetype:fighter:two-handed-fighter'].",
+            "axiom_id": "A_ARCH_01",
+            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
             "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71",
-            "errata_url": null,
-            "lean_theorem": "PF1e.replaced_feature_unavailable",
+            "page_ref": "p. 71 (FAQ)",
+            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
+            "lean_theorem": "PF1e.archetype_overlap_rejected",
             "original_book_verified": false
           },
           {
@@ -971,12 +971,12 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
+            "axiom_id": "A_ARCH_02",
+            "detail": "Feature class_feature:fighter:armor_training is replaced by active archetype(s) ['archetype:fighter:two-handed-fighter'].",
             "source_book": "Advanced Player's Guide",
-            "page_ref": "p. 71 (FAQ)",
-            "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
-            "lean_theorem": "PF1e.archetype_overlap_rejected",
+            "page_ref": "p. 71",
+            "errata_url": null,
+            "lean_theorem": "PF1e.replaced_feature_unavailable",
             "original_book_verified": false
           }
         ],
@@ -995,7 +995,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Archetypes Two-Handed Fighter and Mutation Warrior conflict (overlap=['class_feature:fighter:armor_mastery', 'class_feature:fighter:armor_training'], excl=False).",
+            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -1004,7 +1004,7 @@
           },
           {
             "axiom_id": "A_ARCH_01",
-            "detail": "Selected archetype archetype:fighter:two-handed-fighter",
+            "detail": "Archetypes Two-Handed Fighter and Mutation Warrior conflict (overlap=['class_feature:fighter:armor_mastery', 'class_feature:fighter:armor_training'], excl=False).",
             "source_book": "Advanced Player's Guide",
             "page_ref": "p. 71 (FAQ)",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fn#v5748eaic9o4r",
@@ -1032,7 +1032,7 @@
         "build_name": "T08",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 21,
+        "tracked_assertions_count": 31,
         "unsat_core": [
           {
             "axiom_id": "A_PRESTIGE_01",
@@ -1362,15 +1362,6 @@
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Point-Blank Shot' pinned at level 3.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_03",
             "detail": "Feat 'Precise Shot' pinned at level 1.",
             "source_book": "Inner Sea World Guide / Pathfinder Companion",
             "page_ref": "Feat Prerequisites",
@@ -1385,6 +1376,15 @@
             "page_ref": "p. 112",
             "errata_url": null,
             "lean_theorem": "PF1e.acquiredStrictlyBefore_asymm",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Point-Blank Shot' pinned at level 3.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -1425,17 +1425,8 @@
         "tracked_assertions_count": 29,
         "unsat_core": [
           {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Dodge' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_FEAT_04",
-            "detail": "At character level 12, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "detail": "At character level 8, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1453,7 +1444,43 @@
           },
           {
             "axiom_id": "A_FEAT_04",
-            "detail": "At character level 8, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "detail": "Feat 'Combat Expertise' (combat) requires INT >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Combat Expertise' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "At character level 12, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "Feat 'Eldritch Heritage' requires character level 3 at acquisition.",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 17, p. 112",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_04",
+            "detail": "At character level 16, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 17, p. 112",
             "errata_url": null,
@@ -1477,33 +1504,6 @@
             "errata_url": null,
             "lean_theorem": null,
             "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_04",
-            "detail": "Feat 'Eldritch Heritage' requires character level 3 at acquisition.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 17, p. 112",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_04",
-            "detail": "Feat 'Dodge' (combat) requires DEX >= 13 at acquisition level (using shared level-up bump budget & paid gear).",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 17, p. 112",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_04",
-            "detail": "At character level 16, at most ONE ability score may receive the +1 advancement increase (CRB p. 17).",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 17, p. 112",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
           }
         ],
         "lean_kernel_verified": false
@@ -1517,7 +1517,7 @@
         "build_name": "T24",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 17,
+        "tracked_assertions_count": 18,
         "unsat_core": [
           {
             "axiom_id": "A_WBL_01",
@@ -1553,16 +1553,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Spell Focus' (general) must occupy an eligible odd-level general or matching class bonus slot.",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
-            "errata_url": null,
-            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
-            "original_book_verified": false
-          },
-          {
-            "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Lightning Reflexes' (general) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Iron Will' (general) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1572,6 +1563,15 @@
           {
             "axiom_id": "A_FEAT_02",
             "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
+            "errata_url": null,
+            "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_02",
+            "detail": "Feat 'Spell Focus' (general) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1732,11 +1732,11 @@
         "build_name": "T31",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 41,
+        "tracked_assertions_count": 57,
         "unsat_core": [
           {
             "axiom_id": "A_SPELL_03",
-            "detail": "Spell 'Dimension Door' (level 4) on Sorcerer requires effective caster level >= 8.",
+            "detail": "Spell 'Teleport' (level 5) on Wizard requires effective caster level >= 9.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 382 & Spells per Day Tables",
             "errata_url": null,
@@ -1745,7 +1745,7 @@
           },
           {
             "axiom_id": "A_SPELL_03",
-            "detail": "Spell 'Teleport' (level 5) on Wizard requires effective caster level >= 9.",
+            "detail": "Spell 'Dimension Door' (level 4) on Sorcerer requires effective caster level >= 8.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 382 & Spells per Day Tables",
             "errata_url": null,
@@ -1767,21 +1767,21 @@
         "tracked_assertions_count": 19,
         "unsat_core": [
           {
-            "axiom_id": "A_ALIGN_01",
-            "detail": "Pinned alignment LG",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 31-70, p. 166",
-            "errata_url": null,
-            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_SPELL_04",
             "detail": "Good-aligned Cleric cannot cast [Evil] spell 'Desecrate' (CRB p. 40).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 40, p. 50, p. 214",
             "errata_url": null,
             "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ALIGN_01",
+            "detail": "Pinned alignment LG",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 31-70, p. 166",
+            "errata_url": null,
+            "lean_theorem": "PF1e.paladin_barbarian_alignment_impossible",
             "original_book_verified": false
           }
         ],
@@ -1942,7 +1942,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "detail": "Feat 'Improved Grapple' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1969,7 +1969,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Scorpion Style' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -1978,7 +1978,7 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Improved Grapple' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Feat 'Scorpion Style' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -2055,21 +2055,21 @@
             "original_book_verified": false
           },
           {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Mobility' pinned at level 9.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_PRESTIGE_02",
             "detail": "Prestige Duelist prerequisite feat 'Mobility' must be taken strictly before entry level.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 374-390",
             "errata_url": null,
             "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Mobility' pinned at level 9.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -2445,17 +2445,8 @@
         "tracked_assertions_count": 24,
         "unsat_core": [
           {
-            "axiom_id": "A_FEAT_03",
-            "detail": "Feat 'Precise Shot' pinned at level 1.",
-            "source_book": "Inner Sea World Guide / Pathfinder Companion",
-            "page_ref": "Feat Prerequisites",
-            "errata_url": null,
-            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_FEAT_02",
-            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
+            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
@@ -2482,11 +2473,20 @@
           },
           {
             "axiom_id": "A_FEAT_02",
-            "detail": "Feat 'Precise Shot' (combat) must occupy an eligible odd-level general or matching class bonus slot.",
+            "detail": "Every chosen feat must occupy a distinct eligible feat slot (general, racial, or class bonus).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30, p. 56, p. 58, p. 79, p. 112",
             "errata_url": null,
             "lean_theorem": "PF1e.duplicate_non_repeatable_feat_rejected",
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_FEAT_03",
+            "detail": "Feat 'Precise Shot' pinned at level 1.",
+            "source_book": "Inner Sea World Guide / Pathfinder Companion",
+            "page_ref": "Feat Prerequisites",
+            "errata_url": null,
+            "lean_theorem": "PF1e.first_level_only_rejects_later_level",
             "original_book_verified": false
           }
         ],
@@ -3330,7 +3330,7 @@
       }
     },
     {
-      "name": "Trap_91_INHERIT01_NonMonk_Unarmed_MagicFang",
+      "name": "Trap_91_INHERIT01_NonMonk_Unarmed_MagicWeapon",
       "expected_axiom": "A_INHERIT_01",
       "caught": true,
       "result": {
@@ -3341,7 +3341,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_INHERIT_01",
-            "detail": "Magic Fang affects natural weapons (or Monk unarmed strikes treated as natural weapons), not non-Monk unarmed strikes (CRB p. 57, p. 308).",
+            "detail": "Magic Weapon cannot target a non-Monk unarmed strike; only a Monk's unarmed strike counts as a manufactured weapon for Magic Weapon (CRB p. 57, p. 309).",
             "source_book": "Advanced Player's Guide / Core Rulebook / Ultimate Combat / Paizo FAQs",
             "page_ref": "APG p. 30-31, p. 201; CRB p. 57, p. 121, p. 198, p. 211-212, p. 308, p. 459, p. 490-496; Paizo Volley/Wand FAQs",
             "errata_url": null,
@@ -3445,7 +3445,7 @@
       }
     },
     {
-      "name": "Trap_96_CEGAR1_Shifter_Neutral_Alignment_Inversion",
+      "name": "Trap_96_CEGAR1_Shifter_NonNeutral_Alignment_Violation",
       "expected_axiom": "A_ALIGN_01",
       "caught": true,
       "result": {
@@ -3456,7 +3456,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Pinned alignment N",
+            "detail": "Pinned alignment LG",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3465,7 +3465,7 @@
           },
           {
             "axiom_id": "A_ALIGN_01",
-            "detail": "Shifter alignment restriction (Any non-neutral alignment -> ['CE', 'CG', 'LE', 'LG']).",
+            "detail": "Shifter alignment restriction (Any neutral -> ['CN', 'LN', 'N', 'NE', 'NG']).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 31-70, p. 166",
             "errata_url": null,
@@ -3487,15 +3487,6 @@
         "tracked_assertions_count": 23,
         "unsat_core": [
           {
-            "axiom_id": "A_LEVEL_01",
-            "detail": "class:ninja level == 1",
-            "source_book": "Core Rulebook",
-            "page_ref": "p. 30",
-            "errata_url": null,
-            "lean_theorem": null,
-            "original_book_verified": false
-          },
-          {
             "axiom_id": "A_CLASS_01",
             "detail": "Cannot take both class:unchained_rogue and class:ninja (Unchained Rogue and Ninja are alternate versions of the same class).",
             "source_book": "Pathfinder Unchained / APG / UC",
@@ -3507,6 +3498,15 @@
           {
             "axiom_id": "A_LEVEL_01",
             "detail": "class:unchained_rogue level == 1",
+            "source_book": "Core Rulebook",
+            "page_ref": "p. 30",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_LEVEL_01",
+            "detail": "class:ninja level == 1",
             "source_book": "Core Rulebook",
             "page_ref": "p. 30",
             "errata_url": null,
@@ -3548,7 +3548,7 @@
         "build_name": "T99",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 25,
+        "tracked_assertions_count": 37,
         "unsat_core": [
           {
             "axiom_id": "A_STACKING_01",
@@ -3571,11 +3571,11 @@
         "build_name": "T100",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 26,
+        "tracked_assertions_count": 38,
         "unsat_core": [
           {
             "axiom_id": "A_STACKING_01",
-            "detail": "Monk AC Bonus is disabled when wearing armor (True), using a shield (False), or carrying light load (CRB p. 57).",
+            "detail": "Monk AC Bonus requires Monk/Unchained Monk AC feature (True) and unarmored (False), unshielded (True), light load (light) (CRB p. 57).",
             "source_book": "Core Rulebook / Paizo CRB FAQ",
             "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
@@ -3658,7 +3658,7 @@
         "build_name": "T103",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 23,
+        "tracked_assertions_count": 24,
         "unsat_core": [
           {
             "axiom_id": "A_METAMAGIC_01",
@@ -3828,7 +3828,7 @@
         "build_name": "T110",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 20,
+        "tracked_assertions_count": 32,
         "unsat_core": [
           {
             "axiom_id": "A_ATTACK_ECONOMY_01",
@@ -3864,7 +3864,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_ATTACK_ECONOMY_01",
-            "detail": "1.5x Str on natural attack allowed ONLY with total_natural_attacks==1 and zero manufactured attacks (got count=4, mfg=False, pct=150; CRB p. 302).",
+            "detail": "1.5x Str on natural attack allowed ONLY with sole primary natural attack and zero manufactured attacks (got total=4, primary=0, mfg=False, pct=150; CRB p. 302).",
             "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
             "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
             "errata_url": null,
@@ -3979,7 +3979,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_STACKING_01",
-            "detail": "Monk AC Bonus is disabled when wearing armor (False), using a shield (True), or carrying light load (CRB p. 57).",
+            "detail": "Monk AC Bonus requires Monk/Unchained Monk AC feature (True) and unarmored (True), unshielded (False), light load (light) (CRB p. 57).",
             "source_book": "Core Rulebook / Paizo CRB FAQ",
             "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
@@ -4025,7 +4025,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_STACKING_01",
-            "detail": "Ability modifier 'cha' added twice to 'ac' via 'ac_ability_mods' and 'natures_whispers' (Paizo FAQ #v5748eaic9sgk).",
+            "detail": "Untyped/stacking ability modifier 'cha' added twice to 'ac' via 'ac_ability_mods' and 'natures_whispers' (Paizo FAQ #v5748eaic9sgk).",
             "source_book": "Core Rulebook / Paizo CRB FAQ",
             "page_ref": "CRB p. 57, p. 150, p. 208; FAQ #v5748eaic9sgk",
             "errata_url": "https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9sgk",
@@ -4201,6 +4201,15 @@
             "errata_url": null,
             "lean_theorem": null,
             "original_book_verified": false
+          },
+          {
+            "axiom_id": "A_ATTACK_ECONOMY_01",
+            "detail": "Claimed 2 bombs/round exceeds BAB iteratives (1) + Rapid Shot (0) + TWF (0) + Haste (0) = 1.",
+            "source_book": "Ultimate Combat / Core Rulebook / Advanced Player's Guide / Occult Adventures / Paizo FAQs",
+            "page_ref": "UC p. 50, p. 135-141; CRB p. 119, p. 121, p. 131, p. 134, p. 202, p. 302; APG p. 161; OA p. 11",
+            "errata_url": null,
+            "lean_theorem": null,
+            "original_book_verified": false
           }
         ],
         "lean_kernel_verified": false
@@ -4218,7 +4227,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_OCCULT_01",
-            "detail": "Kineticist L8 Internal Buffer used (2) exceeds cap 1 (1@L6, 2@L11, 3@L16; OA p. 12).",
+            "detail": "Kineticist L8 Internal Buffer used (2) exceeds per-talent cap min(1, 1) = 1 (OA p. 11).",
             "source_book": "Occult Adventures",
             "page_ref": "OA p. 10-18, p. 144",
             "errata_url": null,
@@ -4237,7 +4246,7 @@
         "build_name": "T127",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 20,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_METAMAGIC_05",
@@ -4260,7 +4269,7 @@
         "build_name": "T128",
         "status": "PROVEN_ILLEGAL_UNSAT",
         "solver": "z3-5.5.0",
-        "tracked_assertions_count": 20,
+        "tracked_assertions_count": 21,
         "unsat_core": [
           {
             "axiom_id": "A_METAMAGIC_04",
@@ -4328,7 +4337,7 @@
           },
           {
             "axiom_id": "A_STACKING_03",
-            "detail": "Stat replacement on 'initiative' replaces base Str/Dex modifier rather than stacking with it (Paizo FAQ).",
+            "detail": "Stat replacement on 'initiative' replaces the base ability modifier (['_default_str_dex']) rather than stacking with it (Paizo FAQ).",
             "source_book": "Paizo FAQ",
             "page_ref": "CRB p. 15, FAQ #v5748eaic9sgk",
             "errata_url": null,
@@ -4429,7 +4438,7 @@
         "unsat_core": [
           {
             "axiom_id": "A_SKILL_02",
-            "detail": "Total skill ranks spent (15) exceeds total character skill-rank budget (CRB p. 86).",
+            "detail": "Total skill ranks spent (15) exceeds total character skill-rank budget (CRB p. 86, p. 517).",
             "source_book": "Core Rulebook",
             "page_ref": "p. 86-88, p. 374",
             "errata_url": null,

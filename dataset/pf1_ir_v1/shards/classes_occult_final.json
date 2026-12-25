@@ -71,7 +71,15 @@
       "psychic_phrenic_pool",
       "psychic_phrenic_amplifications",
       "psychic_psychic_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_psychic",
+      "ability": "int",
+      "max_level": 9,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -97,7 +105,7 @@
         "name": "Hypnotic Stare",
         "min_level": 1,
         "activation": "swift",
-        "summary": "As a swift action, impose a –2 penalty on the target's Will saves against mesmerist abilities and increase it to –3 at 8th level.",
+        "summary": "As a swift action, impose a \u20132 penalty on the target's Will saves against mesmerist abilities and increase it to \u20133 at 8th level.",
         "source_origin": "codex_luna",
         "source_book": "Occult Adventures",
         "applicable_errata": "None identified in this compilation; class-specific FAQ incorporated where noted."
@@ -149,7 +157,15 @@
       "mesmerist_mesmerist_tricks",
       "mesmerist_bold_stare",
       "mesmerist_psychic_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_psychic",
+      "ability": "cha",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -234,7 +250,15 @@
       "occultist_focus_powers",
       "occultist_magic_item_skill",
       "occultist_psychic_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_psychic",
+      "ability": "int",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -301,7 +325,15 @@
       "spiritualist_shared_consciousness",
       "spiritualist_etheric_tether",
       "spiritualist_psychic_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_psychic",
+      "ability": "wis",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -386,7 +418,15 @@
       "medium_spirit_surge",
       "medium_influence_taboo",
       "medium_psychic_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_psychic",
+      "ability": "cha",
+      "max_level": 4,
+      "start_level": 4,
+      "caster_level": "level - 3",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
@@ -453,7 +493,19 @@
       "vigilante_vigilante_specialization",
       "vigilante_social_talents",
       "vigilante_vigilante_talents"
-    ]
+    ],
+    "specializations": {
+      "avenger": {
+        "bab_rate": "high",
+        "features": []
+      },
+      "stalker": {
+        "bab_rate": "med",
+        "features": [
+          "hidden_strike"
+        ]
+      }
+    }
   },
   {
     "entity_type": "class",

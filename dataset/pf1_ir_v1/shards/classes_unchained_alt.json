@@ -19,7 +19,14 @@
     },
     "skill_ranks_per_level": 4,
     "alignment_restriction": "Any non-lawful alignment",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "rage_rounds",
+        "formula": "4 + @abilities.con.mod + (@level - 1) * 2",
+        "refresh": "daily",
+        "summary": "Unchained rage rounds per day; Constitution modifier applies once at 1st level."
+      }
+    ],
     "features": [
       {
         "id": "class_feature:unchained_barbarian:rage",
@@ -80,6 +87,60 @@
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the barbarian class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_barbarian:fast_movement",
+        "name": "Fast Movement",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Land speed increases by 10 feet while wearing no armor, light armor, or medium armor and not carrying a heavy load.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_barbarian:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level, cannot be flanked except by a rogue at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_barbarian:greater_rage",
+        "name": "Greater Rage",
+        "min_level": 11,
+        "activation": "passive",
+        "summary": "At 11th level, rage bonuses increase to +3 melee attack, melee damage, and Will saves, and 3 temporary HP per Hit Die.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_barbarian:indomitable_will",
+        "name": "Indomitable Will",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, gain +4 bonus on Will saves against enchantment spells while raging.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_barbarian:tireless_rage",
+        "name": "Tireless Rage",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, no longer becomes fatigued at the end of rage.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_barbarian:mighty_rage",
+        "name": "Mighty Rage",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, rage bonuses increase to +4 melee attack, melee damage, and Will saves, and 4 temporary HP per Hit Die.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
       }
     ],
     "interaction_hooks": [
@@ -111,14 +172,28 @@
     },
     "skill_ranks_per_level": 4,
     "alignment_restriction": "Any lawful alignment",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "ki_points",
+        "formula": "max(1, floor(@level / 2) + @abilities.wis.mod)",
+        "refresh": "daily",
+        "min_level": 3,
+        "summary": "Unchained monk ki pool gained at 3rd level (half monk level + Wisdom modifier)."
+      },
+      {
+        "id": "stunning_fist_uses",
+        "formula": "@level",
+        "refresh": "daily",
+        "summary": "Stunning Fist daily uses equal to unchained monk level."
+      }
+    ],
     "features": [
       {
         "id": "class_feature:unchained_monk:flurry_of_blows",
         "name": "Flurry of Blows",
         "min_level": 1,
         "activation": "full_round",
-        "summary": "Make a flurry at full base attack bonus with no –2 penalty, following the unchained monk progression.",
+        "summary": "Make a flurry at full base attack bonus with no \u20132 penalty, following the unchained monk progression.",
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
@@ -182,6 +257,105 @@
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the monk class. Paizo Unchained Monk FAQ: archetypes for the original monk are not automatically compatible; apply the FAQ compatibility guidance."
+      },
+      {
+        "id": "class_feature:unchained_monk:bonus_feats",
+        "name": "Bonus Feats",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Gain a bonus monk feat at 1st, 2nd, 6th, 10th, 14th, and 18th level without meeting prerequisites.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:evasion",
+        "name": "Evasion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, take no damage on a successful Reflex save against an attack that normally deals half damage.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:fast_movement",
+        "name": "Fast Movement",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "At 3rd level, gain +10 ft enhancement bonus to land speed, increasing by +10 ft every 3 levels (+60 ft at 18th).",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:ki_strike",
+        "name": "Ki Strike",
+        "min_level": 3,
+        "activation": "passive",
+        "summary": "Unarmed attacks count as magic at 3rd, cold iron and silver at 7th, lawful at 10th, and adamantine at 16th while at least 1 ki point remains.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:still_mind",
+        "name": "Still Mind",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, gain +2 bonus on saving throws against enchantment spells and effects.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:purity_of_body",
+        "name": "Purity of Body",
+        "min_level": 5,
+        "activation": "passive",
+        "summary": "At 5th level, gain immunity to all diseases, including supernatural and magical diseases.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:improved_evasion",
+        "name": "Improved Evasion",
+        "min_level": 9,
+        "activation": "passive",
+        "summary": "At 9th level, take no damage on successful Reflex saves and half damage even on failed Reflex saves.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:tongue_of_the_sun_and_moon",
+        "name": "Tongue of the Sun and Moon",
+        "min_level": 13,
+        "activation": "passive",
+        "summary": "At 13th level, speak with any living creature.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:timeless_body",
+        "name": "Timeless Body",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, no longer take ability score penalties for aging and cannot be magically aged.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:flawless_mind",
+        "name": "Flawless Mind",
+        "min_level": 19,
+        "activation": "passive",
+        "summary": "At 19th level, roll twice on any Will saving throw and take the better result.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_monk:perfect_self",
+        "name": "Perfect Self",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, type changes to native outsider and gain DR 10/chaotic.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
       }
     ],
     "interaction_hooks": [
@@ -261,7 +435,7 @@
         "name": "Debilitating Injury",
         "min_level": 4,
         "activation": "triggered",
-        "summary": "When sneak attacking, impose an injury that penalizes the target’s defenses or attacks.",
+        "summary": "When sneak attacking, impose an injury that penalizes the target\u2019s defenses or attacks.",
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
@@ -278,13 +452,67 @@
       },
       {
         "id": "class_feature:unchained_rogue:rogues_edge",
-        "name": "Rogue’s Edge",
+        "name": "Rogue\u2019s Edge",
         "min_level": 5,
         "activation": "passive",
         "summary": "Gain skill unlock benefits for selected skills when required ranks are met.",
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the rogue class. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:unchained_rogue:trapfinding",
+        "name": "Trapfinding",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add half rogue level (minimum +1) to Perception checks to locate traps and Disable Device checks; can disarm magic traps.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_rogue:evasion",
+        "name": "Evasion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "At 2nd level, take no damage on a successful Reflex save against an attack that normally deals half damage.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_rogue:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_rogue:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, cannot be flanked except by a rogue at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_rogue:advanced_talents",
+        "name": "Advanced Talents",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "At 10th level and every 2 levels thereafter, choose an advanced rogue talent in place of a rogue talent.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_rogue:master_strike",
+        "name": "Master Strike",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, sneak attack can slay, paralyze, or put the target to sleep (Fort save).",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
       }
     ],
     "interaction_hooks": [
@@ -317,7 +545,30 @@
     },
     "skill_ranks_per_level": 2,
     "alignment_restriction": "Any alignment",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "spell_slots",
+        "formula": "PU Unchained Summoner table + Charisma bonus slots",
+        "refresh": "daily"
+      },
+      {
+        "id": "summon_monster_uses",
+        "formula": "3 + @abilities.cha.mod",
+        "refresh": "daily"
+      },
+      {
+        "id": "bond_senses_rounds",
+        "formula": "@level",
+        "refresh": "daily",
+        "min_level": 2
+      },
+      {
+        "id": "makers_call_uses",
+        "formula": "1 + floor((@level - 6) / 4)",
+        "refresh": "daily",
+        "min_level": 6
+      }
+    ],
     "features": [
       {
         "id": "class_feature:unchained_summoner:spellcasting",
@@ -354,7 +605,7 @@
         "name": "Life Link",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Bond with the eidolon and transfer hit point loss under the feature’s conditions.",
+        "summary": "Bond with the eidolon and transfer hit point loss under the feature\u2019s conditions.",
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
@@ -371,13 +622,94 @@
       },
       {
         "id": "class_feature:unchained_summoner:makers_call",
-        "name": "Maker’s Call",
+        "name": "Maker\u2019s Call",
         "min_level": 6,
         "activation": "standard",
-        "summary": "Call the eidolon to the summoner’s location, subject to range and use limits.",
+        "summary": "Call the eidolon to the summoner\u2019s location, subject to range and use limits.",
         "source_origin": "codex_luna",
         "source_book": "Pathfinder Unchained",
         "applicable_errata": "Pathfinder Unchained, p. 8: mutually exclusive with the summoner class. Revised list is six-level Charisma spontaneous casting; Haste is 3rd-level."
+      },
+      {
+        "id": "class_feature:unchained_summoner:cantrips",
+        "name": "Cantrips",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Know and cast 0-level unchained summoner spells at will without expending slots.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:bond_senses",
+        "name": "Bond Senses",
+        "min_level": 2,
+        "activation": "standard",
+        "summary": "Share the eidolon's senses as a standard action for 1 round per summoner level per day.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:transposition",
+        "name": "Transposition",
+        "min_level": 8,
+        "activation": "standard",
+        "summary": "Swap locations with the eidolon using a daily use of Maker's Call.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:aspect",
+        "name": "Aspect",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Divert up to 2 evolution points from the eidolon's pool to apply to the summoner.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:greater_shield_ally",
+        "name": "Greater Shield Ally",
+        "min_level": 12,
+        "activation": "passive",
+        "summary": "Allies within the eidolon's reach gain +2 shield AC and +2 circumstance bonus on saves; summoner gains +4.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:life_bond",
+        "name": "Life Bond",
+        "min_level": 14,
+        "activation": "free",
+        "summary": "Transfer excess lethal damage from the summoner to the eidolon to prevent dropping below 1 HP.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:merge_forms",
+        "name": "Merge Forms",
+        "min_level": 16,
+        "activation": "full_round",
+        "summary": "Merge bodies with the eidolon for 1 round per summoner level per day.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:greater_aspect",
+        "name": "Greater Aspect",
+        "min_level": 18,
+        "activation": "passive",
+        "summary": "Divert up to 6 evolution points from the eidolon's pool to apply to the summoner.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
+      },
+      {
+        "id": "class_feature:unchained_summoner:twin_eidolon",
+        "name": "Twin Eidolon",
+        "min_level": 20,
+        "activation": "standard",
+        "summary": "Assume the shape and evolutions of the eidolon for 1 minute per summoner level per day.",
+        "bonuses": [],
+        "source_book": "Pathfinder Unchained"
       }
     ],
     "interaction_hooks": [
@@ -387,16 +719,24 @@
       "unchained_summoner_life_link",
       "unchained_summoner_shield_ally",
       "unchained_summoner_makers_call"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "spontaneous_arcane",
+      "ability": "cha",
+      "max_level": 6,
+      "start_level": 1,
+      "caster_level": "class level",
+      "has_zero_level": true
+    }
   },
   {
     "entity_type": "class",
     "id": "class:antipaladin",
     "name": "Antipaladin",
-    "source_book": "Advanced Player’s Guide",
+    "source_book": "Advanced Player\u2019s Guide",
     "source_origin": "codex_luna",
     "original_book_verified": false,
-    "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified.",
+    "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified.",
     "mutually_exclusive_with": [
       "class:paladin"
     ],
@@ -409,7 +749,21 @@
     },
     "skill_ranks_per_level": 2,
     "alignment_restriction": "Chaotic evil only",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "smite_good_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily",
+        "summary": "Daily uses of smite good."
+      },
+      {
+        "id": "touch_of_corruption_uses",
+        "formula": "floor(@level / 2) + @abilities.cha.mod",
+        "refresh": "daily",
+        "min_level": 2,
+        "summary": "Daily uses of touch of corruption (also fuels channel negative energy at 2 uses per channel)."
+      }
+    ],
     "features": [
       {
         "id": "class_feature:antipaladin:smite_good",
@@ -418,8 +772,8 @@
         "activation": "swift",
         "summary": "Choose a good-aligned target and gain the listed attack and damage benefits against it.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:unholy_resilience",
@@ -428,8 +782,8 @@
         "activation": "passive",
         "summary": "Add Charisma modifier as a bonus on saving throws.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:touch_of_corruption",
@@ -438,8 +792,8 @@
         "activation": "standard",
         "summary": "Use a daily touch to harm living creatures or heal undead; uses scale with level.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:cruelties",
@@ -448,8 +802,8 @@
         "activation": "passive",
         "summary": "Select cruelties that can apply associated conditions when Touch of Corruption damages a target.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:aura_of_cowardice",
@@ -458,8 +812,8 @@
         "activation": "passive",
         "summary": "Project a 10-foot aura that removes fear immunity as clarified by Paizo FAQ and penalizes saves against fear.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:plague_bringer",
@@ -468,8 +822,8 @@
         "activation": "passive",
         "summary": "Gain disease immunity and transmit disease as specified by the class feature.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:fiendish_boon",
@@ -478,8 +832,8 @@
         "activation": "standard",
         "summary": "Call an evil outsider or grant a weapon an evil-aligned enhancement.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
       },
       {
         "id": "class_feature:antipaladin:divine_spellcasting",
@@ -488,8 +842,80 @@
         "activation": "passive",
         "summary": "Prepare and cast divine spells through 4th level from the antipaladin list using Charisma.",
         "source_origin": "codex_luna",
-        "source_book": "Advanced Player’s Guide",
-        "applicable_errata": "Advanced Player’s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+        "source_book": "Advanced Player\u2019s Guide",
+        "applicable_errata": "Advanced Player\u2019s Guide. Paizo Aura of Cowardice FAQ: aura removes fear immunity within 10 feet for fear effects originating from the antipaladin. No other class-specific errata identified."
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_evil",
+        "name": "Aura of Evil",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Radiate a powerful aura of evil with strength equal to antipaladin level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:detect_good",
+        "name": "Detect Good",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use detect good at will as a spell-like ability.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:channel_negative_energy",
+        "name": "Channel Negative Energy",
+        "min_level": 4,
+        "activation": "standard",
+        "summary": "At 4th level, expend two uses of touch of corruption to channel negative energy as a cleric of equal level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_despair",
+        "name": "Aura of Despair",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, enemies within 10 feet take a -2 penalty on all saving throws.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_vengeance",
+        "name": "Aura of Vengeance",
+        "min_level": 11,
+        "activation": "standard",
+        "summary": "At 11th level, expend two uses of smite good to grant allies within 10 feet the benefit of smite good.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_sin",
+        "name": "Aura of Sin",
+        "min_level": 14,
+        "activation": "passive",
+        "summary": "At 14th level, weapons count as evil for overcoming DR and enemies within 10 feet take a -4 penalty on saves against evil spells.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:aura_of_depravity",
+        "name": "Aura of Depravity",
+        "min_level": 17,
+        "activation": "passive",
+        "summary": "At 17th level, gain DR 5/good and enemies within 10 feet take a -4 penalty on saves against compulsion effects.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:antipaladin:unholy_champion",
+        "name": "Unholy Champion",
+        "min_level": 20,
+        "activation": "passive",
+        "summary": "At 20th level, gain DR 10/good, maximize touch of corruption and channel negative energy damage, and banish good outsiders struck by smite good.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       }
     ],
     "interaction_hooks": [
@@ -501,7 +927,15 @@
       "antipaladin_plague_bringer",
       "antipaladin_fiendish_boon",
       "antipaladin_divine_spellcasting"
-    ]
+    ],
+    "spellcasting": {
+      "kind": "prepared_divine",
+      "ability": "cha",
+      "max_level": 4,
+      "start_level": 4,
+      "caster_level": "level - 3",
+      "has_zero_level": false
+    }
   },
   {
     "entity_type": "class",
@@ -523,7 +957,15 @@
     },
     "skill_ranks_per_level": 8,
     "alignment_restriction": "Any alignment",
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "ki_points",
+        "formula": "max(1, floor(@level / 2) + @abilities.cha.mod)",
+        "refresh": "daily",
+        "min_level": 2,
+        "summary": "Charisma-based ki pool gained at 2nd level (half ninja level + Charisma modifier)."
+      }
+    ],
     "features": [
       {
         "id": "class_feature:ninja:poison_use",
@@ -594,6 +1036,33 @@
         "source_origin": "codex_luna",
         "source_book": "Ultimate Combat",
         "applicable_errata": "Ultimate Combat, p. 13: ninja and rogue are mutually exclusive classes. No additional class-specific errata or FAQ identified."
+      },
+      {
+        "id": "class_feature:ninja:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "At 4th level, retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:ninja:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
+        "min_level": 8,
+        "activation": "passive",
+        "summary": "At 8th level, cannot be flanked except by a rogue or ninja at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
+      },
+      {
+        "id": "class_feature:ninja:hidden_master",
+        "name": "Hidden Master",
+        "min_level": 20,
+        "activation": "standard",
+        "summary": "At 20th level, spend 2 ki points to turn invisible as greater invisibility (immune to see invisibility/invisibility purge) and inflict lethal sneak attack strikes.",
+        "bonuses": [],
+        "source_book": "Ultimate Combat"
       }
     ],
     "interaction_hooks": [

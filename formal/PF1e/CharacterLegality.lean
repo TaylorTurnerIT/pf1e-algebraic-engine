@@ -64,6 +64,7 @@ structure ClassLevelEntry where
   isPrestige : Bool := false
   alignmentReq : AlignmentReq := .any
   grantedFeatures : List String := []
+  specialization : String := ""
   deriving Repr, DecidableEq
 
 def resolvedIsPrestige (c : ClassLevelEntry) : Bool :=
@@ -72,9 +73,12 @@ def resolvedIsPrestige (c : ClassLevelEntry) : Bool :=
   | none => c.isPrestige
 
 def resolvedBabRate (c : ClassLevelEntry) : BabRate :=
-  match lookupClassCatalog c.classId with
-  | some cat => cat.babRate
-  | none => c.babRate
+  if asciiLower c.classId == "class:vigilante" && asciiLower c.specialization == "avenger" then
+    .full
+  else
+    match lookupClassCatalog c.classId with
+    | some cat => cat.babRate
+    | none => c.babRate
 
 def resolvedMaxLevel (c : ClassLevelEntry) : Nat :=
   match lookupClassCatalog c.classId with
@@ -725,6 +729,9 @@ structure MetamagicCertClaim where
   castingTimeLegal : Bool := true
   hasNonQuickenMetamagic : Bool := false
   isFullRoundCast : Bool := true
+  hasQuicken : Bool := false
+  isSwiftCast : Bool := false
+  isFervorSelfCast : Bool := false
   deriving Repr, DecidableEq
 
 /-- CHAR-01 + FEAT-04 + CRACK-01/02/08/15 + CEGAR Round-2..9 hardened whole-build certificate
@@ -1029,11 +1036,12 @@ def certSynthesistClaimLegal
   (sc.claimedStandardActionsPerRound ≤ 1)
 
 /-- Round-9/Round-10 hardening (R9-07 #4, R10-07 #2): Certificate-level metamagic slot-level, feat &
-    structural spontaneous full-round casting-time verification. -/
+    structural spontaneous casting-time verification (CRB p. 113 & Quicken Spell FAQ:
+    spontaneous `Quicken + non-Quicken` on standard-action spells casts as a swift action). -/
 def certMetamagicClaimLegal (mc : MetamagicCertClaim) : Bool :=
   mc.hasRequiredFeats &&
   mc.castingTimeLegal &&
-  (!(mc.isSpontaneous && mc.hasNonQuickenMetamagic) || mc.isFullRoundCast) &&
+  (!(mc.isSpontaneous && mc.hasNonQuickenMetamagic) || mc.isFullRoundCast || (mc.hasQuicken && mc.isSwiftCast)) &&
   (mc.effectiveSlot ≥ max mc.baseSpellLevel (mc.baseSpellLevel + mc.metamagicAdjust - mc.reducerTotal)) &&
   (mc.effectiveSlot ≤ mc.maxSpellLevel) &&
   (mc.effectiveSlot ≤ 9)
@@ -2295,6 +2303,22 @@ theorem wave4a_cave_druid_wild_shape_delayed_to_6 :
         requiredFeatures := ["class_feature:druid:wild_shape"]
         traits := [], equippedSlots := [], enchants := [], prestigeEntries := [],
         totalGoldSpent := 0, wblCap := 16000 } = true := by
+  decide
+
+/-- Vigilante Avenger specialization resolves to full BAB while Stalker and default resolve to medium BAB (UI p. 10). -/
+theorem vigilante_avenger_full_bab_vs_stalker_med_bab :
+    let avenger : ClassLevelEntry :=
+      { classId := "class:vigilante", className := "Vigilante", levels := 4, specialization := "Avenger" }
+    let stalker : ClassLevelEntry :=
+      { classId := "class:vigilante", className := "Vigilante", levels := 4, specialization := "stalker" }
+    let baseVig : ClassLevelEntry :=
+      { classId := "class:vigilante", className := "Vigilante", levels := 4 }
+    resolvedBabRate avenger = .full ∧
+    resolvedBabRate stalker = .med ∧
+    resolvedBabRate baseVig = .med ∧
+    derivedNonPrestigeBab [avenger] false = 4 ∧
+    derivedNonPrestigeBab [stalker] false = 3 ∧
+    derivedNonPrestigeBab [baseVig] false = 3 := by
   decide
 
 end PF1e

@@ -631,12 +631,12 @@ def test_z3_a_inherit_01_legal20_and_traps86_95() -> None:
             ),
         ),
         (
-            "Trap_91_INHERIT01_NonMonk_Unarmed_MagicFang",
+            "Trap_91_INHERIT01_NonMonk_Unarmed_MagicWeapon",
             BuildSpec(
                 "T91",
                 5,
                 {"class:fighter": 5},
-                inherited_rule_claim=InheritedRuleClaim(casts_magic_fang_on_unarmed=True, is_monk_unarmed=False),
+                inherited_rule_claim=InheritedRuleClaim(casts_magic_weapon_on_unarmed=True, is_monk_unarmed=False),
             ),
         ),
         (

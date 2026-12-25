@@ -49,36 +49,31 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:eldritch_knight:01",
-        "name": "Level 1 features",
+        "id": "class_feature:eldritch_knight:bonus_feats",
+        "name": "Bonus Combat Feats",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Bonus combat feat; diverse training",
-        "bonuses": []
+        "summary": "Gain a bonus combat feat at 1st, 5th, and 9th level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:eldritch_knight:05",
-        "name": "Level 5 features",
-        "min_level": 5,
+        "id": "class_feature:eldritch_knight:diverse_training",
+        "name": "Diverse Training",
+        "min_level": 1,
         "activation": "passive",
-        "summary": "Bonus combat feat",
-        "bonuses": []
+        "summary": "Add eldritch knight level to any fighter levels for qualifying for feats.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:eldritch_knight:09",
-        "name": "Level 9 features",
-        "min_level": 9,
-        "activation": "passive",
-        "summary": "Bonus combat feat",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:eldritch_knight:10",
-        "name": "Level 10 features",
+        "id": "class_feature:eldritch_knight:spell_critical",
+        "name": "Spell Critical",
         "min_level": 10,
-        "activation": "passive",
-        "summary": "Spell critical",
-        "bonuses": []
+        "activation": "swift",
+        "summary": "Whenever you confirm a critical hit with a weapon, cast a spell as a swift action.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -144,87 +139,74 @@
       "proficiencies": [],
       "special": "Able to cast mage hand."
     },
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "impromptu_sneak_attack_uses",
+        "formula": "1 if @level < 7 else 2",
+        "refresh": "daily",
+        "min_level": 3
+      },
+      {
+        "id": "tricky_spells_uses",
+        "formula": "3 + floor((@level - 5) / 2)",
+        "refresh": "daily",
+        "min_level": 5
+      }
+    ],
     "features": [
       {
-        "id": "class_feature:arcane_trickster:01",
-        "name": "Level 1 features",
+        "id": "class_feature:arcane_trickster:ranged_legerdemain",
+        "name": "Ranged Legerdemain",
         "min_level": 1,
-        "activation": "passive",
-        "summary": "Ranged legerdemain",
-        "bonuses": []
+        "activation": "standard",
+        "summary": "Use Disable Device and Sleight of Hand at a range of 30 feet (+5 DC).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:arcane_trickster:02",
-        "name": "Level 2 features",
+        "id": "class_feature:arcane_trickster:sneak_attack",
+        "name": "Sneak Attack",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Sneak attack +1d6",
-        "bonuses": []
+        "summary": "Sneak attack increases by +1d6 at 2nd level and every 2 levels thereafter (+5d6 at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:arcane_trickster:03",
-        "name": "Level 3 features",
+        "id": "class_feature:arcane_trickster:impromptu_sneak_attack",
+        "name": "Impromptu Sneak Attack",
         "min_level": 3,
-        "activation": "passive",
-        "summary": "Impromptu sneak attack 1/day",
-        "bonuses": []
+        "activation": "free",
+        "summary": "Deny a target its Dexterity bonus to AC against one attack (1/day at 3rd, 2/day at 7th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:arcane_trickster:04",
-        "name": "Level 4 features",
-        "min_level": 4,
-        "activation": "passive",
-        "summary": "Sneak attack +2d6",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:arcane_trickster:05",
-        "name": "Level 5 features",
+        "id": "class_feature:arcane_trickster:tricky_spells",
+        "name": "Tricky Spells",
         "min_level": 5,
-        "activation": "passive",
-        "summary": "Tricky spells 3/day",
-        "bonuses": []
+        "activation": "free",
+        "summary": "Cast a spell without verbal or somatic components as if Still and Silent Spell applied (3/day at 5th, 4/day at 7th, 5/day at 9th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:arcane_trickster:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Sneak attack +3d6",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:arcane_trickster:07",
-        "name": "Level 7 features",
-        "min_level": 7,
-        "activation": "passive",
-        "summary": "Impromptu sneak attack 2/day; tricky spells 4/day",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:arcane_trickster:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Sneak attack +4d6",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:arcane_trickster:09",
-        "name": "Level 9 features",
+        "id": "class_feature:arcane_trickster:invisible_thief",
+        "name": "Invisible Thief",
         "min_level": 9,
-        "activation": "passive",
-        "summary": "Invisible thief; tricky spells 5/day",
-        "bonuses": []
+        "activation": "free",
+        "summary": "Become invisible as greater invisibility as a free action for a number of rounds per day equal to arcane trickster level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:arcane_trickster:10",
-        "name": "Level 10 features",
+        "id": "class_feature:arcane_trickster:surprise_spells",
+        "name": "Surprise Spells",
         "min_level": 10,
         "activation": "passive",
-        "summary": "Sneak attack +5d6; surprise spells",
-        "bonuses": []
+        "summary": "Add sneak attack damage to any spell that deals damage when targets are flat-footed.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -288,84 +270,85 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:dragon_disciple:01",
-        "name": "Level 1 features",
+        "id": "class_feature:dragon_disciple:blood_of_dragons",
+        "name": "Blood of Dragons",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Blood of dragons; natural armor +1",
-        "bonuses": []
+        "summary": "Add dragon disciple levels to sorcerer levels for draconic bloodline powers.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:dragon_disciple:02",
-        "name": "Level 2 features",
+        "id": "class_feature:dragon_disciple:natural_armor_increase",
+        "name": "Natural Armor Increase",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Natural armor increases by +1 at 1st, 4th, and 7th level (+3 total).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:dragon_disciple:ability_boost",
+        "name": "Ability Boost",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Strength +2; bloodline feat; dragon bite",
-        "bonuses": []
+        "summary": "Permanent untyped ability increases: +2 Str at 2nd, +2 Str at 4th, +2 Con at 6th, +2 Int at 8th.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:dragon_disciple:03",
-        "name": "Level 3 features",
+        "id": "class_feature:dragon_disciple:bloodline_feat",
+        "name": "Bloodline Feat",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain a bonus draconic bloodline feat at 2nd, 5th, and 8th level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:dragon_disciple:dragon_bite",
+        "name": "Dragon Bite",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Gain a bite natural attack while draconic claws are active (1d6 + 1.5x Str, plus 1d6 energy at 6th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:dragon_disciple:breath_weapon",
+        "name": "Breath Weapon",
         "min_level": 3,
-        "activation": "passive",
-        "summary": "Breath weapon",
-        "bonuses": []
+        "activation": "standard",
+        "summary": "Gain the draconic bloodline breath weapon (or an additional daily use if already possessed).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:dragon_disciple:04",
-        "name": "Level 4 features",
-        "min_level": 4,
-        "activation": "passive",
-        "summary": "Strength +2; natural armor +1",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:dragon_disciple:05",
-        "name": "Level 5 features",
+        "id": "class_feature:dragon_disciple:blindsense",
+        "name": "Blindsense",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Blindsense 30 ft.; bloodline feat",
-        "bonuses": []
+        "summary": "Gain blindsense 30 feet at 5th level, increasing to 60 feet at 10th level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:dragon_disciple:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Constitution +2",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:dragon_disciple:07",
-        "name": "Level 7 features",
+        "id": "class_feature:dragon_disciple:dragon_form",
+        "name": "Dragon Form",
         "min_level": 7,
-        "activation": "passive",
-        "summary": "Dragon form 1/day; natural armor +1",
-        "bonuses": []
+        "activation": "standard",
+        "summary": "Assume dragon form as form of the dragon I (1/day at 7th) and form of the dragon II (2/day at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:dragon_disciple:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Intelligence +2; bloodline feat",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:dragon_disciple:09",
-        "name": "Level 9 features",
+        "id": "class_feature:dragon_disciple:wings",
+        "name": "Wings",
         "min_level": 9,
         "activation": "passive",
-        "summary": "Wings",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:dragon_disciple:10",
-        "name": "Level 10 features",
-        "min_level": 10,
-        "activation": "passive",
-        "summary": "Blindsense 60 ft.; dragon form 2/day",
-        "bonuses": []
+        "summary": "Grow draconic wings granting a 60-foot fly speed with average maneuverability.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -423,84 +406,121 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:duelist:01",
-        "name": "Level 1 features",
+        "id": "class_feature:duelist:canny_defense",
+        "name": "Canny Defense",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Canny defense; precise strike",
-        "bonuses": []
+        "summary": "While wearing light or no armor and not using a shield, add 1 point of Intelligence bonus per duelist level as a dodge bonus to AC when wielding a light or one-handed piercing weapon.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:02",
-        "name": "Level 2 features",
+        "id": "class_feature:duelist:precise_strike",
+        "name": "Precise Strike",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Add duelist level as precision damage with a light or one-handed piercing melee weapon while the other hand is free.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:duelist:improved_reaction",
+        "name": "Improved Reaction",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Improved reaction +2; parry",
-        "bonuses": []
+        "summary": "Gain +2 bonus on initiative checks at 2nd level, increasing to +4 at 8th level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:03",
-        "name": "Level 3 features",
+        "id": "class_feature:duelist:parry",
+        "name": "Parry",
+        "min_level": 2,
+        "activation": "free",
+        "summary": "Forego a melee attack during a full attack to attempt to parry an opponent's melee attack.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:duelist:enhanced_mobility",
+        "name": "Enhanced Mobility",
         "min_level": 3,
         "activation": "passive",
-        "summary": "Enhanced mobility",
-        "bonuses": []
+        "summary": "Gain +4 dodge bonus to AC against attacks of opportunity caused by movement while wearing light or no armor.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:04",
-        "name": "Level 4 features",
+        "id": "class_feature:duelist:combat_reflexes",
+        "name": "Combat Reflexes",
         "min_level": 4,
         "activation": "passive",
-        "summary": "Combat Reflexes; grace",
-        "bonuses": []
+        "summary": "Gain the benefit of the Combat Reflexes feat when using a light or one-handed piercing weapon.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:05",
-        "name": "Level 5 features",
-        "min_level": 5,
+        "id": "class_feature:duelist:grace",
+        "name": "Grace",
+        "min_level": 4,
         "activation": "passive",
-        "summary": "Riposte",
-        "bonuses": []
+        "summary": "Gain +2 competence bonus on all Reflex saving throws while wearing light or no armor.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:06",
-        "name": "Level 6 features",
+        "id": "class_feature:duelist:riposte",
+        "name": "Riposte",
+        "min_level": 5,
+        "activation": "free",
+        "summary": "Make an attack of opportunity against a creature whose attack you successfully parried.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:duelist:acrobatic_charge",
+        "name": "Acrobatic Charge",
         "min_level": 6,
         "activation": "passive",
-        "summary": "Acrobatic charge",
-        "bonuses": []
+        "summary": "Charge across difficult terrain and obstacles that would normally impede movement.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:07",
-        "name": "Level 7 features",
+        "id": "class_feature:duelist:elaborate_defense",
+        "name": "Elaborate Defense",
         "min_level": 7,
         "activation": "passive",
-        "summary": "Elaborate defense",
-        "bonuses": []
+        "summary": "Gain an additional +1 dodge bonus to AC for every 3 duelist levels when fighting defensively or using total defense.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Improved reaction +4",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:duelist:09",
-        "name": "Level 9 features",
+        "id": "class_feature:duelist:deflect_arrows",
+        "name": "Deflect Arrows",
         "min_level": 9,
         "activation": "passive",
-        "summary": "Deflect Arrows; no retreat",
-        "bonuses": []
+        "summary": "Gain the benefit of the Deflect Arrows feat when using a light or one-handed piercing weapon.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:duelist:10",
-        "name": "Level 10 features",
-        "min_level": 10,
+        "id": "class_feature:duelist:no_retreat",
+        "name": "No Retreat",
+        "min_level": 9,
         "activation": "passive",
-        "summary": "Crippling critical",
-        "bonuses": []
+        "summary": "Enemies adjacent to the duelist provoke attacks of opportunity even when taking the withdraw action.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:duelist:crippling_critical",
+        "name": "Crippling Critical",
+        "min_level": 10,
+        "activation": "free",
+        "summary": "Apply a debilitating effect (speed reduction, ability damage, bleed, or save penalty) on confirmed critical hits.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -570,55 +590,32 @@
       "proficiencies": [],
       "special": ""
     },
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "spell_synthesis_uses",
+        "formula": "1",
+        "refresh": "daily",
+        "min_level": 10
+      }
+    ],
     "features": [
       {
-        "id": "class_feature:mystic_theurge:01",
-        "name": "Level 1 features",
+        "id": "class_feature:mystic_theurge:combined_spells",
+        "name": "Combined Spells",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Combined spells (1st)",
-        "bonuses": []
+        "summary": "Prepare and cast spells from one casting class using spell slots one level higher from the other class (1st at L1, 2nd at L3, 3rd at L5, 4th at L7, 5th at L9).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:mystic_theurge:03",
-        "name": "Level 3 features",
-        "min_level": 3,
-        "activation": "passive",
-        "summary": "Combined spells (2nd)",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:mystic_theurge:05",
-        "name": "Level 5 features",
-        "min_level": 5,
-        "activation": "passive",
-        "summary": "Combined spells (3rd)",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:mystic_theurge:07",
-        "name": "Level 7 features",
-        "min_level": 7,
-        "activation": "passive",
-        "summary": "Combined spells (4th)",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:mystic_theurge:09",
-        "name": "Level 9 features",
-        "min_level": 9,
-        "activation": "passive",
-        "summary": "Combined spells (5th)",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:mystic_theurge:10",
-        "name": "Level 10 features",
+        "id": "class_feature:mystic_theurge:spell_synthesis",
+        "name": "Spell Synthesis",
         "min_level": 10,
-        "activation": "passive",
-        "summary": "Spell synthesis",
-        "bonuses": []
+        "activation": "full_round",
+        "summary": "Once per day cast one arcane spell and one divine spell using a single full-round action.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -671,87 +668,112 @@
       ],
       "special": "Slay a devil with Hit Dice greater than the character's current level; a Hellknight must witness the victory (Inner Sea World Guide p. 279)."
     },
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "smite_chaos_uses",
+        "formula": "1 + floor((@level - 1) / 3)",
+        "refresh": "daily"
+      }
+    ],
     "features": [
       {
-        "id": "class_feature:hellknight:01",
-        "name": "Level 1 features",
+        "id": "class_feature:hellknight:aura_of_law",
+        "name": "Aura of Law",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Order; detect chaos; smite chaos",
-        "bonuses": []
+        "summary": "Radiate a strong aura of law equal to total character level.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:02",
-        "name": "Level 2 features",
+        "id": "class_feature:hellknight:detect_chaos",
+        "name": "Detect Chaos",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "Use detect chaos at will as a spell-like ability.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
+      },
+      {
+        "id": "class_feature:hellknight:order",
+        "name": "Order",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Pledge allegiance to a Hellknight order, determining available disciplines and reckonings.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
+      },
+      {
+        "id": "class_feature:hellknight:smite_chaos",
+        "name": "Smite Chaos",
+        "min_level": 1,
+        "activation": "swift",
+        "summary": "Smite a chaotic target as a swift action (1/day at 1st, +1/day at 4th, 7th, and 10th level).",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
+      },
+      {
+        "id": "class_feature:hellknight:discern_lies",
+        "name": "Discern Lies",
+        "min_level": 2,
+        "activation": "standard",
+        "summary": "Use discern lies as a spell-like ability 3 + Charisma modifier times per day.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
+      },
+      {
+        "id": "class_feature:hellknight:hellknight_armor",
+        "name": "Hellknight Armor",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Discern lies; infernal armor",
-        "bonuses": []
+        "summary": "Reduce armor check penalty and increase maximum Dexterity bonus in Hellknight plate (improves at 5th and 8th).",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:03",
-        "name": "Level 3 features",
+        "id": "class_feature:hellknight:discipline",
+        "name": "Discipline",
         "min_level": 3,
         "activation": "passive",
-        "summary": "Order ability",
-        "bonuses": []
+        "summary": "Gain a Hellknight discipline at 3rd, 6th, and 9th level.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:04",
-        "name": "Level 4 features",
-        "min_level": 4,
+        "id": "class_feature:hellknight:force_of_will",
+        "name": "Force of Will",
+        "min_level": 3,
         "activation": "passive",
-        "summary": "Infernal armor improvement",
-        "bonuses": []
+        "summary": "Gain a +2 bonus on Will saves against a chosen subschool of magic at 3rd, 6th, and 9th level.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:05",
-        "name": "Level 5 features",
-        "min_level": 5,
-        "activation": "passive",
-        "summary": "Order ability",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:hellknight:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Infernal armor improvement",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:hellknight:07",
-        "name": "Level 7 features",
+        "id": "class_feature:hellknight:lawbringer",
+        "name": "Lawbringer",
         "min_level": 7,
         "activation": "passive",
-        "summary": "Order ability",
-        "bonuses": []
+        "summary": "Weapons wielded by the Hellknight count as lawful for overcoming damage reduction.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Infernal armor improvement",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:hellknight:09",
-        "name": "Level 9 features",
+        "id": "class_feature:hellknight:infernal_armor",
+        "name": "Infernal Armor",
         "min_level": 9,
         "activation": "passive",
-        "summary": "Order ability",
-        "bonuses": []
+        "summary": "While wearing Hellknight plate, gain fire resistance 30, acid and cold resistance 10, and see in darkness.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       },
       {
-        "id": "class_feature:hellknight:10",
-        "name": "Level 10 features",
+        "id": "class_feature:hellknight:hells_knight",
+        "name": "Hell's Knight",
         "min_level": 10,
-        "activation": "passive",
-        "summary": "Hell's knight",
-        "bonuses": []
+        "activation": "swift",
+        "summary": "Grant a wielded weapon the axiomatic, flaming burst, or unholy property and gain immunity to fire while in Hellknight plate.",
+        "bonuses": [],
+        "source_book": "Inner Sea World Guide"
       }
     ],
     "interaction_hooks": [
@@ -808,84 +830,139 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:shadowdancer:01",
-        "name": "Level 1 features",
+        "id": "class_feature:shadowdancer:hide_in_plain_sight",
+        "name": "Hide in Plain Sight",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Hide in plain sight",
-        "bonuses": []
+        "summary": "Use Stealth even while being observed as long as within 10 feet of an area of dim light.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:02",
-        "name": "Level 2 features",
+        "id": "class_feature:shadowdancer:darkvision",
+        "name": "Darkvision",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Evasion; darkvision; uncanny dodge",
-        "bonuses": []
+        "summary": "Gain darkvision 60 feet (or increase existing darkvision by 30 feet).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:03",
-        "name": "Level 3 features",
+        "id": "class_feature:shadowdancer:evasion",
+        "name": "Evasion",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Take no damage on a successful Reflex save against an effect that normally deals half damage.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
+        "activation": "passive",
+        "summary": "Retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:rogue_talent",
+        "name": "Rogue Talent",
         "min_level": 3,
         "activation": "passive",
-        "summary": "Rogue talent; shadow illusion; summon shadow",
-        "bonuses": []
+        "summary": "Select a rogue talent at 3rd, 6th, and 9th level.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:04",
-        "name": "Level 4 features",
-        "min_level": 4,
+        "id": "class_feature:shadowdancer:shadow_illusion",
+        "name": "Shadow Illusion",
+        "min_level": 3,
+        "activation": "standard",
+        "summary": "Cast silent image as a spell-like ability once per day per 2 shadowdancer levels.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:summon_shadow",
+        "name": "Summon Shadow",
+        "min_level": 3,
         "activation": "passive",
-        "summary": "Shadow call; shadow jump 40 ft.",
-        "bonuses": []
+        "summary": "Summon an incorporeal shadow companion that cannot create spawn.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:05",
-        "name": "Level 5 features",
+        "id": "class_feature:shadowdancer:shadow_call",
+        "name": "Shadow Call",
+        "min_level": 4,
+        "activation": "standard",
+        "summary": "Cast shadow conjuration as a spell-like ability (1/day at 4th, 2/day at 6th, 3/day at 8th, 4/day at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:shadow_jump",
+        "name": "Shadow Jump",
+        "min_level": 4,
+        "activation": "move",
+        "summary": "Teleport between shadows as dimension door (40 ft/day at 4th, 80 ft at 6th, 160 ft at 8th, 320 ft at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:defensive_roll",
+        "name": "Defensive Roll",
+        "min_level": 5,
+        "activation": "immediate",
+        "summary": "Once per day roll Reflex save to halve damage from a lethal blow.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Defensive roll; improved uncanny dodge",
-        "bonuses": []
+        "summary": "Cannot be flanked except by a rogue at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Rogue talent; shadow jump 80 ft.",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:shadowdancer:07",
-        "name": "Level 7 features",
+        "id": "class_feature:shadowdancer:slippery_mind",
+        "name": "Slippery Mind",
         "min_level": 7,
         "activation": "passive",
-        "summary": "Slippery mind",
-        "bonuses": []
+        "summary": "Attempt a second saving throw one round later after failing a save against an enchantment effect.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:08",
-        "name": "Level 8 features",
+        "id": "class_feature:shadowdancer:shadow_power",
+        "name": "Shadow Power",
         "min_level": 8,
-        "activation": "passive",
-        "summary": "Shadow jump 160 ft.; shadow power",
-        "bonuses": []
+        "activation": "standard",
+        "summary": "Cast shadow evocation as a spell-like ability (1/day at 8th, 2/day at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:shadowdancer:09",
-        "name": "Level 9 features",
-        "min_level": 9,
-        "activation": "passive",
-        "summary": "Rogue talent",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:shadowdancer:10",
-        "name": "Level 10 features",
+        "id": "class_feature:shadowdancer:improved_evasion",
+        "name": "Improved Evasion",
         "min_level": 10,
         "activation": "passive",
-        "summary": "Improved evasion; shadow jump 320 ft.; shadow master",
-        "bonuses": []
+        "summary": "Take no damage on successful Reflex saves and half damage even on failed Reflex saves.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:shadowdancer:shadow_master",
+        "name": "Shadow Master",
+        "min_level": 10,
+        "activation": "passive",
+        "summary": "Gain DR 10/\u2014 and +2 luck bonus on saves while in dim light; critical hits can blind targets.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -939,87 +1016,76 @@
       ],
       "special": ""
     },
-    "resource_pools": [],
+    "resource_pools": [
+      {
+        "id": "defensive_stance_rounds",
+        "formula": "4 + @abilities.con.mod + (@level - 1) * 2",
+        "refresh": "daily"
+      }
+    ],
     "features": [
       {
-        "id": "class_feature:stalwart_defender:01",
-        "name": "Level 1 features",
+        "id": "class_feature:stalwart_defender:ac_bonus",
+        "name": "AC Bonus",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Defensive stance; AC bonus +1",
-        "bonuses": []
+        "summary": "Gain a dodge bonus to AC (+1 at 1st, +2 at 4th, +3 at 7th, +4 at 10th level).",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:stalwart_defender:02",
-        "name": "Level 2 features",
+        "id": "class_feature:stalwart_defender:defensive_stance",
+        "name": "Defensive Stance",
+        "min_level": 1,
+        "activation": "free",
+        "summary": "Enter a defensive stance as a free action (+2 dodge AC, +4 Str, +4 Con, +2 Will; cannot willingly move; 4 + Con mod + 2/level rounds/day).",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
+      },
+      {
+        "id": "class_feature:stalwart_defender:defensive_power",
+        "name": "Defensive Power",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Defensive power; AC bonus +1",
-        "bonuses": []
+        "summary": "Select a defensive power at 2nd, 4th, 6th, 8th, and 10th level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:stalwart_defender:03",
-        "name": "Level 3 features",
+        "id": "class_feature:stalwart_defender:uncanny_dodge",
+        "name": "Uncanny Dodge",
         "min_level": 3,
         "activation": "passive",
-        "summary": "Uncanny dodge; AC bonus +1",
-        "bonuses": []
+        "summary": "Retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:stalwart_defender:04",
-        "name": "Level 4 features",
-        "min_level": 4,
-        "activation": "passive",
-        "summary": "Defensive power; AC bonus +2",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:stalwart_defender:05",
-        "name": "Level 5 features",
+        "id": "class_feature:stalwart_defender:damage_reduction",
+        "name": "Damage Reduction",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Damage reduction 1/—; AC bonus +2",
-        "bonuses": []
+        "summary": "Gain DR 1/\u2014 at 5th level, DR 3/\u2014 at 7th level, and DR 5/\u2014 at 10th level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:stalwart_defender:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Defensive power; AC bonus +2",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:stalwart_defender:07",
-        "name": "Level 7 features",
+        "id": "class_feature:stalwart_defender:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
         "min_level": 7,
         "activation": "passive",
-        "summary": "Damage reduction 3/—; improved uncanny dodge; AC bonus +3",
-        "bonuses": []
+        "summary": "Cannot be flanked except by a rogue at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:stalwart_defender:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Defensive power; AC bonus +3",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:stalwart_defender:09",
-        "name": "Level 9 features",
+        "id": "class_feature:stalwart_defender:mobile_defense",
+        "name": "Mobile Defense",
         "min_level": 9,
         "activation": "passive",
-        "summary": "Mobile defense; AC bonus +3",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:stalwart_defender:10",
-        "name": "Level 10 features",
-        "min_level": 10,
-        "activation": "passive",
-        "summary": "Damage reduction 5/—; defensive power; last word; AC bonus +4",
-        "bonuses": []
+        "summary": "Take a 5-foot step each round without ending defensive stance.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       }
     ],
     "interaction_hooks": [
@@ -1072,84 +1138,112 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:assassin:01",
-        "name": "Level 1 features",
+        "id": "class_feature:assassin:sneak_attack",
+        "name": "Sneak Attack",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Sneak attack +1d6; death attack; poison use",
-        "bonuses": []
+        "summary": "Sneak attack increases by +1d6 at 1st level and every odd level thereafter (+5d6 at 9th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:02",
-        "name": "Level 2 features",
+        "id": "class_feature:assassin:death_attack",
+        "name": "Death Attack",
+        "min_level": 1,
+        "activation": "standard",
+        "summary": "After studying a victim for 3 rounds, a melee sneak attack can slay or paralyze (Fort DC 10 + assassin level + Int mod).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:assassin:poison_use",
+        "name": "Poison Use",
+        "min_level": 1,
+        "activation": "passive",
+        "summary": "Never risk accidentally poisoning yourself when applying poison to a weapon.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:assassin:save_bonus_against_poison",
+        "name": "Save Bonus against Poison",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Poison save bonus +1; uncanny dodge",
-        "bonuses": []
+        "summary": "Gain +1 saving throw bonus against poison at 2nd level, increasing by +1 every 2 levels (+5 at 10th).",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:03",
-        "name": "Level 3 features",
-        "min_level": 3,
+        "id": "class_feature:assassin:uncanny_dodge",
+        "name": "Uncanny Dodge",
+        "min_level": 2,
         "activation": "passive",
-        "summary": "Sneak attack +2d6",
-        "bonuses": []
+        "summary": "Retain Dexterity bonus to AC when flat-footed or attacked by an invisible attacker.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:04",
-        "name": "Level 4 features",
+        "id": "class_feature:assassin:hidden_weapons",
+        "name": "Hidden Weapons",
         "min_level": 4,
         "activation": "passive",
-        "summary": "Poison save bonus +2; hidden weapons; true death",
-        "bonuses": []
+        "summary": "Add assassin level to Sleight of Hand checks to conceal a weapon and draw concealed weapons as a move action.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:05",
-        "name": "Level 5 features",
+        "id": "class_feature:assassin:true_death",
+        "name": "True Death",
+        "min_level": 4,
+        "activation": "passive",
+        "summary": "Creatures slain by death attack require a caster level check (DC 15 + assassin level) to restore to life.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
+      },
+      {
+        "id": "class_feature:assassin:improved_uncanny_dodge",
+        "name": "Improved Uncanny Dodge",
         "min_level": 5,
         "activation": "passive",
-        "summary": "Improved uncanny dodge; sneak attack +3d6",
-        "bonuses": []
+        "summary": "Cannot be flanked except by a rogue at least 4 levels higher.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:06",
-        "name": "Level 6 features",
+        "id": "class_feature:assassin:quiet_death",
+        "name": "Quiet Death",
         "min_level": 6,
         "activation": "passive",
-        "summary": "Poison save bonus +3; quiet death",
-        "bonuses": []
+        "summary": "Slay a target with death attack so quietly that nearby creatures take a Perception penalty to notice.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:07",
-        "name": "Level 7 features",
-        "min_level": 7,
-        "activation": "passive",
-        "summary": "Sneak attack +4d6",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:assassin:08",
-        "name": "Level 8 features",
+        "id": "class_feature:assassin:hide_in_plain_sight",
+        "name": "Hide in Plain Sight",
         "min_level": 8,
         "activation": "passive",
-        "summary": "Poison save bonus +4; hide in plain sight",
-        "bonuses": []
+        "summary": "Use Stealth even while being observed, as long as within 10 feet of dim light.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:09",
-        "name": "Level 9 features",
+        "id": "class_feature:assassin:swift_death",
+        "name": "Swift Death",
         "min_level": 9,
-        "activation": "passive",
-        "summary": "Sneak attack +5d6; swift death",
-        "bonuses": []
+        "activation": "standard",
+        "summary": "Once per day make a death attack without studying the target first.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       },
       {
-        "id": "class_feature:assassin:10",
-        "name": "Level 10 features",
+        "id": "class_feature:assassin:angel_of_death",
+        "name": "Angel of Death",
         "min_level": 10,
         "activation": "passive",
-        "summary": "Poison save bonus +5; angel of death",
-        "bonuses": []
+        "summary": "Once per day cause a creature slain by death attack to crumble to dust, preventing raise dead.",
+        "bonuses": [],
+        "source_book": "Core Rulebook"
       }
     ],
     "interaction_hooks": [
@@ -1203,84 +1297,40 @@
     "resource_pools": [],
     "features": [
       {
-        "id": "class_feature:horizon_walker:01",
-        "name": "Level 1 features",
+        "id": "class_feature:horizon_walker:favored_terrain",
+        "name": "Favored Terrain",
         "min_level": 1,
         "activation": "passive",
-        "summary": "Favored terrain",
-        "bonuses": []
+        "summary": "Gain a favored terrain bonus at 1st, 2nd, 4th, 5th, 7th, and 8th level (stacks with ranger favored terrain).",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:horizon_walker:02",
-        "name": "Level 2 features",
+        "id": "class_feature:horizon_walker:terrain_mastery",
+        "name": "Terrain Mastery",
         "min_level": 2,
         "activation": "passive",
-        "summary": "Favored terrain; terrain mastery",
-        "bonuses": []
+        "summary": "Select a favored terrain for mastery bonuses at 2nd, 4th, 6th, and 8th level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:horizon_walker:03",
-        "name": "Level 3 features",
+        "id": "class_feature:horizon_walker:terrain_dominance",
+        "name": "Terrain Dominance",
         "min_level": 3,
         "activation": "passive",
-        "summary": "Terrain dominance",
-        "bonuses": []
+        "summary": "Gain terrain dominance abilities and favored-enemy-like bonuses against native creatures at 3rd, 6th, and 9th level.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       },
       {
-        "id": "class_feature:horizon_walker:04",
-        "name": "Level 4 features",
-        "min_level": 4,
-        "activation": "passive",
-        "summary": "Favored terrain; terrain mastery",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:05",
-        "name": "Level 5 features",
-        "min_level": 5,
-        "activation": "passive",
-        "summary": "Favored terrain",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:06",
-        "name": "Level 6 features",
-        "min_level": 6,
-        "activation": "passive",
-        "summary": "Terrain dominance; terrain mastery",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:07",
-        "name": "Level 7 features",
-        "min_level": 7,
-        "activation": "passive",
-        "summary": "Favored terrain",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:08",
-        "name": "Level 8 features",
-        "min_level": 8,
-        "activation": "passive",
-        "summary": "Favored terrain; terrain mastery",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:09",
-        "name": "Level 9 features",
-        "min_level": 9,
-        "activation": "passive",
-        "summary": "Terrain dominance",
-        "bonuses": []
-      },
-      {
-        "id": "class_feature:horizon_walker:10",
-        "name": "Level 10 features",
+        "id": "class_feature:horizon_walker:master_of_all_lands",
+        "name": "Master of All Lands",
         "min_level": 10,
         "activation": "passive",
-        "summary": "Favored terrain; master of all lands",
-        "bonuses": []
+        "summary": "Treat all terrains as favored terrain (+2) and gain immunity to exhaustion, fatigue, and nauseated conditions.",
+        "bonuses": [],
+        "source_book": "Advanced Player's Guide"
       }
     ],
     "interaction_hooks": [

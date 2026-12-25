@@ -15,3 +15,4 @@ import PF1e.Tier4Systems
 import PF1e.Tier5Unified
 import PF1e.InheritedRules
 import PF1e.CegarHardening
+import PF1e.OverlapLaws
