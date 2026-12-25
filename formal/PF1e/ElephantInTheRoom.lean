@@ -57,9 +57,11 @@ def eitrFeatAliases (fid : String) : List String :=
   | "feat:dodge" =>
       ["feat:dodge", "feat:mobility"]
   | "feat:deft_maneuvers" =>
-      ["feat:deft_maneuvers", "feat:improved_disarm", "feat:improved_trip", "feat:improved_feint", "feat:combat_expertise"]
+      ["feat:deft_maneuvers", "feat:improved_disarm", "feat:improved_trip", "feat:improved_feint",
+       "feat:improved_dirty_trick", "feat:improved_reposition", "feat:improved_steal", "feat:combat_expertise"]
   | "feat:powerful_maneuvers" =>
-      ["feat:powerful_maneuvers", "feat:improved_bull_rush", "feat:improved_overrun", "feat:improved_sunder", "feat:power_attack"]
+      ["feat:powerful_maneuvers", "feat:improved_bull_rush", "feat:improved_overrun", "feat:improved_sunder",
+       "feat:improved_drag", "feat:power_attack"]
   | "feat:unarmed_combatant" =>
       ["feat:unarmed_combatant", "feat:improved_unarmed_strike", "feat:improved_grapple"]
   | "feat:greater_two_weapon_fighting" =>
@@ -258,10 +260,14 @@ theorem eitr_deft_and_powerful_maneuvers_satisfy_improved_chains :
     "feat:improved_disarm" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
     "feat:improved_trip" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
     "feat:improved_feint" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
+    "feat:improved_dirty_trick" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
+    "feat:improved_reposition" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
+    "feat:improved_steal" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
     "feat:combat_expertise" ∈ eitrFeatAliases "feat:deft_maneuvers" ∧
     "feat:improved_bull_rush" ∈ eitrFeatAliases "feat:powerful_maneuvers" ∧
     "feat:improved_overrun" ∈ eitrFeatAliases "feat:powerful_maneuvers" ∧
     "feat:improved_sunder" ∈ eitrFeatAliases "feat:powerful_maneuvers" ∧
+    "feat:improved_drag" ∈ eitrFeatAliases "feat:powerful_maneuvers" ∧
     "feat:power_attack" ∈ eitrFeatAliases "feat:powerful_maneuvers" := by
   decide
 

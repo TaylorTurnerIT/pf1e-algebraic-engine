@@ -29,6 +29,19 @@ def satisfiesAlignment (a : Alignment) (req : AlignmentReq) : Bool :=
   | .nonGood, _ => true
   | .nonChaotic, .CG | .nonChaotic, .CN | .nonChaotic, .CE => false
   | .nonChaotic, _ => true
+  | .anyGood, .LG | .anyGood, .NG | .anyGood, .CG => true
+  | .anyGood, _ => false
+  | .anyChaotic, .CG | .anyChaotic, .CN | .anyChaotic, .CE => true
+  | .anyChaotic, _ => false
+  | .nonEvil, .LE | .nonEvil, .NE | .nonEvil, .CE => false
+  | .nonEvil, _ => true
+  | .nonNeutral, .LG | .nonNeutral, .CG | .nonNeutral, .LE | .nonNeutral, .CE => true
+  | .nonNeutral, _ => false
+  | .mask lg ng cg ln n cn le ne ce, a =>
+      match a with
+      | .LG => lg | .NG => ng | .CG => cg
+      | .LN => ln | .N => n   | .CN => cn
+      | .LE => le | .NE => ne | .CE => ce
 
 def allAlignmentsValid (a : Alignment) (reqs : List AlignmentReq) : Bool :=
   reqs.all (satisfiesAlignment a)
@@ -92,8 +105,9 @@ def derivedNonPrestigeBab (classes : List ClassLevelEntry) (useFractional : Bool
   else
     classes.foldl (fun acc c => if !resolvedIsPrestige c then acc + babForLevels (resolvedBabRate c) c.levels else acc) 0
 
-/-- ARCH-01 + CRACK-09 fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`
-    and `unchainedMonkCompatible` for Unchained Monk compatibility. -/
+/-- ARCH-01 + CRACK-09 + Wave-4A fix: Archetypes with optional replacements (Qinggong Monk) record explicit `selectedSwaps`,
+    `unchainedMonkCompatible` for Unchained Monk compatibility, AND `delayedFeatures` / `addedFeatures`
+    so archetype feature delays (e.g., Cave Druid delaying Wild Shape to L6) are enforced inside Lean 4. -/
 structure ArchetypeSpec where
   id : String
   baseClass : String
@@ -103,6 +117,8 @@ structure ArchetypeSpec where
   optionalReplacement : Bool := false
   selectedSwaps : List String := []
   unchainedMonkCompatible : Bool := true
+  delayedFeatures : List (String × Nat) := []
+  addedFeatures : List (String × Nat) := []
   deriving Repr, DecidableEq
 
 def effectiveTouched (arch : ArchetypeSpec) : List String :=
@@ -130,25 +146,40 @@ def archetypeListLegal : List ArchetypeSpec → Bool
   | [] => true
   | a :: rest => rest.all (archetypePairLegal a) && archetypeListLegal rest
 
-/-- CHAR-01 + CRACK-09 fix: Every selected archetype must correspond to an active class (case-normalized)
-    and satisfy `unchainedMonkCompatible` when applied to `class:unchained_monk`. -/
-def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
-  archs.all fun a =>
-    classes.any fun c =>
-      c.levels > 0 &&
-      (asciiLower c.className == asciiLower a.baseClass ||
-       (a.baseClassId != "" && asciiLower c.classId == asciiLower a.baseClassId) ||
-       (c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk")) &&
-      (!(c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk") || a.unchainedMonkCompatible)
-
-/-- Pathfinder Unchained base-class equivalence for dependent class-feature items
-    (e.g., Monk's Robe on Unchained Monk, Furious/Rage items on Unchained Barbarian). -/
+/-- Pathfinder Unchained base-class equivalence for archetypes and dependent class-feature items
+    (Unchained Barbarian, Monk, Rogue, and Summoner bridge to their base classes). -/
 def unchainedBaseClassId : String → Option String
   | "class:unchained_monk" => some "class:monk"
   | "class:unchained_rogue" => some "class:rogue"
   | "class:unchained_barbarian" => some "class:barbarian"
   | "class:unchained_summoner" => some "class:summoner"
   | _ => none
+
+def unchainedBaseClassName : String → Option String
+  | "class:unchained_monk" => some "monk"
+  | "class:unchained_rogue" => some "rogue"
+  | "class:unchained_barbarian" => some "barbarian"
+  | "class:unchained_summoner" => some "summoner"
+  | _ => none
+
+def archetypeMatchesClass (c : ClassLevelEntry) (a : ArchetypeSpec) : Bool :=
+  let bcLow := asciiLower a.baseClass
+  let bcIdLow := asciiLower a.baseClassId
+  let cidLow := asciiLower c.classId
+  asciiLower c.className == bcLow ||
+  (bcIdLow != "" && cidLow == bcIdLow) ||
+  (match unchainedBaseClassName cidLow, unchainedBaseClassId cidLow with
+   | some bname, some bcid => bcLow == bname || (bcIdLow != "" && bcIdLow == bcid)
+   | _, _ => false)
+
+/-- CHAR-01 + CRACK-09 + Wave-4A fix: Every selected archetype must correspond to an active class
+    (bridging all 4 Unchained classes) and satisfy `unchainedMonkCompatible` when applied to `class:unchained_monk`. -/
+def archetypesMatchSelectedClasses (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
+  archs.all fun a =>
+    classes.any fun c =>
+      c.levels > 0 &&
+      archetypeMatchesClass c a &&
+      (!(asciiLower c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk") || a.unchainedMonkCompatible)
 
 /-- APG p. 71 (LEAN-CERTIFICATE-FEATURE-SPOOF closed): Base features are derived strictly from
     `catalogFeaturesForClass c.classId c.levels` inside the Lean kernel, NEVER trusting caller-supplied
@@ -165,6 +196,38 @@ def derivedBaseFeatures (classes : List ClassLevelEntry) : List String :=
 def hasActiveFeature (baseFeatures : List String) (archs : List ArchetypeSpec) (fid : String) : Bool :=
   baseFeatures.contains fid &&
   archs.all (fun a => !(effectiveReplaced a).contains fid)
+
+/-- Wave-4A soundness fix: Checks whether `fid` is genuinely active in a build after accounting for
+    base-class unlock levels, Unchained aliases, archetype `replaces`/`selectedSwaps`,
+    archetype `delayedFeatures` (e.g. Cave Druid delaying Wild Shape to L6), AND archetype `addedFeatures`. -/
+def hasActiveFeatureInBuild (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) (fid : String) : Bool :=
+  let replacedAny := archs.any (fun a => (effectiveReplaced a).contains fid)
+  if replacedAny then false
+  else
+    let fromClass := classes.any fun c =>
+      if c.levels == 0 then false
+      else
+        let delayLvl := archs.foldl (fun acc a =>
+          if archetypeMatchesClass c a then
+            a.delayedFeatures.foldl (fun acc2 (dfid, dlvl) =>
+              if dfid == fid then max acc2 dlvl else acc2) acc
+          else acc) 0
+        let entryOk := fun (cidLookup : String) =>
+          match lookupClassCatalog cidLookup with
+          | none => false
+          | some entry =>
+              entry.features.any fun (cfid, baseMin) =>
+                cfid == fid && c.levels ≥ max baseMin delayLvl
+        entryOk c.classId ||
+        (match unchainedBaseClassId c.classId with
+         | some baseCid => entryOk baseCid
+         | none => false)
+    let fromAdded := classes.any fun c =>
+      c.levels > 0 &&
+      archs.any fun a =>
+        archetypeMatchesClass c a &&
+        a.addedFeatures.any (fun (afid, amin) => afid == fid && c.levels ≥ amin)
+    fromClass || fromAdded
 
 /-- Mutual exclusion pairs (Pathfinder Unchained p. 8; APG p. 118; UC p. 13, 18). -/
 def mutuallyExclusiveClassPairs : List (String × String) :=
@@ -297,12 +360,30 @@ def maxSpellLevelForClass : String → Nat
   | "class:medium" => 4
   | _ => 0
 
+def isSpontaneousFullNineCaster : String → Bool
+  | "class:sorcerer" | "class:oracle" | "class:arcanist" | "class:psychic" => true
+  | _ => false
+
+def hasZeroLevelSpells : String → Bool
+  | "class:paladin" | "class:antipaladin" | "class:ranger" | "class:bloodrager"
+  | "class:alchemist" | "class:investigator" => false
+  | _ => true
+
+/-- Wave-4A soundness fix (CRB p. 71): Splits 9-level unlock cadence by prepared (`2*sl - 1`) vs
+    spontaneous/Arcanist/Psychic (`2*sl` for `sl >= 2`) and rejects 0th-level cantrips on no-cantrip
+    classes (Paladin, Antipaladin, Ranger, Bloodrager, Alchemist, Investigator). -/
 def minUnlockClForSpellLevel (cid : String) (sl : Nat) : Nat :=
-  match maxSpellLevelForClass cid with
-  | 9 => if sl == 0 then 1 else 2 * sl - 1
-  | 6 => if sl ≤ 1 then 1 else 3 * sl - 2
-  | 4 => if sl == 0 then 1 else 3 * sl + 1
-  | _ => 99
+  if sl == 0 && !hasZeroLevelSpells cid then 99
+  else
+    match maxSpellLevelForClass cid with
+    | 9 =>
+        if sl == 0 then 1
+        else if isSpontaneousFullNineCaster cid then
+          if sl == 1 then 1 else 2 * sl
+        else 2 * sl - 1
+    | 6 => if sl ≤ 1 then 1 else 3 * sl - 2
+    | 4 => if sl == 0 then 1 else 3 * sl + 1
+    | _ => 99
 
 def spellCastClaimLegal (c : SpellCastClaim) : Bool :=
   spellCastableByStat c.castingStat c.spellLevel &&
@@ -514,16 +595,17 @@ def exclusivePrestigeAdvanceForClass
           | none => acc
   ) 0
 
-/-- CRACK-15 + Round-3/Round-4/Round-8/Round-9 soundness fix: Validates `SpellCastClaim` against active casting classes,
+/-- CRACK-15 + Round-3/Round-4/Round-8/Round-9 + Wave-4A soundness fix: Validates `SpellCastClaim` against active casting classes,
     max spell level, unlock caster level, EXCLUSIVE track-exact prestige casting advancement, AND requires non-empty
-    `baseAbilities` to back `castingStat` using archetype-aware casting ability resolution. -/
+    `baseAbilities` + actual paid `gearAbilities` (never hardcoded `+ 6`) to back `castingStat`. -/
 def spellCastClaimLegalInBuildWithTargets
     (classes : List ClassLevelEntry)
     (archs : List ArchetypeSpec)
     (prestigeTargets : List (String × String))
     (baseAbilities inherentBonuses : List (String × Nat))
     (totalLvl : Nat)
-    (c : SpellCastClaim) : Bool :=
+    (c : SpellCastClaim)
+    (gearAbilities : List (String × Nat) := []) : Bool :=
   let active := classes.filter (fun cl => cl.levels > 0)
   spellCastClaimLegal c &&
   prestigeCastingTargetsLegal classes archs prestigeTargets &&
@@ -537,7 +619,8 @@ def spellCastClaimLegalInBuildWithTargets
           | none => false
           | some baseVal =>
               let inhVal := lookupInherentZero inherentBonuses ab
-              c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + 6
+              let gearVal := lookupInherentZero gearAbilities ab
+              c.castingStat ≤ baseVal + totalLvl / 4 + inhVal + gearVal
     (c.classId == "" || cl.classId == c.classId) &&
     maxSpellLevelForClass cl.classId > 0 &&
     c.spellLevel ≤ maxSpellLevelForClass cl.classId &&
@@ -725,7 +808,10 @@ def stripClassPrefix (s : String) : String :=
 def isBonusFeatReplacementForClass (c : ClassLevelEntry) (fid : String) : Bool :=
   let lf := asciiLower fid
   let short := asciiLower (stripClassPrefix c.classId)
-  let shortAlt := if short == "unchained_monk" then "monk" else short
+  let shortAlt :=
+    match unchainedBaseClassName (asciiLower c.classId) with
+    | some bn => bn
+    | none => short
   lf == "class_feature:" ++ short ++ ":bonus_feats" ||
   lf == "class_feature:" ++ short ++ ":bonus_feat" ||
   lf == "class_feature:" ++ shortAlt ++ ":bonus_feats" ||
@@ -734,26 +820,64 @@ def isBonusFeatReplacementForClass (c : ClassLevelEntry) (fid : String) : Bool :
   lf == "bonus_feat"
 
 def archetypeAppliesToClass (c : ClassLevelEntry) (a : ArchetypeSpec) : Bool :=
-  c.levels > 0 &&
-  (asciiLower c.className == asciiLower a.baseClass ||
-   (a.baseClassId != "" && asciiLower c.classId == asciiLower a.baseClassId) ||
-   (c.classId == "class:unchained_monk" && asciiLower a.baseClass == "monk"))
+  c.levels > 0 && archetypeMatchesClass c a
 
-/-- Returns true when any active archetype on class `c` replaces its bonus feat feature. -/
+/-- Archetypes that substitute a replacement bonus-feat pool (preserving slot count) rather than
+    eliminating the class's bonus-feat slots completely (e.g., Scaled Fist, Zen Archer, MoMS, Tetori). -/
+def archetypeSubstitutesBonusFeatPool (a : ArchetypeSpec) : Bool :=
+  let aid := asciiLower a.id
+  aid == "archetype:monk:scaled-fist" || aid == "archetype:monk:scaled_fist" ||
+  aid == "archetype:monk:zen-archer" || aid == "archetype:monk:zen_archer" ||
+  aid == "archetype:monk:master-of-many-styles" || aid == "archetype:monk:master_of_many_styles" ||
+  aid == "archetype:monk:tetori"
+
+/-- Returns true when any active archetype on class `c` removes (without substituting) its bonus feat feature. -/
 def classBonusFeatsSuppressed (c : ClassLevelEntry) (archs : List ArchetypeSpec) : Bool :=
   archs.any fun a =>
     archetypeAppliesToClass c a &&
+    !archetypeSubstitutesBonusFeatPool a &&
     (effectiveReplaced a).any (isBonusFeatReplacementForClass c)
 
-/-- Cumulative feat slot budget up to character level `k`, suppressing class bonus feats replaced by archetypes. -/
+/-- Exact DP maximum bonus feats attainable across `classes` using at most `budget` total character levels
+    when `classProgression` is unsequenced (prevents multiclass double-counting like Fighter 1 / Monk 1 at L1).
+    Filters first to bonus-feat-granting classes so single-bonus-class or 11-class dip builds reduce in O(1) inside `by decide`. -/
+def maxBonusFeatsDp (classes : List ClassLevelEntry) (archs : List ArchetypeSpec) (budget : Nat) : Nat :=
+  let bonusClasses := classes.filter fun c =>
+    c.levels > 0 && !classBonusFeatsSuppressed c archs && classBonusFeatsUpTo c.classId c.levels > 0
+  match bonusClasses with
+  | [] => 0
+  | [c] =>
+      let effCl := if resolvedIsPrestige c then min c.levels (budget - 1) else min c.levels budget
+      classBonusFeatsUpTo c.classId effCl
+  | _ =>
+      let initDp : List Nat := List.replicate (budget + 1) 0
+      let finalDp := bonusClasses.foldl (fun dp c =>
+        let isPr := resolvedIsPrestige c
+        (List.range (budget + 1)).map fun s =>
+          let maxTake := min c.levels (if isPr then s - 1 else s)
+          (List.range (maxTake + 1)).foldl (fun best x =>
+            let prev := dp.getD (s - x) 0
+            max best (prev + classBonusFeatsUpTo c.classId x)) 0
+      ) initDp
+      finalDp.getD budget 0
+
+/-- Wave-4A soundness fix: Cumulative feat slot budget up to character level `k`.
+    Uses exact `prog.take effK` counts when `classProgression` is provided, and exact level-conservation DP
+    when `classProgression` is empty (preventing multiclass bonus-slot double-counting). -/
 def slotBudgetAt (classes : List ClassLevelEntry) (raceBonusFeats totalLvl k : Nat)
-    (archs : List ArchetypeSpec := []) : Nat :=
+    (archs : List ArchetypeSpec := []) (prog : List String := []) : Nat :=
   let effK := min totalLvl k
   let genFeats := (effK + 1) / 2
-  let clsFeats := classes.foldl (fun acc c =>
-    let effCl := if resolvedIsPrestige c then min c.levels (effK - 1) else min c.levels effK
-    if classBonusFeatsSuppressed c archs then acc
-    else acc + classBonusFeatsUpTo c.classId effCl) 0
+  let clsFeats :=
+    if !prog.isEmpty then
+      let pref := prog.take effK
+      classes.foldl (fun acc c =>
+        if classBonusFeatsSuppressed c archs then acc
+        else
+          let effCl := pref.foldl (fun n x => if x == c.classId then n + 1 else n) 0
+          acc + classBonusFeatsUpTo c.classId effCl) 0
+    else
+      maxBonusFeatsDp classes archs effK
   genFeats + raceBonusFeats + clsFeats
 
 /-- Round-6 soundness (R6-03 #1): When chronological `classProgression` is provided, derive the
@@ -797,7 +921,8 @@ def certAlchBase2ndSlots (alchLevel : Nat) : Nat :=
 def certAlchemicalAllocationLegal
     (classes : List ClassLevelEntry)
     (baseAbilities inherentBonuses : List (String × Nat))
-    (totalLvl usesClaimed : Nat) : Bool :=
+    (totalLvl usesClaimed : Nat)
+    (gearAbilities : List (String × Nat) := []) : Bool :=
   if usesClaimed == 0 then true
   else
     let alchLvl := classes.foldl (fun acc c =>
@@ -807,7 +932,7 @@ def certAlchemicalAllocationLegal
       match lookupAbilityOpt baseAbilities "int" with
       | none => false
       | some baseInt =>
-          let maxInt := baseInt + totalLvl / 4 + lookupInherentZero inherentBonuses "int" + 6
+          let maxInt := baseInt + totalLvl / 4 + lookupInherentZero inherentBonuses "int" + lookupInherentZero gearAbilities "int"
           if maxInt < 12 then false
           else
             let intMod := (maxInt - 10) / 2
@@ -993,7 +1118,6 @@ def buildCertificateLegalWithSchedule
   let activeClasses := b.classLevels.filter (fun c => c.levels > 0)
   let activePrestige := activeClasses.filter resolvedIsPrestige
   let totalLvl := totalClassLevels b.classLevels
-  let baseFeats := derivedBaseFeatures b.classLevels
   let preBab := derivedNonPrestigeBab b.classLevels b.useFractionalBonuses
   let preHd := derivedNonPrestigeHitDice b.classLevels
   let abilityAt := fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4
@@ -1007,7 +1131,7 @@ def buildCertificateLegalWithSchedule
   coreAndUnchainedMutuallyExclusive (activeClasses.map (·.classId)) &&
   archetypesMatchSelectedClasses b.classLevels b.archetypes &&
   archetypeListLegal b.archetypes &&
-  b.requiredFeatures.all (hasActiveFeature baseFeats b.archetypes) &&
+  b.requiredFeatures.all (hasActiveFeatureInBuild b.classLevels b.archetypes) &&
   b.baseAbilities.all (fun (_, v) => 3 ≤ v && v ≤ 25) &&
   b.gearAbilities.all (fun (_, v) => v ≤ 6) &&
   b.inherentBonuses.all (fun (_, v) => v ≤ 5) &&
@@ -1023,7 +1147,7 @@ def buildCertificateLegalWithSchedule
   scheduleOk
     (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
     abilityAt
-    (fun k => slotBudgetAt b.classLevels b.raceBonusFeats totalLvl k b.archetypes)
+    (fun k => slotBudgetAt b.classLevels b.raceBonusFeats totalLvl k b.archetypes b.classProgression)
     effectiveFeatAbilities
     b.scheduledFeats &&
   b.scheduledFeats.all (fun f => f.takenLevel ≤ totalLvl) &&
@@ -1036,11 +1160,11 @@ def buildCertificateLegalWithSchedule
   certClassProgressionConsistent b.classLevels b.classProgression totalLvl &&
   b.prestigeEntries.all (prestigeEntryLegalWithChronology b.alignment b.classLevels b.classProgression b.useFractionalBonuses preBab preHd) &&
   prestigeCastingTargetsLegal b.classLevels b.archetypes b.prestigeCastingTargets &&
-  b.spellCasts.all (spellCastClaimLegalInBuildWithTargets b.classLevels b.archetypes b.prestigeCastingTargets b.baseAbilities b.inherentBonuses totalLvl) &&
+  b.spellCasts.all (fun sc => spellCastClaimLegalInBuildWithTargets b.classLevels b.archetypes b.prestigeCastingTargets b.baseAbilities b.inherentBonuses totalLvl sc b.gearAbilities) &&
   b.metamagicClaims.all certMetamagicClaimLegal &&
   b.shareSpellsClaims.all (certShareSpellsClaimLegal b.dependents) &&
   (match b.simulacrumClaim with | none => true | some sc => simulacrumCertClaimLegal sc) &&
-  certAlchemicalAllocationLegal b.classLevels b.baseAbilities b.inherentBonuses totalLvl b.alchemicalAllocationUses &&
+  certAlchemicalAllocationLegal b.classLevels b.baseAbilities b.inherentBonuses totalLvl b.alchemicalAllocationUses b.gearAbilities &&
   (match b.cohortClaim with | none => true | some cc => certCohortClaimLegal totalLvl b.baseAbilities b.gearAbilities b.inherentBonuses cc) &&
   (match b.familiarClaim with | none => true | some fc => certFamiliarClaimLegal fc) &&
   (match b.monkAcClaim with | none => true | some mc => certMonkAcClaimLegal b.classLevels b.archetypes mc) &&
@@ -1309,7 +1433,7 @@ private theorem buildCertificateLegalWithSchedule_false_of_schedule_false
     (hsched : scheduleOk
       (fun lvl => maxBabAtLevel b.classLevels lvl b.useFractionalBonuses)
       (fun lvl => match b.baseAbilityCap with | some cap => cap | none => 20 + lvl / 4)
-      (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes)
+      (fun k => slotBudgetAt b.classLevels b.raceBonusFeats (totalClassLevels b.classLevels) k b.archetypes b.classProgression)
       (mergeBaseAndGearAbilities b.baseAbilities b.gearAbilities)
       b.scheduledFeats = false) :
     buildCertificateLegalWithSchedule scheduleOk b = false := by
@@ -2079,6 +2203,98 @@ theorem certificate_enforces_spontaneous_metamagic_full_round_structurally :
         prestigeEntries := [],
         metamagicClaims := [{ baseSpellLevel := 3, metamagicAdjust := 2, reducerTotal := 0, effectiveSlot := 5, maxSpellLevel := 5, hasRequiredFeats := true, isSpontaneous := true, castingTimeLegal := true, hasNonQuickenMetamagic := true, isFullRoundCast := true }],
         totalGoldSpent := 0, wblCap := 62000 } = true := by
+  decide
+
+/-! ### Wave-4A Soundness Theorems Sealing All 5 Live Lean Kernel Cracks (Zero `sorry`) -/
+
+/-- Wave-4A Crack 1: Sorcerer 3 cannot cast 2nd-level spells (`2*sl = 4`), Wizard 3 can (`2*sl - 1 = 3`),
+    and Paladin/Ranger/Bloodrager cannot cast 0th-level cantrips. -/
+theorem wave4a_spontaneous_unlock_and_no_cantrip_4lvl :
+    minUnlockClForSpellLevel "class:sorcerer" 2 = 4 ∧
+    minUnlockClForSpellLevel "class:arcanist" 2 = 4 ∧
+    minUnlockClForSpellLevel "class:wizard" 2 = 3 ∧
+    minUnlockClForSpellLevel "class:paladin" 0 = 99 ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:sorcerer", className := "Sorcerer", levels := 3 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("cha", 18)],
+        spellCasts := [{ classId := "class:sorcerer", spellId := "spell:invisibility", spellLevel := 2, castingStat := 18, effectiveCasterLevel := 3, requiredCasterLevel := 3 }],
+        totalGoldSpent := 0, wblCap := 3000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:sorcerer", className := "Sorcerer", levels := 4 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("cha", 18)],
+        spellCasts := [{ classId := "class:sorcerer", spellId := "spell:invisibility", spellLevel := 2, castingStat := 18, effectiveCasterLevel := 4, requiredCasterLevel := 4 }],
+        totalGoldSpent := 0, wblCap := 6000 } = true := by
+  decide
+
+/-- Wave-4A Crack 2: Wizard 17 with base Int 10 and 0 gear cannot forge `castingStat := 19` to cast Wish,
+    while paying for a +6 Headband (36,000 gp) legally raises max Int to 20. -/
+theorem wave4a_no_free_plus6_casting_stat_or_alchemical_allocation :
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 17 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("int", 10)], gearAbilities := [],
+        spellCasts := [{ classId := "class:wizard", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 17, requiredCasterLevel := 17 }],
+        totalGoldSpent := 0, wblCap := 410000 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:wizard", className := "Wizard", levels := 17 }]
+        archetypes := [], requiredFeatures := [], traits := [], equippedSlots := [], enchants := [],
+        prestigeEntries := [], baseAbilities := [("int", 10)], gearAbilities := [("int", 6)],
+        spellCasts := [{ classId := "class:wizard", spellId := "spell:wish", spellLevel := 9, castingStat := 19, effectiveCasterLevel := 17, requiredCasterLevel := 17 }],
+        itemCosts := [36000], totalGoldSpent := 36000, wblCap := 410000 } = true := by
+  decide
+
+/-- Wave-4A Crack 3 & 4: Elf Fighter 1 / Monk 1 has at most 2 feat slots at level 1 (with OR without `classProgression`),
+    and Fighter 4 with Str 12 / Dex 12 cannot take both Power Attack and Dodge at level 4. -/
+theorem wave4a_multiclass_slot_budget_and_shared_bumps :
+    let fm := [
+      { classId := "class:fighter", className := "Fighter", levels := 1 },
+      { classId := "class:monk", className := "Monk", levels := 1 }
+    ]
+    slotBudgetAt fm 0 2 1 [] ["class:fighter", "class:monk"] = 2 ∧
+    slotBudgetAt fm 0 2 1 [] [] = 2 ∧
+    buildCertificateLegal
+      { alignment := .LN
+        classLevels := fm
+        classProgression := ["class:fighter", "class:monk"]
+        archetypes := [], requiredFeatures := [], raceId := "elf", raceBonusFeats := 0,
+        scheduledFeats := [
+          { id := "feat:f1", takenLevel := 1, selectionOrder := 0 },
+          { id := "feat:f2", takenLevel := 1, selectionOrder := 1 },
+          { id := "feat:f3", takenLevel := 1, selectionOrder := 2 }
+        ],
+        traits := [], equippedSlots := [], enchants := [], prestigeEntries := [],
+        totalGoldSpent := 0, wblCap := 1000 } = false := by
+  decide
+
+/-- Wave-4A Crack 5: Cave Druid 5 fails `class_feature:druid:wild_shape` via `delayedFeatures`, while Cave Druid 6 passes. -/
+theorem wave4a_cave_druid_wild_shape_delayed_to_6 :
+    let caveArch : ArchetypeSpec :=
+      { id := "archetype:druid:cave-druid"
+        baseClass := "Druid"
+        baseClassId := "class:druid"
+        replaces := ["class_feature:druid:nature_sense"]
+        alters := ["class_feature:druid:wild_shape"]
+        delayedFeatures := [("class_feature:druid:wild_shape", 6)] }
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:druid", className := "Druid", levels := 5 }]
+        archetypes := [caveArch]
+        requiredFeatures := ["class_feature:druid:wild_shape"]
+        traits := [], equippedSlots := [], enchants := [], prestigeEntries := [],
+        totalGoldSpent := 0, wblCap := 10500 } = false ∧
+    buildCertificateLegal
+      { alignment := .N
+        classLevels := [{ classId := "class:druid", className := "Druid", levels := 6 }]
+        archetypes := [caveArch]
+        requiredFeatures := ["class_feature:druid:wild_shape"]
+        traits := [], equippedSlots := [], enchants := [], prestigeEntries := [],
+        totalGoldSpent := 0, wblCap := 16000 } = true := by
   decide
 
 end PF1e

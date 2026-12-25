@@ -440,7 +440,7 @@ CLASS_CASTING_PROFILE: Dict[str, Tuple[str, str, str, Dict[int, int]]] = {
     "class:shaman": ("shaman", "wis", "divine_prepared", _FULL_PREP_9),
     "class:sorcerer": ("sor", "cha", "arcane_spontaneous", _FULL_SPONT_9),
     "class:oracle": ("oracle", "cha", "divine_spontaneous", _FULL_SPONT_9),
-    "class:arcanist": ("wiz", "int", "arcane_prepared", _FULL_SPONT_9),
+    "class:arcanist": ("wiz", "int", "arcane_hybrid", _FULL_SPONT_9),
     "class:psychic": ("psychic", "int", "psychic_spontaneous", _FULL_SPONT_9),
     "class:bard": ("bard", "cha", "arcane_spontaneous", _SIX_LEVEL),
     "class:skald": ("skald", "cha", "arcane_spontaneous", _SIX_LEVEL),
@@ -546,12 +546,84 @@ _RE_GEN_CLS_LVL = re.compile(
 _RE_GEN_BAB = re.compile(r"\bbase attack bonus\s+\+(\d+)\b")
 _RE_GEN_CLS_FEAT = re.compile(r"([a-z][a-z\s'\-]{1,34}?)\s+class\s+feature\b")
 _RE_GEN_CAST_LVL = re.compile(
-    r"\bability to cast\s+(\d+)(?:st|nd|rd|th)-level\s+(?:(arcane|divine|psychic)\s+)?spells?\b"
+    r"\b(?:ability|able)\s+to\s+(cast|prepare)\s+(\d+)(?:st|nd|rd|th)-level\s+(?:(arcane|divine|psychic)\s+)?spells?\b"
 )
 _RE_GEN_CAST_ANY = re.compile(
-    r"\b(?:ability to cast\s+(?:the\s+)?(?:(arcane|divine|psychic)\s+)?spells?\b|(arcane|divine|psychic)\s+spellcaster\b)"
+    r"\b(?:(?:ability|able)\s+to\s+(?:cast|prepare)\s+(?:the\s+)?(?:(arcane|divine|psychic)\s+)?spells?\b|(arcane|divine|psychic)\s+spellcaster\b)"
 )
 _RE_GEN_ALIGN_CLAUSE = re.compile(r"\balignment\b")
+_RE_GLUED_SOURCEBOOK = re.compile(
+    r"(?<=[a-z])(?:ISWG|BotD|ACG|APG|ARG|ISG|CRB|GMG|HoG|CoT|DTT|PPC|UC|UM|OA|UI|UW|PU|MA|UE|HA|MC|VC|PA|AA|B[1-6])\b"
+)
+_RE_GEN_BASE_SAVE = re.compile(r"\bbase\s+(fortitude|reflex|will)\s+save\s+\+(\d+)\b")
+_RE_GEN_SNEAK_DICE = re.compile(r"\bsneak\s+attack\s+\+?(\d+)d6\b")
+_RE_GEN_CHANNEL_DICE = re.compile(r"\bchannel\s+(?:(positive|negative)\s+)?energy\s+(\d+)d6\b")
+_RE_GEN_FEAT_TYPE_COUNT = re.compile(
+    r"\b(?:any|at\s+least)\s+(?:(\d+|one|two|three|four|five)\s+)?(critical|item\s+creation|teamwork|style|combat|grit|panache|performance|story|conduit|stare|targeting)\s+feats?\b"
+)
+
+_KNOWN_RACE_ALIASES: Dict[str, Set[str]] = {
+    "human": {"human", "half-elf", "half-orc"},
+    "elf": {"elf", "half-elf"},
+    "orc": {"orc", "half-orc"},
+    "dwarf": {"dwarf"},
+    "halfling": {"halfling"},
+    "gnome": {"gnome"},
+    "half-elf": {"half-elf"},
+    "half-orc": {"half-orc"},
+    "tiefling": {"tiefling"},
+    "aasimar": {"aasimar"},
+    "tengu": {"tengu"},
+    "goblin": {"goblin"},
+    "hobgoblin": {"hobgoblin"},
+    "kobold": {"kobold"},
+    "catfolk": {"catfolk"},
+    "drow": {"drow"},
+    "ratfolk": {"ratfolk"},
+    "sylph": {"sylph"},
+    "undine": {"undine"},
+    "ifrit": {"ifrit"},
+    "oread": {"oread"},
+    "fetchling": {"fetchling"},
+    "dhampir": {"dhampir"},
+    "kitsune": {"kitsune"},
+    "nagaji": {"nagaji"},
+    "samsaran": {"samsaran"},
+    "strix": {"strix"},
+    "suli": {"suli"},
+    "vanara": {"vanara"},
+    "vishkanya": {"vishkanya"},
+    "wayang": {"wayang"},
+    "grippli": {"grippli"},
+    "changeling": {"changeling"},
+    "duergar": {"duergar"},
+    "gillman": {"gillman"},
+    "merfolk": {"merfolk"},
+    "svirfneblin": {"svirfneblin"},
+    "android": {"android"},
+    "ganzi": {"ganzi"},
+    "aphorite": {"aphorite"},
+    "duskwalker": {"duskwalker"},
+    "lashunta": {"lashunta"},
+    "kasatha": {"kasatha"},
+    "skinwalker": {"skinwalker"},
+    "wyrwood": {"wyrwood"},
+    "wyvaran": {"wyvaran"},
+    "shabti": {"shabti"},
+}
+
+def _strip_sourcebook_tags(text: str) -> str:
+    """Strip glued sourcebook abbreviations (e.g. `brawler's cunningACG`, `BodyguardAPG`) before lowercasing."""
+    return _RE_GLUED_SOURCEBOOK.sub("", text or "")
+
+
+def _is_spontaneous_arcane_kind(kind: str) -> bool:
+    return kind in ("arcane_spontaneous", "arcane_hybrid")
+
+
+def _is_prepared_casting_kind(kind: str) -> bool:
+    return ("prepared" in kind) or (kind == "arcane_hybrid")
+
 
 # Canonical PF1e class-feature providers: feature_key -> tuple of (class_id, unlock_lvl, feature_slug)
 # Automatically interacts with IR archetype `replaces_features`, `alters_features`, and `adds_features.min_level`.
@@ -561,22 +633,19 @@ GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
         ("class:paladin", 4, "channel_positive_energy"),
         ("class:antipaladin", 4, "channel_negative_energy"),
         ("class:warpriest", 4, "channel_energy"),
-        ("class:oracle", 1, "channel_energy"),
-        ("class:shaman", 1, "channel_energy"),
     ),
     "channel positive energy": (
         ("class:cleric", 1, "channel_energy"),
         ("class:paladin", 4, "channel_positive_energy"),
         ("class:warpriest", 4, "channel_energy"),
-        ("class:oracle", 1, "channel_energy"),
-        ("class:shaman", 1, "channel_energy"),
     ),
     "rage": (
         ("class:barbarian", 1, "rage"),
         ("class:unchained_barbarian", 1, "rage"),
-        ("class:bloodrager", 4, "bloodrage"),
+        ("class:bloodrager", 1, "bloodrage"),
         ("class:skald", 1, "raging_song"),
     ),
+    "bloodrage": (("class:bloodrager", 1, "bloodrage"),),
     "weapon training": (("class:fighter", 5, "weapon_training"),),
     "armor training": (("class:fighter", 3, "armor_training"),),
     "bravery": (("class:fighter", 2, "bravery"),),
@@ -596,6 +665,9 @@ GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
     "wild shape": (
         ("class:druid", 4, "wild_shape"),
         ("class:shifter", 4, "wild_shape"),
+    ),
+    "change shape": (
+        ("class:wizard", 1, "arcane_school"),
     ),
     "wild empathy": (
         ("class:druid", 1, "wild_empathy"),
@@ -622,7 +694,7 @@ GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
     ),
     "hex": (
         ("class:witch", 1, "hex"),
-        ("class:shaman", 2, "hex"),
+        ("class:shaman", 2, "hexes"),
     ),
     "bomb": (("class:alchemist", 1, "bombs"),),
     "bombs": (("class:alchemist", 1, "bombs"),),
@@ -674,8 +746,6 @@ GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
         ("class:cleric", 1, "channel_energy"),
         ("class:antipaladin", 4, "channel_negative_energy"),
         ("class:warpriest", 4, "channel_energy"),
-        ("class:oracle", 1, "channel_energy"),
-        ("class:shaman", 1, "channel_energy"),
     ),
     "discovery": (("class:alchemist", 2, "discoveries"),),
     "rage power": (
@@ -703,9 +773,66 @@ GENERALIZED_CLASS_FEATURES: Dict[str, Tuple[Tuple[str, int, str], ...]] = {
     "ninja trick": (("class:ninja", 2, "ninja_tricks"),),
     "slayer talent": (("class:slayer", 2, "slayer_talents"),),
     "investigator talent": (("class:investigator", 3, "investigator_talents"),),
+    # Wave-4A generalized class-feature additions (145+ IR feat clauses)
+    "revelation": (("class:oracle", 1, "revelation"),),
+    "brawler's flurry": (("class:brawler", 2, "brawlers_flurry"),),
+    "brawler's cunning": (("class:brawler", 1, "brawlers_cunning"),),
+    "still mind": (
+        ("class:monk", 3, "still_mind"),
+        ("class:unchained_monk", 4, "still_mind"),
+    ),
+    "tactician": (("class:cavalier", 1, "tactician"),),
+    "expert trainer": (("class:cavalier", 4, "expert_trainer"),),
+    "familiar": (
+        ("class:wizard", 1, "arcane_bond"),
+        ("class:witch", 1, "witchs_familiar"),
+        ("class:shaman", 1, "spirit_animal"),
+    ),
+    "blessings": (("class:warpriest", 1, "blessings"),),
+    "blessing": (("class:warpriest", 1, "blessings"),),
+    "animal focus": (("class:hunter", 1, "animal_focus"),),
+    "inspiration": (("class:investigator", 1, "inspiration"),),
+    "keen recollection": (("class:investigator", 3, "keen_recollection"),),
+    "studied combat": (("class:investigator", 4, "studied_combat"),),
+    "blood casting": (("class:bloodrager", 4, "blood_casting"),),
+    "raging song": (("class:skald", 1, "raging_song"),),
+    "trap sense": (
+        ("class:barbarian", 3, "trap_sense"),
+        ("class:rogue", 3, "trap_sense"),
+        ("class:unchained_barbarian", 3, "danger_sense"),
+        ("class:unchained_rogue", 3, "danger_sense"),
+    ),
+    "shared consciousness": (("class:spiritualist", 1, "shared_consciousness"),),
+    "mental focus": (("class:occultist", 1, "mental_focus"),),
+    "shield ally": (
+        ("class:summoner", 4, "shield_ally"),
+        ("class:unchained_summoner", 4, "shield_ally"),
+    ),
+    "aura": (
+        ("class:cleric", 1, "aura"),
+        ("class:paladin", 1, "aura_of_good"),
+        ("class:antipaladin", 1, "aura_of_evil"),
+        ("class:warpriest", 1, "aura"),
+    ),
+    "monster lore": (("class:inquisitor", 1, "monster_lore"),),
+    "stern gaze": (("class:inquisitor", 1, "stern_gaze"),),
+    "quivering palm": (
+        ("class:monk", 15, "quivering_palm"),
+        ("class:unchained_monk", 16, "quivering_palm"),
+    ),
+    "woodland stride": (
+        ("class:druid", 2, "woodland_stride"),
+        ("class:ranger", 7, "woodland_stride"),
+        ("class:hunter", 5, "woodland_stride"),
+    ),
+    "cunning initiative": (("class:inquisitor", 2, "cunning_initiative"),),
+    "abundant step": (
+        ("class:monk", 12, "abundant_step"),
+        ("class:unchained_monk", 8, "abundant_step"),
+    ),
 }
 
-_ALIGN_TOKENS: Tuple[Tuple[str, Set[str]], ...] = (
+_ALIGN_ATOMIC_TOKENS: Tuple[Tuple[str, Set[str]], ...] = (
     ("lawful good", {"LG"}),
     ("neutral good", {"NG"}),
     ("chaotic good", {"CG"}),
@@ -715,38 +842,135 @@ _ALIGN_TOKENS: Tuple[Tuple[str, Set[str]], ...] = (
     ("lawful evil", {"LE"}),
     ("neutral evil", {"NE"}),
     ("chaotic evil", {"CE"}),
-    ("nonlawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
+    ("any non-neutral", {"LG", "CG", "LE", "CE"}),
+    ("any nonneutral", {"LG", "CG", "LE", "CE"}),
+    ("non-neutral", {"LG", "CG", "LE", "CE"}),
+    ("nonneutral", {"LG", "CG", "LE", "CE"}),
+    ("any non-lawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
+    ("any nonlawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
     ("non-lawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
-    ("nonchaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
+    ("nonlawful", {"NG", "CG", "N", "CN", "NE", "CE"}),
+    ("any non-chaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
+    ("any nonchaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
     ("non-chaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
-    ("nongood", {"LN", "N", "CN", "LE", "NE", "CE"}),
+    ("nonchaotic", {"LG", "NG", "LN", "N", "LE", "NE"}),
+    ("any non-good", {"LN", "N", "CN", "LE", "NE", "CE"}),
+    ("any nongood", {"LN", "N", "CN", "LE", "NE", "CE"}),
     ("non-good", {"LN", "N", "CN", "LE", "NE", "CE"}),
-    ("nonevil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("nongood", {"LN", "N", "CN", "LE", "NE", "CE"}),
+    ("any non-evil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("any nonevil", {"LG", "NG", "CG", "LN", "N", "CN"}),
     ("non-evil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("nonevil", {"LG", "NG", "CG", "LN", "N", "CN"}),
+    ("any lawful", {"LG", "LN", "LE"}),
+    ("any chaotic", {"CG", "CN", "CE"}),
+    ("any good", {"LG", "NG", "CG"}),
+    ("any evil", {"LE", "NE", "CE"}),
+    ("any_evil", {"LE", "NE", "CE"}),
+    ("any neutral", {"NG", "LN", "N", "CN", "NE"}),
     ("lawful", {"LG", "LN", "LE"}),
     ("chaotic", {"CG", "CN", "CE"}),
     ("good", {"LG", "NG", "CG"}),
     ("evil", {"LE", "NE", "CE"}),
     ("neutral", {"NG", "LN", "N", "CN", "NE"}),
+    ("lg", {"LG"}),
+    ("ng", {"NG"}),
+    ("cg", {"CG"}),
+    ("ln", {"LN"}),
+    ("tn", {"N"}),
+    ("cn", {"CN"}),
+    ("le", {"LE"}),
+    ("ne", {"NE"}),
+    ("ce", {"CE"}),
 )
+
+
+def _parse_single_alignment_term(term: str, in_or_list: bool = False) -> Optional[Set[str]]:
+    """Parse one atomic conjunctive alignment phrase (no `or`, no comma) using word boundaries."""
+    t = re.sub(r"\b(?:alignment|only|must|be|have|an|a|the)\b", " ", term.strip().lower())
+    t = re.sub(r"\s+", " ", t).strip(" .,;:")
+    if not t:
+        return None
+    if t in ("any", "none", "no restriction"):
+        return set(ALIGNMENTS)
+    if in_or_list and t == "neutral":
+        # Inside an explicit disjunction like "lawful neutral, neutral, or chaotic neutral", bare "neutral" is True Neutral
+        return {"N"}
+    # Intersect multiple independent constraints inside one term (e.g. "non-good non-chaotic")
+    matched_sets: List[Set[str]] = []
+    masked = t
+    for tok, aset in _ALIGN_ATOMIC_TOKENS:
+        pat = rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])"
+        if re.search(pat, masked):
+            matched_sets.append(set(aset))
+            masked = re.sub(pat, " ", masked)
+    if not matched_sets:
+        return None
+    acc = set(ALIGNMENTS)
+    for ms in matched_sets:
+        acc &= ms
+    return acc
+
+
+def _parse_alignment_unified(raw: Optional[str], require_alignment_word: bool = False) -> Optional[Set[str]]:
+    """Unified word-boundary alignment parser:
+    - Intersects conjunctive negations/restrictions (e.g. `Non-good, non-chaotic` -> `{LN, N, LE, NE}`).
+    - Unions `or` clauses and Oxford-comma `or` lists (`lawful neutral, neutral, or chaotic neutral` -> `{LN, N, CN}`).
+    - Recognizes explicit `any` / `none` / `no restriction` / `any (within one step of deity)` as all 9 alignments.
+    - Returns `None` when no alignment tokens are recognized (callers decide fail-closed vs ignore).
+    """
+    if not raw or not str(raw).strip():
+        return set(ALIGNMENTS) if not require_alignment_word else None
+    c = str(raw).strip().lower()
+    if require_alignment_word:
+        if "alignment" not in c:
+            return None
+        c = c.split("alignment", 1)[0].strip()
+    else:
+        c = re.sub(r"\balignment\b.*$", "", c).strip()
+    c_norm = re.sub(r"\s+", " ", c).strip(" .,;:")
+    if not c_norm or c_norm in ("none", "any", "no restriction") or c_norm.startswith("any ("):
+        return set(ALIGNMENTS)
+
+    # Split into disjunctive OR branches. Handle Oxford-comma OR lists ("A, B, or C") when commas precede "or"
+    # and the parts are positive alignment tokens rather than conjunctive negations ("non-good, non-chaotic").
+    has_or = bool(re.search(r"\bor\b", c_norm))
+    if has_or:
+        raw_or_parts = [p.strip(" ,;") for p in re.split(r"(?:,\s*|\s+)or\s+", c_norm) if p.strip(" ,;")]
+        or_branches: List[str] = []
+        for part in raw_or_parts:
+            if "," in part and not re.search(r"\bnon-?", part):
+                or_branches.extend([sub.strip() for sub in part.split(",") if sub.strip()])
+            else:
+                or_branches.append(part)
+    else:
+        or_branches = [c_norm]
+
+    union_allowed: Set[str] = set()
+    any_parsed = False
+    for branch in or_branches:
+        conj_parts = [p.strip() for p in re.split(r"\s*,\s*|\s+and\s+", branch) if p.strip()]
+        if not conj_parts:
+            continue
+        branch_set: Optional[Set[str]] = None
+        branch_ok = True
+        for cp in conj_parts:
+            parsed = _parse_single_alignment_term(cp, in_or_list=(has_or and len(or_branches) > 1))
+            if parsed is None:
+                branch_ok = False
+                break
+            branch_set = parsed if branch_set is None else (branch_set & parsed)
+        if branch_ok and branch_set is not None:
+            any_parsed = True
+            union_allowed |= branch_set
+    if not any_parsed:
+        return None
+    return union_allowed
 
 
 def _parse_alignment_clause_allowed(clause: str) -> Optional[Set[str]]:
     """Parse an alignment prerequisite clause into its exact allowed alignment set (or None)."""
-    c = clause.strip().lower()
-    if "alignment" not in c:
-        return None
-    # Strip trailing prose after "alignment"
-    c = c.split("alignment", 1)[0] + " alignment"
-    # Match compound 2-word tokens first, masking matched spans so single-axis tokens don't double-match
-    allowed: Set[str] = set()
-    masked = c
-    for tok, aset in _ALIGN_TOKENS:
-        pat = rf"\b{re.escape(tok)}\b"
-        if re.search(pat, masked):
-            allowed |= aset
-            masked = re.sub(pat, " ", masked)
-    return allowed if allowed else None
+    return _parse_alignment_unified(clause, require_alignment_word=True)
 
 # Monk bonus feat list (CRB p. 58 + APG/UC core additions)
 MONK_BONUS_FEATS: Set[str] = {
@@ -846,16 +1070,66 @@ ONE_PP_PARAMETERIZED_REPEATABLE_FEATS: Set[str] = {
     "feat:eldritch_heritage",
 }
 
+# Scaled Fist Draconic bonus feat list (Legacy of Dragons p. 19)
+SCALED_FIST_BONUS_FEATS: Set[str] = MONK_BONUS_FEATS | {
+    "dragon style", "dragon ferocity", "dragon roar", "elemental fist",
+    "intimidating prowess", "power attack", "dazzling display", "shatter defenses",
+}
+
+EITR_SCALED_FIST_BONUS_FEATS: Set[str] = (
+    SCALED_FIST_BONUS_FEATS - {
+        "improved grapple", "scorpion style", "throw anything", "improved bull rush",
+        "improved disarm", "improved feint", "improved trip", "mobility", "improved unarmed strike",
+        "power attack",
+    }
+) | {
+    "unarmed combatant", "scorpion stance", "deft maneuvers", "greater grapple", "powerful maneuvers",
+}
+
+# Tetori Monk Grapple bonus feat list (Ultimate Combat p. 61)
+TETORI_BONUS_FEATS: Set[str] = MONK_BONUS_FEATS | {
+    "improved grapple", "stunning pin", "greater grapple", "chokehold",
+    "neckbreaker", "pinning knockout", "rapid grappler", "snapping turtle clutch",
+}
+
+# Fighter Weapon Training group membership for EitR weapon-group proficiency checks (CRB p. 56)
+EITR_WEAPON_GROUP_HAS_SIMPLE: Set[str] = {
+    "close", "crossbows", "light blades", "monk", "natural", "spears", "thrown",
+}
+EITR_WEAPON_GROUP_REPRESENTATIVES: Dict[str, Set[str]] = {
+    "axes": {"battleaxe", "greataxe", "handaxe", "heavy pick", "light pick", "dwarven waraxe", "throwing axe"},
+    "heavy blades": {"longsword", "greatsword", "scimitar", "falchion", "bastard sword", "katana", "elven curve blade"},
+    "light blades": {"dagger", "rapier", "short sword", "kukri", "starknife", "kama", "wakizashi"},
+    "bows": {"longbow", "shortbow", "composite longbow", "composite shortbow"},
+    "close": {"dagger", "gauntlet", "spiked gauntlet", "sap", "unarmed strike", "brass knuckles", "cestus"},
+    "crossbows": {"light crossbow", "heavy crossbow", "hand crossbow", "repeating crossbow"},
+    "double": {"quarterstaff", "dire flail", "orc double axe", "two-bladed sword", "dwarven urgrosh"},
+    "flails": {"flail", "heavy flail", "morningstar", "nunchaku", "spiked chain", "whip"},
+    "hammers": {"club", "greatclub", "light hammer", "warhammer", "earth breaker"},
+    "monk": {"quarterstaff", "kama", "nunchaku", "sai", "shuriken", "siangham", "unarmed strike"},
+    "natural": {"unarmed strike", "bite", "claw", "claws", "gore", "slam"},
+    "polearms": {"glaive", "guisarme", "halberd", "ranseur", "bardiche", "bec de corbin", "fauchard", "naginata", "lucerne hammer"},
+    "spears": {"shortspear", "spear", "longspear", "javelin", "lance", "trident"},
+    "thrown": {"dagger", "dart", "javelin", "sling", "shuriken", "club", "shortspear", "spear", "throwing axe", "starknife", "halfling sling staff"},
+    "firearms": {"pistol", "musket", "blunderbuss", "culverin", "revolver", "rifle", "shotgun"},
+    "siege engines": {"ballista", "catapult", "trebuchet", "cannon"},
+    "siege": {"ballista", "catapult", "trebuchet", "cannon"},
+}
+
 # Maps legacy 1PP feat slug -> tuple of EitR feat IDs that satisfy it as a prerequisite.
 EITR_PREREQ_ALIAS_MAP: Dict[str, Tuple[str, ...]] = {
     "mobility": ("feat:dodge",),
     "improved_disarm": ("feat:deft_maneuvers",),
     "improved_trip": ("feat:deft_maneuvers",),
     "improved_feint": ("feat:deft_maneuvers",),
+    "improved_dirty_trick": ("feat:deft_maneuvers",),
+    "improved_reposition": ("feat:deft_maneuvers",),
+    "improved_steal": ("feat:deft_maneuvers",),
     "combat_expertise": ("feat:deft_maneuvers",),
     "improved_bull_rush": ("feat:powerful_maneuvers",),
     "improved_overrun": ("feat:powerful_maneuvers",),
     "improved_sunder": ("feat:powerful_maneuvers",),
+    "improved_drag": ("feat:powerful_maneuvers",),
     "power_attack": ("feat:powerful_maneuvers",),
     "improved_unarmed_strike": ("feat:unarmed_combatant",),
     "improved_grapple": ("feat:unarmed_combatant",),
@@ -1024,30 +1298,11 @@ def _normalize_trait_category(raw: Optional[str]) -> str:
 
 
 def parse_alignment_req(raw: Optional[str]) -> Set[str]:
-    if not raw:
+    """Unified word-boundary alignment requirement parser (fails closed on unrecognized non-empty strings)."""
+    if not raw or not str(raw).strip():
         return set(ALIGNMENTS)
-    t = raw.strip().lower()
-    if t in ("none", "any", "no restriction", "any alignment"):
-        return set(ALIGNMENTS)
-    if "lawful good" in t and "only" in t or t in ("lg", "lawful good"):
-        return {"LG"}
-    if "chaotic evil" in t and ("only" in t or t == "chaotic evil"):
-        return {"CE"}
-    if "non-neutral" in t or "nonneutral" in t:
-        return {"LG", "CG", "LE", "CE"}
-    if "nonlawful" in t or "non-lawful" in t or "any nonlawful" in t or "any non-lawful" in t:
-        return {"NG", "CG", "N", "CN", "NE", "CE"}
-    if "any lawful" in t or t == "lawful":
-        return {"LG", "LN", "LE"}
-    if "any evil" in t or "any_evil" in t or t == "evil":
-        return {"LE", "NE", "CE"}
-    if "any neutral" in t or "neutral" in t:
-        return {"NG", "LN", "N", "CN", "NE"}
-    if "non-good" in t or "nongood" in t:
-        return {"LN", "N", "CN", "LE", "NE", "CE"}
-    if "non-chaotic" in t or "nonchaotic" in t:
-        return {"LG", "NG", "LN", "N", "LE", "NE"}
-    return set(ALIGNMENTS)
+    res = _parse_alignment_unified(raw, require_alignment_word=False)
+    return res if res is not None else set()
 
 
 def alignment_req_to_lean(raw: Optional[str]) -> str:
@@ -1070,7 +1325,16 @@ def alignment_req_to_lean(raw: Optional[str]) -> str:
         return ".nonGood"
     if allowed == {"LG", "NG", "LN", "N", "LE", "NE"}:
         return ".nonChaotic"
-    return ".any"
+    if allowed == {"LG", "NG", "CG"}:
+        return ".anyGood"
+    if allowed == {"CG", "CN", "CE"}:
+        return ".anyChaotic"
+    if allowed == {"LG", "NG", "CG", "LN", "N", "CN"}:
+        return ".nonEvil"
+    if allowed == {"LG", "CG", "LE", "CE"}:
+        return ".nonNeutral"
+    bits = " ".join("true" if a in allowed else "false" for a in ALIGNMENTS)
+    return f"(.mask {bits})"
 
 
 def _expected_slot_from_name(name: str) -> Optional[str]:
@@ -1101,7 +1365,7 @@ def _base_spells_per_day_upper(cid: str, eff_clvl: int, slvl: int) -> int:
     if eff_clvl < req:
         return 0
     delta = eff_clvl - req
-    if "spontaneous" in kind:
+    if "spontaneous" in kind or kind == "arcane_hybrid":
         # Sorcerer/Oracle max 6 base per level; 6-lvl spont max 5
         cap = 6 if unlocks is _FULL_SPONT_9 else 5
         return min(cap, 3 + delta // 2)
@@ -1370,11 +1634,19 @@ class PF1Catalog:
                 self.eitr_feats_by_name[_slug(nm)] = rec
                 if _slug(nm) == "agile_combatant":
                     self.eitr_feats["feat:agile_maneuvers"] = rec
-            for af in eitr.get("altered_feats", []):
+            for af in list(eitr.get("altered_feats", [])) + list(eitr.get("extended_apg_maneuver_overrides", [])):
                 nm = af["name"]
                 fid = af.get("feat_id") or f"feat:{_slug(nm)}"
                 base = dict(self.feats.get(fid) or self.resolve_feat(nm) or {})
                 after = af.get("after_eitr_2021") or {}
+                other_list = list(after.get("other") or [])
+                # Reconstruct prerequisites_text from EitR after_eitr_2021 `other` list (preserving repeatable notes)
+                # so EitR overrides (e.g. Natural Spell "change shape or wild shape class feature") replace stale 1PP prose!
+                base_ptxt = str(base.get("prerequisites_text") or "")
+                eitr_ptxt_parts = list(other_list)
+                if "multiple times" in base_ptxt.lower():
+                    eitr_ptxt_parts.append("Can be taken multiple times.")
+                eitr_ptxt = ", ".join(eitr_ptxt_parts)
                 rec = dict(base)
                 rec.update({
                     "id": fid,
@@ -1383,7 +1655,8 @@ class PF1Catalog:
                     "bab": int(after.get("bab") if after.get("bab") is not None else (base.get("bab") or 0)),
                     "abilities": {str(k).lower(): int(v) for k, v in (after.get("abilities") or {}).items()},
                     "prerequisite_feats": list(after.get("prerequisite_feats") or []),
-                    "other": list(after.get("other") or []),
+                    "prerequisites_text": eitr_ptxt,
+                    "other": other_list,
                     "eitr_altered": True,
                 })
                 self.eitr_feats[fid] = rec
@@ -2113,21 +2386,22 @@ def _max_spell_level_for(cid: str, eff_lvl: int) -> int:
     return best
 
 
-def _build_feat_slots(
+def _build_feat_slots_detailed(
     norm_levels: Dict[str, int],
     total_level: int,
     race_bonus_feats: int,
     active_archetype_ids: Set[str] = frozenset(),
     norm_progression: Optional[List[str]] = None,
     replaced_features: Set[str] = frozenset(),
-) -> List[Tuple[int, str]]:
-    """Build exact typed feat slots [(level, kind)] accounting for archetype bonus-feat replacements
-    AND exact chronological character-level unlocks when `norm_progression` is provided (Tier 1.4)."""
-    slots: List[Tuple[int, str]] = []
+) -> List[Tuple[int, str, Optional[str], int]]:
+    """Build exact typed feat slots [(level, kind, origin_class_id, class_milestone)] accounting for
+    archetype bonus-feat replacements (including Scaled Fist / Tetori / Zen Archer / MoMS pools)
+    and chronological character-level unlocks when `norm_progression` is provided."""
+    slots: List[Tuple[int, str, Optional[str], int]] = []
     for k in range(1, total_level + 1, 2):
-        slots.append((k, "general"))
+        slots.append((k, "general", None, 0))
     for _ in range(race_bonus_feats):
-        slots.append((1, "general"))
+        slots.append((1, "general", None, 0))
 
     def _char_lvl_for(cid: str, class_lvl_milestone: int) -> int:
         if norm_progression is not None:
@@ -2140,18 +2414,30 @@ def _build_feat_slots(
             return 99
         return min(total_level, class_lvl_milestone)
 
+    def _bonus_replaced(cid: str, *slugs: str) -> bool:
+        short = cid.split(":", 1)[1] if ":" in cid else cid
+        for sl in slugs:
+            if f"class_feature:{short}:{sl}" in replaced_features:
+                return True
+        return False
+
     for cid, clvl in norm_levels.items():
         if clvl <= 0:
             continue
         if cid == "class:fighter":
-            slots.append((_char_lvl_for(cid, 1), "combat"))
-            for lv in range(2, clvl + 1, 2):
-                slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
+                slots.append((_char_lvl_for(cid, 1), "combat", cid, 1))
+                for lv in range(2, clvl + 1, 2):
+                    slots.append((_char_lvl_for(cid, lv), "combat", cid, lv))
         elif cid in ("class:monk", "class:unchained_monk"):
             if "archetype:monk:zen-archer" in active_archetype_ids:
                 monk_kind: Optional[str] = "zen_archer_bonus"
             elif "archetype:monk:master-of-many-styles" in active_archetype_ids:
                 monk_kind = "moms_style_bonus"
+            elif "archetype:monk:scaled-fist" in active_archetype_ids:
+                monk_kind = "scaled_fist_bonus"
+            elif "archetype:monk:tetori" in active_archetype_ids:
+                monk_kind = "tetori_bonus"
             elif "class_feature:monk:bonus_feats" in replaced_features or "class_feature:unchained_monk:bonus_feats" in replaced_features:
                 monk_kind = None
             else:
@@ -2159,39 +2445,66 @@ def _build_feat_slots(
             if monk_kind is not None:
                 for lv in (1, 2, 6, 10, 14, 18):
                     if clvl >= lv:
-                        slots.append((_char_lvl_for(cid, lv), monk_kind))
+                        slots.append((_char_lvl_for(cid, lv), monk_kind, cid, lv))
         elif cid == "class:wizard":
-            if "archetype:wizard:pact-wizard-haunted-heroes" not in active_archetype_ids and "class_feature:wizard:bonus_feats" not in replaced_features:
+            if "archetype:wizard:pact-wizard-haunted-heroes" not in active_archetype_ids and not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
                 for lv in (5, 10, 15, 20):
                     if clvl >= lv:
-                        slots.append((_char_lvl_for(cid, lv), "wizard_bonus"))
+                        slots.append((_char_lvl_for(cid, lv), "wizard_bonus", cid, lv))
         elif cid == "class:ranger":
-            for lv in (2, 6, 10, 14, 18):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "combat_style", "combat_style_feat", "bonus_feats"):
+                for lv in (2, 6, 10, 14, 18):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), "combat", cid, lv))
         elif cid == "class:warpriest":
-            for lv in (3, 6, 9, 12, 15, 18):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
+                for lv in (3, 6, 9, 12, 15, 18):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), "warpriest_bonus", cid, lv))
         elif cid in ("class:swashbuckler", "class:gunslinger"):
-            for lv in (4, 8, 12, 16, 20):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
+                for lv in (4, 8, 12, 16, 20):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), "combat", cid, lv))
         elif cid == "class:brawler":
-            for lv in (2, 5, 8, 11, 14, 17, 20):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat", "bonus_combat_feats"):
+                for lv in (2, 5, 8, 11, 14, 17, 20):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), "combat", cid, lv))
         elif cid == "class:magus":
-            for lv in (5, 11, 17):
-                if clvl >= lv:
-                    slots.append((_char_lvl_for(cid, lv), "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
+                for lv in (5, 11, 17):
+                    if clvl >= lv:
+                        slots.append((_char_lvl_for(cid, lv), "combat", cid, lv))
         elif cid == "class:eldritch_knight":
-            base_pre = max(1, total_level - clvl)
-            for lv in (1, 5, 9):
-                if clvl >= lv:
-                    cl_exact = _char_lvl_for(cid, lv) if norm_progression is not None else min(total_level, base_pre + lv)
-                    slots.append((cl_exact, "combat"))
+            if not _bonus_replaced(cid, "bonus_feats", "bonus_feat"):
+                base_pre = max(1, total_level - clvl)
+                for lv in (1, 5, 9):
+                    if clvl >= lv:
+                        cl_exact = _char_lvl_for(cid, lv) if norm_progression is not None else min(total_level, base_pre + lv)
+                        slots.append((cl_exact, "combat", cid, lv))
     return slots
+
+
+def _build_feat_slots(
+    norm_levels: Dict[str, int],
+    total_level: int,
+    race_bonus_feats: int,
+    active_archetype_ids: Set[str] = frozenset(),
+    norm_progression: Optional[List[str]] = None,
+    replaced_features: Set[str] = frozenset(),
+) -> List[Tuple[int, str]]:
+    return [
+        (lv, sk)
+        for lv, sk, _, _ in _build_feat_slots_detailed(
+            norm_levels,
+            total_level,
+            race_bonus_feats,
+            active_archetype_ids=active_archetype_ids,
+            norm_progression=norm_progression,
+            replaced_features=replaced_features,
+        )
+    ]
 
 
 def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str, use_eitr: bool = False) -> bool:
@@ -2199,13 +2512,18 @@ def _feat_eligible_for_slot_kind(frec: Dict[str, Any], slot_kind: str, use_eitr:
         return True
     ft = (frec.get("feat_type") or "").lower()
     nm = (frec.get("name") or "").lower()
-    if slot_kind == "combat":
+    if slot_kind in ("combat", "warpriest_bonus"):
         return "combat" in ft
     if slot_kind == "wizard_bonus":
         return ("metamagic" in ft) or ("item creation" in ft) or (nm == "spell mastery")
     if slot_kind == "monk_bonus":
         monk_pool = EITR_MONK_BONUS_FEATS if use_eitr else MONK_BONUS_FEATS
         return (nm in monk_pool) or ("style" in nm and "combat" in ft)
+    if slot_kind == "scaled_fist_bonus":
+        sf_pool = EITR_SCALED_FIST_BONUS_FEATS if use_eitr else SCALED_FIST_BONUS_FEATS
+        return (nm in sf_pool) or ("style" in nm and "combat" in ft)
+    if slot_kind == "tetori_bonus":
+        return nm in TETORI_BONUS_FEATS or ("grapple" in nm and "combat" in ft)
     if slot_kind == "moms_style_bonus":
         return ("style" in ft) or ("style" in nm)
     if slot_kind == "zen_archer_bonus":
@@ -2372,6 +2690,14 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     # ------------------------------------------------------------------
     # 3. Archetypes, Selected Optional Swaps & Active Class Features (A_ARCH_01..03)
     # ------------------------------------------------------------------
+    _UNCHAINED_BASE_BRIDGE: Dict[str, str] = {
+        "class:barbarian": "class:unchained_barbarian",
+        "class:rogue": "class:unchained_rogue",
+        "class:monk": "class:unchained_monk",
+        "class:summoner": "class:unchained_summoner",
+    }
+    _UNCHAINED_REV_BRIDGE: Dict[str, str] = {v: k for k, v in _UNCHAINED_BASE_BRIDGE.items()}
+
     resolved_archs: List[Dict[str, Any]] = []
     arch_vars: Dict[str, z3.BoolRef] = {}
     for raw_a in spec.archetypes:
@@ -2389,12 +2715,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
         base_cls = catalog.resolve_class(arec["base_class"])
         base_cid = base_cls["id"] if base_cls else f"class:{_slug(arec['base_class'])}"
-        if base_cid == "class:monk" and "class:unchained_monk" in norm_levels and norm_levels.get("class:monk", 0) == 0:
+        uc_cid = _UNCHAINED_BASE_BRIDGE.get(base_cid)
+        if base_cid == "class:monk" and norm_levels.get("class:unchained_monk", 0) > 0 and norm_levels.get("class:monk", 0) == 0:
             compat_uc = bool(arec.get("unchained_monk_compatible", False))
             track(
                 z3.BoolVal(compat_uc),
                 "A_ARCH_03",
                 f"Monk archetype '{arec['name']}' unchained_monk_compatible={compat_uc} (Pathfinder Unchained p. 14 FAQ).",
+            )
+        elif uc_cid and norm_levels.get(uc_cid, 0) > 0 and norm_levels.get(base_cid, 0) == 0:
+            # Pathfinder Unchained pp. 8, 20, 25: Unchained Barbarian/Rogue/Summoner accept base-class archetypes
+            track(
+                z3.Implies(av, lvl_vars.get(uc_cid, z3.IntVal(0)) > 0),
+                "A_ARCH_01",
+                f"Archetype {arec['name']} bridged cleanly to {uc_cid}.",
             )
         else:
             has_base = lvl_vars.get(base_cid, z3.IntVal(0)) > 0
@@ -2416,12 +2750,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
 
     def _canon_arch_base_cid(a: Dict[str, Any]) -> str:
         bc_raw = str(a.get("base_class") or "").strip()
-        if bc_raw.lower() in ("monk", "unchained monk") and norm_levels.get("class:unchained_monk", 0) > 0:
-            return "class:unchained_monk"
         bc_rec = catalog.resolve_class(bc_raw)
-        if bc_rec:
-            return str(bc_rec["id"])
-        return f"class:{_slug(bc_raw)}"
+        cid_res = str(bc_rec["id"]) if bc_rec else f"class:{_slug(bc_raw)}"
+        uc_equiv = _UNCHAINED_BASE_BRIDGE.get(cid_res)
+        if uc_equiv and norm_levels.get(uc_equiv, 0) > 0:
+            return uc_equiv
+        return cid_res
 
     for i in range(len(resolved_archs)):
         for j in range(i + 1, len(resolved_archs)):
@@ -2482,14 +2816,19 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     for arec in resolved_archs:
         for fid in _effective_replaced(arec):
             replaced_by_archs.setdefault(fid, []).append(arec["id"])
-            # Round-5 (R5-03 #3): Canonicalize monk <-> unchained_monk replacement feature IDs
-            # so compatible Unchained Monk archetypes (e.g. Scaled Fist) suppress Unchained features too.
-            if fid.startswith("class_feature:monk:"):
-                u_fid = "class_feature:unchained_monk:" + fid[len("class_feature:monk:"):]
-                replaced_by_archs.setdefault(u_fid, []).append(arec["id"])
-            elif fid.startswith("class_feature:unchained_monk:"):
-                b_fid = "class_feature:monk:" + fid[len("class_feature:unchained_monk:"):]
-                replaced_by_archs.setdefault(b_fid, []).append(arec["id"])
+            # Wave-4A: Canonicalize base <-> unchained replacement feature IDs across ALL 4 Unchained classes
+            for b_slug in ("monk", "rogue", "barbarian", "summoner"):
+                b_pref = f"class_feature:{b_slug}:"
+                u_pref = f"class_feature:unchained_{b_slug}:"
+                if fid.startswith(b_pref):
+                    replaced_by_archs.setdefault(u_pref + fid[len(b_pref):], []).append(arec["id"])
+                elif fid.startswith(u_pref):
+                    replaced_by_archs.setdefault(b_pref + fid[len(u_pref):], []).append(arec["id"])
+            # Trap Sense replacement also suppresses Unchained Barbarian/Rogue Danger Sense (PU pp. 9, 21)
+            if fid in ("class_feature:barbarian:trap_sense", "class_feature:unchained_barbarian:trap_sense"):
+                replaced_by_archs.setdefault("class_feature:unchained_barbarian:danger_sense", []).append(arec["id"])
+            elif fid in ("class_feature:rogue:trap_sense", "class_feature:unchained_rogue:trap_sense"):
+                replaced_by_archs.setdefault("class_feature:unchained_rogue:danger_sense", []).append(arec["id"])
     all_replaced_features: Set[str] = set(replaced_by_archs.keys())
 
     active_feature_vars: Dict[str, z3.BoolRef] = {}
@@ -3351,6 +3690,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     pre_level_total = sum(non_prestige_levels.values())
 
     is_eldritch_scion = any("eldritch-scion" in str(a.get("id") or "").lower() or "eldritch_scion" in str(a.get("id") or "").lower() for a in resolved_archs)
+
+    def _effective_casting_kind(cid_k: str) -> str:
+        prof_k = CLASS_CASTING_PROFILE.get(cid_k)
+        if not prof_k:
+            return ""
+        # Round-8 (R8-06 #3): Eldritch Scion Magus casts spontaneously (ACG p. 100)
+        if cid_k == "class:magus" and is_eldritch_scion:
+            return "arcane_spontaneous"
+        return prof_k[2]
+
     true_arcane_max = 0
     true_divine_max = 0
     true_spont_arcane_max = 0
@@ -3359,10 +3708,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if not prof:
             continue
         msl = _max_spell_level_for(cid, lvl)
-        kind = "arcane_spontaneous" if (cid == "class:magus" and is_eldritch_scion) else prof[2]
+        kind = _effective_casting_kind(cid)
         if kind.startswith("arcane"):
             true_arcane_max = max(true_arcane_max, msl)
-        if kind == "arcane_spontaneous":
+        if _is_spontaneous_arcane_kind(kind):
             true_spont_arcane_max = max(true_spont_arcane_max, msl)
         if kind.startswith("divine"):
             true_divine_max = max(true_divine_max, msl)
@@ -3442,15 +3791,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             eff_pre_bab = _compute_bab(chrono_pre_counts, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
             eff_pre_hd = first_entry_lvl - 1
             eff_arc_max = max(
-                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("arcane")),
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and _effective_casting_kind(c).startswith("arcane")),
                 default=0,
             )
             eff_div_max = max(
-                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("divine")),
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and _effective_casting_kind(c).startswith("divine")),
                 default=0,
             )
             eff_spont_max = max(
-                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and (CLASS_CASTING_PROFILE[c][2] == "arcane_spontaneous" or (c == "class:magus" and is_eldritch_scion))),
+                (_max_spell_level_for(c, l) for c, l in chrono_pre_counts.items() if l > 0 and c in CLASS_CASTING_PROFILE and _is_spontaneous_arcane_kind(_effective_casting_kind(c))),
                 default=0,
             )
             eff_sa = 0
@@ -3536,6 +3885,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 "A_PRESTIGE_02",
                 f"Prestige {crec['name']} requires feat '{rfeat}'.",
             )
+        entry_stat_lvl = max(1, (first_entry_lvl - 1) if first_entry_lvl is not None else pre_level_total)
         req_arc = int(pr.get("arcane_spell_level") or 0)
         req_div = int(pr.get("divine_spell_level") or 0)
         req_spont = int(pr.get("spontaneous_arcane_level") or 0)
@@ -3547,15 +3897,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Prestige {crec['name']} requires true {req_arc}-level arcane spellcasting before entry (pre-entry={eff_arc_max}, sla={spec.sla_only_spell_level}).",
             )
             arc_stat_clauses = [
-                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_arc
+                ability_expr_at(_casting_ability_for(c), entry_stat_lvl) >= 10 + req_arc
                 for c, l in pre_map_eval.items()
-                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("arcane") and _max_spell_level_for(c, l) >= req_arc
+                if l > 0 and c in CLASS_CASTING_PROFILE and _effective_casting_kind(c).startswith("arcane") and _max_spell_level_for(c, l) >= req_arc
             ]
             if arc_stat_clauses:
                 track(
                     z3.Or(arc_stat_clauses),
                     "A_PRESTIGE_02",
-                    f"Prestige {crec['name']} requires arcane casting ability >= {10 + req_arc} to cast {req_arc}-level spells.",
+                    f"Prestige {crec['name']} requires arcane casting ability >= {10 + req_arc} at pre-entry level {entry_stat_lvl} to cast {req_arc}-level spells.",
                 )
         if req_div > 0:
             ax_id = "A_PRESTIGE_01" if (eff_div_max < req_div and spec.sla_only_spell_level >= req_div) else chrono_ax
@@ -3565,15 +3915,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Prestige {crec['name']} requires true {req_div}-level divine spellcasting before entry (pre-entry={eff_div_max}, sla={spec.sla_only_spell_level}).",
             )
             div_stat_clauses = [
-                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_div
+                ability_expr_at(_casting_ability_for(c), entry_stat_lvl) >= 10 + req_div
                 for c, l in pre_map_eval.items()
-                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2].startswith("divine") and _max_spell_level_for(c, l) >= req_div
+                if l > 0 and c in CLASS_CASTING_PROFILE and _effective_casting_kind(c).startswith("divine") and _max_spell_level_for(c, l) >= req_div
             ]
             if div_stat_clauses:
                 track(
                     z3.Or(div_stat_clauses),
                     "A_PRESTIGE_02",
-                    f"Prestige {crec['name']} requires divine casting ability >= {10 + req_div} to cast {req_div}-level spells.",
+                    f"Prestige {crec['name']} requires divine casting ability >= {10 + req_div} at pre-entry level {entry_stat_lvl} to cast {req_div}-level spells.",
                 )
         if req_spont > 0:
             ax_id = "A_PRESTIGE_01" if (eff_spont_max < req_spont and spec.sla_only_spell_level >= req_spont) else chrono_ax
@@ -3583,15 +3933,15 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Prestige {crec['name']} requires true {req_spont}-level spontaneous arcane casting before entry (pre-entry={eff_spont_max}).",
             )
             spont_stat_clauses = [
-                ability_expr_at(_casting_ability_for(c), spec.level) >= 10 + req_spont
+                ability_expr_at(_casting_ability_for(c), entry_stat_lvl) >= 10 + req_spont
                 for c, l in pre_map_eval.items()
-                if l > 0 and c in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[c][2] == "arcane_spontaneous" and _max_spell_level_for(c, l) >= req_spont
+                if l > 0 and c in CLASS_CASTING_PROFILE and _is_spontaneous_arcane_kind(_effective_casting_kind(c)) and _max_spell_level_for(c, l) >= req_spont
             ]
             if spont_stat_clauses:
                 track(
                     z3.Or(spont_stat_clauses),
                     "A_PRESTIGE_02",
-                    f"Prestige {crec['name']} requires spontaneous arcane casting ability >= {10 + req_spont}.",
+                    f"Prestige {crec['name']} requires spontaneous arcane casting ability >= {10 + req_spont} at pre-entry level {entry_stat_lvl}.",
                 )
         req_sa = int(pr.get("sneak_attack_dice") or 0)
         if req_sa > 0:
@@ -3713,7 +4063,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             bab_at[k] = _compute_bab(prefix_map, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
 
     active_arch_ids = {a["id"] for a in resolved_archs}
-    all_slots = _build_feat_slots(
+    all_slots_detailed = _build_feat_slots_detailed(
         norm_levels,
         spec.level,
         race_bonus_feats,
@@ -3721,6 +4071,104 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         norm_progression=norm_progression,
         replaced_features=all_replaced_features,
     )
+    all_slots = [(lv, sk) for lv, sk, _, _ in all_slots_detailed]
+    warpriest_bonus_slot_indices = [idx for idx, (_, sk, _, _) in enumerate(all_slots_detailed) if sk == "warpriest_bonus"]
+
+    # Wave-4A: Warpriest bonus-slot full-BAB table (ACG p. 60: Warpriest treats class level as BAB ONLY for bonus combat feats)
+    wp_bab_at: Dict[int, int] = dict(bab_at)
+    if norm_levels.get("class:warpriest", 0) > 0:
+        wp_resolved = dict(resolved_classes)
+        wp_crec = dict(resolved_classes["class:warpriest"])
+        wp_crec["bab_rate"] = "full"
+        wp_resolved["class:warpriest"] = wp_crec
+        if norm_progression is not None:
+            for k in range(1, 21):
+                pmap = prefix_cls.get(min(k, len(norm_progression)), {})
+                wp_bab_at[k] = _compute_bab(pmap, wp_resolved, spec.use_fractional_bonuses, catalog.fractional_rule)
+        else:
+            wp_rates_sorted = sorted(
+                [(cid, lvl, wp_resolved[cid].get("bab_rate", "med")) for cid, lvl in norm_levels.items()],
+                key=lambda x: (1 if wp_resolved[x[0]].get("is_prestige") else 0, {"full": 0, "med": 1, "low": 2}.get(x[2], 1)),
+            )
+            for k in range(1, 21):
+                rem = k
+                pm: Dict[str, int] = {}
+                for cid_k, clvl, _ in wp_rates_sorted:
+                    take = min(rem, clvl)
+                    if take > 0:
+                        pm[cid_k] = take
+                    rem -= take
+                    if rem <= 0:
+                        break
+                wp_bab_at[k] = _compute_bab(pm, wp_resolved, spec.use_fractional_bonuses, catalog.fractional_rule)
+
+    # Wave-4A: Base save tables at character level k for base-save feat prerequisites (e.g. Heroic Recovery/Defiance/Will)
+    saves_at: Dict[int, Dict[str, int]] = {}
+    if norm_progression is not None:
+        for k in range(1, 21):
+            pmap = prefix_cls.get(min(k, len(norm_progression)), {})
+            saves_at[k] = _compute_saves(pmap, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)
+    else:
+        for k in range(1, 21):
+            sv_k: Dict[str, int] = {}
+            for sv_nm in ("fort", "ref", "will"):
+                sv_sorted = sorted(
+                    [(c, l) for c, l in norm_levels.items() if l > 0],
+                    key=lambda x: (
+                        1 if resolved_classes[x[0]].get("is_prestige") else 0,
+                        0 if ((resolved_classes[x[0]].get("saves") or {}).get(sv_nm, "low")).lower() in ("high", "good") else 1,
+                        -x[1],
+                    ),
+                )
+                rem = k
+                pm = {}
+                for c_k, l_k in sv_sorted:
+                    tk = min(rem, l_k)
+                    if tk > 0:
+                        pm[c_k] = tk
+                    rem -= tk
+                    if rem <= 0:
+                        break
+                sv_k[sv_nm] = _compute_saves(pm, resolved_classes, spec.use_fractional_bonuses, catalog.fractional_rule)[sv_nm]
+            saves_at[k] = sv_k
+
+    # Wave-4A: Exact multiclass bonus-slot level conservation when class_progression is omitted
+    # (prevents Elf Fighter 1 / Monk 1 taking 3 feats at L1 or Fighter 1 / Wizard 5 pinning L1+L5 bonus slots at L1 & L5!)
+    mc_bonus_slot_lv_vars: Dict[int, z3.ArithRef] = {}
+    if norm_progression is None:
+        bonus_by_orig: Dict[str, List[Tuple[int, int]]] = {}
+        for idx_s, (_, _, orig_c, ms_lv) in enumerate(all_slots_detailed):
+            if orig_c is not None and ms_lv > 0:
+                bonus_by_orig.setdefault(orig_c, []).append((ms_lv, idx_s))
+        if len(bonus_by_orig) >= 2:
+            for orig_c, ms_list in bonus_by_orig.items():
+                ms_list.sort()
+                is_pr_o = bool(resolved_classes.get(orig_c, {}).get("is_prestige"))
+                prev_ms, prev_var = None, None
+                for ms_lv, idx_s in ms_list:
+                    min_ch_lv = min(spec.level, ms_lv + (1 if is_pr_o else 0))
+                    lv_v = z3.Int(f"mc_slot_lv_{idx_s}")
+                    s.add(lv_v >= _iv(min_ch_lv), lv_v <= _iv(spec.level))
+                    if prev_var is not None and prev_ms is not None:
+                        s.add(lv_v - prev_var >= _iv(ms_lv - prev_ms))
+                    mc_bonus_slot_lv_vars[idx_s] = lv_v
+                    prev_ms, prev_var = ms_lv, lv_v
+            for k_mc in range(1, spec.level + 1):
+                req_terms_k: List[z3.ArithRef] = []
+                for orig_c, ms_list in bonus_by_orig.items():
+                    is_pr_o = bool(resolved_classes.get(orig_c, {}).get("is_prestige"))
+                    # Highest milestone m of orig_c whose slot unlocks at or before character level k_mc
+                    expr_c: z3.ArithRef = _iv(0)
+                    for ms_lv, idx_s in ms_list:
+                        req_m = ms_lv + (1 if is_pr_o else 0)
+                        expr_c = z3.If(mc_bonus_slot_lv_vars[idx_s] <= _iv(k_mc), _iv(req_m), expr_c)
+                    req_terms_k.append(expr_c)
+                if req_terms_k:
+                    track(
+                        z3.Sum(req_terms_k) <= _iv(k_mc),
+                        "A_FEAT_02",
+                        f"Multiclass class-level conservation at character level {k_mc} bounds concurrent bonus-feat slots.",
+                    )
 
     all_ability_type_claims: List[AbilityTypeClaim] = []
     if spec.ability_type_claim is not None:
@@ -3756,6 +4204,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     has_swash_finesse = (
         norm_levels.get("class:swashbuckler", 0) >= 1
         and "class_feature:swashbuckler:swashbuckler_finesse" not in all_replaced_features
+    )
+    has_brawlers_cunning = (
+        norm_levels.get("class:brawler", 0) >= 1
+        and "class_feature:brawler:brawlers_cunning" not in all_replaced_features
     )
     max_caster_lvl = max((_effective_class_cl(cid, lvl) for cid, lvl in norm_levels.items() if cid in CLASS_CASTING_PROFILE), default=0)
 
@@ -3801,22 +4253,23 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     has_kensai_arch = any(a["id"] == "archetype:magus:kensai" for a in resolved_archs)
     _FTR_EQUIV_CLASSES = {
         "class:fighter", "class:brawler", "class:swashbuckler",
-        "class:warpriest", "class:magus", "class:eldritch_knight",
+        "class:magus", "class:eldritch_knight",
     }
+    _FTR_EQUIV_CLASSES_WITH_WP = _FTR_EQUIV_CLASSES | {"class:warpriest"}
     _CLS_EQUIV_MAP: Dict[str, Tuple[str, ...]] = {
-        "monk": ("class:monk", "class:unchained_monk"),
+        "monk": ("class:monk", "class:unchained_monk", "class:brawler"),
         "rogue": ("class:rogue", "class:unchained_rogue", "class:ninja"),
         "barbarian": ("class:barbarian", "class:unchained_barbarian"),
         "summoner": ("class:summoner", "class:unchained_summoner"),
     }
 
-    def _eff_class_lvl_from_cmap(cls_name: str, cmap: Dict[str, int]) -> int:
+    def _eff_class_lvl_from_cmap(cls_name: str, cmap: Dict[str, int], include_warpriest: bool = False) -> int:
         if cls_name == "fighter":
             tot = (
                 cmap.get("class:fighter", 0)
                 + cmap.get("class:brawler", 0)
                 + cmap.get("class:swashbuckler", 0)
-                + cmap.get("class:warpriest", 0)
+                + (cmap.get("class:warpriest", 0) if include_warpriest else 0)
                 + cmap.get("class:eldritch_knight", 0)  # CRB p. 381 Diverse Training
             )
             m_lvl = cmap.get("class:magus", 0)
@@ -3830,15 +4283,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             return sum(cmap.get(c, 0) for c in _CLS_EQUIV_MAP[cls_name])
         return cmap.get(f"class:{cls_name}", 0)
 
-    def _min_char_lvl_for_class_lvl(cls_name: str, req_lvl: int) -> int:
+    def _min_char_lvl_for_class_lvl(cls_name: str, req_lvl: int, include_warpriest: bool = False) -> int:
         if norm_progression is not None:
             for k in range(1, spec.level + 1):
-                if _eff_class_lvl_from_cmap(cls_name, prefix_cls.get(min(k, len(norm_progression)), {})) >= req_lvl:
+                if _eff_class_lvl_from_cmap(cls_name, prefix_cls.get(min(k, len(norm_progression)), {}), include_warpriest=include_warpriest) >= req_lvl:
                     return k
             return spec.level + 1
         # No explicit order: optimal front-loading of equivalent classes
+        ftr_set = _FTR_EQUIV_CLASSES_WITH_WP if include_warpriest else _FTR_EQUIV_CLASSES
         equiv_set = (
-            _FTR_EQUIV_CLASSES if cls_name == "fighter"
+            ftr_set if cls_name == "fighter"
             else (set(_CLS_EQUIV_MAP[cls_name]) if cls_name in _CLS_EQUIV_MAP else {f"class:{cls_name}"})
         )
         prio = sorted(
@@ -3855,34 +4309,75 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 rem_k -= tk
                 if rem_k <= 0:
                     break
-            if _eff_class_lvl_from_cmap(cls_name, cm) >= req_lvl:
+            if _eff_class_lvl_from_cmap(cls_name, cm, include_warpriest=include_warpriest) >= req_lvl:
                 return k
         return spec.level + 1
 
     # Data-driven IR Archetype Propagation: builds active feature unlock delays & archetype-added features
-    # directly from `replaces_features`, `alters_features`, and `adds_features.min_level`.
+    # directly from explicit `delay_to_level` / `delays_feature_id`, `replaces_features`, `alters_features`,
+    # and `adds_features.min_level` (never triggering false delays like Beastmorph "Beastform Mutagen" on "mutagen").
     arch_feature_delays: Dict[Tuple[str, str], int] = {}
     arch_added_features: Dict[str, List[Tuple[str, int]]] = {}
+    arch_delayed_for_lean: Dict[str, List[Tuple[str, int]]] = {}
+    arch_added_for_lean: Dict[str, List[Tuple[str, int]]] = {}
     for arec in resolved_archs:
-        base_cid = f"class:{_slug(str(arec.get('base_class') or ''))}"
-        if base_cid == "class:monk" and norm_levels.get("class:unchained_monk", 0) > 0:
-            base_cid = "class:unchained_monk"
+        base_cid = _canon_arch_base_cid(arec)
+        base_slug_a = base_cid.split(":", 1)[1] if ":" in base_cid else base_cid
         alt_set = set(arec.get("alters_features") or [])
+        # Canonicalize Unchained alters_features as well
+        for orig_alt in list(alt_set):
+            for b_sl in ("monk", "rogue", "barbarian", "summoner"):
+                if orig_alt.startswith(f"class_feature:{b_sl}:"):
+                    alt_set.add(f"class_feature:unchained_{b_sl}:" + orig_alt[len(f"class_feature:{b_sl}:"):])
         for af in (arec.get("adds_features") or []):
-            aname = str(af.get("name") or "").lower()
+            aname = str(af.get("name") or "").strip().lower()
             amin = int(af.get("min_level") or 1)
+            af_id = str(af.get("id") or "")
+            if af_id:
+                arch_added_for_lean.setdefault(arec["id"], []).append((af_id, amin))
+            explicit_delay = af.get("delay_to_level")
+            explicit_delay_fid = af.get("delays_feature_id")
+            if explicit_delay is not None and explicit_delay_fid:
+                d_lvl = int(explicit_delay)
+                d_parts = str(explicit_delay_fid).split(":")
+                if len(d_parts) == 3:
+                    arch_feature_delays[(base_cid, d_parts[2])] = max(arch_feature_delays.get((base_cid, d_parts[2]), 0), d_lvl)
+                    arch_delayed_for_lean.setdefault(arec["id"], []).append((str(explicit_delay_fid), d_lvl))
+                continue
             for fkey, provs in GENERALIZED_CLASS_FEATURES.items():
-                if fkey in aname:
-                    # Check if this archetype alters the base class's own version of this feature (e.g. Cave Druid Wild Shape -> L6)
+                # Prefix-match (e.g. "wild shape (oozes)" starts with "wild shape") prevents false delays
+                # from modifier features like "beastform mutagen" or "scaled fist ki pool"!
+                if aname == fkey or aname.startswith(f"{fkey} ") or aname.startswith(f"{fkey}("):
                     altered_base = False
                     for p_cid, _, p_slug in provs:
                         if p_cid == base_cid:
-                            fid_full = f"class_feature:{base_cid.split(':')[1]}:{p_slug}"
+                            fid_full = f"class_feature:{base_slug_a}:{p_slug}"
                             if fid_full in alt_set:
                                 arch_feature_delays[(base_cid, p_slug)] = max(arch_feature_delays.get((base_cid, p_slug), 0), amin)
+                                arch_delayed_for_lean.setdefault(arec["id"], []).append((fid_full, amin))
                                 altered_base = True
                     if not altered_base:
                         arch_added_features.setdefault(fkey, []).append((base_cid, amin))
+
+    ev_set_lower = {e.strip().lower() for e in (spec.special_prereq_evidence or [])}
+    has_oracle_life_channel = (
+        norm_levels.get("class:oracle", 0) >= 1
+        and (
+            bool(ev_set_lower & {"life_mystery", "channel_energy", "channel_positive_energy", "oracle_channel"})
+            or "life" in (spec.bloodline or "").strip().lower()
+        )
+    )
+    has_shaman_life_channel = (
+        norm_levels.get("class:shaman", 0) >= 1
+        and (
+            bool(ev_set_lower & {"life_spirit", "channel_energy", "channel_positive_energy", "shaman_channel"})
+            or "life" in (spec.bloodline or "").strip().lower()
+        )
+    )
+    has_oracle_shaman_neg_channel = (
+        (norm_levels.get("class:oracle", 0) >= 1 or norm_levels.get("class:shaman", 0) >= 1)
+        and bool(ev_set_lower & {"channel_negative_energy", "bones_mystery", "juju_mystery", "bones_spirit"})
+    )
 
     def _min_char_lvl_for_class_feature(fkey: str) -> int:
         provs = GENERALIZED_CLASS_FEATURES.get(fkey)
@@ -3895,6 +4390,20 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 continue
             ulvl = max(base_ulvl, arch_feature_delays.get((p_cid, p_slug), 0))
             active_providers.append((p_cid, ulvl))
+        # Gated Oracle/Shaman Channel Energy (APG p. 43; ACG p. 36: requires Life mystery/spirit or explicit channel evidence)
+        if fkey in ("channel energy", "channel positive energy"):
+            if has_oracle_life_channel:
+                active_providers.append(("class:oracle", 1))
+            if has_shaman_life_channel:
+                active_providers.append(("class:shaman", 1))
+        elif fkey == "channel negative energy":
+            if has_oracle_shaman_neg_channel:
+                if norm_levels.get("class:oracle", 0) >= 1:
+                    active_providers.append(("class:oracle", 1))
+                if norm_levels.get("class:shaman", 0) >= 1:
+                    active_providers.append(("class:shaman", 1))
+        if fkey == "familiar" and spec.familiar is not None:
+            return 1
         for a_cid, a_ulvl in arch_added_features.get(fkey, []):
             active_providers.append((a_cid, a_ulvl))
 
@@ -3911,16 +4420,12 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 best = min(best, ulvl)
         return best
 
-    def _effective_casting_kind(cid_k: str) -> str:
-        prof_k = CLASS_CASTING_PROFILE.get(cid_k)
-        if not prof_k:
-            return ""
-        # Round-8 (R8-06 #3): Eldritch Scion Magus casts spontaneously (ACG p. 100)
-        if cid_k == "class:magus" and is_eldritch_scion:
-            return "arcane_spontaneous"
-        return prof_k[2]
-
-    def _min_char_lvl_for_spell_level(req_sl: int, kind_filter: Optional[str]) -> int:
+    def _min_char_lvl_for_spell_level(
+        req_sl: int,
+        kind_filter: Optional[str] = None,
+        prepared_only: bool = False,
+        class_filter: Optional[str] = None,
+    ) -> int:
         def _msl_at(k: int) -> int:
             if norm_progression is not None:
                 cm = prefix_cls.get(min(k, len(norm_progression)), {})
@@ -3929,7 +4434,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     [(c, l) for c, l in norm_levels.items() if l > 0],
                     key=lambda x: (
                         1 if resolved_classes[x[0]].get("is_prestige") else 0,
-                        0 if (x[0] in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[x[0]][2] != "alchemy") else 1,
+                        0 if (class_filter and x[0] == class_filter) else (0 if (not class_filter and x[0] in CLASS_CASTING_PROFILE and CLASS_CASTING_PROFILE[x[0]][2] != "alchemy") else 1),
                         -x[1],
                     ),
                 )
@@ -3945,6 +4450,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             best_sl = 0
             # Round-8 (R8-06 #2): Track-specific prestige casting advancement (never add Arcane prestige to Divine casters!)
             for c_k, l_k in cm.items():
+                if class_filter and c_k != class_filter:
+                    continue
                 prof_c = CLASS_CASTING_PROFILE.get(c_k)
                 if not prof_c or l_k <= 0 or resolved_classes[c_k].get("is_prestige"):
                     continue
@@ -3952,6 +4459,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 unlocks_c = prof_c[3]
                 if kind_c == "alchemy":
                     continue  # Paizo FAQ 2013: Alchemist extracts are NOT spells!
+                if prepared_only and not _is_prepared_casting_kind(kind_c):
+                    continue
                 if kind_filter and not kind_c.startswith(kind_filter):
                     continue
                 pr_adv_for_c = 0
@@ -3962,7 +4471,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         ca_type = str(ca_k.get("type") or "").strip().lower()
                         adv_matches = (
                             (ca_type == "existing_arcane" and kind_c.startswith("arcane"))
-                            or (ca_type == "existing_spontaneous_arcane" and kind_c == "arcane_spontaneous")
+                            or (ca_type == "existing_spontaneous_arcane" and _is_spontaneous_arcane_kind(kind_c))
                             or (ca_type == "existing_divine" and kind_c.startswith("divine"))
                             or (ca_type == "existing_arcane_and_divine" and (kind_c.startswith("arcane") or kind_c.startswith("divine")))
                         )
@@ -3980,12 +4489,90 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 return k
         return spec.level + 1
 
-    has_abundant_or_dd = (
-        norm_levels.get("class:monk", 0) >= 12
-        or norm_levels.get("class:unchained_monk", 0) >= 12
-        or any(sp.strip().lower() == "dimension door" for _, sp in spec.spells_cast)
-        or has_sla_named_spell_prereq
-    )
+    def _min_char_lvl_for_named_spell(spell_name: str) -> int:
+        """Earliest character level at which this build can cast `spell_name` (via true spellcasting or named-spell SLA)."""
+        sp_norm = spell_name.strip().lower()
+        best = spec.level + 1
+        if any(_sla_claim_matches_named_spell(atc, sp_norm) for atc in all_ability_type_claims):
+            # If declared with an acquisition level, honor it; otherwise available at level 1 (or spell unlock)
+            acq = spec.spell_acquisition_levels.get(spell_name) or spec.spell_acquisition_levels.get(sp_norm)
+            best = min(best, int(acq) if acq is not None else 1)
+        sp_rec = catalog.resolve_spell(sp_norm)
+        if sp_rec is not None:
+            sp_lvls = sp_rec.get("class_levels") or {}
+            for cid_c, lvl_c in non_prestige_levels.items():
+                prof_c = CLASS_CASTING_PROFILE.get(cid_c)
+                if not prof_c or lvl_c <= 0 or _effective_casting_kind(cid_c) == "alchemy":
+                    continue
+                sl_c = sp_lvls.get(prof_c[0])
+                if sl_c is not None:
+                    best = min(best, _min_char_lvl_for_spell_level(int(sl_c), class_filter=cid_c))
+        return best
+
+    def _sneak_attack_dice_at(k: int) -> int:
+        if norm_progression is not None:
+            cm = prefix_cls.get(min(k, len(norm_progression)), {})
+        else:
+            sa_cset = set(SNEAK_ATTACK_CLASSES.keys()) | (
+                {"class:alchemist"} if any(a["id"] == "archetype:alchemist:vivisectionist" for a in resolved_archs) else set()
+            )
+            prio = sorted([(c, l) for c, l in norm_levels.items() if l > 0], key=lambda x: (0 if x[0] in sa_cset else 1, -x[1]))
+            rem_k = k
+            cm = {}
+            for c_k, l_k in prio:
+                tk = min(rem_k, l_k)
+                if tk > 0:
+                    cm[c_k] = tk
+                rem_k -= tk
+                if rem_k <= 0:
+                    break
+        dice = 0
+        for c_s, l_s in cm.items():
+            if c_s in SNEAK_ATTACK_CLASSES and l_s > 0:
+                st, step = SNEAK_ATTACK_CLASSES[c_s]
+                if l_s >= st:
+                    dice += (l_s - st) // step + 1
+        if any(a["id"] == "archetype:alchemist:vivisectionist" for a in resolved_archs) and cm.get("class:alchemist", 0) > 0:
+            dice += (cm["class:alchemist"] + 1) // 2
+        if "accomplished sneak attacker" in spec_feat_lowers and dice >= 1:
+            dice = min((k + 1) // 2, dice + 1)
+        return dice
+
+    def _channel_dice_at(k: int, polarity: Optional[str] = None) -> int:
+        if norm_progression is not None:
+            cm = prefix_cls.get(min(k, len(norm_progression)), {})
+        else:
+            ch_set = {"class:cleric", "class:paladin", "class:antipaladin", "class:warpriest", "class:oracle", "class:shaman"}
+            prio = sorted([(c, l) for c, l in norm_levels.items() if l > 0], key=lambda x: (0 if x[0] in ch_set else 1, -x[1]))
+            rem_k = k
+            cm = {}
+            for c_k, l_k in prio:
+                tk = min(rem_k, l_k)
+                if tk > 0:
+                    cm[c_k] = tk
+                rem_k -= tk
+                if rem_k <= 0:
+                    break
+        best_d = 0
+        if cm.get("class:cleric", 0) >= 1 and "class_feature:cleric:channel_energy" not in all_replaced_features:
+            best_d = max(best_d, (cm["class:cleric"] + 1) // 2)
+        if polarity != "negative" and cm.get("class:paladin", 0) >= 4 and "class_feature:paladin:channel_positive_energy" not in all_replaced_features:
+            best_d = max(best_d, cm["class:paladin"] // 2)
+        if polarity != "positive" and cm.get("class:antipaladin", 0) >= 4 and "class_feature:antipaladin:channel_negative_energy" not in all_replaced_features:
+            best_d = max(best_d, cm["class:antipaladin"] // 2)
+        if cm.get("class:warpriest", 0) >= 4 and "class_feature:warpriest:channel_energy" not in all_replaced_features:
+            best_d = max(best_d, 1 + max(0, cm["class:warpriest"] - 2) // 3)
+        if polarity != "negative" and has_oracle_life_channel and cm.get("class:oracle", 0) >= 1:
+            best_d = max(best_d, (cm["class:oracle"] + 1) // 2)
+        if polarity != "negative" and has_shaman_life_channel and cm.get("class:shaman", 0) >= 1:
+            best_d = max(best_d, (cm["class:shaman"] + 1) // 2)
+        if polarity == "negative" and has_oracle_shaman_neg_channel:
+            if cm.get("class:oracle", 0) >= 1:
+                best_d = max(best_d, (cm["class:oracle"] + 1) // 2)
+            if cm.get("class:shaman", 0) >= 1:
+                best_d = max(best_d, (cm["class:shaman"] + 1) // 2)
+        return best_d
+
     has_companion_or_familiar = any(norm_levels.get(cid, 0) > 0 for cid in COMPANION_OR_FAMILIAR_CLASSES)
     total_class_sneak_dice = pre_sneak_dice
     for cid_s, lvl_s in norm_levels.items():
@@ -4004,6 +4591,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
     seen_feat_ids: Set[str] = set()
     seen_feat_group_pairs: Set[Tuple[str, str]] = set()
     swash_sub_feats: Set[str] = set()
+    brawler_cunning_sub_feats: Set[str] = set()
 
     for raw_f in spec.feats:
         if spec.use_elephant_in_the_room:
@@ -4075,24 +4663,40 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"No eligible feat slot available for '{frec['name']}' ({frec.get('feat_type')}).",
             )
             continue
-        elig_by_kind_lv: Dict[Tuple[int, int], List[int]] = {}
-        for idx in eligible_indices:
-            slv, skind = all_slots[idx]
-            elig_by_kind_lv.setdefault((0 if skind == "general" else 1, slv), []).append(idx)
-        slot_sig = tuple((slv, tuple(idxs)) for (_, slv), idxs in elig_by_kind_lv.items())
-        slot_cache_k = (ctx_id, _slug(fkey), slot_sig)
-        slot_expr = _Z3_SLOT_CLAUSE_CACHE.get(slot_cache_k)
-        if slot_expr is None:
-            slot_clauses = []
-            for slv, idxs in slot_sig:
-                if len(idxs) == 1:
-                    slot_clauses.append(z3.And(sv == _iv(idxs[0]), fv == _iv(slv)))
+        if not mc_bonus_slot_lv_vars:
+            elig_by_kind_lv: Dict[Tuple[int, int], List[int]] = {}
+            for idx in eligible_indices:
+                slv, skind = all_slots[idx]
+                elig_by_kind_lv.setdefault((0 if skind == "general" else 1, slv), []).append(idx)
+            slot_sig = tuple((slv, tuple(idxs)) for (_, slv), idxs in elig_by_kind_lv.items())
+            slot_cache_k = (ctx_id, _slug(fkey), slot_sig)
+            slot_expr = _Z3_SLOT_CLAUSE_CACHE.get(slot_cache_k)
+            if slot_expr is None:
+                slot_clauses = []
+                for slv, idxs in slot_sig:
+                    if len(idxs) == 1:
+                        slot_clauses.append(z3.And(sv == _iv(idxs[0]), fv == _iv(slv)))
+                    else:
+                        slot_clauses.append(z3.And(z3.Or([sv == _iv(i) for i in idxs]), fv == _iv(slv)))
+                slot_expr = slot_clauses[0] if len(slot_clauses) == 1 else z3.Or(slot_clauses)
+                if len(_Z3_SLOT_CLAUSE_CACHE) >= 8192:
+                    _Z3_SLOT_CLAUSE_CACHE.clear()
+                _Z3_SLOT_CLAUSE_CACHE[slot_cache_k] = slot_expr
+        else:
+            mc_clauses = []
+            gen_by_lv: Dict[int, List[int]] = {}
+            for idx in eligible_indices:
+                slv, _ = all_slots[idx]
+                if idx in mc_bonus_slot_lv_vars:
+                    mc_clauses.append(z3.And(sv == _iv(idx), fv == mc_bonus_slot_lv_vars[idx]))
                 else:
-                    slot_clauses.append(z3.And(z3.Or([sv == _iv(i) for i in idxs]), fv == _iv(slv)))
-            slot_expr = slot_clauses[0] if len(slot_clauses) == 1 else z3.Or(slot_clauses)
-            if len(_Z3_SLOT_CLAUSE_CACHE) >= 8192:
-                _Z3_SLOT_CLAUSE_CACHE.clear()
-            _Z3_SLOT_CLAUSE_CACHE[slot_cache_k] = slot_expr
+                    gen_by_lv.setdefault(slv, []).append(idx)
+            for slv, idxs in gen_by_lv.items():
+                if len(idxs) == 1:
+                    mc_clauses.append(z3.And(sv == _iv(idxs[0]), fv == _iv(slv)))
+                else:
+                    mc_clauses.append(z3.And(z3.Or([sv == _iv(i) for i in idxs]), fv == _iv(slv)))
+            slot_expr = mc_clauses[0] if len(mc_clauses) == 1 else z3.Or(mc_clauses)
         track(
             slot_expr,
             "A_FEAT_02",
@@ -4108,20 +4712,46 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if frec.get("first_level_only"):
             track(fv == _iv(1), "A_FEAT_03", f"Feat '{frec['name']}' is first_level_only and must be taken at level 1.")
 
-        # A_FEAT_04: BAB threshold at exact acquisition level fv
+        is_combat_feat = "combat" in (frec.get("feat_type") or "").lower()
+        in_warpriest_slot = (
+            z3.Or([sv == _iv(i) for i in warpriest_bonus_slot_indices])
+            if (warpriest_bonus_slot_indices and is_combat_feat)
+            else None
+        )
+
+        # A_FEAT_04: BAB threshold at exact acquisition level fv (Warpriest full-BAB scoped strictly to warpriest_bonus slots!)
         req_bab = int(frec.get("bab") or 0)
         if req_bab > 0:
             min_lvl_for_bab = next((k for k in range(1, 21) if bab_at[k] >= req_bab), 21)
-            track(
-                fv >= _iv(min_lvl_for_bab),
-                "A_FEAT_04",
-                f"Feat '{frec['name']}' requires BAB +{req_bab} (earliest level {min_lvl_for_bab}).",
-            )
+            if in_warpriest_slot is not None:
+                min_lvl_for_wp_bab = next((k for k in range(1, 21) if wp_bab_at[k] >= req_bab), 21)
+                if min_lvl_for_wp_bab < min_lvl_for_bab:
+                    track(
+                        z3.Or(fv >= _iv(min_lvl_for_bab), z3.And(in_warpriest_slot, fv >= _iv(min_lvl_for_wp_bab))),
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires BAB +{req_bab} (earliest general level {min_lvl_for_bab}, Warpriest bonus-slot level {min_lvl_for_wp_bab}).",
+                    )
+                else:
+                    track(
+                        fv >= _iv(min_lvl_for_bab),
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires BAB +{req_bab} (earliest level {min_lvl_for_bab}).",
+                    )
+            else:
+                track(
+                    fv >= _iv(min_lvl_for_bab),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' requires BAB +{req_bab} (earliest level {min_lvl_for_bab}).",
+                )
 
         # ABILITY-01 + A_FEAT_04 + A_FEAT_05: Shared Z3 ability score constraints evaluated AT exact acquisition level fv!
-        is_combat_feat = "combat" in (frec.get("feat_type") or "").lower()
         for ab, req_val in (frec.get("abilities") or {}).items():
             req_v = int(req_val)
+            # ACG p. 23 Brawler's Cunning: Brawler counts as Int 13 for combat feat prerequisites
+            if ab == "int" and req_v <= 13 and has_brawlers_cunning and is_combat_feat:
+                brawler_cunning_sub_feats.add(fid)
+                track_bool(True, "A_FEAT_04", f"Feat '{frec['name']}' Int {req_v} satisfied via Brawler's Cunning (ACG p. 23).")
+                continue
             use_swash_cha = (ab == "int" and has_swash_finesse and is_combat_feat)
             swash_noncombat_blocked = (ab == "int" and has_swash_finesse and not is_combat_feat)
             if use_swash_cha:
@@ -4191,8 +4821,8 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Feat '{frec['name']}' requires skill ranks in {or_group} at acquisition level.",
             )
 
-        # FEAT-TEXT-01: Enforce critical text-only prerequisites (caster level at fv, character level Nth, Skill Focus, Channel Negative, Prestigious Spellcaster, Accomplished Sneak Attacker, Multiattack)
-        ptxt = (frec.get("prerequisites_text") or "").lower()
+        # FEAT-TEXT-01: Enforce critical text-only prerequisites (strip glued sourcebook tags BEFORE lowercasing!)
+        ptxt = _strip_sourcebook_tags(frec.get("prerequisites_text") or "").lower()
         fn_l = frec["name"].strip().lower()
         m_cl = re.search(r"caster level\s+(\d+)", ptxt)
         if m_cl:
@@ -4243,19 +4873,30 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             if has_or and (len(cls_matches) + len(bab_matches)) < n_or_parts:
                 continue
             min_lvls: List[int] = []
+            wp_min_lvls: List[int] = []
             for cm_i in cls_matches:
                 c_nm = cm_i.group(1) or cm_i.group(4)
                 c_rq = int(cm_i.group(2) or cm_i.group(3))
-                min_lvls.append(_min_char_lvl_for_class_lvl(c_nm, c_rq))
+                min_lvls.append(_min_char_lvl_for_class_lvl(c_nm, c_rq, include_warpriest=False))
+                wp_min_lvls.append(_min_char_lvl_for_class_lvl(c_nm, c_rq, include_warpriest=True))
             for bm_i in bab_matches:
                 b_rq = int(bm_i.group(1))
                 min_lvls.append(next((k for k in range(1, spec.level + 1) if bab_at[k] >= b_rq), spec.level + 1))
+                wp_min_lvls.append(next((k for k in range(1, spec.level + 1) if wp_bab_at[k] >= b_rq), spec.level + 1))
             eff_min = min(min_lvls) if has_or else max(min_lvls)
-            track(
-                fv >= eff_min,
-                "A_FEAT_04",
-                f"Feat '{frec['name']}' class-level prerequisite ('{clause}') earliest legal level={eff_min}.",
-            )
+            wp_eff_min = min(wp_min_lvls) if has_or else max(wp_min_lvls)
+            if in_warpriest_slot is not None and wp_eff_min < eff_min:
+                track(
+                    z3.Or(fv >= _iv(eff_min), z3.And(in_warpriest_slot, fv >= _iv(wp_eff_min))),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' class-level prerequisite ('{clause}') earliest general level={eff_min}, Warpriest bonus-slot level={wp_eff_min}.",
+                )
+            else:
+                track(
+                    fv >= _iv(eff_min),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' class-level prerequisite ('{clause}') earliest legal level={eff_min}.",
+                )
 
         # Round-8 (R8-02 #2): Mixed-OR evaluator for "<skill> N ranks or <class feature>" (e.g. Deep Toxin, Slow Faller)
         if not has_see_special:
@@ -4337,17 +4978,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         # Alternative branch: ability to cast a named spell (e.g. "dimension door")
                         m_cast_sp = re.search(r"(?:ability to )?cast\s+([a-z][a-z\s'\-]+)$", p)
                         if m_cast_sp:
-                            sp_alt = catalog.resolve_spell(m_cast_sp.group(1).strip())
+                            sp_name_alt = m_cast_sp.group(1).strip()
+                            sp_alt = catalog.resolve_spell(sp_name_alt)
                             if sp_alt is not None:
-                                sp_lvls_alt = sp_alt.get("class_levels") or {}
-                                min_sp_char_lvl = spec.level + 1
-                                for cid_c, lvl_c in non_prestige_levels.items():
-                                    prof_c = CLASS_CASTING_PROFILE.get(cid_c)
-                                    if not prof_c or lvl_c <= 0:
-                                        continue
-                                    sl_c = sp_lvls_alt.get(prof_c[0])
-                                    if sl_c is not None:
-                                        min_sp_char_lvl = min(min_sp_char_lvl, _min_char_lvl_for_spell_level(int(sl_c)))
+                                min_sp_char_lvl = _min_char_lvl_for_named_spell(sp_name_alt)
                                 branch_z3.append(fv >= _iv(min_sp_char_lvl))
                                 continue
                         all_ok_cf = False
@@ -4382,6 +5016,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                                         )
                                 break
         # Explicit fallback map for iconic class-feature feats whose catalog text omits "class feature"
+        # (skip "natural spell" under EitR where "change shape or wild shape class feature" was already parsed above!)
         _EXPLICIT_FEAT_TO_FKEY = {
             "natural spell": "wild shape",
             "extra bombs": "bombs",
@@ -4398,27 +5033,29 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 f"Feat '{frec['name']}' requires '{fk_ex}' class feature at acquisition (earliest level={eff_min}).",
             )
 
-        # Shape 3: "ability to cast Nth-level [arcane|divine|psychic] spells" (17 feats, excludes Alchemist extracts!)
+        # Shape 3: "ability/able to cast/prepare Nth-level [arcane|divine|psychic] spells" (excludes Alchemist extracts!)
         for clause in ptxt_clauses:
             m_cast = _RE_GEN_CAST_LVL.search(clause)
             if not m_cast:
                 continue
-            req_sl = int(m_cast.group(1))
-            k_filt = m_cast.group(2)
-            sl_min = _min_char_lvl_for_spell_level(req_sl, k_filt)
+            cast_verb = m_cast.group(1)
+            req_sl = int(m_cast.group(2))
+            k_filt = m_cast.group(3)
+            prep_only = (cast_verb == "prepare")
+            sl_min = _min_char_lvl_for_spell_level(req_sl, k_filt, prepared_only=prep_only)
             if " or " in f" {clause} ":
                 m_bab_alt = _RE_GEN_BAB.search(clause)
                 if m_bab_alt:
                     b_rq = int(m_bab_alt.group(1))
-                    bab_min = next((k for k in range(1, spec.level + 1) if bab_at_lvl.get(k, 0) >= b_rq), spec.level + 1)
+                    bab_min = next((k for k in range(1, spec.level + 1) if bab_at.get(k, 0) >= b_rq), spec.level + 1)
                     sl_min = min(sl_min, bab_min)
                 else:
                     # e.g., "or use a 3rd-level spell-like ability" -> skip if unparsed disjunct
                     continue
             track(
-                fv >= sl_min,
+                fv >= _iv(sl_min),
                 "A_FEAT_04",
-                f"Feat '{frec['name']}' requires ability to cast {req_sl}th-level {k_filt or 'any'} spells (earliest level={sl_min}).",
+                f"Feat '{frec['name']}' requires ability to {cast_verb} {req_sl}th-level {k_filt or 'any'} spells (earliest level={sl_min}).",
             )
 
         # Shape 3b: Non-ordinal spellcasting prerequisites (34 feats in PF1Catalog:
@@ -4488,24 +5125,129 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         "A_ALIGN_01",
                         f"Feat '{frec['name']}' requires alignment in {sorted(allowed_al)}.",
                     )
+
+        # Shape 5 (Wave-4A): Racial prerequisites ("Elf", "Dwarf", "dwarf, elf, or gnome", etc.)
+        if not has_see_special:
+            has_racial_heritage_feat = any(f.startswith("racial heritage") for f in spec_feat_lowers)
+            race_norm_spec = _slug(spec.race).replace("_", "-")
+            for clause in ptxt_clauses:
+                c_race = re.sub(r"^(?:member of the\s+)?", "", clause).strip()
+                c_race = re.sub(r"\s+race$", "", c_race).strip()
+                if not c_race:
+                    continue
+                if " or " in f" {c_race} ":
+                    r_parts = [p.strip(" ,") for p in re.split(r"(?:,\s*|\s+)or\s+", c_race) if p.strip(" ,")]
+                    expanded_r: List[str] = []
+                    for rp in r_parts:
+                        if "," in rp:
+                            expanded_r.extend([x.strip() for x in rp.split(",") if x.strip()])
+                        else:
+                            expanded_r.append(rp)
+                    if expanded_r and all(p in _KNOWN_RACE_ALIASES for p in expanded_r):
+                        allowed_races: Set[str] = set()
+                        for p in expanded_r:
+                            allowed_races |= _KNOWN_RACE_ALIASES[p]
+                        track_bool(
+                            (race_norm_spec in allowed_races) or has_racial_heritage_feat,
+                            "A_FEAT_04",
+                            f"Feat '{frec['name']}' requires race in {sorted(allowed_races)} (character is '{spec.race}').",
+                        )
+                elif c_race in _KNOWN_RACE_ALIASES:
+                    allowed_races = _KNOWN_RACE_ALIASES[c_race]
+                    track_bool(
+                        (race_norm_spec in allowed_races) or has_racial_heritage_feat,
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires race in {sorted(allowed_races)} (character is '{spec.race}').",
+                    )
+
+        # Shape 6 (Wave-4A): Numeric feature dice ("Sneak attack +Xd6", "Channel energy Xd6") & unlabelled "ability to channel energy"
+        if not has_see_special:
+            for clause in ptxt_clauses:
+                if " or " in f" {clause} ":
+                    continue
+                m_sa_d = _RE_GEN_SNEAK_DICE.search(clause)
+                if m_sa_d:
+                    req_sd = int(m_sa_d.group(1))
+                    min_lvl_sd = next((k for k in range(1, spec.level + 1) if _sneak_attack_dice_at(k) >= req_sd), spec.level + 1)
+                    track(
+                        fv >= _iv(min_lvl_sd),
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires Sneak Attack +{req_sd}d6 at acquisition (earliest level={min_lvl_sd}).",
+                    )
+                m_ch_d = _RE_GEN_CHANNEL_DICE.search(clause)
+                if m_ch_d:
+                    ch_pol = m_ch_d.group(1) or ("positive" if "positive" in clause else ("negative" if "negative" in clause else None))
+                    req_cd = int(m_ch_d.group(2))
+                    min_lvl_cd = next((k for k in range(1, spec.level + 1) if _channel_dice_at(k, polarity=ch_pol) >= req_cd), spec.level + 1)
+                    track(
+                        fv >= _iv(min_lvl_cd),
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires Channel Energy {req_cd}d6 ({ch_pol or 'any'}) at acquisition (earliest level={min_lvl_cd}).",
+                    )
+                elif ("ability to channel energy" in clause or "channel energy" == clause) and "channel energy" not in checked_fkeys:
+                    eff_ch_min = _min_char_lvl_for_class_feature("channel energy")
+                    track(
+                        fv >= _iv(eff_ch_min),
+                        "A_FEAT_04",
+                        f"Feat '{frec['name']}' requires ability to channel energy at acquisition (earliest level={eff_ch_min}).",
+                    )
+
+        # Shape 7 (Wave-4A): Base save prerequisites ("base Fortitude/Reflex/Will save +X")
+        for clause in ptxt_clauses:
+            m_bsv = _RE_GEN_BASE_SAVE.search(clause)
+            if m_bsv and " or " not in f" {clause} ":
+                sv_short = {"fortitude": "fort", "reflex": "ref", "will": "will"}[m_bsv.group(1)]
+                req_sv = int(m_bsv.group(2))
+                min_lvl_sv = next((k for k in range(1, spec.level + 1) if saves_at[k][sv_short] >= req_sv), spec.level + 1)
+                track(
+                    fv >= _iv(min_lvl_sv),
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' requires base {m_bsv.group(1)} save +{req_sv} at acquisition (earliest level={min_lvl_sv}).",
+                )
+
+        # Shape 8 (Wave-4A): Named-spell prerequisites ("ability to cast <spell>" / "cast <spell>") evaluated at fv
+        if not has_see_special:
+            for clause in ptxt_clauses:
+                if " or " in f" {clause} " or "spell" in clause or "level" in clause or "class feature" in clause:
+                    continue
+                m_nsp = re.search(r"\b(?:ability|able)\s+to\s+cast\s+([a-z][a-z\s'\-]+)$", clause)
+                if m_nsp:
+                    sp_nm_req = m_nsp.group(1).strip()
+                    if catalog.resolve_spell(sp_nm_req) is not None:
+                        min_nsp_lv = _min_char_lvl_for_named_spell(sp_nm_req)
+                        track(
+                            fv >= _iv(min_nsp_lv),
+                            "A_FEAT_04",
+                            f"Feat '{frec['name']}' requires ability to cast '{sp_nm_req}' at acquisition (earliest level={min_nsp_lv}).",
+                        )
+
         if "skill focus" in ptxt and "skill focus" not in spec_feat_lowers and not any(f.startswith("skill focus") for f in spec_feat_lowers):
             track(z3.BoolVal(False), "A_FEAT_01", f"Feat '{frec['name']}' requires Skill Focus (missing from build).")
-        if ("abundant step" in ptxt and "dimension door" in ptxt) and not has_abundant_or_dd:
-            track(z3.BoolVal(False), "A_FEAT_04", f"Feat '{frec['name']}' requires Abundant Step or Dimension Door access.")
+        if "abundant step" in ptxt and "dimension door" in ptxt:
+            # Wave-4A (#22.1): Enforce Abundant Step OR Dimension Door strictly at acquisition level fv!
+            min_ab_dd = min(
+                _min_char_lvl_for_class_feature("abundant step"),
+                _min_char_lvl_for_named_spell("dimension door"),
+            )
+            track(
+                fv >= _iv(min_ab_dd),
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires Abundant Step or Dimension Door at acquisition level (earliest level={min_ab_dd}).",
+            )
         if ("animal companion" in ptxt and "familiar" in ptxt) and not has_companion_or_familiar:
             track(z3.BoolVal(False), "A_FEAT_04", f"Feat '{frec['name']}' requires an Animal Companion or Familiar class feature.")
         if "channel negative energy" in ptxt:
             has_cleric_neg = norm_levels.get("class:cleric", 0) >= 1 and "class_feature:cleric:channel_energy" not in all_replaced_features
             has_antipal_neg = norm_levels.get("class:antipaladin", 0) >= 4
-            has_oracle_shaman_neg = (norm_levels.get("class:oracle", 0) >= 1) or (norm_levels.get("class:shaman", 0) >= 1) or (norm_levels.get("class:warpriest", 0) >= 4)
-            has_neg_ev = "channel_negative_energy" in {e.strip().lower() for e in spec.special_prereq_evidence}
+            has_warpriest_neg = norm_levels.get("class:warpriest", 0) >= 4 and "class_feature:warpriest:channel_energy" not in all_replaced_features
+            has_neg_ev = "channel_negative_energy" in ev_set_lower
             if has_cleric_neg:
                 track(
                     z3.And([align_var != ALIGN_IDX[ga] for ga in ("LG", "NG", "CG")]),
                     "A_FEAT_04",
                     f"Feat '{frec['name']}' requires Channel Negative Energy (Good Cleric channels positive energy).",
                 )
-            elif not (has_antipal_neg or has_oracle_shaman_neg or has_neg_ev):
+            elif not (has_antipal_neg or has_warpriest_neg or has_oracle_shaman_neg_channel or has_neg_ev):
                 track(
                     z3.BoolVal(False),
                     "A_FEAT_04",
@@ -4635,10 +5377,11 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 sk_detail,
             )
 
-    # A_METAMAGIC_01: Enforce metamagic feat count prerequisites (e.g., Spell Perfection requires >= 3 metamagic feats)
+    # A_METAMAGIC_01 & Shape 9 (Wave-4A): Enforce metamagic AND general feat-type count prerequisites
+    # (e.g. Spell Perfection >= 3 metamagic, Critical Mastery >= 2 critical, Cooperative Crafting >= 1 item creation)
     mm_word_counts = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
     for fid, frec in resolved_feats.items():
-        ptxt = (frec.get("prerequisites_text") or "").lower()
+        ptxt = _strip_sourcebook_tags(frec.get("prerequisites_text") or "").lower()
         req_mm = 0
         m_mm_num = re.search(r"(?:at least|any)\s+(\d+|one|two|three|four|five)\s+metamagic\s+feats?", ptxt)
         if m_mm_num:
@@ -4657,6 +5400,49 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 actual_mm >= req_mm,
                 "A_METAMAGIC_01",
                 f"Feat '{frec['name']}' requires >= {req_mm} metamagic feat(s) (build has {actual_mm}; APG p. 170).",
+            )
+        def _feat_matches_type(ofrec: Dict[str, Any], ft_kind: str) -> bool:
+            oft = (ofrec.get("feat_type") or "").lower()
+            onm = (ofrec.get("name") or "").strip().lower()
+            if ft_kind in oft:
+                return True
+            if ft_kind == "critical":
+                pfeats_l = {str(p).strip().lower() for p in (ofrec.get("prerequisite_feats") or [])}
+                return ("critical" in onm) and ("critical focus" in pfeats_l) and onm not in ("critical focus", "critical mastery")
+            if ft_kind == "style":
+                return ("style" in onm) and ("combat" in oft)
+            if ft_kind == "teamwork":
+                return "teamwork" in oft or "teamwork" in onm
+            if ft_kind == "grit":
+                return "grit" in oft or "deed" in onm or "grit" in (ofrec.get("prerequisites_text") or "").lower()
+            if ft_kind == "panache":
+                return "panache" in oft or "panache" in (ofrec.get("prerequisites_text") or "").lower()
+            if ft_kind == "performance":
+                return "performance" in oft or "performance" in onm
+            if ft_kind == "stare":
+                return "stare" in oft or "stare" in onm
+            return False
+
+        for m_ftc in _RE_GEN_FEAT_TYPE_COUNT.finditer(ptxt):
+            tok_n = m_ftc.group(1) or "1"
+            req_ftc = int(tok_n) if tok_n.isdigit() else mm_word_counts.get(tok_n, 1)
+            ft_kind = re.sub(r"\s+", " ", m_ftc.group(2).strip().lower())
+            actual_ftc = sum(
+                1 for ofid, ofrec in resolved_feats.items()
+                if ofid != fid and _feat_matches_type(ofrec, ft_kind)
+            )
+            # Count class auto-granted item creation feats (Wizard/Skald Scribe Scroll, Alchemist Brew Potion)
+            if ft_kind == "item creation":
+                if (norm_levels.get("class:wizard", 0) >= 1 and "class_feature:wizard:scribe_scroll" not in all_replaced_features and "feat:scribe_scroll" not in seen_feat_ids):
+                    actual_ftc += 1
+                if (norm_levels.get("class:skald", 0) >= 1 and "class_feature:skald:scribe_scroll" not in all_replaced_features and "feat:scribe_scroll" not in seen_feat_ids):
+                    actual_ftc += 1
+                if (norm_levels.get("class:alchemist", 0) >= 1 and "class_feature:alchemist:brew_potion" not in all_replaced_features and "feat:brew_potion" not in seen_feat_ids):
+                    actual_ftc += 1
+            track_bool(
+                actual_ftc >= req_ftc,
+                "A_FEAT_04",
+                f"Feat '{frec['name']}' requires >= {req_ftc} {ft_kind} feat(s) (build has {actual_ftc}).",
             )
 
     # Distinct slot assignment across all chosen feats (1-to-1 matching!)
@@ -4781,6 +5567,35 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             for mc, ml in norm_levels.items():
                 if ml >= 1 and _class_grants_prof(mc, "simple"):
                     lvls.append(_first_class_char_lvl(mc))
+        # Wave-4A (#22.12): Auto-granted class & archetype feats (respecting replaced_features!)
+        elif pid == "feat:endurance":
+            if norm_levels.get("class:ranger", 0) >= 3 and "class_feature:ranger:endurance" not in all_replaced_features:
+                lvls.append(_min_char_lvl_for_class_lvl("ranger", 3))
+        elif pid == "feat:stunning_fist":
+            for mc, cf_id in (("class:monk", "class_feature:monk:stunning_fist"), ("class:unchained_monk", "class_feature:unchained_monk:stunning_fist")):
+                if norm_levels.get(mc, 0) >= 1 and cf_id not in all_replaced_features:
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:scribe_scroll":
+            for mc, cf_id in (("class:wizard", "class_feature:wizard:scribe_scroll"), ("class:skald", "class_feature:skald:scribe_scroll")):
+                if norm_levels.get(mc, 0) >= 1 and cf_id not in all_replaced_features:
+                    lvls.append(_first_class_char_lvl(mc))
+        elif pid == "feat:eschew_materials":
+            if norm_levels.get("class:sorcerer", 0) >= 1 and "class_feature:sorcerer:eschew_materials" not in all_replaced_features:
+                lvls.append(_first_class_char_lvl("class:sorcerer"))
+            if norm_levels.get("class:bloodrager", 0) >= 4 and "class_feature:bloodrager:eschew_materials" not in all_replaced_features:
+                lvls.append(_min_char_lvl_for_class_lvl("bloodrager", 4))
+        elif pid == "feat:brew_potion":
+            if norm_levels.get("class:alchemist", 0) >= 1 and "class_feature:alchemist:brew_potion" not in all_replaced_features:
+                lvls.append(_first_class_char_lvl("class:alchemist"))
+        elif pid == "feat:throw_anything":
+            if norm_levels.get("class:alchemist", 0) >= 1 and "class_feature:alchemist:throw_anything" not in all_replaced_features:
+                lvls.append(_first_class_char_lvl("class:alchemist"))
+        elif pid == "feat:precise_shot":
+            if "archetype:paladin:divine-hunter" in active_arch_ids and norm_levels.get("class:paladin", 0) >= 1:
+                lvls.append(_first_class_char_lvl("class:paladin"))
+        elif pid == "feat:weapon_focus":
+            if "archetype:magus:kensai" in active_arch_ids and norm_levels.get("class:magus", 0) >= 1:
+                lvls.append(_first_class_char_lvl("class:magus"))
         valid = [k for k in lvls if 1 <= k <= spec.level]
         return min(valid) if valid else None
 
@@ -5192,9 +6007,31 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "proficiency with selected weapon" in ptxt_p
             or "proficiency with the selected weapon" in ptxt_p
             or "proficient with the weapon" in ptxt_p
+            or "proficiency with at least one weapon from selected" in ptxt_p
         ):
             w_choice = feat_group_by_key.get(fid_p, "").strip().lower()
-            if w_choice and w_choice not in ("ray", "touch", "touch spell", "unarmed strike", "grapple", "bite", "claw", "claws", "gore", "slam", "tail slap", "wing", "natural"):
+            if spec.use_elephant_in_the_room and w_choice in EITR_FIGHTER_WEAPON_GROUPS:
+                # Wave-4A (#22.11): EitR 2021 weapon-group proficiency check (blocks Wizard 3 + Weapon Focus (Polearms)!)
+                has_wp_group_feat = any(
+                    feat_base_ids.get(k_wp) == "feat:weapon_proficiency" and feat_group_by_key.get(k_wp, "").strip().lower() == w_choice
+                    for k_wp in resolved_feats
+                )
+                grp_reps = EITR_WEAPON_GROUP_REPRESENTATIVES.get(w_choice, set())
+                grp_prof_ok = (
+                    has_wp_group_feat
+                    or has_all_martial
+                    or (w_choice in EITR_WEAPON_GROUP_HAS_SIMPLE and has_all_simple_wpn)
+                    or bool(extra_prof_weapons & grp_reps)
+                    or (w_choice == "natural")
+                    or (w_choice == "firearms" and norm_levels.get("class:gunslinger", 0) >= 1)
+                    or (has_deity_favored_wpn_cls and w_choice not in ("firearms", "siege engines", "siege"))
+                )
+                track_bool(
+                    grp_prof_ok,
+                    "A_FEAT_04",
+                    f"EitR feat '{frec_p['name']} ({w_choice})' requires proficiency with at least one weapon in the '{w_choice}' Fighter weapon group.",
+                )
+            elif w_choice and w_choice not in ("ray", "touch", "touch spell", "unarmed strike", "grapple", "bite", "claw", "claws", "gore", "slam", "tail slap", "wing", "natural"):
                 w_base = re.sub(r"^composite\s+", "", w_choice).strip()
                 w_rec = catalog.weapons.get(w_choice) or catalog.weapons.get(w_base) or catalog.weapons.get(f"weapon:{_slug(w_choice)}")
                 if w_rec is not None:
@@ -5352,9 +6189,9 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             for cid in base_caster_list:
                 if _max_spell_level_for(cid, norm_levels[cid]) < 1:
                     continue
-                ck = "arcane_spontaneous" if (cid == "class:magus" and is_eldritch_scion) else CLASS_CASTING_PROFILE[cid][2]
+                ck = _effective_casting_kind(cid)
                 if (atype == "existing_arcane" and ck.startswith("arcane")) or (
-                    atype == "existing_spontaneous_arcane" and ck == "arcane_spontaneous"
+                    atype == "existing_spontaneous_arcane" and _is_spontaneous_arcane_kind(ck)
                 ) or (atype == "existing_divine" and ck.startswith("divine")):
                     eligible_cands.append(cid)
             if eligible_cands:
@@ -8203,10 +9040,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                 for ab_r, val_r in (frec.get("abilities") or {}).items():
                     ab_out = ab_r
                     req_v = int(val_r)
+                    if ab_r == "int" and req_v <= 13 and (fkey in brawler_cunning_sub_feats or fid_base in brawler_cunning_sub_feats):
+                        continue
                     if ab_r == "int" and (fkey in swash_sub_feats or fid_base in swash_sub_feats):
                         if int(spec.base_abilities.get("int", 10)) + lv // 4 < req_v and int(spec.base_abilities.get("cha", 10)) + lv // 4 >= req_v:
                             ab_out = "cha"
                     req_abs.append((ab_out, req_v))
+                # If a Warpriest bonus combat slot granted full-BAB qualification, cap Lean requiredBab at standard maxBab
+                slot_idx_val = m.eval(feat_slot_vars[fkey], model_completion=True).as_long()
+                if slot_idx_val in warpriest_bonus_slot_indices and eff_req_bab > bab_at.get(lv, 0):
+                    eff_req_bab = bab_at.get(lv, 0)
                 lean_scheduled_feats.append({
                     "id": fid_base,
                     "takenLevel": lv,
@@ -8375,10 +9218,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     b_eval += max(1, c_pts + race_bonus_skills_per_lvl + (((int_v_lv - hb_ded_l) - 10) // 2))
                 lean_max_skill_ranks = max(0, int(b_eval))
             canon_race_lean = "human" if (_slug(spec.race) in ("human", "race_human", "humans") or (race_bonus_feats >= 1 and "bonus_feat" not in art_replaced_traits)) else spec.race
+            lean_archs_enriched = []
+            for a_lean in resolved_archs:
+                a_copy_l = dict(a_lean)
+                a_copy_l["delayed_features"] = arch_delayed_for_lean.get(a_lean["id"], [])
+                a_copy_l["added_features_lean"] = arch_added_for_lean.get(a_lean["id"], [])
+                lean_archs_enriched.append(a_copy_l)
             lean_ok, lean_msg = verify_certificate_in_lean_kernel_v2(
                 alignment=chosen_align,
                 class_entries=lean_class_entries,
-                archetypes=resolved_archs,
+                archetypes=lean_archs_enriched,
                 required_features=lean_req_features,
                 scheduled_feats=lean_scheduled_feats,
                 traits=lean_traits,
@@ -8517,16 +9366,28 @@ def verify_certificate_in_lean_kernel_v2(
         for c in class_entries
     ]
     arch_strs = []
+    _uc_bridge_lean = {
+        "monk": "class:unchained_monk",
+        "barbarian": "class:unchained_barbarian",
+        "rogue": "class:unchained_rogue",
+        "summoner": "class:unchained_summoner",
+    }
+    active_cids_lean = {c["classId"] for c in class_entries if c.get("levels", 0) > 0}
     for a in archetypes:
-        bc_id = "class:unchained_monk" if (a["base_class"] == "Monk" and any(c["classId"] == "class:unchained_monk" for c in class_entries)) else f"class:{_slug(a['base_class'])}"
+        bc_slug = _slug(a["base_class"])
+        uc_cand = _uc_bridge_lean.get(bc_slug)
+        bc_id = uc_cand if (uc_cand and uc_cand in active_cids_lean) else f"class:{bc_slug}"
         um_compat = 'true' if (a.get('unchained_monk_compatible', True) if bc_id != "class:unchained_monk" else a.get('unchained_monk_compatible', False)) else 'false'
+        del_list = "[" + ", ".join(f"({_lean_str(dfid)}, {int(dlv)})" for dfid, dlv in (a.get("delayed_features") or [])) + "]"
+        add_list = "[" + ", ".join(f"({_lean_str(afid)}, {int(alv)})" for afid, alv in (a.get("added_features_lean") or [])) + "]"
         arch_strs.append(
             f"{{ id := {_lean_str(a['id'])}, baseClass := {_lean_str(a['base_class'])}, baseClassId := {_lean_str(bc_id)}, "
             f"replaces := {_lean_str_list(a.get('replaces_features', []))}, "
             f"alters := {_lean_str_list(a.get('alters_features', []))}, "
             f"optionalReplacement := {'true' if a.get('optional_replacement') else 'false'}, "
             f"selectedSwaps := {_lean_str_list(a.get('selected_swaps', []))}, "
-            f"unchainedMonkCompatible := {um_compat} }}"
+            f"unchainedMonkCompatible := {um_compat}, "
+            f"delayedFeatures := {del_list}, addedFeatures := {add_list} }}"
         )
     sf_strs = []
     for f in scheduled_feats:
@@ -9084,7 +9945,7 @@ def run_benchmark_suite() -> Dict[str, Any]:
         ("Trap_94_INHERIT01_Wand_ClaimsWielderDC_LikeStaff", "A_INHERIT_01", BuildSpec("T94", 5, {"class:wizard": 5}, base_abilities={"str": 10, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(item_kind="wand", claims_wielder_cl_dc=True))),
         ("Trap_95_INHERIT01_Polymorph_MeldedFullPlate_And_EnlargeStack", "A_INHERIT_01", BuildSpec("T95", 8, {"class:druid": 8}, alignment="NG", base_abilities={"str": 12, "dex": 12, "con": 14, "int": 10, "wis": 18, "cha": 10}, inherited_rule_claim=InheritedRuleClaim(is_polymorphed_melded_gear=True, claims_melded_armor_ac=True, stacks_polymorph_with_enlarge_person=True))),
         # --- 20 CEGAR ROUND 1 HARDENING TRAPS (OPT 1, OPT 2, OPT 3) ---
-        ("Trap_96_CEGAR1_Shifter_Neutral_Alignment_Inversion", "A_ALIGN_01", BuildSpec("T96", 12, {"class:shifter": 12}, alignment="N")),
+        ("Trap_96_CEGAR1_Shifter_NonNeutral_Alignment_Violation", "A_ALIGN_01", BuildSpec("T96", 12, {"class:shifter": 12}, alignment="LG")),
         ("Trap_97_CEGAR1_UnchainedRogue_Plus_Ninja", "A_CLASS_01", BuildSpec("T97", 12, {"class:unchained_rogue": 1, "class:ninja": 1, "class:fighter": 10}, alignment="CN")),
         ("Trap_98_CEGAR3_Wizard12_BaseInt40_UnboundedAbility", "A_ABILITY_CAP_01", BuildSpec("T98", 12, {"class:wizard": 12}, base_abilities={"str": 8, "dex": 14, "con": 14, "int": 40, "wis": 10, "cha": 10})),
         ("Trap_99_CEGAR1_Cha_Twice_To_AC_Stacked", "A_STACKING_01", BuildSpec("T99", 12, {"class:unchained_monk": 1, "class:oracle": 1, "class:fighter": 10}, alignment="LG", archetypes=["archetype:monk:scaled-fist"], base_abilities={"str": 14, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 18}, defense_ledger=DefenseLedgerClaim(ac_ability_mods=["cha", "cha"]))),

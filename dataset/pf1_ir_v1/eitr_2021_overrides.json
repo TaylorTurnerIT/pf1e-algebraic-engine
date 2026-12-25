@@ -450,16 +450,25 @@
       "absorbs_1pp_feats": [
         "feat:improved_disarm",
         "feat:improved_trip",
-        "feat:improved_feint"
+        "feat:improved_feint",
+        "feat:improved_dirty_trick",
+        "feat:improved_reposition",
+        "feat:improved_steal"
       ],
       "satisfies_prereqs_for": [
         "Improved Disarm",
         "Improved Trip",
         "Improved Feint",
+        "Improved Dirty Trick",
+        "Improved Reposition",
+        "Improved Steal",
         "Combat Expertise (maneuver chains)",
         "Greater Disarm",
         "Greater Feint",
         "Greater Trip",
+        "Greater Dirty Trick",
+        "Greater Reposition",
+        "Greater Steal",
         "Scorpion Stance"
       ],
       "summary": "No AoO on trip or disarm; +2 CMB and +2 CMD vs trip and disarm; feint in combat as a move action. (Note: 2021 CRB-scoped edition omits APG's Dirty Trick, Reposition, and Steal unless extended per p. 3.)"
@@ -583,13 +592,16 @@
       "absorbs_1pp_feats": [
         "feat:improved_bull_rush",
         "feat:improved_overrun",
-        "feat:improved_sunder"
+        "feat:improved_sunder",
+        "feat:improved_drag"
       ],
       "satisfies_prereqs_for": [
         "Improved Bull Rush",
         "Improved Overrun",
         "Improved Sunder",
+        "Improved Drag",
         "Greater Bull Rush",
+        "Greater Drag",
         "Greater Hamstring",
         "Greater Overrun",
         "Greater Sunder",
@@ -1646,6 +1658,48 @@
         "abilities": {"dex": 13},
         "prerequisite_feats": ["Combat Reflexes", "Dodge", "Spring Attack"],
         "effect": "Int 13, Combat Expertise, and Mobility removed; Combat Reflexes added as prerequisite."
+      }
+    }
+  ],
+  "extended_apg_maneuver_overrides": [
+    {
+      "name": "Greater Dirty Trick",
+      "feat_id": "feat:greater_dirty_trick",
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"],
+        "effect": "APG extension per PDF p. 3: Int 13 replaced by Dex 13; Combat Expertise + Improved Dirty Trick replaced by Deft Maneuvers."
+      }
+    },
+    {
+      "name": "Greater Reposition",
+      "feat_id": "feat:greater_reposition",
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"],
+        "effect": "APG extension per PDF p. 3: Int 13 replaced by Dex 13; Combat Expertise + Improved Reposition replaced by Deft Maneuvers."
+      }
+    },
+    {
+      "name": "Greater Steal",
+      "feat_id": "feat:greater_steal",
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"dex": 13},
+        "prerequisite_feats": ["Deft Maneuvers"],
+        "effect": "APG extension per PDF p. 3: Int 13 replaced by Dex 13; Combat Expertise + Improved Steal replaced by Deft Maneuvers."
+      }
+    },
+    {
+      "name": "Greater Drag",
+      "feat_id": "feat:greater_drag",
+      "after_eitr_2021": {
+        "bab": 6,
+        "abilities": {"str": 13},
+        "prerequisite_feats": ["Powerful Maneuvers"],
+        "effect": "APG extension per PDF p. 3: Power Attack + Improved Drag replaced by Powerful Maneuvers."
       }
     }
   ],

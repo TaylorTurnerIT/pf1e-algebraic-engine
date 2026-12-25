@@ -3723,6 +3723,482 @@ def test_wave1_core_sim_maneuvers_shadow_raw_fixes() -> None:
     assert abs(sh_nondmg_conj["disbelieved_multiplier"] - 0.20) < 1e-9 and abs(sh_nondmg_conj["disbelieved_floor_value"] - 2.0) < 1e-9
 
 
+def test_wave4a_z3_lean_eitr_and_rule_shapes():
+    """Wave-4A regression suite: Z3 crashes, Shifter/Stalwart Defender & 6 feature levels,
+    5 Lean kernel cracks, prestige casting-stat time-travel, Eldritch Scion & Arcanist,
+    unified alignment parser, Unchained archetypes, Scaled Fist, Bloodrager L1, Beastmorph,
+    Oracle/Shaman Channel, Brawler/Warpriest/auto-grants, EitR 2021, and generalized rule shapes."""
+    from pf1_sys.z3_legality_prover import (
+        BuildSpec,
+        EquipmentClaim,
+        PF1Catalog,
+        _parse_alignment_clause_allowed,
+        _strip_sourcebook_tags,
+        alignment_req_to_lean,
+        parse_alignment_req,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+
+    # ------------------------------------------------------------------
+    # 1. Unified word-boundary alignment parser (#22.7)
+    # ------------------------------------------------------------------
+    assert parse_alignment_req("Any good") == {"LG", "NG", "CG"}
+    assert parse_alignment_req("Any chaotic") == {"CG", "CN", "CE"}
+    assert parse_alignment_req("Non-evil") == {"LG", "NG", "CG", "LN", "N", "CN"}
+    assert parse_alignment_req("Lawful evil alignment") == {"LE"}
+    assert parse_alignment_req("True neutral") == {"N"}
+    assert parse_alignment_req("Neutral good") == {"NG"}
+    assert parse_alignment_req("Non-good, non-chaotic alignment") == {"LN", "N", "LE", "NE"}
+    assert _parse_alignment_clause_allowed("Non-good, non-chaotic alignment") == {"LN", "N", "LE", "NE"}
+    assert _parse_alignment_clause_allowed("lawful neutral, neutral, or chaotic neutral alignment") == {"LN", "N", "CN"}
+    assert parse_alignment_req("unrecognized_gibberish_xyz") == set()
+    assert alignment_req_to_lean("Any good") == ".anyGood"
+    assert alignment_req_to_lean("Any chaotic") == ".anyChaotic"
+    assert alignment_req_to_lean("Non-evil") == ".nonEvil"
+    assert alignment_req_to_lean("Lawful evil alignment").startswith("(.mask ")
+    assert alignment_req_to_lean("Non-good, non-chaotic alignment").startswith("(.mask ")
+
+    # ------------------------------------------------------------------
+    # 2. IR class-feature unlock levels (#22.13) & sourcebook tag stripper (#22.14)
+    # ------------------------------------------------------------------
+    assert {f["id"]: f["min_level"] for f in cat.resolve_class("class:unchained_monk")["features"]}["class_feature:unchained_monk:ki_pool"] == 3
+    assert {f["id"]: f["min_level"] for f in cat.resolve_class("class:shaman")["features"]}["class_feature:shaman:hexes"] == 2
+    inv_feats = {f["id"]: f["min_level"] for f in cat.resolve_class("class:investigator")["features"]}
+    assert inv_feats["class_feature:investigator:investigator_talents"] == 3
+    assert inv_feats["class_feature:investigator:keen_recollection"] == 3
+    assert {f["id"]: f["min_level"] for f in cat.resolve_class("class:skald")["features"]}["class_feature:skald:uncanny_dodge"] == 4
+    assert {f["id"]: f["min_level"] for f in cat.resolve_class("class:slayer")["features"]}["class_feature:slayer:quarry"] == 14
+    assert {f["id"]: f["min_level"] for f in cat.resolve_class("class:medium")["features"]}["class_feature:medium:spirit_surge"] == 1
+    assert _strip_sourcebook_tags("brawler's cunningACG, BodyguardAPG, Amateur GunslingerUC") == "brawler's cunning, Bodyguard, Amateur Gunslinger"
+
+    # ------------------------------------------------------------------
+    # 3. Negative Traps (PROVEN_ILLEGAL_UNSAT + exact axiom_id)
+    # ------------------------------------------------------------------
+    traps = [
+        # #22.1: Dimensional Agility pinned at L1 on Wizard 7
+        (
+            "W4A_DimensionalAgility_PinnedL1_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T1", 7, {"class:wizard": 7},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Dimensional Agility"],
+                pinned_feat_levels={"Dimensional Agility": 1},
+                spells_cast=[("class:wizard", "Dimension Door")],
+            ),
+        ),
+        # #22.2: Shifter LG rejected; Stalwart Defender CG rejected
+        (
+            "W4A_Shifter_LG_Unsat",
+            "A_ALIGN_01",
+            BuildSpec("W4A_T2", 5, {"class:shifter": 5}, alignment="LG"),
+        ),
+        (
+            "W4A_StalwartDefender_CG_Unsat",
+            "A_ALIGN_01",
+            BuildSpec(
+                "W4A_T3", 8, {"class:fighter": 7, "class:stalwart_defender": 1},
+                alignment="CG",
+                feats=["Dodge", "Endurance", "Toughness"],
+                base_abilities={"str": 16, "dex": 14, "con": 16, "int": 10, "wis": 10, "cha": 10},
+            ),
+        ),
+        # #22.3: Multiclass unsequenced bonus-slot double counting (Elf Fighter 1 / Monk 1 with 3 feats at L1)
+        (
+            "W4A_Elf_Fighter1_Monk1_3FeatsAtL1_Unsat",
+            "A_FEAT_02",
+            BuildSpec(
+                "W4A_T4", 2, {"class:fighter": 1, "class:monk": 1},
+                race="Elf", alignment="LN",
+                feats=["Dodge", "Combat Reflexes", "Toughness"],
+                pinned_feat_levels={"Dodge": 1, "Combat Reflexes": 1, "Toughness": 1},
+                base_abilities={"str": 14, "dex": 14, "con": 12, "int": 12, "wis": 14, "cha": 8},
+            ),
+        ),
+        # #22.3: Multiclass unsequenced Fighter 1 / Wizard 5 pinning L1 Fighter bonus + L5 Wizard bonus at L1 & L5
+        (
+            "W4A_Fighter1_Wizard5_ConcurrentBonusSlots_Unsat",
+            "A_FEAT_02",
+            BuildSpec(
+                "W4A_T5", 6, {"class:fighter": 1, "class:wizard": 5},
+                race="Elf",
+                feats=["Toughness", "Weapon Focus", "Improved Initiative", "Iron Will", "Extend Spell"],
+                pinned_feat_levels={"Toughness": 1, "Weapon Focus": 1, "Improved Initiative": 3, "Iron Will": 5, "Extend Spell": 5},
+            ),
+        ),
+        # #22.4: Prestige entry casting-stat time-travel (Wizard 5 / Fighter 1 / EK 10, Int 11, 0 gear)
+        (
+            "W4A_PrestigeEntry_CastingStatTimeTravel_Unsat",
+            "A_PRESTIGE_02",
+            BuildSpec(
+                "W4A_T6", 16, {"class:wizard": 5, "class:fighter": 1, "class:eldritch_knight": 10},
+                class_progression=["class:wizard"] * 5 + ["class:fighter"] + ["class:eldritch_knight"] * 10,
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 11, "wis": 10, "cha": 10},
+            ),
+        ),
+        # #22.4: Eldritch Scion Magus 5 / Dragon Disciple 1 with Cha 8
+        (
+            "W4A_EldritchScion_Cha8_DragonDisciple_Unsat",
+            "A_PRESTIGE_02",
+            BuildSpec(
+                "W4A_T7", 6, {"class:magus": 5, "class:dragon_disciple": 1},
+                archetypes=["archetype:magus:eldritch-scion"],
+                class_progression=["class:magus"] * 5 + ["class:dragon_disciple"],
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 14, "wis": 10, "cha": 8},
+                skill_ranks={"Knowledge (arcana)": 5},
+                special_prereq_evidence=["draconic_language"],
+            ),
+        ),
+        # #22.10: Arcanist 3 cannot cast 2nd-level spells (2*sl = 4 cadence)
+        (
+            "W4A_Arcanist3_2ndLevelSpell_Unsat",
+            "A_SPELL_03",
+            BuildSpec(
+                "W4A_T8", 3, {"class:arcanist": 3},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 12},
+                spells_cast=[("class:arcanist", "Invisibility")],
+            ),
+        ),
+        # #22.8: Non-Life Oracle 1 cannot take Selective Channeling
+        (
+            "W4A_NonLifeOracle1_SelectiveChanneling_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T9", 1, {"class:oracle": 1},
+                base_abilities={"str": 10, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                feats=["Selective Channeling"],
+            ),
+        ),
+        # #22.12: Warpriest 5 cannot take Weapon Specialization in general L5 slot
+        (
+            "W4A_Warpriest5_WeaponSpecGeneralSlot_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T10", 5, {"class:warpriest": 5},
+                feats=["Weapon Focus", "Weapon Specialization"],
+                pinned_feat_levels={"Weapon Focus": 3, "Weapon Specialization": 5},
+            ),
+        ),
+        # #22.11: EitR Wizard 3 + Weapon Focus (Polearms) with 0 polearm proficiency
+        (
+            "W4A_EitR_Wizard3_WeaponFocusPolearms_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T11", 3, {"class:wizard": 3},
+                use_elephant_in_the_room=True,
+                feats=["Weapon Focus (Polearms)"],
+            ),
+        ),
+        # #22.14: Racial prerequisite — Human taking Elven Accuracy
+        (
+            "W4A_Human_ElvenAccuracy_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T12", 3, {"class:fighter": 3},
+                race="Human",
+                feats=["Elven Accuracy"],
+            ),
+        ),
+        # #22.14: Numeric Sneak Attack dice — Rogue 5 (+3d6) taking Dastardly Finish (+5d6)
+        (
+            "W4A_Rogue5_DastardlyFinish_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T13", 5, {"class:rogue": 5},
+                feats=["Dastardly Finish"],
+            ),
+        ),
+        # #22.14: Numeric Channel Energy dice — Cleric 5 (3d6) taking Channeled Revival (6d6)
+        (
+            "W4A_Cleric5_ChanneledRevival_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T14", 5, {"class:cleric": 5},
+                alignment="NG",
+                feats=["Channeled Revival"],
+            ),
+        ),
+        # #22.14: Base save prerequisite — Fighter 3 (Fort +3) with Endurance+Diehard taking Heroic Recovery (base Fort +4)
+        (
+            "W4A_Fighter3_HeroicRecovery_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T15", 3, {"class:fighter": 3},
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Endurance", "Diehard", "Heroic Recovery"],
+            ),
+        ),
+        # #22.14: Feat-type count — Fighter 14 with only 1 critical feat taking Critical Mastery (needs 2)
+        (
+            "W4A_Fighter14_CriticalMastery_Only1CritFeat_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T16", 14, {"class:fighter": 14},
+                feats=["Critical Focus", "Sickening Critical", "Critical Mastery"],
+            ),
+        ),
+        # #22.14: Expanded GENERALIZED_CLASS_FEATURES — Fighter 5 taking Extra Revelation
+        (
+            "W4A_Fighter5_ExtraRevelation_Unsat",
+            "A_FEAT_04",
+            BuildSpec("W4A_T17", 5, {"class:fighter": 5}, feats=["Extra Revelation"]),
+        ),
+        # #22.14: "able to prepare 5th-level spells" — Sorcerer 11 cannot prepare spells for Greater Spell Specialization
+        (
+            "W4A_Sorcerer11_GreaterSpellSpec_Unsat",
+            "A_FEAT_04",
+            BuildSpec(
+                "W4A_T18", 11, {"class:sorcerer": 11},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 14, "wis": 10, "cha": 18},
+                feats=["Spell Focus", "Spell Specialization", "Greater Spell Specialization"],
+            ),
+        ),
+    ]
+    for label, exp_ax, sp in traps:
+        res = verify_build_z3(sp, cat, check_lean=False)
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        core_ids = {c["axiom_id"] for c in res.get("unsat_core", [])}
+        assert exp_ax in core_ids, f"{label}: expected {exp_ax}, got {core_ids}"
+
+    # ------------------------------------------------------------------
+    # 4. Positive Boundary Tests (PROVEN_LEGAL, + Lean cross-check where applicable)
+    # ------------------------------------------------------------------
+    legals = [
+        # #22.1: Fighter 3 with Usurper's Guard (formerly crashed NameError bab_at_lvl)
+        (
+            "W4A_Fighter3_UsurpersGuard_Legal",
+            False,
+            BuildSpec("W4A_P1", 3, {"class:fighter": 3}, feats=["Usurper's Guard"]),
+        ),
+        # #22.1: Wizard 7 with Dimensional Agility at L7
+        (
+            "W4A_Wizard7_DimensionalAgilityL7_Legal",
+            False,
+            BuildSpec(
+                "W4A_P2", 7, {"class:wizard": 7},
+                base_abilities={"str": 10, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 10},
+                feats=["Dimensional Agility"],
+                pinned_feat_levels={"Dimensional Agility": 7},
+                spells_cast=[("class:wizard", "Dimension Door")],
+            ),
+        ),
+        # #22.2: True Neutral Shifter 5 (Z3 + Lean parity!)
+        (
+            "W4A_Shifter5_TrueNeutral_Z3AndLean_Legal",
+            True,
+            BuildSpec("W4A_P3", 5, {"class:shifter": 5}, alignment="N"),
+        ),
+        # #22.2: Lawful Neutral Fighter 7 / Stalwart Defender 1 (Z3 + Lean!)
+        (
+            "W4A_StalwartDefender_LN_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P4", 8, {"class:fighter": 7, "class:stalwart_defender": 1},
+                alignment="LN",
+                feats=["Dodge", "Endurance", "Toughness"],
+                base_abilities={"str": 16, "dex": 14, "con": 16, "int": 10, "wis": 10, "cha": 10},
+            ),
+        ),
+        # #22.4 & #22.10: Eldritch Scion Magus 5 (Cha 14) & Arcanist 5 entering Dragon Disciple 1 (Z3 + Lean!)
+        (
+            "W4A_EldritchScion_Cha14_DragonDisciple_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P5", 6, {"class:magus": 5, "class:dragon_disciple": 1},
+                archetypes=["archetype:magus:eldritch-scion"],
+                class_progression=["class:magus"] * 5 + ["class:dragon_disciple"],
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 14},
+                skill_ranks={"Knowledge (arcana)": 5},
+                special_prereq_evidence=["draconic_language"],
+            ),
+        ),
+        (
+            "W4A_Arcanist5_DragonDisciple_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P6", 6, {"class:arcanist": 5, "class:dragon_disciple": 1},
+                class_progression=["class:arcanist"] * 5 + ["class:dragon_disciple"],
+                base_abilities={"str": 12, "dex": 12, "con": 14, "int": 18, "wis": 10, "cha": 12},
+                skill_ranks={"Knowledge (arcana)": 5},
+                special_prereq_evidence=["draconic_language"],
+            ),
+        ),
+        # #22.8: Unchained Barbarian + Invulnerable Rager & Unchained Rogue + Knife Master (Z3 + Lean!)
+        (
+            "W4A_UnchainedBarbarian_InvulnerableRager_Z3AndLean_Legal",
+            True,
+            BuildSpec("W4A_P7", 2, {"class:unchained_barbarian": 2}, alignment="CN", archetypes=["archetype:barbarian:invulnerable-rager"]),
+        ),
+        (
+            "W4A_UnchainedRogue_KnifeMaster_Z3AndLean_Legal",
+            True,
+            BuildSpec("W4A_P8", 2, {"class:unchained_rogue": 2}, alignment="N", archetypes=["archetype:rogue:knife-master"]),
+        ),
+        # #22.8: Bloodrager 1 + Extra Rage
+        (
+            "W4A_Bloodrager1_ExtraRage_Legal",
+            False,
+            BuildSpec("W4A_P9", 1, {"class:bloodrager": 1}, feats=["Extra Rage"]),
+        ),
+        # #22.8: Scaled Fist Unchained Monk 6 using its Draconic bonus feat slots (Z3 + Lean!)
+        (
+            "W4A_ScaledFist6_DraconicBonusSlots_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P10", 6, {"class:unchained_monk": 6},
+                alignment="LN", race="Elf",
+                archetypes=["archetype:monk:scaled-fist"],
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                skill_ranks={"Acrobatics": 3},
+                feats=["Power Attack", "Dodge", "Combat Reflexes", "Dragon Style", "Intimidating Prowess", "Toughness"],
+            ),
+        ),
+        # #22.8: Beastmorph Alchemist 1 (Mutagen unlocks at L1, NOT falsely delayed to L3 by Beastform Mutagen!)
+        (
+            "W4A_Beastmorph1_MutagenNotDelayed_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P11", 1, {"class:alchemist": 1},
+                archetypes=["archetype:alchemist:beastmorph"],
+                items=[EquipmentClaim("Alchemical Mutagen Focus", slot="slotless", cost_gp=100, required_class_features=["class_feature:alchemist:mutagen"])],
+            ),
+        ),
+        # #22.8: Life Oracle 1 taking Selective Channeling
+        (
+            "W4A_LifeOracle1_SelectiveChanneling_Legal",
+            False,
+            BuildSpec(
+                "W4A_P12", 1, {"class:oracle": 1},
+                base_abilities={"str": 10, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 16},
+                special_prereq_evidence=["life_mystery"],
+                feats=["Selective Channeling"],
+            ),
+        ),
+        # #22.12: Brawler 1 Int 8 Combat Expertise (Brawler's Cunning, Z3 + Lean!)
+        (
+            "W4A_Brawler1_Int8_CombatExpertise_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P13", 1, {"class:brawler": 1},
+                base_abilities={"str": 16, "dex": 14, "con": 14, "int": 8, "wis": 12, "cha": 8},
+                feats=["Combat Expertise"],
+            ),
+        ),
+        # #22.12: Warpriest 6 taking Vital Strike (BAB +6) & Weapon Specialization in bonus combat slot (Z3 + Lean!)
+        (
+            "W4A_Warpriest6_VitalStrikeInBonusSlot_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P14", 6, {"class:warpriest": 6},
+                base_abilities={"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 14, "cha": 10},
+                feats=["Vital Strike"],
+                pinned_feat_levels={"Vital Strike": 6},
+            ),
+        ),
+        (
+            "W4A_Warpriest6_WeaponSpecInBonusSlot_Legal",
+            False,
+            BuildSpec(
+                "W4A_P15", 6, {"class:warpriest": 6},
+                feats=["Weapon Focus", "Weapon Specialization"],
+                pinned_feat_levels={"Weapon Focus": 3, "Weapon Specialization": 6},
+            ),
+        ),
+        # #22.12: Ranger 3 taking Diehard via auto-granted Endurance
+        (
+            "W4A_Ranger3_DiehardViaAutoEndurance_Legal",
+            False,
+            BuildSpec("W4A_P16", 3, {"class:ranger": 3}, feats=["Diehard"]),
+        ),
+        # #22.11: EitR 2021 — Deft Maneuvers + Greater Dirty Trick (Int 8), Powerful Maneuvers + Greater Drag,
+        # Wizard 3 + Weapon Focus (Crossbows), and Wizard 5 + Natural Spell!
+        (
+            "W4A_EitR_DeftManeuvers_GreaterDirtyTrick_Z3AndLean_Legal",
+            True,
+            BuildSpec(
+                "W4A_P17", 6, {"class:fighter": 6},
+                use_elephant_in_the_room=True,
+                base_abilities={"str": 14, "dex": 14, "con": 14, "int": 8, "wis": 10, "cha": 10},
+                feats=["Deft Maneuvers", "Greater Dirty Trick"],
+            ),
+        ),
+        (
+            "W4A_EitR_PowerfulManeuvers_GreaterDrag_Legal",
+            False,
+            BuildSpec(
+                "W4A_P18", 6, {"class:fighter": 6},
+                use_elephant_in_the_room=True,
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Powerful Maneuvers", "Greater Drag"],
+            ),
+        ),
+        (
+            "W4A_EitR_Wizard3_WeaponFocusCrossbows_Legal",
+            False,
+            BuildSpec("W4A_P19", 3, {"class:wizard": 3}, use_elephant_in_the_room=True, feats=["Weapon Focus (Crossbows)"]),
+        ),
+        (
+            "W4A_EitR_Wizard5_NaturalSpell_Legal",
+            False,
+            BuildSpec(
+                "W4A_P20", 5, {"class:wizard": 5},
+                use_elephant_in_the_room=True,
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 13, "cha": 10},
+                feats=["Natural Spell"],
+            ),
+        ),
+        # #22.14: Positive boundaries for Racial, Sneak Attack dice, Channel dice, Base Save, Feat-Type Count, Prepare Spell
+        (
+            "W4A_HalfElf_ElvenAccuracy_Legal",
+            False,
+            BuildSpec("W4A_P21", 3, {"class:fighter": 3}, race="Half-Elf", feats=["Elven Accuracy"]),
+        ),
+        (
+            "W4A_Rogue9_DastardlyFinish_Legal",
+            False,
+            BuildSpec("W4A_P22", 9, {"class:rogue": 9}, feats=["Dastardly Finish"]),
+        ),
+        (
+            "W4A_Cleric11_ChanneledRevival_Legal",
+            False,
+            BuildSpec("W4A_P23", 11, {"class:cleric": 11}, alignment="NG", feats=["Channeled Revival"]),
+        ),
+        (
+            "W4A_Fighter5_HeroicRecovery_Legal",
+            False,
+            BuildSpec(
+                "W4A_P24", 5, {"class:fighter": 5},
+                base_abilities={"str": 14, "dex": 12, "con": 14, "int": 10, "wis": 10, "cha": 10},
+                feats=["Endurance", "Diehard", "Heroic Recovery"],
+            ),
+        ),
+        (
+            "W4A_Fighter14_CriticalMastery_2CritFeats_Legal",
+            False,
+            BuildSpec(
+                "W4A_P25", 14, {"class:fighter": 14},
+                feats=["Critical Focus", "Sickening Critical", "Staggering Critical", "Critical Mastery"],
+            ),
+        ),
+        (
+            "W4A_Arcanist11_GreaterSpellSpec_Legal",
+            False,
+            BuildSpec(
+                "W4A_P26", 11, {"class:arcanist": 11},
+                base_abilities={"str": 8, "dex": 14, "con": 14, "int": 18, "wis": 10, "cha": 12},
+                feats=["Spell Focus", "Spell Specialization", "Greater Spell Specialization"],
+            ),
+        ),
+    ]
+    for label, run_lean, sp in legals:
+        res = verify_build_z3(sp, cat, check_lean=run_lean)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res['status']} ({res.get('unsat_core')})"
+        if run_lean:
+            assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -3745,6 +4221,7 @@ if __name__ == "__main__":
         ("test_round10_luna_hardening_traps_and_boundaries", test_round10_luna_hardening_traps_and_boundaries),
         ("test_non_ordinal_spellcasting_prereq_seal", test_non_ordinal_spellcasting_prereq_seal),
         ("test_wave1_core_sim_maneuvers_shadow_raw_fixes", test_wave1_core_sim_maneuvers_shadow_raw_fixes),
+        ("test_wave4a_z3_lean_eitr_and_rule_shapes", test_wave4a_z3_lean_eitr_and_rule_shapes),
     ]
     for name, fn in tests:
         fn()

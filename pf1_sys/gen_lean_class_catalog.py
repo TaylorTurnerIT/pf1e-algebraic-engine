@@ -29,6 +29,11 @@ def _bab_ctor(rate: str) -> str:
     return ".med"
 
 
+def _alignment_req_ctor(raw: str | None) -> str:
+    from pf1_sys.z3_legality_prover import alignment_req_to_lean
+    return alignment_req_to_lean(raw)
+
+
 def main() -> None:
     rows = [
         json.loads(line)
@@ -42,8 +47,8 @@ def main() -> None:
         "",
         "Generated deterministically from `dataset/pf1_ir_v1/classes.jsonl` by",
         "`pf1_sys/gen_lean_class_catalog.py`. Used inside `PF1e.CharacterLegality` to derive",
-        "class features, BAB progression, prestige status, and max levels inside the trusted",
-        "Lean 4 kernel (closes `LEAN-CERTIFICATE-FEATURE-SPOOF`).",
+        "class features, BAB progression, prestige status, alignment restrictions, and max levels",
+        "inside the trusted Lean 4 kernel (closes `LEAN-CERTIFICATE-FEATURE-SPOOF`).",
         "-/",
         "",
         "namespace PF1e",
@@ -52,11 +57,31 @@ def main() -> None:
         "  | full | med | low",
         "  deriving Repr, DecidableEq",
         "",
+        "/-- Class, archetype, feat, and prestige alignment requirements (CRB p. 166; APG; UC; OA; UW).",
+        "    Supports both canonical named constructors and exact 9-alignment masks (never fails open). -/",
+        "inductive AlignmentReq where",
+        "  | any",
+        "  | anyLawful",
+        "  | nonLawful",
+        "  | anyNeutral",
+        "  | lawfulGoodOnly",
+        "  | chaoticEvilOnly",
+        "  | anyEvil",
+        "  | nonGood",
+        "  | nonChaotic",
+        "  | anyGood",
+        "  | anyChaotic",
+        "  | nonEvil",
+        "  | nonNeutral",
+        "  | mask (lg ng cg ln n cn le ne ce : Bool)",
+        "  deriving Repr, DecidableEq, BEq",
+        "",
         "structure ClassCatalogEntry where",
         "  classId : String",
         "  babRate : BabRate",
         "  isPrestige : Bool",
         "  maxLevel : Nat",
+        "  alignmentReq : AlignmentReq := .any",
         "  features : List (String × Nat)",
         "  deriving Repr, DecidableEq",
         "",
@@ -70,6 +95,11 @@ def main() -> None:
         bab = _bab_ctor(r.get("bab_rate", "med"))
         is_p = "true" if r.get("is_prestige", False) else "false"
         max_l = int(r.get("max_level", 10 if r.get("is_prestige", False) else 20) or 20)
+        raw_align = r.get("alignment_restriction")
+        if r.get("is_prestige") and isinstance(r.get("entry_prereqs"), dict):
+            raw_align = r["entry_prereqs"].get("alignment") or raw_align
+        align_ctor = _alignment_req_ctor(raw_align)
+        align_part = "" if align_ctor == ".any" else f"alignmentReq := {align_ctor}, "
         feats = []
         for f in r.get("features", []):
             fid = f.get("id", "")
@@ -80,7 +110,7 @@ def main() -> None:
         feat_str = "[" + ", ".join(feats) + "]"
         lines.append(
             f'  | "{_esc(cid)}" => some {{ classId := "{_esc(cid)}", babRate := {bab}, '
-            f'isPrestige := {is_p}, maxLevel := {max_l}, features := {feat_str} }}'
+            f'isPrestige := {is_p}, maxLevel := {max_l}, {align_part}features := {feat_str} }}'
         )
 
     lines.extend([

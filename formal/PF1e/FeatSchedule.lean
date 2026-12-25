@@ -81,6 +81,34 @@ def featAbilityPrereqsMet
     | some baseVal => baseVal + level / 4 ≥ reqVal
     | none => false)
 
+/-- Wave-4A soundness fix (CRB p. 17): Shared level-4/8/12/16/20 advancement bump budget across ALL abilities.
+    At every character level `L` in `1..20`, the sum of per-ability bump deficits needed by all feats
+    scheduled at or before level `L` must not exceed `L / 4` (prevents independently adding `L / 4` to multiple stats!). -/
+def maxDeficitForAbilityByLevel
+    (baseAbilities : List (String × Nat))
+    (schedule : List ScheduledFeat)
+    (ab : String)
+    (lvl : Nat) : Nat :=
+  let key := asciiLower ab
+  let baseVal := match lookupAbilityOpt baseAbilities key with
+    | some v => v
+    | none => 0
+  schedule.foldl (fun acc f =>
+    if f.takenLevel ≤ lvl then
+      f.requiredAbilities.foldl (fun acc2 (rab, reqVal) =>
+        if asciiLower rab == key then max acc2 (reqVal - baseVal) else acc2) acc
+    else acc) 0
+
+def sharedBumpBudgetOk
+    (baseAbilities : List (String × Nat))
+    (schedule : List ScheduledFeat) : Bool :=
+  let canonAbs : List String := ["str", "dex", "con", "int", "wis", "cha"]
+  (List.range 20).all fun i =>
+    let lvl := i + 1
+    let totalNeeded := canonAbs.foldl (fun acc ab =>
+      acc + maxDeficitForAbilityByLevel baseAbilities schedule ab lvl) 0
+    totalNeeded ≤ lvl / 4
+
 /-- Parameterized whole-schedule feat legality supporting 1PP and optional feat-policy overlays. -/
 def featScheduleLegalWithPolicy
     (featAllowed : ScheduledFeat → Bool)
@@ -92,6 +120,7 @@ def featScheduleLegalWithPolicy
     (schedule : List ScheduledFeat) : Bool :=
   noDuplicateNonRepeatable schedule &&
   (List.range 20).all (fun i => featsTakenByLevel schedule (i + 1) ≤ slotBudgetAt (i + 1)) &&
+  sharedBumpBudgetOk baseAbilities schedule &&
   schedule.all fun f =>
     (1 ≤ f.takenLevel && f.takenLevel ≤ 20) &&
     featAllowed f &&
@@ -359,6 +388,23 @@ theorem parameterized_feat_duplicate_empty_choice_rejected :
       { id := "feat:weapon_focus", takenLevel := 1, repeatable := true, parameterized := true, choiceGroup := "longsword" },
       { id := "feat:weapon_focus", takenLevel := 3, repeatable := true, parameterized := true, choiceGroup := "dagger" }
     ] = true := by
+  decide
+
+/-- Wave-4A soundness (CRB p. 17): Level 4 grants only ONE +1 ability bump total, so a Fighter 4
+    with base Str 12 and Dex 12 cannot take BOTH Power Attack (Str 13) and Dodge (Dex 13) at level 4,
+    whereas taking Power Attack at L4 and Dodge at L8 succeeds. -/
+theorem shared_bump_budget_rejects_dual_stat_l4 :
+    let baseAbs := [("str", 12), ("dex", 12), ("con", 14), ("int", 10), ("wis", 10), ("cha", 8)]
+    let badSched : List ScheduledFeat := [
+      { id := "feat:power_attack", takenLevel := 4, selectionOrder := 0, requiredBab := 1, requiredAbilities := [("str", 13)] },
+      { id := "feat:dodge", takenLevel := 4, selectionOrder := 1, requiredAbilities := [("dex", 13)] }
+    ]
+    let okSched : List ScheduledFeat := [
+      { id := "feat:power_attack", takenLevel := 4, selectionOrder := 0, requiredBab := 1, requiredAbilities := [("str", 13)] },
+      { id := "feat:dodge", takenLevel := 8, selectionOrder := 1, requiredAbilities := [("dex", 13)] }
+    ]
+    featScheduleLegalWithAbilities (fun l => l) (fun _ => 20) (fun l => l + 2) baseAbs badSched = false ∧
+    featScheduleLegalWithAbilities (fun l => l) (fun _ => 20) (fun l => l + 2) baseAbs okSched = true := by
   decide
 
 end PF1e
