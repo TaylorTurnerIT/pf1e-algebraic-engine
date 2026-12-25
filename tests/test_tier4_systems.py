@@ -237,15 +237,106 @@ def test_occult_and_kineticist_runtime() -> None:
     assert composite_specialization_reduction(15, True) == 0
     assert composite_specialization_reduction(16, True) == 1
 
-    # 6. Elemental Overflow scaling
+    # 6. Elemental Overflow scaling (OA p. 12: [2, 2] at L6+, [4, 2, 2] at L11+, [6, 4, 2] at L16+, 5%*burn fort)
+    ov_l2 = elemental_overflow(2, 3)
+    assert ov_l2["active"] is False and ov_l2["fortification_chance_pct"] == 0 and ov_l2["stat_bonuses_sorted"] == ()
     ov_l5 = elemental_overflow(5, 3)
     assert ov_l5["attack_bonus"] == 1 and ov_l5["damage_bonus"] == 2 and ov_l5["stat_bonuses_sorted"] == ()
+    assert ov_l5["fortification_chance_pct"] == 15
     ov_l6 = elemental_overflow(6, 3)
-    assert ov_l6["attack_bonus"] == 2 and ov_l6["damage_bonus"] == 4 and ov_l6["stat_bonuses_sorted"] == (2,)
+    assert ov_l6["attack_bonus"] == 2 and ov_l6["damage_bonus"] == 4 and ov_l6["stat_bonuses_sorted"] == (2, 2)
+    assert ov_l6["fortification_chance_pct"] == 15
     ov_l11 = elemental_overflow(11, 5)
-    assert ov_l11["attack_bonus"] == 3 and ov_l11["damage_bonus"] == 6 and ov_l11["stat_bonuses_sorted"] == (4, 2)
+    assert ov_l11["attack_bonus"] == 3 and ov_l11["damage_bonus"] == 6 and ov_l11["stat_bonuses_sorted"] == (4, 2, 2)
+    assert ov_l11["fortification_chance_pct"] == 25
     ov_l16 = elemental_overflow(16, 7)
     assert ov_l16["attack_bonus"] == 5 and ov_l16["damage_bonus"] == 10 and ov_l16["stat_bonuses_sorted"] == (6, 4, 2)
+    assert ov_l16["fortification_chance_pct"] == 35
+    assert elemental_overflow(20, 25)["fortification_chance_pct"] == 100
+
+    # 7. Wave 10A: Logical Spell vs Intuitive Spell, cowering/confused/rage/harmless emotion rules (OA pp. 128, 144)
+    # Logical Spell removes EMOTION components (frightened/cowering psychic CAN cast), NOT Thought +10 DC!
+    cower_blocked = resolve_psychic_cast(
+        PsychicCastContext(spell_level=3, caster_level=7, casting_stat_mod=5, active_conditions=("cowering",))
+    )
+    assert cower_blocked.can_cast is False and "cowering" in (cower_blocked.blocked_reason or "")
+    logical_frightened = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            active_conditions=("frightened",), cast_defensively=True,
+            centered=False, has_logical_spell=True,
+        )
+    )
+    assert logical_frightened.can_cast is True
+    assert logical_frightened.thought_dc_penalty == 10
+    assert logical_frightened.concentration_dc == (15 + 2 * 3) + 10
+
+    # Intuitive Spell removes THOUGHT components (waives +10 DC), NOT Emotion fear blocks!
+    intuitive_uncentered = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            cast_defensively=True, centered=False, has_intuitive_spell=True,
+        )
+    )
+    assert intuitive_uncentered.can_cast is True
+    assert intuitive_uncentered.thought_dc_penalty == 0
+    assert intuitive_uncentered.concentration_dc == (15 + 2 * 3)
+    intuitive_frightened = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            active_conditions=("frightened",), has_intuitive_spell=True,
+        )
+    )
+    assert intuitive_frightened.can_cast is False
+
+    # Confused, non-spell rage, and harmless emotion tags do NOT block Psychic emotion components
+    non_blocking = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            active_conditions=("confused", "rage", "emotion_negative:harmless"),
+        )
+    )
+    assert non_blocking.can_cast is True
+    harmless_flag = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            active_conditions=("emotion_negative",), emotion_effect_harmless=True,
+        )
+    )
+    assert harmless_flag.can_cast is True
+    harmless_list = resolve_psychic_cast(
+        PsychicCastContext(
+            spell_level=3, caster_level=7, casting_stat_mod=5,
+            active_conditions=("crushing_despair",), harmless_conditions=("crushing_despair",),
+        )
+    )
+    assert harmless_list.can_cast is True
+
+    # 8. Wave 10A: Kineticist Internal Buffer <= 1 per wild talent (even at L11/L16) & immune_nonlethal (OA p. 11)
+    buf_l11_two = resolve_kinetic_blast(
+        KineticistState(level=11, con_mod=5, dex_mod=4, raw_metakinesis_burn=2, internal_buffer_spent=2)
+    )
+    assert buf_l11_two.can_use_blast is False
+    assert "internal_buffer_exceeds_per_talent_limit" in (buf_l11_two.blocked_reason or "")
+    buf_l16_two = resolve_kinetic_blast(
+        KineticistState(level=16, con_mod=5, dex_mod=4, raw_metakinesis_burn=2, internal_buffer_spent=2)
+    )
+    assert buf_l16_two.can_use_blast is False
+    assert "internal_buffer_exceeds_per_talent_limit" in (buf_l16_two.blocked_reason or "")
+    buf_l11_one = resolve_kinetic_blast(
+        KineticistState(level=11, con_mod=5, dex_mod=4, raw_metakinesis_burn=2, internal_buffer_spent=1)
+    )
+    assert buf_l11_one.can_use_blast is True and buf_l11_one.net_burn == 1
+    assert buf_l11_one.overflow_fortification_chance_pct == 5
+
+    imm_burn = resolve_kinetic_blast(
+        KineticistState(level=8, con_mod=4, dex_mod=3, raw_metakinesis_burn=1, immune_nonlethal=True)
+    )
+    assert imm_burn.can_use_blast is False and imm_burn.blocked_reason == "immune_nonlethal_cannot_accept_burn"
+    imm_zero = resolve_kinetic_blast(
+        KineticistState(level=8, con_mod=4, dex_mod=3, raw_metakinesis_burn=0, immune_nonlethal=True)
+    )
+    assert imm_zero.can_use_blast is True and imm_zero.net_burn == 0
 
 
 def test_mythic_firearms_and_pools_runtime() -> None:

@@ -125,6 +125,71 @@ _METAMAGIC_ROD_MAX_LEVEL = {
 }
 
 
+def resolve_effective_slot_level(
+    spell_key: str,
+    solid_shadows: bool = False,
+    metamagic_reducer: int = 0,
+    metamagic_rod: bool = False,
+    metamagic_rod_tier: Optional[str] = None,
+    metamagic_rod_charges: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Resolve effective spell slot level and rod/reducer legality for Solid Shadows (UM p. 156).
+
+    Enforces PF1e rod ceilings (Lesser <=3, Normal <=6, Greater <=9), >=1 charge,
+    and trait reducer caps (<=2 for spells <=3rd level, <=1 for 4th-9th level).
+    """
+    spec = get_shadow_spell(spell_key)
+    if int(metamagic_reducer) < 0:
+        raise ValueError(f"metamagic_reducer must be nonnegative, got {metamagic_reducer!r}")
+    max_trait_reducer = 2 if spec.spell_level <= 3 else 1
+    legal = True
+    blocked_reason: Optional[str] = None
+    if int(metamagic_reducer) > max_trait_reducer:
+        legal = False
+        blocked_reason = f"metamagic_reducer_{metamagic_reducer}_exceeds_max_trait_cap_{max_trait_reducer}"
+    if not solid_shadows:
+        return {
+            "effective_slot_level": spec.spell_level,
+            "legal": legal,
+            "blocked_reason": blocked_reason,
+            "rod_applied": False,
+        }
+    rod_valid = False
+    if metamagic_rod:
+        tier_norm = str(metamagic_rod_tier).strip().lower() if metamagic_rod_tier is not None else ""
+        tier_cap = _METAMAGIC_ROD_MAX_LEVEL.get(tier_norm, 0) if metamagic_rod_tier is not None else 9
+        tier_ok = True if metamagic_rod_tier is None else (spec.spell_level <= tier_cap)
+        charges_ok = True if metamagic_rod_charges is None else (int(metamagic_rod_charges) >= 1)
+        if not charges_ok:
+            legal = False
+            blocked_reason = "metamagic_rod_no_charges"
+        elif not tier_ok:
+            legal = False
+            blocked_reason = (
+                f"metamagic_rod_tier_{tier_norm or 'unknown'}_max_{tier_cap}_below_spell_level_{spec.spell_level}"
+            )
+        else:
+            rod_valid = True
+    if rod_valid:
+        slot_lvl = spec.spell_level
+    else:
+        # Round-10 (R10-07 #4): Wayang Spellhunter caps at <= 3rd-level spells (DEP p. 29);
+        # 4th-9th level Shadow spells permit at most -1 from Magical Lineage.
+        eff_reducer = min(int(metamagic_reducer), max_trait_reducer)
+        adj = max(0, 1 - eff_reducer)
+        slot_lvl = spec.spell_level + adj
+    if slot_lvl > 9:
+        legal = False
+        if blocked_reason is None:
+            blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"
+    return {
+        "effective_slot_level": slot_lvl,
+        "legal": legal,
+        "blocked_reason": blocked_reason,
+        "rod_applied": rod_valid,
+    }
+
+
 def effective_slot_level(
     spell_key: str,
     solid_shadows: bool = False,
@@ -132,33 +197,26 @@ def effective_slot_level(
     metamagic_rod: bool = False,
     metamagic_rod_tier: Optional[str] = None,
     metamagic_rod_charges: Optional[int] = None,
+    strict_rod: bool = True,
 ) -> int:
     """Return effective spell slot level (+1 for Solid Shadows metamagic, UM p. 156).
 
     When `metamagic_rod=True` and explicit `metamagic_rod_tier` or `metamagic_rod_charges`
     are supplied, enforces PF1e rod ceiling (Lesser <=3, Normal <=6, Greater <=9) and >=1 charge.
+    With `strict_rod=True` (default), illegal rod tier or 0 charges raises `ValueError` instead of
+    silently falling back to `+1`.
     """
-    spec = get_shadow_spell(spell_key)
-    if int(metamagic_reducer) < 0:
-        raise ValueError(f"metamagic_reducer must be nonnegative, got {metamagic_reducer!r}")
-    if not solid_shadows:
-        return spec.spell_level
-    rod_valid = False
-    if metamagic_rod:
-        tier_ok = True
-        if metamagic_rod_tier is not None:
-            tier_cap = _METAMAGIC_ROD_MAX_LEVEL.get(str(metamagic_rod_tier).strip().lower(), 0)
-            tier_ok = spec.spell_level <= tier_cap
-        charges_ok = True if metamagic_rod_charges is None else (int(metamagic_rod_charges) >= 1)
-        rod_valid = tier_ok and charges_ok
-    if rod_valid:
-        return spec.spell_level
-    # Round-10 (R10-07 #4): Wayang Spellhunter caps at <= 3rd-level spells (DEP p. 29);
-    # 4th-9th level Shadow spells permit at most -1 from Magical Lineage.
-    max_trait_reducer = 2 if spec.spell_level <= 3 else 1
-    eff_reducer = min(int(metamagic_reducer), max_trait_reducer)
-    adj = max(0, 1 - eff_reducer)
-    return spec.spell_level + adj
+    res = resolve_effective_slot_level(
+        spell_key=spell_key,
+        solid_shadows=solid_shadows,
+        metamagic_reducer=metamagic_reducer,
+        metamagic_rod=metamagic_rod,
+        metamagic_rod_tier=metamagic_rod_tier,
+        metamagic_rod_charges=metamagic_rod_charges,
+    )
+    if strict_rod and solid_shadows and metamagic_rod and not res["rod_applied"]:
+        raise ValueError(str(res["blocked_reason"] or "illegal_metamagic_rod"))
+    return int(res["effective_slot_level"])
 
 
 def disbelief_probability(dc: int, target_will_mod: int) -> float:
@@ -201,6 +259,10 @@ def evaluate_shadow_cast(
     metamagic_rod_tier: str = "greater",
     metamagic_rod_charges: int = 3,
     is_damaging: bool = True,
+    is_object_target: bool = False,
+    target_sr: int = 0,
+    caster_level: int = 10,
+    sr_penetration_bonus: int = 0,
 ) -> Dict[str, Any]:
     """Compute exact analytical distribution of a Shadow Magic cast against a single target.
 
@@ -209,9 +271,13 @@ def evaluate_shadow_cast(
       - Fail disbelief (1 - p_disbelieve): V
       - Succeed disbelief (p_disbelieve): disbelieved_mult * V
 
-    CRB p. 341: Disbelieved nondamaging Shadow Evocation / Greater Shadow Evocation
-    effects have 0% effect (`disbelieved_mult = 0.0`), whereas Shadow Conjuration /
-    Greater Shadow Conjuration / Shades retain `r` reality scaling/chance.
+    CRB pp. 340-341:
+      - Disbelieved nondamaging Shadow Evocation / Greater Shadow Evocation
+        effects have 0% effect (`disbelieved_mult = 0.0`), whereas Shadow Conjuration /
+        Greater Shadow Conjuration / Shades retain `r` reality scaling/chance.
+      - Objects automatically succeed on their Will disbelief save (`p_disbelieve = 1.0`).
+      - All Shadow Conjuration/Evocation/Shades spells have `SR: yes` (`sr_applies = True`),
+        even when mimicking a spell that does not normally allow Spell Resistance.
 
     When a mimicked spell also allows a secondary save (e.g. Reflex half with
     `secondary_partial_mult=0.5`, or save-negates with `secondary_partial_mult=0.0`),
@@ -225,7 +291,12 @@ def evaluate_shadow_cast(
         extra_dc_bonus=extra_dc_bonus,
         dc_override=dc_override,
     )
-    p_disbelieve = disbelief_probability(dc=dc, target_will_mod=target_will_mod)
+    # CRB pp. 340-341: Objects automatically disbelieve shadow spells (`p_disbelieve = 1.0`).
+    p_disbelieve = (
+        1.0
+        if is_object_target
+        else disbelief_probability(dc=dc, target_will_mod=target_will_mod)
+    )
     r = effective_reality_fraction(spell_key=spell_key, solid_shadows=solid_shadows)
     # CRB p. 341: Nondamaging Shadow Evocation / Greater Shadow Evocation has 0% effect on disbelief.
     disbelieved_mult = (
@@ -233,7 +304,15 @@ def evaluate_shadow_cast(
         if (not is_damaging and spec.key in ("shadow_evocation", "greater_shadow_evocation"))
         else r
     )
-    slot_lvl = effective_slot_level(
+    # CRB pp. 340-341: Shadow spells ALWAYS allow Spell Resistance (`SR: yes`) even when mimicking SR: no.
+    sr_applies = True
+    sr_val = max(0, int(target_sr))
+    sr_pass_prob = (
+        1.0
+        if sr_val <= 0
+        else clamp((21.0 + int(caster_level) + int(sr_penetration_bonus) - sr_val) / 20.0, 0.0, 1.0)
+    )
+    slot_info = resolve_effective_slot_level(
         spell_key=spell_key,
         solid_shadows=solid_shadows,
         metamagic_reducer=metamagic_reducer,
@@ -241,6 +320,7 @@ def evaluate_shadow_cast(
         metamagic_rod_tier=metamagic_rod_tier,
         metamagic_rod_charges=metamagic_rod_charges,
     )
+    slot_lvl = int(slot_info["effective_slot_level"])
     v = float(base_value)
     # Round-9 (R9-07 #5): Reject NaN, infinite, or negative base_value inputs
     if not math.isfinite(v) or v < 0.0:
@@ -248,27 +328,8 @@ def evaluate_shadow_cast(
     p_sec_fail = clamp(float(secondary_save_fail_prob), 0.0, 1.0)
     sec_part = clamp(float(secondary_partial_mult), 0.0, 1.0)
 
-    legal = True
-    blocked_reason: Optional[str] = None
-    max_trait_reducer = 2 if spec.spell_level <= 3 else 1
-    if int(metamagic_reducer) > max_trait_reducer:
-        legal = False
-        blocked_reason = f"metamagic_reducer_{metamagic_reducer}_exceeds_max_trait_cap_{max_trait_reducer}"
-    if solid_shadows and metamagic_rod:
-        tier_norm = str(metamagic_rod_tier).strip().lower() if metamagic_rod_tier is not None else ""
-        tier_cap = _METAMAGIC_ROD_MAX_LEVEL.get(tier_norm, 0) if metamagic_rod_tier is not None else 9
-        if metamagic_rod_charges is not None and int(metamagic_rod_charges) <= 0:
-            legal = False
-            blocked_reason = "metamagic_rod_no_charges"
-        elif metamagic_rod_tier is not None and spec.spell_level > tier_cap:
-            legal = False
-            blocked_reason = (
-                f"metamagic_rod_tier_{tier_norm or 'unknown'}_max_{tier_cap}_below_spell_level_{spec.spell_level}"
-            )
-    if slot_lvl > 9:
-        legal = False
-        if blocked_reason is None:
-            blocked_reason = f"effective_slot_level_{slot_lvl}_exceeds_9_requires_reducer_or_rod"
+    legal = bool(slot_info["legal"])
+    blocked_reason: Optional[str] = slot_info["blocked_reason"]
     if mimicked_spell_level is not None and (
         int(mimicked_spell_level) < 0 or int(mimicked_spell_level) > spec.max_mimicked_level
     ):
@@ -283,7 +344,7 @@ def evaluate_shadow_cast(
         disbelieved_floor_value = 0.0
         cvar_tail_10pct = 0.0
         outcomes = [(1.0, 0.0)]
-    elif abs(p_sec_fail - 1.0) < 1e-12:
+    elif abs(p_sec_fail - 1.0) < 1e-12 and sr_pass_prob >= 1.0 - 1e-12:
         expected_mult = (1.0 - p_disbelieve) + p_disbelieve * disbelieved_mult
         expected_value = expected_mult * v
         variance = p_disbelieve * (1.0 - p_disbelieve) * ((1.0 - disbelieved_mult) * v) ** 2
@@ -298,17 +359,29 @@ def evaluate_shadow_cast(
             (p_disbelieve, disbelieved_mult * v),
         ]
     else:
-        outcomes = [
-            ((1.0 - p_disbelieve) * p_sec_fail, v),
-            ((1.0 - p_disbelieve) * (1.0 - p_sec_fail), sec_part * v),
-            (p_disbelieve * p_sec_fail, disbelieved_mult * v),
-            (p_disbelieve * (1.0 - p_sec_fail), disbelieved_mult * sec_part * v),
-        ]
+        if abs(p_sec_fail - 1.0) < 1e-12:
+            base_outcomes = [
+                (1.0 - p_disbelieve, v),
+                (p_disbelieve, disbelieved_mult * v),
+            ]
+        else:
+            base_outcomes = [
+                ((1.0 - p_disbelieve) * p_sec_fail, v),
+                ((1.0 - p_disbelieve) * (1.0 - p_sec_fail), sec_part * v),
+                (p_disbelieve * p_sec_fail, disbelieved_mult * v),
+                (p_disbelieve * (1.0 - p_sec_fail), disbelieved_mult * sec_part * v),
+            ]
+        if sr_pass_prob < 1.0 - 1e-12:
+            outcomes = [(1.0 - sr_pass_prob, 0.0)] + [
+                (sr_pass_prob * p, val) for p, val in base_outcomes
+            ]
+        else:
+            outcomes = base_outcomes
         expected_value = sum(p * val for p, val in outcomes)
         expected_mult = expected_value / v if v != 0.0 else 0.0
         variance = sum(p * (val - expected_value) ** 2 for p, val in outcomes)
         std_dev = math.sqrt(max(0.0, variance))
-        disbelieved_floor_value = min(val for p, val in outcomes if p > 0.0)
+        disbelieved_floor_value = min((val for p, val in outcomes if p > 0.0), default=0.0)
         cvar_tail_10pct = _discrete_cvar_tail(outcomes, alpha=0.10)
 
     break_even_versatility_factor = (
@@ -327,6 +400,10 @@ def evaluate_shadow_cast(
         "blocked_reason": blocked_reason,
         "solid_shadows": solid_shadows,
         "is_damaging": bool(is_damaging),
+        "is_object_target": bool(is_object_target),
+        "sr_applies": sr_applies,
+        "target_sr": sr_val,
+        "sr_pass_prob": sr_pass_prob,
         "base_reality": spec.base_reality,
         "effective_reality": r,
         "disbelieved_multiplier": disbelieved_mult,
@@ -366,6 +443,11 @@ def toolbox_expected_value(
     metamagic_rod: bool = False,
     metamagic_rod_tier: str = "greater",
     metamagic_rod_charges: int = 3,
+    is_damaging: bool = True,
+    is_object_target: bool = False,
+    target_sr: int = 0,
+    caster_level: int = 10,
+    sr_penetration_bonus: int = 0,
 ) -> Dict[str, Any]:
     """Model Shadow Magic's multi-spell toolbox option value vs one rigid spell slot.
 
@@ -389,6 +471,11 @@ def toolbox_expected_value(
         metamagic_rod=metamagic_rod,
         metamagic_rod_tier=metamagic_rod_tier,
         metamagic_rod_charges=metamagic_rod_charges,
+        is_damaging=is_damaging,
+        is_object_target=is_object_target,
+        target_sr=target_sr,
+        caster_level=caster_level,
+        sr_penetration_bonus=sr_penetration_bonus,
     )
     if per_tool_probs is not None:
         probs = [clamp(float(p), 0.0, 1.0) for p in per_tool_probs]
@@ -432,7 +519,14 @@ def toolbox_expected_value(
 
     return {
         "spell_key": spell_key,
+        "legal": cast_res["legal"],
+        "blocked_reason": cast_res["blocked_reason"],
         "solid_shadows": solid_shadows,
+        "is_damaging": bool(is_damaging),
+        "is_object_target": bool(is_object_target),
+        "sr_applies": True,
+        "target_sr": cast_res["target_sr"],
+        "sr_pass_prob": cast_res["sr_pass_prob"],
         "k_tools": k_eff,
         "p_single_reference": p_single_ref,
         "p_applicable_toolbox": p_applicable_toolbox,
@@ -458,10 +552,17 @@ def evaluate_against_will_distribution(
     solid_shadows: bool = False,
     metamagic_reducer: int = 0,
     metamagic_rod: bool = False,
+    metamagic_rod_tier: str = "greater",
+    metamagic_rod_charges: int = 3,
     extra_dc_bonus: int = 0,
     dc_override: Optional[int] = None,
     k_toolbox_examples: Sequence[int] = (4, 6, 8),
     p_single_ref: float = 0.12,
+    is_damaging: bool = True,
+    is_object_target: bool = False,
+    target_sr: int = 0,
+    caster_level: int = 10,
+    sr_penetration_bonus: int = 0,
 ) -> Dict[str, Any]:
     """Evaluate a Shadow spell across an empirical vector of enemy Will save modifiers."""
     if not will_mods:
@@ -475,6 +576,7 @@ def evaluate_against_will_distribution(
     cvars: List[float] = []
 
     legal_flag = True
+    blocked_reason: Optional[str] = None
     for w in will_mods:
         res = evaluate_shadow_cast(
             spell_key=spell_key,
@@ -485,10 +587,19 @@ def evaluate_against_will_distribution(
             solid_shadows=solid_shadows,
             metamagic_reducer=metamagic_reducer,
             metamagic_rod=metamagic_rod,
+            metamagic_rod_tier=metamagic_rod_tier,
+            metamagic_rod_charges=metamagic_rod_charges,
             extra_dc_bonus=extra_dc_bonus,
             dc_override=dc_override,
+            is_damaging=is_damaging,
+            is_object_target=is_object_target,
+            target_sr=target_sr,
+            caster_level=caster_level,
+            sr_penetration_bonus=sr_penetration_bonus,
         )
         legal_flag = legal_flag and bool(res.get("legal", True))
+        if blocked_reason is None and res.get("blocked_reason") is not None:
+            blocked_reason = res["blocked_reason"]
         p_disbs.append(res["p_disbelieve"])
         mults.append(res["expected_multiplier"])
         evs.append(res["expected_value"])
@@ -537,16 +648,24 @@ def evaluate_against_will_distribution(
         solid_shadows=solid_shadows,
         metamagic_reducer=metamagic_reducer,
         metamagic_rod=metamagic_rod,
+        metamagic_rod_tier=metamagic_rod_tier,
+        metamagic_rod_charges=metamagic_rod_charges,
+        strict_rod=False,
     )
 
     return {
         "spell_key": spell_key,
         "spell_name": spec.name + (" (Solid Shadows)" if solid_shadows else ""),
         "legal": legal_flag,
+        "blocked_reason": blocked_reason,
         "base_spell_level": spec.spell_level,
         "effective_slot_level": slot_lvl,
         "requires_rod_or_reducer_above_9th": slot_lvl > 9,
         "solid_shadows": solid_shadows,
+        "is_damaging": bool(is_damaging),
+        "is_object_target": bool(is_object_target),
+        "sr_applies": True,
+        "target_sr": max(0, int(target_sr)),
         "effective_reality": eff_reality,
         "dc": dc,
         "n_statblocks": n,
@@ -578,6 +697,10 @@ def simulate_shadow_trials(
     metamagic_rod_tier: str = "greater",
     metamagic_rod_charges: int = 3,
     is_damaging: bool = True,
+    is_object_target: bool = False,
+    target_sr: int = 0,
+    caster_level: int = 10,
+    sr_penetration_bonus: int = 0,
     n_trials: int = 100_000,
     seed: int = 42,
 ) -> Dict[str, Any]:
@@ -601,6 +724,10 @@ def simulate_shadow_trials(
         metamagic_rod_tier=metamagic_rod_tier,
         metamagic_rod_charges=metamagic_rod_charges,
         is_damaging=is_damaging,
+        is_object_target=is_object_target,
+        target_sr=target_sr,
+        caster_level=caster_level,
+        sr_penetration_bonus=sr_penetration_bonus,
     )
     if not analytical.get("legal", True):
         return {
@@ -630,6 +757,7 @@ def simulate_shadow_trials(
     p_sec_fail = analytical["secondary_save_fail_prob"]
     sec_part = analytical["secondary_partial_mult"]
     has_secondary = abs(p_sec_fail - 1.0) >= 1e-12
+    sr_val = max(0, int(target_sr))
 
     disbelieved_count = 0
     total = 0.0
@@ -637,9 +765,23 @@ def simulate_shadow_trials(
     samples: List[float] = []
 
     for _ in range(n_trials):
-        roll = rng.randint(1, 20)
-        # PF1e rule: nat 1 always fails, nat 20 always succeeds.
-        disbelieved = (roll == 20) or (roll != 1 and (roll + target_will_mod) >= dc)
+        if sr_val > 0:
+            sr_roll = rng.randint(1, 20)
+            if (sr_roll + int(caster_level) + int(sr_penetration_bonus)) < sr_val:
+                samples.append(0.0)
+                if is_object_target:
+                    disbelieved_count += 1
+                else:
+                    roll = rng.randint(1, 20)
+                    if (roll == 20) or (roll != 1 and (roll + target_will_mod) >= dc):
+                        disbelieved_count += 1
+                continue
+        if is_object_target:
+            disbelieved = True
+        else:
+            roll = rng.randint(1, 20)
+            # PF1e rule: nat 1 always fails, nat 20 always succeeds.
+            disbelieved = (roll == 20) or (roll != 1 and (roll + target_will_mod) >= dc)
         if disbelieved:
             disbelieved_count += 1
         mult = r if disbelieved else 1.0

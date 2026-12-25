@@ -123,6 +123,7 @@ class IllusionSpellTemplate:
     is_mind_affecting: bool = False          # CRB p. 212: Figments & Glamers are NOT mind-affecting
     dismissible: bool = True
     duration_kind: str = "concentration"     # "concentration"|"permanent"|"rounds_per_level"|"minutes_per_level"|"hours_per_level"
+    base_linger_rounds: int = 0
     citation: str = ""
     original_book_verified: bool = False
 
@@ -139,6 +140,7 @@ ILLUSION_SPELL_CATALOG: Dict[str, IllusionSpellTemplate] = {
         blocks_move_default=True,
         dismissible=True,
         duration_kind="concentration",
+        base_linger_rounds=0,
         citation="CRB p. 343",
     ),
     "minor image": IllusionSpellTemplate(
@@ -152,6 +154,7 @@ ILLUSION_SPELL_CATALOG: Dict[str, IllusionSpellTemplate] = {
         blocks_move_default=True,
         dismissible=True,
         duration_kind="concentration",
+        base_linger_rounds=2,
         citation="CRB p. 313",
     ),
     "major image": IllusionSpellTemplate(
@@ -165,6 +168,7 @@ ILLUSION_SPELL_CATALOG: Dict[str, IllusionSpellTemplate] = {
         blocks_move_default=True,
         dismissible=True,
         duration_kind="concentration",
+        base_linger_rounds=3,
         citation="CRB p. 308",
     ),
     "illusory wall": IllusionSpellTemplate(
@@ -537,6 +541,7 @@ class SensoryCheckResult:
     reason: str
     foiled_by_mind_blank: bool = False
     pinpointed_only: bool = False            # e.g. Tremorsense / Scent pinpoints square but 50% miss stays
+    provides_evidence: bool = False          # e.g. Tremorsense/Scent sensory cue without auto-disbelieving visual figment
     sense_triggered: str = ""
     citation: str = ""
 
@@ -656,6 +661,7 @@ class IllusionBoard:
         self.effects: Dict[str, IllusoryEffect] = {}
         self.caster_concentration: Dict[int, str] = {}           # caster_uid -> effect_id
         self.swift_concentration_used_round: Dict[Tuple[int, int], bool] = {}
+        self._synced_glamers: Dict[str, Tuple[UnitV2, ActiveBuff]] = {}
         self._seq: int = 0
         self.event_log: List[str] = []
 
@@ -826,7 +832,11 @@ class IllusionBoard:
             requires_concentration=tmpl.requires_concentration,
             is_concentrating=tmpl.requires_concentration,
             concentration_maintained_this_round=tmpl.requires_concentration,
-            extended_rounds_max=max(0, int(extended_illusions_rounds)) if tmpl.requires_concentration else 0,
+            extended_rounds_max=(
+                (tmpl.base_linger_rounds + max(0, int(extended_illusions_rounds)))
+                if tmpl.requires_concentration
+                else 0
+            ),
             extended_rounds_remaining=0,
             fixed_rounds_remaining=fixed_rounds,
             sensory_modalities=tmpl.sensory_modalities,
@@ -847,7 +857,7 @@ class IllusionBoard:
             self.caster_concentration[caster.uid] = eff_id
 
         # Sync creature-targeted glamer/figment onto UnitV2 state when applicable
-        if target_uid is None and eff_kind in ("invisibility", "mirror_image", "displacement"):
+        if (target_uid is None or target_uid == caster.uid) and eff_kind in ("invisibility", "mirror_image", "displacement"):
             self._sync_unit_glamer_state(caster, effect)
 
         self.event_log.append(
@@ -857,31 +867,67 @@ class IllusionBoard:
         return effect
 
     def _sync_unit_glamer_state(self, target: UnitV2, effect: IllusoryEffect) -> None:
+        if not effect.active:
+            self._cleanup_unit_glamer_state(effect, target=target)
+            return
+        buff: Optional[ActiveBuff] = None
         if effect.kind == "invisibility":
             target.hidden = True
-            target.active_buffs.append(
-                ActiveBuff(
-                    name=effect.spell_name,
-                    concealment=0.50,
-                    turns_left=effect.fixed_rounds_remaining or 12,
-                )
+            buff = ActiveBuff(
+                name=effect.spell_name,
+                concealment=0.50,
+                turns_left=effect.fixed_rounds_remaining or 12,
             )
+            target.active_buffs.append(buff)
         elif effect.kind == "displacement":
-            target.active_buffs.append(
-                ActiveBuff(
-                    name="Displacement",
-                    concealment=0.50,
-                    turns_left=effect.fixed_rounds_remaining or 12,
-                )
+            buff = ActiveBuff(
+                name="Displacement",
+                concealment=0.50,
+                turns_left=effect.fixed_rounds_remaining or 12,
             )
+            target.active_buffs.append(buff)
         elif effect.kind == "mirror_image":
-            target.active_buffs.append(
-                ActiveBuff(
-                    name="Mirror Image",
-                    mirror_images=effect.mirror_images_remaining,
-                    turns_left=effect.fixed_rounds_remaining or 60,
-                )
+            buff = ActiveBuff(
+                name="Mirror Image",
+                mirror_images=effect.mirror_images_remaining,
+                turns_left=effect.fixed_rounds_remaining or 60,
             )
+            target.active_buffs.append(buff)
+        if buff is not None:
+            self._synced_glamers[effect.effect_id] = (target, buff)
+
+    def _cleanup_unit_glamer_state(
+        self, effect: IllusoryEffect, target: Optional[UnitV2] = None
+    ) -> None:
+        """Remove synced ActiveBuff and clear `target.hidden` when a glamer is dismissed or expires."""
+        synced = self._synced_glamers.pop(effect.effect_id, None)
+        unit = synced[0] if synced is not None else target
+        if unit is None:
+            return
+        if synced is not None:
+            _, buff_obj = synced
+            unit.active_buffs = [b for b in unit.active_buffs if b is not buff_obj]
+        else:
+            expected_names = {
+                effect.spell_name,
+                "Displacement" if effect.kind == "displacement" else "",
+                "Mirror Image" if effect.kind == "mirror_image" else "",
+            }
+            removed = False
+            kept: List[ActiveBuff] = []
+            for b in unit.active_buffs:
+                if (not removed) and b.name in expected_names:
+                    removed = True
+                    continue
+                kept.append(b)
+            unit.active_buffs = kept
+        if effect.kind == "invisibility":
+            still_invisible = any(
+                e.active and e.effect_id != effect.effect_id and e.kind == "invisibility" and e.target_uid == unit.uid
+                for e in self.effects.values()
+            )
+            if not still_invisible:
+                unit.hidden = False
 
     # ------------------------------------------------------------------
     # Sensory Counters & Overrides (True Seeing, Mind Blank, Blindsight, Tremorsense, Scent)
@@ -1054,12 +1100,15 @@ class IllusionBoard:
                 )
 
         # 4. Tremorsense (Bestiary UMR p. 305): detects ground-contact vibrations ONLY (z == 0).
+        # Provides sensory evidence (absence of ground vibrations) without automatically
+        # removing visual figment belief for non-interacted observers.
         if senses.tremorsense_sq > 0 and observer.z == 0 and dist_2d <= senses.tremorsense_sq:
             if effect.kind == "fake_creature" and eff_z == 0:
                 return SensoryCheckResult(
-                    bypassed=True,
+                    bypassed=False,
                     reason="tremorsense_detects_no_ground_vibrations_from_figment",
                     foiled_by_mind_blank=mind_blank_foiled,
+                    provides_evidence=True,
                     sense_triggered="tremorsense",
                     citation="Bestiary 1 p. 305 (Tremorsense)",
                 )
@@ -1074,8 +1123,9 @@ class IllusionBoard:
                     citation="Bestiary 1 p. 305 (Tremorsense)",
                 )
 
-        # 5. Scent (Bestiary UMR p. 304): beats Silent Image & Minor Image creature figments
-        # (no olfactory component), DEFEATED by Major Image (olfactory + thermal, CRB p. 308)!
+        # 5. Scent (Bestiary UMR p. 304): detects absence of odor on Silent/Minor Image figments
+        # as sensory evidence without auto-disbelieving visual figments; defeated by Major Image
+        # (olfactory + thermal, CRB p. 308).
         # Round-9 (R9-09 #3): Solid barriers (`bmap` line-of-effect blocked) prevent scent from exposing a figment.
         if senses.scent and dist_3d <= senses.scent_range_sq:
             scent_path_clear = True
@@ -1099,9 +1149,10 @@ class IllusionBoard:
                 if effect.kind == "fake_creature":
                     if "olfactory" not in effect.sensory_modalities:
                         return SensoryCheckResult(
-                            bypassed=True,
+                            bypassed=False,
                             reason="scent_exposes_odorless_figment",
                             foiled_by_mind_blank=mind_blank_foiled,
+                            provides_evidence=True,
                             sense_triggered="scent",
                             citation="Bestiary 1 p. 304 (Scent) vs CRB p. 343 (Silent Image)",
                         )
@@ -1175,13 +1226,35 @@ class IllusionBoard:
         Never grants a free Will save!
         """
         proj = bmap.copy()
+        okey = observer_key(observer)
         for eff in self.active_effects():
             if not eff.cells:
                 continue
             if eff.kind in ("invisibility", "mirror_image", "displacement"):
                 continue
             caster_u = caster_units_by_uid.get(eff.caster_uid) if caster_units_by_uid else None
-            if self.is_disbelieved_or_bypassed(observer, eff, senses, caster_unit=caster_u, bmap=bmap):
+            sense_bypassed = (
+                senses is not None
+                and self.evaluate_senses(observer, eff, senses, caster_unit=caster_u, bmap=bmap).bypassed
+            )
+            if sense_bypassed:
+                continue
+            if okey in eff.disbelieved_by:
+                # CRB p. 299 (Illusory Wall): Only the caster can see through Illusory Wall;
+                # non-caster disbelievers know they can move through it, but it remains visually opaque.
+                if eff.spell_name.strip().lower() == "illusory wall" and observer.uid != eff.caster_uid and eff.blocks_los:
+                    proj.add_modifier(
+                        eff.cells,
+                        TileModifier(
+                            kind=f"illusion_{eff.kind}",
+                            difficult=False,
+                            concealment=eff.concealment,
+                            blocks_move=False,
+                            blocks_los=True,
+                            turns_left=max(1, eff.extended_rounds_remaining or (eff.fixed_rounds_remaining or 1)),
+                            owner_team=eff.caster_team,
+                        ),
+                    )
                 continue
             if eff.blocks_los or eff.blocks_perceived_move or eff.concealment > 0.0:
                 proj.add_modifier(
@@ -1239,11 +1312,20 @@ class IllusionBoard:
             target.spec.footprint,
         ):
             return None  # Blocked by real terrain already
+        okey = observer_key(observer)
         for eff in self.active_effects():
             if not eff.blocks_los or not eff.cells:
                 continue
-            if self.is_disbelieved_or_bypassed(observer, eff, senses, bmap=bmap):
+            sense_bypassed = (
+                senses is not None
+                and self.evaluate_senses(observer, eff, senses, bmap=bmap).bypassed
+            )
+            if sense_bypassed:
                 continue
+            if okey in eff.disbelieved_by:
+                # CRB p. 299: Non-caster disbelievers still cannot see through Illusory Wall.
+                if not (eff.spell_name.strip().lower() == "illusory wall" and observer.uid != eff.caster_uid):
+                    continue
             tmp = bmap.copy()
             tmp.add_modifier(
                 eff.cells,
@@ -1677,6 +1759,7 @@ class IllusionBoard:
             eff.extended_rounds_remaining = eff.extended_rounds_max
         else:
             eff.active = False
+            self._cleanup_unit_glamer_state(eff)
         return eff
 
     def check_concentration_on_damage(
@@ -1687,8 +1770,13 @@ class IllusionBoard:
         *,
         caster_level: int = 12,
         casting_stat_mod: int = 7,
+        continuous_damage: bool = False,
     ) -> Optional[ConcentrationResult]:
-        """CRB p. 206: Continuous damage concentration check (`10 + damage + spell_level`)."""
+        """CRB p. 206: Concentration check on damage while concentrating.
+
+        - Instantaneous injury (`continuous_damage=False`): `DC = 10 + damage + spell_level`.
+        - Continuous damage (`continuous_damage=True`): `DC = 10 + floor(damage / 2) + spell_level`.
+        """
         eid = self.caster_concentration.get(caster.uid)
         if eid is None or damage_taken <= 0:
             return None
@@ -1696,7 +1784,8 @@ class IllusionBoard:
         if eff is None or not eff.active or not eff.is_concentrating:
             return None
 
-        dc = 10 + int(damage_taken) + eff.spell_level
+        dmg_term = (int(damage_taken) // 2) if continuous_damage else int(damage_taken)
+        dc = 10 + dmg_term + eff.spell_level
         d20 = int(rng.integers(1, 21))
         total = d20 + int(caster_level) + int(casting_stat_mod)
         if total >= dc:
@@ -1733,26 +1822,35 @@ class IllusionBoard:
             if eff.requires_concentration:
                 if eff.is_concentrating:
                     if not eff.concentration_maintained_this_round:
-                        # Caster did not maintain concentration on previous turn -> drop to autopilot or expire
+                        # Caster did not maintain concentration on the turn that just ended:
+                        # transition to linger/autopilot and consume that 1 elapsed round immediately (no off-by-one!).
                         self.stop_concentration(caster_uid, eff.effect_id)
                         if eff.active:
-                            dropped_to_autopilot.append(eff.effect_id)
+                            eff.extended_rounds_remaining -= 1
+                            if eff.extended_rounds_remaining <= 0:
+                                eff.active = False
+                                self._cleanup_unit_glamer_state(eff)
+                                expired.append(eff.effect_id)
+                            else:
+                                dropped_to_autopilot.append(eff.effect_id)
                         else:
                             expired.append(eff.effect_id)
                     else:
                         # Reset flag for the new round; caster must maintain again this turn
                         eff.concentration_maintained_this_round = False
                 else:
-                    # On Extended Illusions autopilot
+                    # On Extended Illusions / base post-concentration linger autopilot
                     eff.extended_rounds_remaining -= 1
                     autopilot_ticked.append(eff.effect_id)
                     if eff.extended_rounds_remaining <= 0:
                         eff.active = False
+                        self._cleanup_unit_glamer_state(eff)
                         expired.append(eff.effect_id)
             elif eff.fixed_rounds_remaining is not None:
                 eff.fixed_rounds_remaining -= 1
                 if eff.fixed_rounds_remaining <= 0:
                     eff.active = False
+                    self._cleanup_unit_glamer_state(eff)
                     expired.append(eff.effect_id)
 
         return {
@@ -1827,6 +1925,9 @@ class IllusionBoard:
         eff.is_concentrating = False
         eff.extended_rounds_remaining = 0
         eff.active = False
+        self._cleanup_unit_glamer_state(
+            eff, target=caster if eff.target_uid == caster.uid else None
+        )
 
         pit_victims: List[Dict[str, Any]] = []
         if eff.kind == "bridge_over_pit" and eff.real_pit_cells and units:
@@ -2063,6 +2164,9 @@ class IllusionBoard:
         eff.is_concentrating = False
         eff.extended_rounds_remaining = 0
         eff.active = False
+        self._cleanup_unit_glamer_state(
+            eff, target=caster if eff.target_uid == caster.uid else None
+        )
 
         dt = damage_type.lower().strip()
         deliv = delivery.strip().lower()
@@ -2399,10 +2503,13 @@ class IllusionBoard:
         rng: np.random.Generator,
         *,
         attacker_senses: Optional[SensoryProfile] = None,
+        attacker_cannot_see: bool = False,
     ) -> Dict[str, Any]:
         """Resolve `Invisibility Field` / `Displacement` concealment AND `Mirror Image` pops on an attack.
 
-        Enforces exact `True Seeing` + `Mind Blank` + `See Invisibility` + `Blindsight` counters.
+        Enforces exact `True Seeing` + `Mind Blank` + `See Invisibility` + `Blindsight` counters,
+        and CRB p. 314 (`Mirror Image` has no effect if the target is invisible to the attacker
+        or the attacker cannot see the target).
         """
         best_concealment = 0.0
         concealment_source = ""
@@ -2410,6 +2517,7 @@ class IllusionBoard:
         true_seeing_pierced = False
         mirror_effect: Optional[IllusoryEffect] = None
         mirror_bypassed = False
+        target_invisible_to_attacker = False
 
         for eff in self.active_effects():
             if eff.target_uid != target.uid:
@@ -2424,6 +2532,8 @@ class IllusionBoard:
                     if sres.sense_triggered == "true_seeing":
                         true_seeing_pierced = True
                     continue
+                if eff.kind == "invisibility":
+                    target_invisible_to_attacker = True
                 if eff.concealment > best_concealment:
                     best_concealment = eff.concealment
                     concealment_source = eff.spell_name
@@ -2440,6 +2550,11 @@ class IllusionBoard:
                 else:
                     mirror_effect = eff
 
+        # CRB p. 314: An attacker must be able to see the figments to be fooled by Mirror Image.
+        attacker_blinded = "blinded" in attacker.conditions.active_set()
+        if attacker_cannot_see or attacker_blinded or target_invisible_to_attacker:
+            mirror_bypassed = True
+
         # 1. Concealment miss chance roll (Displacement / Invisibility Field)
         if best_concealment > 0.0:
             miss_roll = float(rng.random())
@@ -2450,6 +2565,7 @@ class IllusionBoard:
                     "source": concealment_source,
                     "damage_prevented": float(raw_damage),
                     "mirror_image_popped": False,
+                    "mirror_image_bypassed": mirror_bypassed,
                     "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
                     "true_seeing_pierced": true_seeing_pierced,
                 }
@@ -2473,12 +2589,14 @@ class IllusionBoard:
                     target.pop_mirror_image()
                     if mirror_effect.mirror_images_remaining <= 0:
                         mirror_effect.active = False
+                        self._cleanup_unit_glamer_state(mirror_effect, target=target)
                 return {
                     "hit_real_target": False,
                     "blocked_by": "mirror_image",
                     "source": "Mirror Image",
                     "damage_prevented": float(raw_damage) if attack_roll >= target_ac else 0.0,
                     "mirror_image_popped": popped,
+                    "mirror_image_bypassed": False,
                     "mirror_image_ac": image_ac,
                     "mirror_images_left": mirror_effect.mirror_images_remaining,
                     "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
@@ -2492,12 +2610,14 @@ class IllusionBoard:
                     target.pop_mirror_image()
                     if mirror_effect.mirror_images_remaining <= 0:
                         mirror_effect.active = False
+                        self._cleanup_unit_glamer_state(mirror_effect, target=target)
                 return {
                     "hit_real_target": False,
                     "blocked_by": "ac_miss",
                     "source": "AC",
                     "damage_prevented": 0.0,
                     "mirror_image_popped": popped,
+                    "mirror_image_bypassed": False,
                     "mirror_image_ac": image_ac,
                     "mirror_images_left": mirror_effect.mirror_images_remaining,
                     "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
@@ -2511,6 +2631,7 @@ class IllusionBoard:
             "source": "",
             "damage_prevented": 0.0,
             "mirror_image_popped": False,
+            "mirror_image_bypassed": mirror_bypassed,
             "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
             "true_seeing_pierced": true_seeing_pierced,
         }
@@ -2532,29 +2653,26 @@ class IllusionBoard:
     ) -> ScoutingResult:
         """Resolve `Gloves of Reconnaissance` + `Stealth vs Perception` for a Surprise Round.
 
-        Gloves of Reconnaissance let the caster see/hear through solid walls/doors
-        (spending 1 of 10 rounds/day), mapping enemy placements and granting a +4
-        tactical preparation edge on the party's ambush setup check.
+        Ultimate Equipment p. 252: Gloves of Reconnaissance let the wearer see and hear
+        through solid material up to 5 feet thick (spending 1 of 10 rounds/day), mapping
+        enemy positions and permitting pre-staging without granting any Stealth bonus
+        or imposing any penalty on enemy Perception checks.
         """
         gloves_used = False
-        prep_bonus = 0
         if use_gloves and caster_profile.has_gloves_of_reconnaissance and caster_profile.gloves_rounds_left > 0:
             caster_profile.gloves_rounds_left -= 1
             gloves_used = True
-            prep_bonus = 4  # Pre-mapped room layout behind solid door/wall
 
         invis_bonus = 10 if caster_invisible_prep else 0  # Moving stealthily while invisible
         stealth_d20 = int(rng.integers(1, 21))
-        party_stealth = stealth_d20 + caster_profile.stealth_mod + prep_bonus + invis_bonus
+        party_stealth = stealth_d20 + caster_profile.stealth_mod + invis_bonus
 
         max_enemy_perc = -999
         for e in enemies:
             if not e.alive:
                 continue
             s = enemy_senses.get(e.uid, SensoryProfile(perception_mod=e.spec.perception_mod))
-            # Behind closed wall/door, enemy Perception suffers -5 hearing barrier when Gloves are used
-            barrier_pen = -5 if gloves_used else 0
-            p_roll = int(rng.integers(1, 21)) + s.perception_mod + barrier_pen
+            p_roll = int(rng.integers(1, 21)) + s.perception_mod
             if p_roll > max_enemy_perc:
                 max_enemy_perc = p_roll
 
@@ -2695,12 +2813,19 @@ class IllusionSimAdapter:
         unit: UnitV2,
         damage_taken: int,
         rng: np.random.Generator,
+        *,
+        continuous_damage: bool = False,
     ) -> Optional[ConcentrationResult]:
         prof = self.profiles_by_uid.get(unit.uid)
         cl = prof.caster_level if prof else max(1, int(round(unit.spec.cr)))
         stat_mod = prof.int_mod if prof else max(0, ((unit.spec.int_val or 10) - 10) // 2)
         return self.board.check_concentration_on_damage(
-            unit, damage_taken, rng, caster_level=cl, casting_stat_mod=stat_mod
+            unit,
+            damage_taken,
+            rng,
+            caster_level=cl,
+            casting_stat_mod=stat_mod,
+            continuous_damage=continuous_damage,
         )
 
 
@@ -4456,7 +4581,6 @@ def run_illusion_encounter(
                 sres = illusion_board.evaluate_senses(enemy, eff, esenses, bmap=bmap)
                 if sres.sense_triggered == "scent":
                     metrics["scent_bypassed_silent_image"] += 1
-                    eff.disbelieved_by.add(observer_key(enemy))
                 elif sres.sense_triggered == "scent_foiled":
                     metrics["major_image_foiled_scent"] += 1
 

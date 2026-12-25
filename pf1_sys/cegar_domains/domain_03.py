@@ -1659,7 +1659,12 @@ def _run_t14(cat: PF1Catalog) -> List[CegarFinding]:
 
     # Probe T14_05: Elemental Overflow bonus caps min(burn, level // 3) & stat caps
     ov12_8 = elemental_overflow(12, 8)
-    ov_capped = ov12_8["attack_bonus"] == 4 and ov12_8["damage_bonus"] == 8 and ov12_8["stat_bonuses_sorted"] == (4, 2)
+    ov_capped = (
+        ov12_8["attack_bonus"] == 4
+        and ov12_8["damage_bonus"] == 8
+        and ov12_8["stat_bonuses_sorted"] == (4, 2, 2)
+        and ov12_8["fortification_chance_pct"] == 40
+    )
     findings.append(
         _finding(
             target_id="T14",

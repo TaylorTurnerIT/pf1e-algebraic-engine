@@ -199,8 +199,8 @@ theorem supercharge_level_11_exact_reduction_verified :
     gatherPowerReductionWithSupercharge 11 .fullPlusMove false = 0 := by
   decide
 
-/-- Round-1 hardening (OA pp. 11-12): Full kineticist turn state enforcing signed daily burn cap,
-    Internal Buffer cap, and Gather Power free-hands requirement. -/
+/-- Round-1 & Wave-10 hardening (OA pp. 11-12): Full kineticist turn state enforcing signed daily burn cap,
+    Internal Buffer cap AND max 1 Internal Buffer point per wild talent, and Gather Power free-hands requirement. -/
 def kineticistTurnWithBufferLegal
     (kinLvl : Nat) (conMod : Int) (priorBurn burnThisRound : Nat)
     (rawInfusion infusionSpec extraBurn bufferUsed : Nat)
@@ -209,11 +209,12 @@ def kineticistTurnWithBufferLegal
   let minNet := (kineticistInfusionNet rawInfusion infusionSpec + extraBurn) - gatherRed - bufferUsed
   kineticistTurnLegalInt kinLvl conMod priorBurn burnThisRound &&
   (bufferUsed ≤ internalBufferCap kinLvl) &&
+  (bufferUsed ≤ 1) &&
   (mode == .none || hasBothHandsFree) &&
   (burnThisRound ≥ minNet)
 
-/-- Round-9 hardening (R9-10 #3): Exact-cost kineticist turn requiring `burnThisRound = minNet`
-    (rejects paying arbitrary unmodeled extra burn above the blast's exact net burn). -/
+/-- Round-9 & Wave-10 hardening (R9-10 #3, OA p. 11): Exact-cost kineticist turn requiring `burnThisRound = minNet`
+    and `bufferUsed ≤ 1` per wild talent. -/
 def kineticistTurnExactBurnLegal
     (kinLvl : Nat) (conMod : Int) (priorBurn burnThisRound : Nat)
     (rawInfusion infusionSpec extraBurn bufferUsed : Nat)
@@ -222,8 +223,21 @@ def kineticistTurnExactBurnLegal
   let minNet := (kineticistInfusionNet rawInfusion infusionSpec + extraBurn) - gatherRed - bufferUsed
   kineticistTurnLegalInt kinLvl conMod priorBurn burnThisRound &&
   (bufferUsed ≤ internalBufferCap kinLvl) &&
+  (bufferUsed ≤ 1) &&
   (mode == .none || hasBothHandsFree) &&
   (burnThisRound == minNet)
+
+/-- Occult Adventures p. 12: Elemental Overflow crit/sneak fortification chance (`min(100, 5 * burn)` at L3+). -/
+def elementalOverflowFortification (kinLvl burn : Nat) : Nat :=
+  if kinLvl < 3 || burn == 0 then 0 else min 100 (5 * burn)
+
+/-- Occult Adventures p. 12: Elemental Overflow physical stat size-bonus tiers
+    (`L6+ & burn>=3 -> [2, 2]`, `L11+ & burn>=5 -> [4, 2, 2]`, `L16+ & burn>=7 -> [6, 4, 2]`). -/
+def elementalOverflowStats (kinLvl burn : Nat) : List Nat :=
+  if kinLvl ≥ 16 && burn ≥ 7 then [6, 4, 2]
+  else if kinLvl ≥ 11 && burn ≥ 5 then [4, 2, 2]
+  else if kinLvl ≥ 6 && burn ≥ 3 then [2, 2]
+  else []
 
 theorem kineticist_exact_burn_rejects_overpayment :
     kineticistTurnExactBurnLegal 6 2 0 1 2 1 0 0 .none true = true ∧
@@ -239,6 +253,20 @@ theorem kineticist_buffer_and_gather_hands_enforced :
     kineticistTurnWithBufferLegal 6 2 0 1 1 1 1 2 .none true = false ∧
     kineticistTurnWithBufferLegal 6 2 0 0 1 1 1 1 .none true = true ∧
     kineticistTurnWithBufferLegal 6 2 0 0 1 0 0 0 .move false = false := by
+  decide
+
+/-- Wave-10 hardening (OA pp. 11-12): Internal Buffer is capped at 1 point per wild talent even at L11/L16,
+    and Elemental Overflow grants exact physical stat arrays and `5% * burn` fortification. -/
+theorem kineticist_buffer_per_talent_limit_and_overflow_tiers :
+    kineticistTurnWithBufferLegal 11 4 0 0 2 0 0 2 .none true = false ∧
+    kineticistTurnExactBurnLegal 16 4 0 0 2 0 0 2 .none true = false ∧
+    kineticistTurnExactBurnLegal 11 4 0 1 2 0 0 1 .none true = true ∧
+    elementalOverflowStats 6 3 = [2, 2] ∧
+    elementalOverflowStats 11 5 = [4, 2, 2] ∧
+    elementalOverflowStats 16 7 = [6, 4, 2] ∧
+    elementalOverflowFortification 2 3 = 0 ∧
+    elementalOverflowFortification 11 5 = 25 ∧
+    elementalOverflowFortification 20 25 = 100 := by
   decide
 
 /-! ### 6-9. Mythic Power Pool, Surge Die, Amazing Initiative & Hard to Kill -/

@@ -34,6 +34,7 @@ EMOTION_BLOCKING_CONDITIONS = frozenset(
         "shaken",
         "frightened",
         "panicked",
+        "cowering",
         "fear",
         "crushing_despair",
         "emotion_negative",
@@ -147,8 +148,32 @@ def register_occult_kineticist_overrides(eng: RuleOverrideEngine) -> RuleOverrid
             citation="Occult Adventures p. 144 / Emotion Immunity",
         )
     )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_LOGICAL_SPELL_REMOVES_EMOTION_COMPONENT",
+            domain="emotion_blocks_casting",
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: bool(
+                ctx.get("tradition") == "psychic" and ctx.get("has_logical_spell", False)
+            ),
+            value=False,
+            citation="Occult Adventures p. 128 (Logical Spell removes emotion components)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_HARMLESS_EMOTION_DOES_NOT_BLOCK",
+            domain="emotion_blocks_casting",
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: bool(
+                ctx.get("tradition") == "psychic" and ctx.get("emotion_effect_harmless", False)
+            ),
+            value=False,
+            citation="Occult Adventures p. 144 (Non-harmless emotion/fear effects only)",
+        )
+    )
 
-    # Psychic Thought component +10 concentration DC penalty unless centered (OA p. 144)
+    # Psychic Thought component +10 concentration DC penalty unless centered or Intuitive Spell (OA pp. 128, 144)
     eng.register(
         ScopedRule(
             rule_id="CRB_NO_THOUGHT_CONC_PENALTY",
@@ -167,10 +192,22 @@ def register_occult_kineticist_overrides(eng: RuleOverrideEngine) -> RuleOverrid
             scope_fn=lambda ctx: bool(
                 ctx.get("tradition") == "psychic"
                 and ctx.get("has_thought_component", True)
-                and not ctx.get("has_logical_spell", False)
+                and not ctx.get("has_intuitive_spell", False)
             ),
             value=10,
             citation="Occult Adventures p. 144 (Thought Component)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_INTUITIVE_SPELL_REMOVES_THOUGHT_PENALTY",
+            domain="thought_concentration_dc_penalty",
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: bool(
+                ctx.get("tradition") == "psychic" and ctx.get("has_intuitive_spell", False)
+            ),
+            value=0,
+            citation="Occult Adventures p. 128 (Intuitive Spell removes thought components)",
         )
     )
     eng.register(
@@ -248,7 +285,10 @@ class PsychicCastContext:
     extra_concentration_bonus: int = 0
     disruption_dc_override: Optional[int] = None
     has_logical_spell: bool = False
+    has_intuitive_spell: bool = False
     has_emotion_immunity: bool = False
+    emotion_effect_harmless: bool = False
+    harmless_conditions: Tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -292,7 +332,12 @@ def resolve_psychic_cast(
 ) -> PsychicCastResolution:
     """Resolve a Psychic spell cast under Occult Adventures p. 144 & Tier 0 overrides."""
     eng = override_engine or OCCULT_OVERRIDE_ENGINE
-    conds = {c.lower().strip() for c in ctx.active_conditions}
+    harmless_set = {c.lower().strip() for c in ctx.harmless_conditions}
+    conds = {
+        c.lower().strip()
+        for c in ctx.active_conditions
+        if c.lower().strip() not in harmless_set and "harmless" not in c.lower()
+    }
     blocking_found = sorted(conds & EMOTION_BLOCKING_CONDITIONS)
 
     rule_ctx: Dict[str, Any] = {
@@ -302,6 +347,8 @@ def resolve_psychic_cast(
         "has_negative_emotion": bool(blocking_found),
         "has_emotion_immunity": ctx.has_emotion_immunity,
         "has_logical_spell": ctx.has_logical_spell,
+        "has_intuitive_spell": ctx.has_intuitive_spell,
+        "emotion_effect_harmless": ctx.emotion_effect_harmless,
         "centered": ctx.centered,
     }
 
@@ -567,10 +614,11 @@ def gather_power_reduction(mode: str, level: int = 1) -> int:
 def elemental_overflow(level: int, total_burn: int) -> Dict[str, Any]:
     """Exact PF1e Elemental Overflow bonuses (OA p. 12).
 
-    - L3+: attack_bonus = min(total_burn, level // 3), damage_bonus = 2 * attack_bonus.
+    - L3+: attack_bonus = min(total_burn, level // 3), damage_bonus = 2 * attack_bonus,
+      fortification_chance_pct = min(100, 5 * total_burn) (crit/sneak negation).
     - Physical stat size bonuses:
-      * L6+ & burn >= 3: (+2,)
-      * L11+ & burn >= 5: (+4, +2)
+      * L6+ & burn >= 3: (+2, +2)
+      * L11+ & burn >= 5: (+4, +2, +2)
       * L16+ & burn >= 7: (+6, +4, +2)
     """
     if level < 3 or total_burn <= 0:
@@ -578,6 +626,7 @@ def elemental_overflow(level: int, total_burn: int) -> Dict[str, Any]:
             "active": False,
             "attack_bonus": 0,
             "damage_bonus": 0,
+            "fortification_chance_pct": 0,
             "stat_bonuses_sorted": (),
             "primary_stat_bonus": 0,
             "secondary_stat_bonus": 0,
@@ -585,18 +634,20 @@ def elemental_overflow(level: int, total_burn: int) -> Dict[str, Any]:
         }
     atk = min(int(total_burn), level // 3)
     dmg = 2 * atk
+    fort_pct = min(100, 5 * int(total_burn))
     if level >= 16 and total_burn >= 7:
         stats: Tuple[int, ...] = (6, 4, 2)
     elif level >= 11 and total_burn >= 5:
-        stats = (4, 2)
+        stats = (4, 2, 2)
     elif level >= 6 and total_burn >= 3:
-        stats = (2,)
+        stats = (2, 2)
     else:
         stats = ()
     return {
         "active": True,
         "attack_bonus": atk,
         "damage_bonus": dmg,
+        "fortification_chance_pct": fort_pct,
         "stat_bonuses_sorted": stats,
         "primary_stat_bonus": stats[0] if len(stats) > 0 else 0,
         "secondary_stat_bonus": stats[1] if len(stats) > 1 else 0,
@@ -627,6 +678,7 @@ class KineticistState:
     damage_multiplier: float = 1.0
     character_level: Optional[int] = None
     internal_buffer_spent: int = 0
+    immune_nonlethal: bool = False
 
 
 def internal_buffer_cap(kineticist_level: int) -> int:
@@ -677,6 +729,7 @@ class KineticBlastResolution:
     expected_single_blast_damage: float
     blasts_per_round: float
     expected_dpr: float
+    overflow_fortification_chance_pct: int = 0
     original_book_verified: bool = ORIGINAL_BOOK_VERIFIED
 
 
@@ -732,12 +785,16 @@ def resolve_kinetic_blast(
     else:
         gather_red = gather_power_reduction(canon_gather, level=state.level)
     # Exact PF1e distinction: Infusion Specialization reduces ONLY infusion burn;
-    # Gather Power + legal Internal Buffer (OA p. 13) reduce total blast burn after specialization.
+    # Gather Power + legal Internal Buffer (OA p. 11: max 1 point per wild talent) reduce total blast burn.
     buf_cap = internal_buffer_cap(state.level)
     buf_spent = int(state.internal_buffer_spent)
     if buf_spent < 0 or buf_spent > buf_cap:
         if blocked_reason is None:
             blocked_reason = f"internal_buffer_exceeds_cap:{buf_spent}>{buf_cap}"
+        buf_effective = 0
+    elif buf_spent > 1:
+        if blocked_reason is None:
+            blocked_reason = f"internal_buffer_exceeds_per_talent_limit:{buf_spent}>1"
         buf_effective = 0
     else:
         buf_effective = buf_spent
@@ -745,7 +802,9 @@ def resolve_kinetic_blast(
     total_burn_after = state.current_burn + net_burn
 
     if blocked_reason is None:
-        if net_burn > round_cap:
+        if state.immune_nonlethal and net_burn > 0:
+            blocked_reason = "immune_nonlethal_cannot_accept_burn"
+        elif net_burn > round_cap:
             blocked_reason = f"exceeds_max_burn_per_round:{net_burn}>{round_cap}"
         elif total_burn_after > day_cap:
             blocked_reason = f"exceeds_daily_burn_cap:{total_burn_after}>{day_cap}"
@@ -849,6 +908,7 @@ def resolve_kinetic_blast(
         expected_single_blast_damage=round(expected_single, 4),
         blasts_per_round=blasts_per_round,
         expected_dpr=round(expected_dpr, 4),
+        overflow_fortification_chance_pct=ov["fortification_chance_pct"],
     )
 
 
@@ -891,6 +951,7 @@ def safe_operating_burn_curve(
                 "can_use_blast": res.can_use_blast,
                 "overflow_attack_bonus": res.overflow_attack_bonus,
                 "overflow_damage_bonus": res.overflow_damage_bonus,
+                "overflow_fortification_chance_pct": res.overflow_fortification_chance_pct,
                 "overflow_stat_bonuses": list(res.overflow_stat_bonuses),
                 "unhealable_nonlethal_damage": res.unhealable_nonlethal_damage,
                 "max_hp": res.max_hp,

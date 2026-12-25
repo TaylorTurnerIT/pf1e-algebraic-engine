@@ -370,21 +370,29 @@ def test_sensory_bypasses_true_seeing_mind_blank_blindsight_tremorsense_scent() 
     assert board.evaluate_senses(obs_near, invis_mb, bs, target_unit=wiz_mb, caster_unit=wiz_mb).bypassed is True
     assert board.evaluate_senses(obs_far, silent_fig, bs).bypassed is False  # Out of Blindsight range
 
-    # 4. Tremorsense: beats grounded fake_creature (z=0), defeated by hovering/airborne (z>0), pinpoints grounded invis!
+    # 4. Tremorsense: provides sensory evidence on grounded fake_creature (z=0) WITHOUT auto-disbelieving visual figment,
+    #    defeated by hovering/airborne (z>0), pinpoints grounded invis!
     trem = SensoryProfile(tremorsense_sq=6)
-    assert board.evaluate_senses(obs_near, silent_fig, trem).bypassed is True
-    assert board.evaluate_senses(obs_near, hover_fig, trem).bypassed is False  # Airborne z=2 defeats Tremorsense!
+    res_trem_sil = board.evaluate_senses(obs_near, silent_fig, trem)
+    assert res_trem_sil.bypassed is False
+    assert res_trem_sil.provides_evidence is True
+    assert res_trem_sil.sense_triggered == "tremorsense"
+    res_trem_hov = board.evaluate_senses(obs_near, hover_fig, trem)
+    assert res_trem_hov.bypassed is False and res_trem_hov.provides_evidence is False
     res_trem_inv = board.evaluate_senses(obs_near, invis_no_mb, trem, target_unit=wiz_no_mb)
     assert res_trem_inv.bypassed is False
     assert res_trem_inv.pinpointed_only is True
 
-    # 5. Scent: beats Silent Image (no smell), DEFEATED by Major Image (olfactory + thermal, CRB p. 308)!
+    # 5. Scent: provides sensory evidence on Silent Image (no smell) WITHOUT auto-disbelieving visual figment;
+    #    DEFEATED by Major Image (olfactory + thermal, CRB p. 308)!
     scent = SensoryProfile(scent=True, scent_range_sq=6)
     res_scent_sil = board.evaluate_senses(obs_near, silent_fig, scent)
-    assert res_scent_sil.bypassed is True
+    assert res_scent_sil.bypassed is False
+    assert res_scent_sil.provides_evidence is True
     assert res_scent_sil.sense_triggered == "scent"
     res_scent_maj = board.evaluate_senses(obs_near, major_fig, scent)
     assert res_scent_maj.bypassed is False
+    assert res_scent_maj.provides_evidence is False
     assert res_scent_maj.sense_triggered == "scent_foiled"
 
 
@@ -625,17 +633,24 @@ def test_defensive_glamers_mirror_image_displacement_and_mind_blank_attack_filte
 def test_precombat_scouting_gloves_of_reconnaissance_and_surprise_round() -> None:
     board = IllusionBoard()
     wiz, prof = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    _, prof_no_gloves = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
     enemies = [_make_unit(10, 1, 9, 5, name="Guard1"), _make_unit(11, 1, 9, 6, name="Guard2")]
     enemy_senses = {10: SensoryProfile(perception_mod=6), 11: SensoryProfile(perception_mod=6)}
 
     assert prof.gloves_rounds_left == 10
     sres = board.resolve_precombat_scouting(
-        [wiz], enemies, enemy_senses, prof, np.random.default_rng(42), use_gloves=True
+        [wiz], enemies, enemy_senses, prof, np.random.default_rng(7), use_gloves=True
     )
+    sres_off = board.resolve_precombat_scouting(
+        [wiz], enemies, enemy_senses, prof_no_gloves, np.random.default_rng(7), use_gloves=False
+    )
+    # UE p. 252: Gloves of Reconnaissance map enemy positions without adding Stealth bonus or enemy Perception penalty
     assert sres.used_gloves is True
     assert sres.gloves_rounds_remaining == 9
     assert sres.enemy_positions_mapped is True
     assert sres.pre_staged_allowed is True
+    assert sres.party_stealth_roll == sres_off.party_stealth_roll
+    assert sres.max_enemy_perception_roll == sres_off.max_enemy_perception_roll
     assert sres.surprise_round_granted is True
 
 
@@ -895,6 +910,150 @@ def test_wave6_illusion_raw_hardening() -> None:
     assert board.evaluate_senses(enemy2, fig_v, s_mindless).bypassed is False
 
 
+def test_wave10a_illusion_runtime_raw_hardening() -> None:
+    """Wave 10A (#39.8, #39.11) RAW regression suite for engine/illusion_runtime.py."""
+    bmap = BattleMap(12, 12)
+    wiz, _ = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    ally = _make_unit(1, 0, 2, 5, name="Ally")
+    enemy = _make_unit(10, 1, 8, 5, name="Enemy", will=6)
+
+    # 1. Minor Image (+2) and Major Image (+3) base post-concentration linger rounds + exact advance_caster_turn timing
+    board = IllusionBoard()
+    minor = board.add_illusion(wiz, "Minor Image", cells={(5, 5)}, dc=20, extended_illusions_rounds=0)
+    assert minor.extended_rounds_max == 2
+    # Turn 1 cast -> start of Turn 2 resets maintained flag; caster does NOT concentrate during Turn 2 (linger rd 1)
+    t2 = board.advance_caster_turn(wiz.uid)
+    assert minor.active is True and minor.is_concentrating is True and t2["expired"] == []
+    # Start of Turn 3: concentration lapsed on Turn 2 -> consumes rd 1 immediately, leaving 1 rd remaining for Turn 3 (linger rd 2)
+    t3 = board.advance_caster_turn(wiz.uid)
+    assert minor.effect_id in t3["dropped_to_autopilot"]
+    assert minor.active is True and minor.extended_rounds_remaining == 1
+    # Start of Turn 4: expires after exact 2 linger rounds (NOT 3!)
+    t4 = board.advance_caster_turn(wiz.uid)
+    assert minor.effect_id in t4["expired"] and minor.active is False
+
+    # Major Image (+3 base) + Extended Illusions (+6) = 9 total linger rounds; Silent Image + 1-rd Extended expires after exact 1 rd
+    major = board.add_illusion(wiz, "Major Image", cells={(5, 6)}, dc=22, extended_illusions_rounds=6)
+    assert major.extended_rounds_max == 9
+    wiz2 = _make_unit(2, 0, 1, 6, name="Wiz1")
+    si_ext1 = board.add_illusion(wiz2, "Silent Image", cells={(5, 7)}, dc=16, extended_illusions_rounds=1)
+    assert si_ext1.extended_rounds_max == 1
+    board.advance_caster_turn(wiz2.uid)  # Turn 2 start (no concentration during Turn 2 = linger rd 1 of 1)
+    t3_si = board.advance_caster_turn(wiz2.uid)  # Turn 3 start -> must expire immediately!
+    assert si_ext1.effect_id in t3_si["expired"] and si_ext1.active is False
+
+    # 2. _sync_unit_glamer_state cleans up ActiveBuff and target.hidden = False on dismiss AND expiry
+    wiz_g = _make_unit(3, 0, 2, 5, name="GlamerWiz")
+    inv = board.add_illusion(wiz_g, "Greater Invisibility", cells={(2, 5)}, dc=20, fixed_rounds_override=2)
+    assert wiz_g.hidden is True
+    assert any(b.name == "Greater Invisibility" for b in wiz_g.active_buffs)
+    # Dismiss cleans up buff and clears hidden
+    wiz_g.action_budget.start_turn()
+    d_inv = board.dismiss_illusion(wiz_g, inv.effect_id)
+    assert d_inv.dismissed is True
+    assert wiz_g.hidden is False
+    assert not any(b.name == "Greater Invisibility" for b in wiz_g.active_buffs)
+
+    # Expiry also cleans up buff and clears hidden
+    inv2 = board.add_illusion(wiz_g, "Greater Invisibility", cells={(2, 5)}, dc=20, fixed_rounds_override=1)
+    assert wiz_g.hidden is True and any(b.name == "Greater Invisibility" for b in wiz_g.active_buffs)
+    board.advance_caster_turn(wiz_g.uid)
+    assert inv2.active is False and wiz_g.hidden is False
+    assert not any(b.name == "Greater Invisibility" for b in wiz_g.active_buffs)
+
+    # 3. Illusory Wall (CRB p. 299) stays opaque to non-caster disbelievers (and briefed allies), transparent to caster & True Seeing
+    board_iw = IllusionBoard()
+    wall_cells = {(5, y) for y in range(0, 12)}
+    iwall = board_iw.add_illusion(wiz, "Illusory Wall", cells=wall_cells, dc=22, briefed_allies=[ally])
+    # Enemy disbelieves via move_through proof
+    enemy.action_budget.start_turn()
+    p_iw = board_iw.interact_with_illusion(enemy, iwall.effect_id, "move_through", np.random.default_rng(1))
+    assert p_iw.disbelieved is True and observer_key(enemy) in iwall.disbelieved_by
+    # Caster sees through; non-caster disbelievers (enemy & briefed ally) CANNOT see through!
+    assert board_iw.has_los_with_illusions(bmap, wiz, enemy) is True
+    assert board_iw.has_los_with_illusions(bmap, enemy, wiz) is False
+    assert board_iw.has_los_with_illusions(bmap, ally, enemy) is False
+    assert board_iw.blocking_wall_between(bmap, enemy, wiz) is iwall
+    # Non-caster disbeliever CAN still move through the wall (blocks_move=False)
+    proj_e = board_iw.effective_battle_map_for_observer(bmap, enemy)
+    assert proj_e.blocks_los_tile(5, 5) is True
+    assert proj_e.is_blocked(5, 5) is False
+    # True Seeing / Blindsight pierces Illusory Wall
+    assert board_iw.has_los_with_illusions(bmap, enemy, wiz, SensoryProfile(true_seeing=True)) is True
+    assert board_iw.has_los_with_illusions(bmap, enemy, wiz, SensoryProfile(blindsight_sq=12)) is True
+
+    # 4. check_concentration_on_damage: continuous damage = 10 + floor(damage / 2) + SL vs injury = 10 + damage + SL (CRB p. 206)
+    board_c = IllusionBoard()
+    wiz_c = _make_unit(4, 0, 1, 5, name="ConcWiz")
+    board_c.add_illusion(wiz_c, "Major Image", cells={(4, 5)}, dc=22)  # SL = 3
+    res_cont = board_c.check_concentration_on_damage(
+        wiz_c, damage_taken=15, rng=np.random.default_rng(2), caster_level=12, casting_stat_mod=7, continuous_damage=True
+    )
+    assert res_cont is not None and res_cont.concentration_dc == 10 + (15 // 2) + 3  # 20
+    # Re-create if failed, test instantaneous injury
+    board_c2 = IllusionBoard()
+    board_c2.add_illusion(wiz_c, "Major Image", cells={(4, 5)}, dc=22)
+    res_inj = board_c2.check_concentration_on_damage(
+        wiz_c, damage_taken=15, rng=np.random.default_rng(2), caster_level=12, casting_stat_mod=7, continuous_damage=False
+    )
+    assert res_inj is not None and res_inj.concentration_dc == 10 + 15 + 3  # 28
+
+    # 5. Tremorsense & Scent do NOT auto-disbelieve visual fake_creature figments
+    board_s = IllusionBoard()
+    fig_s = board_s.add_illusion(wiz, "Silent Image", cells={(6, 5)}, dc=20, kind="fake_creature", z=0)
+    obs_s = _make_unit(12, 1, 7, 5, name="Beast", z=0)
+    assert board_s.is_disbelieved_or_bypassed(obs_s, fig_s, SensoryProfile(tremorsense_sq=6)) is False
+    assert board_s.is_disbelieved_or_bypassed(obs_s, fig_s, SensoryProfile(scent=True, scent_range_sq=6)) is False
+
+    # 6. Mirror Image bypassed when attacker cannot see target (blinded, attacker_cannot_see, or target invisible) (CRB p. 314)
+    board_m = IllusionBoard()
+    tgt_m = _make_unit(5, 0, 2, 5, name="MirroredWiz", ac=20)
+    mi_e = board_m.add_illusion(tgt_m, "Mirror Image", cells={(2, 5)}, dc=20, target_uid=tgt_m.uid, mirror_images_override=4)
+    blind_atk = _make_unit(13, 1, 3, 5, name="BlindOgre")
+    blind_atk.conditions.apply("blinded", turns=5, is_magical=False)
+    for i in range(15):
+        rm = board_m.resolve_defensive_glamer_on_attack(
+            blind_atk, tgt_m, attack_roll=25, target_ac=20, raw_damage=20.0, rng=np.random.default_rng(50 + i)
+        )
+        assert rm["hit_real_target"] is True and rm["mirror_image_bypassed"] is True and rm["mirror_image_popped"] is False
+    assert mi_e.mirror_images_remaining == 4
+
+    # Explicit attacker_cannot_see=True also bypasses Mirror Image
+    sighted_atk = _make_unit(14, 1, 3, 5, name="DarkAtk")
+    rm_dark = board_m.resolve_defensive_glamer_on_attack(
+        sighted_atk, tgt_m, attack_roll=25, target_ac=20, raw_damage=20.0, rng=np.random.default_rng(1), attacker_cannot_see=True
+    )
+    assert rm_dark["hit_real_target"] is True and rm_dark["mirror_image_bypassed"] is True
+
+    # Target with Invisibility + Mirror Image: attacker who beats 50% invis miss chance bypasses Mirror Image (cannot see images!)
+    board_m.add_illusion(tgt_m, "Greater Invisibility", cells={(2, 5)}, dc=20, target_uid=tgt_m.uid)
+    saw_real_hit = False
+    for i in range(30):
+        rm_inv = board_m.resolve_defensive_glamer_on_attack(
+            sighted_atk, tgt_m, attack_roll=25, target_ac=20, raw_damage=20.0, rng=np.random.default_rng(200 + i)
+        )
+        assert rm_inv["blocked_by"] != "mirror_image"
+        assert rm_inv["mirror_image_bypassed"] is True
+        if rm_inv["hit_real_target"]:
+            saw_real_hit = True
+    assert saw_real_hit is True and mi_e.mirror_images_remaining == 4
+
+    # Attacker with See Invisibility CAN see invisible target -> Mirror Image DOES apply!
+    saw_mi_block = False
+    for i in range(30):
+        mi_e.mirror_images_remaining = 4
+        mi_e.active = True
+        rm_si = board_m.resolve_defensive_glamer_on_attack(
+            sighted_atk, tgt_m, attack_roll=25, target_ac=20, raw_damage=20.0,
+            rng=np.random.default_rng(300 + i), attacker_senses=SensoryProfile(see_invisibility=True),
+        )
+        if rm_si["blocked_by"] == "mirror_image":
+            assert rm_si["mirror_image_bypassed"] is False
+            saw_mi_block = True
+            break
+    assert saw_mi_block is True
+
+
 def run_all() -> None:
     tests = [
         test_gnome_build_loader_and_spell_catalog,
@@ -909,6 +1068,7 @@ def run_all() -> None:
         test_wave2_illusion_sim_adapter_hooks,
         test_empirical_benchmark_and_output_json_invariants,
         test_wave6_illusion_raw_hardening,
+        test_wave10a_illusion_runtime_raw_hardening,
     ]
     for fn in tests:
         fn()

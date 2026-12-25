@@ -141,6 +141,7 @@ class Tier4CombatConfig:
     psychic_has_thought_component: bool = True
     psychic_has_emotion_component: bool = True
     psychic_has_logical_spell: bool = False
+    psychic_has_intuitive_spell: bool = False
     psychic_has_emotion_immunity: bool = False
     armor_asf_pct: float = 0.0
     in_silence: bool = False
@@ -442,6 +443,7 @@ def attach_tier4_config(unit: UnitV2, cfg: Optional[Tier4CombatConfig]) -> UnitV
     unit.psychic_has_thought_component = cfg.psychic_has_thought_component
     unit.psychic_has_emotion_component = cfg.psychic_has_emotion_component
     unit.psychic_has_logical_spell = cfg.psychic_has_logical_spell
+    unit.psychic_has_intuitive_spell = cfg.psychic_has_intuitive_spell
     unit.psychic_has_emotion_immunity = cfg.psychic_has_emotion_immunity
     unit.armor_asf_pct = cfg.armor_asf_pct
     unit.in_silence = cfg.in_silence
@@ -869,6 +871,7 @@ def resolve_live_psychic_cast(
     has_thought = bool(_get_t4_attr(caster, "psychic_has_thought_component", True))
     has_emotion = bool(_get_t4_attr(caster, "psychic_has_emotion_component", True))
     has_logical = bool(_get_t4_attr(caster, "psychic_has_logical_spell", False))
+    has_intuitive = bool(_get_t4_attr(caster, "psychic_has_intuitive_spell", False))
     has_emotion_imm = bool(_get_t4_attr(caster, "psychic_has_emotion_immunity", False))
     armor_asf_pct = float(_get_t4_attr(caster, "armor_asf_pct", 0.0) or 0.0)
     in_silence = (
@@ -878,7 +881,7 @@ def resolve_live_psychic_cast(
     )
 
     centered = False
-    if has_thought and not has_logical and wants_center and not moved_this_turn:
+    if has_thought and not has_intuitive and wants_center and not moved_this_turn:
         if caster.action_budget.can_spend_move():
             centered = caster.action_budget.spend_move()
     caster._psychic_centered_this_turn = centered
@@ -907,6 +910,7 @@ def resolve_live_psychic_cast(
         active_conditions=tuple(sorted(conds)),
         disruption_dc_override=disruption_dc,
         has_logical_spell=has_logical,
+        has_intuitive_spell=has_intuitive,
         has_emotion_immunity=has_emotion_imm,
     )
     res = resolve_psychic_cast(ctx, override_engine=OCCULT_OVERRIDE_ENGINE)
@@ -3583,9 +3587,9 @@ def _check_spell_interrupt(
             thought_pen = 0
             if _get_t4_attr(caster, "is_psychic_caster", False):
                 has_thought = bool(_get_t4_attr(caster, "psychic_has_thought_component", True))
-                has_logical = bool(_get_t4_attr(caster, "psychic_has_logical_spell", False))
+                has_intuitive = bool(_get_t4_attr(caster, "psychic_has_intuitive_spell", False))
                 centered = bool(caster.__dict__.get("_psychic_centered_this_turn", False))
-                if has_thought and not has_logical and not centered:
+                if has_thought and not has_intuitive and not centered:
                     thought_pen = 10
             conc_roll = int(rng.integers(1, 21)) + cl + 4
             if conc_roll < 10 + dmg + max(1, spell_level) + thought_pen:
@@ -4047,8 +4051,8 @@ def run_battle_v2(
                     thought_pen = 0
                     if pc.kind != "kinetic_gather" and _get_t4_attr(u, "is_psychic_caster", False):
                         has_thought = bool(_get_t4_attr(u, "psychic_has_thought_component", True))
-                        has_logical = bool(_get_t4_attr(u, "psychic_has_logical_spell", False))
-                        if has_thought and not has_logical:
+                        has_intuitive = bool(_get_t4_attr(u, "psychic_has_intuitive_spell", False))
+                        if has_thought and not has_intuitive:
                             thought_pen = 10
                     conc_roll = int(rng.integers(1, 21)) + conc_bonus
                     if conc_roll < 10 + pc.damage_taken + max(1, pc.spell_level) + thought_pen:

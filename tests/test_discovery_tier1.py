@@ -1813,9 +1813,19 @@ def test_round5_luna_hardening_traps_and_boundaries() -> None:
     from engine.occult_kineticist import KineticistState, internal_buffer_cap, resolve_kinetic_blast
     from engine.mythic_and_pools import MythicProfile, resolve_mythic_turn
 
-    # Engine checks: Shadow Magic rod tier/charge validation (R5-07 #4)
-    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3) == 10
-    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=0) == 10
+    # Engine checks: Shadow Magic rod tier/charge validation (R5-07 #4 & Wave 10A)
+    try:
+        effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3)
+        raise AssertionError("Expected ValueError for lesser rod on Shades")
+    except ValueError as exc:
+        assert "metamagic_rod_tier_lesser" in str(exc)
+    try:
+        effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=0)
+        raise AssertionError("Expected ValueError for 0-charge rod")
+    except ValueError as exc:
+        assert "metamagic_rod_no_charges" in str(exc)
+    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="lesser", metamagic_rod_charges=3, strict_rod=False) == 10
+    assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=0, strict_rod=False) == 10
     assert effective_slot_level("shades", solid_shadows=True, metamagic_rod=True, metamagic_rod_tier="greater", metamagic_rod_charges=1) == 9
 
     # Engine checks: Kineticist Internal Buffer cap & burn reduction (R5-10 #1)
@@ -3073,9 +3083,9 @@ def test_round9_luna_hardening_traps_and_boundaries() -> None:
     bmap = BattleMap(width=10, height=10, walls=frozenset((3, wy) for wy in range(10)))
     fig_wall = board.add_illusion(wiz, "Silent Image", cells={(2, 5)}, dc=20, kind="fake_creature")
     scent_blocked = board.evaluate_senses(obs, fig_wall, SensoryProfile(scent=True, scent_range_sq=6), bmap=bmap)
-    assert scent_blocked.bypassed is False and scent_blocked.reason == "illusion_holds"
+    assert scent_blocked.bypassed is False and scent_blocked.provides_evidence is False and scent_blocked.reason == "illusion_holds"
     scent_open = board.evaluate_senses(obs, fig_wall, SensoryProfile(scent=True, scent_range_sq=6), bmap=BattleMap(width=10, height=10))
-    assert scent_open.bypassed is True and scent_open.sense_triggered == "scent"
+    assert scent_open.bypassed is False and scent_open.provides_evidence is True and scent_open.sense_triggered == "scent"
     bad_mt = board.interact_with_illusion(obs, fig_wall.effect_id, "move_through", np.random.default_rng(1), action_cost="free")
     assert bad_mt.action_succeeded is False and bad_mt.reason == "invalid_action_cost_for_move_through"
 
@@ -3374,11 +3384,17 @@ def test_round10_luna_hardening_traps_and_boundaries():
     assert res_invis.action_succeeded is False and res_invis.action_spent == "none" and res_invis.reason == "physical_proof_requires_figment"
     assert obs.action_budget.can_spend_move() is True, "Rejected physical_proof on glamer must NOT consume move action!"
 
-    # R10-01 #2: is_disbelieved_or_bypassed forwards bmap so solid walls block Scent exposure
+    # R10-01 #2: is_disbelieved_or_bypassed forwards bmap so solid walls block Blindsight/True Seeing,
+    # while Scent provides open-LoE sensory evidence without auto-disbelieving visual figments (Wave 10A)
     fig_scent = board.add_illusion(wiz, "Silent Image", cells={(2, 5)}, dc=20, kind="fake_creature")
     wall_bmap = BattleMap(width=10, height=10, walls=frozenset((3, wy) for wy in range(10)))
+    open_bmap = BattleMap(width=10, height=10)
+    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(blindsight_sq=6), bmap=wall_bmap) is False
+    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(blindsight_sq=6), bmap=open_bmap) is True
     assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=wall_bmap) is False
-    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=BattleMap(width=10, height=10)) is True
+    assert board.is_disbelieved_or_bypassed(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=open_bmap) is False
+    assert board.evaluate_senses(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=wall_bmap).provides_evidence is False
+    assert board.evaluate_senses(obs, fig_scent, SensoryProfile(scent=True, scent_range_sq=6), bmap=open_bmap).provides_evidence is True
 
     # R10-04 #3: resolve_combat_maneuver forwards uses_weapon_for_maneuver=False (strips weapon-specific bonus even on trip)
     m_with = resolve_combat_maneuver(wiz, obs, "trip", np.random.default_rng(7), weapon_specific_bonus=5, uses_weapon_for_maneuver=True)
@@ -4451,6 +4467,86 @@ def test_wave6_alg_engine_deep_hardening() -> None:
     assert gz_pfe["reason"] == "suppressed_pfe" and gz_pfe["affected"] is False
 
 
+def test_wave10a_occult_kineticist_shadow_magic():
+    """Wave 10A (#39.1, #39.3, #39.6, #39.7): Shadow Magic propagation & rod signaling,
+    Psychic Logical/Intuitive Spell & emotion tags, and Kineticist Overflow/Buffer/Nonlethal."""
+    from engine.shadow_magic import (
+        effective_slot_level,
+        evaluate_against_will_distribution,
+        evaluate_shadow_cast,
+        resolve_effective_slot_level,
+        simulate_shadow_trials,
+        toolbox_expected_value,
+    )
+    from engine.occult_kineticist import (
+        EMOTION_BLOCKING_CONDITIONS,
+        KineticistState,
+        PsychicCastContext,
+        elemental_overflow,
+        resolve_kinetic_blast,
+        resolve_psychic_cast,
+    )
+
+    # 1. Shadow Magic: standalone effective_slot_level rejects illegal rod tier / 0 charges cleanly
+    for kw, expected_substr in [
+        ({"spell_key": "shadow_evocation", "solid_shadows": True, "metamagic_rod": True, "metamagic_rod_tier": "lesser", "metamagic_rod_charges": 3}, "metamagic_rod_tier_lesser"),
+        ({"spell_key": "shadow_evocation", "solid_shadows": True, "metamagic_rod": True, "metamagic_rod_tier": "normal", "metamagic_rod_charges": 0}, "metamagic_rod_no_charges"),
+    ]:
+        try:
+            effective_slot_level(**kw)
+            raise AssertionError(f"Expected ValueError for {kw}")
+        except ValueError as exc:
+            assert expected_substr in str(exc)
+        r_info = resolve_effective_slot_level(**kw)
+        assert r_info["legal"] is False and expected_substr in (r_info["blocked_reason"] or "")
+
+    # 2. Shadow Magic: is_damaging, is_object_target (p_disbelieve = 1.0), and sr_applies = True
+    #    propagated across evaluate_shadow_cast, toolbox_expected_value, evaluate_against_will_distribution, simulate_shadow_trials
+    ev_obj_dmg = evaluate_shadow_cast("shadow_evocation", target_will_mod=-5, base_value=50.0, is_damaging=True, is_object_target=True)
+    assert ev_obj_dmg["p_disbelieve"] == 1.0 and ev_obj_dmg["sr_applies"] is True and ev_obj_dmg["is_object_target"] is True
+    assert abs(ev_obj_dmg["expected_value"] - 10.0) < 1e-9
+
+    ev_obj_nondmg = evaluate_shadow_cast("shadow_evocation", target_will_mod=-5, base_value=50.0, is_damaging=False, is_object_target=True)
+    assert ev_obj_nondmg["p_disbelieve"] == 1.0 and ev_obj_nondmg["expected_value"] == 0.0
+
+    ev_sr = evaluate_shadow_cast("shadow_conjuration", target_will_mod=5, base_value=40.0, target_sr=21, caster_level=10)
+    assert ev_sr["sr_applies"] is True and abs(ev_sr["sr_pass_prob"] - 0.50) < 1e-9
+    ev_no_sr = evaluate_shadow_cast("shadow_conjuration", target_will_mod=5, base_value=40.0, target_sr=0, caster_level=10)
+    assert abs(ev_sr["expected_value"] - 0.50 * ev_no_sr["expected_value"]) < 1e-9
+
+    tb_nondmg_obj = toolbox_expected_value(
+        "shadow_evocation", target_will_mod=-5, base_value=50.0, is_damaging=False, is_object_target=True,
+    )
+    assert tb_nondmg_obj["is_damaging"] is False and tb_nondmg_obj["is_object_target"] is True and tb_nondmg_obj["sr_applies"] is True
+    assert tb_nondmg_obj["toolbox_expected_value"] == 0.0
+
+    dist_nondmg_obj = evaluate_against_will_distribution(
+        "shadow_evocation", will_mods=[-5, 0, 5], base_value=50.0, is_damaging=False, is_object_target=True, target_sr=21, caster_level=10,
+    )
+    assert dist_nondmg_obj["is_damaging"] is False and dist_nondmg_obj["is_object_target"] is True and dist_nondmg_obj["sr_applies"] is True
+    assert dist_nondmg_obj["mean_p_disbelieve"] == 1.0 and dist_nondmg_obj["mean_expected_value"] == 0.0
+
+    mc_sr_obj = simulate_shadow_trials(
+        "shadow_conjuration", target_will_mod=-5, base_value=40.0, is_object_target=True, target_sr=21, caster_level=10, n_trials=20_000, seed=101,
+    )
+    assert mc_sr_obj["analytical_p_disbelieve"] == 1.0 and abs(mc_sr_obj["mean_abs_err"]) < 0.35
+
+    # 3. Psychic Logical vs Intuitive Spell & EMOTION_BLOCKING_CONDITIONS
+    assert "cowering" in EMOTION_BLOCKING_CONDITIONS
+    assert "confused" not in EMOTION_BLOCKING_CONDITIONS and "rage" not in EMOTION_BLOCKING_CONDITIONS
+    p_log = resolve_psychic_cast(PsychicCastContext(active_conditions=("cowering",), cast_defensively=True, has_logical_spell=True))
+    assert p_log.can_cast is True and p_log.thought_dc_penalty == 10
+    p_int = resolve_psychic_cast(PsychicCastContext(active_conditions=("cowering",), cast_defensively=True, has_intuitive_spell=True))
+    assert p_int.can_cast is False and p_int.thought_dc_penalty == 0
+
+    # 4. Kineticist Overflow + Internal Buffer <= 1/talent + nonlethal immunity
+    assert elemental_overflow(6, 3)["stat_bonuses_sorted"] == (2, 2)
+    assert elemental_overflow(11, 5)["stat_bonuses_sorted"] == (4, 2, 2)
+    assert elemental_overflow(11, 5)["fortification_chance_pct"] == 25
+    assert resolve_kinetic_blast(KineticistState(level=11, con_mod=5, dex_mod=4, raw_metakinesis_burn=2, internal_buffer_spent=2)).can_use_blast is False
+    assert resolve_kinetic_blast(KineticistState(level=11, con_mod=5, dex_mod=4, raw_metakinesis_burn=1, immune_nonlethal=True)).can_use_blast is False
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -4475,6 +4571,7 @@ if __name__ == "__main__":
         ("test_wave1_core_sim_maneuvers_shadow_raw_fixes", test_wave1_core_sim_maneuvers_shadow_raw_fixes),
         ("test_wave4a_z3_lean_eitr_and_rule_shapes", test_wave4a_z3_lean_eitr_and_rule_shapes),
         ("test_wave6_alg_engine_deep_hardening", test_wave6_alg_engine_deep_hardening),
+        ("test_wave10a_occult_kineticist_shadow_magic", test_wave10a_occult_kineticist_shadow_magic),
     ]
     for name, fn in tests:
         fn()

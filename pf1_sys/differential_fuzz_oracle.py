@@ -1673,6 +1673,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
             metamagic_rod=(rods_attempted == 1),
             metamagic_rod_tier=rod_tier,
             metamagic_rod_charges=rod_charges,
+            strict_rod=False,
         )
         tier_cap = {"lesser": 3, "normal": 6, "greater": 9}.get(rod_tier or "", 0)
         rod_applies = solid and (rods_attempted == 1) and (rod_charges >= 1) and (spec_sm.spell_level <= tier_cap)
