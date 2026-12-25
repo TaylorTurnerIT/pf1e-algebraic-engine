@@ -510,15 +510,21 @@ def test_threatening_illusion_flanking_and_shadow_gambit_heads_i_win() -> None:
     # Once figment ended, flanking stops
     assert board.is_flanking_with_illusions(rogue, enemy, units, bmap) == (False, None)
 
-    # Shadow Gambit fails cleanly if enemy ALREADY disbelieved the figment!
+    # Inner Sea Magic p. 12: Shadow Gambit against a disbelieved figment still deals HALF damage (not 0)!
     fig2 = board.add_illusion(wiz, "Silent Image", cells={(7, 5)}, dc=20, kind="fake_creature", threatening_illusion=True)
     fig2.disbelieved_by.add(observer_key(enemy))
     assert board.is_flanking_with_illusions(rogue, enemy, units, bmap) == (False, None)
     wiz.action_budget.start_turn()
-    sg_fail = board.trigger_shadow_gambit(wiz, fig2.effect_id, enemy, np.random.default_rng(4))
-    assert sg_fail.succeeded is False
-    assert sg_fail.reason == "target_already_disbelieved"
-    assert sg_fail.final_damage == 0
+    hp_before_half = enemy.hp
+    sg_half = board.trigger_shadow_gambit(
+        wiz, fig2.effect_id, enemy, np.random.default_rng(4), damage_type="fire", delivery="ref"
+    )
+    assert sg_half.succeeded is True
+    assert sg_half.disbelieved_half is True
+    assert sg_half.reason == "shadow_gambit_disbelieved_half"
+    assert sg_half.save_type == "ref"
+    assert sg_half.final_damage <= sg_half.raw_damage // 2
+    assert enemy.hp == hp_before_half - sg_half.final_damage
 
 
 def test_fleeting_spell_swift_dismissal_wall_ambush_and_fake_bridge_pit() -> None:
@@ -729,6 +735,166 @@ def test_empirical_benchmark_and_output_json_invariants() -> None:
     assert modes["true_seeing_boss_mind_blank_shadow_pivot"]["avg_shadow_magic_reality_mult"] >= 0.39
 
 
+def test_wave6_illusion_raw_hardening() -> None:
+    """Wave 6 (#4.8) RAW regression traps & positive boundaries for engine/illusion_runtime.py."""
+    from dataclasses import replace as dc_replace
+
+    bmap = BattleMap(12, 12)
+    wiz, prof = build_gnome_illusionist_unit(uid=0, team=0, x=1, y=5)
+    rogue = _make_unit(2, 0, 5, 5, name="Rogue")
+    enemy1 = _make_unit(10, 1, 6, 5, name="Enemy1", hp=90, will=20, ref=2)
+    enemy2 = _make_unit(11, 1, 6, 7, name="Enemy2", hp=90, will=2, ref=2)
+    units = [wiz, rogue, enemy1, enemy2]
+
+    board = IllusionBoard()
+
+    # 1. Magical Lineage allows Threatening Silent Image at slot_level=1; without reducer it stays disabled
+    wiz_ml = UnitV2(
+        uid=wiz.uid, team=wiz.team,
+        spec=dc_replace(wiz.spec, tags=wiz.spec.tags | frozenset({"magical_lineage_silent_image"})),
+        x=wiz.x, y=wiz.y, hp=wiz.hp,
+    )
+    ml_fig = board.add_illusion(
+        wiz_ml, "Silent Image", cells={(7, 5), (7, 7)}, dc=20, kind="fake_creature",
+        threatening_illusion=True, threatening_square=(7, 5), slot_level=1,
+    )
+    assert ml_fig.threatening_illusion is True
+    assert ml_fig.slot_level == 1
+    assert ml_fig.threatening_square == (7, 5)
+
+    # 2. Threatening Illusion: single 5-ft square + single target + initial Will save when first threatened
+    # enemy1 has Will +20 vs DC 20 -> high chance to disbelieve on first threat; use forced high Will (+25)
+    high_will_e = _make_unit(12, 1, 6, 5, name="HighWill", hp=90, will=25)
+    is_f_hw, _ = board.is_flanking_with_illusions(rogue, high_will_e, [wiz_ml, rogue, high_will_e], bmap, rng=np.random.default_rng(7))
+    assert is_f_hw is False
+    assert observer_key(high_will_e) in ml_fig.threatened_save_rolled_by
+    assert observer_key(high_will_e) in ml_fig.disbelieved_by
+
+    # Multi-cell figment only threatens its single designated threatening_square=(7,5), NOT (7,7)!
+    rogue2 = _make_unit(3, 0, 5, 7, name="Rogue2")
+    assert board.is_flanking_with_illusions(rogue2, enemy2, [wiz_ml, rogue2, enemy2], bmap, rng=np.random.default_rng(1)) == (False, None)
+    # Single-target lock: once flanking low_will_1 at (6,5), cannot simultaneously flank low_will_2
+    low_w1 = _make_unit(13, 1, 6, 5, name="LowW1", hp=90, will=-5)
+    low_w2 = _make_unit(14, 1, 6, 4, name="LowW2", hp=90, will=-5)
+    rogue3 = _make_unit(4, 0, 5, 4, name="Rogue3")
+    fl_ok, fid = board.is_flanking_with_illusions(rogue, low_w1, [wiz_ml, rogue, low_w1, low_w2], bmap, rng=np.random.default_rng(1))
+    assert fl_ok is True and fid == ml_fig.effect_id and ml_fig.threatening_target_uid == low_w1.uid
+    fl_second, _ = board.is_flanking_with_illusions(rogue3, low_w2, [wiz_ml, rogue3, low_w1, low_w2], bmap, rng=np.random.default_rng(2))
+    assert fl_second is False
+
+    # 3. Conceal Spell: casting time increases standard -> full_round, DC = 15 + ranks + Cha vs max(Perc, SM, Spellcraft) + SL
+    wiz.action_budget.start_turn()
+    obs_sc = _make_unit(15, 1, 5, 5, name="SpellcraftInq")
+    cres_sc = board.resolve_conceal_spell(
+        wiz, "Major Image", 3, [obs_sc],
+        {15: SensoryProfile(perception_mod=0, sense_motive_mod=0, spellcraft_mod=25)},
+        np.random.default_rng(5),
+        caster_bluff_ranks=5,
+        caster_cha_mod=2,  # DC = 15 + 5 + 2 = 22
+        base_casting_time="standard",
+        spend_action=True,
+    )
+    assert cres_sc.effective_casting_time == "full_round"
+    assert cres_sc.casting_time_increased is True
+    assert cres_sc.conceal_dc == 22
+    assert wiz.action_budget.standard_left == 0 and wiz.action_budget.move_left == 0
+    # Spellcraft +25 + SL 3 = +28 easily beats DC 22 -> spotted!
+    assert cres_sc.fully_concealed is False
+    assert cres_sc.observer_checks[observer_key(obs_sc)]["observer_best_mod"] == 25
+    assert cres_sc.observer_checks[observer_key(obs_sc)]["spell_level_bonus"] == 3
+
+    # 4. Shadow Gambit: melee touch, SR, vulnerability (+50% floor), temp HP
+    vuln_enemy = UnitV2(
+        uid=16, team=1,
+        spec=dc_replace(enemy2.spec, name="IceTroll", hp=90, ref=-10, sr=0, energy_vulnerable=frozenset({"fire"})),
+        x=6, y=5, hp=90, temp_hp=5,
+    )
+    fig_v = board.add_illusion(wiz, "Major Image", cells={(7, 5)}, dc=25, kind="fake_creature")
+    wiz.action_budget.start_turn()
+    sg_v = board.trigger_shadow_gambit(
+        wiz, fig_v.effect_id, vuln_enemy, np.random.default_rng(3), damage_type="fire", delivery="fort"
+    )
+    assert sg_v.succeeded is True and sg_v.save_type == "fort"
+    assert vuln_enemy.temp_hp == 0  # Temp HP absorbed first!
+
+    sr_enemy = UnitV2(uid=17, team=1, spec=dc_replace(enemy2.spec, name="GolemSR", sr=45), x=6, y=5, hp=90)
+    fig_sr = board.add_illusion(wiz, "Major Image", cells={(7, 5)}, dc=25, kind="fake_creature")
+    wiz.action_budget.start_turn()
+    sg_sr = board.trigger_shadow_gambit(wiz, fig_sr.effect_id, sr_enemy, np.random.default_rng(2), caster_level=12)
+    assert sg_sr.succeeded is False and sg_sr.sr_blocked is True and sg_sr.final_damage == 0
+
+    # 5. Solid-wall bmap LoE/LoS blocks Blindsight, True Seeing, and See Invisibility!
+    wall_map = BattleMap(12, 12, walls={(4, wy) for wy in range(0, 12)})
+    wiz_inv = _make_unit(18, 0, 2, 5, name="HiddenWiz")
+    obs_behind_wall = _make_unit(19, 1, 6, 5, name="ObserverBehindWall")
+    inv_e = board.add_illusion(wiz_inv, "Greater Invisibility", cells={(2, 5)}, dc=20, target_uid=wiz_inv.uid)
+    assert board.evaluate_senses(obs_behind_wall, inv_e, SensoryProfile(blindsight_sq=12), target_unit=wiz_inv, bmap=wall_map).bypassed is False
+    assert board.evaluate_senses(obs_behind_wall, inv_e, SensoryProfile(true_seeing=True), target_unit=wiz_inv, bmap=wall_map).bypassed is False
+    assert board.evaluate_senses(obs_behind_wall, inv_e, SensoryProfile(see_invisibility=True), target_unit=wiz_inv, bmap=wall_map).bypassed is False
+
+    # 6. dismissible=False (Illusory Wall / Hallucinatory Terrain) cannot be dismissed without Fleeting Spell
+    iwall = board.add_illusion(wiz, "Illusory Wall", cells={(3, 3)}, dc=22, fleeting=False)
+    wiz.action_budget.start_turn()
+    d_no = board.dismiss_illusion(wiz, iwall.effect_id)
+    assert d_no.dismissed is False and d_no.reason == "spell_not_dismissible" and iwall.active is True
+    iwall_fl = board.add_illusion(wiz, "Illusory Wall", cells={(3, 4)}, dc=22, fleeting=True)
+    wiz.action_budget.start_turn()
+    d_yes = board.dismiss_illusion(wiz, iwall_fl.effect_id)
+    assert d_yes.dismissed is True and d_yes.action_used == "swift" and iwall_fl.active is False
+
+    # 7. Mirror Image AC = 10 + size_mod + dex_mod (not inflated touch_ac) + near-miss pop within 5 of target_ac
+    mi_tgt = UnitV2(
+        uid=20, team=0,
+        spec=dc_replace(wiz.spec, size="Small", dex_val=14, ac=24, touch_ac=20),  # Image AC = 10 + 1 + 2 = 13 (NOT 20!)
+        x=2, y=5, hp=80,
+    )
+    mi_eff = board.add_illusion(mi_tgt, "Mirror Image", cells={(2, 5)}, dc=20, target_uid=mi_tgt.uid, mirror_images_override=4)
+    # Attack roll 14 beats image AC 13 (even though < touch_ac 20) -> pops when pick > 0
+    popped_any = False
+    for seed_i in range(20):
+        mi_eff.mirror_images_remaining = 4
+        mi_eff.active = True
+        r_mi = board.resolve_defensive_glamer_on_attack(
+            enemy2, mi_tgt, attack_roll=14, target_ac=24, raw_damage=15.0, rng=np.random.default_rng(seed_i)
+        )
+        if r_mi["blocked_by"] == "mirror_image":
+            assert r_mi["mirror_image_ac"] == 13
+            assert r_mi["mirror_image_popped"] is True
+            popped_any = True
+            break
+    assert popped_any is True
+
+    # Near-miss pop when pick > 0 misses image_ac (e.g. image_ac=22, target_ac=22, attack_roll=19 -> within 5!)
+    mi_high_dex = UnitV2(
+        uid=21, team=0,
+        spec=dc_replace(wiz.spec, size="Small", dex_val=32, ac=22, touch_ac=22),  # Image AC = 10 + 1 + 11 = 22
+        x=2, y=5, hp=80,
+    )
+    mi_eff2 = board.add_illusion(mi_high_dex, "Mirror Image", cells={(2, 5)}, dc=20, target_uid=mi_high_dex.uid, mirror_images_override=4)
+    near_popped = False
+    for seed_i in range(20):
+        mi_eff2.mirror_images_remaining = 4
+        mi_eff2.active = True
+        r_nm = board.resolve_defensive_glamer_on_attack(
+            enemy2, mi_high_dex, attack_roll=19, target_ac=22, raw_damage=15.0, rng=np.random.default_rng(seed_i)
+        )
+        if r_nm["blocked_by"] == "mirror_image":
+            assert r_nm["mirror_image_popped"] is True  # Missed image AC 22 by 3 (<= 5) -> popped!
+            near_popped = True
+            break
+    assert near_popped is True
+
+    # 8. SensoryProfile.is_mindless bypasses mind-affecting phantasm/pattern, but NOT figments
+    from engine.illusion_runtime import IllusoryEffect
+    phant = IllusoryEffect(
+        effect_id="ill_phant_1", spell_name="Phantasmal Killer", subschool="phantasm",
+        spell_level=4, slot_level=4, caster_uid=wiz.uid, caster_team=0, dc=24, cells=frozenset({(6, 5)}),
+    )
+    s_mindless = SensoryProfile(is_mindless=True)
+    assert board.evaluate_senses(enemy2, phant, s_mindless).bypassed is True
+    assert board.evaluate_senses(enemy2, fig_v, s_mindless).bypassed is False
+
+
 def run_all() -> None:
     tests = [
         test_gnome_build_loader_and_spell_catalog,
@@ -742,6 +908,7 @@ def run_all() -> None:
         test_precombat_scouting_gloves_of_reconnaissance_and_surprise_round,
         test_wave2_illusion_sim_adapter_hooks,
         test_empirical_benchmark_and_output_json_invariants,
+        test_wave6_illusion_raw_hardening,
     ]
     for fn in tests:
         fn()

@@ -85,13 +85,41 @@ def test_standard_30_plus_illusionist_calibration() -> None:
     }
 
 
+def test_tank_standalone_primary_red_defense_flagged() -> None:
+    """#5.18: Tank with RED PRIMARY defense (AC or HP) and no BLUE defense must appear in standalone_red_core_defenses."""
+    report = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    cr12 = report["cr_1_to_20_audit"]["12"]
+    fragile_tank = evaluate_character_benchpressing(
+        name="Fragile Tank 12 (RED AC, no BLUE)",
+        level=12,
+        role="tank",
+        stats={
+            "attack_bonus": 20,
+            "edv": 50.0,
+            "ac": 18,        # RED (PRIMARY for tank)
+            "touch_ac": 12,
+            "fort": 13,      # GREEN (not BLUE)
+            "ref": 10,       # ORANGE
+            "will": 11,      # ORANGE
+            "hp": 110,       # GREEN
+            "initiative": 2,
+        },
+        cr_bench=cr12,
+    )
+    assert fragile_tank["grades"]["ac"]["relevance"] == "PRIMARY"
+    assert fragile_tank["grades"]["ac"]["grade"] == "RED"
+    assert not fragile_tank["over_invested_defenses"]
+    assert "ac" in fragile_tank["standalone_red_core_defenses"]
+
+
 if __name__ == "__main__":
     for name, fn in [
         ("test_empirical_audit_covers_cr_1_to_20_and_provenance", test_empirical_audit_covers_cr_1_to_20_and_provenance),
         ("test_role_exemptions_prevent_false_wizard_sword_flags", test_role_exemptions_prevent_false_wizard_sword_flags),
         ("test_glass_fortress_defense_imbalance_linter_fires", test_glass_fortress_defense_imbalance_linter_fires),
         ("test_standard_30_plus_illusionist_calibration", test_standard_30_plus_illusionist_calibration),
+        ("test_tank_standalone_primary_red_defense_flagged", test_tank_standalone_primary_red_defense_flagged),
     ]:
         fn()
         print(f"PASS: {name}")
-    print("\nALL BENCH-PRESSING AUDIT TESTS: 4/4 PASS")
+    print("\nALL BENCH-PRESSING AUDIT TESTS: 5/5 PASS")

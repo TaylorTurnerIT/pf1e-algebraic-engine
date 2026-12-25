@@ -189,7 +189,7 @@ ABILITY_TYPE_PROFILES: Dict[AbilityKind, AbilityTypeProfile] = {
         blocked_by_silence=False,
         blocked_by_fear_or_emotion=False,
         accepts_standard_metamagic=False,
-        accepts_effect_feats=True,
+        accepts_effect_feats=False,
         satisfies_named_spell_prereq=True,
         satisfies_category_spell_prereq=False,
         legal_for_spell_combat=False,
@@ -438,6 +438,37 @@ def build_ability_type_override_engine(
     )
     eng.register(
         ScopedRule(
+            rule_id="UM_SPELL_COMBAT_REQUIRES_STANDARD_ACTION",
+            domain=_domain_for("legal_for_spell_combat"),
+            tier=SpecificityTier.EXPLICIT_PROHIBITION_OR_ERRATA,
+            scope_fn=lambda ctx: (
+                bool(ctx.get("is_spell", False))
+                and ctx.get("casting_time") is not None
+                and str(ctx.get("casting_time")).strip().lower() not in ("standard", "1_standard", "1 standard action")
+            ),
+            value=False,
+            citation="Ultimate Magic p. 10 (Magus Spell Combat requires 1 standard action casting time)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="UM_SPELL_COMBAT_REQUIRES_FREE_HAND",
+            domain=_domain_for("legal_for_spell_combat"),
+            tier=SpecificityTier.EXPLICIT_PROHIBITION_OR_ERRATA,
+            scope_fn=lambda ctx: (
+                bool(ctx.get("is_spell", False))
+                and (
+                    ctx.get("has_free_hand") is False
+                    or ctx.get("free_hand") is False
+                    or "no_free_hand" in ctx.get("tags", ())
+                )
+            ),
+            value=False,
+            citation="Ultimate Magic p. 10 (Magus Spell Combat requires one free hand)",
+        )
+    )
+    eng.register(
+        ScopedRule(
             rule_id="UM_BROAD_STUDY_SPELL_COMBAT",
             domain=_domain_for("legal_for_spell_combat"),
             tier=SpecificityTier.ARCHETYPE_OVERRIDE,
@@ -482,6 +513,80 @@ def build_ability_type_override_engine(
     )
     eng.register(
         ScopedRule(
+            rule_id="CRB_STILL_SPELL_IGNORES_ASF",
+            domain=_domain_for("subject_to_asf"),
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                bool(ctx.get("is_spell", False))
+                and ("still_spell" in ctx.get("tags", ()) or ctx.get("has_somatic") is False)
+            ),
+            value=False,
+            citation="CRB pp. 83, 134 (Still Spell / no somatic component ignores ASF)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="CRB_SWIFT_IMMEDIATE_QUICKEN_NO_AOO",
+            domain=_domain_for("provokes_aoo"),
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                (bool(ctx.get("is_spell", False)) or ctx.get("kind") == AbilityKind.SPELL_LIKE.value)
+                and (
+                    bool({"quicken_spell", "swift_action", "immediate_action"} & set(ctx.get("tags", ())))
+                    or str(ctx.get("casting_time", "")).strip().lower() in ("swift", "immediate", "free")
+                    or ctx.get("is_quickened") is True
+                )
+            ),
+            value=False,
+            citation="CRB p. 206 (Casting a swift, immediate, or quickened spell does not provoke AoO)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="CRB_AMF_EXEMPTS_INSTANTANEOUS_CONJURATION",
+            domain=_domain_for("suppressed_by_amf"),
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                "instantaneous_conjuration" in ctx.get("tags", ())
+                or ctx.get("is_instantaneous_conjuration") is True
+            ),
+            value=False,
+            citation="CRB p. 244 (Instantaneous conjurations are unaffected by Antimagic Field)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="CRB_AMF_EXEMPTS_FORCE_AND_PRISMATIC_WALLS",
+            domain=_domain_for("suppressed_by_amf"),
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                bool({"wall_of_force", "prismatic_wall", "prismatic_sphere"} & set(ctx.get("tags", ())))
+                or str(ctx.get("spell_name", "")).strip().lower() in (
+                    "wall of force",
+                    "prismatic wall",
+                    "prismatic sphere",
+                )
+            ),
+            value=False,
+            citation="CRB p. 244 (Wall of Force, Prismatic Wall, and Prismatic Sphere ignore Antimagic Field)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="CRB_AMF_EXEMPTS_ARTIFACTS_AND_DEITIES",
+            domain=_domain_for("suppressed_by_amf"),
+            tier=SpecificityTier.EXPLICIT_PROHIBITION_OR_ERRATA,
+            scope_fn=lambda ctx: (
+                bool({"artifact", "deity"} & set(ctx.get("tags", ())))
+                or ctx.get("is_artifact") is True
+                or ctx.get("is_artifact_or_deity") is True
+            ),
+            value=False,
+            citation="CRB p. 244 (Artifacts and deities are unaffected by mortal Antimagic Field)",
+        )
+    )
+    eng.register(
+        ScopedRule(
             rule_id="OA_NO_EMOTION_COMPONENT_IGNORES_FEAR",
             domain=_domain_for("blocked_by_fear_or_emotion"),
             tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
@@ -494,6 +599,63 @@ def build_ability_type_override_engine(
             ),
             value=False,
             citation="Occult Adventures p. 144",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_HARMLESS_EMOTION_EXEMPTION",
+            domain=_domain_for("blocked_by_fear_or_emotion"),
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                ctx.get("kind") == AbilityKind.SPELL_PSYCHIC.value
+                and (
+                    "harmless_emotion_effect" in ctx.get("tags", ())
+                    or ctx.get("emotion_effect_harmless") is True
+                )
+            ),
+            value=False,
+            citation="Occult Adventures p. 144 (Harmless emotion effects do not block psychic emotion components)",
+        )
+    )
+    # 4. Psychic Thought +10 Concentration DC penalty & Center Self exemption (OA p. 144)
+    eng.register(
+        ScopedRule(
+            rule_id="CRB_DEFAULT_THOUGHT_CONC_PENALTY_0",
+            domain="ability_interaction:psychic_thought_concentration_dc_delta",
+            tier=SpecificityTier.CORE_GENERAL,
+            scope_fn=lambda ctx: True,
+            value=0,
+            citation="CRB p. 206",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_PSYCHIC_THOUGHT_PLUS_10_CONC_DC",
+            domain="ability_interaction:psychic_thought_concentration_dc_delta",
+            tier=SpecificityTier.CLASS_FEATURE,
+            scope_fn=lambda ctx: (
+                ctx.get("kind") == AbilityKind.SPELL_PSYCHIC.value
+                and ctx.get("has_thought", True) is not False
+                and "no_thought_component" not in ctx.get("tags", ())
+            ),
+            value=10,
+            citation="Occult Adventures p. 144 (Thought component increases concentration DC by +10)",
+        )
+    )
+    eng.register(
+        ScopedRule(
+            rule_id="OA_PSYCHIC_CENTER_SELF_NEGATES_THOUGHT_PENALTY",
+            domain="ability_interaction:psychic_thought_concentration_dc_delta",
+            tier=SpecificityTier.FEAT_OR_SPELL_EXCEPTION,
+            scope_fn=lambda ctx: (
+                ctx.get("kind") == AbilityKind.SPELL_PSYCHIC.value
+                and (
+                    ctx.get("centered_self") is True
+                    or "center_self" in ctx.get("tags", ())
+                )
+            ),
+            value=0,
+            citation="Occult Adventures p. 144 (Move action to center self removes +10 Thought concentration DC)",
         )
     )
 
@@ -616,8 +778,22 @@ def _normalize_specific_overrides(
                     "mindblade",
                     "mindblade_psychic_spell_combat",
                     "non_magus_spell",
+                    "no_free_hand",
                     "silent_spell",
+                    "still_spell",
+                    "quicken_spell",
+                    "swift_action",
+                    "immediate_action",
+                    "instantaneous_conjuration",
+                    "wall_of_force",
+                    "prismatic_wall",
+                    "prismatic_sphere",
+                    "artifact",
+                    "deity",
                     "no_emotion_component",
+                    "harmless_emotion_effect",
+                    "no_thought_component",
+                    "center_self",
                 }:
                     tags.append(key)
 
@@ -725,6 +901,34 @@ def resolve_ability_interaction(
     )
 
 
+def resolve_psychic_thought_concentration_dc_delta(
+    kind: Union[AbilityKind, str],
+    *,
+    has_thought: bool = True,
+    centered_self: bool = False,
+    specific_overrides: SpecificOverridesInput = None,
+    override_engine: Optional[RuleOverrideEngine] = None,
+) -> int:
+    """Resolve Occult Adventures p. 144 Psychic Thought component +10 Concentration DC penalty."""
+    coerced_kind = AbilityKind(kind)
+    tags, extra_rules, ctx_flags = _normalize_specific_overrides(specific_overrides)
+    context: Dict[str, Any] = {
+        "kind": coerced_kind.value,
+        "is_spell": coerced_kind in SPELL_KINDS,
+        "has_thought": bool(has_thought),
+        "centered_self": bool(centered_self),
+        "tags": tags,
+    }
+    context.update(ctx_flags)
+    eng = override_engine if override_engine is not None else ABILITY_TYPE_OVERRIDE_ENGINE
+    res = eng.resolve(
+        "ability_interaction:psychic_thought_concentration_dc_delta",
+        context,
+        extra_rules=extra_rules or None,
+    )
+    return int(res.value) if res.status == "RESOLVED" and res.value is not None else 0
+
+
 def build_ability_type_matrix_payload() -> Dict[str, Any]:
     """Build the full JSON-serializable PF1e ability-type rules lattice payload."""
     profiles_out: Dict[str, Any] = {}
@@ -822,7 +1026,7 @@ def verify_canonical_assertions() -> None:
         assert prof.requires_concentration is is_spell_or_sla
         assert prof.subject_to_sr is is_spell_or_sla
         assert prof.subject_to_dispel is is_spell_or_sla
-        assert prof.accepts_effect_feats is is_spell_or_sla
+        assert prof.accepts_effect_feats is is_spell
         assert prof.satisfies_named_spell_prereq is is_spell_or_sla
 
         assert prof.counterspellable is is_spell
@@ -904,7 +1108,9 @@ def verify_canonical_assertions() -> None:
     assert energy_sr.value is True
     assert energy_sr.winning_tier == SpecificityTier.CLASS_FEATURE
 
-    # 5. Summoner Summon Monster SLA
+    # 5. Summoner Summon Monster SLA (base SLA rejects Spell Focus / effect feats; Summoner exception overrides)
+    base_sla_feats = resolve_ability_interaction(AbilityKind.SPELL_LIKE, "accepts_effect_feats")
+    assert base_sla_feats.value is False
     sum_feats = resolve_ability_interaction(
         AbilityKind.SPELL_LIKE,
         "accepts_effect_feats",
@@ -921,13 +1127,24 @@ def verify_canonical_assertions() -> None:
         specific_overrides=("summoner_summon_monster_sla",),
     )
     assert sum_feats.value is True
+    assert "BASE_SPELL_LIKE_ACCEPTS_EFFECT_FEATS" in sum_feats.overridden_rule_ids
     assert sum_cat.value is False
     assert sum_named.value is True
 
-    # 6. Spell Combat & component overrides
+    # 6. Spell Combat, ASF, AoO, AMF & Psychic component overrides
     assert bool(
         resolve_ability_interaction(
             AbilityKind.SPELL_ARCANE, "legal_for_spell_combat", specific_overrides=("non_magus_spell",)
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "legal_for_spell_combat", specific_overrides={"casting_time": "1_round"}
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "legal_for_spell_combat", specific_overrides={"has_free_hand": False}
         )
     ) is False
     assert bool(
@@ -947,9 +1164,52 @@ def verify_canonical_assertions() -> None:
     ) is False
     assert bool(
         resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "subject_to_asf", specific_overrides=("still_spell",)
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "subject_to_asf", specific_overrides={"has_somatic": False}
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "provokes_aoo", specific_overrides=("quicken_spell",)
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "provokes_aoo", specific_overrides={"casting_time": "swift"}
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides=("instantaneous_conjuration",)
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides={"spell_name": "Wall of Force"}
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides=("artifact",)
+        )
+    ) is False
+    assert bool(
+        resolve_ability_interaction(
             AbilityKind.SPELL_PSYCHIC, "blocked_by_fear_or_emotion", specific_overrides=("no_emotion_component",)
         )
     ) is False
+    assert bool(
+        resolve_ability_interaction(
+            AbilityKind.SPELL_PSYCHIC, "blocked_by_fear_or_emotion", specific_overrides=("harmless_emotion_effect",)
+        )
+    ) is False
+    assert resolve_psychic_thought_concentration_dc_delta(AbilityKind.SPELL_PSYCHIC) == 10
+    assert resolve_psychic_thought_concentration_dc_delta(AbilityKind.SPELL_PSYCHIC, centered_self=True) == 0
+    assert resolve_psychic_thought_concentration_dc_delta(AbilityKind.SPELL_ARCANE) == 0
 
     # 7. Dict-style override & custom ScopedRule
     assert bool(

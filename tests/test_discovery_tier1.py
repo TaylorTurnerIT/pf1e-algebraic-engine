@@ -4199,6 +4199,258 @@ def test_wave4a_z3_lean_eitr_and_rule_shapes():
             assert res.get("lean_kernel_verified") is True, f"{label}: Lean kernel failed ({res.get('lean_kernel_message')})"
 
 
+def test_wave6_alg_engine_deep_hardening() -> None:
+    """Wave 6 Algebraic Engine Deep Hardening regression traps & positive boundaries:
+    - engine/conditions.py (#4.3, #26.5, #26.6, #26.P1.4)
+    - engine/ability_types.py (#4.10)
+    - engine/sim.py & engine/maneuvers.py (#4.7, #4.11, #4.12)
+    """
+    import numpy as np
+    from engine.conditions import ActiveAffliction, ConditionTracker
+    from engine.ability_types import (
+        AbilityKind,
+        resolve_ability_interaction,
+        resolve_psychic_thought_concentration_dc_delta,
+    )
+    from engine.types import ActiveBuff, AttackSpec, CreatureV2, PolymorphSpec, UnitV2
+    from engine.spatial import BattleMap, IncrementalThreatGrid
+    from engine.sim import (
+        apply_polymorph_to_unit,
+        apply_reflex_evasion_multiplier,
+        end_polymorph_on_unit,
+        normalize_attack_routine,
+        resolve_live_magic_item_use,
+        resolve_live_polymorph_ac,
+        resolve_targeted_dispel,
+    )
+    from engine.maneuvers import (
+        resolve_combat_maneuver,
+        resolve_umr_engulf,
+        resolve_umr_gaze,
+        resolve_umr_grab_and_constrict,
+        resolve_umr_swallow_whole,
+        resolve_umr_trample,
+    )
+
+    # ---- 1. engine/conditions.py ----
+    # 1a. Duration-preserving escalation + same-source non-escalation
+    ct_fat = ConditionTracker()
+    assert ct_fat.apply("exhausted", turns=10, source="spell_a") == "exhausted"
+    assert ct_fat.apply("fatigued", turns=1, source="spell_b") == "exhausted"
+    assert ct_fat.durations["exhausted"] == 10
+    ct_fat.tick()
+    assert ct_fat.fatigue_level() == "exhausted" and ct_fat.durations["exhausted"] == 9
+
+    ct_fear = ConditionTracker()
+    assert ct_fear.apply("shaken", turns=10, source="aura_a") == "shaken"
+    assert ct_fear.apply("shaken", turns=1, source="demoralize_b") == "frightened"
+    assert ct_fear.track_max_duration("fear") == 10
+    ct_fear.tick()
+    assert ct_fear.fear_level() == "shaken" and ct_fear.durations["shaken"] == 9
+
+    # Same-source shaken/fatigued NEVER escalates
+    ct_same = ConditionTracker()
+    assert ct_same.apply("shaken", turns=5, source="same_aura") == "shaken"
+    assert ct_same.apply("shaken", turns=3, source="same_aura") == "shaken"
+    assert ct_same.fear_level() == "shaken" and ct_same.durations["shaken"] == 5
+    assert ct_same.apply("fatigued", turns=5, source="same_rage") == "fatigued"
+    assert ct_same.apply("fatigued", turns=2, source="same_rage") == "fatigued"
+    assert ct_same.fatigue_level() == "fatigued" and ct_same.durations["fatigued"] == 5
+
+    # Pinned(5) + Grappled(1) preserves Pinned(5)
+    ct_grp = ConditionTracker()
+    assert ct_grp.apply("pinned", turns=5, source="g1") == "pinned"
+    assert ct_grp.apply("grappled", turns=1, source="g2") == "pinned"
+    assert ct_grp.durations["pinned"] == 5
+
+    # 1b. Helpless (Dex 0 -> -7 AC for Dex 14) & Paralyzed (Str 0 & Dex 0)
+    ct_help = ConditionTracker()
+    ct_help.apply("helpless", turns=3)
+    pens_help = ct_help.combat_penalties(base_dex=14)
+    assert pens_help["ac"] == -7 and pens_help["ref"] == -7 and pens_help["melee_ac"] == -11
+    assert ct_help.effective_ability_score("dex", 14) == 0
+
+    ct_para = ConditionTracker()
+    ct_para.apply("paralyzed", turns=3)
+    pens_para = ct_para.combat_penalties(base_str=18, base_dex=14)
+    assert ct_para.effective_ability_score("str", 18) == 0 and ct_para.effective_ability_score("dex", 14) == 0
+    assert pens_para["cmd"] == (-7) + (-9)  # Dex 14->0 (-7) + Str 18->0 (-9) = -16
+
+    # 1c. Split Undead (physical ability dmg only) vs Construct (all 6 + necromancy) + Plant/Elemental/Vermin/Ooze + cowering
+    ct_und = ConditionTracker(ctype="undead")
+    assert ct_und.apply_ability_damage("str", 4) == 0
+    assert ct_und.apply_ability_damage("wis", 4) == 4  # Undead DO take mental ability damage!
+    assert ct_und.combat_penalties()["will"] == -2
+    assert ct_und.apply("cowering", turns=2) == "immune"
+
+    ct_con = ConditionTracker(ctype="construct")
+    assert ct_con.apply_ability_damage("wis", 4) == 0
+    assert "necromancy" in ct_con._effective_immunities()
+
+    ct_ooze = ConditionTracker(ctype="ooze")
+    assert ct_ooze.apply("blinded", turns=2) == "immune"
+    assert "gaze" in ct_ooze._effective_immunities() and "trip" in ct_ooze._effective_immunities()
+    assert "polymorph" in ConditionTracker(ctype="plant")._effective_immunities()
+    assert "bleed" in ConditionTracker(ctype="elemental")._effective_immunities()
+    assert "mind_affecting" in ConditionTracker(ctype="vermin")._effective_immunities()
+    assert ConditionTracker().apply("cowering", turns=2, immune_fear=True) == "immune"
+
+    # 1d. Structured combat_penalties (Con/Dex/Wis/neg levels/grapple_cmb) + can_take_aoo
+    ct_pen = ConditionTracker()
+    ct_pen.apply_ability_damage("con", 4)
+    ct_pen.apply_ability_damage("dex", 2)
+    ct_pen.apply_ability_damage("wis", 6)
+    ct_pen.apply_negative_levels(2)
+    ct_pen.apply("grappled", turns=3, is_magical=False)
+    p = ct_pen.combat_penalties(hit_dice=10)
+    assert p["fort"] == -4      # -2 neg lvl -2 Con dmg
+    assert p["ref"] == -5       # -2 neg lvl -2 grappled Dex -1 Dex dmg
+    assert p["will"] == -5      # -2 neg lvl -3 Wis dmg
+    assert p["cl"] == -2
+    assert p["skills"] == -2
+    assert p["hp_per_hd"] == 2 and p["hp_penalty"] == 30  # 10 neg-lvl HP + 20 Con HP
+    assert p["grapple_cmb"] == p["cmb"] + 2  # Grappled exempts -2 attack on grapple checks
+
+    for aoo_blk in ("confused", "blinded", "fascinated"):
+        ct_a = ConditionTracker()
+        ct_a.apply(aoo_blk, turns=2)
+        assert ct_a.can_take_aoo() is False
+
+    # 1e. Afflictions: immediate save on onset expiry, poison dose stacking (+2 DC, +50% duration), drain/HP/condition
+    ct_aff = ConditionTracker()
+    p1 = ActiveAffliction(
+        name="Wyvern Poison", kind="poison", dc=17, onset_left=1, frequency_turns=6, turns_until_tick=6,
+        effect_ability="con", ability_dmg=4, max_ticks=6,
+    )
+    assert ct_aff.add_affliction(p1) is True
+    # Second dose stacks +2 DC (19) and +50% duration (6 + 3 = 9), NOT duplicate affliction!
+    assert ct_aff.add_affliction(ActiveAffliction(name="Wyvern Poison", kind="poison", dc=17, max_ticks=6)) is True
+    assert len(ct_aff.afflictions) == 1 and ct_aff.afflictions[0].dc == 19 and ct_aff.afflictions[0].max_ticks == 9
+    # Onset=1 expires on tick 1 -> triggers save IMMEDIATELY (not 6 rounds later!)
+    evs = ct_aff.tick_afflictions({"fort": -10}, np.random.default_rng(1))
+    assert len(evs) == 1 and evs[0][0] == "Wyvern Poison" and evs[0][1] is False and evs[0][2] == 4
+    # Condition + ability drain affliction support
+    ct_aff2 = ConditionTracker()
+    ct_aff2.add_affliction(ActiveAffliction(
+        name="Ghoul Fever", kind="disease", dc=40, onset_left=0, frequency_turns=1, turns_until_tick=1,
+        effect_ability="con", effect_kind="ability_drain", ability_drain=2, condition_effect="sickened", condition_turns=2,
+    ))
+    evs2 = ct_aff2.tick_afflictions({"fort": 0}, np.random.default_rng(2))
+    assert evs2[0][1] is False and ct_aff2.ability_drain.get("con") == 2 and "sickened" in ct_aff2.active_set()
+
+    # ---- 2. engine/ability_types.py (#4.10) ----
+    assert resolve_ability_interaction(AbilityKind.SPELL_LIKE, "accepts_effect_feats").allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_LIKE, "accepts_effect_feats", specific_overrides=("summoner_summon_monster_sla",)
+    ).allowed is True
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "legal_for_spell_combat", specific_overrides={"casting_time": "1_round"}
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "legal_for_spell_combat", specific_overrides={"has_free_hand": False}
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "subject_to_asf", specific_overrides=("still_spell",)
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "provokes_aoo", specific_overrides=("quicken_spell",)
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides=("instantaneous_conjuration",)
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides={"spell_name": "Prismatic Wall"}
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_ARCANE, "suppressed_by_amf", specific_overrides=("artifact",)
+    ).allowed is False
+    assert resolve_ability_interaction(
+        AbilityKind.SPELL_PSYCHIC, "blocked_by_fear_or_emotion", specific_overrides=("harmless_emotion_effect",)
+    ).allowed is False
+    assert resolve_psychic_thought_concentration_dc_delta(AbilityKind.SPELL_PSYCHIC) == 10
+    assert resolve_psychic_thought_concentration_dc_delta(AbilityKind.SPELL_PSYCHIC, centered_self=True) == 0
+
+    # ---- 3. engine/sim.py & engine/maneuvers.py (#4.7, #4.11, #4.12) ----
+    # 3a. ActiveBuff ability_kind: AMF preserves (Ex), Dispel skips (Ex)/(Su), sorts highest CL first, strips active_wards
+    sp_m = CreatureV2(
+        name="Barb", cr=10.0, ctype="humanoid", size="Medium", footprint=1, hp=100, ac=20, touch_ac=12,
+        fort=10, ref=6, will=6, cmd=22, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1,
+        melee_single=AttackSpec("Greataxe", 18, 20.0, materials=frozenset({"adamantine"})),
+        feats=("Evasion",),
+    )
+    u_barb = UnitV2(uid=1, team=0, spec=sp_m, x=1, y=1, hp=100)
+    u_barb.active_buffs.append(ActiveBuff(name="Rage", atk_bonus=2, ability_kind="ex", caster_level=10, turns_left=5))
+    u_barb.active_buffs.append(ActiveBuff(name="Blessing", atk_bonus=3, ability_kind="su", caster_level=10, turns_left=5))
+    u_barb.active_buffs.append(ActiveBuff(name="Heroism", atk_bonus=2, ability_kind="spell", caster_level=6, turns_left=5))
+    u_barb.active_wards.add("freedom_of_movement")
+    u_barb.__dict__["ward_caster_levels"] = {"freedom_of_movement": 12}
+
+    # In AMF: (Ex) Rage (+2) stays active; (Su) and spell buffs suppressed!
+    u_barb.in_antimagic_field = True
+    assert u_barb.buff_atk_bonus() == 2
+    u_barb.in_antimagic_field = False
+
+    # Targeted Dispel (single strip): highest CL target is ward freedom_of_movement (CL 12 > Heroism CL 6), skips (Ex)/(Su)
+    u_disp = UnitV2(uid=2, team=1, spec=CreatureV2(name="Dispeller", cr=20.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=16, touch_ac=12, fort=6, ref=6, will=10, cmd=18, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1), x=2, y=1, hp=80)
+    stripped = resolve_targeted_dispel(u_disp, u_barb, np.random.default_rng(1), is_greater=False, caster_cl=25)
+    assert stripped == ["freedom_of_movement"]
+    assert "freedom_of_movement" not in u_barb.active_wards
+    assert any(b.name == "Rage" for b in u_barb.active_buffs)
+    assert any(b.name == "Blessing" for b in u_barb.active_buffs)
+
+    # 3b. Polymorph subtracts gained Con HP when ending
+    bm = BattleMap(8, 8)
+    tgrid = IncrementalThreatGrid(bm, [u_barb])
+    poly_s = PolymorphSpec(name="Beast Shape II", form_name="Bear", spell_level=4, target_size="Large", str_bonus=4, dex_bonus=-2, con_bonus=4, nac_bonus=4, duration=5)
+    assert apply_polymorph_to_unit(u_barb, poly_s, [u_barb], bm, {}, tgrid, 1, {}) is True
+    assert u_barb.polymorph_hp_bonus == 20 and u_barb.hp == 120
+    u_barb.hp = 80  # Took 40 dmg while polymorphed
+    hp_lost = end_polymorph_on_unit(u_barb)
+    assert hp_lost == 20 and u_barb.hp == 60
+
+    # 3c. Evasion / Improved Evasion helper
+    assert apply_reflex_evasion_multiplier(u_barb, True, half_on_save=True) == 0.0
+    assert apply_reflex_evasion_multiplier(u_barb, False, half_on_save=True) == 1.0
+    u_ie = UnitV2(uid=3, team=0, spec=CreatureV2(name="Monk", cr=10.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=20, touch_ac=16, fort=8, ref=10, will=8, cmd=24, init_mod=4, land_sq=8, fly_sq=0, reach_sq=1, feats=("Improved Evasion",)), x=3, y=1, hp=80)
+    assert apply_reflex_evasion_multiplier(u_ie, False, half_on_save=True) == 0.5
+
+    # 3d. Scroll CL mishap check & arcane/divine type mismatch
+    scr_mishap = resolve_live_magic_item_use(
+        "scroll", 5, item_cl=9, user_cl=5, user_stat_mod=4, scroll_type="arcane", user_casting_type="arcane", user_wis_mod=0
+    )
+    assert scr_mishap["usable"] is True and scr_mishap["requires_cl_check"] is True and scr_mishap["cl_check_dc"] == 10
+    assert scr_mishap["mishap_prob"] is not None and scr_mishap["mishap_prob"] > 0.0
+    scr_wrong_type = resolve_live_magic_item_use(
+        "scroll", 3, item_cl=5, user_cl=10, user_stat_mod=5, scroll_type="divine", user_casting_type="arcane"
+    )
+    assert scr_wrong_type["usable"] is False and scr_wrong_type["type_mismatch"] is True
+
+    # 3e. Sunder odd-HP broken threshold & Adamantine hardness < 20 bypass
+    u_tgt = UnitV2(uid=4, team=1, spec=CreatureV2(name="Dummy", cr=5.0, ctype="humanoid", size="Medium", footprint=1, hp=50, ac=15, touch_ac=10, fort=5, ref=5, will=5, cmd=10, init_mod=0, land_sq=6, fly_sq=0, reach_sq=1), x=2, y=1, hp=50)
+    u_non_adam = UnitV2(uid=5, team=0, spec=CreatureV2(name="Steel", cr=10.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=18, touch_ac=12, fort=8, ref=6, will=5, cmd=20, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1, melee_single=AttackSpec("Sword", 30, 10.0)), x=1, y=1, hp=80)
+    # Odd HP=5: 2 dmg leaves 3 HP (> 5//2=2) -> damaged (NOT broken!); 3 dmg leaves 2 HP -> broken!
+    s_odd_not_broken = resolve_combat_maneuver(u_non_adam, u_tgt, "sunder", np.random.default_rng(1), sunder_dmg=2.0, item_hardness=0, item_hp=5)
+    assert s_odd_not_broken.detail == "sunder_damaged"
+    s_odd_broken = resolve_combat_maneuver(u_non_adam, u_tgt, "sunder", np.random.default_rng(1), sunder_dmg=3.0, item_hardness=0, item_hp=5)
+    assert s_odd_broken.detail == "sunder_broken"
+    # Adamantine bypasses hardness 10 (< 20)
+    u_adam = UnitV2(uid=6, team=0, spec=CreatureV2(name="Adam", cr=10.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=18, touch_ac=12, fort=8, ref=6, will=5, cmd=20, init_mod=2, land_sq=6, fly_sq=0, reach_sq=1, melee_single=AttackSpec("AdamAxe", 30, 10.0, materials=frozenset({"adamantine"}))), x=1, y=1, hp=80)
+    s_adam = resolve_combat_maneuver(u_adam, u_tgt, "sunder", np.random.default_rng(1), sunder_dmg=10.0, item_hardness=10, item_hp=15)
+    assert s_adam.damage_dealt == 10 and s_adam.detail == "sunder_broken"
+
+    # 3f. UMR size checks, Trample floor, Gaze suppressed_pfe + ref save mapping
+    u_big = UnitV2(uid=7, team=1, spec=CreatureV2(name="Giant", cr=8.0, ctype="humanoid", size="Large", footprint=2, hp=100, ac=18, touch_ac=10, fort=8, ref=4, will=4, cmd=22, init_mod=0, land_sq=8, fly_sq=0, reach_sq=2), x=3, y=3, hp=100)
+    g_too_big, _ = resolve_umr_grab_and_constrict(u_non_adam, u_big, np.random.default_rng(1), constrict_dmg=10.0)
+    assert g_too_big.success is False and g_too_big.detail == "grab_target_too_large"
+    assert resolve_umr_swallow_whole(u_non_adam, u_tgt, np.random.default_rng(1))["reason"] == "target_too_large_for_swallow_whole"
+    assert resolve_umr_trample(u_non_adam, [u_tgt], np.random.default_rng(1), 15.0, 20)[0]["reason"] == "target_too_large_for_trample"
+    assert resolve_umr_engulf(u_non_adam, [u_tgt], np.random.default_rng(1), 20, 10.0)[0]["reason"] == "target_too_large_for_engulf"
+    # Gaze suppressed_pfe -> affected must be False!
+    u_pfe = UnitV2(uid=8, team=0, spec=CreatureV2(name="Warded", cr=8.0, ctype="humanoid", size="Medium", footprint=1, hp=80, ac=18, touch_ac=12, fort=0, ref=0, will=0, cmd=18, init_mod=0, land_sq=6, fly_sq=0, reach_sq=1, initial_wards=frozenset({"protection_from_evil"})), x=1, y=1, hp=80)
+    gz_pfe = resolve_umr_gaze(u_big, u_pfe, np.random.default_rng(1), dc=40, save_type="will", effect_condition="confused", is_compulsion=True)
+    assert gz_pfe["reason"] == "suppressed_pfe" and gz_pfe["affected"] is False
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -4222,6 +4474,7 @@ if __name__ == "__main__":
         ("test_non_ordinal_spellcasting_prereq_seal", test_non_ordinal_spellcasting_prereq_seal),
         ("test_wave1_core_sim_maneuvers_shadow_raw_fixes", test_wave1_core_sim_maneuvers_shadow_raw_fixes),
         ("test_wave4a_z3_lean_eitr_and_rule_shapes", test_wave4a_z3_lean_eitr_and_rule_shapes),
+        ("test_wave6_alg_engine_deep_hardening", test_wave6_alg_engine_deep_hardening),
     ]
     for name, fn in tests:
         fn()

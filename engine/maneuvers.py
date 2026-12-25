@@ -12,6 +12,7 @@ Implements:
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -617,9 +618,15 @@ def resolve_combat_maneuver(
     if m == "sunder":
         if not ok:
             return ManeuverOutcome("sunder", False, provokes, total, dc, margin, "sunder_failed")
-        net_dmg = max(0, int(round(sunder_dmg)) - item_hardness)
-        broken = net_dmg >= max(1, item_hp // 2)
-        destroyed = net_dmg >= item_hp
+        # CRB p. 154: Adamantine weapons bypass hardness < 20
+        ms_sunder = getattr(attacker.spec, "melee_single", None)
+        sunder_mats = {str(x).strip().lower() for x in getattr(ms_sunder, "materials", ())} if ms_sunder is not None else set()
+        eff_hardness = 0 if ("adamantine" in sunder_mats and int(item_hardness) < 20) else int(item_hardness)
+        net_dmg = max(0, int(round(sunder_dmg)) - eff_hardness)
+        # CRB p. 175: Broken when remaining HP is at or below half full HP (remaining_hp <= item_hp // 2)
+        remaining_hp = max(0, int(item_hp) - net_dmg)
+        broken = (int(item_hp) > 0) and (remaining_hp <= (int(item_hp) // 2))
+        destroyed = net_dmg >= int(item_hp)
         state = "destroyed" if destroyed else ("broken" if broken else "damaged")
         if broken:
             target.conditions.apply("sundered_gear", turns=99, is_magical=False)
@@ -693,20 +700,57 @@ def resolve_combat_maneuver(
 # Tier 2.2: Universal Monster Rules (Bestiary 1 pp. 298-305)
 # ============================================================================
 
+def _apply_umr_damage(
+    attacker: Any,
+    target: Any,
+    raw_dmg: float,
+    rng: np.random.Generator,
+    *,
+    dmg_type: str = "bludgeoning",
+    is_aoe: bool = False,
+) -> int:
+    """Route UMR damage cleanly through `engine.sim._apply_damage_and_emit` (DR/ER/Incorporeal/Swarm/Temp HP)."""
+    if raw_dmg <= 0.0 or not target.alive:
+        return 0
+    from engine.sim import _apply_damage_and_emit
+
+    ms = getattr(attacker.spec, "melee_single", None)
+    mats = getattr(ms, "materials", frozenset()) if ms is not None else frozenset()
+    stats: Dict[str, Any] = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+    return _apply_damage_and_emit(
+        attacker,
+        target,
+        raw_dmg,
+        dmg_type,
+        mats,
+        0.0,
+        1,
+        {},
+        rng,
+        stats,
+        is_aoe=is_aoe,
+        is_spell=False,
+    )
+
+
 def resolve_umr_grab_and_constrict(
     attacker: Any,
     target: Any,
     rng: np.random.Generator,
     constrict_dmg: float = 0.0,
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+    max_size_diff: int = 0,
 ) -> Tuple[ManeuverOutcome, int]:
-    """Bestiary 1 pp. 299, 301: Grab grants free +4 CMB grapple on hit; Constrict deals automatic
-    bludgeoning damage immediately upon a successful grapple check (blocked by Freedom of Movement!)."""
+    """Bestiary 1 pp. 299, 301: Grab grants free +4 CMB grapple on hit against same-size or smaller targets;
+    Constrict deals automatic bludgeoning damage routed through DR/Incorporeal/Temp HP (blocked by FoM!)."""
+    atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+    tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+    if tgt_sz - atk_sz > int(max_size_diff):
+        return (ManeuverOutcome("grapple", False, False, 0, 0, 0, "grab_target_too_large"), 0)
     out = resolve_combat_maneuver(attacker, target, "grapple", rng, cmb_bonus=4, free_rider=True, override_engine=override_engine)
     c_dealt = 0
     if out.success and constrict_dmg > 0 and target.alive:
-        c_dealt = max(1, int(round(constrict_dmg)))
-        target.hp = max(0, target.hp - c_dealt)
+        c_dealt = _apply_umr_damage(attacker, target, float(constrict_dmg), rng, dmg_type="bludgeoning")
     return (out, c_dealt)
 
 
@@ -716,16 +760,20 @@ def resolve_umr_swallow_whole(
     rng: np.random.Generator,
     swallow_dmg: float = 16.0,
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+    dmg_type: str = "bludgeoning",
 ) -> Dict[str, Any]:
-    """Bestiary 1 p. 304: Requires target already grappled and smaller than attacker.
-    Swallowed target takes roundly bludgeoning/acid damage and can cut free by dealing >= max_hp // 10."""
+    """Bestiary 1 p. 304: Requires target already grappled and at least one size smaller than attacker.
+    Swallowed target takes roundly damage (routed through DR/ER/Temp HP) and can cut free at max_hp // 10."""
+    atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
+    tgt_sz = SIZE_ORDER.get(getattr(target.spec, "size", "Medium"), 4)
+    if tgt_sz >= atk_sz:
+        return {"swallowed": False, "reason": "target_too_large_for_swallow_whole", "damage": 0, "cut_free_hp": 0}
     if target.grappled_turns <= 0 and target.conditions.grapple_level() == "none":
         return {"swallowed": False, "reason": "target_not_grappled", "damage": 0, "cut_free_hp": 0}
     out = resolve_combat_maneuver(attacker, target, "grapple", rng, cmb_bonus=0, free_rider=True, override_engine=override_engine)
     if not out.success:
         return {"swallowed": False, "reason": out.detail, "damage": 0, "cut_free_hp": 0}
-    dmg = max(1, int(round(swallow_dmg)))
-    target.hp = max(0, target.hp - dmg)
+    dmg = _apply_umr_damage(attacker, target, float(swallow_dmg), rng, dmg_type=dmg_type)
     target.conditions.apply("swallowed", turns=4, active_wards=target.active_wards, in_antimagic_field=target.in_antimagic_field, is_magical=False)
     cut_hp = max(1, attacker.spec.hp // 10)
     return {"swallowed": True, "reason": "swallowed_whole", "damage": dmg, "cut_free_hp": cut_hp}
@@ -738,16 +786,27 @@ def resolve_umr_trample(
     trample_dmg: float,
     dc: int,
 ) -> List[Dict[str, Any]]:
-    """Bestiary 1 p. 305: Full-round movement over smaller creatures; Reflex half or AoO at -4."""
+    """Bestiary 1 p. 305: Full-round movement over strictly smaller creatures; Reflex half (floor + Evasion)."""
+    from engine.sim import apply_reflex_evasion_multiplier
+
+    atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
     results: List[Dict[str, Any]] = []
     for t in targets:
         if not t.alive:
             continue
+        tgt_sz = SIZE_ORDER.get(getattr(t.spec, "size", "Medium"), 4)
+        if tgt_sz >= atk_sz:
+            results.append({"target_uid": t.uid, "saved": False, "damage": 0, "reason": "target_too_large_for_trample"})
+            continue
+        if bool(getattr(t.spec, "is_incorporeal", False)):
+            results.append({"target_uid": t.uid, "saved": False, "damage": 0, "reason": "immune_incorporeal"})
+            continue
         d20 = int(rng.integers(1, 21))
-        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["saves"]
+        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["ref"]
         passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
-        dmg = max(1, int(round(trample_dmg * (0.5 if passed else 1.0))))
-        t.hp = max(0, t.hp - dmg)
+        mult = apply_reflex_evasion_multiplier(t, passed, half_on_save=True)
+        pre_mit = math.floor(float(trample_dmg) * mult)
+        dmg = _apply_umr_damage(attacker, t, float(pre_mit), rng, dmg_type="bludgeoning", is_aoe=True) if pre_mit > 0 else 0
         results.append({"target_uid": t.uid, "saved": passed, "damage": dmg})
     return results
 
@@ -759,11 +818,20 @@ def resolve_umr_engulf(
     dc: int,
     engulf_dmg: float = 10.0,
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
+    dmg_type: str = "acid",
 ) -> List[Dict[str, Any]]:
-    """Bestiary 1 p. 300: Standard action move over smaller targets; Reflex negates or pinned + damage."""
+    """Bestiary 1 p. 300: Standard action move over strictly smaller targets; Reflex negates or pinned + damage."""
+    atk_sz = SIZE_ORDER.get(getattr(attacker.spec, "size", "Medium"), 4)
     results: List[Dict[str, Any]] = []
     for t in targets:
         if not t.alive:
+            continue
+        tgt_sz = SIZE_ORDER.get(getattr(t.spec, "size", "Medium"), 4)
+        if tgt_sz >= atk_sz:
+            results.append({"target_uid": t.uid, "engulfed": False, "reason": "target_too_large_for_engulf", "damage": 0})
+            continue
+        if bool(getattr(t.spec, "is_incorporeal", False)):
+            results.append({"target_uid": t.uid, "engulfed": False, "reason": "immune_incorporeal", "damage": 0})
             continue
         has_fom = ("freedom_of_movement" in t.active_wards) and not t.in_antimagic_field
         fom_res = override_engine.resolve("movement_impediment_applies", {"target_has_fom": has_fom, "effect_tag": "pinned"})
@@ -771,13 +839,12 @@ def resolve_umr_engulf(
             results.append({"target_uid": t.uid, "engulfed": False, "reason": "immune_fom", "damage": 0})
             continue
         d20 = int(rng.integers(1, 21))
-        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["saves"]
+        sv = d20 + t.spec.ref + t.conditions.combat_penalties()["ref"]
         passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
         if passed:
             results.append({"target_uid": t.uid, "engulfed": False, "reason": "reflex_saved", "damage": 0})
         else:
-            dmg = max(1, int(round(engulf_dmg)))
-            t.hp = max(0, t.hp - dmg)
+            dmg = _apply_umr_damage(attacker, t, float(engulf_dmg), rng, dmg_type=dmg_type)
             t.grappled_turns = max(t.grappled_turns, 2)
             t.conditions.apply("pinned", turns=2, is_magical=False)
             results.append({"target_uid": t.uid, "engulfed": True, "reason": "engulfed", "damage": dmg})
@@ -793,27 +860,42 @@ def resolve_umr_gaze(
     effect_condition: str = "paralyzed",
     averting_eyes: bool = False,
     blindfolded: bool = False,
+    is_compulsion: bool = False,
     override_engine: RuleOverrideEngine = DEFAULT_OVERRIDE_ENGINE,
 ) -> Dict[str, Any]:
-    """Bestiary 1 p. 300: Passive gaze within 30 ft; blindfolded avoids gaze (50% concealment),
+    """Bestiary 1 p. 300: Passive gaze within 30 ft; blindfolded/sightless avoids gaze (50% concealment),
     averting eyes gives 50% chance to skip save (20% concealment)."""
+    eff_imm = target.conditions._effective_immunities()
+    if eff_imm & {"gaze", "sight", "visual"}:
+        return {"affected": False, "reason": "immune_gaze", "concealment_penalty": 0.0}
     if blindfolded or "blinded" in target.conditions.active_set():
         return {"affected": False, "reason": "blinded_or_blindfolded", "concealment_penalty": 0.50}
     if averting_eyes and float(rng.random()) < 0.50:
         return {"affected": False, "reason": "averted_eyes", "concealment_penalty": 0.20}
-    mod = target.spec.fort if save_type == "fort" else target.spec.will
+    st = save_type.strip().lower()
+    if st == "fort":
+        mod = target.spec.fort
+        sv_pen = target.conditions.combat_penalties()["fort"]
+    elif st == "ref":
+        mod = target.spec.ref
+        sv_pen = target.conditions.combat_penalties()["ref"]
+    else:
+        mod = target.spec.will
+        sv_pen = target.conditions.combat_penalties()["will"]
     d20 = int(rng.integers(1, 21))
-    sv = d20 + mod + target.conditions.combat_penalties()["saves"]
+    sv = d20 + mod + sv_pen
     passed = (d20 == 20) or ((d20 != 1) and sv >= dc)
     if passed:
         return {"affected": False, "reason": "saved", "concealment_penalty": 0.20 if averting_eyes else 0.0}
+    eff_compulsion = bool(is_compulsion) or (effect_condition.strip().lower() in ("confused", "dominated", "charmed", "fascinated"))
     applied = target.conditions.apply(
         effect_condition, turns=3, active_wards=target.active_wards,
         in_antimagic_field=target.in_antimagic_field, is_magical=True,
+        is_compulsion=eff_compulsion,
         override_engine=override_engine,
     )
     return {
-        "affected": applied not in ("immune", "immune_fom", "suppressed_antimagic"),
+        "affected": applied not in ("immune", "immune_fom", "suppressed_antimagic", "suppressed_pfe"),
         "reason": applied,
         "concealment_penalty": 0.20 if averting_eyes else 0.0,
     }

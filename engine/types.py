@@ -709,6 +709,7 @@ class ActiveBuff:
     bonus_type: str = ""                # e.g. "armor", "shield", "deflection", "natural_armor", "morale", "dodge"
     duration_minutes_left: float = 0.0  # Cross-room clock in minutes (0.0 = round-scale only)
     caster_level: int = 6               # Caster level for Dispel Magic DC (11 + CL, CRB p. 272)
+    ability_kind: str = "spell"         # "spell"|"spell_arcane"|"spell_divine"|"spell_psychic"|"sp"|"su"|"ex"|"na"
 
 
 @dataclass
@@ -744,6 +745,7 @@ class UnitV2:
     summoner_uid: int = -1
     polymorphed_turns: int = 0
     polymorph_form: str = ""
+    polymorph_hp_bonus: int = 0         # Gained Con HP while polymorphed; subtracted on end (CRB p. 16/212)
     original_spec: Optional[CreatureV2] = None
     conditions: ConditionTracker = field(default_factory=ConditionTracker)
     action_budget: TurnActionBudget = field(default_factory=TurnActionBudget)
@@ -831,14 +833,21 @@ class UnitV2:
         fp = self.spec.footprint
         return [(bx + dx, by + dy) for dx in range(fp) for dy in range(fp)]
 
+    def _buff_active_in_amf(self, buff: ActiveBuff) -> bool:
+        """CRB pp. 221, 244: AMF suppresses spells, SLAs, and (Su) buffs, but preserves (Ex)/(Na) buffs."""
+        if not self.in_antimagic_field:
+            return True
+        kind = str(getattr(buff, "ability_kind", "spell") or "spell").strip().lower()
+        return kind in ("ex", "na")
+
     def _resolve_typed_buff_sum(self, attr: str, exclude_dodge: bool = False) -> int:
-        if self.in_antimagic_field:
-            return 0
         typed_max: Dict[str, int] = {}
         dodge_by_src: Dict[str, int] = {}
         untyped_by_src: Dict[str, int] = {}
         penalty_sum = 0
         for b in self.active_buffs:
+            if not self._buff_active_in_amf(b):
+                continue
             val = int(getattr(b, attr, 0))
             if val == 0:
                 continue
@@ -870,19 +879,13 @@ class UnitV2:
         return self._resolve_typed_buff_sum("atk_bonus", exclude_dodge=False)
 
     def has_haste(self) -> bool:
-        if self.in_antimagic_field:
-            return False
-        return any(b.extra_attack for b in self.active_buffs)
+        return any(b.extra_attack for b in self.active_buffs if self._buff_active_in_amf(b))
 
     def buff_concealment(self) -> float:
-        if self.in_antimagic_field:
-            return 0.0
-        return max((b.concealment for b in self.active_buffs), default=0.0)
+        return max((b.concealment for b in self.active_buffs if self._buff_active_in_amf(b)), default=0.0)
 
     def mirror_images_count(self) -> int:
-        if self.in_antimagic_field:
-            return 0
-        return sum(max(0, b.mirror_images) for b in self.active_buffs)
+        return sum(max(0, b.mirror_images) for b in self.active_buffs if self._buff_active_in_amf(b))
 
     def pop_mirror_image(self) -> bool:
         for b in self.active_buffs:

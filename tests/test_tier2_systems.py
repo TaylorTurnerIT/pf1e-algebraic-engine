@@ -172,7 +172,8 @@ def test_tier2_2_combat_maneuvers_and_umrs() -> None:
     assert resolve_combat_maneuver(atk, tgt, "feint", rng, bluff_mod=35).success is True
 
     # Universal Monster Rules: Grab + Constrict, Swallow Whole, Trample, Engulf, Gaze
-    tgt2 = _make_unit(3, 1, "Victim", 4, 4, hp=100, cmd=12, ref=2, fort=2)
+    # Target must be smaller than attacker for Swallow Whole / Trample / Engulf (Bestiary 1 pp. 300-305)
+    tgt2 = _make_unit(3, 1, "Victim", 4, 4, hp=100, cmd=12, ref=2, fort=2, size="Small")
     g_out, c_dmg = resolve_umr_grab_and_constrict(atk, tgt2, rng, constrict_dmg=15.0)
     assert g_out.success is True and c_dmg == 15 and tgt2.hp == 85
     sw = resolve_umr_swallow_whole(atk, tgt2, rng, swallow_dmg=18.0)

@@ -407,7 +407,9 @@ def test_sim_volley_polymorph_and_magic_items() -> None:
     assert naive_ray["precision_dpr"] > raw_ray["precision_dpr"] * 2.0
     assert naive_ray["expected_dpr"] > raw_ray["expected_dpr"]
 
-    # 2. resolve_live_polymorph_ac: melded gear off, continuous deflection/cloak on, natural armor max()
+    # 2. resolve_live_polymorph_ac: melded gear off, continuous deflection/cloak on,
+    #    Amulet of Natural Armor (enhancement) stacks with form natural armor (CRB pp. 208, 211),
+    #    while racial natural armor uses max() without stacking.
     poly_meld = resolve_live_polymorph_ac(
         base_ac=12,
         melded_armor_bonus=11,
@@ -423,10 +425,19 @@ def test_sim_volley_polymorph_and_magic_items() -> None:
     assert poly_meld["disabled_armor_bonus"] == 11
     assert poly_meld["disabled_shield_bonus"] == 4
     assert poly_meld["active_deflection_bonus"] == 2
-    assert poly_meld["active_natural_armor"] == 4
-    assert poly_meld["effective_ac"] == 17
-    assert poly_meld["naive_ac_if_unmelded"] == 32
+    assert poly_meld["active_natural_armor"] == 5
+    assert poly_meld["effective_ac"] == 18
+    assert poly_meld["naive_ac_if_unmelded"] == 33
     assert poly_meld["ac_delta_from_melding"] == -15
+
+    poly_racial = resolve_live_polymorph_ac(
+        base_ac=12,
+        racial_natural_armor=2,
+        continuous_natural_bonus=1,
+        form_natural_armor=4,
+        melds_gear=True,
+    )
+    assert poly_racial["active_natural_armor"] == 5  # max(2 racial, 4 form) + 1 amulet enhancement
 
     poly_humanoid = resolve_live_polymorph_ac(
         base_ac=12,
@@ -440,7 +451,7 @@ def test_sim_volley_polymorph_and_magic_items() -> None:
     )
     assert poly_humanoid["active_armor_bonus"] == 11
     assert poly_humanoid["active_shield_bonus"] == 4
-    assert poly_humanoid["effective_ac"] == 32
+    assert poly_humanoid["effective_ac"] == 33
 
     # 3. resolve_live_magic_item_use: scroll vs wand vs staff
     scr = resolve_live_magic_item_use(

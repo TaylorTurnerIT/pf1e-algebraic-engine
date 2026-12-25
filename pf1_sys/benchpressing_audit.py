@@ -427,7 +427,7 @@ def evaluate_character_benchpressing(
     standalone_red = [
         k for k in defense_keys
         if grades[k]["grade"] == "RED" and k not in {w["abandoned_defense"] for w in imbalance_warnings}
-        and grades[k]["relevance"] == "DEFENSE_CORE"
+        and grades[k]["relevance"] in ("DEFENSE_CORE", "PRIMARY")
     ]
 
     # Defense balance score (0..100): penalizes variance & Red holes weighted by lethality

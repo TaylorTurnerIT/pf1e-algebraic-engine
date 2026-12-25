@@ -166,18 +166,27 @@ def test_tier1_3_structured_attack_multipliers_and_size_ledger() -> None:
     assert [a.name for a in norm] == ["Longsword", "Bite"]
     assert norm[1].is_primary is False and norm[1].atk == 11 and norm[1].dmg == 9.0
 
-    # Haste NEVER adds a secondary natural attack when routine has only secondary naturals
-    sec_only = (AttackSpec(name="Wing", atk=10, dmg=8.0, attack_kind="natural", is_primary=False),)
+    # Haste NEVER adds a secondary natural attack when routine has only non-sole secondary naturals
+    sec_multi = (
+        AttackSpec(name="Wing", atk=10, dmg=8.0, attack_kind="natural", limb_id="wings", is_primary=False),
+        AttackSpec(name="Tail Slap", atk=10, dmg=8.0, attack_kind="natural", limb_id="tail", is_primary=False),
+    )
     from engine.types import ActiveBuff
     bar.active_buffs.append(ActiveBuff(name="Haste", extra_attack=True, turns_left=5))
-    assert len(normalize_attack_routine(bar, sec_only, is_full_attack=True)) == 1
+    assert len(normalize_attack_routine(bar, sec_multi, is_full_attack=True)) == 2
     # Haste DOES add a primary/manufactured attack!
     assert len(normalize_attack_routine(bar, (sword, bite), is_full_attack=True)) == 3
 
-    # Sole primary natural attack gets 1.5x Str bonus!
+    # Sole natural attack promotes to primary + 1.5x Str bonus (even if marked is_primary=False, Bestiary 1 p. 302)!
     bar_unarmed = UnitV2(uid=2, team=0, spec=CreatureV2(name="Wolf", cr=4.0, ctype="animal", size="Medium", footprint=1, hp=40, ac=16, touch_ac=12, fort=6, ref=6, will=3, cmd=18, init_mod=3, land_sq=10, fly_sq=0, reach_sq=1), hp=40, x=0, y=0)
     sole = normalize_attack_routine(bar_unarmed, (bite,), is_full_attack=True)
     assert sole[0].dmg == 15.0  # 12 + (9 - 6) = 15
+    sole_sec = normalize_attack_routine(
+        bar_unarmed,
+        (AttackSpec(name="Tail Slap", atk=10, dmg=9.0, attack_kind="natural", limb_id="tail", is_primary=False, str_mod=6),),
+        is_full_attack=True,
+    )
+    assert sole_sec[0].is_primary is True and sole_sec[0].atk == 15 and sole_sec[0].dmg == 15.0
 
     # 2. Additive multipliers & unmultiplied precision/bonus dice
     assert resolve_additive_multiplier([2, 2]) == 3

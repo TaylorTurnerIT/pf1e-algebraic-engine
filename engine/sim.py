@@ -1872,17 +1872,27 @@ def resolve_live_polymorph_ac(
     continuous_deflection_bonus: int = 0,
     continuous_natural_bonus: int = 0,
     form_natural_armor: int = 0,
+    racial_natural_armor: int = 0,
+    continuous_natural_is_enhancement: bool = True,
     size_ac_mod: int = 0,
     melds_gear: bool = True,
 ) -> Dict[str, Any]:
-    """Compute exact PF1e Polymorph AC (CRB p. 211): melded armor/shield cease functioning,
-    continuous deflection/resistance items stay active, and natural armor does not stack."""
+    """Compute exact PF1e Polymorph AC (CRB pp. 208, 211): melded armor/shield cease functioning,
+    continuous deflection/resistance items stay active, racial natural armor does NOT stack with
+    polymorph natural armor, and Amulet of Natural Armor (enhancement to natural armor) DOES stack
+    with form natural armor."""
     active_armor = 0 if melds_gear else int(melded_armor_bonus)
     active_shield = 0 if melds_gear else int(melded_shield_bonus)
     disabled_armor = int(melded_armor_bonus) if melds_gear else 0
     disabled_shield = int(melded_shield_bonus) if melds_gear else 0
     active_deflection = int(continuous_deflection_bonus)
-    active_natural = max(int(continuous_natural_bonus), int(form_natural_armor))
+    base_form_nat = max(int(racial_natural_armor), int(form_natural_armor))
+    if continuous_natural_is_enhancement:
+        # CRB pp. 208, 211: Enhancement bonus to natural armor (Amulet of Natural Armor / Barkskin)
+        # stacks with the polymorph form's natural armor bonus!
+        active_natural = base_form_nat + int(continuous_natural_bonus)
+    else:
+        active_natural = max(base_form_nat, int(continuous_natural_bonus))
     effective_ac = (
         int(base_ac)
         + active_armor
@@ -1927,10 +1937,16 @@ def resolve_live_magic_item_use(
     target_save_bonus: Optional[int] = None,
     user_has_spell_on_list: bool = True,
     umd_check_succeeded: bool = False,
+    scroll_type: Optional[str] = None,
+    user_casting_type: Optional[str] = None,
+    user_wis_mod: int = 0,
+    rng: Optional[np.random.Generator] = None,
 ) -> Dict[str, Any]:
-    """Compute PF1e Scroll vs Wand vs Staff legality, AoO provocation, CL/DC, and save failure rate.
+    """Compute PF1e Scroll vs Wand vs Staff legality, AoO provocation, CL/DC, CL mishap check, and save failure rate.
 
-    - Scroll (spell completion): provokes AoO, pinned at item_cl and min DC (10 + SL + SL//2).
+    - Scroll (spell completion, CRB p. 490): provokes AoO, pinned at item_cl and min DC (10 + SL + SL//2),
+      requires matching arcane/divine type when supplied, and requires CL check (DC item_cl + 1) + Wis DC 5
+      mishap check when `user_cl < item_cl` without UMD.
     - Wand (spell trigger): no AoO, usable without spell slots (e.g. L1-3 Paladin), pinned at item_cl & min DC.
     - Staff (spell trigger): no AoO, uses max(item_cl, user_cl) and wielder stat mod for DC.
     """
@@ -1938,6 +1954,13 @@ def resolve_live_magic_item_use(
     sl = max(0, int(spell_level))
     min_stat_mod = sl // 2
     min_dc = 10 + sl + min_stat_mod
+    type_mismatch = False
+    requires_cl_check = False
+    cl_check_dc: Optional[int] = None
+    cl_check_success_prob: Optional[float] = None
+    mishap_prob: Optional[float] = None
+    cl_check_passed: Optional[bool] = None
+    mishap_occurred: Optional[bool] = None
 
     if kind == "staff":
         provokes_aoo = False
@@ -1955,11 +1978,36 @@ def resolve_live_magic_item_use(
         provokes_aoo = True
         effective_cl = int(item_cl)
         effective_dc = min_dc
+        if scroll_type and user_casting_type:
+            type_mismatch = scroll_type.strip().lower() != user_casting_type.strip().lower()
         usable = bool(
-            (user_has_spell_on_list and (user_has_slots or int(user_cl) > 0) and int(user_stat_mod) >= min_stat_mod)
+            (
+                user_has_spell_on_list
+                and (not type_mismatch)
+                and (user_has_slots or int(user_cl) > 0)
+                and int(user_stat_mod) >= min_stat_mod
+            )
             or umd_check_succeeded
         )
         activation = "spell_completion"
+        if usable and (not umd_check_succeeded) and int(user_cl) < int(item_cl):
+            requires_cl_check = True
+            cl_check_dc = int(item_cl) + 1
+            # CL checks do not auto-fail on 1 / auto-succeed on 20 (CRB p. 490)
+            cl_check_success_prob = round(
+                max(0.0, min(1.0, (21 - (cl_check_dc - int(user_cl))) / 20.0)),
+                6,
+            )
+            wis_fail_prob = max(0.0, min(1.0, (5 - int(user_wis_mod) - 1) / 20.0))
+            mishap_prob = round((1.0 - cl_check_success_prob) * wis_fail_prob, 6)
+            if rng is not None:
+                cl_roll = int(rng.integers(1, 21)) + int(user_cl)
+                cl_check_passed = cl_roll >= cl_check_dc
+                if not cl_check_passed:
+                    wis_roll = int(rng.integers(1, 21)) + int(user_wis_mod)
+                    mishap_occurred = wis_roll < 5
+                else:
+                    mishap_occurred = False
     else:
         provokes_aoo = kind in ("potion", "oil")
         effective_cl = int(item_cl)
@@ -1978,6 +2026,13 @@ def resolve_live_magic_item_use(
         "spell_level": sl,
         "provokes_aoo": provokes_aoo,
         "usable": usable,
+        "type_mismatch": type_mismatch,
+        "requires_cl_check": requires_cl_check,
+        "cl_check_dc": cl_check_dc,
+        "cl_check_success_prob": cl_check_success_prob,
+        "mishap_prob": mishap_prob,
+        "cl_check_passed": cl_check_passed,
+        "mishap_occurred": mishap_occurred,
         "effective_cl": effective_cl,
         "effective_dc": effective_dc,
         "item_min_cl": int(item_cl),
@@ -2272,8 +2327,11 @@ def normalize_attack_routine(
 
     for a in filtered:
         if a.attack_kind == "natural":
+            # Bestiary 1 p. 302: A sole natural attack (no manufactured weapons, single natural attack)
+            # ALWAYS promotes to primary with full BAB and 1.5x Str damage, even if marked is_primary=False!
+            promoted_sole = is_sole_natural and (not a.is_primary)
             demoted = has_manufactured and a.is_primary
-            eff_primary = a.is_primary and not has_manufactured
+            eff_primary = (a.is_primary or is_sole_natural) and not has_manufactured
             atk_adj = 0
             dmg_adj = 0.0
             explicit_mult = getattr(a, "str_mult", None)
@@ -2289,10 +2347,13 @@ def normalize_attack_routine(
                         dmg_adj = -float(int(math.floor(a.str_mod * float(explicit_mult))) - (a.str_mod // 2))
                     elif demoted:
                         dmg_adj = -(a.str_mod - (a.str_mod // 2))
-            elif eff_primary and is_sole_natural and a.str_mod > 0:
-                # Sole natural attack gets 1.5x Str bonus!
-                if explicit_mult is None or float(explicit_mult) < 1.5:
-                    dmg_adj = float((a.str_mod * 3) // 2 - a.str_mod)
+            elif eff_primary and is_sole_natural:
+                if promoted_sole:
+                    atk_adj = 2 if attacker.spec.has_multiattack else 5
+                if a.str_mod > 0:
+                    base_mult = float(explicit_mult) if explicit_mult is not None else (0.5 if promoted_sole else 1.0)
+                    if base_mult < 1.5:
+                        dmg_adj = float((a.str_mod * 3) // 2 - int(math.floor(a.str_mod * base_mult)))
             elif eff_primary and not is_sole_natural and a.str_mod > 0:
                 # Multiple natural attacks: primary gets at most 1.0x Str (CRB p. 302)
                 if explicit_mult is not None and float(explicit_mult) > 1.0:
@@ -2337,7 +2398,8 @@ def normalize_attack_routine(
                 },
             )
             if haste_res.status == "RESOLVED" and haste_res.value:
-                normalized.append(cand)
+                # CRB p. 294: Haste extra attack never inherits Manyshot
+                normalized.append(replace(cand, is_manyshot=False) if getattr(cand, "is_manyshot", False) else cand)
                 break
 
     return tuple(normalized)
@@ -2465,6 +2527,143 @@ def spawn_summon_units(
     return spawned
 
 
+def end_polymorph_on_unit(unit: UnitV2) -> int:
+    """End an active polymorph on `unit`, restoring base spec and subtracting gained Con HP (CRB pp. 16, 212)."""
+    hp_lost = max(0, int(getattr(unit, "polymorph_hp_bonus", 0) or 0))
+    if unit.original_spec is not None:
+        unit.spec = unit.original_spec
+        n_orig_aoe = len(unit.original_spec.aoes)
+        unit.aoe_uses = unit.aoe_uses[:n_orig_aoe]
+        unit.aoe_cds = unit.aoe_cds[:n_orig_aoe]
+        unit.original_spec = None
+    if hp_lost > 0:
+        unit.hp = min(unit.hp - hp_lost, unit.spec.hp)
+    else:
+        unit.hp = min(unit.hp, unit.spec.hp)
+    unit.polymorphed_turns = 0
+    unit.polymorph_form = ""
+    unit.polymorph_hp_bonus = 0
+    unit.size_ledger.clear_polymorph()
+    return hp_lost
+
+
+def apply_reflex_evasion_multiplier(target: UnitV2, save_passed: bool, half_on_save: bool = True) -> float:
+    """CRB p. 68: Evasion takes 0 on passed Reflex half; Improved Evasion takes 0 on pass and 0.5 on fail."""
+    if not half_on_save:
+        return 0.0 if save_passed else 1.0
+    act = target.conditions.active_set()
+    helpless = bool(act & {"helpless", "paralyzed", "unconscious"})
+    feats_l = {str(f).strip().lower() for f in getattr(target.spec, "feats", ())}
+    tags_l = {str(t).strip().lower() for t in getattr(target.spec, "tags", ())}
+    has_imp_evasion = (not helpless) and (
+        "improved evasion" in feats_l or "improved_evasion" in tags_l
+    )
+    has_evasion = (not helpless) and (
+        has_imp_evasion or "evasion" in feats_l or "evasion" in tags_l
+    )
+    if save_passed:
+        return 0.0 if has_evasion else 0.5
+    return 0.5 if has_imp_evasion else 1.0
+
+
+def resolve_targeted_dispel(
+    caster: UnitV2,
+    target: UnitV2,
+    rng: np.random.Generator,
+    *,
+    is_greater: bool = False,
+    caster_cl: Optional[int] = None,
+    round_num: int = 1,
+    boards: Optional[Dict[int, BeliefBoardV2]] = None,
+    stats: Optional[Dict[str, Any]] = None,
+    per_unit_stats: Optional[Dict[int, Dict[str, Any]]] = None,
+) -> List[str]:
+    """CRB pp. 221, 272: Targeted Dispel Magic / Greater Dispel Magic.
+
+    - Skips (Ex), (Na), and (Su) buffs (only spells & SLAs are subject to Dispel Magic).
+    - Checks active spell/SLA buffs AND magical `active_wards` sorted highest CL first.
+    - Strips up to 1 effect (Dispel Magic) or `max(1, CL // 4)` effects (Greater Dispel Magic).
+    """
+    eff_cl = max(1, int(caster_cl if caster_cl is not None else round(caster.spec.cr)))
+    max_strip = max(1, eff_cl // 4) if is_greater else 1
+    if stats is not None:
+        stats["dispels_cast"] = stats.get("dispels_cast", 0) + 1
+
+    dispellable_kinds = {"spell", "spell_arcane", "spell_divine", "spell_psychic", "sp", ""}
+    non_dispellable_buffs: List[ActiveBuff] = []
+    # Pool entries: (cl, kind_tag, payload)
+    pool: List[Tuple[int, str, Any]] = []
+    for ab in list(target.active_buffs):
+        ak = str(getattr(ab, "ability_kind", "spell") or "spell").strip().lower()
+        if ak not in dispellable_kinds:
+            non_dispellable_buffs.append(ab)
+        else:
+            pool.append((max(1, int(ab.caster_level)), "buff", ab))
+
+    ward_cl_map = target.__dict__.get("ward_caster_levels", {}) or {}
+    default_ward_cl = max(1, int(round(target.spec.cr)))
+    for w_name in sorted(target.active_wards):
+        w_cl = max(1, int(ward_cl_map.get(w_name, default_ward_cl)))
+        pool.append((w_cl, "ward", w_name))
+
+    # CRB p. 272: Roll dispel checks starting with the highest caster level first!
+    pool.sort(key=lambda item: item[0], reverse=True)
+
+    stripped_names: List[str] = []
+    kept_buffs: List[ActiveBuff] = list(non_dispellable_buffs)
+    kept_wards: Set[str] = set()
+
+    for eff_item_cl, kind_tag, payload in pool:
+        if len(stripped_names) < max_strip:
+            dc_disp = 11 + eff_item_cl
+            roll_disp = int(rng.integers(1, 21)) + eff_cl
+            if roll_disp >= dc_disp:
+                disp_label = payload.name if kind_tag == "buff" else str(payload)
+                stripped_names.append(disp_label)
+                if stats is not None:
+                    stats["dispels_landed"] = stats.get("dispels_landed", 0) + 1
+                if per_unit_stats is not None and caster.uid in per_unit_stats:
+                    per_unit_stats[caster.uid]["dispels_landed"] = (
+                        per_unit_stats[caster.uid].get("dispels_landed", 0) + 1
+                    )
+                if boards:
+                    _broadcast_event(
+                        CombatEvent(
+                            round_num=round_num,
+                            kind="dispel",
+                            actor_uid=caster.uid,
+                            target_uid=target.uid,
+                            roll_total=roll_disp,
+                            dc=dc_disp,
+                            passed=True,
+                            detail=disp_label,
+                        ),
+                        boards,
+                    )
+                continue
+        if kind_tag == "buff":
+            kept_buffs.append(payload)
+        else:
+            kept_wards.add(str(payload))
+
+    target.active_buffs = kept_buffs
+    target.active_wards = kept_wards
+    if stripped_names and not any("invisibility" in ab.name.lower() for ab in target.active_buffs):
+        if target.hidden:
+            target.hidden = False
+            if boards:
+                _broadcast_event(
+                    CombatEvent(
+                        round_num=round_num,
+                        kind="stealth_reveal",
+                        actor_uid=target.uid,
+                        detail=f"{target.x},{target.y},{target.z}",
+                    ),
+                    boards,
+                )
+    return stripped_names
+
+
 def apply_polymorph_to_unit(
     caster: UnitV2,
     pspec: PolymorphSpec,
@@ -2491,16 +2690,8 @@ def apply_polymorph_to_unit(
             caster.spec = orig
     else:
         if caster.polymorphed_turns > 0 and caster.original_spec is not None:
-            # Replace active polymorph cleanly: restore base spec & clamp HP/aoe_uses (no double-poly HP stacking!)
-            orig = caster.original_spec
-            caster.spec = orig
-            caster.hp = min(caster.hp, orig.hp)
-            n_orig_aoe = len(orig.aoes)
-            caster.aoe_uses = caster.aoe_uses[:n_orig_aoe]
-            caster.aoe_cds = caster.aoe_cds[:n_orig_aoe]
-            caster.polymorphed_turns = 0
-            caster.polymorph_form = ""
-            caster.size_ledger.clear_polymorph()
+            # Replace active polymorph cleanly: restore base spec & subtract prior Con HP (no double-poly HP stacking!)
+            end_polymorph_on_unit(caster)
         caster.size_ledger.apply_polymorph(step_delta)
     if caster.original_spec is None:
         caster.original_spec = caster.spec
@@ -2590,8 +2781,8 @@ def apply_polymorph_to_unit(
         )
         new_poly_ac = max(5, poly_ac_info["effective_ac"])
     elif use_meld:
-        # Strip worn armor/shield/racial natural armor by starting from unarmored touch AC baseline
-        new_poly_ac = max(5, base.touch_ac + d_dex + max(cont_nat, pspec.nac_bonus) + sz_ac_pen)
+        # Strip worn armor/shield/racial natural armor; Amulet of Natural Armor (enhancement) stacks with form natural armor!
+        new_poly_ac = max(5, base.touch_ac + d_dex + cont_nat + pspec.nac_bonus + sz_ac_pen)
     else:
         new_poly_ac = max(5, base.ac + d_ac)
     eff_fly = base.fly_sq if pspec.is_size_only else pspec.fly_sq
@@ -2621,6 +2812,7 @@ def apply_polymorph_to_unit(
     caster.hp = min(caster.spec.hp, caster.hp + hp_add)
     caster.polymorphed_turns = pspec.duration
     caster.polymorph_form = pspec.form_name
+    caster.polymorph_hp_bonus = hp_add
     threat_grid.update_unit(caster)
     stats["polymorphs_cast"] = stats.get("polymorphs_cast", 0) + 1
     _broadcast_event(
@@ -3096,9 +3288,15 @@ def _resolve_single_attack(
         base_ac = target.spec.effective_flat_ac if denied_dex else target.spec.ac
     buff_ac = target.buff_touch_bonus(exclude_dodge=denied_dex) if atk_spec.is_touch else target.buff_ac_bonus(exclude_dodge=denied_dex)
     pfe_ac_bonus = 2 if (tgt_pfe_active and attacker.spec.is_evil) else 0
-    prone_ac_mod = (4 if is_ranged_atk else -4) if target.prone else 0
     tgt_active = target.conditions.active_set()
-    helpless_ac_mod = -4 if ((not is_ranged_atk) and bool(tgt_active & {"helpless", "paralyzed"})) else 0
+    is_helpless_or_para = bool(tgt_active & {"helpless", "paralyzed"})
+    if is_ranged_atk:
+        prone_ac_mod = 4 if target.prone else 0
+        helpless_ac_mod = 0
+    else:
+        # CRB p. 567: Helpless -4 melee AC is equivalent to prone and does not double-stack
+        prone_ac_mod = -4 if (target.prone and not is_helpless_or_para) else 0
+        helpless_ac_mod = -4 if is_helpless_or_para else 0
     tgt_cond_pens = target.conditions.combat_penalties()
     atk_cond_pens = attacker.conditions.combat_penalties()
     eitr_ac_bonus = 0
@@ -3757,14 +3955,7 @@ def run_battle_v2(
             if u.polymorphed_turns > 0:
                 u.polymorphed_turns -= 1
                 if u.polymorphed_turns <= 0 and u.original_spec is not None:
-                    u.spec = u.original_spec
-                    u.hp = min(u.hp, u.spec.hp)
-                    n_orig_aoe = len(u.original_spec.aoes)
-                    u.aoe_uses = u.aoe_uses[:n_orig_aoe]
-                    u.aoe_cds = u.aoe_cds[:n_orig_aoe]
-                    u.polymorph_form = ""
-                    u.original_spec = None
-                    u.size_ledger.clear_polymorph()
+                    end_polymorph_on_unit(u)
             # Expire invisibility hidden flag if buff expired; otherwise Perception check or stealth drift
             if u.hidden:
                 still_invis = any("invisibility" in ab.name.lower() for ab in u.active_buffs)
@@ -4411,7 +4602,8 @@ def run_battle_v2(
                                         u.action_budget.spend_standard()
                                     elif can_full_firearm and (reload_act == "free" or int(u.__dict__.get("firearm_ammo_loaded", 0)) > 1):
                                         u.action_budget.spend_full_round()
-                                        routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                                        haste_extra_f = (replace(u.spec.ranged_full[0], is_manyshot=False),) if u.has_haste() else ()
+                                        routine = u.spec.ranged_full + haste_extra_f
                                     else:
                                         u.action_budget.spend_standard()
                                         routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
@@ -4452,7 +4644,8 @@ def run_battle_v2(
                                 and not u.spec.ranged_full[0].is_spell
                             ):
                                 u.action_budget.spend_full_round()
-                                routine = u.spec.ranged_full + ((u.spec.ranged_full[0],) if u.has_haste() else ())
+                                haste_extra_r = (replace(u.spec.ranged_full[0], is_manyshot=False),) if u.has_haste() else ()
+                                routine = u.spec.ranged_full + haste_extra_r
                             else:
                                 u.action_budget.spend_standard()
                                 routine = (u.spec.ranged_full[0] if u.spec.ranged_full else u.spec.ranged_single,)
@@ -4559,10 +4752,11 @@ def run_battle_v2(
                                     u, tgt, shadow_spec, base_value=1.0, rng=rng, round_num=rnd, boards=boards, stats=stats
                                 )
                                 reality_mult = sh_res["reality_multiplier"]
+                            tgt_pens_aoe = tgt.conditions.combat_penalties()
                             sv_mod = (
-                                tgt.spec.ref if aspec.save_type == "ref"
-                                else (tgt.spec.fort if aspec.save_type == "fort" else tgt.spec.will)
-                            ) + tgt.conditions.combat_penalties()["saves"]
+                                (tgt.spec.ref + tgt_pens_aoe["ref"]) if aspec.save_type == "ref"
+                                else ((tgt.spec.fort + tgt_pens_aoe["fort"]) if aspec.save_type == "fort" else (tgt.spec.will + tgt_pens_aoe["will"]))
+                            )
                             d20 = int(rng.integers(1, 21))
                             passed = (d20 == 20) or ((d20 != 1) and (d20 + sv_mod >= aspec.dc))
                             if not passed and d20 != 1 and _get_t4_attr(tgt, "mythic_profile", None) is not None:
@@ -4581,7 +4775,9 @@ def run_battle_v2(
                                 boards,
                             )
                             dmg = aspec.dmg * float(rng.uniform(0.80, 1.20)) * reality_mult
-                            if passed:
+                            if aspec.save_type == "ref":
+                                dmg *= apply_reflex_evasion_multiplier(tgt, passed, half_on_save=aspec.half_on_save)
+                            elif passed:
                                 dmg = dmg * 0.5 if aspec.half_on_save else 0.0
                             if dmg > 0.0:
                                 _apply_damage_and_emit(
@@ -4620,48 +4816,16 @@ def run_battle_v2(
                         fizzled = _check_spell_interrupt(u, cspec.spell_level, units, bm, boards, rng, rnd, stats)
                 if u.alive and not fizzled and tgt and tgt.alive:
                     if cspec.effect == "dispel":
-                        # Targeted Dispel Magic / Greater Dispel Magic (CRB p. 272: 1d20 + CL >= 11 + buff CL, no SR)
-                        stats["dispels_cast"] += 1
-                        caster_cl = max(1, int(round(u.spec.cr)))
-                        max_strip = max(1, caster_cl // 4) if "greater" in cspec.name.lower() else 1
-                        # Prioritize stripping highest-impact active buffs first!
-                        ordered_buffs = sorted(
-                            list(tgt.active_buffs),
-                            key=lambda ab: (
-                                (3 if ab.extra_attack else 0)
-                                + (3 if ab.concealment >= 0.4 else (1 if ab.concealment > 0 else 0))
-                                + (2 if ab.mirror_images > 0 else 0)
-                                + ab.ac_bonus
-                                + ab.atk_bonus
-                            ),
-                            reverse=True,
+                        resolve_targeted_dispel(
+                            u,
+                            tgt,
+                            rng,
+                            is_greater=("greater" in cspec.name.lower()),
+                            round_num=rnd,
+                            boards=boards,
+                            stats=stats,
+                            per_unit_stats=per_unit_stats,
                         )
-                        stripped_names: List[str] = []
-                        kept_buffs: List[ActiveBuff] = []
-                        for ab in ordered_buffs:
-                            if len(stripped_names) < max_strip:
-                                dc_disp = 11 + max(1, int(ab.caster_level))
-                                roll_disp = int(rng.integers(1, 21)) + caster_cl
-                                if roll_disp >= dc_disp:
-                                    stripped_names.append(ab.name)
-                                    stats["dispels_landed"] += 1
-                                    if u.uid in per_unit_stats:
-                                        per_unit_stats[u.uid]["dispels_landed"] += 1
-                                    _broadcast_event(
-                                        CombatEvent(
-                                            round_num=rnd, kind="dispel", actor_uid=u.uid,
-                                            target_uid=tgt.uid, roll_total=roll_disp, dc=dc_disp,
-                                            passed=True, detail=ab.name,
-                                        ),
-                                        boards,
-                                    )
-                                    continue
-                            kept_buffs.append(ab)
-                        tgt.active_buffs = kept_buffs
-                        if stripped_names and not any("invisibility" in ab.name.lower() for ab in tgt.active_buffs):
-                            if tgt.hidden:
-                                tgt.hidden = False
-                                _broadcast_event(CombatEvent(round_num=rnd, kind="stealth_reveal", actor_uid=tgt.uid, detail=f"{tgt.x},{tgt.y},{tgt.z}"), boards)
                     else:
                         shadow_spec = _should_apply_shadow_magic(u, cspec.name) if cspec.is_spell else None
                         eff_mind_imm = _is_mind_affecting_immune(tgt)
@@ -4735,13 +4899,29 @@ def run_battle_v2(
                 u.heal_uses[act.ability_idx] -= 1
                 heal_kind = "su" if "channel" in hspec.name.lower() else "spell"
                 is_pos_heal = _is_positive_energy_heal(hspec)
-                if resolve_ability_amf_check(heal_kind, u, None, stats=stats, boards=boards, round_num=rnd):
+                heal_fizzled = False
+                if not resolve_ability_amf_check(heal_kind, u, None, stats=stats, boards=boards, round_num=rnd):
+                    heal_fizzled = True
+                elif heal_kind == "spell":
+                    threatened_now = threat_grid.is_threatened(1 - u.team, u.x, u.y, u.spec.footprint, u.z, require_aoo_ready=True)
+                    heal_sl = max(1, min(9, int(round(u.spec.cr)) // 2))
+                    can_cast, _, _ = resolve_live_spell_cast_precheck(
+                        u, heal_sl, rng, rnd, boards, stats,
+                        cast_defensively=threatened_now, moved_this_turn=moved_action, spell_name=hspec.name,
+                        units=units,
+                    )
+                    if not can_cast:
+                        heal_fizzled = True
+                if not heal_fizzled:
                     _broadcast_event(CombatEvent(round_num=rnd, kind="cast_spell", actor_uid=u.uid, detail=hspec.name), boards)
                     if hspec.is_aoe_allies:
                         healed_any = False
                         for a in units:
                             if a.alive and a.team == u.team and unit_dist_3d(u, a) <= hspec.radius_sq:
-                                if is_pos_heal and a.spec.ctype.strip().lower() == "undead":
+                                a_ctype = a.spec.ctype.strip().lower()
+                                if a_ctype == "construct":
+                                    continue  # Bestiary 1 p. 307: Constructs cannot be healed by normal healing spells
+                                if is_pos_heal and a_ctype == "undead":
                                     continue  # Positive-energy healing never heals undead allies
                                 if resolve_ability_amf_check(heal_kind, u, a, stats=stats, boards=boards, round_num=rnd):
                                     before_hp_a = a.hp
@@ -4755,20 +4935,42 @@ def run_battle_v2(
                     else:
                         ally_t = u_by_id.get(act.target_uid)
                         if ally_t and ally_t.alive:
-                            if resolve_ability_amf_check(heal_kind, u, ally_t, stats=stats, boards=boards, round_num=rnd):
-                                if is_pos_heal and ally_t.spec.ctype.strip().lower() == "undead":
-                                    # Positive energy damages undead rather than healing them (CRB p. 262)
-                                    dc_pos = 10 + max(1, int(round(u.spec.cr)) // 2) + max(0, ((u.spec.wis_val or 10) - 10) // 2)
-                                    pos_dmg = float(max(1, int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15))))))
-                                    if int(rng.integers(1, 21)) + ally_t.spec.will >= dc_pos:
-                                        pos_dmg *= 0.5
-                                    _apply_damage_and_emit(
-                                        u, ally_t, pos_dmg, "positive", frozenset(), 0.0, rnd, boards, rng, stats,
-                                        units=units, threat_grid=threat_grid, is_spell=(heal_kind == "spell"),
-                                        is_channel=(heal_kind == "su" and "channel" in hspec.name.lower()),
-                                    )
-                                    if not ally_t.alive:
-                                        threat_grid.update_unit(ally_t)
+                            t_ctype = ally_t.spec.ctype.strip().lower()
+                            if t_ctype == "construct":
+                                pass  # Bestiary 1 p. 307: Constructs cannot be healed by normal healing spells
+                            elif resolve_ability_amf_check(heal_kind, u, ally_t, stats=stats, boards=boards, round_num=rnd):
+                                if is_pos_heal and t_ctype == "undead":
+                                    # CRB p. 263: Cure vs undead requires melee touch attack (for spells), SR check,
+                                    # and Will half save with nat 1/20 & save penalties.
+                                    can_hit_undead = True
+                                    if heal_kind == "spell":
+                                        touch_atk_mod = (
+                                            u.spec.melee_single.atk if u.spec.melee_single is not None
+                                            else max(1, int(round(u.spec.cr * 0.75)))
+                                        ) + u.conditions.combat_penalties()["attack"]
+                                        d20_touch = int(rng.integers(1, 21))
+                                        tgt_tac = ally_t.spec.touch_ac + ally_t.buff_touch_bonus() + ally_t.conditions.combat_penalties()["ac"]
+                                        touch_hit = (d20_touch == 20) or ((d20_touch != 1) and (d20_touch + touch_atk_mod >= tgt_tac))
+                                        if not touch_hit:
+                                            can_hit_undead = False
+                                        elif not _check_spell_defenses(u, ally_t, True, True, rnd, boards, rng, stats, ability_kind="spell_divine"):
+                                            can_hit_undead = False
+                                    if can_hit_undead:
+                                        dc_pos = 10 + max(1, int(round(u.spec.cr)) // 2) + max(0, ((u.spec.wis_val or 10) - 10) // 2)
+                                        pos_dmg = float(max(1, int(round(hspec.heal_avg * float(rng.uniform(0.85, 1.15))))))
+                                        d20_will = int(rng.integers(1, 21))
+                                        will_mod = ally_t.spec.will + ally_t.conditions.combat_penalties()["will"]
+                                        will_passed = (d20_will == 20) or ((d20_will != 1) and (d20_will + will_mod >= dc_pos))
+                                        if will_passed:
+                                            pos_dmg = float(math.floor(pos_dmg * 0.5))
+                                        if pos_dmg > 0.0:
+                                            _apply_damage_and_emit(
+                                                u, ally_t, pos_dmg, "positive", frozenset(), 0.0, rnd, boards, rng, stats,
+                                                units=units, threat_grid=threat_grid, is_spell=(heal_kind == "spell"),
+                                                is_channel=(heal_kind == "su" and "channel" in hspec.name.lower()),
+                                            )
+                                        if not ally_t.alive:
+                                            threat_grid.update_unit(ally_t)
                                 else:
                                     stats["heals_cast"] += 1
                                     before_hp_t = ally_t.hp

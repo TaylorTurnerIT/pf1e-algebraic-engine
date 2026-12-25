@@ -65,7 +65,12 @@ from engine.shadow_magic import (
     evaluate_shadow_cast,
     get_shadow_spell,
 )
-from engine.sim import resolve_live_shadow_cast
+from engine.sim import (
+    SIZE_AC_MOD,
+    _apply_damage_and_emit,
+    apply_reflex_evasion_multiplier,
+    resolve_live_shadow_cast,
+)
 from engine.spatial import (
     BattleMap,
     IncrementalThreatGrid,
@@ -480,6 +485,9 @@ class IllusoryEffect:
     blocks_perceived_move: bool = False
     concealment: float = 0.0
     threatening_illusion: bool = False
+    threatening_square: Optional[Tuple[int, int]] = None
+    threatening_target_uid: Optional[int] = None
+    threatened_save_rolled_by: Set[str] = field(default_factory=set)
     fleeting: bool = False
     persistent_rod: bool = False
     requires_concentration: bool = False
@@ -569,7 +577,7 @@ class ConcentrationResult:
 
 @dataclass(frozen=True)
 class ConcealSpellResult:
-    """Outcome of `Conceal Spell` opposed Bluff/Sense Motive + Sleight of Hand/Perception checks."""
+    """Outcome of `Conceal Spell` DC 15 + ranks + Cha vs max(Perception, Sense Motive, Spellcraft) + spell_level."""
 
     spell_name: str
     caster_uid: int
@@ -583,11 +591,15 @@ class ConcealSpellResult:
     aoo_prevented_for: FrozenSet[str]
     counterspell_prevented_for: FrozenSet[str]
     belief_event_suppressed: bool
+    conceal_dc: int = 0
+    base_casting_time: str = "standard"
+    effective_casting_time: str = "full_round"
+    casting_time_increased: bool = True
 
 
 @dataclass(frozen=True)
 class ShadowGambitResult:
-    """Outcome of snapping an active figment with `Shadow Gambit`."""
+    """Outcome of snapping an active figment with `Shadow Gambit` (Inner Sea Magic p. 12)."""
 
     effect_id: str
     succeeded: bool
@@ -602,6 +614,10 @@ class ShadowGambitResult:
     save_passed: bool = False
     figment_ended: bool = False
     reason: str = ""
+    save_type: str = "ref"
+    disbelieved_half: bool = False
+    sr_blocked: bool = False
+    touch_hit: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -672,6 +688,9 @@ class IllusionBoard:
         blocks_perceived_move: Optional[bool] = None,
         concealment: Optional[float] = None,
         threatening_illusion: bool = False,
+        threatening_square: Optional[Tuple[int, int]] = None,
+        threatening_target_uid: Optional[int] = None,
+        metamagic_reducer: int = 0,
         fleeting: bool = False,
         persistent_rod: bool = False,
         extended_illusions_rounds: int = 0,
@@ -734,12 +753,25 @@ class IllusionBoard:
             known_set.add(observer_key(ally))
 
         caster_feats_l = {str(f).strip().lower() for f in getattr(caster.spec, "feats", ())}
+        caster_tags_l = {str(t).strip().lower() for t in getattr(caster.spec, "tags", ())}
         eff_threatening = bool(threatening_illusion) and (tmpl.subschool == "figment") and ("threatening illusion" in caster_feats_l)
-        if slot_level is not None and eff_threatening and int(slot_level) < tmpl.base_spell_level + 1:
-            # Round-8 (R8-01 #2): Threatening Illusion (+1 metamagic) cannot activate without paying the +1 slot adjustment
+        # Ultimate Campaign p. 59: Magical Lineage / Wayang Spellhunter reduces metamagic slot cost by 1 (min +0)
+        eff_reducer = max(0, int(metamagic_reducer))
+        if eff_reducer == 0:
+            s_slug = tmpl.spell_name.strip().lower().replace(" ", "_")
+            if (
+                f"magical_lineage_{s_slug}" in caster_tags_l
+                or f"wayang_spellhunter_{s_slug}" in caster_tags_l
+                or f"magical lineage ({tmpl.spell_name.strip().lower()})" in caster_feats_l
+                or "magical lineage" in caster_feats_l
+            ):
+                eff_reducer = 1
+        min_threat_slot = tmpl.base_spell_level + max(0, 1 - eff_reducer)
+        if slot_level is not None and eff_threatening and int(slot_level) < min_threat_slot:
+            # Threatening Illusion (+1 metamagic) requires paying the net slot adjustment (after reducers)
             eff_threatening = False
         eff_slot = int(slot_level) if slot_level is not None else (
-            tmpl.base_spell_level + (1 if eff_threatening else 0)
+            tmpl.base_spell_level + (max(0, 1 - eff_reducer) if eff_threatening else 0)
         )
         eff_blocks_los = tmpl.blocks_los_default if blocks_los is None else bool(blocks_los)
         eff_blocks_move = tmpl.blocks_move_default if blocks_perceived_move is None else bool(blocks_perceived_move)
@@ -760,6 +792,14 @@ class IllusionBoard:
 
         shadow_ready = (tmpl.subschool == "figment") and (eff_kind not in ("mirror_image",))
 
+        cells_fset = frozenset((int(x), int(y)) for x, y in cells)
+        eff_threat_sq: Optional[Tuple[int, int]] = None
+        if eff_threatening:
+            if threatening_square is not None:
+                eff_threat_sq = (int(threatening_square[0]), int(threatening_square[1]))
+            elif cells_fset:
+                eff_threat_sq = min(cells_fset)
+
         effect = IllusoryEffect(
             effect_id=eff_id,
             spell_name=tmpl.spell_name,
@@ -769,7 +809,7 @@ class IllusionBoard:
             caster_uid=caster.uid,
             caster_team=caster.team,
             dc=int(dc),
-            cells=frozenset((int(x), int(y)) for x, y in cells),
+            cells=cells_fset,
             z=int(z),
             target_uid=target_uid if target_uid is not None else (
                 caster.uid if eff_kind in ("invisibility", "mirror_image", "displacement") else None
@@ -779,6 +819,8 @@ class IllusionBoard:
             blocks_perceived_move=eff_blocks_move,
             concealment=eff_conc,
             threatening_illusion=eff_threatening,
+            threatening_square=eff_threat_sq,
+            threatening_target_uid=threatening_target_uid,
             fleeting=bool(fleeting),
             persistent_rod=bool(persistent_rod),
             requires_concentration=tmpl.requires_concentration,
@@ -899,14 +941,49 @@ class IllusionBoard:
             )
             eff_z = effect.z
 
+        # 0. Mindless immunity to mind-affecting illusions (phantasms/patterns, CRB p. 212 / Bestiary pp. 307-309)
+        is_obs_mindless = bool(senses.is_mindless or getattr(observer.spec, "is_mindless", False))
+        if is_obs_mindless:
+            eff_tmpl = ILLUSION_SPELL_CATALOG.get(effect.spell_name.strip().lower())
+            is_mind_aff = bool(eff_tmpl.is_mind_affecting) if eff_tmpl is not None else (
+                effect.subschool.strip().lower() in ("phantasm", "pattern")
+            )
+            if is_mind_aff:
+                return SensoryCheckResult(
+                    bypassed=True,
+                    reason="mindless_immune_to_mind_affecting_illusion",
+                    foiled_by_mind_blank=False,
+                    sense_triggered="mindless",
+                    citation="Bestiary 1 pp. 307-309 (Mindless immune to mind-affecting illusions)",
+                )
+
+        # Solid-wall Line of Effect / Line of Sight check on `bmap` (CRB p. 363; Bestiary 1 p. 298)
+        solid_path_clear = True
+        if bmap is not None:
+            if target_unit is not None and effect.kind in ("invisibility", "displacement", "mirror_image"):
+                solid_path_clear = has_los(
+                    bmap,
+                    observer.x,
+                    observer.y,
+                    observer.spec.footprint,
+                    target_unit.x,
+                    target_unit.y,
+                    target_unit.spec.footprint,
+                )
+            elif effect.cells:
+                solid_path_clear = any(
+                    has_los(bmap, observer.x, observer.y, observer.spec.footprint, sqx, sqy, 1)
+                    for (sqx, sqy) in effect.cells
+                )
+
         subject_mind_blank = self._subject_has_mind_blank(
             effect, target_unit=target_unit, caster_unit=caster_unit
         )
 
         # 1. Blindsight (Bestiary UMR p. 298): non-visual echolocation/vibration sense.
-        # Ignores visual figments AND visual glamers (Invisibility, Mirror Image, Displacement).
-        # Because Blindsight is non-magical/non-divination, Mind Blank does NOT foil Blindsight.
-        if senses.blindsight_sq > 0 and dist_3d <= senses.blindsight_sq:
+        # Ignores visual figments AND visual glamers, requires clear Line of Effect (solid walls block it),
+        # and is NOT foiled by Mind Blank.
+        if senses.blindsight_sq > 0 and dist_3d <= senses.blindsight_sq and solid_path_clear:
             return SensoryCheckResult(
                 bypassed=True,
                 reason="blindsight_ignores_visual_illusion",
@@ -915,8 +992,8 @@ class IllusionBoard:
                 citation="Bestiary 1 p. 298 (Blindsight)",
             )
 
-        # 2. True Seeing (CRB p. 363, 120 ft = 24 sq) vs Mind Blank (CRB p. 313 + Paizo FAQ)
-        if senses.true_seeing and dist_3d <= senses.true_seeing_range_sq:
+        # 2. True Seeing (CRB p. 363, 120 ft = 24 sq; does NOT penetrate solid objects) vs Mind Blank (CRB p. 313 + Paizo FAQ)
+        if senses.true_seeing and dist_3d <= senses.true_seeing_range_sq and solid_path_clear:
             ts_res = ILLUSION_OVERRIDE_ENGINE.resolve(
                 "true_seeing_pierces",
                 {
@@ -942,7 +1019,8 @@ class IllusionBoard:
             mind_blank_foiled = False
 
         # 3. See Invisibility (CRB p. 339): beats Invisibility ONLY (not Displacement, Mirror Image, or figments)
-        if senses.see_invisibility and effect.kind == "invisibility":
+        #    and requires unobstructed Line of Sight (solid walls block it).
+        if senses.see_invisibility and effect.kind == "invisibility" and solid_path_clear:
             si_res = ILLUSION_OVERRIDE_ENGINE.resolve(
                 "see_invisibility_pierces",
                 {
@@ -963,8 +1041,8 @@ class IllusionBoard:
                 mind_blank_foiled = True
 
         # 3b. Blindsense (Bestiary UMR p. 298; R8-07 #3): pinpoints invisible creatures' squares
-        # within range without negating total concealment (50% miss chance) and does NOT auto-disbelieve visual figments.
-        if senses.blindsense_sq > 0 and dist_3d <= senses.blindsense_sq:
+        # within range (requires clear LoE) without negating total concealment (50% miss chance).
+        if senses.blindsense_sq > 0 and dist_3d <= senses.blindsense_sq and solid_path_clear:
             if effect.kind == "invisibility":
                 return SensoryCheckResult(
                     bypassed=False,
@@ -1711,6 +1789,16 @@ class IllusionBoard:
             return FleetingDismissResult(
                 effect_id=effect_id, dismissed=False, action_used="none", reason="not_caster"
             )
+        # CRB pp. 292, 300; UI p. 150: Non-dismissible spells (Illusory Wall, Hallucinatory Terrain)
+        # cannot be dismissed unless modified by Fleeting Spell.
+        tmpl = ILLUSION_SPELL_CATALOG.get(eff.spell_name.strip().lower())
+        if tmpl is not None and (not tmpl.dismissible) and (not eff.fleeting):
+            return FleetingDismissResult(
+                effect_id=effect_id,
+                dismissed=False,
+                action_used="none",
+                reason="spell_not_dismissible",
+            )
 
         res = ILLUSION_OVERRIDE_ENGINE.resolve(
             "illusion_dismiss_action",
@@ -1795,8 +1883,13 @@ class IllusionBoard:
         ax: Optional[int] = None,
         ay: Optional[int] = None,
         az: Optional[int] = None,
+        rng: Optional[np.random.Generator] = None,
     ) -> Tuple[bool, Optional[str]]:
         """Check melee flanking including real allies AND active `Threatening Illusion` figments.
+
+        Gnomes of Golarion p. 27:
+        - A Threatening Illusion threatens only ONE designated 5-ft square and flanks only ONE target.
+        - When first threatened, the target immediately receives a Will disbelief save (`rng` provided).
 
         Returns `(is_flanking, threatening_effect_id_or_None)`.
         """
@@ -1817,19 +1910,43 @@ class IllusionBoard:
         acy = y1 + 0.5 * attacker.spec.footprint
         tcx = target.x + 0.5 * target.spec.footprint
         tcy = target.y + 0.5 * target.spec.footprint
+        tkey = observer_key(target)
 
         for eff in self.active_effects():
             if not eff.threatening_illusion or eff.caster_team != attacker.team or not eff.cells:
                 continue
-            if self.is_disbelieved_or_bypassed(target, eff, target_senses):
+            # Single-target flanking constraint (Gnomes of Golarion p. 27)
+            if eff.threatening_target_uid is not None and eff.threatening_target_uid != target.uid:
                 continue
-            # Figment must threaten `target` (adjacent 2D & same altitude band)
+            if self.is_disbelieved_or_bypassed(target, eff, target_senses, bmap=bmap):
+                continue
+            # Figment must threaten `target` (single 5-ft square, adjacent 2D & same altitude band)
             if abs(eff.z - target.z) > 1:
                 continue
-            for fx, fy in eff.cells:
-                if footprint_dist_2d(fx, fy, 1, target.x, target.y, target.spec.footprint) <= 1:
-                    if _opposite_side(acx, acy, fx + 0.5, fy + 0.5, tcx, tcy):
-                        return (True, eff.effect_id)
+            threat_sq = eff.threatening_square if eff.threatening_square is not None else min(eff.cells)
+            if threat_sq not in eff.cells:
+                threat_sq = min(eff.cells)
+            fx, fy = threat_sq
+            if footprint_dist_2d(fx, fy, 1, target.x, target.y, target.spec.footprint) <= 1:
+                if _opposite_side(acx, acy, fx + 0.5, fy + 0.5, tcx, tcy):
+                    # Initial Will disbelief save when first threatened (Gnomes of Golarion p. 27)
+                    if rng is not None and tkey not in eff.threatened_save_rolled_by:
+                        eff.threatened_save_rolled_by.add(tkey)
+                        eff.interacted_by.add(tkey)
+                        racial_bonus = 2 if "illusion_resistance" in getattr(target.spec, "tags", frozenset()) else 0
+                        will_mod = target.spec.will + target.conditions.combat_penalties()["will"] + racial_bonus
+                        n_rolls = 2 if eff.persistent_rod else 1
+                        rolls = [int(rng.integers(1, 21)) for _ in range(n_rolls)]
+                        passed = all(
+                            (r == 20) or ((r != 1) and (r + will_mod >= eff.dc))
+                            for r in rolls
+                        )
+                        if passed:
+                            eff.disbelieved_by.add(tkey)
+                            continue
+                    if eff.threatening_target_uid is None:
+                        eff.threatening_target_uid = target.uid
+                    return (True, eff.effect_id)
         return (False, None)
 
     def trigger_shadow_gambit(
@@ -1844,8 +1961,17 @@ class IllusionBoard:
         boards: Optional[Dict[int, BeliefBoardV2]] = None,
         target_senses: Optional[SensoryProfile] = None,
         spend_action: bool = True,
+        delivery: str = "ref",
+        subject_to_sr: bool = True,
+        caster_level: Optional[int] = None,
     ) -> ShadowGambitResult:
-        """Snap an active ignored figment via `Shadow Gambit`: ends figment for `1d6/lvl` real damage, Will half."""
+        """Snap an active figment via `Shadow Gambit` (Inner Sea Magic p. 12).
+
+        - Ends the figment to deal `1d6 / spell level` damage.
+        - Delivery: melee touch attack (`delivery="touch"`), Reflex half (`delivery="ref"`), or Fortitude half (`delivery="fort"`).
+        - If the target has already disbelieved/bypassed the figment, it still takes HALF damage (not 0!).
+        - Routes damage through SR, Evasion, Vulnerability, ER, DR, Incorporeal, Swarm, and Temp HP.
+        """
         eff = self.effects.get(effect_id)
         if eff is None or not eff.active or not eff.shadow_gambit_ready:
             return ShadowGambitResult(
@@ -1938,47 +2064,108 @@ class IllusionBoard:
         eff.extended_rounds_remaining = 0
         eff.active = False
 
-        # If target already disbelieved or bypassed the figment, it cannot be caught off-guard
-        if already_disbelieved:
-            return ShadowGambitResult(
-                effect_id=effect_id,
-                succeeded=False,
-                target_uid=target.uid,
-                damage_type=damage_type,
-                spell_level=eff.spell_level,
-                raw_damage=0,
-                final_damage=0,
-                dc=eff.dc,
-                figment_ended=True,
-                reason="target_already_disbelieved",
-            )
+        dt = damage_type.lower().strip()
+        deliv = delivery.strip().lower()
+        if deliv not in ("touch", "ref", "fort"):
+            deliv = "ref"
+
+        # Spell Resistance check (Inner Sea Magic p. 12: SR applies)
+        eff_cl = max(
+            1,
+            int(caster_level) if caster_level is not None else (
+                caster.spec.hit_dice if caster.spec.hit_dice > 0 else max(1, int(round(caster.spec.cr)))
+            ),
+        )
+        if subject_to_sr and target.spec.sr > 0:
+            sr_roll = int(rng.integers(1, 21)) + eff_cl
+            if sr_roll < target.spec.sr:
+                return ShadowGambitResult(
+                    effect_id=effect_id,
+                    succeeded=False,
+                    target_uid=target.uid,
+                    damage_type=dt,
+                    spell_level=eff.spell_level,
+                    raw_damage=0,
+                    final_damage=0,
+                    dc=eff.dc,
+                    figment_ended=True,
+                    reason="blocked_by_sr",
+                    save_type=deliv,
+                    disbelieved_half=already_disbelieved,
+                    sr_blocked=True,
+                )
 
         n_dice = max(1, int(eff.spell_level))
         raw_dmg = int(sum(int(rng.integers(1, 7)) for _ in range(n_dice)))
 
-        will_mod = target.spec.will + target.conditions.combat_penalties()["saves"]
+        # Inner Sea Magic p. 12: Disbelieved target takes half damage (not 0!)
+        working_dmg = float(math.floor(raw_dmg * 0.5)) if already_disbelieved else float(raw_dmg)
+
         d20 = int(rng.integers(1, 21))
-        total = d20 + will_mod
-        passed = (d20 == 20) or ((d20 != 1) and (total >= eff.dc))
-        dmg_after_save = max(1, raw_dmg // 2) if passed else raw_dmg
+        total = d20
+        passed = False
+        touch_hit: Optional[bool] = None
 
-        # Apply target energy resistance / immunity / DR
-        dt = damage_type.lower().strip()
-        final_dmg = dmg_after_save
-        if dt in target.spec.energy_immune:
-            final_dmg = 0
+        if deliv == "touch":
+            atk_mod = (
+                caster.spec.melee_single.atk if caster.spec.melee_single is not None
+                else max(1, int(round(caster.spec.cr * 0.5)))
+            ) + caster.conditions.combat_penalties()["attack"]
+            total = d20 + atk_mod
+            tgt_tac = target.spec.touch_ac + target.buff_touch_bonus() + target.conditions.combat_penalties()["ac"]
+            touch_hit = (d20 == 20) or ((d20 != 1) and (total >= tgt_tac))
+            if not touch_hit:
+                return ShadowGambitResult(
+                    effect_id=effect_id,
+                    succeeded=False,
+                    target_uid=target.uid,
+                    damage_type=dt,
+                    spell_level=eff.spell_level,
+                    raw_damage=raw_dmg,
+                    final_damage=0,
+                    will_roll=d20,
+                    will_total=total,
+                    dc=tgt_tac,
+                    save_passed=False,
+                    figment_ended=True,
+                    reason="touch_attack_missed",
+                    save_type="touch",
+                    disbelieved_half=already_disbelieved,
+                    touch_hit=False,
+                )
+            dmg_after_save = int(math.floor(working_dmg))
         else:
-            res_map = dict(target.spec.energy_resist)
-            if dt in res_map:
-                final_dmg = max(0, final_dmg - int(res_map[dt]))
-            elif dt in ("bludgeoning", "piercing", "slashing") and target.spec.dr_amount > 0:
-                if "magic" not in target.spec.dr_bypass:
-                    final_dmg = max(0, final_dmg - target.spec.dr_amount)
+            save_base = target.spec.ref if deliv == "ref" else target.spec.fort
+            save_pen = target.conditions.combat_penalties()[deliv]
+            total = d20 + save_base + save_pen
+            passed = (d20 == 20) or ((d20 != 1) and (total >= eff.dc))
+            if deliv == "ref":
+                mult = apply_reflex_evasion_multiplier(target, passed, half_on_save=True)
+                dmg_after_save = int(math.floor(working_dmg * mult))
+            else:
+                dmg_after_save = int(math.floor(working_dmg * 0.5)) if passed else int(math.floor(working_dmg))
 
-        if final_dmg > 0:
-            target.hp = max(0, target.hp - final_dmg)
+        # Route through canonical damage pipeline (Vulnerability, ER, DR, Incorporeal, Swarm, Temp HP)
+        dmg_stats: Dict[str, Any] = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        if dmg_after_save > 0:
+            final_dmg = _apply_damage_and_emit(
+                caster,
+                target,
+                float(dmg_after_save),
+                dt,
+                frozenset({"magic"}),
+                0.0,
+                round_num,
+                boards or {},
+                rng,
+                dmg_stats,
+                is_aoe=False,
+                is_spell=True,
+            )
+        else:
+            final_dmg = 0
 
-        if boards:
+        if boards and deliv in ("ref", "fort"):
             for b in boards.values():
                 b.observe_event(
                     CombatEvent(
@@ -1987,7 +2174,7 @@ class IllusionBoard:
                         actor_uid=caster.uid,
                         target_uid=target.uid,
                         roll_total=total,
-                        save_type="will",
+                        save_type=deliv,
                         dc=eff.dc,
                         passed=passed,
                         is_nat1=(d20 == 1),
@@ -1995,23 +2182,11 @@ class IllusionBoard:
                         detail=f"Shadow Gambit ({eff.spell_name})",
                     )
                 )
-                if final_dmg > 0 or dmg_after_save > 0:
-                    b.observe_event(
-                        CombatEvent(
-                            round_num=round_num,
-                            kind="damage",
-                            actor_uid=caster.uid,
-                            target_uid=target.uid,
-                            dmg_dealt=final_dmg,
-                            dmg_blocked=max(0, dmg_after_save - final_dmg),
-                            dmg_type=dt,
-                            detail=f"Shadow Gambit spell ({eff.spell_name})",
-                        )
-                    )
 
+        reason = "shadow_gambit_disbelieved_half" if already_disbelieved else "shadow_gambit_resolved"
         self.event_log.append(
             f"R{round_num}: Caster#{caster.uid} snapped Shadow Gambit on {eff.effect_id} -> "
-            f"Target#{target.uid} took {final_dmg} {dt} dmg (Will {total} vs DC {eff.dc})"
+            f"Target#{target.uid} took {final_dmg} {dt} dmg ({deliv} {total} vs DC {eff.dc}, disbelieved={already_disbelieved})"
         )
         return ShadowGambitResult(
             effect_id=effect_id,
@@ -2026,7 +2201,11 @@ class IllusionBoard:
             dc=eff.dc,
             save_passed=passed,
             figment_ended=True,
-            reason="shadow_gambit_resolved",
+            reason=reason,
+            save_type=deliv,
+            disbelieved_half=already_disbelieved,
+            sr_blocked=False,
+            touch_hit=touch_hit,
         )
 
     # ------------------------------------------------------------------
@@ -2044,6 +2223,10 @@ class IllusionBoard:
         *,
         caster_bluff_mod: int = 26,
         caster_sleight_mod: int = 17,
+        caster_bluff_ranks: Optional[int] = None,
+        caster_cha_mod: Optional[int] = None,
+        base_casting_time: str = "standard",
+        spend_action: bool = False,
         enemy_belief_board: Optional[BeliefBoardV2] = None,
         bmap: Optional[BattleMap] = None,
         round_num: int = 1,
@@ -2051,18 +2234,40 @@ class IllusionBoard:
         caster_hidden: bool = False,
         is_buff: bool = False,
     ) -> ConcealSpellResult:
-        """Opposed Bluff vs Sense Motive AND Sleight of Hand vs Perception (`Conceal Spell`, UI p. 80).
+        """Ultimate Intrigue p. 80 `Conceal Spell`:
 
-        When concealed from an observer:
-          - Suppresses `BeliefBoardV2` cast tells (if concealed from all observers on the team),
-          - Suppresses Spellcraft identification,
-          - Prevents spellcasting-triggered AoOs and readied counterspells from that observer.
+        - Increases casting time (`standard` -> `full_round`, `move` -> `standard`, `swift` -> `move`, `1_round` -> `2_rounds`).
+        - Observer check: `1d20 + max(Perception, Sense Motive, Spellcraft) + spell_level` vs
+          `DC 15 + ranks(Bluff/Disguise) + Cha` (falls back to `15 + caster_bluff_mod` when ranks/Cha omitted).
+        - When concealed from an observer: suppresses `BeliefBoardV2` cast tells, Spellcraft ID,
+          spellcasting-triggered AoOs, and readied counterspells.
         """
+        ct_map = {
+            "swift": "move",
+            "move": "standard",
+            "standard": "full_round",
+            "full_round": "2_rounds",
+            "1_round": "2_rounds",
+        }
+        base_ct = str(base_casting_time).strip().lower()
+        eff_ct = ct_map.get(base_ct, "full_round")
+
+        if spend_action:
+            if eff_ct == "full_round":
+                caster.action_budget.spend_full_round()
+            elif eff_ct == "standard":
+                caster.action_budget.spend_standard()
+            elif eff_ct == "move":
+                caster.action_budget.spend_move()
+
+        if caster_bluff_ranks is not None or caster_cha_mod is not None:
+            conceal_dc = 15 + max(0, int(caster_bluff_ranks or 0)) + int(caster_cha_mod or 0)
+        else:
+            conceal_dc = 15 + max(0, int(caster_bluff_mod))
+
         bluff_d20 = int(rng.integers(1, 21))
         sleight_d20 = int(rng.integers(1, 21))
-        # Silent Rod eliminates verbal tells (+2 circumstance on masking verbal cues)
-        bluff_bonus = caster_bluff_mod + (2 if has_silent_rod else 0)
-        bluff_total = bluff_d20 + bluff_bonus
+        bluff_total = bluff_d20 + caster_bluff_mod + (2 if has_silent_rod else 0)
         sleight_total = sleight_d20 + caster_sleight_mod
 
         checks: Dict[str, Dict[str, Any]] = {}
@@ -2074,17 +2279,13 @@ class IllusionBoard:
                 continue
             okey = observer_key(obs)
             s = observer_senses.get(obs.uid, SensoryProfile(perception_mod=obs.spec.perception_mod))
-            sm_d20 = int(rng.integers(1, 21))
-            perc_d20 = int(rng.integers(1, 21))
-            sm_total = sm_d20 + s.sense_motive_mod
-            perc_total = perc_d20 + s.perception_mod
+            obs_mindless = bool(s.is_mindless or getattr(obs.spec, "is_mindless", False))
 
             # Check if observer can actually see caster's somatic motions (invisible/hidden OR behind opaque wall!)
             can_see_caster = not (caster_hidden or caster.hidden)
             if can_see_caster and bmap is not None:
                 can_see_caster = self.has_los_with_illusions(bmap, obs, caster, s)
             if not can_see_caster and (caster_hidden or caster.hidden):
-                # True Seeing / See Invisibility / Blindsight can still see hidden caster unless Mind Blank foils divination
                 invis_eff = next(
                     (
                         e for e in self.active_effects()
@@ -2093,16 +2294,44 @@ class IllusionBoard:
                     None,
                 )
                 if invis_eff is not None:
-                    sres = self.evaluate_senses(obs, invis_eff, s, target_unit=caster, caster_unit=caster)
+                    sres = self.evaluate_senses(obs, invis_eff, s, target_unit=caster, caster_unit=caster, bmap=bmap)
                     can_see_caster = sres.bypassed
                 elif s.blindsight_sq > 0 and unit_dist_3d(obs, caster) <= s.blindsight_sq:
-                    can_see_caster = True
+                    can_see_caster = (
+                        True if bmap is None else has_los(
+                            bmap, obs.x, obs.y, obs.spec.footprint, caster.x, caster.y, caster.spec.footprint
+                        )
+                    )
                 if can_see_caster and bmap is not None:
                     can_see_caster = self.has_los_with_illusions(bmap, obs, caster, s)
 
-            bluff_ok = bluff_total >= sm_total
-            sleight_ok = (not can_see_caster) or (sleight_total >= perc_total)
-            is_concealed = bluff_ok and sleight_ok
+            # UI p. 80: Observer rolls max(Perception, Sense Motive, Spellcraft) + spell_level vs DC 15 + ranks + Cha
+            if obs_mindless:
+                # Mindless creatures have no Sense Motive/Spellcraft ranks; only visual Perception if visible
+                if not can_see_caster:
+                    is_concealed = True
+                    best_obs_mod = 0
+                    obs_d20 = 0
+                    obs_total = 0
+                else:
+                    best_obs_mod = s.perception_mod
+                    obs_d20 = int(rng.integers(1, 21))
+                    obs_total = obs_d20 + best_obs_mod + int(spell_level)
+                    is_concealed = obs_total < conceal_dc
+            elif (not can_see_caster) and has_silent_rod:
+                # Neither visible somatic nor audible verbal cues exist
+                is_concealed = True
+                best_obs_mod = max(s.sense_motive_mod, s.spellcraft_mod)
+                obs_d20 = 0
+                obs_total = 0
+            else:
+                if can_see_caster:
+                    best_obs_mod = max(s.perception_mod, s.sense_motive_mod, s.spellcraft_mod)
+                else:
+                    best_obs_mod = max(s.sense_motive_mod, s.spellcraft_mod)
+                obs_d20 = int(rng.integers(1, 21))
+                obs_total = obs_d20 + best_obs_mod + int(spell_level)
+                is_concealed = obs_total < conceal_dc
 
             if is_concealed:
                 concealed.add(okey)
@@ -2111,13 +2340,13 @@ class IllusionBoard:
 
             checks[okey] = {
                 "observer_uid": obs.uid,
-                "bluff_total": bluff_total,
-                "sense_motive_total": sm_total,
-                "sleight_total": sleight_total,
-                "perception_total": perc_total,
+                "conceal_dc": conceal_dc,
+                "observer_best_mod": best_obs_mod,
+                "spell_level_bonus": int(spell_level),
+                "observer_roll": obs_d20,
+                "observer_total": obs_total,
                 "can_see_caster": can_see_caster,
-                "bluff_ok": bluff_ok,
-                "sleight_ok": sleight_ok,
+                "effective_casting_time": eff_ct,
                 "concealed": is_concealed,
             }
 
@@ -2134,8 +2363,8 @@ class IllusionBoard:
             )
 
         self.event_log.append(
-            f"R{round_num}: Caster#{caster.uid} Conceal Spell ({spell_name} L{spell_level}) "
-            f"Bluff={bluff_total} Sleight={sleight_total} -> concealed={len(concealed)}/{len(concealed)+len(spotted)}"
+            f"R{round_num}: Caster#{caster.uid} Conceal Spell ({spell_name} L{spell_level}, {base_ct}->{eff_ct}) "
+            f"DC={conceal_dc} -> concealed={len(concealed)}/{len(concealed)+len(spotted)}"
         )
         return ConcealSpellResult(
             spell_name=spell_name,
@@ -2150,6 +2379,10 @@ class IllusionBoard:
             aoo_prevented_for=frozenset(concealed),
             counterspell_prevented_for=frozenset(concealed),
             belief_event_suppressed=fully_concealed,
+            conceal_dc=conceal_dc,
+            base_casting_time=base_ct,
+            effective_casting_time=eff_ct,
+            casting_time_increased=(eff_ct != base_ct),
         )
 
     # ------------------------------------------------------------------
@@ -2225,10 +2458,17 @@ class IllusionBoard:
         if mirror_effect is not None and not mirror_bypassed and mirror_effect.mirror_images_remaining > 0:
             n_imgs = mirror_effect.mirror_images_remaining
             pick = int(rng.integers(0, n_imgs + 1))
+            # CRB p. 314: Each image has AC = 10 + size_mod + dex_mod (not full touch_ac with deflection/dodge!)
+            size_mod = SIZE_AC_MOD.get(getattr(target.spec, "size", "Medium"), 0)
+            if getattr(target.spec, "dex_val", None) is not None:
+                dex_mod = (int(target.spec.dex_val) - 10) // 2
+            else:
+                dex_mod = max(0, int(target.spec.ac) - int(target.spec.effective_flat_ac))
+            image_ac = 10 + size_mod + dex_mod
             if pick > 0:
-                # Struck an image! Image AC = 10 + dex_mod + size_mod (~ touch_ac)
-                image_ac = min(target_ac, target.spec.touch_ac)
-                if attack_roll >= image_ac:
+                # Struck an image (or missed within 5 of target AC -> near-miss destroys an image!)
+                popped = (attack_roll >= image_ac) or ((target_ac - attack_roll) <= 5)
+                if popped:
                     mirror_effect.mirror_images_remaining -= 1
                     target.pop_mirror_image()
                     if mirror_effect.mirror_images_remaining <= 0:
@@ -2238,7 +2478,8 @@ class IllusionBoard:
                     "blocked_by": "mirror_image",
                     "source": "Mirror Image",
                     "damage_prevented": float(raw_damage) if attack_roll >= target_ac else 0.0,
-                    "mirror_image_popped": attack_roll >= image_ac,
+                    "mirror_image_popped": popped,
+                    "mirror_image_ac": image_ac,
                     "mirror_images_left": mirror_effect.mirror_images_remaining,
                     "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
                     "true_seeing_pierced": true_seeing_pierced,
@@ -2257,6 +2498,7 @@ class IllusionBoard:
                     "source": "AC",
                     "damage_prevented": 0.0,
                     "mirror_image_popped": popped,
+                    "mirror_image_ac": image_ac,
                     "mirror_images_left": mirror_effect.mirror_images_remaining,
                     "mind_blank_foiled_true_seeing": mind_blank_foiled_ts,
                     "true_seeing_pierced": true_seeing_pierced,
@@ -3370,6 +3612,13 @@ def _cast_shadow_evocation_or_conjuration(
     )
 
     for e in alive_e:
+        # CRB pp. 340-341: Shadow Evocation / Shadow Conjuration are always SR: yes!
+        if e.spec.sr > 0:
+            sr_roll = int(rng.integers(1, 21)) + int(prof.caster_level)
+            if sr_roll < e.spec.sr:
+                metrics["sr_blocks"] = metrics.get("sr_blocks", 0) + 1
+                continue
+
         s = senses_by_uid.get(e.uid, SensoryProfile())
         # True Seeing sees shadow stuff's translucent nature (auto-disbelieved),
         # YET real shadow matter STILL deals `effective_reality` (40% with Solid Shadows)!
@@ -3392,21 +3641,30 @@ def _cast_shadow_evocation_or_conjuration(
             reality_mult = float(sh_res["reality_multiplier"])
 
         metrics["_shadow_reality_mults"].append(reality_mult)
-        # Secondary Reflex half save (CRB p. 341)
+        # Secondary Reflex half save (CRB p. 341 + Evasion + floor() rounding)
         d20_ref = int(rng.integers(1, 21))
-        ref_passed = (d20_ref == 20) or ((d20_ref != 1) and (d20_ref + e.spec.ref >= dc))
-        sec_mult = 0.5 if ref_passed else 1.0
-        dmg = base_dmg * float(rng.uniform(0.85, 1.15)) * reality_mult * sec_mult
-        if dmg_type in e.spec.energy_immune:
-            dmg = 0.0
-        else:
-            eres = dict(e.spec.energy_resist)
-            if dmg_type in eres:
-                dmg = max(0.0, dmg - float(eres[dmg_type]))
-        dealt = max(0, int(round(dmg)))
-        if dealt > 0:
-            e.hp = max(0, e.hp - dealt)
-            total_dealt += dealt
+        ref_mod = e.spec.ref + e.conditions.combat_penalties()["ref"]
+        ref_passed = (d20_ref == 20) or ((d20_ref != 1) and (d20_ref + ref_mod >= dc))
+        sec_mult = apply_reflex_evasion_multiplier(e, ref_passed, half_on_save=True)
+        pre_mit = math.floor(base_dmg * float(rng.uniform(0.85, 1.15)) * reality_mult * sec_mult)
+        if pre_mit <= 0:
+            continue
+        dmg_stats: Dict[str, Any] = {"sneak_hits": 0, "dr_bypasses": 0, "regen_suppressions": 0}
+        dealt = _apply_damage_and_emit(
+            caster,
+            e,
+            float(pre_mit),
+            dmg_type,
+            frozenset(),
+            0.0,
+            round_num,
+            boards,
+            rng,
+            dmg_stats,
+            is_aoe=True,
+            is_spell=True,
+        )
+        total_dealt += dealt
     metrics["shadow_magic_damage"] += total_dealt
     return total_dealt
 
@@ -3749,6 +4007,8 @@ def run_illusion_encounter(
                             dc=prof.illusion_dc(s_lvl),
                             kind="fake_creature",
                             threatening_illusion=True,
+                            threatening_target_uid=tgt.uid,
+                            metamagic_reducer=(1 if (spell_nm == "Silent Image" and prof.has_magical_lineage_silent_image) else 0),
                             fleeting=prof.has_fleeting_spell,
                             extended_illusions_rounds=prof.extended_illusions_rounds,
                             slot_level=prof.effective_slot_level(spell_nm, threatening=True),
@@ -3987,6 +4247,8 @@ def run_illusion_encounter(
                             dc=prof.illusion_dc(s_lvl),
                             kind="fake_creature",
                             threatening_illusion=True,
+                            threatening_target_uid=tgt.uid,
+                            metamagic_reducer=(1 if (spell_nm == "Silent Image" and prof.has_magical_lineage_silent_image) else 0),
                             fleeting=prof.has_fleeting_spell,
                             extended_illusions_rounds=prof.extended_illusions_rounds,
                             slot_level=prof.effective_slot_level(spell_nm, threatening=True),
@@ -4130,7 +4392,7 @@ def run_illusion_encounter(
 
         if can_melee_reach(ally, tgt, bmap):
             is_flank, flank_id = illusion_board.is_flanking_with_illusions(
-                ally, tgt, units, bmap, target_senses=senses_by_uid.get(tgt.uid)
+                ally, tgt, units, bmap, target_senses=senses_by_uid.get(tgt.uid), rng=rng
             )
             if ally.action_budget.can_spend_full_round() and len(ally.spec.melee_full) > 1:
                 ally.action_budget.spend_full_round()
