@@ -9621,10 +9621,16 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     for pname in frec.get("prerequisite_feats") or []:
                         alts = [a.strip() for a in re.split(r"\s*\|\s*|\s+or\s+", pname, flags=re.I) if a.strip()]
                         matched_pid: Optional[str] = None
+                        auto_satisfied = False
                         for alt in alts:
                             alt_clean = re.sub(r"\s*\([^)]+\)\s*$", "", alt).strip()
                             alt_slug = _slug(alt_clean)
                             prec = catalog.resolve_feat_eitr(alt_clean)
+                            auto_pid = prec["id"] if prec else f"feat:{alt_slug}"
+                            auto_lvl = _auto_granted_feat_min_level(auto_pid, alt)
+                            if auto_lvl is not None and auto_lvl <= lv:
+                                auto_satisfied = True
+                                break
                             cand_keys = list(feat_keys_by_base_id.get(prec["id"], [])) if prec else []
                             for afid in EITR_PREREQ_ALIAS_MAP.get(alt_slug, ()):
                                 cand_keys.extend(feat_keys_by_base_id.get(afid, []))
@@ -9638,13 +9644,21 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                                 break
                             if alt_slug in ("power_attack", "deadly_aim", "combat_expertise"):
                                 eff_req_bab = max(eff_req_bab, 1)
-                        if matched_pid is not None and matched_pid not in prereq_ids:
+                        if (not auto_satisfied) and matched_pid is not None and matched_pid not in prereq_ids:
                             prereq_ids.append(matched_pid)
                 else:
                     for pname in frec.get("prerequisite_feats") or []:
                         prec = catalog.resolve_feat(pname)
-                        if prec and prec["id"] in feat_lvl_vars:
-                            prereq_ids.append(prec["id"])
+                        if not prec:
+                            continue
+                        pid = prec["id"]
+                        # Wave-D Crack 1: Strip any prerequisite feat satisfied by class/archetype auto-grant
+                        # at or before takenLevel so Lean 4 does not reject a redundant explicit feat scheduled later.
+                        auto_lvl = _auto_granted_feat_min_level(pid, pname)
+                        if auto_lvl is not None and auto_lvl <= lv:
+                            continue
+                        if pid in feat_lvl_vars and pid not in prereq_ids:
+                            prereq_ids.append(pid)
                 req_abs: List[Tuple[str, int]] = []
                 for ab_r, val_r in (frec.get("abilities") or {}).items():
                     ab_out = ab_r

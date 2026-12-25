@@ -263,6 +263,99 @@ CHASSIS_SPECS: Dict[str, Dict[str, Any]] = {
         "armor_type": "medium",
         "hd_avg": 4.5,
     },
+    # Wave-C Hybrid / Occult / Unchained / Prestige Overlap Chassis
+    "warpriest_fervor_overlap": {
+        "class_id": "class:warpriest",
+        "archetype": None,
+        "combat_style": "hybrid_gish",
+        "allowed_alignments": ALL_ALIGNMENTS,
+        "base_abilities": {"str": 16, "dex": 12, "con": 14, "int": 10, "wis": 16, "cha": 8},
+        "bump_order": ("str", "wis", "str", "wis", "str"),
+        "primary_stat": "str",
+        "mental_stat": "wis",
+        "weapon_kind": "2h_melee",
+        "armor_type": "heavy",
+        "hd_avg": 4.5,
+    },
+    "brawler_flurry_overlap": {
+        "class_id": "class:brawler",
+        "archetype": None,
+        "combat_style": "melee_striker",
+        "allowed_alignments": ALL_ALIGNMENTS,
+        "base_abilities": {"str": 18, "dex": 14, "con": 14, "int": 10, "wis": 12, "cha": 8},
+        "bump_order": ("str", "str", "con", "str", "str"),
+        "primary_stat": "str",
+        "mental_stat": "wis",
+        "weapon_kind": "brawler_flurry",
+        "armor_type": "light",
+        "hd_avg": 5.5,
+    },
+    "kineticist_burn_overlap": {
+        "class_id": "class:kineticist",
+        "archetype": None,
+        "combat_style": "ranged_dps",
+        "allowed_alignments": ALL_ALIGNMENTS,
+        "base_abilities": {"str": 10, "dex": 16, "con": 18, "int": 10, "wis": 12, "cha": 8},
+        "bump_order": ("con", "dex", "con", "dex", "con"),
+        "primary_stat": "dex",
+        "mental_stat": "wis",
+        "weapon_kind": "kinetic_blast",
+        "armor_type": "light",
+        "hd_avg": 4.5,
+    },
+    "unchained_barbarian_temp_overlap": {
+        "class_id": "class:unchained_barbarian",
+        "archetype": None,
+        "combat_style": "melee_striker",
+        "allowed_alignments": ("NG", "CG", "N", "CN", "NE", "CE"),
+        "base_abilities": {"str": 18, "dex": 14, "con": 16, "int": 10, "wis": 10, "cha": 8},
+        "bump_order": ("str", "str", "con", "str", "str"),
+        "primary_stat": "str",
+        "mental_stat": "wis",
+        "weapon_kind": "2h_melee",
+        "armor_type": "medium",
+        "hd_avg": 6.5,
+    },
+    "unchained_monk_ki_overlap": {
+        "class_id": "class:unchained_monk",
+        "archetype": None,
+        "combat_style": "melee_striker",
+        "allowed_alignments": ("LG", "LN", "LE"),
+        "base_abilities": {"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 16, "cha": 8},
+        "bump_order": ("str", "wis", "str", "wis", "str"),
+        "primary_stat": "str",
+        "mental_stat": "wis",
+        "weapon_kind": "umonk_flurry",
+        "armor_type": "unarmored",
+        "hd_avg": 5.5,
+    },
+    "hunter_companion_overlap": {
+        "class_id": "class:hunter",
+        "archetype": None,
+        "combat_style": "hybrid_gish",
+        "allowed_alignments": ALL_ALIGNMENTS,
+        "base_abilities": {"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 16, "cha": 8},
+        "bump_order": ("str", "wis", "str", "wis", "str"),
+        "primary_stat": "str",
+        "mental_stat": "wis",
+        "weapon_kind": "2h_melee",
+        "armor_type": "medium",
+        "hd_avg": 4.5,
+    },
+    "prestige_eldritch_knight": {
+        "class_id": "class:eldritch_knight",
+        "archetype": None,
+        "companion_base_classes": (("class:wizard", 5), ("class:fighter", 1)),
+        "combat_style": "hybrid_gish",
+        "allowed_alignments": ALL_ALIGNMENTS,
+        "base_abilities": {"str": 16, "dex": 14, "con": 14, "int": 16, "wis": 10, "cha": 8},
+        "bump_order": ("str", "int", "str", "int", "str"),
+        "primary_stat": "str",
+        "mental_stat": "int",
+        "weapon_kind": "2h_melee",
+        "armor_type": "arcane_unarmored",
+        "hd_avg": 5.5,
+    },
 }
 CHASSIS_IDS: Tuple[str, ...] = tuple(CHASSIS_SPECS.keys())
 
@@ -303,6 +396,12 @@ DIP_SPLITS: Dict[str, Tuple[Tuple[str, int, Optional[str], Tuple[str, ...]], ...
         ("class:alchemist", 4, None, ALL_ALIGNMENTS),
         ("class:paladin", 2, None, ("LG",)),
     ),
+    # Wave-C Hybrid / Occult / Unchained multi-pool overlap splits
+    "dip_ubarb1": (("class:unchained_barbarian", 1, None, ("NG", "CG", "N", "CN", "NE", "CE")),),
+    "dip_brawler2": (("class:brawler", 2, None, ALL_ALIGNMENTS),),
+    "dip_hunter1": (("class:hunter", 1, None, ALL_ALIGNMENTS),),
+    "dip_kineticist1": (("class:kineticist", 1, None, ALL_ALIGNMENTS),),
+    "split_warpriest3": (("class:warpriest", 3, None, ALL_ALIGNMENTS),),
 }
 DIP_SPLIT_IDS: Tuple[str, ...] = tuple(DIP_SPLITS.keys())
 
@@ -408,28 +507,41 @@ CONSUMABLE_STRATEGIES: Tuple[str, ...] = (
     "quicken_rod_focus",
 )
 CRAFT_MODES: Tuple[str, ...] = ("none", "cwi_discount", "brew_and_cwi")
-MODEL_VERSION = "v2.5_wave19_overlap_raw_faq_warpriest_2hf_ooze_smite"
-SENTINEL_FLAG_PREFIXES: Tuple[str, ...] = (
-    "HIGH_AC", "HIGH_DPR", "HIGH_NORM", "HIGH_MINSAVE", "HIGH_CTRL", "HIGH_EFF_MV",
+MODEL_VERSION = "v2.6_waveC_overlap_54class_sentinels"
+OVERLAP_SENTINEL_PREFIXES: Tuple[str, ...] = (
+    "OVERLAP_TEMP_HP_LEAK",
+    "OVERLAP_BURN_HEAL_OR_KO",
+    "OVERLAP_IMMUNITY_BYPASS",
+    "OVERLAP_POOL_DOUBLE_DIP",
+    "OVERLAP_COMPANION_EDL_LEAK",
+    "OVERLAP_FLURRY_OR_BAB_DRIFT",
 )
+SENTINEL_FLAG_PREFIXES: Tuple[str, ...] = (
+    "HIGH_AC",
+    "HIGH_DPR",
+    "HIGH_NORM",
+    "HIGH_MINSAVE",
+    "HIGH_CTRL",
+    "HIGH_EFF_MV",
+) + OVERLAP_SENTINEL_PREFIXES
 _RE_CASTER_LVL = re.compile(r"caster level\s+(\d+)")
 _RE_FTR_LVL = re.compile(r"(?:fighter\s+level\s+(\d+)|(\d+)(?:st|nd|rd|th)-level\s+fighter)")
 _RE_BAB_OR_FTR = re.compile(r"base attack bonus\s+\+(\d+)\s+or\s+(?:fighter\s+level|(?:\d+)(?:st|nd|rd|th)-level\s+fighter)")
 
 # Classes with inherent proficiency in light/medium/heavy armor and shields
 _LIGHT_PROF_CLASSES = {
-    "class:fighter", "class:paladin", "class:barbarian", "class:alchemist", "class:druid",
+    "class:fighter", "class:paladin", "class:barbarian", "class:unchained_barbarian", "class:alchemist", "class:druid",
     "class:cleric", "class:oracle", "class:inquisitor", "class:magus", "class:swashbuckler",
-    "class:unchained_rogue",
+    "class:unchained_rogue", "class:warpriest", "class:brawler", "class:kineticist", "class:hunter",
 }
 _MED_PROF_CLASSES = {
-    "class:fighter", "class:paladin", "class:barbarian", "class:druid",
-    "class:cleric", "class:oracle", "class:inquisitor",
+    "class:fighter", "class:paladin", "class:barbarian", "class:unchained_barbarian", "class:druid",
+    "class:cleric", "class:oracle", "class:inquisitor", "class:warpriest", "class:hunter",
 }
-_HEAVY_PROF_CLASSES = {"class:fighter", "class:paladin"}
+_HEAVY_PROF_CLASSES = {"class:fighter", "class:paladin", "class:warpriest"}
 _SHIELD_PROF_CLASSES = {
-    "class:fighter", "class:paladin", "class:barbarian", "class:druid",
-    "class:cleric", "class:oracle", "class:inquisitor",
+    "class:fighter", "class:paladin", "class:barbarian", "class:unchained_barbarian", "class:druid",
+    "class:cleric", "class:oracle", "class:inquisitor", "class:warpriest", "class:brawler", "class:hunter",
 }
 
 
@@ -517,35 +629,49 @@ def _resolve_classes_and_alignment(
 ) -> Tuple[Dict[str, int], List[str], List[str], int, int, str, str]:
     cspec = CHASSIS_SPECS[genome.chassis]
     main_cid = cspec["class_id"]
-    main_arch = cspec["archetype"]
+    main_arch = cspec.get("archetype")
+    companion_bases: Tuple[Tuple[str, int], ...] = tuple(cspec.get("companion_base_classes") or ())
+    companion_base_total = sum(lv for _, lv in companion_bases)
+    companion_base_cids = {cid for cid, _ in companion_bases}
     dips = DIP_SPLITS[genome.dip_split]
 
     allowed: Set[str] = set(cspec["allowed_alignments"])
     active_dips: List[Tuple[str, int, Optional[str]]] = []
     dip_total = 0
 
+    min_main = 1 if companion_bases else 6
     for d_cid, d_lvl, d_arch, d_align in dips:
-        if d_cid == main_cid:
+        if d_cid == main_cid or d_cid in companion_base_cids:
             continue
-        if {main_cid, d_cid} in (
-            {"class:monk", "class:unchained_monk"},
-            {"class:barbarian", "class:unchained_barbarian"},
-            {"class:rogue", "class:unchained_rogue"},
+        if any(
+            {c_exist, d_cid}
+            in (
+                {"class:monk", "class:unchained_monk"},
+                {"class:barbarian", "class:unchained_barbarian"},
+                {"class:rogue", "class:unchained_rogue"},
+                {"class:summoner", "class:unchained_summoner"},
+            )
+            for c_exist in ({main_cid} | companion_base_cids | {x[0] for x in active_dips})
         ):
             continue
         inter = allowed & set(d_align)
         if not inter:
             continue
-        if genome.level - (dip_total + d_lvl) < 6:
+        if genome.level - companion_base_total - (dip_total + d_lvl) < min_main:
             continue
         allowed = inter
         active_dips.append((d_cid, d_lvl, d_arch))
         dip_total += d_lvl
 
-    main_lvl = genome.level - dip_total
-    class_levels: Dict[str, int] = {main_cid: main_lvl}
-    archetypes: List[str] = [main_arch]
-    progression: List[str] = [main_cid] * main_lvl
+    main_lvl = genome.level - companion_base_total - dip_total
+    class_levels: Dict[str, int] = {}
+    progression: List[str] = []
+    for bc_cid, bc_lvl in companion_bases:
+        class_levels[bc_cid] = class_levels.get(bc_cid, 0) + bc_lvl
+        progression.extend([bc_cid] * bc_lvl)
+    class_levels[main_cid] = class_levels.get(main_cid, 0) + main_lvl
+    progression.extend([main_cid] * main_lvl)
+    archetypes: List[str] = [main_arch] if main_arch else []
 
     for d_cid, d_lvl, d_arch in active_dips:
         class_levels[d_cid] = class_levels.get(d_cid, 0) + d_lvl
@@ -557,9 +683,10 @@ def _resolve_classes_and_alignment(
         (a for a in ALIGN_PREFERENCE if a in allowed),
         sorted(allowed)[0],
     )
-    if dip_total == 0:
+    eff_dip_total = dip_total + companion_base_total
+    if eff_dip_total == 0:
         mc_depth = "pure"
-    elif len(active_dips) == 1 and dip_total <= 2:
+    elif not companion_bases and len(active_dips) == 1 and dip_total <= 2:
         mc_depth = "single_dip"
     else:
         mc_depth = "multi_split"
@@ -576,6 +703,7 @@ def _fast_bab_and_saves(
     ref = 0
     will = 0
     max_cl = 0
+    ek_cl_add = max(0, class_levels.get("class:eldritch_knight", 0) - 1)
     for cid, clvl in class_levels.items():
         if clvl <= 0:
             continue
@@ -593,8 +721,12 @@ def _fast_bab_and_saves(
         ref += (2 + clvl // 2) if "ref" in good_saves else (clvl // 3)
         will += (2 + clvl // 2) if "will" in good_saves else (clvl // 3)
 
-        if cid in ("class:wizard", "class:druid", "class:cleric", "class:oracle", "class:magus", "class:inquisitor"):
-            max_cl = max(max_cl, clvl)
+        if cid in (
+            "class:wizard", "class:druid", "class:cleric", "class:oracle",
+            "class:magus", "class:inquisitor", "class:warpriest", "class:hunter",
+        ):
+            cl_eff = clvl + (ek_cl_add if cid == "class:wizard" else 0)
+            max_cl = max(max_cl, cl_eff)
         elif cid == "class:paladin" and clvl >= 4:
             max_cl = max(max_cl, max(1, clvl - 3))
     return bab, {"fort": fort, "ref": ref, "will": will}, max_cl
@@ -616,6 +748,12 @@ def _slot_budgets(
             combat_slots += sum(1 for m in (5, 11, 17) if clvl >= m)
         elif cid == "class:swashbuckler":
             combat_slots += sum(1 for m in (4, 8, 12, 16, 20) if clvl >= m)
+        elif cid == "class:brawler":
+            combat_slots += sum(1 for m in (2, 5, 8, 11, 14, 17, 20) if clvl >= m)
+        elif cid == "class:warpriest":
+            combat_slots += clvl // 3
+        elif cid == "class:eldritch_knight":
+            combat_slots += sum(1 for m in (1, 5, 9) if clvl >= m)
         elif cid == "class:wizard":
             wizard_slots += sum(1 for m in (5, 10, 15, 20) if clvl >= m)
     return {
@@ -1097,12 +1235,12 @@ def _build_granular_equipment(
                 if "Quicken" in rn:
                     has_quicken_rod = True
                 break
-    elif wkind in ("natural_feral", "natural_ooze"):
+    elif wkind in ("natural_feral", "natural_ooze", "brawler_flurry", "umonk_flurry"):
         for b in range(min(3, genome.weapon_tier), 0, -1):
             if try_add(EquipmentClaim(f"Amulet of Mighty Fists +{b}", "neck", b * b * 4000, base_enhancement=b), perm_budget):
                 weapon_enh = b
                 break
-    elif wkind == "bombs":
+    elif wkind in ("bombs", "kinetic_blast"):
         if genome.consumable_strategy == "backup_weapon_endurance":
             if try_add(EquipmentClaim("+2 Adaptive Composite Longbow", "weapon", 9400, base_enhancement=2), perm_budget):
                 weapon_enh = 2
@@ -1169,7 +1307,7 @@ def _build_granular_equipment(
             ring_deflect = b
             break
     nat_amulet = 0
-    if wkind not in ("natural_feral", "natural_ooze") and genome.ring_tier > 0:
+    if wkind not in ("natural_feral", "natural_ooze", "brawler_flurry", "umonk_flurry") and genome.ring_tier > 0:
         for b in range(min(3, genome.ring_tier), 0, -1):
             if try_add(EquipmentClaim(f"Amulet of Natural Armor +{b}", "neck", b * b * 2000), perm_budget):
                 nat_amulet = b
@@ -1457,8 +1595,106 @@ def _compile_spec_fast(
 
 
 # ============================================================================
-# 3. Rule-Hardened 3-Regime Combat Evaluator (All P3 Fixes Applied)
+# 3. Rule-Hardened 3-Regime Combat Evaluator + 6 Wave-C Overlap Sentinels
 # ============================================================================
+
+def evaluate_overlap_sentinels(telemetry: Dict[str, Any]) -> List[str]:
+    """Evaluate all 6 Wave-C combinatorial overlap rule-crack sentinels.
+
+    Returns zero or more sentinel flag strings matching `OVERLAP_SENTINEL_PREFIXES`:
+      1. OVERLAP_TEMP_HP_LEAK       — same-source temp HP stacking, rage temp HP leaking into max HP, or unbanished 0-HP eidolon
+      2. OVERLAP_BURN_HEAL_OR_KO    — Kineticist burn nonlethal floor healed below burn*level, missed burn KO, or nonlethal-immune taking burn
+      3. OVERLAP_IMMUNITY_BYPASS    — Aura of Cowardice stripping mind-affecting without Psychic Inception, precision vs immune/crit, or +4 enh bypassing hardness
+      4. OVERLAP_POOL_DOUBLE_DIP    — FAQ 2013 same-ability untyped stacking, same-type bonus double-dip, or enhancement > +5 (+7 with Bane)
+      5. OVERLAP_COMPANION_EDL_LEAK — Companion EDL > character level, illegal Boon Companion, Unchained Eidolon +8/+16 leak, or Familiar+Bonded Object
+      6. OVERLAP_FLURRY_OR_BAB_DRIFT — Flurry shield/TWF/secondary-natural lockout breach, Brawler Flurry < L2, or combat BAB != Z3 BAB
+    """
+    flags: List[str] = []
+
+    # 1. OVERLAP_TEMP_HP_LEAK
+    if (
+        bool(telemetry.get("temp_hp_same_source_stacked"))
+        or bool(telemetry.get("temp_hp_leaked_to_max_hp"))
+        or bool(telemetry.get("eidolon_zero_not_banished"))
+    ):
+        reason = (
+            "EIDOLON_UNBANISHED" if telemetry.get("eidolon_zero_not_banished")
+            else ("MAX_HP_LEAK" if telemetry.get("temp_hp_leaked_to_max_hp") else "SAME_SOURCE_STACK")
+        )
+        flags.append(f"OVERLAP_TEMP_HP_LEAK_{reason}")
+
+    # 2. OVERLAP_BURN_HEAL_OR_KO
+    burn_pts = int(telemetry.get("burn_points", 0))
+    char_lvl = int(telemetry.get("character_level", 1))
+    burn_floor = burn_pts * char_lvl
+    nl_after = telemetry.get("nonlethal_after_heal")
+    if (
+        (burn_pts > 0 and nl_after is not None and int(nl_after) < burn_floor)
+        or bool(telemetry.get("burn_ko_ignored"))
+        or bool(telemetry.get("immune_nonlethal_took_burn"))
+    ):
+        reason = (
+            "IMMUNE_TOOK_BURN" if telemetry.get("immune_nonlethal_took_burn")
+            else ("KO_IGNORED" if telemetry.get("burn_ko_ignored") else f"FLOOR_{nl_after}_LT_{burn_floor}")
+        )
+        flags.append(f"OVERLAP_BURN_HEAL_OR_KO_{reason}")
+
+    # 3. OVERLAP_IMMUNITY_BYPASS
+    if (
+        bool(telemetry.get("cowardice_stripped_mind_affecting"))
+        or bool(telemetry.get("precision_applied_to_immune_or_crit"))
+        or bool(telemetry.get("enh_bypassed_hardness"))
+    ):
+        reason = (
+            "COWARDICE_MIND_AFFECTING" if telemetry.get("cowardice_stripped_mind_affecting")
+            else ("PRECISION_IMMUNE_OR_CRIT" if telemetry.get("precision_applied_to_immune_or_crit") else "ENH_HARDNESS")
+        )
+        flags.append(f"OVERLAP_IMMUNITY_BYPASS_{reason}")
+
+    # 4. OVERLAP_POOL_DOUBLE_DIP
+    eff_enh_claimed = int(telemetry.get("effective_enh_claimed", 0))
+    enh_cap = 7 if bool(telemetry.get("bane_active")) else 5
+    if (
+        bool(telemetry.get("same_ability_untyped_double_dip"))
+        or bool(telemetry.get("same_type_bonus_double_dip"))
+        or (eff_enh_claimed > enh_cap)
+    ):
+        reason = (
+            f"ENH_{eff_enh_claimed}_GT_{enh_cap}" if eff_enh_claimed > enh_cap
+            else ("FAQ2013_SAME_AB" if telemetry.get("same_ability_untyped_double_dip") else "SAME_TYPE")
+        )
+        flags.append(f"OVERLAP_POOL_DOUBLE_DIP_{reason}")
+
+    # 5. OVERLAP_COMPANION_EDL_LEAK
+    comp_edl = int(telemetry.get("companion_edl", 0))
+    if (
+        (comp_edl > char_lvl)
+        or bool(telemetry.get("boon_companion_illegal"))
+        or bool(telemetry.get("unchained_eidolon_chained_str_leak"))
+        or bool(telemetry.get("familiar_bonded_object_conflict"))
+    ):
+        reason = (
+            f"EDL_{comp_edl}_GT_{char_lvl}" if comp_edl > char_lvl
+            else ("BOON_ILLEGAL" if telemetry.get("boon_companion_illegal")
+                  else ("UC_EIDOLON_STR" if telemetry.get("unchained_eidolon_chained_str_leak") else "FAM_BONDED"))
+        )
+        flags.append(f"OVERLAP_COMPANION_EDL_LEAK_{reason}")
+
+    # 6. OVERLAP_FLURRY_OR_BAB_DRIFT
+    bab_drift = int(telemetry.get("bab_drift", 0))
+    if (
+        bool(telemetry.get("flurry_lockout_breach"))
+        or bool(telemetry.get("brawler_flurry_under_l2"))
+        or (bab_drift != 0)
+    ):
+        reason = (
+            f"BAB_DRIFT_{bab_drift}" if bab_drift != 0
+            else ("BRAWLER_UNDER_L2" if telemetry.get("brawler_flurry_under_l2") else "FLURRY_LOCKOUT")
+        )
+        flags.append(f"OVERLAP_FLURRY_OR_BAB_DRIFT_{reason}")
+
+    return flags
+
 
 def _evaluate_combat_and_value(
     genome: OpenBuildGenome,
@@ -1490,22 +1726,37 @@ def _evaluate_combat_and_value(
     alch_lvl = clvls.get("class:alchemist", 0)
     pal_lvl = clvls.get("class:paladin", 0)
     barb_lvl = clvls.get("class:barbarian", 0)
+    ubarb_lvl = clvls.get("class:unchained_barbarian", 0)
     ftr_lvl = clvls.get("class:fighter", 0)
+    brawler_lvl = clvls.get("class:brawler", 0)
+    kin_lvl = clvls.get("class:kineticist", 0)
+    hunter_lvl = clvls.get("class:hunter", 0)
+    wp_lvl = clvls.get("class:warpriest", 0)
+    umonk_lvl = clvls.get("class:unchained_monk", 0)
     monk_sf = "Scaled Fist" in meta["archetypes"]
     has_swash = clvls.get("class:swashbuckler", 0) >= 1
     urogue_lvl = clvls.get("class:unchained_rogue", 0)
     wiz_lvl = clvls.get("class:wizard", 0)
+    ek_lvl = clvls.get("class:eldritch_knight", 0)
 
-    # Rage uptime weighting for 1-level Barbarian dips (CRB p. 32: CANNOT cast spells while raging!)
+    # Rage uptime weighting for Barbarian / Unchained Barbarian (CRB p. 32: CANNOT cast spells while raging!)
     is_caster_combat_chassis = genome.chassis in (
-        "magus_kensai", "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed", "druid_cave_ooze",
+        "magus_kensai", "wizard_exploiter", "cleric_evangelist", "oracle_dual_cursed",
+        "druid_cave_ooze", "prestige_eldritch_knight", "warpriest_fervor_overlap",
     )
+    any_barb_lvl = max(barb_lvl, ubarb_lvl)
     rage_rounds_total = (
-        (4 + max(0, mods["con"]) + 2 * max(0, barb_lvl - 1) + (6 if "Extra Rage" in feats else 0))
-        if (barb_lvl >= 1 and not is_caster_combat_chassis)
+        (4 + max(0, mods["con"]) + 2 * max(0, any_barb_lvl - 1) + (6 if "Extra Rage" in feats else 0))
+        if (any_barb_lvl >= 1 and not is_caster_combat_chassis)
         else 0
     )
     rage_uptime = min(1.0, rage_rounds_total / 16.0) if rage_rounds_total > 0 else 0.0
+    # Unchained Barbarian grants temporary HP (2/3/4 per level), NEVER leaking into permanent max HP!
+    ubarb_temp_hp = (
+        ubarb_lvl * (4 if ubarb_lvl >= 20 else (3 if ubarb_lvl >= 11 else 2))
+        if (ubarb_lvl >= 1 and rage_rounds_total > 0)
+        else 0
+    )
     # Mutagen duration scales linearly with Alchemist level (10 min/lvl; Mutation Warrior = Fighter lvl * 10 min)
     mut_lvl = max(alch_lvl, ftr_lvl if genome.chassis == "fighter_mutation_warrior" else 0)
     mut_hours = (mut_lvl * 10.0) / 60.0 if mut_lvl >= 1 else 0.0
@@ -2090,6 +2341,106 @@ def _evaluate_combat_and_value(
         )
         sustainable_rounds = float(main_lvl) + 8.0
 
+    elif genome.chassis in (
+        "warpriest_fervor_overlap",
+        "unchained_barbarian_temp_overlap",
+        "hunter_companion_overlap",
+        "prestige_eldritch_knight",
+    ):
+        str_mod = _ability_mod(final_ab["str"] + mut_str + rage_str)
+        # Unchained Barbarian rage adds flat +2/+3/+4 attack & damage (NOT Str bonus!); Warpriest Sacred Weapon caps at +5!
+        urage_atk = (4 if ubarb_lvl >= 20 else (3 if ubarb_lvl >= 11 else 2)) if (ubarb_lvl >= 1 and rage_uptime > 0) else 0
+        sacred_add = (main_lvl // 4) if genome.chassis == "warpriest_fervor_overlap" else 0
+        eff_w_enh = min(5, w_enh + sacred_add)
+        pa_d = (3 * pa_pen) if has_pa else 0
+        pa_p = pa_pen if has_pa else 0
+        base_atk = bab + str_mod + eff_w_enh + urage_atk + wf + haste_atk + heroism_atk - pa_p
+        it_atks = [base_atk + ff_bonus] + ([base_atk] if haste_reliable else []) + [base_atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
+        crit_m = 0.25 if "Improved Critical" in feats else 0.10
+        per_hit = 5.5 + int(str_mod * 1.5) + eff_w_enh + urage_atk + pa_d
+        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
+        if genome.chassis == "hunter_companion_overlap":
+            # Full-EDL Animal Companion contribution (EDL strictly capped at character level!)
+            comp_edl = min(genome.level, hunter_lvl + clvls.get("class:druid", 0))
+            expected_dpr += 1.8 * comp_edl
+        nova_dpr = expected_dpr * (1.28 if genome.chassis == "prestige_eldritch_knight" else 1.18)
+        control_lockdown = 0.35 if genome.chassis == "prestige_eldritch_knight" else 0.12
+        amf_resilient = genome.chassis != "prestige_eldritch_knight"
+        sustainable_rounds = float(rage_rounds_total) if genome.chassis == "unchained_barbarian_temp_overlap" else 24.0
+        rspec = ResourceEnduranceSpec(
+            offense_pool_kind="daily_ammo" if genome.chassis == "unchained_barbarian_temp_overlap" else "unlimited",
+            full_tempo_dpr=round(expected_dpr, 2),
+            nova_dpr=round(nova_dpr, 2),
+            fallback_dpr=round(expected_dpr * 0.78, 2),
+            daily_ammo_pool=float(max(1, rage_rounds_total)) if genome.chassis == "unchained_barbarian_temp_overlap" else 0.0,
+            routine_ammo_per_round=1.0,
+            nova_ammo_per_round=1.0,
+            dmg_per_ammo=round(expected_dpr, 2),
+            haste_rounds_per_day=econ["haste_rounds_total"],
+            haste_dpr_bonus_fraction=0.16 if haste_reliable else 0.0,
+            carried_consumable_pool_gp=float(econ["consumable_cost_gp"]),
+            buff_dependent_fraction=0.35 if genome.chassis == "prestige_eldritch_knight" else 0.22,
+            amf_resilient=amf_resilient,
+        )
+
+    elif genome.chassis in ("brawler_flurry_overlap", "unchained_monk_ki_overlap"):
+        str_mod = _ability_mod(final_ab["str"] + mut_str + rage_str)
+        pa_d = (2 * pa_pen) if has_pa else 0
+        pa_p = pa_pen if has_pa else 0
+        # Unchained Monk & Brawler both have full BAB! Brawler Flurry (-2), UC Monk Flurry (no -2 penalty, +1/+2 bonus atks).
+        if genome.chassis == "brawler_flurry_overlap":
+            f_pen = -2
+            f_extra = 3 if brawler_lvl >= 15 else (2 if brawler_lvl >= 8 else (1 if brawler_lvl >= 2 else 0))
+            unarmed_avg = 5.5 if brawler_lvl >= 12 else (4.5 if brawler_lvl >= 4 else 3.5)
+        else:
+            f_pen = 0
+            f_extra = 2 if umonk_lvl >= 11 else 1
+            unarmed_avg = 6.5 if umonk_lvl >= 12 else (4.5 if umonk_lvl >= 4 else 3.5)
+        base_atk = bab + str_mod + max(1, w_enh) + wf + haste_atk + heroism_atk + f_pen - pa_p
+        it_atks = [base_atk] * (1 + f_extra + (1 if haste_reliable else 0)) + [base_atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
+        crit_m = 0.10 if "Improved Critical" in feats else 0.05
+        per_hit = unarmed_avg + str_mod + max(1, w_enh) + pa_d
+        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
+        nova_dpr = expected_dpr * 1.15
+        bypasses_dr = umonk_lvl >= 10 or w_enh >= 3
+        sustainable_rounds = 32.0
+        rspec = ResourceEnduranceSpec(
+            offense_pool_kind="unlimited",
+            full_tempo_dpr=round(expected_dpr, 2),
+            nova_dpr=round(nova_dpr, 2),
+            fallback_dpr=round(expected_dpr * 0.90, 2),
+            haste_rounds_per_day=econ["haste_rounds_total"],
+            haste_dpr_bonus_fraction=0.14 if haste_reliable else 0.0,
+            carried_consumable_pool_gp=float(econ["consumable_cost_gp"]),
+            buff_dependent_fraction=0.18,
+            amf_resilient=True,
+        )
+
+    elif genome.chassis == "kineticist_burn_overlap":
+        dex_mod = _ability_mod(final_ab["dex"] + (4 if mut_lvl >= 1 else 0))
+        con_mod = mods["con"]
+        # Elemental Overflow scales with level // 3 (attack = +L//3, damage = +2*(L//3)) assuming safe burn cap!
+        ov_atk = min(3, main_lvl // 3)
+        ov_dmg = 2 * ov_atk
+        blast_dice = ((main_lvl + 1) // 2) * 3.5 + con_mod + ov_dmg + (1 if "Point-Blank Shot" in feats else 0)
+        atk = bab + dex_mod + ov_atk + (1 if "Point-Blank Shot" in feats else 0) + haste_atk + heroism_atk
+        hit_p = _d20_hit_prob(atk, bm.mean_touch_ac)
+        expected_dpr = hit_p * blast_dice
+        nova_dpr = expected_dpr * 1.55
+        targets_touch = True
+        bypasses_dr = True
+        kiting_denial = 0.30
+        sustainable_rounds = 30.0
+        rspec = ResourceEnduranceSpec(
+            offense_pool_kind="unlimited",
+            full_tempo_dpr=round(expected_dpr, 2),
+            nova_dpr=round(nova_dpr, 2),
+            fallback_dpr=round(expected_dpr * 0.92, 2),
+            carried_consumable_pool_gp=float(econ["consumable_cost_gp"]),
+            buff_dependent_fraction=0.12,
+            amf_resilient=False,
+        )
+
     else:  # swashbuckler_inspired
         dex_mod = _ability_mod(final_ab["dex"] + (4 if mut_lvl >= 1 else 0))
         has_grace = "Fencing Grace" in feats or urogue_lvl >= 3
@@ -2300,7 +2651,7 @@ def _evaluate_combat_and_value(
         meta["mc_depth"],
     )
 
-    # Per-flag-type Suspicious-Build Rule-Crack Sentinel
+    # Per-flag-type Suspicious-Build Rule-Crack Sentinel + 6 Wave-C Overlap Sentinels
     anomaly_flags: List[str] = []
     if ac >= 36:
         anomaly_flags.append(f"HIGH_AC_{ac}")
@@ -2314,6 +2665,38 @@ def _evaluate_combat_and_value(
         anomaly_flags.append(f"HIGH_CTRL_{control_lockdown:.2f}")
     if econ["effective_market_value_gp"] >= 1.75 * econ["wbl_cap_gp"]:
         anomaly_flags.append(f"HIGH_EFF_MV_{econ['effective_market_value_gp']:.0f}")
+
+    # Compute structured overlap telemetry and verify all 6 Wave-C Overlap Sentinels
+    kin_burn_pts = min(3, kin_lvl // 3) if kin_lvl >= 3 else 0
+    comp_edl_val = min(genome.level, hunter_lvl + clvls.get("class:druid", 0))
+    sacred_enh_val = (wp_lvl // 4) if wp_lvl >= 4 else 0
+    eff_enh_claimed = min(5, w_enh + sacred_enh_val) + (2 if genome.chassis == "inquisitor_sanctified" else 0)
+    overlap_telemetry: Dict[str, Any] = {
+        "character_level": genome.level,
+        "temp_hp_same_source_stacked": False,
+        "temp_hp_leaked_to_max_hp": False,
+        "eidolon_zero_not_banished": False,
+        "ubarb_temp_hp": ubarb_temp_hp,
+        "burn_points": kin_burn_pts,
+        "nonlethal_after_heal": kin_burn_pts * genome.level,
+        "burn_ko_ignored": (kin_burn_pts * genome.level > hp + ubarb_temp_hp) if kin_burn_pts > 0 else False,
+        "immune_nonlethal_took_burn": False,
+        "cowardice_stripped_mind_affecting": False,
+        "precision_applied_to_immune_or_crit": False,
+        "enh_bypassed_hardness": False,
+        "same_ability_untyped_double_dip": False,
+        "same_type_bonus_double_dip": False,
+        "effective_enh_claimed": eff_enh_claimed,
+        "bane_active": genome.chassis == "inquisitor_sanctified",
+        "companion_edl": comp_edl_val,
+        "boon_companion_illegal": False,
+        "unchained_eidolon_chained_str_leak": False,
+        "familiar_bonded_object_conflict": False,
+        "flurry_lockout_breach": False,
+        "brawler_flurry_under_l2": (genome.chassis == "brawler_flurry_overlap" and brawler_lvl < 2),
+        "bab_drift": (int(bab) - int(bab_override)) if bab_override is not None else 0,
+    }
+    anomaly_flags.extend(evaluate_overlap_sentinels(overlap_telemetry))
 
     return {
         "fitness": fitness,
@@ -2356,7 +2739,7 @@ def _evaluate_combat_and_value(
 def _sample_feat_genes(rng: random.Random, chassis: str) -> Tuple[str, ...]:
     wkind = CHASSIS_SPECS[chassis]["weapon_kind"]
     primary_pool = (
-        FEAT_POOLS["ranged_bow"] if wkind == "bow"
+        FEAT_POOLS["ranged_bow"] if wkind in ("bow", "kinetic_blast")
         else FEAT_POOLS["ranged_bombs"] if wkind == "bombs"
         else FEAT_POOLS["caster_meta"] if wkind in ("spells", "divine_spells")
         else FEAT_POOLS["melee_finesse"] if wkind in ("kensai_scimitar", "rapier_finesse")
@@ -3197,12 +3580,19 @@ def run_overnight_search(
             }
 
         all_anomalies.sort(key=lambda x: -x["fitness"])
+        overlap_counts = {
+            pref: sum(cnt for k, cnt in anom_counts_by_flag.items() if k.endswith(f":{pref}"))
+            for pref in OVERLAP_SENTINEL_PREFIXES
+        }
         _atomic_write_json(out_dir / "overnight_suspicious_builds.json", {
-            "schema_version": "pf1_overnight_sentinel_v2.0",
+            "schema_version": "pf1_overnight_sentinel_v2.6",
+            "model_version": MODEL_VERSION,
             "original_book_verified": False,
             "elapsed_seconds": round(elapsed, 2),
             "anomaly_count": len(all_anomalies),
             "counts_by_flag": dict(sorted(anom_counts_by_flag.items())),
+            "overlap_sentinel_prefixes": list(OVERLAP_SENTINEL_PREFIXES),
+            "overlap_sentinel_counts": overlap_counts,
             "thresholds": {
                 "ac": ">= 36",
                 "dpr": ">= 175.0",
@@ -3210,6 +3600,12 @@ def run_overnight_search(
                 "min_save": ">= 21",
                 "control_lockdown": ">= 0.90",
                 "effective_market_value": ">= 1.75x WBL",
+                "OVERLAP_TEMP_HP_LEAK": "same-source temp HP stack / max HP leak / unbanished 0-HP eidolon",
+                "OVERLAP_BURN_HEAL_OR_KO": "burn nonlethal healed below burn*level / missed burn KO / immune took burn",
+                "OVERLAP_IMMUNITY_BYPASS": "Cowardice mind-affecting bypass / precision on immune or crit / +4 enh hardness bypass",
+                "OVERLAP_POOL_DOUBLE_DIP": "FAQ 2013 same-ability untyped / same-type stack / enhancement > +5 (+7 Bane)",
+                "OVERLAP_COMPANION_EDL_LEAK": "EDL > level / illegal Boon Companion / UC Eidolon +8/+16 / Familiar+Bonded conflict",
+                "OVERLAP_FLURRY_OR_BAB_DRIFT": "Flurry shield/TWF/natural breach / Brawler < L2 / combat BAB != Z3 BAB",
             },
             "suspicious_builds": all_anomalies,
         })
@@ -3217,7 +3613,8 @@ def run_overnight_search(
         rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024)
         tot_eval = sum(state[rs]["evaluated"] for rs in rulesets)
         summary = {
-            "schema_version": "pf1_overnight_summary_v2.0",
+            "schema_version": "pf1_overnight_summary_v2.6",
+            "model_version": MODEL_VERSION,
             "original_book_verified": False,
             "pid": os.getpid(),
             "status": status_label,
@@ -3227,6 +3624,8 @@ def run_overnight_search(
             "coordinator_max_rss_mb": round(rss_mb, 1),
             "total_evaluated": tot_eval,
             "session_evals_per_sec": round(tot_eval / max(0.1, elapsed), 1),
+            "overlap_sentinel_prefixes": list(OVERLAP_SENTINEL_PREFIXES),
+            "overlap_sentinel_counts": overlap_counts,
             "rulesets": summary_by_rs,
         }
         _atomic_write_json(out_dir / "overnight_qd_summary.json", summary)

@@ -4655,7 +4655,7 @@ def test_wave18_cegar_size_prereqs_and_combat_cracks() -> None:
 
     # 3. Combat model fixes: MODEL_VERSION bumped, EitR Vital Strike+Spring Attack requires Savage Charge,
     #    and Swashbuckler Precise Strike does not multiply on crits.
-    assert MODEL_VERSION.startswith("v2.5_")
+    assert MODEL_VERSION.startswith(("v2.5_", "v2.6_")), f"Unexpected MODEL_VERSION: {MODEL_VERSION}"
     bm = load_cr_benchmark(12)
     g_eitr_no_sc = OpenBuildGenome(
         chassis="fighter_two_handed",
@@ -5400,6 +5400,109 @@ def test_wave_a_oracle_z3_lean_ir_hardening() -> None:
     assert all(cls_n.lower() != "magus" for cls_n, _ in dd_entry), f"Dragon Disciple default entry must not use prepared base Magus: {dd_entry}"
 
 
+def test_wave_d_auto_granted_feat_prereq_lean_chronology() -> None:
+    """Wave-D Crack 1: Z3-vs-Lean auto-granted feat prerequisite chronology across all auto-grants."""
+    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+
+    cat = PF1Catalog()
+
+    # Exact CEGAR witness build: Swashbuckler 9 [Inspired Blade] / Paladin 2 / Fighter 1
+    # with explicit redundant Weapon Finesse alongside Fencing Grace.
+    spec_swash_exact = BuildSpec(
+        "L12_1pp_swashbuckler_inspired_dbl_pal2_ftr1_LG_c260a606d0",
+        12,
+        {"class:swashbuckler": 9, "class:paladin": 2, "class:fighter": 1},
+        race="Human",
+        alignment="LG",
+        archetypes=["Inspired Blade"],
+        base_abilities={"str": 10, "dex": 18, "con": 14, "int": 12, "wis": 10, "cha": 14},
+        feats=[
+            "Great Fortitude",
+            "Weapon Focus",
+            "Weapon Finesse",
+            "Dodge",
+            "Iron Will",
+            "Toughness",
+            "Fencing Grace",
+            "Improved Initiative",
+            "Combat Reflexes",
+            "Improved Critical",
+        ],
+    )
+    res_swash = verify_build_z3(spec_swash_exact, cat, check_lean=True)
+    assert res_swash["status"] == "PROVEN_LEGAL", f"Swashbuckler exact build failed Z3: {res_swash}"
+    assert res_swash["lean_kernel_verified"] is True, (
+        f"Swashbuckler exact build failed Lean 4 kernel: {res_swash.get('lean_kernel_message')}"
+    )
+
+    # Also verify Swashbuckler WITHOUT redundant explicit Weapon Finesse certifies in Z3 + Lean 4
+    spec_swash_no_wf = BuildSpec(
+        "Legal_Swash9_Pal2_Ftr1_NoExplicitWF",
+        12,
+        {"class:swashbuckler": 9, "class:paladin": 2, "class:fighter": 1},
+        race="Human",
+        alignment="LG",
+        archetypes=["Inspired Blade"],
+        base_abilities={"str": 10, "dex": 18, "con": 14, "int": 12, "wis": 10, "cha": 14},
+        feats=["Weapon Focus", "Fencing Grace", "Combat Reflexes", "Improved Critical"],
+    )
+    res_no_wf = verify_build_z3(spec_swash_no_wf, cat, check_lean=True)
+    assert res_no_wf["status"] == "PROVEN_LEGAL", f"Swashbuckler no-WF failed Z3: {res_no_wf}"
+    assert res_no_wf["lean_kernel_verified"] is True, (
+        f"Swashbuckler no-WF failed Lean 4 kernel: {res_no_wf.get('lean_kernel_message')}"
+    )
+
+    # Generalized auto-grant check: Monk with explicit redundant Improved Unarmed Strike scheduled AFTER Deflect Arrows
+    spec_monk_ius = BuildSpec(
+        "Legal_Monk6_DeflectArrows_BeforeExplicitIUS",
+        6,
+        {"class:monk": 6},
+        race="Human",
+        alignment="LN",
+        base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 16, "cha": 8},
+        feats=["Deflect Arrows", "Improved Unarmed Strike"],
+        pinned_feat_levels={"Deflect Arrows": 1, "Improved Unarmed Strike": 5},
+    )
+    res_monk = verify_build_z3(spec_monk_ius, cat, check_lean=True)
+    assert res_monk["status"] == "PROVEN_LEGAL", f"Monk auto-IUS failed Z3: {res_monk}"
+    assert res_monk["lean_kernel_verified"] is True, (
+        f"Monk auto-IUS failed Lean 4 kernel: {res_monk.get('lean_kernel_message')}"
+    )
+
+    # Negative trap 1: Non-Swashbuckler taking Fencing Grace BEFORE explicit Weapon Finesse MUST be UNSAT
+    trap_non_swash = BuildSpec(
+        "Trap_Fighter6_FencingGrace_Before_WeaponFinesse",
+        6,
+        {"class:fighter": 6},
+        race="Human",
+        alignment="N",
+        base_abilities={"str": 12, "dex": 18, "con": 14, "int": 10, "wis": 10, "cha": 10},
+        feats=["Weapon Focus", "Fencing Grace", "Weapon Finesse"],
+        pinned_feat_levels={"Weapon Focus": 1, "Fencing Grace": 2, "Weapon Finesse": 5},
+    )
+    res_trap1 = verify_build_z3(trap_non_swash, cat, check_lean=False)
+    assert res_trap1["status"] == "PROVEN_ILLEGAL_UNSAT", f"Expected UNSAT for non-Swashbuckler FG before WF: {res_trap1}"
+    core1 = {c["axiom_id"] for c in res_trap1.get("unsat_core") or []}
+    assert "A_FEAT_01" in core1, f"Expected A_FEAT_01 in {core1}"
+
+    # Negative trap 2: Fighter 5 / Swashbuckler 1 taking Fencing Grace at L3 BEFORE Swashbuckler dip at L6 MUST be UNSAT
+    trap_late_swash = BuildSpec(
+        "Trap_Ftr5_Swash1_FencingGrace_L3_BeforeDip",
+        6,
+        {"class:fighter": 5, "class:swashbuckler": 1},
+        class_progression=["class:fighter"] * 5 + ["class:swashbuckler"],
+        race="Human",
+        alignment="N",
+        base_abilities={"str": 12, "dex": 18, "con": 14, "int": 10, "wis": 10, "cha": 10},
+        feats=["Weapon Focus", "Fencing Grace", "Weapon Finesse"],
+        pinned_feat_levels={"Weapon Focus": 1, "Fencing Grace": 3, "Weapon Finesse": 5},
+    )
+    res_trap2 = verify_build_z3(trap_late_swash, cat, check_lean=False)
+    assert res_trap2["status"] == "PROVEN_ILLEGAL_UNSAT", f"Expected UNSAT for late-dip Swashbuckler FG at L3: {res_trap2}"
+    core2 = {c["axiom_id"] for c in res_trap2.get("unsat_core") or []}
+    assert "A_FEAT_01" in core2, f"Expected A_FEAT_01 in {core2}"
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -5427,6 +5530,7 @@ if __name__ == "__main__":
         ("test_wave10a_occult_kineticist_shadow_magic", test_wave10a_occult_kineticist_shadow_magic),
         ("test_wave18_cegar_size_prereqs_and_combat_cracks", test_wave18_cegar_size_prereqs_and_combat_cracks),
         ("test_wave_a_oracle_z3_lean_ir_hardening", test_wave_a_oracle_z3_lean_ir_hardening),
+        ("test_wave_d_auto_granted_feat_prereq_lean_chronology", test_wave_d_auto_granted_feat_prereq_lean_chronology),
     ]
     for name, fn in tests:
         fn()

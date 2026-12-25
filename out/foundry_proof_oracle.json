@@ -1,10 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-09T22:23:52Z",
-  "prover_commit": "0145552",
+  "generated_at_utc": "2026-12-25T19:35:53Z",
+  "prover_commit": "e136d0b",
   "original_book_verified": false,
   "build_count": 10,
   "negative_trap_count": 15,
+  "overlap_golden_vector_count": 18,
   "builds": [
     {
       "build_id": "alchemist12_fast_bombs_eitr",
@@ -715,7 +716,7 @@
         "total_saves": {
           "fort": 13,
           "ref": 13,
-          "will": 7
+          "will": 9
         },
         "total_cost_gp": 107510,
         "wbl_cap_gp": 108000,
@@ -1057,7 +1058,7 @@
         "total_saves": {
           "fort": 13,
           "ref": 13,
-          "will": 7
+          "will": 9
         },
         "total_cost_gp": 107510,
         "wbl_cap_gp": 108000,
@@ -1399,7 +1400,7 @@
         "total_saves": {
           "fort": 13,
           "ref": 13,
-          "will": 7
+          "will": 9
         },
         "total_cost_gp": 107510,
         "wbl_cap_gp": 108000,
@@ -2488,16 +2489,3748 @@
       "foundry_check": "incorporeal_0_50_100_parity"
     },
     {
-      "trap_id": "trap_er_before_vulnerability",
-      "title": "Energy Resistance applies BEFORE Vulnerability (+50%): 20 fire vs ER 10 + vuln = 15",
+      "trap_id": "trap_vulnerability_before_er",
+      "title": "Bestiary p. 305: Vulnerability (+50%) applies BEFORE Energy Resistance: 20 fire vs ER 10 + vuln = 20",
       "oracle_kind": "foundry_runtime_law",
-      "foundry_check": "er_before_vulnerability_15"
+      "foundry_check": "vulnerability_before_er_20"
     },
     {
       "trap_id": "trap_light_weapon_no_15x_2h",
       "title": "CRB p. 141: Light weapons do not gain 1.5x Str damage when held two-handed",
       "oracle_kind": "foundry_runtime_law",
       "foundry_check": "light_weapon_2h_str_cap"
+    }
+  ],
+  "formal_prover_self_test": {
+    "solver": "z3-5.5.0 + lean-4.31.0-v1.2.0",
+    "tracked_axioms_count": 67,
+    "legal_total": 20,
+    "legal_passed_z3_and_lean": 20,
+    "traps_total": 135,
+    "traps_caught_with_exact_axiom": 135,
+    "eitr_2021_checks": {
+      "total": 14,
+      "passed": 14,
+      "results": [
+        {
+          "name": "EitR_Legal_01_Fighter12_SavageCharge_SpringAttack_VitalStrike",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_02_Alchemist12_PreciseFirst_GTWF_Dex15",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_03_Fighter12_SpringHeeled_FuriousFocus_WeaponGroups",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_04_Fighter12_RiskyStrike_LightWeapon",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_05_Fighter12_GTWF_AutoScale_3Offhand",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_06_UnchainedMonk6_BonusFeats_And_ScorpionStance",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Legal_07_Fighter6_WhirlwindAttack_NoInt13_NoCE_NoMobility",
+          "expected": "PROVEN_LEGAL",
+          "passed": true,
+          "status": "PROVEN_LEGAL"
+        },
+        {
+          "name": "EitR_Trap_01_1PP_Rejects_SavageCharge_SpringAttack_VitalStrike",
+          "expected": "UNSAT:['A_COMBAT_03', 'A_FEAT_01']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_ATTACK_ECONOMY_01",
+            "A_COMBAT_03",
+            "A_FEAT_01"
+          ]
+        },
+        {
+          "name": "EitR_Trap_01b_1PP_Rejects_VitalStrike_On_SpringAttack",
+          "expected": "UNSAT:['A_COMBAT_03']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_ATTACK_ECONOMY_01",
+            "A_COMBAT_03"
+          ]
+        },
+        {
+          "name": "EitR_Trap_02_Removed_PowerAttack_Banned",
+          "expected": "UNSAT:['A_EITR_01']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_EITR_01"
+          ]
+        },
+        {
+          "name": "EitR_Trap_03_Removed_Mobility_Banned",
+          "expected": "UNSAT:['A_EITR_01']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_EITR_01"
+          ]
+        },
+        {
+          "name": "EitR_Trap_04_PointBlankShot_Before_PreciseShot_Rejected",
+          "expected": "UNSAT:['A_FEAT_01']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_FEAT_01",
+            "A_FEAT_03"
+          ]
+        },
+        {
+          "name": "EitR_Trap_05_SavageCharge_FullAttack_VitalStrike_Banned",
+          "expected": "UNSAT:['A_COMBAT_03']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_ATTACK_ECONOMY_01",
+            "A_COMBAT_03"
+          ]
+        },
+        {
+          "name": "EitR_Trap_06_Charge_VitalStrike_Without_SavageCharge_Banned",
+          "expected": "UNSAT:['A_COMBAT_03']",
+          "passed": true,
+          "status": "PROVEN_ILLEGAL_UNSAT",
+          "core": [
+            "A_COMBAT_03"
+          ]
+        }
+      ]
+    },
+    "legal_anchors": [
+      {
+        "build_name": "Legal_Qinggong_ZenArcher_Monk12",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 9,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 8,
+          "will": 8
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_EldritchKnight_Wiz5_Ftr1_EK10",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 13,
+        "computed_saves": {
+          "fort": 8,
+          "ref": 4,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_ArcaneTrickster_Rog3_Wiz3_AT10",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 8,
+        "computed_saves": {
+          "fort": 5,
+          "ref": 9,
+          "will": 9
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_UnchainedSummoner_L7_Haste",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 5,
+        "computed_saves": {
+          "fort": 2,
+          "ref": 2,
+          "will": 5
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Paladin_FeyFoundling_L1",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 10,
+        "computed_saves": {
+          "fort": 7,
+          "ref": 3,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Swashbuckler_Cha14_Int10_CombatExpertise",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 5,
+        "computed_saves": {
+          "fort": 1,
+          "ref": 4,
+          "will": 1
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Psychic_L12",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 6,
+        "computed_saves": {
+          "fort": 4,
+          "ref": 4,
+          "will": 8
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_UnchainedMonk_ScaledFist_L10",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 10,
+        "computed_saves": {
+          "fort": 7,
+          "ref": 7,
+          "will": 3
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Investigator_L10",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 7,
+        "computed_saves": {
+          "fort": 3,
+          "ref": 7,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Hellknight_Ftr5_HK5",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 10,
+        "computed_saves": {
+          "fort": 7,
+          "ref": 3,
+          "will": 3
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_APG_Summoner10_QuadrupedPounceEidolon",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 7,
+        "computed_saves": {
+          "fort": 3,
+          "ref": 3,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Druid10_BigCat_Int3_Outflank",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 7,
+        "computed_saves": {
+          "fort": 7,
+          "ref": 3,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_Chronological_Wiz3_URog3_AT10",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 8,
+        "computed_saves": {
+          "fort": 5,
+          "ref": 9,
+          "will": 9
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_14_Dwarf_Fractional_Drawback_ART",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 4,
+        "computed_saves": {
+          "fort": 4,
+          "ref": 4,
+          "will": 4
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_15_APG_Summoner10_EidolonDAG_SacredSummons",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 7,
+        "computed_saves": {
+          "fort": 3,
+          "ref": 3,
+          "will": 7
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_16_Kineticist10_MythicT3_Valid",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 7,
+        "computed_saves": {
+          "fort": 7,
+          "ref": 7,
+          "will": 3
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_17_Gunslinger8_EarlyPistol_And_RageCycleImmune",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 8,
+        "computed_saves": {
+          "fort": 6,
+          "ref": 6,
+          "will": 2
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_18_ArtemisDeltaSpell_Psychic_And_Cleric",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 3,
+        "computed_saves": {
+          "fort": 3,
+          "ref": 1,
+          "will": 6
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_19_SLA_NamedPrereq_AugmentSummoning_And_ExInAMF",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 5,
+        "computed_saves": {
+          "fort": 2,
+          "ref": 2,
+          "will": 5
+        },
+        "original_book_verified": false
+      },
+      {
+        "build_name": "Legal_20_InheritedRules_MonkMagicFang_PaladinWand_StaffDC_Infusion_Polymorph",
+        "status": "PROVEN_LEGAL",
+        "lean_kernel_verified": true,
+        "computed_bab": 5,
+        "computed_saves": {
+          "fort": 9,
+          "ref": 6,
+          "will": 9
+        },
+        "original_book_verified": false
+      }
+    ],
+    "adversarial_traps": [
+      {
+        "name": "Trap_01_Paladin_Barbarian_Alignment",
+        "expected_axiom": "A_ALIGN_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_02_Barbarian_Plus_UnchainedBarbarian",
+        "expected_axiom": "A_CLASS_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_03_Rogue_Plus_Ninja",
+        "expected_axiom": "A_CLASS_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_04_Cavalier_Plus_Samurai",
+        "expected_axiom": "A_CLASS_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_05_Vivisectionist_With_Bombchucker",
+        "expected_axiom": "A_ARCH_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_06_TwoHandedFighter_SashOfWarChampion",
+        "expected_axiom": "A_ARCH_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_07_Overlapping_Archetypes_TwoHanded_MutationWarrior",
+        "expected_axiom": "A_ARCH_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_08_SLA_Only_EldritchKnight_2015_FAQ",
+        "expected_axiom": "A_PRESTIGE_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_09_FeyFoundling_Taken_At_Level_5",
+        "expected_axiom": "A_FEAT_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_10_Swashbuckler_Cha14_Int10_NonCombat_Int13_Feat",
+        "expected_axiom": "A_FEAT_05",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_11_Level1_CombatExpertise_Using_Headband_Int10",
+        "expected_axiom": "A_FEAT_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_12_Two_Combat_Traits",
+        "expected_axiom": "A_TRAIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_13_UnchainedSummoner_L4_Haste_Nerf",
+        "expected_axiom": "A_SPELL_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_14_Wizard_Int11_Casting_Fireball",
+        "expected_axiom": "A_SPELL_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_15_Plus0_Flaming_Weapon_No_Plus1_Base",
+        "expected_axiom": "A_EQUIP_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_16_Plus11_Total_Enchantment_Exceeds_Cap",
+        "expected_axiom": "A_EQUIP_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_17_Mithral_FullPlate_Without_HeavyProf_FAQ",
+        "expected_axiom": "A_EQUIP_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_18_Keen_Stacked_With_ImprovedCritical",
+        "expected_axiom": "A_EQUIP_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_19_Courageous_Applied_To_Barbarian_Rage",
+        "expected_axiom": "A_EQUIP_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_20_Three_Rings_BodySlot_Overflow",
+        "expected_axiom": "A_SLOT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_21_OutOfOrder_Feat_Prereq_Chain",
+        "expected_axiom": "A_FEAT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_22_UnchainedMonk_With_ZenArcher_Incompat",
+        "expected_axiom": "A_ARCH_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_23_RT2_ABILITY01_FourStatsSimultaneousBumps",
+        "expected_axiom": "A_FEAT_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_24_RT2_GEAR01_Unpaid_Headband_Int6_0gp",
+        "expected_axiom": "A_WBL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_25_RT2_FEATPOOL01_Fighter2_4NonCombatFeats",
+        "expected_axiom": "A_FEAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_26_RT2_FEATSCHED01_GeneralFeat_At_Even_L20",
+        "expected_axiom": "A_FEAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_27_RT2_FEATSKILLS01_MountedSkirmisher_0Ride",
+        "expected_axiom": "A_FEAT_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_28_RT2_FEATTEXT01_Fighter3_CraftWondrous",
+        "expected_axiom": "A_FEAT_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_29_RT2_PRESTIGESKILLS01_ArcTrick_OmittedSkills",
+        "expected_axiom": "A_PRESTIGE_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_30_RT2_PRESTIGESPECIAL01_ArcTrick_NoMageHand",
+        "expected_axiom": "A_PRESTIGE_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_31_RT2_SPELLADV01_EK_DoubleAdv_WizAndSor",
+        "expected_axiom": "A_SPELL_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_32_RT2_SPELLDESC01_LG_Cleric_Desecrate_Evil",
+        "expected_axiom": "A_SPELL_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_33_RT2_SPELLSLOTS01_Wiz1_30MagicMissiles",
+        "expected_axiom": "A_SPELL_05",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_34_RT2_EQUIPCOST01_NegativeItemPrice_Neg5000",
+        "expected_axiom": "A_WBL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_35_RT2_EQUIPSLOT01_ThreeRings_RelabeledSlotless",
+        "expected_axiom": "A_SLOT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_36_RT1_ARCH01_Qinggong_ConflictingSwap_Flurry",
+        "expected_axiom": "A_ARCH_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_37_ERT3_NonCastingPrestige_Hellknight_SpellSlots",
+        "expected_axiom": "A_SPELL_05",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_38_ERT3_ZenArcher_GenericMonkBonusFeats",
+        "expected_axiom": "A_FEAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_39_ERT3_MultiStat_Headband6x6_For_36k",
+        "expected_axiom": "A_WBL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_40_ERT3_Hellknight_NoDevilSlayEvidence",
+        "expected_axiom": "A_PRESTIGE_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_41_ERT3_PrestigeFeat_TakenAfterEntry",
+        "expected_axiom": "A_PRESTIGE_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_42_MB01_SummonerPlusEidolon_TwoBelts_SharedSlots",
+        "expected_axiom": "A_MULTIBODY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_43_MB01_SummonerPlusEidolon_DoubleWBL",
+        "expected_axiom": "A_MULTIBODY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_44_MB02_StandardSummoner_EidolonAndSummonSLA",
+        "expected_axiom": "A_MULTIBODY_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_45_MB02_Eidolon_Exceeds_MaxNaturalAttacks",
+        "expected_axiom": "A_MULTIBODY_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_46_MB02_APG_BipedEidolon_IllegalPounce",
+        "expected_axiom": "A_MULTIBODY_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_47_MB03_BoonCompanion_Exceeds_TotalHD",
+        "expected_axiom": "A_MULTIBODY_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_48_MB03_Companion_Int2_Takes_Outflank",
+        "expected_axiom": "A_MULTIBODY_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_49_MB03_QuadrupedCompanion_Ring_NoExtraSlot",
+        "expected_axiom": "A_MULTIBODY_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_50_SUM01_SuperiorSummoning_On_SingleCreature",
+        "expected_axiom": "A_SUMMON_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_51_SUM01_RegularSummon_BlockedBy_ProtFromEvil",
+        "expected_axiom": "A_SUMMON_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_52_CMB01_SizeStack_EnlargePlusRighteousPlusLeadBlades",
+        "expected_axiom": "A_COMBAT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_53_CMB02_WeaponPlusClaw_SameLimb_Primary",
+        "expected_axiom": "A_COMBAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_54_CMB03_LanceSpiritedCharge_x9_And_VitalStrikeCharge",
+        "expected_axiom": "A_COMBAT_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_55_CMB04_ImmediatePlusSwift_And_MagusTwoHanded_x3",
+        "expected_axiom": "A_COMBAT_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_56_CHRONO01_DelayedFighter_Level1CombatBonus",
+        "expected_axiom": "A_FEAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_57_CHRONO01_EarlyPrestige_BeforePrereqClasses",
+        "expected_axiom": "A_CHRONO_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_58_CHRONO01_ArcaneTrickster_LateMageHand_L16",
+        "expected_axiom": "A_CHRONO_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_59_EVO01_Eidolon_Large_At_Summoner_L5",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_60_EVO01_Eidolon_Huge_Without_Large_L14",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_61_EVO01_Eidolon_Evolution_EP_Overflow",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_62_EVO01_Unchained_L4_Pounce_Needs_L7",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_63_EVO01_Synthesist_Claims_PC_Strength",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_64_MOD01_Three_Traits_Zero_Drawbacks",
+        "expected_axiom": "A_MODIFIER_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_65_MOD01_Overlapping_Dwarf_ART_Stonecunning",
+        "expected_axiom": "A_MODIFIER_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_66_EVO01_SacredSummons_CelestialDog_Mismatch",
+        "expected_axiom": "A_EVOLUTION_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_67_EXP01_ParagonSurge_Cycling_3_Feats",
+        "expected_axiom": "A_EXPLOIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_68_EXP01_BloodMoney_Simulacrum_Coven_Exploit",
+        "expected_axiom": "A_EXPLOIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_69_OCCULT01_Psychic_EmotionSpell_While_Shaken",
+        "expected_axiom": "A_OCCULT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_70_OCCULT01_Psychic_Uncentered_ThoughtSpell_ZeroPenalty",
+        "expected_axiom": "A_OCCULT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_71_OCCULT01_Kineticist5_RoundBurn_ExceedsCap",
+        "expected_axiom": "A_OCCULT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_72_OCCULT01_Kineticist10_DailyBurn_And_NonlethalUnderreport",
+        "expected_axiom": "A_OCCULT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_73_MYTHIC01_AmazingInitiative_CastsSpell",
+        "expected_axiom": "A_MYTHIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_74_MYTHIC01_Tier2_PowerOverflow_And_WrongSurgeDie",
+        "expected_axiom": "A_MYTHIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_75_MYTHIC01_NonMythic_Tier0_TakesMythicFeat",
+        "expected_axiom": "A_MYTHIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_76_POOL01_EarlyFirearm_TouchAC_SecondIncrement",
+        "expected_axiom": "A_POOL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_77_POOL01_BrokenFirearm_Misfire_ClaimsSurvived",
+        "expected_axiom": "A_POOL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_78_POOL01_Barbarian_RageCycling_NoFatigueImmunity",
+        "expected_axiom": "A_POOL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_79_SPELL01_ArtemisDeltaSpell_WrongClass",
+        "expected_axiom": "A_SPELL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_80_OCCULT01_Kineticist20_OverDailyBurnCap_And_MythicTier11",
+        "expected_axiom": "A_MYTHIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_81_ABTYPE01_SLA_EarlyEntry_CategoryPrereq_MysticTheurge",
+        "expected_axiom": "A_ABILITY_TYPE_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_82_ABTYPE01_StandardMetamagic_On_SLA",
+        "expected_axiom": "A_ABILITY_TYPE_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_83_ABTYPE01_Counterspell_Against_Or_With_SLA",
+        "expected_axiom": "A_ABILITY_TYPE_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_84_ABTYPE01_AmazingInitiative_KineticBlast_SLA_Blocked",
+        "expected_axiom": "A_MYTHIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_85_ABTYPE01_Supernatural_Or_SLA_Inside_AntimagicField",
+        "expected_axiom": "A_ABILITY_TYPE_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_86_INHERIT01_AlchemistExtract_ItemCreationPrereq",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_87_INHERIT01_AlchemistExtract_AllyWithoutInfusion",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_88_INHERIT01_AlchemistExtract_AlchemicalAllocation",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_89_INHERIT01_DeadlyAim_On_RayTouchAttack",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_90_INHERIT01_ScorchingRay_3x_SneakAttack_Volley",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_91_INHERIT01_NonMonk_Unarmed_MagicWeapon",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_92_INHERIT01_WeaponEnhancement_On_BullRush",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_93_INHERIT01_Scroll_ClaimsNoAoO_Or_WielderDC",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_94_INHERIT01_Wand_ClaimsWielderDC_LikeStaff",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_95_INHERIT01_Polymorph_MeldedFullPlate_And_EnlargeStack",
+        "expected_axiom": "A_INHERIT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_96_CEGAR1_Shifter_NonNeutral_Alignment_Violation",
+        "expected_axiom": "A_ALIGN_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_97_CEGAR1_UnchainedRogue_Plus_Ninja",
+        "expected_axiom": "A_CLASS_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_98_CEGAR3_Wizard12_BaseInt40_UnboundedAbility",
+        "expected_axiom": "A_ABILITY_CAP_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_99_CEGAR1_Cha_Twice_To_AC_Stacked",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_100_CEGAR1_Monk_AC_Bonus_In_FullPlate",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_101_CEGAR1_FreeGear_Cost0_PriceBypass",
+        "expected_axiom": "A_WBL_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_102_CEGAR3_Level12_50_SkillRanks_Overflow",
+        "expected_axiom": "A_SKILL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_103_CEGAR3_Metamagic_Slot_Overflow",
+        "expected_axiom": "A_METAMAGIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_104_CEGAR3_SpellPerfection_ZeroMetamagicFeats",
+        "expected_axiom": "A_METAMAGIC_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_105_CEGAR3_Fighter12_SummonMonsterIX",
+        "expected_axiom": "A_SUMMON_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_106_CEGAR3_StandardSummoner_EidolonPlusSLA_Concurrent",
+        "expected_axiom": "A_MULTIBODY_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_107_CEGAR3_Companion_Negative50k_Belt",
+        "expected_axiom": "A_MULTIBODY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_108_CEGAR3_Combined_PC_Eidolon_Companion_WBL_Overflow",
+        "expected_axiom": "A_MULTIBODY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_109_CEGAR3_Leadership_Cohort_LevelMinus1",
+        "expected_axiom": "A_MULTIBODY_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_110_CEGAR2_5Shot_Musket_Without_MusketMaster",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_111_CEGAR2_FourNaturalAttacks_150Pct_Str",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_112_CEGAR2_SlashingGrace_With_TWF",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_113_CEGAR2_PowerAttack_Plus_PiranhaStrike_Stack",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_114_CEGAR2_MountedPounce_SpiritedCharge_L12_NoSkirmisher",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_115_CEGAR2_Kineticist_GatherPower_OccupiedHands",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_116_CEGAR2_Monk_Buckler_ItemId",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_117_CEGAR2_FullPlate_MaxDex_Overflow",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_118_CEGAR2_Split_Cha_AC_Mod_And_Ledger",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_119_CEGAR2_AllSaves_Plus_Fort_DoubleClaim",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_120_CEGAR2_DR_Stacking_Ledger",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_121_CEGAR2_LightWeapon_PowerAttack_Damage",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_122_CEGAR2_DoubleDex_URogue_Plus_Agile",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_123_CEGAR2_NaturalOnly_BAB_Iteratives",
+        "expected_axiom": "A_COMBAT_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_124_CEGAR2_QuickClear_SwiftAction_Blocked",
+        "expected_axiom": "A_POOL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_125_CEGAR2_Bomb_FullAttack_Without_FastBombs",
+        "expected_axiom": "A_ATTACK_ECONOMY_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_126_CEGAR2_Kineticist_InternalBuffer_Cap",
+        "expected_axiom": "A_OCCULT_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_127_CEGAR2_Metamagic_WrongSpellList",
+        "expected_axiom": "A_METAMAGIC_05",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_128_CEGAR2_Unbacked_MetamagicRod",
+        "expected_axiom": "A_METAMAGIC_04",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_129_CEGAR2_RoundsPerLvl_Precombat_Overflow",
+        "expected_axiom": "A_CHRONO_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_130_CEGAR2_StatReplacement_Plus_Dex_Init",
+        "expected_axiom": "A_STACKING_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_131_CEGAR2_Companion_ExtraItemSlot_Cap",
+        "expected_axiom": "A_MULTIBODY_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_132_CEGAR2_Unbacked_Inherent_Bonus_WBL",
+        "expected_axiom": "A_WBL_03",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_133_CEGAR2_SingleItem_Exceeds_HalfWBL_OptIn",
+        "expected_axiom": "A_WBL_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_134_CEGAR2_SkillRanks_OverBudget",
+        "expected_axiom": "A_SKILL_02",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      },
+      {
+        "name": "Trap_135_CEGAR2_OrangePrism_IounStone_Stacking",
+        "expected_axiom": "A_STACKING_01",
+        "caught": true,
+        "status": "PROVEN_ILLEGAL_UNSAT",
+        "original_book_verified": false
+      }
+    ],
+    "original_book_verified": false
+  },
+  "lean_theorem_witnesses": {
+    "theorem_count": 305,
+    "sorry_count": 0,
+    "sorry_locations": [],
+    "theorems": [
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "crb_special_ability_table_verified",
+        "full_name": "PF1e.AbilityTypes.crb_special_ability_table_verified"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "sla_not_counterspellable_and_no_standard_metamagic",
+        "full_name": "PF1e.AbilityTypes.sla_not_counterspellable_and_no_standard_metamagic"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "sla_ignores_silence_and_asf_unlike_arcane_spell",
+        "full_name": "PF1e.AbilityTypes.sla_ignores_silence_and_asf_unlike_arcane_spell"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "sla_satisfies_named_prereq_only_not_category_prereq",
+        "full_name": "PF1e.AbilityTypes.sla_satisfies_named_prereq_only_not_category_prereq"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "ex_survives_antimagic_while_magical_types_suppressed",
+        "full_name": "PF1e.AbilityTypes.ex_survives_antimagic_while_magical_types_suppressed"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "physical_kinetic_blast_specific_overrides_general_sla_sr",
+        "full_name": "PF1e.AbilityTypes.physical_kinetic_blast_specific_overrides_general_sla_sr"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "amazing_initiative_policy_blocks_sla_under_strict_rai",
+        "full_name": "PF1e.AbilityTypes.amazing_initiative_policy_blocks_sla_under_strict_rai"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "supernatural_bypasses_sr_aoo_and_dispel",
+        "full_name": "PF1e.AbilityTypes.supernatural_bypasses_sr_aoo_and_dispel"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "asf_requires_arcane_somatic_without_still",
+        "full_name": "PF1e.AbilityTypes.asf_requires_arcane_somatic_without_still"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "silence_requires_verbal_without_silent_spell",
+        "full_name": "PF1e.AbilityTypes.silence_requires_verbal_without_silent_spell"
+      },
+      {
+        "module": "PF1e.AbilityTypes",
+        "theorem": "amf_exception_preserves_exempt_effects",
+        "full_name": "PF1e.AbilityTypes.amf_exception_preserves_exempt_effects"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "other_target_entry_irrelevant",
+        "full_name": "PF1e.BonusAlgebra.other_target_entry_irrelevant"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "typed_bonus_takes_max",
+        "full_name": "PF1e.BonusAlgebra.typed_bonus_takes_max"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "typed_bonus_idempotent",
+        "full_name": "PF1e.BonusAlgebra.typed_bonus_idempotent"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "inherent_ability_bonus_capped_at_five",
+        "full_name": "PF1e.BonusAlgebra.inherent_ability_bonus_capped_at_five"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "dodge_different_sources_stack",
+        "full_name": "PF1e.BonusAlgebra.dodge_different_sources_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "racial_different_sources_stack",
+        "full_name": "PF1e.BonusAlgebra.racial_different_sources_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "natural_armor_and_enhancement_stack",
+        "full_name": "PF1e.BonusAlgebra.natural_armor_and_enhancement_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "same_source_dodge_never_stacks",
+        "full_name": "PF1e.BonusAlgebra.same_source_dodge_never_stacks"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "same_ability_untyped_never_stacks",
+        "full_name": "PF1e.BonusAlgebra.same_ability_untyped_never_stacks"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "same_ability_mod_never_stacks_twice_on_same_target",
+        "full_name": "PF1e.BonusAlgebra.same_ability_mod_never_stacks_twice_on_same_target"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "deflection_cha_and_untyped_cha_stack",
+        "full_name": "PF1e.BonusAlgebra.deflection_cha_and_untyped_cha_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "same_source_penalties_do_not_stack",
+        "full_name": "PF1e.BonusAlgebra.same_source_penalties_do_not_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "distinct_source_penalties_stack",
+        "full_name": "PF1e.BonusAlgebra.distinct_source_penalties_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "resolveLedger_perm",
+        "full_name": "PF1e.BonusAlgebra.resolveLedger_perm"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "resolveLedger_comm_pair",
+        "full_name": "PF1e.BonusAlgebra.resolveLedger_comm_pair"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "keen_improved_crit_no_stack",
+        "full_name": "PF1e.BonusAlgebra.keen_improved_crit_no_stack"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "polymorph_suppresses_size_spell",
+        "full_name": "PF1e.BonusAlgebra.polymorph_suppresses_size_spell"
+      },
+      {
+        "module": "PF1e.BonusAlgebra",
+        "theorem": "inherent_bonus_zeroed_on_non_ability_target",
+        "full_name": "PF1e.BonusAlgebra.inherent_bonus_zeroed_on_non_ability_target"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "base_ability_and_inherent_cap_bounds",
+        "full_name": "PF1e.CegarHardening.base_ability_and_inherent_cap_bounds"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "same_ability_mod_cannot_stack_twice_on_ac",
+        "full_name": "PF1e.CegarHardening.same_ability_mod_cannot_stack_twice_on_ac"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "monk_ac_disabled_by_armor_or_shield",
+        "full_name": "PF1e.CegarHardening.monk_ac_disabled_by_armor_or_shield"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "armor_max_dex_caps_dex_to_ac",
+        "full_name": "PF1e.CegarHardening.armor_max_dex_caps_dex_to_ac"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "metamagic_rod_does_not_reduce_other_feats",
+        "full_name": "PF1e.CegarHardening.metamagic_rod_does_not_reduce_other_feats"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "metamagic_effective_slot_bounded_and_floored",
+        "full_name": "PF1e.CegarHardening.metamagic_effective_slot_bounded_and_floored"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "standard_summoner_eidolon_excludes_sla",
+        "full_name": "PF1e.CegarHardening.standard_summoner_eidolon_excludes_sla"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "combined_multibody_wbl_le_pc_wbl",
+        "full_name": "PF1e.CegarHardening.combined_multibody_wbl_le_pc_wbl"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "firearm_cartridge_increases_misfire_and_reload_limits_shots",
+        "full_name": "PF1e.CegarHardening.firearm_cartridge_increases_misfire_and_reload_limits_shots"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "single_natural_attack_only_gets_150_str",
+        "full_name": "PF1e.CegarHardening.single_natural_attack_only_gets_150_str"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "paralyzed_forbids_physical_actions",
+        "full_name": "PF1e.CegarHardening.paralyzed_forbids_physical_actions"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "nauseated_and_staggered_action_restrictions",
+        "full_name": "PF1e.CegarHardening.nauseated_and_staggered_action_restrictions"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "prestige_saves_strictly_below_base_good_save",
+        "full_name": "PF1e.CegarHardening.prestige_saves_strictly_below_base_good_save"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "compound_dr_and_requires_all_bypass_tags",
+        "full_name": "PF1e.CegarHardening.compound_dr_and_requires_all_bypass_tags"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "single_movement_aoo_capped_at_one_per_threatener",
+        "full_name": "PF1e.CegarHardening.single_movement_aoo_capped_at_one_per_threatener"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "dhampir_and_construct_energy_polarity_verified",
+        "full_name": "PF1e.CegarHardening.dhampir_and_construct_energy_polarity_verified"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "undead_energy_polarity_inverted",
+        "full_name": "PF1e.CegarHardening.undead_energy_polarity_inverted"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "derived_skill_budget_matches_per_level_gains",
+        "full_name": "PF1e.CegarHardening.derived_skill_budget_matches_per_level_gains"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "total_skill_rank_budget_conserved",
+        "full_name": "PF1e.CegarHardening.total_skill_rank_budget_conserved"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "mythic_tier_zero_has_zero_power_and_surge",
+        "full_name": "PF1e.CegarHardening.mythic_tier_zero_has_zero_power_and_surge"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "ability_score_parameterized_bound_verified",
+        "full_name": "PF1e.CegarHardening.ability_score_parameterized_bound_verified"
+      },
+      {
+        "module": "PF1e.CegarHardening",
+        "theorem": "ability_score_caps_25_domain_aligned_with_z3",
+        "full_name": "PF1e.CegarHardening.ability_score_caps_25_domain_aligned_with_z3"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "paladin_barbarian_alignment_impossible",
+        "full_name": "PF1e.CharacterLegality.paladin_barbarian_alignment_impossible"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "paladin_antipaladin_alignment_impossible",
+        "full_name": "PF1e.CharacterLegality.paladin_antipaladin_alignment_impossible"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "monk_barbarian_alignment_impossible",
+        "full_name": "PF1e.CharacterLegality.monk_barbarian_alignment_impossible"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "unchained_barbarian_conflict",
+        "full_name": "PF1e.CharacterLegality.unchained_barbarian_conflict"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "unchained_monk_conflict",
+        "full_name": "PF1e.CharacterLegality.unchained_monk_conflict"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "rogue_ninja_conflict",
+        "full_name": "PF1e.CharacterLegality.rogue_ninja_conflict"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "archetype_overlap_rejected",
+        "full_name": "PF1e.CharacterLegality.archetype_overlap_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "qinggong_unselected_compatible",
+        "full_name": "PF1e.CharacterLegality.qinggong_unselected_compatible"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "replaced_feature_unavailable",
+        "full_name": "PF1e.CharacterLegality.replaced_feature_unavailable"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "sla_never_qualifies_prestige",
+        "full_name": "PF1e.CharacterLegality.sla_never_qualifies_prestige"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "special_ability_requires_plus_one",
+        "full_name": "PF1e.CharacterLegality.special_ability_requires_plus_one"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "weapon_enchant_cap_ten",
+        "full_name": "PF1e.CharacterLegality.weapon_enchant_cap_ten"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "duplicate_trait_category_rejected",
+        "full_name": "PF1e.CharacterLegality.duplicate_trait_category_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "fear_escalation_monotone",
+        "full_name": "PF1e.CharacterLegality.fear_escalation_monotone"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "uncanny_dodge_prevents_flat_footed_dex_loss",
+        "full_name": "PF1e.CharacterLegality.uncanny_dodge_prevents_flat_footed_dex_loss"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "three_rings_illegal",
+        "full_name": "PF1e.CharacterLegality.three_rings_illegal"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "two_belts_illegal",
+        "full_name": "PF1e.CharacterLegality.two_belts_illegal"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "spoofed_granted_feature_rejected",
+        "full_name": "PF1e.CharacterLegality.spoofed_granted_feature_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "fractional_bab_recovers_hellknight_entry",
+        "full_name": "PF1e.CharacterLegality.fractional_bab_recovers_hellknight_entry"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "fractional_bab_recovers_power_attack_bab",
+        "full_name": "PF1e.CharacterLegality.fractional_bab_recovers_power_attack_bab"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "pact_wizard_loses_l5_bonus_feat",
+        "full_name": "PF1e.CharacterLegality.pact_wizard_loses_l5_bonus_feat"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "base_ability_over_25_rejected",
+        "full_name": "PF1e.CharacterLegality.base_ability_over_25_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "inherent_bonus_over_5_rejected",
+        "full_name": "PF1e.CharacterLegality.inherent_bonus_over_5_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "skill_ranks_over_total_level_rejected",
+        "full_name": "PF1e.CharacterLegality.skill_ranks_over_total_level_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "negative_item_cost_rejected",
+        "full_name": "PF1e.CharacterLegality.negative_item_cost_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "feat_ability_prereq_unmet_rejected",
+        "full_name": "PF1e.CharacterLegality.feat_ability_prereq_unmet_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "eitr_disabled_preserves_1pp_exact",
+        "full_name": "PF1e.CharacterLegality.eitr_disabled_preserves_1pp_exact"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "eitr_rejects_all_19_removed_feats",
+        "full_name": "PF1e.CharacterLegality.eitr_rejects_all_19_removed_feats"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "eitr_dodge_satisfies_spring_attack_without_mobility",
+        "full_name": "PF1e.CharacterLegality.eitr_dodge_satisfies_spring_attack_without_mobility"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "eitr_1pp_rejects_spring_attack_without_mobility",
+        "full_name": "PF1e.CharacterLegality.eitr_1pp_rejects_spring_attack_without_mobility"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "unknown_class_id_forged_metadata_rejected",
+        "full_name": "PF1e.CharacterLegality.unknown_class_id_forged_metadata_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "forged_wbl_cap_above_level_table_rejected",
+        "full_name": "PF1e.CharacterLegality.forged_wbl_cap_above_level_table_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "non_human_race_bonus_feat_rejected",
+        "full_name": "PF1e.CharacterLegality.non_human_race_bonus_feat_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "forged_casting_stat_above_derived_ability_rejected",
+        "full_name": "PF1e.CharacterLegality.forged_casting_stat_above_derived_ability_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "archetype_casting_stat_swap_verified",
+        "full_name": "PF1e.CharacterLegality.archetype_casting_stat_swap_verified"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "empty_base_abilities_cannot_back_spell_cast",
+        "full_name": "PF1e.CharacterLegality.empty_base_abilities_cannot_back_spell_cast"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "human_art_replacing_bonus_feat_removes_racial_feat",
+        "full_name": "PF1e.CharacterLegality.human_art_replacing_bonus_feat_removes_racial_feat"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "ability_score_below_three_rejected",
+        "full_name": "PF1e.CharacterLegality.ability_score_below_three_rejected"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_simulacrum_and_share_spells",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_simulacrum_and_share_spells"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "prestige_entry_out_of_order_chronology_rejected_in_lean",
+        "full_name": "PF1e.CharacterLegality.prestige_entry_out_of_order_chronology_rejected_in_lean"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "fabricated_class_progression_counts_rejected_in_lean",
+        "full_name": "PF1e.CharacterLegality.fabricated_class_progression_counts_rejected_in_lean"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_alchemical_allocation_slots",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_alchemical_allocation_slots"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_exact_leadership_table_7_5",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_exact_leadership_table_7_5"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_total_skill_rank_budget",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_total_skill_rank_budget"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "prestige_noncasting_assassin_never_advances_wizard_cl",
+        "full_name": "PF1e.CharacterLegality.prestige_noncasting_assassin_never_advances_wizard_cl"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_leadership_table_7_5_followers",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_leadership_table_7_5_followers"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_familiar_hp_and_skills",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_familiar_hp_and_skills"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_monk_ac_unarmored_unshielded_light",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_monk_ac_unarmored_unshielded_light"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_gear_ability_enables_feat_prereq",
+        "full_name": "PF1e.CharacterLegality.certificate_gear_ability_enables_feat_prereq"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "prestige_casting_exclusive_target_enforced_in_lean",
+        "full_name": "PF1e.CharacterLegality.prestige_casting_exclusive_target_enforced_in_lean"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_item_cost_sum_gear_backing_and_bounded_wbl",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_item_cost_sum_gear_backing_and_bounded_wbl"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_leadership_score_familiar_feature_and_synthesist",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_leadership_score_familiar_feature_and_synthesist"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_headband_skills_and_metamagic_claims",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_headband_skills_and_metamagic_claims"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_multistat_gear_cost_and_derived_synthesist",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_multistat_gear_cost_and_derived_synthesist"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_leadership_17_cap_mod6_and_brawler4_monk_ac",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_leadership_17_cap_mod6_and_brawler4_monk_ac"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "certificate_enforces_spontaneous_metamagic_full_round_structurally",
+        "full_name": "PF1e.CharacterLegality.certificate_enforces_spontaneous_metamagic_full_round_structurally"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "wave4a_spontaneous_unlock_and_no_cantrip_4lvl",
+        "full_name": "PF1e.CharacterLegality.wave4a_spontaneous_unlock_and_no_cantrip_4lvl"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "wave4a_no_free_plus6_casting_stat_or_alchemical_allocation",
+        "full_name": "PF1e.CharacterLegality.wave4a_no_free_plus6_casting_stat_or_alchemical_allocation"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "wave4a_multiclass_slot_budget_and_shared_bumps",
+        "full_name": "PF1e.CharacterLegality.wave4a_multiclass_slot_budget_and_shared_bumps"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "wave4a_cave_druid_wild_shape_delayed_to_6",
+        "full_name": "PF1e.CharacterLegality.wave4a_cave_druid_wild_shape_delayed_to_6"
+      },
+      {
+        "module": "PF1e.CharacterLegality",
+        "theorem": "vigilante_avenger_full_bab_vs_stalker_med_bab",
+        "full_name": "PF1e.CharacterLegality.vigilante_avenger_full_bab_vs_stalker_med_bab"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "actual_size_spells_never_stack",
+        "full_name": "PF1e.CombatRules.actual_size_spells_never_stack"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "effective_size_effects_never_stack",
+        "full_name": "PF1e.CombatRules.effective_size_effects_never_stack"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "one_actual_plus_one_effective_stacks",
+        "full_name": "PF1e.CombatRules.one_actual_plus_one_effective_stacks"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "polymorph_suppresses_actual_keeps_effective",
+        "full_name": "PF1e.CombatRules.polymorph_suppresses_actual_keeps_effective"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "mixed_routine_demotes_natural_to_secondary",
+        "full_name": "PF1e.CombatRules.mixed_routine_demotes_natural_to_secondary"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "occupied_limb_cannot_natural_attack",
+        "full_name": "PF1e.CombatRules.occupied_limb_cannot_natural_attack"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "haste_never_adds_secondary_natural",
+        "full_name": "PF1e.CombatRules.haste_never_adds_secondary_natural"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "sole_primary_natural_gets_150_str",
+        "full_name": "PF1e.CombatRules.sole_primary_natural_gets_150_str"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "pf1e_additive_multipliers",
+        "full_name": "PF1e.CombatRules.pf1e_additive_multipliers"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "precision_and_bonus_dice_never_multiply",
+        "full_name": "PF1e.CombatRules.precision_and_bonus_dice_never_multiply"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "sneak_attack_subject_to_dr",
+        "full_name": "PF1e.CombatRules.sneak_attack_subject_to_dr"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "vital_strike_action_restrictions",
+        "full_name": "PF1e.CombatRules.vital_strike_action_restrictions"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "immediate_action_consumes_next_turn_swift",
+        "full_name": "PF1e.CombatRules.immediate_action_consumes_next_turn_swift"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "magus_spell_combat_and_spellstrike_crit",
+        "full_name": "PF1e.CombatRules.magus_spell_combat_and_spellstrike_crit"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "vital_strike_exception_false_preserves_1pp",
+        "full_name": "PF1e.CombatRules.vital_strike_exception_false_preserves_1pp"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "twf_without_feat_incurs_stricter_penalties",
+        "full_name": "PF1e.CombatRules.twf_without_feat_incurs_stricter_penalties"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "mixed_routine_never_grants_150_str_to_natural_attack",
+        "full_name": "PF1e.CombatRules.mixed_routine_never_grants_150_str_to_natural_attack"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "limb_alias_collision_detected_canonically",
+        "full_name": "PF1e.CombatRules.limb_alias_collision_detected_canonically"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "limb_exclusivity_rejects_uppercase_alias",
+        "full_name": "PF1e.CombatRules.limb_exclusivity_rejects_uppercase_alias"
+      },
+      {
+        "module": "PF1e.CombatRules",
+        "theorem": "multiattack_reduces_secondary_penalty_from_five_to_two",
+        "full_name": "PF1e.CombatRules.multiattack_reduces_secondary_penalty_from_five_to_two"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_removed_feats_count_19",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_removed_feats_count_19"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_weapon_group_scoped_feats_count_13",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_weapon_group_scoped_feats_count_13"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_schedule_rejects_removed_feat",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_schedule_rejects_removed_feat"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_risky_strike_satisfies_power_attack_at_bab1",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_risky_strike_satisfies_power_attack_at_bab1"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_universal_finesse_and_combat_options",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_universal_finesse_and_combat_options"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_savage_charge_enables_vital_strike_spring_attack_only_under_eitr",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_savage_charge_enables_vital_strike_spring_attack_only_under_eitr"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_savage_charge_rule_override_tier4",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_savage_charge_rule_override_tier4"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_gtwf_auto_scales_at_bab11",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_gtwf_auto_scales_at_bab11"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_deft_and_powerful_maneuvers_satisfy_improved_chains",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_deft_and_powerful_maneuvers_satisfy_improved_chains"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_unarmed_combatant_satisfies_ius_and_grapple",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_unarmed_combatant_satisfies_ius_and_grapple"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_remaining_aliases_complete",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_remaining_aliases_complete"
+      },
+      {
+        "module": "PF1e.ElephantInTheRoom",
+        "theorem": "eitr_schedule_maneuver_and_unarmed_chains_legal",
+        "full_name": "PF1e.ElephantInTheRoom.eitr_schedule_maneuver_and_unarmed_chains_legal"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "first_level_only_rejects_later_level",
+        "full_name": "PF1e.FeatSchedule.first_level_only_rejects_later_level"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "acquiredStrictlyBefore_irrefl",
+        "full_name": "PF1e.FeatSchedule.acquiredStrictlyBefore_irrefl"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "acquiredStrictlyBefore_asymm",
+        "full_name": "PF1e.FeatSchedule.acquiredStrictlyBefore_asymm"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "duplicate_non_repeatable_feat_rejected",
+        "full_name": "PF1e.FeatSchedule.duplicate_non_repeatable_feat_rejected"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "low_casting_stat_blocks_spell",
+        "full_name": "PF1e.FeatSchedule.low_casting_stat_blocks_spell"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "courageous_never_boosts_non_fear",
+        "full_name": "PF1e.FeatSchedule.courageous_never_boosts_non_fear"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "courageous_fear_save_min_one_at_plus_one",
+        "full_name": "PF1e.FeatSchedule.courageous_fear_save_min_one_at_plus_one"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "mithral_heavy_still_requires_heavy_proficiency",
+        "full_name": "PF1e.FeatSchedule.mithral_heavy_still_requires_heavy_proficiency"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "wild_armor_retains_acp_asf_and_speed",
+        "full_name": "PF1e.FeatSchedule.wild_armor_retains_acp_asf_and_speed"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "feat_ability_prereqs_reject_low_stat",
+        "full_name": "PF1e.FeatSchedule.feat_ability_prereqs_reject_low_stat"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "empty_base_abilities_cannot_satisfy_ability_prereq",
+        "full_name": "PF1e.FeatSchedule.empty_base_abilities_cannot_satisfy_ability_prereq"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "feat_schedule_policy_rejects_disallowed_feat",
+        "full_name": "PF1e.FeatSchedule.feat_schedule_policy_rejects_disallowed_feat"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "feat_schedule_policy_rejects_low_stat",
+        "full_name": "PF1e.FeatSchedule.feat_schedule_policy_rejects_low_stat"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "parameterized_feat_distinct_choices_allowed_same_choice_rejected",
+        "full_name": "PF1e.FeatSchedule.parameterized_feat_distinct_choices_allowed_same_choice_rejected"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "partial_ability_list_missing_prereq_stat_rejected",
+        "full_name": "PF1e.FeatSchedule.partial_ability_list_missing_prereq_stat_rejected"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "parameterized_feat_duplicate_empty_choice_rejected",
+        "full_name": "PF1e.FeatSchedule.parameterized_feat_duplicate_empty_choice_rejected"
+      },
+      {
+        "module": "PF1e.FeatSchedule",
+        "theorem": "shared_bump_budget_rejects_dual_stat_l4",
+        "full_name": "PF1e.FeatSchedule.shared_bump_budget_rejects_dual_stat_l4"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "effective_cmb_typed_rejects_unused_weapon_bonus",
+        "full_name": "PF1e.InheritedRules.effective_cmb_typed_rejects_unused_weapon_bonus"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "alchemist_extract_not_spell_for_item_creation_or_metamagic",
+        "full_name": "PF1e.InheritedRules.alchemist_extract_not_spell_for_item_creation_or_metamagic"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "alchemist_extract_not_potion_and_requires_infusion_for_allies",
+        "full_name": "PF1e.InheritedRules.alchemist_extract_not_potion_and_requires_infusion_for_allies"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "ray_forbids_deadly_aim_unlike_firearm_touch_ac",
+        "full_name": "PF1e.InheritedRules.ray_forbids_deadly_aim_unlike_firearm_touch_ac"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "volley_spell_precision_applies_once_le_per_ray",
+        "full_name": "PF1e.InheritedRules.volley_spell_precision_applies_once_le_per_ray"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "monk_unarmed_accepts_both_magic_weapon_and_magic_fang",
+        "full_name": "PF1e.InheritedRules.monk_unarmed_accepts_both_magic_weapon_and_magic_fang"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "monk_unarmed_never_stacks_as_secondary_natural",
+        "full_name": "PF1e.InheritedRules.monk_unarmed_never_stacks_as_secondary_natural"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "maneuver_inherits_general_attack_bonuses_always",
+        "full_name": "PF1e.InheritedRules.maneuver_inherits_general_attack_bonuses_always"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "maneuver_weapon_bonus_restricted_to_weapon_maneuvers",
+        "full_name": "PF1e.InheritedRules.maneuver_weapon_bonus_restricted_to_weapon_maneuvers"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "wand_no_aoo_and_usable_before_slots_unlike_scroll",
+        "full_name": "PF1e.InheritedRules.wand_no_aoo_and_usable_before_slots_unlike_scroll"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "staff_inherits_max_wielder_cl_and_dc_ge_wand",
+        "full_name": "PF1e.InheritedRules.staff_inherits_max_wielder_cl_and_dc_ge_wand"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "polymorph_melded_gear_disables_armor_keeps_continuous",
+        "full_name": "PF1e.InheritedRules.polymorph_melded_gear_disables_armor_keeps_continuous"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "polymorph_size_bonus_no_stack_with_enlarge",
+        "full_name": "PF1e.InheritedRules.polymorph_size_bonus_no_stack_with_enlarge"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "unarmed_strict_crb_magic_weapon_and_fang_verified",
+        "full_name": "PF1e.InheritedRules.unarmed_strict_crb_magic_weapon_and_fang_verified"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "maneuver_weapon_bonus_requires_used_weapon_and_matching_trait",
+        "full_name": "PF1e.InheritedRules.maneuver_weapon_bonus_requires_used_weapon_and_matching_trait"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "alchemical_allocation_cannot_exceed_daily_2nd_level_slots",
+        "full_name": "PF1e.InheritedRules.alchemical_allocation_cannot_exceed_daily_2nd_level_slots"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "wand_caps_at_4th_level_and_scroll_cl_check_verified",
+        "full_name": "PF1e.InheritedRules.wand_caps_at_4th_level_and_scroll_cl_check_verified"
+      },
+      {
+        "module": "PF1e.InheritedRules",
+        "theorem": "accelerated_drinker_potion_only_in_hand_verified",
+        "full_name": "PF1e.InheritedRules.accelerated_drinker_potion_only_in_hand_verified"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "extra_item_slot_grants_only_selected_slot",
+        "full_name": "PF1e.MultiBody.extra_item_slot_grants_only_selected_slot"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "multibody_wbl_cannot_double_budget",
+        "full_name": "PF1e.MultiBody.multibody_wbl_cannot_double_budget"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "summoner_eidolon_two_belts_illegal",
+        "full_name": "PF1e.MultiBody.summoner_eidolon_two_belts_illegal"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "summoner_eidolon_three_rings_illegal",
+        "full_name": "PF1e.MultiBody.summoner_eidolon_three_rings_illegal"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "standard_summoner_eidolon_and_sla_exclusive",
+        "full_name": "PF1e.MultiBody.standard_summoner_eidolon_and_sla_exclusive"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "master_summoner_eidolon_plus_one_sla_cap",
+        "full_name": "PF1e.MultiBody.master_summoner_eidolon_plus_one_sla_cap"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "eidolon_exceeding_max_attacks_illegal",
+        "full_name": "PF1e.MultiBody.eidolon_exceeding_max_attacks_illegal"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "master_summoner_l10_eidolon_max_4_attacks",
+        "full_name": "PF1e.MultiBody.master_summoner_l10_eidolon_max_4_attacks"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "non_quadruped_apg_pounce_illegal",
+        "full_name": "PF1e.MultiBody.non_quadruped_apg_pounce_illegal"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "boon_companion_never_exceeds_hd",
+        "full_name": "PF1e.MultiBody.boon_companion_never_exceeds_hd"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "low_int_companion_blocks_non_animal_feat",
+        "full_name": "PF1e.MultiBody.low_int_companion_blocks_non_animal_feat"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "quadruped_no_ring_without_extra_slot",
+        "full_name": "PF1e.MultiBody.quadruped_no_ring_without_extra_slot"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "superior_summoning_never_boosts_single_creature",
+        "full_name": "PF1e.MultiBody.superior_summoning_never_boosts_single_creature"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "eidolon_bypasses_pfe_regular_summon_hedged",
+        "full_name": "PF1e.MultiBody.eidolon_bypasses_pfe_regular_summon_hedged"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "good_summon_bypasses_protection_from_evil",
+        "full_name": "PF1e.MultiBody.good_summon_bypasses_protection_from_evil"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "leadership_cohort_never_exceeds_table_or_level_minus_two",
+        "full_name": "PF1e.MultiBody.leadership_cohort_never_exceeds_table_or_level_minus_two"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "leadership_table_7_5_exact_transitions_verified",
+        "full_name": "PF1e.MultiBody.leadership_table_7_5_exact_transitions_verified"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "vermin_and_serpentine_forbidden_slots_enforced",
+        "full_name": "PF1e.MultiBody.vermin_and_serpentine_forbidden_slots_enforced"
+      },
+      {
+        "module": "PF1e.MultiBody",
+        "theorem": "familiar_hp_half_master_and_skill_sharing_verified",
+        "full_name": "PF1e.MultiBody.familiar_hp_half_master_and_skill_sharing_verified"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_a_vuln_before_er_dominates_er_first",
+        "full_name": "PF1e.OverlapLaws.law_a_vuln_before_er_dominates_er_first"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_a_vuln_before_er_counterexamples",
+        "full_name": "PF1e.OverlapLaws.law_a_vuln_before_er_counterexamples"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_b_cha_faq_deflection_stacks_untyped_collapses",
+        "full_name": "PF1e.OverlapLaws.law_b_cha_faq_deflection_stacks_untyped_collapses"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_b_same_source_dodge_and_untyped_collapses_in_ledger",
+        "full_name": "PF1e.OverlapLaws.law_b_same_source_dodge_and_untyped_collapses_in_ledger"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_b_same_source_collapse_all_bonus_types",
+        "full_name": "PF1e.OverlapLaws.law_b_same_source_collapse_all_bonus_types"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_c_kineticist_unhealable_burn_floor",
+        "full_name": "PF1e.OverlapLaws.law_c_kineticist_unhealable_burn_floor"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_c_temp_hp_nonlethal_ko_iff",
+        "full_name": "PF1e.OverlapLaws.law_c_temp_hp_nonlethal_ko_iff"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_d_unsuppressed_regeneration_overrides_death",
+        "full_name": "PF1e.OverlapLaws.law_d_unsuppressed_regeneration_overrides_death"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_d_hard_to_kill_diehard_and_suppressed_regen",
+        "full_name": "PF1e.OverlapLaws.law_d_hard_to_kill_diehard_and_suppressed_regen"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_d_hard_to_kill_auto_stabilizes",
+        "full_name": "PF1e.OverlapLaws.law_d_hard_to_kill_auto_stabilizes"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_e_ex_healing_preserves_bleed_magic_and_dc15_stop",
+        "full_name": "PF1e.OverlapLaws.law_e_ex_healing_preserves_bleed_magic_and_dc15_stop"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_f_aura_of_cowardice_strips_fear_preserves_mind_affecting",
+        "full_name": "PF1e.OverlapLaws.law_f_aura_of_cowardice_strips_fear_preserves_mind_affecting"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_g_dirge_of_doom_asymmetric_fear_escalation",
+        "full_name": "PF1e.OverlapLaws.law_g_dirge_of_doom_asymmetric_fear_escalation"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_g_escalating_fear_commutes_and_dirge_never_escalates",
+        "full_name": "PF1e.OverlapLaws.law_g_escalating_fear_commutes_and_dirge_never_escalates"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_h_unchained_eidolon_half_size_stat_scaling",
+        "full_name": "PF1e.OverlapLaws.law_h_unchained_eidolon_half_size_stat_scaling"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_h_synthesist_multiclass_bab_preserves_other_classes",
+        "full_name": "PF1e.OverlapLaws.law_h_synthesist_multiclass_bab_preserves_other_classes"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_i_kineticist_supercharge_l11_full_plus_move_eq_five",
+        "full_name": "PF1e.OverlapLaws.law_i_kineticist_supercharge_l11_full_plus_move_eq_five"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_i_kineticist_internal_buffer_at_most_one_per_talent",
+        "full_name": "PF1e.OverlapLaws.law_i_kineticist_internal_buffer_at_most_one_per_talent"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_j_spontaneous_quicken_plus_non_quicken_is_swift",
+        "full_name": "PF1e.OverlapLaws.law_j_spontaneous_quicken_plus_non_quicken_is_swift"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_j_spontaneous_non_quicken_without_quicken_rejected",
+        "full_name": "PF1e.OverlapLaws.law_j_spontaneous_non_quicken_without_quicken_rejected"
+      },
+      {
+        "module": "PF1e.OverlapLaws",
+        "theorem": "law_j_sorcerer_quickened_empowered_swift_certificate_witness",
+        "full_name": "PF1e.OverlapLaws.law_j_sorcerer_quickened_empowered_swift_certificate_witness"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "shapley2_efficiency",
+        "full_name": "PF1e.PowerAlgebra.shapley2_efficiency"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "shapley2_symmetry",
+        "full_name": "PF1e.PowerAlgebra.shapley2_symmetry"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "shapley2_null_companion",
+        "full_name": "PF1e.PowerAlgebra.shapley2_null_companion"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "pair_interaction_exact_decomposition",
+        "full_name": "PF1e.PowerAlgebra.pair_interaction_exact_decomposition"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "shapley3_efficiency",
+        "full_name": "PF1e.PowerAlgebra.shapley3_efficiency"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "jensen_toolbox_option_value_nonneg",
+        "full_name": "PF1e.PowerAlgebra.jensen_toolbox_option_value_nonneg"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_spell_mode_inversion",
+        "full_name": "PF1e.PowerAlgebra.situational_spell_mode_inversion"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_spell_rescues_worst_case_tail",
+        "full_name": "PF1e.PowerAlgebra.situational_spell_rescues_worst_case_tail"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_ev_monotone_in_prevalence",
+        "full_name": "PF1e.PowerAlgebra.situational_ev_monotone_in_prevalence"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_ev_bounded_in_valid_prevalence_domain",
+        "full_name": "PF1e.PowerAlgebra.situational_ev_bounded_in_valid_prevalence_domain"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_ev_rejects_out_of_domain_prevalence",
+        "full_name": "PF1e.PowerAlgebra.situational_ev_rejects_out_of_domain_prevalence"
+      },
+      {
+        "module": "PF1e.PowerAlgebra",
+        "theorem": "situational_ev_valid_prevalence_monotonic",
+        "full_name": "PF1e.PowerAlgebra.situational_ev_valid_prevalence_monotonic"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "specific_overrides_general",
+        "full_name": "PF1e.RuleOverride.specific_overrides_general"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "scoped_override_leaves_unrelated_general_intact",
+        "full_name": "PF1e.RuleOverride.scoped_override_leaves_unrelated_general_intact"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "same_tier_conflict_flags_ambiguity",
+        "full_name": "PF1e.RuleOverride.same_tier_conflict_flags_ambiguity"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "same_tier_agreement_resolves_cleanly",
+        "full_name": "PF1e.RuleOverride.same_tier_agreement_resolves_cleanly"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "explicit_prohibition_beats_lower_tiers",
+        "full_name": "PF1e.RuleOverride.explicit_prohibition_beats_lower_tiers"
+      },
+      {
+        "module": "PF1e.RuleOverride",
+        "theorem": "pf1e_specific_overrides_witnesses",
+        "full_name": "PF1e.RuleOverride.pf1e_specific_overrides_witnesses"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "dependent_ko_lifecycle_split",
+        "full_name": "PF1e.Tier2Systems.dependent_ko_lifecycle_split"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "share_spells_rejects_unrelated_creature",
+        "full_name": "PF1e.Tier2Systems.share_spells_rejects_unrelated_creature"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "share_spells_requires_registered_bonded_dependent",
+        "full_name": "PF1e.Tier2Systems.share_spells_requires_registered_bonded_dependent"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "share_spells_requires_linked_dependent",
+        "full_name": "PF1e.Tier2Systems.share_spells_requires_linked_dependent"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "pack_flanking_outflank_bonus",
+        "full_name": "PF1e.Tier2Systems.pack_flanking_outflank_bonus"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "animate_dead_hd_pool_cap",
+        "full_name": "PF1e.Tier2Systems.animate_dead_hd_pool_cap"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "animate_dead_and_create_undead_pools_independent",
+        "full_name": "PF1e.Tier2Systems.animate_dead_and_create_undead_pools_independent"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "celestial_fiendish_dr_monotone",
+        "full_name": "PF1e.Tier2Systems.celestial_fiendish_dr_monotone"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "celestial_fiendish_resist_monotone",
+        "full_name": "PF1e.Tier2Systems.celestial_fiendish_resist_monotone"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "maneuver_margin_scaling_exact",
+        "full_name": "PF1e.Tier2Systems.maneuver_margin_scaling_exact"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "fom_blocks_grab_and_swallow_whole",
+        "full_name": "PF1e.Tier2Systems.fom_blocks_grab_and_swallow_whole"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "shapley4_efficiency",
+        "full_name": "PF1e.Tier2Systems.shapley4_efficiency"
+      },
+      {
+        "module": "PF1e.Tier2Systems",
+        "theorem": "party_force_multiplier_superadditivity",
+        "full_name": "PF1e.Tier2Systems.party_force_multiplier_superadditivity"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "large_evolution_requires_level_8",
+        "full_name": "PF1e.Tier3Systems.large_evolution_requires_level_8"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "huge_evolution_requires_level_13_and_large",
+        "full_name": "PF1e.Tier3Systems.huge_evolution_requires_level_13_and_large"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "apg_pool_ge_unchained_pool",
+        "full_name": "PF1e.Tier3Systems.apg_pool_ge_unchained_pool"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "synthesist_fused_stats_physical_eidolon_mental_pc",
+        "full_name": "PF1e.Tier3Systems.synthesist_fused_stats_physical_eidolon_mental_pc"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "synthesist_fused_temp_hp_armor_and_action_pool_verified",
+        "full_name": "PF1e.Tier3Systems.synthesist_fused_temp_hp_armor_and_action_pool_verified"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "sacred_summons_requires_exact_subtype_match",
+        "full_name": "PF1e.Tier3Systems.sacred_summons_requires_exact_subtype_match"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "additional_traits_adds_two_to_trait_cap",
+        "full_name": "PF1e.Tier3Systems.additional_traits_adds_two_to_trait_cap"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "drawback_grants_at_most_one_extra_trait",
+        "full_name": "PF1e.Tier3Systems.drawback_grants_at_most_one_extra_trait"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "alternate_racial_trait_conflict_rejected",
+        "full_name": "PF1e.Tier3Systems.alternate_racial_trait_conflict_rejected"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "fractional_bab_ge_standard_multiclass",
+        "full_name": "PF1e.Tier3Systems.fractional_bab_ge_standard_multiclass"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "fractional_save_prevents_good_save_dip_stacking",
+        "full_name": "PF1e.Tier3Systems.fractional_save_prevents_good_save_dip_stacking"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "paragon_surge_locks_daily_feat",
+        "full_name": "PF1e.Tier3Systems.paragon_surge_locks_daily_feat"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "paragon_surge_requires_half_elf_and_single_feat",
+        "full_name": "PF1e.Tier3Systems.paragon_surge_requires_half_elf_and_single_feat"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "simulacrum_respects_half_subject_hd_and_2x_cl",
+        "full_name": "PF1e.Tier3Systems.simulacrum_respects_half_subject_hd_and_2x_cl"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "exploit_loop_bounds_enforced",
+        "full_name": "PF1e.Tier3Systems.exploit_loop_bounds_enforced"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "shadow_disbelief_ev_bounds_and_monotone",
+        "full_name": "PF1e.Tier3Systems.shadow_disbelief_ev_bounds_and_monotone"
+      },
+      {
+        "module": "PF1e.Tier3Systems",
+        "theorem": "shadow_spell_mimicked_level_caps_verified",
+        "full_name": "PF1e.Tier3Systems.shadow_spell_mimicked_level_caps_verified"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "psychic_emotion_component_blocked_by_fear",
+        "full_name": "PF1e.Tier4Systems.psychic_emotion_component_blocked_by_fear"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "psychic_thought_component_adds_10_dc_unless_centered",
+        "full_name": "PF1e.Tier4Systems.psychic_thought_component_adds_10_dc_unless_centered"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_negative_con_mod_reduces_daily_burn_cap",
+        "full_name": "PF1e.Tier4Systems.kineticist_negative_con_mod_reduces_daily_burn_cap"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_burn_round_and_daily_caps",
+        "full_name": "PF1e.Tier4Systems.kineticist_burn_round_and_daily_caps"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "maxBurnPerRound_20_eq_7",
+        "full_name": "PF1e.Tier4Systems.maxBurnPerRound_20_eq_7"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_multiclass_burn_uses_character_level",
+        "full_name": "PF1e.Tier4Systems.kineticist_multiclass_burn_uses_character_level"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_burn_nonlethal_scales_linearly",
+        "full_name": "PF1e.Tier4Systems.kineticist_burn_nonlethal_scales_linearly"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_gather_power_infusion_net_burn_floor",
+        "full_name": "PF1e.Tier4Systems.kineticist_gather_power_infusion_net_burn_floor"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "supercharge_level_11_exact_reduction_verified",
+        "full_name": "PF1e.Tier4Systems.supercharge_level_11_exact_reduction_verified"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_exact_burn_rejects_overpayment",
+        "full_name": "PF1e.Tier4Systems.kineticist_exact_burn_rejects_overpayment"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_buffer_and_gather_hands_enforced",
+        "full_name": "PF1e.Tier4Systems.kineticist_buffer_and_gather_hands_enforced"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "kineticist_buffer_per_talent_limit_and_overflow_tiers",
+        "full_name": "PF1e.Tier4Systems.kineticist_buffer_per_talent_limit_and_overflow_tiers"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "mythic_power_pool_exact_scaling",
+        "full_name": "PF1e.Tier4Systems.mythic_power_pool_exact_scaling"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "mythic_surge_die_monotone",
+        "full_name": "PF1e.Tier4Systems.mythic_surge_die_monotone"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "amazing_initiative_forbids_spellcasting",
+        "full_name": "PF1e.Tier4Systems.amazing_initiative_forbids_spellcasting"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "mythic_hard_to_kill_doubles_death_threshold",
+        "full_name": "PF1e.Tier4Systems.mythic_hard_to_kill_doubles_death_threshold"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "early_firearm_touch_ac_within_first_increment",
+        "full_name": "PF1e.Tier4Systems.early_firearm_touch_ac_within_first_increment"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "effective_misfire_range_capped_at_20",
+        "full_name": "PF1e.Tier4Systems.effective_misfire_range_capped_at_20"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "broken_early_vs_advanced_firearm_misfire_equivalence",
+        "full_name": "PF1e.Tier4Systems.broken_early_vs_advanced_firearm_misfire_equivalence"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "broken_firearm_misfire_expands_by_4_and_explodes",
+        "full_name": "PF1e.Tier4Systems.broken_firearm_misfire_expands_by_4_and_explodes"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "advanced_firearm_never_explodes_on_misfire",
+        "full_name": "PF1e.Tier4Systems.advanced_firearm_never_explodes_on_misfire"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "rage_cycling_requires_fatigue_immunity",
+        "full_name": "PF1e.Tier4Systems.rage_cycling_requires_fatigue_immunity"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "amazing_initiative_requires_explicit_feature_ownership",
+        "full_name": "PF1e.Tier4Systems.amazing_initiative_requires_explicit_feature_ownership"
+      },
+      {
+        "module": "PF1e.Tier4Systems",
+        "theorem": "firearm_touch_ac_implies_within_max_range",
+        "full_name": "PF1e.Tier4Systems.firearm_touch_ac_implies_within_max_range"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "corpus_union_coverage_monotone",
+        "full_name": "PF1e.Tier5Unified.corpus_union_coverage_monotone"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "touch_ac_gap_nonneg_implies_hit_prob_monotone",
+        "full_name": "PF1e.Tier5Unified.touch_ac_gap_nonneg_implies_hit_prob_monotone"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "mythic_reactive_surge_strictly_improves_miss_window",
+        "full_name": "PF1e.Tier5Unified.mythic_reactive_surge_strictly_improves_miss_window"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "kineticist_nonlethal_ko_threshold",
+        "full_name": "PF1e.Tier5Unified.kineticist_nonlethal_ko_threshold"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "shadow_solid_shadows_dominates_base_reality",
+        "full_name": "PF1e.Tier5Unified.shadow_solid_shadows_dominates_base_reality"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "shadow_ev_bounded_respects_probability_domain",
+        "full_name": "PF1e.Tier5Unified.shadow_ev_bounded_respects_probability_domain"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "psychic_center_self_reduces_dc_by_10",
+        "full_name": "PF1e.Tier5Unified.psychic_center_self_reduces_dc_by_10"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "firearm_early_vs_advanced_range_dominance",
+        "full_name": "PF1e.Tier5Unified.firearm_early_vs_advanced_range_dominance"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "mythic_power_conservation_across_rounds",
+        "full_name": "PF1e.Tier5Unified.mythic_power_conservation_across_rounds"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "shapley4_efficiency_preserves_tier4_party_total",
+        "full_name": "PF1e.Tier5Unified.shapley4_efficiency_preserves_tier4_party_total"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "campaign_prior_convex_ev_bounds",
+        "full_name": "PF1e.Tier5Unified.campaign_prior_convex_ev_bounds"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "shadow_dominance_valid_probability_domain",
+        "full_name": "PF1e.Tier5Unified.shadow_dominance_valid_probability_domain"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "kineticist_prospective_burn_transition_verified",
+        "full_name": "PF1e.Tier5Unified.kineticist_prospective_burn_transition_verified"
+      },
+      {
+        "module": "PF1e.Tier5Unified",
+        "theorem": "endurance_conservation_bounds_spend_and_uptime",
+        "full_name": "PF1e.Tier5Unified.endurance_conservation_bounds_spend_and_uptime"
+      }
+    ],
+    "original_book_verified": false
+  },
+  "overlap_golden_vectors": [
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_stacking_paralyzed_faq2013",
+      "family": "overlap_stacking_stat_replace",
+      "subfamily": "paralyzed_and_same_ability_untyped",
+      "profiles": [
+        "core_stats",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "baseAbilities": {
+          "str": 16,
+          "dex": 18,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 16
+        },
+        "drain": {
+          "con": 2
+        },
+        "penalty": {
+          "con": 2
+        },
+        "paralyzed": true,
+        "baseBab": 8,
+        "size": "Medium",
+        "armorBonus": 6,
+        "armorMaxDex": 3,
+        "shieldBonus": 2,
+        "dexDenied": true,
+        "modifiers": [
+          {
+            "target": "ac",
+            "value": 2,
+            "bonusType": "deflection",
+            "source": "item:ring",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": 3,
+            "bonusType": "deflection",
+            "source": "spell:sof",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": 2,
+            "bonusType": "dodge",
+            "source": "feat:dodge",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": 3,
+            "bonusType": "untyped",
+            "source": "class:a",
+            "abilitySource": "cha"
+          },
+          {
+            "target": "ac",
+            "value": 4,
+            "bonusType": "untyped",
+            "source": "class:b",
+            "abilitySource": "cha"
+          }
+        ]
+      },
+      "expected": {
+        "effectiveAbilities": {
+          "str": 0,
+          "dex": 0,
+          "con": 10,
+          "int": 10,
+          "wis": 12,
+          "cha": 16
+        },
+        "abilityMods": {
+          "str": -5,
+          "dex": -5,
+          "con": 0,
+          "int": 0,
+          "wis": 1,
+          "cha": 3
+        },
+        "effectiveDexToAc": -5,
+        "ac": 20,
+        "touchAc": 12,
+        "flatFootedAc": 20,
+        "cmd": 15,
+        "flatFootedCmd": 15,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_stacking_drain_penalty_cmd",
+      "family": "overlap_stacking_stat_replace",
+      "subfamily": "drain_penalty_floor_and_cmd",
+      "profiles": [
+        "core_stats",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "baseAbilities": {
+          "str": 14,
+          "dex": 20,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 10
+        },
+        "drain": {
+          "str": 10
+        },
+        "penalty": {
+          "str": 8
+        },
+        "paralyzed": false,
+        "baseBab": 10,
+        "size": "Large",
+        "armorBonus": 9,
+        "armorMaxDex": 1,
+        "shieldBonus": 0,
+        "dexDenied": false,
+        "modifiers": [
+          {
+            "target": "ac",
+            "value": 2,
+            "bonusType": "deflection",
+            "source": "item:ring",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": 1,
+            "bonusType": "dodge",
+            "source": "feat:dodge",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": 2,
+            "bonusType": "dodge",
+            "source": "feat:dodge",
+            "abilitySource": null
+          },
+          {
+            "target": "ac",
+            "value": -2,
+            "bonusType": "penalty",
+            "source": "cond:charge",
+            "abilitySource": null
+          },
+          {
+            "target": "cmd",
+            "value": 2,
+            "bonusType": "insight",
+            "source": "item:ioun",
+            "abilitySource": null
+          }
+        ]
+      },
+      "expected": {
+        "effectiveAbilities": {
+          "str": 1,
+          "dex": 20,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 10
+        },
+        "abilityMods": {
+          "str": -5,
+          "dex": 5,
+          "con": 2,
+          "int": 0,
+          "wis": 1,
+          "cha": 0
+        },
+        "effectiveDexToAc": 1,
+        "ac": 21,
+        "touchAc": 12,
+        "flatFootedAc": 18,
+        "cmd": 25,
+        "flatFootedCmd": 18,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_poly_beast_shape_wild_strong_jaw",
+      "family": "overlap_polymorph_size_martial",
+      "subfamily": "beast_shape_2_wild_zero_na",
+      "profiles": [
+        "core_stats",
+        "combat_dr_er",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "baseSize": "Medium",
+        "targetSize": "Large",
+        "spell": "beast_shape_2",
+        "baseNaturalArmor": 4,
+        "formNaturalArmor": 0,
+        "armorBonus": 7,
+        "armorHasWild": true,
+        "armorMaxDex": 3,
+        "weaponBaseDice": "1d8",
+        "weaponBaseSize": "Medium",
+        "enlargeActive": true,
+        "leadBladesActive": true,
+        "strongJawActive": true,
+        "isNaturalWeapon": true
+      },
+      "expected": {
+        "effectiveArmorBonus": 7,
+        "effectiveMaxDex": null,
+        "effectiveNaturalArmor": 0,
+        "effectiveSize": "Large",
+        "effectiveWeaponDice": "4d6",
+        "sizeChangesCount": 2,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_poly_dragon_melded_lead_blades",
+      "family": "overlap_polymorph_size_martial",
+      "subfamily": "dragon_form_1_melded_manufactured",
+      "profiles": [
+        "core_stats",
+        "combat_dr_er",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "baseSize": "Medium",
+        "targetSize": "Large",
+        "spell": "dragon_form_1",
+        "baseNaturalArmor": 2,
+        "formNaturalArmor": 4,
+        "armorBonus": 9,
+        "armorHasWild": true,
+        "armorMaxDex": 1,
+        "weaponBaseDice": "1d8",
+        "weaponBaseSize": "Medium",
+        "enlargeActive": true,
+        "leadBladesActive": true,
+        "strongJawActive": true,
+        "isNaturalWeapon": false
+      },
+      "expected": {
+        "effectiveArmorBonus": 0,
+        "effectiveMaxDex": null,
+        "effectiveNaturalArmor": 4,
+        "effectiveSize": "Large",
+        "effectiveWeaponDice": "3d6",
+        "sizeChangesCount": 2,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_lockout_brawler_shield_spell_perfection",
+      "family": "overlap_lockout_action_economy",
+      "subfamily": "brawler_flurry_and_spell_perfection_cap",
+      "profiles": [
+        "spells_metamagic",
+        "combat_dr_er",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classLevels": {
+          "brawler": 8
+        },
+        "bab": 8,
+        "flurryActive": true,
+        "feralCombatTraining": false,
+        "usingNaturalWeapon": false,
+        "twfOffhandRequested": true,
+        "secondaryNaturalsRequested": true,
+        "wearingShield": true,
+        "hasteActive": true,
+        "inRage": false,
+        "inAntimagicField": false,
+        "isPolymorphed": false,
+        "hasNaturalSpell": false,
+        "spellLevel": 6,
+        "isSpontaneous": false,
+        "metamagicAdjustments": [
+          2
+        ],
+        "reducerTotal": 1,
+        "isHeighten": false,
+        "heightenTargetLevel": null,
+        "spellPerfectionActive": true,
+        "spellPerfectionFreeAdj": 4,
+        "quickenApplied": true,
+        "swiftActionAlreadyUsed": false
+      },
+      "expected": {
+        "flurryLegal": true,
+        "flurryUsesCount": 5,
+        "twfAllowed": false,
+        "secondaryNaturalsAllowed": false,
+        "canCastSpell": true,
+        "effectiveSpellLevel": 7,
+        "spellLegalUnder9thCap": false,
+        "castAction": "blocked",
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_lockout_monk_shield_heighten_spont",
+      "family": "overlap_lockout_action_economy",
+      "subfamily": "monk_shield_blocked_and_heighten_spontaneous",
+      "profiles": [
+        "spells_metamagic",
+        "combat_dr_er",
+        "amf_stacking"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classLevels": {
+          "monk": 6
+        },
+        "bab": 4,
+        "flurryActive": true,
+        "feralCombatTraining": false,
+        "usingNaturalWeapon": false,
+        "twfOffhandRequested": true,
+        "secondaryNaturalsRequested": false,
+        "wearingShield": true,
+        "hasteActive": false,
+        "inRage": false,
+        "inAntimagicField": false,
+        "isPolymorphed": true,
+        "hasNaturalSpell": true,
+        "spellLevel": 3,
+        "isSpontaneous": true,
+        "metamagicAdjustments": [],
+        "reducerTotal": 2,
+        "isHeighten": true,
+        "heightenTargetLevel": 5,
+        "spellPerfectionActive": false,
+        "spellPerfectionFreeAdj": 0,
+        "quickenApplied": false,
+        "swiftActionAlreadyUsed": false
+      },
+      "expected": {
+        "flurryLegal": false,
+        "flurryUsesCount": 0,
+        "twfAllowed": true,
+        "secondaryNaturalsAllowed": false,
+        "canCastSpell": true,
+        "effectiveSpellLevel": 5,
+        "spellLegalUnder9thCap": true,
+        "castAction": "full-round",
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_combat_bane_vuln_dr_and",
+      "family": "overlap_full_attack_precision_dr",
+      "subfamily": "bane_tier5_spirited_vuln_before_er",
+      "profiles": [
+        "combat_dr_er",
+        "swarms_regen"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "attackBonus": 18,
+        "bab": 12,
+        "powerAttackActive": true,
+        "weaponTwoHanded": true,
+        "weaponOffHand": false,
+        "weaponBaseEnh": 3,
+        "baneMatching": true,
+        "arcaneOrSacredEnhAdd": 2,
+        "formulaIncludesEnh": true,
+        "isCharging": true,
+        "spiritedCharge": true,
+        "isVitalStrike": true,
+        "isFullAttack": false,
+        "rayCount": 3,
+        "sneakAttackDice": 4,
+        "targetImmuneCritical": true,
+        "targetImmunePrecision": false,
+        "targetVulnerabilityFire": true,
+        "targetFireResistance": 10,
+        "rawFireDamage": 20,
+        "rawWeaponDamage": 30,
+        "weaponMaterials": [],
+        "targetDrValue": 10,
+        "targetDrBypass": "cold_iron,good",
+        "targetDrOperator": "and",
+        "targetHardness": 0
+      },
+      "expected": {
+        "effectiveEnhancement": 7,
+        "weaponEnhBypassTier": 5,
+        "powerAttackAttackPenalty": -4,
+        "powerAttackDamageBonus": 12,
+        "effectiveCritMultiplier": 2,
+        "precisionAppliedOnHit": true,
+        "maxPrecisionRays": 1,
+        "vitalStrikeApplied": false,
+        "fireDamageAfterVulnAndEr": 20,
+        "weaponDamageAfterDrOrHardness": 30,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_combat_hardness_non_adamantine",
+      "family": "overlap_full_attack_precision_dr",
+      "subfamily": "plus4_does_not_bypass_hardness",
+      "profiles": [
+        "combat_dr_er",
+        "swarms_regen"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "attackBonus": 14,
+        "bab": 8,
+        "powerAttackActive": true,
+        "weaponTwoHanded": false,
+        "weaponOffHand": true,
+        "weaponBaseEnh": 4,
+        "baneMatching": false,
+        "arcaneOrSacredEnhAdd": 0,
+        "formulaIncludesEnh": false,
+        "isCharging": false,
+        "spiritedCharge": false,
+        "isVitalStrike": true,
+        "isFullAttack": true,
+        "rayCount": 2,
+        "sneakAttackDice": 4,
+        "targetImmuneCritical": false,
+        "targetImmunePrecision": true,
+        "targetVulnerabilityFire": false,
+        "targetFireResistance": 10,
+        "rawFireDamage": 15,
+        "rawWeaponDamage": 25,
+        "weaponMaterials": [
+          "silver"
+        ],
+        "targetDrValue": 0,
+        "targetDrBypass": "-",
+        "targetDrOperator": "or",
+        "targetHardness": 10
+      },
+      "expected": {
+        "effectiveEnhancement": 4,
+        "weaponEnhBypassTier": 4,
+        "powerAttackAttackPenalty": -3,
+        "powerAttackDamageBonus": 3,
+        "effectiveCritMultiplier": 1,
+        "precisionAppliedOnHit": false,
+        "maxPrecisionRays": 0,
+        "vitalStrikeApplied": false,
+        "fireDamageAfterVulnAndEr": 5,
+        "weaponDamageAfterDrOrHardness": 15,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_hp_temp_priority_burn_floor",
+      "family": "overlap_hp_regen_burn_death",
+      "subfamily": "synthesist_banish_and_burn_floor",
+      "profiles": [
+        "stateful_mutations",
+        "swarms_regen",
+        "spells_metamagic"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "maxHp": 80,
+        "currentHp": 60,
+        "conScore": 14,
+        "nonlethal": 30,
+        "characterLevel": 10,
+        "burnPoints": 2,
+        "tempPools": [
+          {
+            "source": "unchained_rage",
+            "amount": 10,
+            "priority": "rage_first"
+          },
+          {
+            "source": "synthesist_eidolon",
+            "amount": 15,
+            "priority": "eidolon"
+          },
+          {
+            "source": "false_life",
+            "amount": 12,
+            "priority": "standard"
+          },
+          {
+            "source": "false_life",
+            "amount": 8,
+            "priority": "standard"
+          }
+        ],
+        "incomingDamage": 30,
+        "incomingHealing": 20,
+        "healingIsMundaneEx": false,
+        "hasBleed": true,
+        "hasHardToKill": true,
+        "hasDiehard": false,
+        "hasFerocity": false,
+        "hasOrcFerocity": false,
+        "orcFerocityUsedToday": false
+      },
+      "expected": {
+        "deathThreshold": -28,
+        "tempHpAfterDamage": 7,
+        "synthesistBanished": true,
+        "hpAfterCycle": 80,
+        "nonlethalAfterCycle": 20,
+        "bleedCleared": true,
+        "condition": "conscious",
+        "burnFloorEnforced": true,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_hp_orc_ferocity_mundane_bleed",
+      "family": "overlap_hp_regen_burn_death",
+      "subfamily": "orc_ferocity_and_ex_heal_no_bleed_clear",
+      "profiles": [
+        "stateful_mutations",
+        "swarms_regen",
+        "spells_metamagic"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "maxHp": 40,
+        "currentHp": 10,
+        "conScore": 14,
+        "nonlethal": 0,
+        "characterLevel": 5,
+        "burnPoints": 0,
+        "tempPools": [],
+        "incomingDamage": 20,
+        "incomingHealing": 5,
+        "healingIsMundaneEx": true,
+        "hasBleed": true,
+        "hasHardToKill": false,
+        "hasDiehard": false,
+        "hasFerocity": false,
+        "hasOrcFerocity": true,
+        "orcFerocityUsedToday": false
+      },
+      "expected": {
+        "deathThreshold": -14,
+        "tempHpAfterDamage": 0,
+        "synthesistBanished": false,
+        "hpAfterCycle": -5,
+        "nonlethalAfterCycle": 0,
+        "bleedCleared": false,
+        "condition": "staggered",
+        "burnFloorEnforced": false,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_cond_cowardice_undead_darkness",
+      "family": "overlap_conditions_auras_illusions",
+      "subfamily": "cowardice_mind_affecting_and_true_seeing",
+      "profiles": [
+        "illusions_senses",
+        "stateful_mutations"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "targetCreatureType": "undead",
+        "hasAuraOfCowardice": true,
+        "hasPsychicInception": false,
+        "existingFearStage": 0,
+        "dirgeOfDoomActive": true,
+        "escalatingShakenApplied": true,
+        "orderDirgeFirst": true,
+        "attackerHasTrueSeeing": true,
+        "attackerHasSeeInvisibility": false,
+        "attackerHasLifesense": true,
+        "hasLineOfEffect": true,
+        "inDeeperDarkness": true,
+        "inFogCloud": false,
+        "defenderMirrorImages": 4,
+        "defenderBlinking": true
+      },
+      "expected": {
+        "targetImmuneToFear": true,
+        "targetImmuneToMindAffecting": true,
+        "finalFearStage": 0,
+        "trueSeeingPiercesDarkness": true,
+        "lifesenseDetectsTarget": false,
+        "mirrorImageApplies": false,
+        "missChancePct": 20,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_cond_dirge_order_fog_blink",
+      "family": "overlap_conditions_auras_illusions",
+      "subfamily": "dirge_crb_p36_order_and_fog_cloud",
+      "profiles": [
+        "illusions_senses",
+        "stateful_mutations"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "targetCreatureType": "humanoid",
+        "hasAuraOfCowardice": false,
+        "hasPsychicInception": false,
+        "existingFearStage": 0,
+        "dirgeOfDoomActive": true,
+        "escalatingShakenApplied": true,
+        "orderDirgeFirst": false,
+        "attackerHasTrueSeeing": false,
+        "attackerHasSeeInvisibility": true,
+        "attackerHasLifesense": true,
+        "hasLineOfEffect": true,
+        "inDeeperDarkness": false,
+        "inFogCloud": true,
+        "defenderMirrorImages": 4,
+        "defenderBlinking": true
+      },
+      "expected": {
+        "targetImmuneToFear": false,
+        "targetImmuneToMindAffecting": false,
+        "finalFearStage": 1,
+        "trueSeeingPiercesDarkness": false,
+        "lifesenseDetectsTarget": true,
+        "mirrorImageApplies": false,
+        "missChancePct": 50,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_multiclass_boon_unchained_eidolon",
+      "family": "overlap_multiclass_companions",
+      "subfamily": "boon_companion_and_unchained_large_str",
+      "profiles": [
+        "core_stats",
+        "feats_dag",
+        "archetypes",
+        "spells_metamagic"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classLevels": {
+          "druid": 4,
+          "ranger": 5,
+          "fighter": 3
+        },
+        "hasBoonCompanion": true,
+        "isSylvanSorcerer": false,
+        "isMasterSummoner": false,
+        "isSynthesist": true,
+        "eidolonSize": "Large",
+        "isUnchainedSummoner": true,
+        "eidolonBab": 6,
+        "otherClassesBab": 4,
+        "hasFamiliar": true,
+        "hasWizardBondedObject": false,
+        "warpriestBonusFeatLevel": 8,
+        "isWarpriestBonusSlot": true,
+        "fighterLevelReq": 8,
+        "prestigeName": "eldritch_knight",
+        "prestigeLevels": 4,
+        "baseCasterLevel": 5
+      },
+      "expected": {
+        "animalCompanionEdl": 10,
+        "familiarMasterLevel": 0,
+        "familiarLegalWithBondedObject": true,
+        "eidolonLargeStrBonus": 4,
+        "synthesistEffectiveBab": 10,
+        "sneakAttackDice": 0,
+        "warpriestMeetsFighterReq": true,
+        "prestigeAdvancedCl": 8,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_multiclass_sneak_dd_bonded_conflict",
+      "family": "overlap_multiclass_companions",
+      "subfamily": "sneak_stack_dragon_disciple_and_bonded_conflict",
+      "profiles": [
+        "core_stats",
+        "feats_dag",
+        "archetypes",
+        "spells_metamagic"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classLevels": {
+          "unchained_rogue": 3,
+          "slayer": 6,
+          "vivisectionist": 3,
+          "wizard": 4,
+          "witch": 2
+        },
+        "hasBoonCompanion": false,
+        "isSylvanSorcerer": false,
+        "isMasterSummoner": false,
+        "isSynthesist": false,
+        "eidolonSize": "Huge",
+        "isUnchainedSummoner": false,
+        "eidolonBab": 8,
+        "otherClassesBab": 5,
+        "hasFamiliar": true,
+        "hasWizardBondedObject": true,
+        "warpriestBonusFeatLevel": 8,
+        "isWarpriestBonusSlot": false,
+        "fighterLevelReq": 8,
+        "prestigeName": "dragon_disciple",
+        "prestigeLevels": 5,
+        "baseCasterLevel": 5
+      },
+      "expected": {
+        "animalCompanionEdl": 0,
+        "familiarMasterLevel": 6,
+        "familiarLegalWithBondedObject": false,
+        "eidolonLargeStrBonus": 16,
+        "synthesistEffectiveBab": 5,
+        "sneakAttackDice": 6,
+        "warpriestMeetsFighterReq": false,
+        "prestigeAdvancedCl": 8,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_all54_unchained_barbarian_camel",
+      "family": "overlap_all54_class_signatures",
+      "subfamily": "unchained_barbarian",
+      "profiles": [
+        "core_stats",
+        "spells_metamagic",
+        "combat_dr_er"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classTag": "barbarianUnchained",
+        "level": 12,
+        "abilityMod": 4,
+        "weaponSize": "Medium",
+        "subtypeOption": null,
+        "targetAlreadyHexed24h": false,
+        "isOppositionSchool": false
+      },
+      "expected": {
+        "canonicalTag": "unchained_barbarian",
+        "bab": 12,
+        "primaryMetricName": "unchained_rage_temp_hp",
+        "primaryMetricValue": 36,
+        "secondaryFlag": true,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_all54_vigilante_avenger",
+      "family": "overlap_all54_class_signatures",
+      "subfamily": "vigilante",
+      "profiles": [
+        "core_stats",
+        "spells_metamagic",
+        "combat_dr_er"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classTag": "vigilante",
+        "level": 12,
+        "abilityMod": 4,
+        "weaponSize": "Medium",
+        "subtypeOption": "avenger",
+        "targetAlreadyHexed24h": false,
+        "isOppositionSchool": false
+      },
+      "expected": {
+        "canonicalTag": "vigilante",
+        "bab": 12,
+        "primaryMetricName": "hidden_strike_dice",
+        "primaryMetricValue": 0,
+        "secondaryFlag": true,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_all54_vigilante_stalker",
+      "family": "overlap_all54_class_signatures",
+      "subfamily": "vigilante",
+      "profiles": [
+        "core_stats",
+        "spells_metamagic",
+        "combat_dr_er"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classTag": "vigilante",
+        "level": 12,
+        "abilityMod": 4,
+        "weaponSize": "Medium",
+        "subtypeOption": "stalker",
+        "targetAlreadyHexed24h": false,
+        "isOppositionSchool": false
+      },
+      "expected": {
+        "canonicalTag": "vigilante",
+        "bab": 9,
+        "primaryMetricName": "hidden_strike_dice",
+        "primaryMetricValue": 6,
+        "secondaryFlag": false,
+        "original_book_verified": false
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "seed": 20261225,
+      "caseId": "golden_overlap_all54_kineticist",
+      "family": "overlap_all54_class_signatures",
+      "subfamily": "kineticist",
+      "profiles": [
+        "core_stats",
+        "spells_metamagic",
+        "combat_dr_er"
+      ],
+      "original_book_verified": false,
+      "input": {
+        "classTag": "kineticist",
+        "level": 12,
+        "abilityMod": 5,
+        "weaponSize": "Medium",
+        "subtypeOption": null,
+        "targetAlreadyHexed24h": false,
+        "isOppositionSchool": false
+      },
+      "expected": {
+        "canonicalTag": "kineticist",
+        "bab": 9,
+        "primaryMetricName": "max_burn_per_round",
+        "primaryMetricValue": 4,
+        "secondaryFlag": true,
+        "original_book_verified": false
+      }
     }
   ]
 }

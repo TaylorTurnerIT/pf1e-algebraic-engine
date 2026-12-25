@@ -54,7 +54,8 @@ class TestWave18OracleFamilies(unittest.TestCase):
                 "kineticist_burn_overflow",
             ),
         )
-        self.assertEqual(SUPPORTED_FAMILIES, ALL_FAMILIES + EXTENDED_FAMILIES)
+        self.assertEqual(SUPPORTED_FAMILIES[: len(ALL_FAMILIES) + len(EXTENDED_FAMILIES)], ALL_FAMILIES + EXTENDED_FAMILIES)
+        self.assertGreaterEqual(len(SUPPORTED_FAMILIES), len(ALL_FAMILIES) + len(EXTENDED_FAMILIES))
 
         # Default CLI must emit ONLY the core 4 families
         p_def = subprocess.run(
@@ -81,7 +82,7 @@ class TestWave18OracleFamilies(unittest.TestCase):
         p2 = subprocess.run(cmd_ext, cwd=str(REPO_ROOT), check=True, capture_output=True)
         self.assertEqual(p1.stdout, p2.stdout)
         ext_fams = {json.loads(ln)["family"] for ln in p1.stdout.decode("utf-8").splitlines() if ln.strip()}
-        self.assertEqual(ext_fams, set(SUPPORTED_FAMILIES))
+        self.assertEqual(ext_fams, set(ALL_FAMILIES + EXTENDED_FAMILIES))
 
         # Selecting extended families explicitly by --families works cleanly
         p_sel = subprocess.run(
@@ -315,6 +316,14 @@ class TestWave18OracleFamilies(unittest.TestCase):
             if inp["polymorphActive"]:
                 self.assertEqual(exp["activeArmorBonus"], 0)
                 self.assertEqual(exp["activeShieldBonus"], 0)
+            # Paizo May 2015 FAQ: zero net size steps must preserve baseDie unchanged
+            if exp["totalSizeSteps"] == 0:
+                self.assertEqual(exp["scaledDieFromBase"], inp["baseDie"])
+
+        # Explicit Wave-D Crack 5 net-0 size-step checks on scale_damage_die_by_size
+        self.assertEqual(scale_damage_die_by_size("1d10", "Large", -1 + 1, is_strong_jaw=False), "1d10")
+        self.assertEqual(scale_damage_die_by_size("7d8", "Huge", -2 + 2, is_strong_jaw=True), "7d8")
+        self.assertEqual(scale_damage_die_by_size("2d10", "Colossal", -2 + 2, is_strong_jaw=True), "2d10")
 
         self.assertTrue(saw_cave_ooze_zero_na)
         self.assertTrue(saw_poly_suppresses_enlarge)

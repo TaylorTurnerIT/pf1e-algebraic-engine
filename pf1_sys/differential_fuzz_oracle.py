@@ -26,6 +26,7 @@ import copy
 import json
 import math
 import random
+import re
 import sys
 import time
 from dataclasses import dataclass, replace
@@ -132,7 +133,20 @@ EXTENDED_FAMILIES: Tuple[str, ...] = (
     "kineticist_burn_overflow",
 )
 
-SUPPORTED_FAMILIES: Tuple[str, ...] = ALL_FAMILIES + EXTENDED_FAMILIES
+# Wave-C opt-in combinatorial multi-ability overlap fuzz families (kept separate from ALL_FAMILIES
+# and EXTENDED_FAMILIES for 100% backward compatibility).
+OVERLAP_FAMILIES: Tuple[str, ...] = (
+    "overlap_stacking_stat_replace",
+    "overlap_polymorph_size_martial",
+    "overlap_lockout_action_economy",
+    "overlap_full_attack_precision_dr",
+    "overlap_hp_regen_burn_death",
+    "overlap_conditions_auras_illusions",
+    "overlap_multiclass_companions",
+    "overlap_all54_class_signatures",
+)
+
+SUPPORTED_FAMILIES: Tuple[str, ...] = ALL_FAMILIES + EXTENDED_FAMILIES + OVERLAP_FAMILIES
 
 # Exact capability profiles each family can emit (used by O7 --profiles pre-filtering).
 FAMILY_POSSIBLE_PROFILES: Dict[str, Set[str]] = {
@@ -144,6 +158,14 @@ FAMILY_POSSIBLE_PROFILES: Dict[str, Set[str]] = {
     "crit_and_immune": {"combat_dr_er", "swarms_regen"},
     "polymorph_size_ladder": {"core_stats", "combat_dr_er", "amf_stacking"},
     "kineticist_burn_overflow": {"spells_metamagic", "stateful_mutations"},
+    "overlap_stacking_stat_replace": {"core_stats", "amf_stacking"},
+    "overlap_polymorph_size_martial": {"core_stats", "combat_dr_er", "amf_stacking"},
+    "overlap_lockout_action_economy": {"spells_metamagic", "combat_dr_er", "amf_stacking"},
+    "overlap_full_attack_precision_dr": {"combat_dr_er", "swarms_regen"},
+    "overlap_hp_regen_burn_death": {"stateful_mutations", "swarms_regen", "spells_metamagic"},
+    "overlap_conditions_auras_illusions": {"illusions_senses", "stateful_mutations"},
+    "overlap_multiclass_companions": {"core_stats", "feats_dag", "archetypes", "spells_metamagic"},
+    "overlap_all54_class_signatures": {"core_stats", "spells_metamagic", "combat_dr_er"},
 }
 
 # PF1e CRB p. 179 Table: Size Modifiers (AC/attack = sizeAcMod; CMB/CMD = sizeCmbMod)
@@ -3100,21 +3122,13 @@ def generate_polymorph_size_ladder_case(
     actual_steps = ledger.active_actual_steps()
     effective_steps = ledger.effective_size_delta
     total_size_steps = actual_steps + effective_steps
-    # Polymorph forms already define their form's base natural attack die at form_target_size,
-    # whereas non-polymorph actual size shifts scale from base_size.
-    # APG p. 247: Apply actual size shifts first, then Strong Jaw (+2 effective or 2x dice at Gargantuan/Colossal)
-    # even when actual_steps > 0!
-    die_after_actual = scale_damage_die_by_size(
+    # Paizo May 2015 Size FAQ (#v5748eaic9t3f): combine actual and effective size steps into net steps
+    # applied ONCE from base_size (avoiding non-invertible shrink-then-grow bracket drift), while
+    # preserving APG p. 247 Strong Jaw doubling for Gargantuan/Colossal base sizes when net_steps > 0.
+    scaled_from_base = scale_damage_die_by_size(
         base_die,
         initial_size=base_size,
-        size_delta=actual_steps,
-        is_strong_jaw=False,
-    )
-    size_after_actual = SIZE_NAMES_BY_INDEX[max(0, min(8, SIZE_INDEX_ORDER[base_size] + actual_steps))]
-    scaled_from_base = scale_damage_die_by_size(
-        die_after_actual,
-        initial_size=size_after_actual,
-        size_delta=effective_steps,
+        size_delta=total_size_steps,
         is_strong_jaw=strong_jaw_active,
     )
     strong_jaw_only_die = scale_damage_die_by_size(
@@ -3298,6 +3312,1366 @@ def generate_kineticist_burn_overflow_case(
     }
 
 
+# ============================================================================
+# Wave-C Combinatorial Multi-Ability Overlap Fuzz Families (8 Families, 54 Classes)
+# ============================================================================
+
+_CANONICAL_CLASS_TAG_ALIASES: Dict[str, str] = {
+    "barbarian_unchained": "unchained_barbarian",
+    "barbarianunchained": "unchained_barbarian",
+    "unchainedbarbarian": "unchained_barbarian",
+    "uc_barbarian": "unchained_barbarian",
+    "ubarbarian": "unchained_barbarian",
+    "monk_unchained": "unchained_monk",
+    "monkunchained": "unchained_monk",
+    "unchainedmonk": "unchained_monk",
+    "uc_monk": "unchained_monk",
+    "umonk": "unchained_monk",
+    "rogue_unchained": "unchained_rogue",
+    "rogueunchained": "unchained_rogue",
+    "unchainedrogue": "unchained_rogue",
+    "uc_rogue": "unchained_rogue",
+    "urogue": "unchained_rogue",
+    "summoner_unchained": "unchained_summoner",
+    "summonerunchained": "unchained_summoner",
+    "unchainedsummoner": "unchained_summoner",
+    "uc_summoner": "unchained_summoner",
+    "usummoner": "unchained_summoner",
+    "anti_paladin": "antipaladin",
+    "arcanetrickster": "arcane_trickster",
+    "dragondisciple": "dragon_disciple",
+    "eldritchknight": "eldritch_knight",
+    "horizonwalker": "horizon_walker",
+    "mystictheurge": "mystic_theurge",
+    "stalwartdefender": "stalwart_defender",
+    "shadow_dancer": "shadowdancer",
+    "hell_knight": "hellknight",
+}
+
+ALL_54_CANONICAL_CLASS_TAGS: Tuple[str, ...] = (
+    # Core (11)
+    "barbarian",
+    "bard",
+    "cleric",
+    "druid",
+    "fighter",
+    "monk",
+    "paladin",
+    "ranger",
+    "rogue",
+    "sorcerer",
+    "wizard",
+    # Base & Alt (11)
+    "alchemist",
+    "antipaladin",
+    "cavalier",
+    "gunslinger",
+    "inquisitor",
+    "magus",
+    "ninja",
+    "oracle",
+    "samurai",
+    "summoner",
+    "witch",
+    # Unchained (4)
+    "unchained_barbarian",
+    "unchained_monk",
+    "unchained_rogue",
+    "unchained_summoner",
+    # Hybrid (10)
+    "arcanist",
+    "bloodrager",
+    "brawler",
+    "hunter",
+    "investigator",
+    "shaman",
+    "skald",
+    "slayer",
+    "swashbuckler",
+    "warpriest",
+    # Occult & Wilderness (8)
+    "kineticist",
+    "medium",
+    "mesmerist",
+    "occultist",
+    "psychic",
+    "shifter",
+    "spiritualist",
+    "vigilante",
+    # Prestige (10)
+    "arcane_trickster",
+    "assassin",
+    "dragon_disciple",
+    "duelist",
+    "eldritch_knight",
+    "hellknight",
+    "horizon_walker",
+    "mystic_theurge",
+    "shadowdancer",
+    "stalwart_defender",
+)
+
+_HIGH_BAB_CLASSES: Set[str] = {
+    "fighter",
+    "barbarian",
+    "paladin",
+    "ranger",
+    "gunslinger",
+    "cavalier",
+    "bloodrager",
+    "swashbuckler",
+    "slayer",
+    "brawler",
+    "shifter",
+    "unchained_barbarian",
+    "unchained_monk",
+    "antipaladin",
+    "samurai",
+    "eldritch_knight",
+    "duelist",
+    "hellknight",
+    "stalwart_defender",
+    "horizon_walker",
+}
+
+_LOW_BAB_CLASSES: Set[str] = {
+    "wizard",
+    "sorcerer",
+    "witch",
+    "arcanist",
+    "psychic",
+    "arcane_trickster",
+    "mystic_theurge",
+}
+
+_PRESTIGE_CLASS_TAGS: Set[str] = {
+    "arcane_trickster",
+    "assassin",
+    "dragon_disciple",
+    "duelist",
+    "eldritch_knight",
+    "hellknight",
+    "horizon_walker",
+    "mystic_theurge",
+    "shadowdancer",
+    "stalwart_defender",
+}
+
+_CAMELCASE_INPUT_ALIASES: Dict[str, str] = {
+    "unchained_barbarian": "barbarianUnchained",
+    "unchained_monk": "monkUnchained",
+    "unchained_rogue": "rogueUnchained",
+    "unchained_summoner": "summonerUnchained",
+    "arcane_trickster": "arcaneTrickster",
+    "dragon_disciple": "dragonDisciple",
+    "eldritch_knight": "eldritchKnight",
+    "horizon_walker": "horizonWalker",
+    "mystic_theurge": "mysticTheurge",
+    "stalwart_defender": "stalwartDefender",
+}
+
+_OVERLAP_CMD_AC_TYPES: Set[str] = CMD_POSITIVE_AC_TYPES | {"untyped"}
+
+
+def normalize_class_tag(raw: str) -> str:
+    """Normalize camelCase/prefixed/alias PF1e class tags to canonical snake_case."""
+    if not raw:
+        return ""
+    s = str(raw).strip()
+    if s.lower().startswith("class:"):
+        s = s[6:].strip()
+    s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s)
+    s = re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+    return _CANONICAL_CLASS_TAG_ALIASES.get(s, s)
+
+
+def evaluate_overlap_stacking_stat_replace(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_stacking_stat_replace`."""
+    base = inp["baseAbilities"]
+    drain = inp.get("drain") or {}
+    penalty = inp.get("penalty") or {}
+    paralyzed = bool(inp.get("paralyzed", False))
+
+    eff_ab: Dict[str, int] = {}
+    for ab in ABILITIES:
+        if paralyzed and ab in ("str", "dex"):
+            eff_ab[ab] = 0
+        else:
+            after_drain = max(1, int(base.get(ab, 10)) - max(0, int(drain.get(ab, 0))))
+            eff_ab[ab] = max(1, after_drain - max(0, int(penalty.get(ab, 0))))
+
+    ab_mods = {ab: _ability_mod(eff_ab[ab]) for ab in ABILITIES}
+    dex_mod = ab_mods["dex"]
+    armor_max_dex = inp.get("armorMaxDex")
+    if armor_max_dex is not None and dex_mod > 0:
+        capped_dex = min(dex_mod, int(armor_max_dex))
+    else:
+        capped_dex = dex_mod
+
+    dex_denied = bool(inp.get("dexDenied", False)) or paralyzed
+    effective_dex_to_ac = min(0, capped_dex) if dex_denied else capped_dex
+    size_ac_mod, size_cmb_mod = SIZE_MODS[str(inp["size"])]
+
+    modifiers = list(inp.get("modifiers") or [])
+    all_ac_entries: List[Dict[str, Any]] = [dict(m) for m in modifiers if str(m.get("target")) == "ac"]
+    armor_bonus = int(inp.get("armorBonus", 0))
+    shield_bonus = int(inp.get("shieldBonus", 0))
+    if armor_bonus > 0:
+        all_ac_entries.append(
+            {"target": "ac", "value": armor_bonus, "bonusType": "armor", "source": "gear:armor", "abilitySource": None}
+        )
+    if shield_bonus > 0:
+        all_ac_entries.append(
+            {"target": "ac", "value": shield_bonus, "bonusType": "shield", "source": "gear:shield", "abilitySource": None}
+        )
+
+    def _drop_pos_dodge(entries: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        return [
+            e
+            for e in entries
+            if not (str(e.get("bonusType", "")).strip().lower() == "dodge" and int(e.get("value", 0)) > 0)
+        ]
+
+    normal_ac_entries = _drop_pos_dodge(all_ac_entries) if dex_denied else all_ac_entries
+    ff_ac_entries = _drop_pos_dodge(all_ac_entries)
+
+    ac_bonus = _resolve_bonus_ledger(normal_ac_entries).get("ac", 0)
+    touch_ac_bonus = _resolve_bonus_ledger(_filter_touch_ac_entries(normal_ac_entries)).get("ac", 0)
+    ff_ac_bonus = _resolve_bonus_ledger(ff_ac_entries).get("ac", 0)
+
+    ac = 10 + effective_dex_to_ac + size_ac_mod + ac_bonus
+    touch_ac = 10 + effective_dex_to_ac + size_ac_mod + touch_ac_bonus
+    flat_footed_ac = 10 + min(0, capped_dex) + size_ac_mod + ff_ac_bonus
+
+    # CMD includes direct cmd modifiers + eligible AC modifiers (deflection/dodge/insight/luck/morale/profane/sacred/circumstance/untyped + AC penalties)
+    all_cmd_entries: List[Dict[str, Any]] = []
+    for m in modifiers:
+        tgt = str(m.get("target"))
+        bt = str(m.get("bonusType", "")).strip().lower()
+        val = int(m.get("value", 0))
+        if tgt == "cmd":
+            all_cmd_entries.append(dict(m))
+        elif tgt == "ac" and bt != "size" and (bt in _OVERLAP_CMD_AC_TYPES or bt == "penalty" or val < 0):
+            proj = dict(m)
+            proj["target"] = "cmd"
+            all_cmd_entries.append(proj)
+
+    cmd_normal_entries = _drop_pos_dodge(all_cmd_entries) if dex_denied else all_cmd_entries
+    cmd_ff_entries = _drop_pos_dodge(all_cmd_entries)
+
+    cmd_dex = min(0, dex_mod) if dex_denied else dex_mod
+    ff_cmd_dex = min(0, dex_mod)
+    base_bab = int(inp["baseBab"])
+
+    cmd = 10 + base_bab + ab_mods["str"] + cmd_dex + size_cmb_mod + _resolve_bonus_ledger(cmd_normal_entries).get("cmd", 0)
+    flat_footed_cmd = (
+        10 + base_bab + ab_mods["str"] + ff_cmd_dex + size_cmb_mod + _resolve_bonus_ledger(cmd_ff_entries).get("cmd", 0)
+    )
+
+    return {
+        "effectiveAbilities": eff_ab,
+        "abilityMods": ab_mods,
+        "effectiveDexToAc": int(effective_dex_to_ac),
+        "ac": int(ac),
+        "touchAc": int(touch_ac),
+        "flatFootedAc": int(flat_footed_ac),
+        "cmd": int(cmd),
+        "flatFootedCmd": int(flat_footed_cmd),
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_polymorph_size_martial(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_polymorph_size_martial`."""
+    spell = str(inp["spell"])
+    armor_bonus = int(inp["armorBonus"])
+    armor_has_wild = bool(inp["armorHasWild"])
+    wild_applies = armor_has_wild and spell == "beast_shape_2"
+
+    target_size = str(inp["targetSize"])
+    base_na = int(inp["baseNaturalArmor"])
+    form_na = int(inp["formNaturalArmor"])
+
+    poly_ac = resolve_live_polymorph_ac(
+        base_ac=10,
+        melded_armor_bonus=armor_bonus,
+        melded_shield_bonus=0,
+        continuous_deflection_bonus=0,
+        continuous_natural_bonus=0,
+        form_natural_armor=form_na,
+        racial_natural_armor=base_na,
+        continuous_natural_is_enhancement=True,
+        size_ac_mod=SIZE_MODS[target_size][0],
+        melds_gear=(not wild_applies),
+        polymorph_active=True,
+    )
+    eff_armor = armor_bonus if wild_applies else int(poly_ac["active_armor_bonus"])
+    # CRB p. 212 & CRB p. 464 (Wild): melded armor has no maxDex; Wild armor melds and drops maxDex/ACP.
+    eff_max_dex = None
+    eff_na = int(poly_ac["active_natural_armor"])
+
+    # CRB p. 212: Enlarge Person does NOT stack with polymorph size change.
+    eff_size = target_size
+    weapon_base_size = str(inp["weaponBaseSize"])
+    actual_steps = SIZE_INDEX_ORDER[eff_size] - SIZE_INDEX_ORDER[weapon_base_size]
+    is_nat = bool(inp["isNaturalWeapon"])
+    strong_jaw = bool(inp["strongJawActive"])
+    lead_blades = bool(inp["leadBladesActive"])
+    eff_steps = (2 if strong_jaw else 0) if is_nat else (1 if lead_blades else 0)
+
+    # Paizo May 2015 Size FAQ (#v5748eaic9t3f): apply net_steps = actual_steps + eff_steps ONCE from weapon_base_size.
+    net_steps = actual_steps + eff_steps
+    eff_weapon_dice = scale_damage_die_by_size(
+        str(inp["weaponBaseDice"]),
+        initial_size=weapon_base_size,
+        size_delta=net_steps,
+        is_strong_jaw=(is_nat and strong_jaw),
+    )
+    size_changes_count = (1 if eff_size != weapon_base_size else 0) + (1 if eff_steps > 0 else 0)
+
+    return {
+        "effectiveArmorBonus": int(eff_armor),
+        "effectiveMaxDex": eff_max_dex,
+        "effectiveNaturalArmor": int(eff_na),
+        "effectiveSize": eff_size,
+        "effectiveWeaponDice": eff_weapon_dice,
+        "sizeChangesCount": int(size_changes_count),
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_lockout_action_economy(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_lockout_action_economy`."""
+    cl: Dict[str, int] = {}
+    for k, v in (inp.get("classLevels") or {}).items():
+        nk = normalize_class_tag(k)
+        cl[nk] = cl.get(nk, 0) + int(v)
+
+    brawler_lvl = cl.get("brawler", 0)
+    monk_lvl = cl.get("monk", 0)
+    umonk_lvl = cl.get("unchained_monk", 0)
+    sacred_fist_lvl = cl.get("sacred_fist", 0)
+    wearing_shield = bool(inp["wearingShield"])
+
+    brawler_ok = brawler_lvl >= 2
+    monk_ok = (monk_lvl >= 1 or umonk_lvl >= 1 or sacred_fist_lvl >= 1) and (not wearing_shield)
+    class_flurry_ok = brawler_ok or monk_ok
+    natural_ok = (not bool(inp["usingNaturalWeapon"])) or bool(inp["feralCombatTraining"])
+    flurry_legal = bool(bool(inp["flurryActive"]) and class_flurry_ok and natural_ok)
+
+    if not flurry_legal:
+        flurry_uses_count = 0
+    else:
+        bab = int(inp["bab"])
+        haste_extra = 1 if bool(inp["hasteActive"]) else 0
+        if brawler_ok:
+            flurry_class_level = brawler_lvl
+            flurry_bonus = 3 if brawler_lvl >= 15 else (2 if brawler_lvl >= 8 else 1)
+        elif umonk_lvl >= 1 and not wearing_shield:
+            flurry_class_level = umonk_lvl
+            flurry_bonus = 2 if umonk_lvl >= 11 else 1
+        else:
+            flurry_class_level = max(monk_lvl, sacred_fist_lvl)
+            flurry_bonus = 3 if flurry_class_level >= 15 else (2 if flurry_class_level >= 8 else 1)
+        # CRB Table 3-10 & ACG p. 129: Chained Monk and Sacred Fist use class level as Flurry BAB.
+        flurry_bab = max(bab, flurry_class_level)
+        iter_atks = 1 + max(0, (flurry_bab - 1) // 5)
+        flurry_uses_count = iter_atks + flurry_bonus + haste_extra
+
+    twf_allowed = bool(inp["twfOffhandRequested"]) and (not flurry_legal)
+    secondary_naturals_allowed = bool(inp["secondaryNaturalsRequested"]) and (not flurry_legal)
+
+    can_cast = not (
+        bool(inp["inRage"])
+        or bool(inp["inAntimagicField"])
+        or (bool(inp["isPolymorphed"]) and not bool(inp["hasNaturalSpell"]))
+    )
+
+    spell_level = int(inp["spellLevel"])
+    is_heighten = bool(inp["isHeighten"])
+    h_target = inp.get("heightenTargetLevel")
+    base_sl = max(spell_level, int(h_target)) if (is_heighten and h_target is not None) else spell_level
+
+    other_adj = sum(int(x) for x in (inp.get("metamagicAdjustments") or []))
+    reducer_total = max(0, int(inp.get("reducerTotal", 0)))
+    free_adj = int(inp.get("spellPerfectionFreeAdj", 0)) if bool(inp.get("spellPerfectionActive", False)) else 0
+
+    # Strict Paizo FAQ (Heighten + Magical Lineage + Spell Perfection):
+    # Heighten Spell raises the irreducible base floor to base_sl; reducers apply to all non-Heighten
+    # metamagic adjustments (including Spell Perfection's free metamagic in the pre-waiver 9th-level cap check).
+    non_heighten_total_after_reducer = max(0, other_adj + free_adj - reducer_total)
+    pre_perfection_level = base_sl + non_heighten_total_after_reducer
+    effective_spell_level = base_sl + max(0, other_adj - reducer_total)
+    spell_legal_under_9th = (pre_perfection_level <= 9) and (effective_spell_level <= 9)
+
+    has_meta_cast_bump = (other_adj > 0) or (is_heighten and base_sl > spell_level) or (free_adj > 0)
+    if (not can_cast) or (not spell_legal_under_9th):
+        cast_action = "blocked"
+    elif bool(inp["quickenApplied"]):
+        cast_action = "blocked" if bool(inp["swiftActionAlreadyUsed"]) else "swift"
+    elif bool(inp["isSpontaneous"]) and has_meta_cast_bump:
+        cast_action = "full-round"
+    else:
+        cast_action = "standard"
+
+    return {
+        "flurryLegal": flurry_legal,
+        "flurryUsesCount": int(flurry_uses_count),
+        "twfAllowed": twf_allowed,
+        "secondaryNaturalsAllowed": secondary_naturals_allowed,
+        "canCastSpell": can_cast,
+        "effectiveSpellLevel": int(effective_spell_level),
+        "spellLegalUnder9thCap": spell_legal_under_9th,
+        "castAction": cast_action,
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_full_attack_precision_dr(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_full_attack_precision_dr`."""
+    bab = int(inp["bab"])
+    pa_active = bool(inp["powerAttackActive"])
+    pa_step = 1 + (bab // 4)
+    pa_pen = -pa_step if pa_active else 0
+    if not pa_active:
+        pa_dmg = 0
+    elif bool(inp["weaponTwoHanded"]):
+        pa_dmg = 3 * pa_step
+    elif bool(inp["weaponOffHand"]):
+        pa_dmg = pa_step
+    else:
+        pa_dmg = 2 * pa_step
+
+    eff_enh = min(5, int(inp["weaponBaseEnh"]) + int(inp["arcaneOrSacredEnhAdd"])) + (2 if bool(inp["baneMatching"]) else 0)
+    bypass_tier = 5 if eff_enh >= 5 else (4 if eff_enh == 4 else (3 if eff_enh == 3 else (1 if eff_enh >= 1 else 0)))
+
+    # Spirited Charge doubles charge damage and is NEVER blocked by targetImmuneCritical
+    eff_crit_mult = 2 if (bool(inp["spiritedCharge"]) and bool(inp["isCharging"])) else 1
+    sneak_dice = int(inp["sneakAttackDice"])
+    immune_prec = bool(inp["targetImmunePrecision"])
+    prec_on_hit = bool(sneak_dice > 0 and not immune_prec)
+    max_prec_rays = 0 if (immune_prec or sneak_dice <= 0 or int(inp["rayCount"]) <= 0) else 1
+    vital_strike_applied = bool(bool(inp["isVitalStrike"]) and (not bool(inp["isFullAttack"])) and (not bool(inp["isCharging"])))
+
+    raw_fire = int(inp["rawFireDamage"])
+    fire_after_vuln = math.floor(raw_fire * 1.5) if bool(inp["targetVulnerabilityFire"]) else raw_fire
+    fire_after_er = max(0, fire_after_vuln - int(inp["targetFireResistance"]))
+
+    raw_wpn = int(inp["rawWeaponDamage"])
+    mats = {str(m).strip().lower() for m in (inp.get("weaponMaterials") or [])}
+    target_hardness = int(inp.get("targetHardness", 0))
+    target_dr = int(inp.get("targetDrValue", 0))
+    if target_hardness > 0:
+        # CRB p. 173: Hardness < 20 bypassed ONLY by actual Adamantine (NOT +4 enhancement).
+        h_bypassed = ("adamantine" in mats) and (target_hardness < 20)
+        wpn_after = max(0, raw_wpn - (0 if h_bypassed else target_hardness))
+    elif target_dr > 0:
+        eff_mats = _derive_effective_materials(eff_enh, list(mats), [])
+        bypass_str = str(inp.get("targetDrBypass") or "").strip().lower()
+        tokens = [t.strip() for t in re.split(r"[,/]|\band\b|\bor\b", bypass_str) if t.strip() and t.strip() != "-"]
+        if not tokens:
+            dr_bypassed = False
+        elif str(inp.get("targetDrOperator", "or")).strip().lower() == "and":
+            dr_bypassed = all(tok in eff_mats for tok in tokens)
+        else:
+            dr_bypassed = any(tok in eff_mats for tok in tokens)
+        wpn_after = max(0, raw_wpn - (0 if dr_bypassed else target_dr))
+    else:
+        wpn_after = raw_wpn
+
+    return {
+        "effectiveEnhancement": int(eff_enh),
+        "weaponEnhBypassTier": int(bypass_tier),
+        "powerAttackAttackPenalty": int(pa_pen),
+        "powerAttackDamageBonus": int(pa_dmg),
+        "effectiveCritMultiplier": int(eff_crit_mult),
+        "precisionAppliedOnHit": prec_on_hit,
+        "maxPrecisionRays": int(max_prec_rays),
+        "vitalStrikeApplied": vital_strike_applied,
+        "fireDamageAfterVulnAndEr": int(fire_after_er),
+        "weaponDamageAfterDrOrHardness": int(wpn_after),
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_hp_regen_burn_death(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_hp_regen_burn_death`."""
+    con_score = int(inp["conScore"])
+    death_threshold = -(2 * con_score if bool(inp["hasHardToKill"]) else con_score)
+
+    # Distinct-source temp pools stack; same source takes max
+    dedup_pools: Dict[str, Tuple[int, str]] = {}
+    for p in inp.get("tempPools") or []:
+        src = str(p.get("source") or "").strip().lower()
+        amt = max(0, int(p.get("amount", 0)))
+        prio = str(p.get("priority") or "standard").strip().lower()
+        if prio not in ("rage_first", "eidolon", "standard"):
+            prio = "standard"
+        prev = dedup_pools.get(src)
+        if prev is None or amt > prev[0]:
+            dedup_pools[src] = (amt, prio)
+
+    buckets: Dict[str, int] = {"rage_first": 0, "eidolon": 0, "standard": 0}
+    for amt, prio in dedup_pools.values():
+        buckets[prio] += amt
+
+    had_eidolon = buckets["eidolon"] > 0
+    rem_dmg = max(0, int(inp["incomingDamage"]))
+    for prio in ("rage_first", "eidolon", "standard"):
+        absorbed = min(buckets[prio], rem_dmg)
+        buckets[prio] -= absorbed
+        rem_dmg -= absorbed
+
+    synthesist_banished = bool(had_eidolon and buckets["eidolon"] == 0)
+    temp_after = buckets["rage_first"] + buckets["eidolon"] + buckets["standard"]
+    current_hp = int(inp["currentHp"])
+    hp_after_dmg = current_hp - rem_dmg
+    healing = max(0, int(inp["incomingHealing"]))
+
+    burn_pts = max(0, int(inp["burnPoints"]))
+    char_lvl = max(1, int(inp["characterLevel"]))
+    burn_floor = unhealable_burn_floor(burn_pts, char_lvl)
+    start_nl = max(int(inp["nonlethal"]), burn_floor)
+
+    # CRB p. 189: Compute damage first. If hp_after_dmg <= death_threshold, the creature is immediately
+    # dead and incoming healing cannot revive a dead creature, heal nonlethal, or clear bleed.
+    if hp_after_dmg <= death_threshold:
+        hp_after_cycle = hp_after_dmg
+        nl_after_cycle = start_nl
+        bleed_cleared = False
+        condition = "dead"
+    else:
+        hp_after_cycle = min(int(inp["maxHp"]), hp_after_dmg + healing)
+        nl_after_cycle = apply_nonlethal_healing(
+            start_nl,
+            healing,
+            burn_points=burn_pts,
+            character_level=char_lvl,
+            is_full_8h_rest=False,
+        )
+        bleed_cleared = bool(bool(inp["hasBleed"]) and healing > 0 and (not bool(inp["healingIsMundaneEx"])))
+
+        if hp_after_cycle <= death_threshold:
+            condition = "dead"
+        elif hp_after_cycle < 0:
+            if bool(inp["hasDiehard"]):
+                condition = "disabled"
+            elif bool(inp["hasFerocity"]):
+                condition = "conscious"
+            elif (
+                current_hp >= 0
+                and hp_after_dmg < 0
+                and bool(inp["hasOrcFerocity"])
+                and (not bool(inp["orcFerocityUsedToday"]))
+            ):
+                condition = "staggered"
+            else:
+                condition = "dying"
+        elif hp_after_cycle == 0:
+            condition = "disabled"
+        else:
+            eff_hp_pool = hp_after_cycle + temp_after
+            if nl_after_cycle > eff_hp_pool:
+                condition = "unconscious"
+            elif nl_after_cycle == eff_hp_pool:
+                condition = "staggered"
+            else:
+                condition = "conscious"
+
+    burn_floor_enforced = bool(burn_floor > 0 and nl_after_cycle == burn_floor)
+
+    return {
+        "deathThreshold": int(death_threshold),
+        "tempHpAfterDamage": int(temp_after),
+        "synthesistBanished": synthesist_banished,
+        "hpAfterCycle": int(hp_after_cycle),
+        "nonlethalAfterCycle": int(nl_after_cycle),
+        "bleedCleared": bleed_cleared,
+        "condition": condition,
+        "burnFloorEnforced": burn_floor_enforced,
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_conditions_auras_illusions(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_conditions_auras_illusions`."""
+    ctype = str(inp["targetCreatureType"]).strip().lower()
+    mindless_or_immune = ctype in ("undead", "construct", "ooze", "plant", "vermin")
+    has_cowardice = bool(inp["hasAuraOfCowardice"])
+    has_psychic_inc = bool(inp["hasPsychicInception"])
+
+    # OA p. 41 + Bestiary p. 309: Undead/Construct/Ooze/Plant/Vermin are immune to fear strictly
+    # via their mind-affecting immunity, so Psychic Inception bypasses fear immunity even without
+    # Aura of Cowardice (while Aura of Cowardice alone cannot strip mind-affecting immunity).
+    target_immune_mind = mindless_or_immune and (not has_psychic_inc)
+    target_immune_fear = target_immune_mind
+
+    existing = int(inp["existingFearStage"])
+    dirge = bool(inp["dirgeOfDoomActive"])
+    escalating = bool(inp["escalatingShakenApplied"])
+    order_dirge_first = bool(inp.get("orderDirgeFirst", True))
+    if target_immune_fear:
+        final_fear = existing
+    elif order_dirge_first:
+        # CRB p. 36: Dirge applies first (floor shaken=1), then escalating fear steps +1 (0->1->2)
+        stage = max(existing, 1) if dirge else existing
+        final_fear = min(3, stage + 1) if escalating else stage
+    else:
+        # CRB p. 36: Escalating fear applies first, then Dirge cannot escalate an already-shaken target (0->1->1)
+        stage = min(3, existing + 1) if escalating else existing
+        final_fear = max(stage, 1) if dirge else stage
+
+    ts = bool(inp["attackerHasTrueSeeing"])
+    si = bool(inp["attackerHasSeeInvisibility"])
+    ls = bool(inp["attackerHasLifesense"])
+    loe = bool(inp["hasLineOfEffect"])
+    dark = bool(inp["inDeeperDarkness"])
+    fog = bool(inp["inFogCloud"])
+    images = int(inp["defenderMirrorImages"])
+    blinking = bool(inp["defenderBlinking"])
+
+    true_seeing_pierces_dark = ts
+    lifesense_detects = bool(ls and loe and ctype not in ("undead", "construct"))
+    mirror_image_applies = bool(images > 0 and (not ts) and (not (dark and not ts)) and (not fog))
+    miss_dark = 50 if (dark and not ts) else 0
+    miss_fog = 50 if fog else 0
+    miss_blink = 0 if not blinking else (20 if (si or ts) else 50)
+    miss_chance_pct = max(miss_dark, miss_fog, miss_blink)
+
+    return {
+        "targetImmuneToFear": target_immune_fear,
+        "targetImmuneToMindAffecting": target_immune_mind,
+        "finalFearStage": int(final_fear),
+        "trueSeeingPiercesDarkness": true_seeing_pierces_dark,
+        "lifesenseDetectsTarget": lifesense_detects,
+        "mirrorImageApplies": mirror_image_applies,
+        "missChancePct": int(miss_chance_pct),
+        "original_book_verified": False,
+    }
+
+
+def evaluate_overlap_multiclass_companions(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator for `overlap_multiclass_companions`."""
+    cl: Dict[str, int] = {}
+    for k, v in (inp.get("classLevels") or {}).items():
+        nk = normalize_class_tag(k)
+        cl[nk] = cl.get(nk, 0) + int(v)
+
+    prestige_name = str(inp.get("prestigeName") or "none").strip().lower()
+    prestige_lvls = max(0, int(inp.get("prestigeLevels", 0)))
+    extra_prestige = 0 if (prestige_name == "none" or prestige_name in cl) else prestige_lvls
+    total_level = sum(cl.values()) + extra_prestige
+
+    raw_edl = (
+        cl.get("druid", 0)
+        + cl.get("hunter", 0)
+        + max(0, cl.get("ranger", 0) - 3)
+        + max(0, (cl.get("sorcerer", 0) - 3) if bool(inp["isSylvanSorcerer"]) else 0)
+    )
+    if bool(inp["hasBoonCompanion"]) and raw_edl > 0:
+        ac_edl = min(20, total_level, raw_edl + min(4, max(0, total_level - raw_edl)))
+    else:
+        ac_edl = min(20, total_level, raw_edl)
+
+    has_familiar = bool(inp["hasFamiliar"])
+    fam_master = (
+        cl.get("wizard", 0) + cl.get("witch", 0) + cl.get("sorcerer", 0) + cl.get("arcanist", 0) + cl.get("magus", 0)
+        if has_familiar
+        else 0
+    )
+    fam_legal_with_bonded = not (has_familiar and bool(inp["hasWizardBondedObject"]))
+
+    eid_size = str(inp["eidolonSize"])
+    is_uc_sum = bool(inp["isUnchainedSummoner"])
+    if eid_size == "Medium":
+        eid_str = 0
+    elif eid_size == "Large":
+        eid_str = 4 if is_uc_sum else 8
+    else:
+        eid_str = 8 if is_uc_sum else 16
+
+    synth_bab = (int(inp["eidolonBab"]) + int(inp["otherClassesBab"])) if bool(inp["isSynthesist"]) else int(inp["otherClassesBab"])
+
+    base_rogue = max(cl.get("rogue", 0), cl.get("unchained_rogue", 0), cl.get("ninja", 0))
+    at_lvl = cl.get("arcane_trickster", prestige_lvls if prestige_name == "arcane_trickster" else 0)
+    assn_lvl = cl.get("assassin", 0)
+    sneak_dice = (
+        ((base_rogue + 1) // 2 if base_rogue > 0 else 0)
+        + (cl.get("slayer", 0) // 3)
+        + ((cl.get("vivisectionist", 0) + 1) // 2 if cl.get("vivisectionist", 0) > 0 else 0)
+        + ((at_lvl + 1) // 2 if at_lvl > 0 else 0)
+        + ((assn_lvl + 1) // 2 if assn_lvl > 0 else 0)
+    )
+
+    wp_meets_ftr = bool(bool(inp["isWarpriestBonusSlot"]) and int(inp["warpriestBonusFeatLevel"]) >= int(inp["fighterLevelReq"]))
+
+    base_cl = int(inp["baseCasterLevel"])
+    if prestige_name == "eldritch_knight":
+        cl_add = max(0, prestige_lvls - 1)
+    elif prestige_name in ("arcane_trickster", "mystic_theurge"):
+        cl_add = prestige_lvls
+    elif prestige_name == "dragon_disciple":
+        cl_add = prestige_lvls - (1 if prestige_lvls >= 1 else 0) - (1 if prestige_lvls >= 5 else 0) - (1 if prestige_lvls >= 9 else 0)
+    else:
+        cl_add = 0
+
+    return {
+        "animalCompanionEdl": int(ac_edl),
+        "familiarMasterLevel": int(fam_master),
+        "familiarLegalWithBondedObject": fam_legal_with_bonded,
+        "eidolonLargeStrBonus": int(eid_str),
+        "synthesistEffectiveBab": int(synth_bab),
+        "sneakAttackDice": int(sneak_dice),
+        "warpriestMeetsFighterReq": wp_meets_ftr,
+        "prestigeAdvancedCl": int(base_cl + cl_add),
+        "original_book_verified": False,
+    }
+
+
+def _class_bab_for_tag(canonical_tag: str, level: int, subtype_option: Optional[str]) -> int:
+    if canonical_tag == "vigilante":
+        return level if str(subtype_option or "").strip().lower() == "avenger" else (level * 3) // 4
+    if canonical_tag in _HIGH_BAB_CLASSES:
+        return level
+    if canonical_tag in _LOW_BAB_CLASSES:
+        return level // 2
+    return (level * 3) // 4
+
+
+_CHAINED_EIDOLON_EVO_POOL: Tuple[int, ...] = (
+    0, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26
+)
+_UNCHAINED_EIDOLON_EVO_POOL: Tuple[int, ...] = (
+    0, 1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 9, 9, 10, 11, 12, 12, 13, 14, 15, 15
+)
+
+
+def evaluate_overlap_all54_class_signatures(inp: Dict[str, Any]) -> Dict[str, Any]:
+    """Exact Paizo 1PP RAW evaluator covering ALL 54 canonical PF1e classes (locked with #125)."""
+    tag = normalize_class_tag(str(inp["classTag"]))
+    lvl = max(1, int(inp["level"]))
+    ab_mod = int(inp["abilityMod"])
+    sub = str(inp.get("subtypeOption") or "").strip().lower() or None
+    hexed_24h = bool(inp.get("targetAlreadyHexed24h", False))
+    opp_school = bool(inp.get("isOppositionSchool", False))
+    bab = _class_bab_for_tag(tag, lvl, sub)
+
+    if tag == "barbarian":
+        m_name, m_val, flag = "rage_str_bonus", (8 if lvl >= 20 else (6 if lvl >= 11 else 4)), False
+    elif tag == "bard":
+        m_name = "inspire_courage_bonus"
+        m_val = 4 if lvl >= 17 else (3 if lvl >= 11 else (2 if lvl >= 5 else 1))
+        flag = lvl >= 13
+    elif tag == "cleric":
+        m_name, m_val, flag = "channel_dice", (lvl + 1) // 2, True
+    elif tag == "druid":
+        m_name, m_val, flag = "animal_companion_edl", lvl, (lvl >= 4)
+    elif tag == "fighter":
+        m_name = "weapon_training_bonus"
+        m_val = 4 if lvl >= 17 else (3 if lvl >= 13 else (2 if lvl >= 9 else (1 if lvl >= 5 else 0)))
+        flag = lvl >= 3
+    elif tag == "monk":
+        m_name, m_val, flag = "ki_pool_max", (max(1, (lvl // 2) + ab_mod) if lvl >= 4 else 0), (lvl >= 4)
+    elif tag == "paladin":
+        m_name, m_val, flag = "smite_evil_damage", lvl, (lvl >= 2)
+    elif tag == "ranger":
+        m_name, m_val, flag = "favored_enemy_bonus", 2 + 2 * (lvl // 5), (lvl >= 4)
+    elif tag == "rogue":
+        m_name, m_val, flag = "sneak_attack_dice", (lvl + 1) // 2, (lvl >= 3)
+    elif tag == "sorcerer":
+        m_name = "bloodline_power_tier"
+        m_val = 5 if lvl >= 20 else (4 if lvl >= 15 else (3 if lvl >= 9 else (2 if lvl >= 3 else 1)))
+        flag = True
+    elif tag == "wizard":
+        m_name, m_val, flag = "opposition_slot_cost", (2 if opp_school else 1), opp_school
+    elif tag == "alchemist":
+        m_name, m_val, flag = "bomb_dice", (lvl + 1) // 2, True
+    elif tag == "antipaladin":
+        m_name, m_val, flag = "smite_good_daily_uses", 1 + ((lvl - 1) // 3), (lvl >= 3)
+    elif tag == "cavalier":
+        m_name, m_val, flag = "challenge_damage", lvl, True
+    elif tag == "gunslinger":
+        m_name, m_val, flag = "grit_pool_max", max(1, ab_mod), (lvl >= 5)
+    elif tag == "inquisitor":
+        m_name = "max_simultaneous_judgments"
+        m_val = 3 if lvl >= 16 else (2 if lvl >= 8 else 1)
+        flag = lvl >= 5
+    elif tag == "magus":
+        m_name = "arcane_pool_enh_budget"
+        m_val = 5 if lvl >= 17 else (4 if lvl >= 13 else (3 if lvl >= 9 else (2 if lvl >= 5 else 1)))
+        flag = lvl >= 2
+    elif tag == "ninja":
+        m_name, m_val, flag = "sneak_attack_dice", (lvl + 1) // 2, (lvl >= 2)
+    elif tag == "oracle":
+        m_name = "revelations_count"
+        m_val = 1 + sum(1 for thr in (3, 7, 11, 15, 19) if lvl >= thr)
+        flag = True
+    elif tag == "samurai":
+        m_name, m_val, flag = "challenge_damage", lvl, True
+    elif tag == "summoner":
+        m_name, m_val, flag = "eidolon_evolution_pool", _CHAINED_EIDOLON_EVO_POOL[min(20, lvl)], False
+    elif tag == "witch":
+        m_name, m_val, flag = "hex_save_dc", 10 + (lvl // 2) + ab_mod, hexed_24h
+    elif tag == "unchained_barbarian":
+        m_name = "unchained_rage_temp_hp"
+        m_val = lvl * (4 if lvl >= 20 else (3 if lvl >= 11 else 2))
+        flag = True
+    elif tag == "unchained_monk":
+        m_name, m_val, flag = "ki_pool_max", (max(1, (lvl // 2) + ab_mod) if lvl >= 3 else 0), (lvl >= 3)
+    elif tag == "unchained_rogue":
+        m_name, m_val, flag = "sneak_attack_dice", (lvl + 1) // 2, (lvl >= 3)
+    elif tag == "unchained_summoner":
+        m_name, m_val, flag = "eidolon_evolution_pool", _UNCHAINED_EIDOLON_EVO_POOL[min(20, lvl)], True
+    elif tag == "arcanist":
+        m_name, m_val, flag = "arcane_reservoir_max", 3 + lvl, True
+    elif tag == "bloodrager":
+        m_name, m_val, flag = "rage_str_bonus", (8 if lvl >= 20 else (6 if lvl >= 11 else 4)), (lvl >= 4)
+    elif tag == "brawler":
+        m_name, m_val, flag = "martial_flexibility_uses", 3 + (lvl // 2), (lvl >= 2)
+    elif tag == "hunter":
+        m_name, m_val, flag = "animal_companion_edl", lvl, (lvl >= 3)
+    elif tag == "investigator":
+        m_name, m_val, flag = "inspiration_pool_max", max(1, (lvl // 2) + ab_mod), (lvl >= 4)
+    elif tag == "shaman":
+        m_name, m_val, flag = "hex_save_dc", 10 + (lvl // 2) + ab_mod, hexed_24h
+    elif tag == "skald":
+        m_name, m_val, flag = "inspired_rage_str_bonus", (6 if lvl >= 16 else (4 if lvl >= 8 else 2)), True
+    elif tag == "slayer":
+        m_name, m_val, flag = "sneak_attack_dice", lvl // 3, (lvl >= 14)
+    elif tag == "swashbuckler":
+        m_name, m_val, flag = "panache_pool_max", max(1, ab_mod), (lvl >= 3)
+    elif tag == "warpriest":
+        m_name, m_val, flag = "sacred_weapon_enh_budget", (lvl // 4 if lvl >= 4 else 0), (lvl >= 2)
+    elif tag == "kineticist":
+        m_name, m_val, flag = "max_burn_per_round", int(max_burn_per_round(lvl)), (lvl >= 3)
+    elif tag == "medium":
+        m_name, m_val, flag = "spirit_bonus", (1 if lvl < 4 else 1 + (lvl // 4)), True
+    elif tag == "mesmerist":
+        m_name, m_val, flag = "painful_stare_flat", max(1, lvl // 2), True
+    elif tag == "occultist":
+        m_name, m_val, flag = "mental_focus_max", max(1, lvl + ab_mod), (lvl >= 2)
+    elif tag == "psychic":
+        m_name, m_val, flag = "phrenic_pool_max", max(1, (lvl // 2) + ab_mod), True
+    elif tag == "shifter":
+        m_name, m_val, flag = "shifter_ac_bonus", ((max(0, ab_mod) + (lvl // 4)) if lvl >= 2 else 0), (lvl >= 4)
+    elif tag == "spiritualist":
+        m_name, m_val, flag = "phantom_edl", lvl, True
+    elif tag == "vigilante":
+        is_avenger = sub == "avenger"
+        m_name, m_val, flag = "hidden_strike_dice", (0 if is_avenger else (lvl + 1) // 2), is_avenger
+    elif tag == "arcane_trickster":
+        m_name, m_val, flag = "prestige_cl_advancement", lvl, (lvl >= 2)
+    elif tag == "assassin":
+        m_name, m_val, flag = "sneak_attack_dice", (lvl + 1) // 2, True
+    elif tag == "dragon_disciple":
+        m_name = "prestige_cl_advancement"
+        m_val = lvl - (1 if lvl >= 1 else 0) - (1 if lvl >= 5 else 0) - (1 if lvl >= 9 else 0)
+        flag = lvl >= 2
+    elif tag == "duelist":
+        m_name, m_val, flag = "canny_defense_cap", min(lvl, max(0, ab_mod)), (lvl >= 2)
+    elif tag == "eldritch_knight":
+        m_name, m_val, flag = "prestige_cl_advancement", max(0, lvl - 1), True
+    elif tag == "hellknight":
+        m_name, m_val, flag = "smite_chaos_uses", 1 + ((lvl - 1) // 3), (lvl >= 2)
+    elif tag == "horizon_walker":
+        m_name, m_val, flag = "favored_terrain_count", 1 + (lvl // 2), (lvl >= 3)
+    elif tag == "mystic_theurge":
+        m_name, m_val, flag = "prestige_cl_advancement", lvl, True
+    elif tag == "shadowdancer":
+        m_name, m_val, flag = "shadow_companion_unlocked", (1 if lvl >= 3 else 0), (lvl >= 3)
+    elif tag == "stalwart_defender":
+        m_name, m_val, flag = "defensive_stance_rounds", 4 + max(0, ab_mod) + max(0, lvl - 1) * 2, True
+    else:
+        raise ValueError(f"Unknown PF1e class tag: {tag!r} (from {inp['classTag']!r})")
+
+    return {
+        "canonicalTag": tag,
+        "bab": int(bab),
+        "primaryMetricName": m_name,
+        "primaryMetricValue": int(m_val),
+        "secondaryFlag": bool(flag),
+        "original_book_verified": False,
+    }
+
+
+def generate_overlap_stacking_stat_replace_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    base_ab = {ab: rng.randint(8, 20) for ab in ABILITIES}
+    drain: Dict[str, int] = {}
+    penalty: Dict[str, int] = {}
+    if rng.random() < 0.65:
+        for ab in rng.sample(ABILITIES, rng.randint(1, 2)):
+            drain[ab] = rng.choice([2, 4, 6])
+    if rng.random() < 0.65:
+        for ab in rng.sample(ABILITIES, rng.randint(1, 2)):
+            penalty[ab] = rng.choice([2, 4, 6, 8])
+    paralyzed = rng.random() < 0.25
+    dex_denied = True if paralyzed else (rng.random() < 0.35)
+    base_bab = rng.randint(1, 20)
+    size = rng.choice(["Small", "Medium", "Large"])
+    armor_bonus, armor_max_dex = rng.choice([(0, None), (4, 4), (6, 3), (9, 1)])
+    shield_bonus = rng.choice([0, 2, 4])
+
+    modifiers: List[Dict[str, Any]] = [
+        {"target": "ac", "value": rng.randint(1, 4), "bonusType": "deflection", "source": "item:ring_prot", "abilitySource": None},
+        {"target": "ac", "value": rng.randint(2, 5), "bonusType": "deflection", "source": "spell:shield_of_faith", "abilitySource": None},
+        {"target": "ac", "value": 1, "bonusType": "dodge", "source": "feat:dodge", "abilitySource": None},
+        {"target": "ac", "value": 1, "bonusType": "dodge", "source": "spell:haste", "abilitySource": None},
+        {"target": "ac", "value": rng.randint(2, 4), "bonusType": "natural", "source": "spell:barkskin", "abilitySource": None},
+    ]
+    if rng.random() < 0.60:
+        dup_ab = rng.choice(["cha", "wis"])
+        val = rng.randint(2, 5)
+        modifiers.append({"target": "ac", "value": val, "bonusType": "untyped", "source": "class:source_a", "abilitySource": dup_ab})
+        modifiers.append({"target": "ac", "value": val + 1, "bonusType": "untyped", "source": "class:source_b", "abilitySource": dup_ab})
+    if rng.random() < 0.50:
+        # Same source non-stacking check
+        modifiers.append({"target": "ac", "value": 2, "bonusType": "dodge", "source": "feat:dodge", "abilitySource": None})
+    if rng.random() < 0.55:
+        modifiers.append({"target": "ac", "value": -2, "bonusType": "penalty", "source": "cond:charge", "abilitySource": None})
+        modifiers.append({"target": "cmd", "value": -2, "bonusType": "penalty", "source": "cond:sickened", "abilitySource": None})
+        modifiers.append({"target": "cmd", "value": 2, "bonusType": "insight", "source": "item:dusty_rose", "abilitySource": None})
+    if rng.random() < 0.40:
+        modifiers.append({"target": "fort", "value": 2, "bonusType": "resistance", "source": "item:cloak", "abilitySource": None})
+
+    inp = {
+        "baseAbilities": base_ab,
+        "drain": drain,
+        "penalty": penalty,
+        "paralyzed": paralyzed,
+        "baseBab": base_bab,
+        "size": size,
+        "armorBonus": armor_bonus,
+        "armorMaxDex": armor_max_dex,
+        "shieldBonus": shield_bonus,
+        "dexDenied": dex_denied,
+        "modifiers": modifiers,
+    }
+    exp = evaluate_overlap_stacking_stat_replace(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_stacking_stat_replace",
+        "subfamily": "paralyzed" if paralyzed else ("dex_denied" if dex_denied else "stacking_drain_penalty"),
+        "profiles": ["core_stats", "amf_stacking"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_polymorph_size_martial_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    base_size = rng.choice(["Small", "Medium", "Large"])
+    target_size = rng.choice(["Small", "Medium", "Large", "Huge"])
+    spell = rng.choice(["beast_shape_2", "elemental_body_2", "dragon_form_1", "fey_form_2", "undead_anatomy_2"])
+    base_na = rng.choice([0, 2, 4, 6])
+    form_na = rng.choice([0, 0, 2, 4, 6])
+    armor_bonus, armor_max_dex = rng.choice([(0, None), (4, 4), (6, 3), (9, 1)])
+    armor_has_wild = (armor_bonus > 0) and (rng.random() < 0.45)
+    weapon_base_dice = rng.choice(["1d4", "1d6", "1d8", "1d10", "2d6", "2d8"])
+    weapon_base_size = base_size
+    enlarge_active = rng.random() < 0.50
+    is_nat = rng.random() < 0.55
+    lead_blades = rng.random() < 0.45
+    strong_jaw = rng.random() < 0.50
+
+    inp = {
+        "baseSize": base_size,
+        "targetSize": target_size,
+        "spell": spell,
+        "baseNaturalArmor": base_na,
+        "formNaturalArmor": form_na,
+        "armorBonus": armor_bonus,
+        "armorHasWild": armor_has_wild,
+        "armorMaxDex": armor_max_dex,
+        "weaponBaseDice": weapon_base_dice,
+        "weaponBaseSize": weapon_base_size,
+        "enlargeActive": enlarge_active,
+        "leadBladesActive": lead_blades,
+        "strongJawActive": strong_jaw,
+        "isNaturalWeapon": is_nat,
+    }
+    exp = evaluate_overlap_polymorph_size_martial(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_polymorph_size_martial",
+        "subfamily": f"{spell}_{'wild' if armor_has_wild else 'melded'}",
+        "profiles": ["core_stats", "combat_dr_er", "amf_stacking"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_lockout_action_economy_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    flurry_choice = rng.choice(["brawler_1", "brawler_2plus", "monk", "unchained_monk", "sacred_fist", "fighter"])
+    if flurry_choice == "brawler_1":
+        cl = {"brawler": 1, "fighter": rng.randint(1, 6)}
+    elif flurry_choice == "brawler_2plus":
+        cl = {"brawler": rng.choice([2, 6, 8, 12, 15])}
+    elif flurry_choice == "monk":
+        cl = {"monk": rng.choice([1, 5, 8, 11, 15])}
+    elif flurry_choice == "unchained_monk":
+        cl = {"unchained_monk": rng.choice([1, 6, 11, 16])}
+    elif flurry_choice == "sacred_fist":
+        cl = {"sacred_fist": rng.choice([1, 6, 10, 15])}
+    else:
+        cl = {"fighter": rng.randint(2, 12)}
+
+    bab = sum(
+        _class_bab_for_tag(normalize_class_tag(c), lv, None) if normalize_class_tag(c) != "sacred_fist" else (lv * 3) // 4
+        for c, lv in cl.items()
+    )
+    flurry_active = rng.random() < 0.75
+    using_nat = rng.random() < 0.35
+    fct = using_nat and (rng.random() < 0.50)
+    twf_req = rng.random() < 0.50
+    sec_nat_req = rng.random() < 0.45
+    wearing_shield = rng.random() < 0.40
+    haste_active = rng.random() < 0.50
+    in_rage = rng.random() < 0.20
+    in_amf = rng.random() < 0.20
+    is_poly = rng.random() < 0.30
+    has_nat_spell = is_poly and (rng.random() < 0.50)
+
+    spell_level = rng.randint(1, 7)
+    is_spont = rng.random() < 0.50
+    mm_adjs = rng.choices([0, 1, 2, 3, 4], k=rng.randint(0, 2))
+    mm_adjs = [x for x in mm_adjs if x > 0]
+    reducer_total = rng.choice([0, 0, 1, 2])
+    is_heighten = rng.random() < 0.30
+    heighten_target = min(9, spell_level + rng.randint(1, 3)) if is_heighten else None
+    sp_perf = rng.random() < 0.35
+    sp_free_adj = rng.choice([2, 3, 4]) if sp_perf else 0
+    quicken = rng.random() < 0.35
+    swift_used = quicken and (rng.random() < 0.45)
+
+    inp = {
+        "classLevels": cl,
+        "bab": int(bab),
+        "flurryActive": flurry_active,
+        "feralCombatTraining": fct,
+        "usingNaturalWeapon": using_nat,
+        "twfOffhandRequested": twf_req,
+        "secondaryNaturalsRequested": sec_nat_req,
+        "wearingShield": wearing_shield,
+        "hasteActive": haste_active,
+        "inRage": in_rage,
+        "inAntimagicField": in_amf,
+        "isPolymorphed": is_poly,
+        "hasNaturalSpell": has_nat_spell,
+        "spellLevel": spell_level,
+        "isSpontaneous": is_spont,
+        "metamagicAdjustments": mm_adjs,
+        "reducerTotal": reducer_total,
+        "isHeighten": is_heighten,
+        "heightenTargetLevel": heighten_target,
+        "spellPerfectionActive": sp_perf,
+        "spellPerfectionFreeAdj": sp_free_adj,
+        "quickenApplied": quicken,
+        "swiftActionAlreadyUsed": swift_used,
+    }
+    exp = evaluate_overlap_lockout_action_economy(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_lockout_action_economy",
+        "subfamily": flurry_choice,
+        "profiles": ["spells_metamagic", "combat_dr_er", "amf_stacking"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_full_attack_precision_dr_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    bab = rng.randint(1, 20)
+    attack_bonus = bab + rng.randint(2, 10)
+    pa_active = rng.random() < 0.70
+    wpn_2h = rng.random() < 0.40
+    wpn_off = (not wpn_2h) and (rng.random() < 0.35)
+    base_enh = rng.randint(0, 5)
+    arcane_add = rng.choice([0, 1, 2, 3])
+    bane = rng.random() < 0.45
+    formula_incl = rng.random() < 0.50
+    is_charging = rng.random() < 0.35
+    spirited_charge = is_charging and (rng.random() < 0.65)
+    is_full_attack = (not is_charging) and (rng.random() < 0.50)
+    is_vital_strike = rng.random() < 0.45
+    ray_count = rng.choice([0, 1, 2, 3])
+    sneak_dice = rng.choice([0, 2, 4, 6])
+    imm_crit = rng.random() < 0.35
+    imm_prec = imm_crit or (rng.random() < 0.25)
+    vuln_fire = rng.random() < 0.55
+    fire_res = rng.choice([0, 5, 10, 15, 20])
+    raw_fire = rng.randint(5, 45)
+    raw_wpn = rng.randint(8, 40)
+    mats = rng.sample(["adamantine", "cold_iron", "silver", "good", "evil"], rng.randint(0, 2))
+    use_hardness = rng.random() < 0.35
+    if use_hardness:
+        target_hardness = rng.choice([5, 10, 15, 20, 25])
+        target_dr_val = 0
+        target_dr_bypass = "-"
+        target_dr_op = "or"
+    else:
+        target_hardness = 0
+        target_dr_val = rng.choice([0, 5, 10, 15])
+        target_dr_bypass = rng.choice(["magic", "cold_iron", "silver", "adamantine", "good", "cold_iron,good", "silver,evil", "-"])
+        target_dr_op = "and" if ("," in target_dr_bypass and rng.random() < 0.65) else "or"
+
+    inp = {
+        "attackBonus": attack_bonus,
+        "bab": bab,
+        "powerAttackActive": pa_active,
+        "weaponTwoHanded": wpn_2h,
+        "weaponOffHand": wpn_off,
+        "weaponBaseEnh": base_enh,
+        "baneMatching": bane,
+        "arcaneOrSacredEnhAdd": arcane_add,
+        "formulaIncludesEnh": formula_incl,
+        "isCharging": is_charging,
+        "spiritedCharge": spirited_charge,
+        "isVitalStrike": is_vital_strike,
+        "isFullAttack": is_full_attack,
+        "rayCount": ray_count,
+        "sneakAttackDice": sneak_dice,
+        "targetImmuneCritical": imm_crit,
+        "targetImmunePrecision": imm_prec,
+        "targetVulnerabilityFire": vuln_fire,
+        "targetFireResistance": fire_res,
+        "rawFireDamage": raw_fire,
+        "rawWeaponDamage": raw_wpn,
+        "weaponMaterials": sorted(mats),
+        "targetDrValue": target_dr_val,
+        "targetDrBypass": target_dr_bypass,
+        "targetDrOperator": target_dr_op,
+        "targetHardness": target_hardness,
+    }
+    exp = evaluate_overlap_full_attack_precision_dr(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_full_attack_precision_dr",
+        "subfamily": "hardness" if use_hardness else f"dr_{target_dr_op}",
+        "profiles": ["combat_dr_er", "swarms_regen"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_hp_regen_burn_death_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    max_hp = rng.randint(25, 110)
+    current_hp = rng.randint(5, max_hp)
+    con_score = rng.choice([10, 12, 14, 16, 18])
+    char_lvl = rng.randint(3, 16)
+    burn_pts = rng.choice([0, 0, 1, 2, 3, 4])
+    burn_floor = burn_pts * char_lvl
+    nonlethal = burn_floor + rng.choice([0, 0, 5, 12, 25])
+
+    pools: List[Dict[str, Any]] = []
+    if rng.random() < 0.55:
+        pools.append({"source": "unchained_rage", "amount": rng.choice([10, 16, 24]), "priority": "rage_first"})
+    if rng.random() < 0.50:
+        pools.append({"source": "synthesist_eidolon", "amount": rng.choice([12, 20, 35]), "priority": "eidolon"})
+    if rng.random() < 0.65:
+        pools.append({"source": "false_life", "amount": rng.choice([8, 14, 18]), "priority": "standard"})
+        if rng.random() < 0.40:
+            # Same-source duplicate to test max-only rule
+            pools.append({"source": "false_life", "amount": rng.choice([6, 12, 22]), "priority": "standard"})
+        if rng.random() < 0.40:
+            pools.append({"source": "aid", "amount": rng.choice([6, 10]), "priority": "standard"})
+
+    incoming_dmg = rng.choice([0, 10, 25, 45, 70, 110])
+    incoming_heal = rng.choice([0, 0, 8, 15, 30])
+    healing_mundane = rng.random() < 0.35
+    has_bleed = rng.random() < 0.50
+    has_hard_to_kill = rng.random() < 0.30
+    has_diehard = rng.random() < 0.25
+    has_ferocity = (not has_diehard) and (rng.random() < 0.25)
+    has_orc_ferocity = (not has_diehard) and (not has_ferocity) and (rng.random() < 0.30)
+    orc_used = has_orc_ferocity and (rng.random() < 0.45)
+
+    inp = {
+        "maxHp": max_hp,
+        "currentHp": current_hp,
+        "conScore": con_score,
+        "nonlethal": nonlethal,
+        "characterLevel": char_lvl,
+        "burnPoints": burn_pts,
+        "tempPools": pools,
+        "incomingDamage": incoming_dmg,
+        "incomingHealing": incoming_heal,
+        "healingIsMundaneEx": healing_mundane,
+        "hasBleed": has_bleed,
+        "hasHardToKill": has_hard_to_kill,
+        "hasDiehard": has_diehard,
+        "hasFerocity": has_ferocity,
+        "hasOrcFerocity": has_orc_ferocity,
+        "orcFerocityUsedToday": orc_used,
+    }
+    exp = evaluate_overlap_hp_regen_burn_death(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_hp_regen_burn_death",
+        "subfamily": exp["condition"],
+        "profiles": ["stateful_mutations", "swarms_regen", "spells_metamagic"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_conditions_auras_illusions_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    ctype = rng.choice(["humanoid", "undead", "construct", "ooze", "plant", "vermin"])
+    inp = {
+        "targetCreatureType": ctype,
+        "hasAuraOfCowardice": rng.random() < 0.50,
+        "hasPsychicInception": rng.random() < 0.40,
+        "existingFearStage": rng.choice([0, 0, 1, 2]),
+        "dirgeOfDoomActive": rng.random() < 0.55,
+        "escalatingShakenApplied": rng.random() < 0.55,
+        "orderDirgeFirst": rng.random() < 0.50,
+        "attackerHasTrueSeeing": rng.random() < 0.40,
+        "attackerHasSeeInvisibility": rng.random() < 0.40,
+        "attackerHasLifesense": rng.random() < 0.45,
+        "hasLineOfEffect": rng.random() < 0.75,
+        "inDeeperDarkness": rng.random() < 0.40,
+        "inFogCloud": rng.random() < 0.35,
+        "defenderMirrorImages": rng.choice([0, 2, 4, 6]),
+        "defenderBlinking": rng.random() < 0.40,
+    }
+    exp = evaluate_overlap_conditions_auras_illusions(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_conditions_auras_illusions",
+        "subfamily": f"{ctype}_fear{exp['finalFearStage']}",
+        "profiles": ["illusions_senses", "stateful_mutations"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_multiclass_companions_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    del ctx
+    cl: Dict[str, int] = {}
+    pool_classes = [
+        "druid", "hunter", "ranger", "sorcerer", "wizard", "witch", "arcanist", "magus",
+        "rogue", "unchained_rogue", "ninja", "slayer", "vivisectionist", "assassin", "fighter",
+    ]
+    for c in rng.sample(pool_classes, rng.randint(2, 4)):
+        cl[c] = rng.randint(1, 7)
+
+    prestige = rng.choice(["none", "eldritch_knight", "arcane_trickster", "dragon_disciple", "mystic_theurge"])
+    prestige_lvls = 0 if prestige == "none" else rng.randint(1, 10)
+    wp_lvl = rng.choice([0, 3, 6, 8, 12])
+    inp = {
+        "classLevels": cl,
+        "hasBoonCompanion": rng.random() < 0.55,
+        "isSylvanSorcerer": ("sorcerer" in cl) and (rng.random() < 0.60),
+        "isMasterSummoner": rng.random() < 0.25,
+        "isSynthesist": rng.random() < 0.45,
+        "eidolonSize": rng.choice(["Medium", "Large", "Huge"]),
+        "isUnchainedSummoner": rng.random() < 0.50,
+        "eidolonBab": rng.randint(2, 12),
+        "otherClassesBab": rng.randint(1, 8),
+        "hasFamiliar": rng.random() < 0.60,
+        "hasWizardBondedObject": rng.random() < 0.30,
+        "warpriestBonusFeatLevel": wp_lvl,
+        "isWarpriestBonusSlot": (wp_lvl > 0) and (rng.random() < 0.55),
+        "fighterLevelReq": rng.choice([4, 6, 8, 12]),
+        "prestigeName": prestige,
+        "prestigeLevels": prestige_lvls,
+        "baseCasterLevel": rng.randint(3, 10),
+    }
+    exp = evaluate_overlap_multiclass_companions(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_multiclass_companions",
+        "subfamily": f"prestige_{prestige}",
+        "profiles": ["core_stats", "feats_dag", "archetypes", "spells_metamagic"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
+def generate_overlap_all54_class_signatures_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random, *, slot_idx: int = 0
+) -> Dict[str, Any]:
+    del ctx
+    canonical_tag = ALL_54_CANONICAL_CLASS_TAGS[slot_idx % len(ALL_54_CANONICAL_CLASS_TAGS)]
+    # Rotate camelCase legacy Unchained/Prestige input tags so normalize_class_tag is continuously fuzzed!
+    if canonical_tag in _CAMELCASE_INPUT_ALIASES and (slot_idx % 2 == 0 or canonical_tag.startswith("unchained_")):
+        raw_tag = _CAMELCASE_INPUT_ALIASES[canonical_tag]
+    else:
+        raw_tag = canonical_tag
+
+    max_lvl = 10 if canonical_tag in _PRESTIGE_CLASS_TAGS else 20
+    level = rng.randint(1, max_lvl)
+    ability_mod = rng.randint(0, 7)
+    weapon_size = rng.choice(["Small", "Medium", "Large"])
+    if canonical_tag == "vigilante":
+        subtype = "avenger" if ((slot_idx // len(ALL_54_CANONICAL_CLASS_TAGS)) % 2 == 0) else "stalker"
+    else:
+        subtype = None
+    hexed_24h = rng.random() < 0.50 if canonical_tag in ("witch", "shaman") else False
+    opp_school = rng.random() < 0.50 if canonical_tag == "wizard" else False
+
+    inp = {
+        "classTag": raw_tag,
+        "level": level,
+        "abilityMod": ability_mod,
+        "weaponSize": weapon_size,
+        "subtypeOption": subtype,
+        "targetAlreadyHexed24h": hexed_24h,
+        "isOppositionSchool": opp_school,
+    }
+    exp = evaluate_overlap_all54_class_signatures(inp)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "overlap_all54_class_signatures",
+        "subfamily": canonical_tag,
+        "profiles": ["core_stats", "spells_metamagic", "combat_dr_er"],
+        "original_book_verified": False,
+        "input": inp,
+        "expected": exp,
+    }
+
+
 def generate_case(
     ctx: OracleContext,
     *,
@@ -3321,6 +4695,7 @@ def generate_case(
 
     rng = random.Random(f"{seed}:{global_idx}")
     family = eligible[global_idx % len(eligible)]
+    family_slot_idx = global_idx // len(eligible)
     case_id = f"{family}_{seed}_{global_idx:07d}"
 
     max_attempts = 256 if allowed_profiles is not None else 1
@@ -3341,6 +4716,22 @@ def generate_case(
             rec = generate_polymorph_size_ladder_case(ctx, seed, case_id, rng)
         elif family == "kineticist_burn_overflow":
             rec = generate_kineticist_burn_overflow_case(ctx, seed, case_id, rng)
+        elif family == "overlap_stacking_stat_replace":
+            rec = generate_overlap_stacking_stat_replace_case(ctx, seed, case_id, rng)
+        elif family == "overlap_polymorph_size_martial":
+            rec = generate_overlap_polymorph_size_martial_case(ctx, seed, case_id, rng)
+        elif family == "overlap_lockout_action_economy":
+            rec = generate_overlap_lockout_action_economy_case(ctx, seed, case_id, rng)
+        elif family == "overlap_full_attack_precision_dr":
+            rec = generate_overlap_full_attack_precision_dr_case(ctx, seed, case_id, rng)
+        elif family == "overlap_hp_regen_burn_death":
+            rec = generate_overlap_hp_regen_burn_death_case(ctx, seed, case_id, rng)
+        elif family == "overlap_conditions_auras_illusions":
+            rec = generate_overlap_conditions_auras_illusions_case(ctx, seed, case_id, rng)
+        elif family == "overlap_multiclass_companions":
+            rec = generate_overlap_multiclass_companions_case(ctx, seed, case_id, rng)
+        elif family == "overlap_all54_class_signatures":
+            rec = generate_overlap_all54_class_signatures_case(ctx, seed, case_id, rng, slot_idx=family_slot_idx)
         else:
             raise ValueError(f"Unknown oracle family: {family!r}")
 
@@ -3390,16 +4781,22 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument(
         "--families",
         type=str,
-        default=",".join(ALL_FAMILIES),
+        default=None,
         help=(
             "Comma-separated families (default: core 4 = legality,derived_sheet,combat_spell,stateful_mutation; "
-            "extended opt-in = concentration_psychic,crit_and_immune,polymorph_size_ladder,kineticist_burn_overflow)"
+            "extended opt-in = concentration_psychic,crit_and_immune,polymorph_size_ladder,kineticist_burn_overflow; "
+            "overlap opt-in = --overlap for the 8 Wave-C overlap families)"
         ),
     )
     p.add_argument(
         "--include-extended",
         action="store_true",
         help="Append Wave-18 extended RAW oracle families to the selected families",
+    )
+    p.add_argument(
+        "--overlap",
+        action="store_true",
+        help="Select the 8 Wave-C combinatorial multi-ability overlap fuzz families (OVERLAP_FAMILIES)",
     )
     p.add_argument(
         "--profiles",
@@ -3415,7 +4812,14 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parse_args(argv)
-    families = [f.strip() for f in args.families.split(",") if f.strip()]
+    if args.families is None:
+        families = list(OVERLAP_FAMILIES) if args.overlap else list(ALL_FAMILIES)
+    else:
+        families = [f.strip() for f in args.families.split(",") if f.strip()]
+        if args.overlap:
+            for of in OVERLAP_FAMILIES:
+                if of not in families:
+                    families.append(of)
     if args.include_extended:
         for ef in EXTENDED_FAMILIES:
             if ef not in families:
