@@ -4547,6 +4547,207 @@ def test_wave10a_occult_kineticist_shadow_magic():
     assert resolve_kinetic_blast(KineticistState(level=11, con_mod=5, dex_mod=4, raw_metakinesis_burn=1, immune_nonlethal=True)).can_use_blast is False
 
 
+def test_wave18_cegar_size_prereqs_and_combat_cracks() -> None:
+    """Wave 18 CEGAR refinement: generalized creature-size feat prereqs (Shape 9, 25 IR feats)
+    and combat model fixes (EitR Savage Charge gate + non-multiplied precision/bonus dice on crit)."""
+    from pf1_sys.z3_legality_prover import BuildSpec, PF1Catalog, verify_build_z3
+    from pf1_sys.overnight_qd_search import (
+        MODEL_VERSION,
+        OpenBuildGenome,
+        _compile_spec_fast,
+        _evaluate_combat_and_value,
+    )
+    from pf1_sys.build_value_function import load_cr_benchmark
+
+    cat = PF1Catalog()
+
+    # 1. Negative traps: creature-size feat prerequisites (Shape 9, A_FEAT_04)
+    # Trap A: Medium Human taking Go Unnoticed (Small size or smaller)
+    r_med_go = verify_build_z3(
+        BuildSpec(
+            name="W18_Trap_Medium_GoUnnoticed",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Human",
+            base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Go Unnoticed"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_med_go["status"] == "PROVEN_ILLEGAL_UNSAT"
+    assert "A_FEAT_04" in {c["axiom_id"] for c in r_med_go.get("unsat_core", [])}
+
+    # Trap B: Medium Human taking Snatch (Size Huge or larger)
+    r_med_snatch = verify_build_z3(
+        BuildSpec(
+            name="W18_Trap_Medium_Snatch",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Human",
+            base_abilities={"str": 16, "dex": 14, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Snatch"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_med_snatch["status"] == "PROVEN_ILLEGAL_UNSAT"
+    assert "A_FEAT_04" in {c["axiom_id"] for c in r_med_snatch.get("unsat_core", [])}
+
+    # Trap C: Small Halfling taking Dwarven Hatred Style (Medium size)
+    r_sm_dhs = verify_build_z3(
+        BuildSpec(
+            name="W18_Trap_Small_DwarvenHatredStyle",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Halfling",
+            base_abilities={"str": 14, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 10},
+            feats=["Dwarven Hatred Style"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_sm_dhs["status"] == "PROVEN_ILLEGAL_UNSAT"
+    assert "A_FEAT_04" in {c["axiom_id"] for c in r_sm_dhs.get("unsat_core", [])}
+
+    # 2. Positive boundary checks: exact matching sizes prove PROVEN_LEGAL
+    r_sm_go = verify_build_z3(
+        BuildSpec(
+            name="W18_Legal_Halfling_GoUnnoticed",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Halfling",
+            base_abilities={"str": 12, "dex": 16, "con": 14, "int": 10, "wis": 10, "cha": 12},
+            feats=["Go Unnoticed"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_sm_go["status"] == "PROVEN_LEGAL", f"Expected Halfling Go Unnoticed legal, got {r_sm_go}"
+
+    r_sm_taunt = verify_build_z3(
+        BuildSpec(
+            name="W18_Legal_Gnome_Taunt",
+            level=5,
+            class_levels={"class:bard": 5},
+            race="Gnome",
+            base_abilities={"str": 10, "dex": 14, "con": 14, "int": 12, "wis": 10, "cha": 16},
+            feats=["Taunt"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_sm_taunt["status"] == "PROVEN_LEGAL", f"Expected Gnome Taunt legal, got {r_sm_taunt}"
+
+    r_med_dwarf = verify_build_z3(
+        BuildSpec(
+            name="W18_Legal_Dwarf_DwarvenHatredStyle",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Dwarf",
+            base_abilities={"str": 16, "dex": 12, "con": 16, "int": 10, "wis": 14, "cha": 8},
+            feats=["Dwarven Hatred Style"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_med_dwarf["status"] == "PROVEN_LEGAL", f"Expected Dwarf Dwarven Hatred Style legal, got {r_med_dwarf}"
+
+    # 3. Combat model fixes: MODEL_VERSION bumped, EitR Vital Strike+Spring Attack requires Savage Charge,
+    #    and Swashbuckler Precise Strike does not multiply on crits.
+    assert MODEL_VERSION.startswith("v2.4_")
+    bm = load_cr_benchmark(12)
+    g_eitr_no_sc = OpenBuildGenome(
+        chassis="fighter_two_handed",
+        dip_split="pure",
+        alignment="N",
+        trait_pair=("Reactionary", "Indomitable Faith"),
+        feat_genes=("Dodge", "Spring Attack", "Vital Strike", "Improved Vital Strike", "Weapon Focus", "Improved Critical"),
+        belt_tier=4,
+        headband_tier=2,
+        cloak_tier=4,
+        weapon_tier=3,
+        armor_tier=2,
+        ring_tier=2,
+        boots_of_speed=True,
+        consumable_strategy="none_standard",
+        craft_mode="none",
+        level=12,
+        ruleset="elephant_in_the_room_2021",
+    )
+    spec_nsc, meta_nsc = _compile_spec_fast(g_eitr_no_sc, cat)
+    ev_nsc = _evaluate_combat_and_value(g_eitr_no_sc, spec_nsc, meta_nsc, bm)
+    meta_wsc = dict(meta_nsc, feats=list(meta_nsc["feats"]) + ["Savage Charge"])
+    ev_wsc = _evaluate_combat_and_value(g_eitr_no_sc, spec_nsc, meta_wsc, bm)
+    assert ev_nsc["fitness"] < ev_wsc["fitness"], (
+        f"EitR Improved Vital Strike + Spring Attack without Savage Charge must score strictly below with Savage Charge: {ev_nsc['fitness']} vs {ev_wsc['fitness']}"
+    )
+
+    g_swash = OpenBuildGenome(
+        chassis="swashbuckler_inspired",
+        dip_split="pure",
+        alignment="N",
+        trait_pair=("Reactionary", "Indomitable Faith"),
+        feat_genes=("Fencing Grace", "Weapon Focus", "Improved Critical", "Iron Will", "Toughness", "Dodge"),
+        belt_tier=4,
+        headband_tier=4,
+        cloak_tier=4,
+        weapon_tier=3,
+        armor_tier=2,
+        ring_tier=2,
+        boots_of_speed=True,
+        consumable_strategy="none_standard",
+        craft_mode="none",
+        level=12,
+        ruleset="paizo_1pp",
+    )
+    spec_sw, meta_sw = _compile_spec_fast(g_swash, cat)
+    ev_sw = _evaluate_combat_and_value(g_swash, spec_sw, meta_sw, bm)
+    # With Precise Strike (+12) NOT multiplied by 1.30x on crit, Swashbuckler DPR stays strictly honest
+    assert ev_sw["combat_stats"]["expected_dpr_vs_ac"] < 145.0, f"Unexpectedly inflated Swashbuckler DPR: {ev_sw['combat_stats']}"
+
+    # 4. Trait ID collision fix (#74): Secret-Keeper (social, PZO9433 p.21) vs Secret Keeper (faith, PZO9472 p.9)
+    #    Negative trap: two faith traits (Secret Keeper + Covert Channeler) -> PROVEN_ILLEGAL_UNSAT (A_TRAIT_01)
+    r_double_faith = verify_build_z3(
+        BuildSpec(
+            name="W18_Trap_SecretKeeperFaith_Plus_CovertChanneler",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Human",
+            traits=["Secret Keeper", "Covert Channeler"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_double_faith["status"] == "PROVEN_ILLEGAL_UNSAT"
+    assert "A_TRAIT_01" in {c["axiom_id"] for c in r_double_faith.get("unsat_core", [])}
+
+    #    Positive boundary: Secret-Keeper (social) + Covert Channeler (faith) -> PROVEN_LEGAL
+    r_social_faith = verify_build_z3(
+        BuildSpec(
+            name="W18_Legal_SecretKeeperSocial_Plus_CovertChanneler",
+            level=5,
+            class_levels={"class:fighter": 5},
+            race="Human",
+            traits=["Secret-Keeper", "Covert Channeler"],
+        ),
+        cat,
+        check_lean=False,
+    )
+    assert r_social_faith["status"] == "PROVEN_LEGAL", f"Expected Secret-Keeper (social) + Covert Channeler (faith) legal, got {r_social_faith}"
+
+    #    Ensure zero duplicate trait IDs remain in dataset/pf1_ir_v1/traits.jsonl
+    import json as _json
+    from pathlib import Path as _Path
+    _tids: set[str] = set()
+    for _ln in (_Path(__file__).resolve().parent.parent / "dataset" / "pf1_ir_v1" / "traits.jsonl").read_text(encoding="utf-8").splitlines():
+        if not _ln.strip():
+            continue
+        _tid = _json.loads(_ln)["id"]
+        assert _tid not in _tids, f"Duplicate trait id in traits.jsonl: {_tid}"
+        _tids.add(_tid)
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -4572,6 +4773,7 @@ if __name__ == "__main__":
         ("test_wave4a_z3_lean_eitr_and_rule_shapes", test_wave4a_z3_lean_eitr_and_rule_shapes),
         ("test_wave6_alg_engine_deep_hardening", test_wave6_alg_engine_deep_hardening),
         ("test_wave10a_occult_kineticist_shadow_magic", test_wave10a_occult_kineticist_shadow_magic),
+        ("test_wave18_cegar_size_prereqs_and_combat_cracks", test_wave18_cegar_size_prereqs_and_combat_cracks),
     ]
     for name, fn in tests:
         fn()

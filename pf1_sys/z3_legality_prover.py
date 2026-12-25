@@ -5221,6 +5221,38 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                             f"Feat '{frec['name']}' requires ability to cast '{sp_nm_req}' at acquisition (earliest level={min_nsp_lv}).",
                         )
 
+        # Shape 9 (Wave-18): Generalized creature-size prerequisites across 25 IR feats
+        # ("size Large or larger", "Small size or smaller", "Medium size", "Size Huge or larger", etc.)
+        if not has_see_special:
+            _SIZE_ORDER = {
+                "fine": 0, "diminutive": 1, "tiny": 2, "small": 3,
+                "medium": 4, "large": 5, "huge": 6, "gargantuan": 7, "colossal": 8,
+            }
+            _RE_GEN_SIZE_CLAUSE = re.compile(
+                r"^(?:size\s+)?(fine|diminutive|tiny|small|medium|large|huge|gargantuan|colossal)(?:\s+size)?(?:\s+or\s+(smaller|larger))?$"
+            )
+            char_size_str = str(race_rec.get("size") or "Medium").strip().lower()
+            char_size_idx = _SIZE_ORDER.get(char_size_str, 4)
+            for clause in ptxt_clauses:
+                m_sz = _RE_GEN_SIZE_CLAUSE.match(clause)
+                if not m_sz:
+                    continue
+                cmp_dir = m_sz.group(2)
+                if ("size" not in clause) and (cmp_dir is None):
+                    continue
+                req_sz_idx = _SIZE_ORDER[m_sz.group(1)]
+                if cmp_dir == "smaller":
+                    sz_ok = char_size_idx <= req_sz_idx
+                elif cmp_dir == "larger":
+                    sz_ok = char_size_idx >= req_sz_idx
+                else:
+                    sz_ok = char_size_idx == req_sz_idx
+                track_bool(
+                    sz_ok,
+                    "A_FEAT_04",
+                    f"Feat '{frec['name']}' requires creature size '{clause}' (character race '{spec.race}' is '{char_size_str.title()}').",
+                )
+
         if "skill focus" in ptxt and "skill focus" not in spec_feat_lowers and not any(f.startswith("skill focus") for f in spec_feat_lowers):
             track(z3.BoolVal(False), "A_FEAT_01", f"Feat '{frec['name']}' requires Skill Focus (missing from build).")
         if "abundant step" in ptxt and "dimension door" in ptxt:

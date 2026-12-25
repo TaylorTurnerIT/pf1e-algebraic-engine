@@ -426,14 +426,19 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
             bs = inp["attackerBlindsight"]
             si = inp["attackerSeeInvisibility"]
             if "Blink" in srcs:
-                # CRB p. 249 / Bestiary 1 p. 298: True Seeing & See Invisibility reduce Blink to 20%;
-                # Blindsight does NOT see ethereal creatures (Blink stays 50%)!
-                blink_pct = 20 if (ts or si) else 50
-                conc_pct = 0
+                # CRB p. 249 / Bestiary 1 p. 298:
+                # Blink splits into 20% independent ethereal miss + 37.5% visual concealment (when uncountered).
+                # Visual concealment overlaps via max (Blink + Blur = 50%, Blink + Displacement = 60%,
+                # Blink + Blur + See Invis = 36%, Blink + True Seeing = 20%, Blink + Blindsight = 50%).
+                blink_eth = 20.0
+                blink_vis = 0.0 if (ts or si) else 37.5
+                conc_pct = 0.0
                 for nm, pct in srcs.items():
                     if nm != "Blink" and not (ts or bs):
-                        conc_pct = max(conc_pct, pct)
-                want_miss = int(round((1.0 - (1.0 - conc_pct / 100.0) * (1.0 - blink_pct / 100.0)) * 100))
+                        conc_pct = max(conc_pct, float(pct))
+                p_vis = max(blink_vis, conc_pct) / 100.0
+                p_eth = blink_eth / 100.0
+                want_miss = int(round((1.0 - (1.0 - p_vis) * (1.0 - p_eth)) * 100))
                 self.assertEqual(exp["effectiveMissChancePct"], want_miss, f"Blink miss mismatch on {r['caseId']}: {inp} -> {exp}")
                 if ts or si:
                     blink_countered += 1
@@ -442,6 +447,9 @@ class TestDifferentialFuzzOracle(unittest.TestCase):
             elif (ts or bs) and srcs:
                 blur_disp_ts += 1
                 self.assertEqual(exp["effectiveMissChancePct"], 0, f"Blur/Displacement not negated on {r['caseId']}: {inp} -> {exp}")
+            # CRB p. 314: Mundane Stealth (`targetHidden=True`) is NOT pierced by `attackerSeeInvisibility`!
+            if inp["targetHidden"]:
+                self.assertEqual(exp["activeMirrorImages"], 0, f"Hidden target must bypass Mirror Image even with See Invis on {r['caseId']}")
         self.assertGreater(blink_countered, 10)
         self.assertGreater(blink_uncountered, 5)
         self.assertGreater(blur_disp_ts, 5)

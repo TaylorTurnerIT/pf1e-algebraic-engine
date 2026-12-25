@@ -408,7 +408,7 @@ CONSUMABLE_STRATEGIES: Tuple[str, ...] = (
     "quicken_rod_focus",
 )
 CRAFT_MODES: Tuple[str, ...] = ("none", "cwi_discount", "brew_and_cwi")
-MODEL_VERSION = "v2.3_generalized_shapes"
+MODEL_VERSION = "v2.4_wave18_crit_precision_savage_charge_size_prereqs"
 SENTINEL_FLAG_PREFIXES: Tuple[str, ...] = (
     "HIGH_AC", "HIGH_DPR", "HIGH_NORM", "HIGH_MINSAVE", "HIGH_CTRL", "HIGH_EFF_MV",
 )
@@ -1632,8 +1632,9 @@ def _evaluate_combat_and_value(
         if "Cornugon Smash" in feats and "Shatter Defenses" in feats:
             per_hit *= 1.08
         full_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
-        # P3 fix: Vital Strike + Spring Attack is ONLY legal in EitR 2021 (illegal in Paizo 1PP per A_COMBAT_03!)
-        if is_eitr and "Improved Vital Strike" in feats and "Spring Attack" in feats:
+        # Wave-18 CEGAR fix: Vital Strike + Spring Attack in EitR 2021 requires Savage Charge
+        # (EitR 2021 PDF p. 26, ElephantInTheRoom.lean `eitrVitalStrikeLegal`, z3_legality_prover A_ATTACK_ECONOMY_01)!
+        if is_eitr and "Savage Charge" in feats and "Improved Vital Strike" in feats and "Spring Attack" in feats:
             vs_dpr = _d20_hit_prob(base_atk + ff_bonus, bm.mean_ac) * (3 * 5.5 + int(str_mod * str_mult) + w_enh + wt + ws + pa_d)
             full_dpr = max(full_dpr, vs_dpr * 1.10)
             kiting_denial = 0.35
@@ -1712,8 +1713,11 @@ def _evaluate_combat_and_value(
         n_atks = 4 if haste_reliable else 3
         sneak_dice = (main_lvl + 1) // 2 + ((urogue_lvl + 1) // 2)
         sneak_ev = 0.55 * sneak_dice * 3.5
-        per_hit = 4.5 + str_mod + gmf_b + pa_d + sneak_ev
-        expected_dpr = n_atks * _d20_hit_prob(atk, bm.mean_ac) * per_hit * (1.10 if "Improved Critical" in feats else 1.05)
+        # Wave-18 CEGAR fix (CRB p. 179/201, Lean `precision_and_bonus_dice_never_multiply`):
+        # Sneak Attack precision dice NEVER multiply on critical hits!
+        base_hit = 4.5 + str_mod + gmf_b + pa_d
+        crit_m = 0.10 if "Improved Critical" in feats else 0.05
+        expected_dpr = n_atks * _d20_hit_prob(atk, bm.mean_ac) * (base_hit * (1.0 + crit_m) + sneak_ev)
         nova_dpr = expected_dpr * 1.28
         has_aa = econ["has_aa_vials"]
         pot_mult = 0.475 if ("Hedge Magician" in traits or "Spark of Creation" in traits) else 0.50
@@ -2014,8 +2018,11 @@ def _evaluate_combat_and_value(
         it_atks = [atk + ff_bonus] + ([atk] if haste_reliable else []) + [atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
         crit_m = 0.25 if "Improved Critical" in feats else 0.10
         sneak_ev = 0.50 * (main_lvl // 3) * 3.5
-        per_hit = 5.5 + int(str_mod * 1.5) + w_enh + studied + bane_d + pa_d + sneak_ev
-        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
+        # Wave-18 CEGAR fix (CRB p. 179/201, Lean `precision_and_bonus_dice_never_multiply`):
+        # Bane +2 enhancement multiplies on crit, but Bane 2d6 (7.0) bonus dice and Sneak Attack precision NEVER multiply!
+        base_hit = 5.5 + int(str_mod * 1.5) + w_enh + 2.0 + studied + pa_d
+        non_mult_hit = 7.0 + sneak_ev
+        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * (base_hit * (1.0 + crit_m) + non_mult_hit) for a in it_atks)
         nova_dpr = expected_dpr * 1.25
         control_lockdown = 0.15
         rspec = ResourceEnduranceSpec(
@@ -2047,8 +2054,10 @@ def _evaluate_combat_and_value(
         atk = bab + dex_mod + w_enh + wt + wf + haste_atk + heroism_atk - pa_p
         it_atks = [atk] + ([atk] if haste_reliable else []) + [atk - 5 * i for i in range(1, 1 + max(0, (bab - 1) // 5))]
         crit_m = 0.30 if ("Improved Critical" in feats or any("keen" in it.name.lower() for it in spec.items)) else 0.15
-        per_hit = 3.5 + dmg_stat + w_enh + wt + prec_strike + pa_d
-        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * per_hit * (1.0 + crit_m) for a in it_atks)
+        # Wave-18 CEGAR fix (ACG p. 57, Lean `precision_and_bonus_dice_never_multiply`):
+        # Swashbuckler Precise Strike is precision damage and NEVER multiplies on critical hits!
+        base_hit = 3.5 + dmg_stat + w_enh + wt + pa_d
+        expected_dpr = sum(_d20_hit_prob(a, bm.mean_ac) * (base_hit * (1.0 + crit_m) + prec_strike) for a in it_atks)
         nova_dpr = expected_dpr * 1.25
         sustainable_rounds = 32.0
         rspec = ResourceEnduranceSpec(

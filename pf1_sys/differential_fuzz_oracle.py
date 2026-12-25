@@ -37,13 +37,33 @@ from engine.ability_types import AbilityKind, resolve_ability_interaction
 from engine.conditions import escalate_fatigue, escalate_fear
 from engine.illusion_runtime import IllusionBoard, SensoryProfile
 from engine.maneuvers import resolve_combat_maneuver
+from engine.occult_kineticist import (
+    EMOTION_BLOCKING_CONDITIONS,
+    KineticistState,
+    PsychicCastContext,
+    daily_burn_cap,
+    elemental_overflow,
+    infusion_specialization,
+    internal_buffer_cap,
+    max_burn_per_round,
+    resolve_arcane_cast,
+    resolve_kinetic_blast,
+    resolve_psychic_cast,
+)
 from engine.shadow_magic import (
     SHADOW_SPELLS,
     effective_slot_level,
     evaluate_shadow_cast,
 )
-from engine.sim import _apply_damage_and_emit
-from engine.types import AttackSpec, BuffSpec, CreatureV2, UnitV2
+from engine.sim import (
+    _apply_damage_and_emit,
+    compute_hit_damage,
+    compute_vital_strike_extra_dice,
+    is_crit_immune,
+    resolve_crit_confirmation,
+    resolve_live_polymorph_ac,
+)
+from engine.types import AttackSpec, BuffSpec, CreatureV2, SizeStackingLedger, UnitV2
 from pf1_sys.export_foundry_oracle import (
     ABILITIES,
     _ability_mod,
@@ -85,12 +105,27 @@ ALL_FAMILIES: Tuple[str, ...] = (
     "stateful_mutation",
 )
 
+# Wave-18 opt-in extended RAW oracle families (kept separate from ALL_FAMILIES so default
+# CLI calls and protocol.ts ORACLE_FAMILIES remain 100% backward compatible).
+EXTENDED_FAMILIES: Tuple[str, ...] = (
+    "concentration_psychic",
+    "crit_and_immune",
+    "polymorph_size_ladder",
+    "kineticist_burn_overflow",
+)
+
+SUPPORTED_FAMILIES: Tuple[str, ...] = ALL_FAMILIES + EXTENDED_FAMILIES
+
 # Exact capability profiles each family can emit (used by O7 --profiles pre-filtering).
 FAMILY_POSSIBLE_PROFILES: Dict[str, Set[str]] = {
     "legality": {"core_stats", "feats_dag", "archetypes", "arts_traits", "eitr_2021", "spells_metamagic"},
     "derived_sheet": {"core_stats", "amf_stacking", "arts_traits"},
     "combat_spell": {"combat_dr_er", "swarms_regen", "spells_metamagic", "illusions_senses", "eitr_2021"},
     "stateful_mutation": {"amf_stacking", "stateful_mutations"},
+    "concentration_psychic": {"spells_metamagic"},
+    "crit_and_immune": {"combat_dr_er", "swarms_regen"},
+    "polymorph_size_ladder": {"core_stats", "combat_dr_er", "amf_stacking"},
+    "kineticist_burn_overflow": {"spells_metamagic", "stateful_mutations"},
 }
 
 # PF1e CRB p. 179 Table: Size Modifiers (AC/attack = sizeAcMod; CMB/CMD = sizeCmbMod)
@@ -262,10 +297,13 @@ class OracleContext:
 
         traits_by_cat: Dict[str, List[str]] = {}
         seen_traits: Set[str] = set()
+        # Exclude hyphen/space slug-colliding pair ("Secret-Keeper" social vs "Secret Keeper" faith)
+        # from random legal sampling so cross-repo differential fuzzing never emits a slug collision.
+        ambiguous_trait_names = {"secret-keeper", "secret keeper"}
         for t in cat.traits.values():
             c = str(t.get("trait_category") or "").strip().lower()
             nm = str(t.get("name") or "").strip()
-            if not c or not nm or "(" in nm:
+            if not c or not nm or "(" in nm or nm.lower() in ambiguous_trait_names:
                 continue
             key = (c, nm.lower())
             if key in seen_traits:
@@ -1596,6 +1634,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
         true_seeing = rng.random() < 0.2
         blindsight = rng.random() < 0.2
         tgt_hidden = rng.random() < 0.25
+        tgt_invisible = False
         see_invis = rng.random() < 0.3
 
         tgt = _make_unit(2, 1, "MirrorMage", ac=tgt_ac)
@@ -1603,24 +1642,38 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
             tgt.active_buffs.append(BuffSpec(name="Mirror Image", target_scope="self", duration=10, mirror_images=n_images))
         # Use UnitV2.mirror_images_count() from engine.types
         raw_images = tgt.mirror_images_count()
-        active_imgs = 0 if (true_seeing or blindsight or (tgt_hidden and not see_invis)) else raw_images
+        # CRB p. 314: See Invisibility pierces invisibility ONLY — never mundane Stealth (`targetHidden`)!
+        target_unseen = tgt_hidden or (tgt_invisible and not see_invis)
+        active_imgs = 0 if (true_seeing or blindsight or target_unseen) else raw_images
         # CRB p. 249 / Bestiary 1 p. 298:
-        # - True Seeing & See Invisibility see into the Ethereal Plane, reducing Blink from 50% to 20%.
-        # - Blindsight does NOT see ethereal creatures -> Blink remains 50%!
-        # - True Seeing & Blindsight negate visual concealment (Blur/Displacement).
-        # - Blink's ethereal miss chance combines independently with concealment: 1 - (1 - p_conc) * (1 - p_blink).
-        blink_pct = 0
-        conc_pcts: List[int] = []
+        # - Blink splits into an independent 20% ethereal phase miss chance and a visual concealment
+        #   component (37.5% when uncountered so 1 - (1 - 0.375) * (1 - 0.20) = 50% alone).
+        # - Visual concealment overlaps (takes max, never double-counts):
+        #   * Blink + Blur (20%) = max(37.5%, 20%) + 20% ethereal = 50% (NOT 60%!).
+        #   * Blink + Displacement (50%) = max(37.5%, 50%) + 20% ethereal = 60% (NOT 75%!).
+        # - True Seeing & See Invisibility negate Blink's visual component (leaving 20% ethereal);
+        #   True Seeing & Blindsight negate Blur/Displacement; Blindsight does NOT pierce Blink!
+        blink_visual_pct = 0.0
+        blink_ethereal_pct = 0.0
+        conc_pcts: List[float] = []
         for src_name, pct in chosen_srcs:
             if src_name == "Blink":
-                blink_pct = min(pct, 20) if (true_seeing or see_invis) else pct
+                eth = float(min(pct, 20))
+                if true_seeing or see_invis:
+                    vis = 0.0
+                elif pct > eth and eth < 100.0:
+                    vis = ((pct / 100.0 - eth / 100.0) / (1.0 - eth / 100.0)) * 100.0
+                else:
+                    vis = 0.0
+                blink_ethereal_pct = max(blink_ethereal_pct, eth)
+                blink_visual_pct = max(blink_visual_pct, vis)
             elif true_seeing or blindsight:
-                conc_pcts.append(0)
+                conc_pcts.append(0.0)
             else:
-                conc_pcts.append(pct)
-        p_conc = max([0] + conc_pcts) / 100.0
-        p_blink = blink_pct / 100.0
-        eff_miss = int(round((1.0 - (1.0 - p_conc) * (1.0 - p_blink)) * 100))
+                conc_pcts.append(float(pct))
+        p_vis = max([0.0, blink_visual_pct] + conc_pcts) / 100.0
+        p_eth = blink_ethereal_pct / 100.0
+        eff_miss = int(round((1.0 - (1.0 - p_vis) * (1.0 - p_eth)) * 100))
         prob_real = 1.0 / (active_imgs + 1)
         prob_img = active_imgs / (active_imgs + 1)
         near_miss_pops = active_imgs > 0 and (atk_roll < tgt_ac) and (atk_roll >= tgt_ac - 5)
@@ -1642,6 +1695,7 @@ def generate_combat_spell_case(ctx: OracleContext, seed: int, case_id: str, rng:
                 "attackerTrueSeeing": true_seeing,
                 "attackerBlindsight": blindsight,
                 "targetHidden": tgt_hidden,
+                "targetInvisible": tgt_invisible,
                 "attackerSeeInvisibility": see_invis,
             },
             "expected": {
@@ -2408,6 +2462,715 @@ def generate_stateful_mutation_case(ctx: OracleContext, seed: int, case_id: str,
     }
 
 
+# ---------------------------------------------------------------------------
+# Wave-18 Extended RAW Oracle Families (100% Opt-In & Backward Compatible)
+# ---------------------------------------------------------------------------
+
+PF1_DAMAGE_DIE_LADDER: Tuple[str, ...] = (
+    "1",
+    "1d2",
+    "1d3",
+    "1d4",
+    "1d6",
+    "1d8",
+    "1d10",
+    "2d6",
+    "2d8",
+    "3d6",
+    "3d8",
+    "4d6",
+    "4d8",
+    "6d6",
+    "6d8",
+    "8d6",
+    "8d8",
+    "12d6",
+    "12d8",
+    "16d6",
+    "16d8",
+)
+
+SIZE_INDEX_ORDER: Dict[str, int] = {
+    "Fine": 0,
+    "Diminutive": 1,
+    "Tiny": 2,
+    "Small": 3,
+    "Medium": 4,
+    "Large": 5,
+    "Huge": 6,
+    "Gargantuan": 7,
+    "Colossal": 8,
+}
+SIZE_NAMES_BY_INDEX: Tuple[str, ...] = (
+    "Fine",
+    "Diminutive",
+    "Tiny",
+    "Small",
+    "Medium",
+    "Large",
+    "Huge",
+    "Gargantuan",
+    "Colossal",
+)
+
+# CRB p. 212 pre-polymorph ability score adjustments to Medium (Small & Medium = 0/0/0)
+PRE_POLYMORPH_SIZE_ADJUSTMENTS: Dict[str, Dict[str, int]] = {
+    "Fine": {"str": 10, "dex": -8, "con": 0},
+    "Diminutive": {"str": 8, "dex": -6, "con": 0},
+    "Tiny": {"str": 4, "dex": -4, "con": 0},
+    "Small": {"str": 0, "dex": 0, "con": 0},
+    "Medium": {"str": 0, "dex": 0, "con": 0},
+    "Large": {"str": -4, "dex": 2, "con": -2},
+    "Huge": {"str": -8, "dex": 4, "con": -4},
+    "Gargantuan": {"str": -12, "dex": 4, "con": -6},
+    "Colossal": {"str": -16, "dex": 4, "con": -8},
+}
+
+
+def _parse_die_parts(expr: str) -> Optional[Tuple[int, int]]:
+    norm = str(expr or "").strip().lower()
+    if norm.startswith("d") and norm[1:].isdigit():
+        norm = "1" + norm
+    if "d" not in norm:
+        return None
+    left, right = norm.split("d", 1)
+    if left.isdigit() and right.isdigit():
+        c, s = int(left), int(right)
+        if c > 0 and s > 0:
+            return (c, s)
+    return None
+
+
+def _step_chart_offset(die: str, chart_steps: int) -> str:
+    norm = str(die or "").strip().lower()
+    if norm.startswith("d") and norm[1:].isdigit():
+        norm = "1" + norm
+    if chart_steps == 0:
+        return norm
+    max_idx = len(PF1_DAMAGE_DIE_LADDER) - 1
+    if norm in PF1_DAMAGE_DIE_LADDER:
+        idx = PF1_DAMAGE_DIE_LADDER.index(norm)
+        return PF1_DAMAGE_DIE_LADDER[max(0, min(max_idx, idx + chart_steps))]
+
+    parts = _parse_die_parts(norm)
+    if parts is None:
+        return norm
+    count, sides = parts
+
+    # Paizo May 2015 Size FAQ (#v5748eaic9t3f) non-ladder conversions:
+    # 1d12 -> 2d6; Nd12 -> (2N)d6
+    if sides == 12:
+        return _step_chart_offset(f"{count * 2}d6", chart_steps)
+    # 2d4 -> 1d8; even Nd4 -> (N/2)d8; 3d4 -> 2d6
+    if sides == 4 and count >= 2:
+        if count % 2 == 0:
+            return _step_chart_offset(f"{count // 2}d8", chart_steps)
+        if count == 3:
+            return _step_chart_offset("2d6", chart_steps)
+        equiv_sixes = max(2, int(round((count * 2.5) / 3.5)))
+        return _step_chart_offset(f"{equiv_sixes}d6", chart_steps)
+    # 2d10 -> scale 1d10 on chart and multiply die count by N (FAQ: 2d10 up +2 -> 4d8, down -1 -> 2d8, down -2 -> 2d6)
+    if sides == 10 and count >= 2:
+        idx_1d10 = PF1_DAMAGE_DIE_LADDER.index("1d10")
+        base_stepped = PF1_DAMAGE_DIE_LADDER[max(0, min(max_idx, idx_1d10 + chart_steps))]
+        sp = _parse_die_parts(base_stepped)
+        if sp is not None:
+            return f"{sp[0] * count}d{sp[1]}"
+        return base_stepped
+    # Non-ladder Nd6 / Nd8 (e.g. Carnivorous Crystal 7d8): bracket adjacent same-die entries
+    if sides in (6, 8):
+        same_die = [
+            (i, p[0])
+            for i, entry in enumerate(PF1_DAMAGE_DIE_LADDER)
+            for p in (_parse_die_parts(entry),)
+            if p is not None and p[1] == sides
+        ]
+        lower_idx = same_die[0][0]
+        upper_idx = same_die[-1][0]
+        for i in range(len(same_die) - 1):
+            lo_idx, lo_cnt = same_die[i]
+            hi_idx, hi_cnt = same_die[i + 1]
+            if lo_cnt < count < hi_cnt:
+                lower_idx, upper_idx = lo_idx, hi_idx
+                break
+        if count > same_die[-1][1]:
+            factor = (2 ** ((abs(chart_steps) + 1) // 2))
+            scaled = int(round(count * factor)) if chart_steps > 0 else max(1, int(round(count / factor)))
+            return f"{scaled}d{sides}"
+        if chart_steps > 0:
+            if chart_steps == 1:
+                return PF1_DAMAGE_DIE_LADDER[upper_idx]
+            if chart_steps == 2:
+                return PF1_DAMAGE_DIE_LADDER[min(max_idx, upper_idx + 2)]
+            return PF1_DAMAGE_DIE_LADDER[min(max_idx, upper_idx + 4)]
+        down = abs(chart_steps)
+        if down == 1:
+            return PF1_DAMAGE_DIE_LADDER[lower_idx]
+        return PF1_DAMAGE_DIE_LADDER[max(0, lower_idx - (down - 1) * 2)]
+    return norm
+
+
+def _threshold_ladder_idx(die: str) -> int:
+    norm = str(die or "").strip().lower()
+    if norm.startswith("d") and norm[1:].isdigit():
+        norm = "1" + norm
+    if norm in PF1_DAMAGE_DIE_LADDER:
+        return PF1_DAMAGE_DIE_LADDER.index(norm)
+    if norm == "1d12":
+        return PF1_DAMAGE_DIE_LADDER.index("2d6")
+    if norm == "2d4":
+        return PF1_DAMAGE_DIE_LADDER.index("1d8")
+    parts = _parse_die_parts(norm)
+    if parts is None:
+        return PF1_DAMAGE_DIE_LADDER.index("1d8")
+    avg = parts[0] * (parts[1] + 1) / 2.0
+    if avg <= 3.5:
+        return PF1_DAMAGE_DIE_LADDER.index("1d6")
+    if avg <= 4.5:
+        return PF1_DAMAGE_DIE_LADDER.index("1d8")
+    return PF1_DAMAGE_DIE_LADDER.index("2d6")
+
+
+def scale_damage_die_by_size(
+    base_die: str,
+    initial_size: str = "Medium",
+    size_delta: int = 0,
+    *,
+    is_strong_jaw: bool = False,
+) -> str:
+    """Exact CRB Table 6-5 & Paizo May 2015 Size FAQ (#v5748eaic9t3f) damage die scaling.
+
+    - Increasing 1 size category: +1 chart step if current size <= Small OR die <= 1d6; else +2 steps.
+    - Decreasing 1 size category: -1 chart step if current size <= Medium OR die <= 1d8; else -2 steps.
+    - APG p. 247 Strong Jaw on Gargantuan/Colossal creatures doubles natural attack damage dice.
+    """
+    norm = str(base_die or "").strip().lower()
+    if norm.startswith("d") and norm[1:].isdigit():
+        norm = "1" + norm
+    delta = int(size_delta)
+    if delta == 0:
+        return norm
+    if is_strong_jaw and delta > 0 and initial_size in ("Gargantuan", "Colossal"):
+        parts = _parse_die_parts(norm)
+        if parts is not None:
+            return f"{parts[0] * 2}d{parts[1]}"
+        return "2" if norm == "1" else norm
+
+    direction = 1 if delta > 0 else -1
+    cur_die = norm
+    cur_size_idx = SIZE_INDEX_ORDER.get(initial_size, 4)
+    idx_1d6 = PF1_DAMAGE_DIE_LADDER.index("1d6")
+    idx_1d8 = PF1_DAMAGE_DIE_LADDER.index("1d8")
+
+    for _ in range(abs(delta)):
+        t_idx = _threshold_ladder_idx(cur_die)
+        if direction > 0:
+            chart_steps = 1 if (cur_size_idx <= SIZE_INDEX_ORDER["Small"] or t_idx <= idx_1d6) else 2
+            cur_die = _step_chart_offset(cur_die, chart_steps)
+            cur_size_idx = min(SIZE_INDEX_ORDER["Colossal"], cur_size_idx + 1)
+        else:
+            chart_steps = -1 if (cur_size_idx <= SIZE_INDEX_ORDER["Medium"] or t_idx <= idx_1d8) else -2
+            cur_die = _step_chart_offset(cur_die, chart_steps)
+            cur_size_idx = max(SIZE_INDEX_ORDER["Fine"], cur_size_idx - 1)
+    return cur_die
+
+
+def _crb_table_9_1_concentration_dc(
+    trigger: str,
+    spell_level: int,
+    *,
+    damage_taken: int = 0,
+    grappler_cmb: int = 0,
+    distracting_spell_save_dc: int = 0,
+) -> int:
+    """Exact PF1e CRB p. 206 Table 9-1 base Concentration DC before Psychic Thought +10."""
+    sl = int(spell_level)
+    if trigger == "cast_defensively":
+        return 15 + 2 * sl
+    if trigger == "injury":
+        return 10 + int(damage_taken) + sl
+    if trigger == "continuous_damage":
+        return 10 + (int(damage_taken) // 2) + sl
+    if trigger == "grappled":
+        return 10 + int(grappler_cmb) + sl
+    if trigger == "violent_motion":
+        return 15 + sl
+    if trigger == "distracting_spell":
+        return int(distracting_spell_save_dc) + sl
+    raise ValueError(f"Unknown CRB Table 9-1 concentration trigger: {trigger!r}")
+
+
+def generate_concentration_psychic_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    """Wave-18 Oracle Family: CRB Table 9-1 Concentration + Occult Adventures Psychic Thought/Emotion."""
+    del ctx
+    tradition = rng.choice(["psychic", "psychic", "psychic", "arcane"])
+    trigger = rng.choice(
+        [
+            "cast_defensively",
+            "injury",
+            "continuous_damage",
+            "grappled",
+            "violent_motion",
+            "distracting_spell",
+        ]
+    )
+    spell_level = rng.randint(1, 9)
+    caster_level = rng.randint(max(1, spell_level * 2 - 1), 20)
+    casting_stat_mod = rng.randint(2, 10)
+    extra_conc_bonus = rng.choice((0, 0, 2, 4))
+    damage_taken = rng.randint(3, 45) if trigger in ("injury", "continuous_damage") else 0
+    grappler_cmb = rng.randint(6, 28) if trigger == "grappled" else 0
+    distracting_dc = rng.randint(14, 26) if trigger == "distracting_spell" else 0
+
+    has_thought = rng.random() < 0.85
+    has_emotion = rng.random() < 0.85
+    centered = rng.random() < 0.30
+    # Exercise all 4 combinations of (Logical Spell, Intuitive Spell) explicitly
+    has_logical_spell = rng.random() < 0.40
+    has_intuitive_spell = rng.random() < 0.40
+    has_emotion_immunity = rng.random() < 0.15
+    in_silence = rng.random() < 0.25
+    armor_asf_pct = float(rng.choice((0, 15, 25, 35)))
+
+    cond_pool = ["none", "shaken", "frightened", "panicked", "cowering"]
+    picked_cond = rng.choice(cond_pool)
+    active_conditions: Tuple[str, ...] = () if picked_cond == "none" else (picked_cond,)
+
+    base_dc = _crb_table_9_1_concentration_dc(
+        trigger,
+        spell_level,
+        damage_taken=damage_taken,
+        grappler_cmb=grappler_cmb,
+        distracting_spell_save_dc=distracting_dc,
+    )
+
+    p_ctx = PsychicCastContext(
+        spell_level=spell_level,
+        caster_level=caster_level,
+        casting_stat_mod=casting_stat_mod,
+        centered=centered,
+        has_thought_component=has_thought,
+        has_emotion_component=has_emotion,
+        armor_asf_pct=armor_asf_pct,
+        in_silence=in_silence,
+        cast_defensively=(trigger == "cast_defensively"),
+        grappled=(trigger == "grappled"),
+        grappler_cmd=grappler_cmb,
+        active_conditions=active_conditions,
+        extra_concentration_bonus=extra_conc_bonus,
+        disruption_dc_override=base_dc,
+        has_logical_spell=has_logical_spell,
+        has_intuitive_spell=has_intuitive_spell,
+        has_emotion_immunity=has_emotion_immunity,
+    )
+    if tradition == "psychic":
+        res = resolve_psychic_cast(p_ctx)
+    else:
+        res = resolve_arcane_cast(p_ctx, has_verbal=True, has_somatic=True)
+
+    d20_roll = rng.choice([1, 20, rng.randint(2, 19), rng.randint(2, 19)])
+    conc_passed = bool(
+        res.can_cast
+        and (
+            (not res.concentration_check_needed)
+            or ((d20_roll + res.concentration_bonus) >= res.concentration_dc)
+        )
+    )
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "concentration_psychic",
+        "subfamily": f"{tradition}_{trigger}",
+        "profiles": ["spells_metamagic"],
+        "original_book_verified": False,
+        "input": {
+            "tradition": tradition,
+            "trigger": trigger,
+            "spellLevel": spell_level,
+            "casterLevel": caster_level,
+            "castingStatMod": casting_stat_mod,
+            "extraConcentrationBonus": extra_conc_bonus,
+            "damageTaken": damage_taken,
+            "grapplerCmb": grappler_cmb,
+            "distractingSpellSaveDc": distracting_dc,
+            "hasThoughtComponent": has_thought,
+            "hasEmotionComponent": has_emotion,
+            "centered": centered,
+            "hasLogicalSpell": has_logical_spell,
+            "hasIntuitiveSpell": has_intuitive_spell,
+            "hasEmotionImmunity": has_emotion_immunity,
+            "inSilence": in_silence,
+            "armorAsfPct": armor_asf_pct,
+            "activeConditions": list(active_conditions),
+            "d20Roll": d20_roll,
+        },
+        "expected": {
+            "canCast": bool(res.can_cast),
+            "blockedReason": res.blocked_reason,
+            "ignoresAsf": bool(res.ignores_asf),
+            "ignoresSilence": bool(res.ignores_silence),
+            "effectiveAsfPct": float(res.effective_asf_pct),
+            "baseConcentrationDc": int(base_dc),
+            "thoughtDcPenalty": int(res.thought_dc_penalty),
+            "concentrationCheckNeeded": bool(res.concentration_check_needed),
+            "concentrationDc": int(res.concentration_dc),
+            "concentrationBonus": int(res.concentration_bonus),
+            "concentrationPassed": conc_passed,
+            "concentrationPassProb": float(res.concentration_pass_prob),
+            "overallCastSuccessProb": float(res.overall_cast_success_prob),
+            "original_book_verified": False,
+        },
+    }
+
+
+def generate_crit_and_immune_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    """Wave-18 Oracle Family: Nat 1/20, Crit Threat/Confirm, Critical Focus +4, Crit Immunity, Vital Strike."""
+    del ctx
+    target_kind = rng.choice(
+        ["humanoid", "humanoid", "elemental", "ooze", "swarm", "incorporeal_no_gt", "incorporeal_gt"]
+    )
+    attack_bonus = rng.randint(4, 24)
+    target_ac = rng.randint(14, 34)
+    crit_range_min = rng.choice((15, 18, 19, 20))
+    crit_mult = rng.choice((2, 3, 4))
+    has_critical_focus = rng.random() < 0.50
+    confirm_misc_bonus = rng.choice((0, 0, 2))
+
+    # Deliberately oversample nat 1, nat 20, and exact crit_range_min boundaries
+    attack_d20 = rng.choice([1, 20, crit_range_min, max(2, crit_range_min - 1), rng.randint(2, 19)])
+    confirm_d20 = rng.choice([1, 20, rng.randint(2, 19), rng.randint(2, 19)])
+
+    weapon_dice_roll = rng.randint(3, 18)
+    static_bonus = rng.randint(2, 18)
+    bonus_dice_dmg = rng.choice((0, 4, 7))
+    precision_dmg = rng.choice((0, 7, 14, 21))
+    vital_strike_mult = rng.choice((1, 2, 3, 4))
+
+    mats: Set[str] = {"magic"}
+    if target_kind == "incorporeal_gt":
+        mats.add("ghost_touch")
+
+    is_swarm = target_kind == "swarm"
+    is_incorp = target_kind in ("incorporeal_no_gt", "incorporeal_gt")
+    ctype = "elemental" if target_kind == "elemental" else ("ooze" if target_kind == "ooze" else "humanoid")
+    tgt = _make_unit(
+        2,
+        1,
+        f"CritTgt_{target_kind}",
+        ac=target_ac,
+        ctype=ctype,
+        is_swarm=is_swarm,
+        is_incorporeal=is_incorp,
+        precision_immune=(target_kind in ("elemental", "ooze", "swarm", "incorporeal_no_gt")),
+    )
+
+    # CRB p. 184: Natural 1 always misses; Natural 20 always hits
+    is_nat1_miss = attack_d20 == 1
+    is_nat20_hit = attack_d20 == 20
+    hits = is_nat20_hit or ((not is_nat1_miss) and (attack_d20 + attack_bonus >= target_ac))
+    threatens_crit = bool(hits and (attack_d20 >= crit_range_min))
+    target_crit_immune = bool(is_crit_immune(tgt, frozenset(mats)))
+    confirm_bonus = attack_bonus + (4 if has_critical_focus else 0) + confirm_misc_bonus
+    confirmed_crit = bool(
+        threatens_crit
+        and resolve_crit_confirmation(
+            threat_d20=attack_d20,
+            crit_range_min=crit_range_min,
+            confirm_d20=confirm_d20,
+            confirm_bonus=confirm_bonus,
+            target_ac=target_ac,
+            target_crit_immune=target_crit_immune,
+        )
+    )
+
+    if hits:
+        eff_prec = 0.0 if tgt.spec.precision_immune else float(precision_dmg)
+        non_prec_f, prec_f = compute_hit_damage(
+            base_weapon_dmg=float(weapon_dice_roll + static_bonus),
+            multipliers=[crit_mult] if confirmed_crit else [1],
+            precision_dmg=eff_prec,
+            bonus_dice_dmg=float(bonus_dice_dmg),
+            vital_strike_mult=vital_strike_mult,
+            weapon_dice_dmg=float(weapon_dice_roll),
+        )
+        vs_extra = int(round(compute_vital_strike_extra_dice(float(weapon_dice_roll), vital_strike_mult)))
+        non_prec_dmg = int(round(non_prec_f))
+        prec_dmg_out = int(round(prec_f))
+    else:
+        vs_extra = 0
+        non_prec_dmg = 0
+        prec_dmg_out = 0
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "crit_and_immune",
+        "subfamily": target_kind,
+        "profiles": ["combat_dr_er", "swarms_regen"] if is_swarm or is_incorp else ["combat_dr_er"],
+        "original_book_verified": False,
+        "input": {
+            "targetKind": target_kind,
+            "targetType": ctype,
+            "targetIsSwarm": is_swarm,
+            "targetIsIncorporeal": is_incorp,
+            "weaponMaterials": sorted(mats),
+            "attackBonus": attack_bonus,
+            "targetAc": target_ac,
+            "critRangeMin": crit_range_min,
+            "critMult": crit_mult,
+            "hasCriticalFocus": has_critical_focus,
+            "confirmMiscBonus": confirm_misc_bonus,
+            "attackD20": attack_d20,
+            "confirmD20": confirm_d20,
+            "weaponDiceRoll": weapon_dice_roll,
+            "staticBonus": static_bonus,
+            "bonusDiceDamage": bonus_dice_dmg,
+            "precisionDamage": precision_dmg,
+            "vitalStrikeMult": vital_strike_mult,
+        },
+        "expected": {
+            "hits": hits,
+            "isNat1AutoMiss": is_nat1_miss,
+            "isNat20AutoHit": is_nat20_hit,
+            "threatensCrit": threatens_crit,
+            "targetCritImmune": target_crit_immune,
+            "confirmBonus": confirm_bonus,
+            "confirmedCrit": confirmed_crit,
+            "vitalStrikeExtraDamage": vs_extra,
+            "nonPrecisionDamage": non_prec_dmg,
+            "precisionDamage": prec_dmg_out,
+            "totalDamage": non_prec_dmg + prec_dmg_out,
+            "original_book_verified": False,
+        },
+    }
+
+
+def generate_polymorph_size_ladder_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    """Wave-18 Oracle Family: CRB Table 6-5 / May 2015 Size FAQ dice + CRB p.212 pre-polymorph shifts + Cave Druid Ooze 0 NA."""
+    del ctx
+    base_die = rng.choice(
+        [
+            "1d2", "1d3", "1d4", "1d6", "1d8", "1d10", "1d12",
+            "2d4", "2d6", "2d8", "2d10", "3d6", "3d8", "4d6", "4d8", "6d6", "7d8", "12d6",
+        ]
+    )
+    base_size = rng.choice(list(SIZE_NAMES_BY_INDEX))
+    form_preset = rng.choice(
+        [
+            ("none", base_size, 0, False),
+            ("beast_shape_2_large", "Large", 4, True),
+            ("beast_shape_3_huge", "Huge", 6, True),
+            ("cave_druid_ooze_carnivorous_crystal", "Medium", 0, True),
+            ("cave_druid_ooze_gelatinous_cube", "Large", 0, True),
+        ]
+    )
+    form_id, form_target_size, form_na, poly_active = form_preset
+    enlarge_person_active = rng.random() < 0.50
+    strong_jaw_active = rng.random() < 0.55
+    lead_blades_active = (not strong_jaw_active) and (rng.random() < 0.35)
+
+    # SizeStackingLedger (formal/PF1e/CombatRules.lean `resolveSizeIncreaseSteps`)
+    ledger = SizeStackingLedger()
+    if enlarge_person_active:
+        ledger.apply_actual_size(1)
+    poly_size_delta = (SIZE_INDEX_ORDER[form_target_size] - SIZE_INDEX_ORDER[base_size]) if poly_active else 0
+    if poly_active:
+        ledger.apply_polymorph(poly_size_delta)
+    if strong_jaw_active:
+        ledger.apply_effective_size(2)
+    elif lead_blades_active:
+        ledger.apply_effective_size(1)
+
+    actual_steps = ledger.active_actual_steps()
+    effective_steps = ledger.effective_size_delta
+    total_size_steps = actual_steps + effective_steps
+    # Polymorph forms already define their form's base natural attack die at form_target_size,
+    # whereas non-polymorph actual size shifts scale from base_size.
+    scaled_from_base = scale_damage_die_by_size(
+        base_die,
+        initial_size=base_size,
+        size_delta=total_size_steps,
+        is_strong_jaw=(strong_jaw_active and actual_steps == 0),
+    )
+    strong_jaw_only_die = scale_damage_die_by_size(
+        base_die,
+        initial_size=form_target_size if poly_active else base_size,
+        size_delta=(2 if strong_jaw_active else 0),
+        is_strong_jaw=strong_jaw_active,
+    )
+
+    pre_poly_adj = dict(PRE_POLYMORPH_SIZE_ADJUSTMENTS[base_size]) if poly_active else {"str": 0, "dex": 0, "con": 0}
+
+    # Polymorph AC & non-stacking NA via engine.sim.resolve_live_polymorph_ac
+    racial_na = rng.choice((0, 2, 4))
+    amulet_na_enh = rng.choice((0, 2, 4))
+    armor_bonus = rng.choice((0, 6, 9))
+    shield_bonus = rng.choice((0, 2))
+    ring_deflect = rng.choice((0, 2, 3))
+    effective_size_name = (
+        form_target_size
+        if poly_active
+        else SIZE_NAMES_BY_INDEX[max(0, min(8, SIZE_INDEX_ORDER[base_size] + actual_steps))]
+    )
+    size_ac_mod = SIZE_MODS[effective_size_name][0]
+    poly_ac = resolve_live_polymorph_ac(
+        base_ac=10,
+        melded_armor_bonus=armor_bonus,
+        melded_shield_bonus=shield_bonus,
+        continuous_deflection_bonus=ring_deflect,
+        continuous_natural_bonus=amulet_na_enh,
+        form_natural_armor=form_na,
+        racial_natural_armor=racial_na,
+        continuous_natural_is_enhancement=True,
+        size_ac_mod=size_ac_mod,
+        melds_gear=poly_active,
+    )
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "polymorph_size_ladder",
+        "subfamily": form_id,
+        "profiles": ["core_stats", "combat_dr_er"],
+        "original_book_verified": False,
+        "input": {
+            "baseDie": base_die,
+            "baseSize": base_size,
+            "formId": form_id,
+            "polymorphActive": poly_active,
+            "formTargetSize": form_target_size,
+            "formNaturalArmor": form_na,
+            "enlargePersonActive": enlarge_person_active,
+            "strongJawActive": strong_jaw_active,
+            "leadBladesActive": lead_blades_active,
+            "racialNaturalArmor": racial_na,
+            "amuletNaturalArmorEnhancement": amulet_na_enh,
+            "armorBonus": armor_bonus,
+            "shieldBonus": shield_bonus,
+            "ringDeflection": ring_deflect,
+        },
+        "expected": {
+            "enlargePersonSuppressedByPolymorph": bool(poly_active and enlarge_person_active),
+            "actualSizeSteps": int(actual_steps),
+            "effectiveSizeSteps": int(effective_steps),
+            "totalSizeSteps": int(total_size_steps),
+            "effectiveSize": effective_size_name,
+            "scaledDieFromBase": scaled_from_base,
+            "strongJawOnlyDie": strong_jaw_only_die,
+            "prePolymorphAdjustment": pre_poly_adj,
+            "isCaveDruidOozeZeroNa": bool(form_id.startswith("cave_druid_ooze") and form_na == 0),
+            "baseNaturalArmorNonStacking": max(racial_na, form_na),
+            "activeNaturalArmor": int(poly_ac["active_natural_armor"]),
+            "activeArmorBonus": int(poly_ac["active_armor_bonus"]),
+            "activeShieldBonus": int(poly_ac["active_shield_bonus"]),
+            "effectiveAc": int(poly_ac["effective_ac"]),
+            "touchAc": int(poly_ac["touch_ac"]),
+            "original_book_verified": False,
+        },
+    }
+
+
+def generate_kineticist_burn_overflow_case(
+    ctx: OracleContext, seed: int, case_id: str, rng: random.Random
+) -> Dict[str, Any]:
+    """Wave-18 Oracle Family: Kineticist Elemental Overflow tiers, 5%*burn fortification, Internal Buffer <=1/talent, immune_nonlethal."""
+    del ctx
+    level = rng.choice([2, 3, 5, 6, 8, 10, 11, 12, 15, 16, 18, 20])
+    extra_other_levels = rng.choice((0, 0, 0, 2, 4))
+    character_level = min(20, level + extra_other_levels)
+    con_mod = rng.choice([-4, -2, 0, 2, 4, 5, 6, 8])
+    dex_mod = rng.randint(1, 7)
+    current_burn = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8])
+    is_composite = rng.random() < 0.40
+    blast_kind = rng.choice(["physical", "energy"])
+    raw_infusion_burn = rng.randint(0, 4)
+    raw_metakinesis_burn = rng.randint(0, 2)
+    gather_mode = rng.choice(["none", "move", "full_round", "full_plus_move"])
+    free_hands = rng.choice((2, 2, 2, 1, 0))
+    used_move = rng.random() < 0.20
+    internal_buffer_spent = rng.choice((0, 0, 1, 1, 2, 3))
+    immune_nonlethal = rng.random() < 0.25
+
+    k_state = KineticistState(
+        level=level,
+        con_mod=con_mod,
+        dex_mod=dex_mod,
+        current_burn=current_burn,
+        is_composite=is_composite,
+        blast_kind=blast_kind,
+        raw_infusion_burn=raw_infusion_burn,
+        raw_metakinesis_burn=raw_metakinesis_burn,
+        gather_mode=gather_mode,
+        hands_free=(free_hands >= 2),
+        free_hands=free_hands,
+        used_move_action_this_turn=used_move,
+        character_level=character_level,
+        internal_buffer_spent=internal_buffer_spent,
+        immune_nonlethal=immune_nonlethal,
+    )
+    res = resolve_kinetic_blast(k_state, target_full_ac=20, target_touch_ac=12, target_sr=0)
+    ov_before = elemental_overflow(level, current_burn)
+    ov_after = elemental_overflow(level, res.total_burn_after)
+
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "seed": seed,
+        "caseId": case_id,
+        "family": "kineticist_burn_overflow",
+        "subfamily": (
+            "immune_nonlethal"
+            if immune_nonlethal
+            else ("buffer_over_per_talent" if internal_buffer_spent > 1 else f"overflow_l{level}")
+        ),
+        "profiles": ["spells_metamagic", "stateful_mutations"],
+        "original_book_verified": False,
+        "input": {
+            "kineticistLevel": level,
+            "characterLevel": character_level,
+            "conMod": con_mod,
+            "dexMod": dex_mod,
+            "currentBurn": current_burn,
+            "isComposite": is_composite,
+            "blastKind": blast_kind,
+            "rawInfusionBurn": raw_infusion_burn,
+            "rawMetakinesisBurn": raw_metakinesis_burn,
+            "gatherMode": gather_mode,
+            "freeHands": free_hands,
+            "usedMoveActionThisTurn": used_move,
+            "internalBufferSpent": internal_buffer_spent,
+            "immuneNonlethal": immune_nonlethal,
+        },
+        "expected": {
+            "canUseBlast": bool(res.can_use_blast),
+            "blockedReason": res.blocked_reason,
+            "maxBurnPerRound": int(max_burn_per_round(level)),
+            "dailyBurnCap": int(daily_burn_cap(con_mod)),
+            "infusionSpecialization": int(infusion_specialization(level)),
+            "internalBufferCap": int(internal_buffer_cap(level)),
+            "gatherPowerReduction": int(res.gather_power_reduction),
+            "netBurn": int(res.net_burn),
+            "totalBurnAfter": int(res.total_burn_after),
+            "unhealableNonlethalDamage": int(res.unhealable_nonlethal_damage),
+            "overflowAttackBonus": int(res.overflow_attack_bonus),
+            "overflowDamageBonus": int(res.overflow_damage_bonus),
+            "overflowStatBonusesBefore": list(ov_before["stat_bonuses_sorted"]),
+            "overflowStatBonusesAfter": list(ov_after["stat_bonuses_sorted"]),
+            "overflowFortificationChancePct": int(res.overflow_fortification_chance_pct),
+            "original_book_verified": False,
+        },
+    }
+
+
 def generate_case(
     ctx: OracleContext,
     *,
@@ -2441,8 +3204,18 @@ def generate_case(
             rec = generate_derived_sheet_case(ctx, seed, case_id, rng)
         elif family == "combat_spell":
             rec = generate_combat_spell_case(ctx, seed, case_id, rng)
-        else:
+        elif family == "stateful_mutation":
             rec = generate_stateful_mutation_case(ctx, seed, case_id, rng)
+        elif family == "concentration_psychic":
+            rec = generate_concentration_psychic_case(ctx, seed, case_id, rng)
+        elif family == "crit_and_immune":
+            rec = generate_crit_and_immune_case(ctx, seed, case_id, rng)
+        elif family == "polymorph_size_ladder":
+            rec = generate_polymorph_size_ladder_case(ctx, seed, case_id, rng)
+        elif family == "kineticist_burn_overflow":
+            rec = generate_kineticist_burn_overflow_case(ctx, seed, case_id, rng)
+        else:
+            raise ValueError(f"Unknown oracle family: {family!r}")
 
         if allowed_profiles is None or (set(rec["profiles"]) & allowed_profiles):
             return rec
@@ -2491,7 +3264,15 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--families",
         type=str,
         default=",".join(ALL_FAMILIES),
-        help="Comma-separated families: legality,derived_sheet,combat_spell,stateful_mutation",
+        help=(
+            "Comma-separated families (default: core 4 = legality,derived_sheet,combat_spell,stateful_mutation; "
+            "extended opt-in = concentration_psychic,crit_and_immune,polymorph_size_ladder,kineticist_burn_overflow)"
+        ),
+    )
+    p.add_argument(
+        "--include-extended",
+        action="store_true",
+        help="Append Wave-18 extended RAW oracle families to the selected families",
     )
     p.add_argument(
         "--profiles",
@@ -2508,9 +3289,13 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _parse_args(argv)
     families = [f.strip() for f in args.families.split(",") if f.strip()]
+    if args.include_extended:
+        for ef in EXTENDED_FAMILIES:
+            if ef not in families:
+                families.append(ef)
     for f in families:
-        if f not in ALL_FAMILIES:
-            sys.stderr.write(f"Unknown family: {f!r}. Expected one of {ALL_FAMILIES}\n")
+        if f not in SUPPORTED_FAMILIES:
+            sys.stderr.write(f"Unknown family: {f!r}. Expected one of {SUPPORTED_FAMILIES}\n")
             return 2
     if not families:
         sys.stderr.write("At least one family is required.\n")

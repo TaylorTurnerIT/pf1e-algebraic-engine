@@ -8,6 +8,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import datetime as _dt
 import json
 import math
@@ -27,6 +28,7 @@ from pf1_sys.z3_legality_prover import (
     BuildSpec,
     MetamagicClaim,
     PF1Catalog,
+    run_benchmark_suite,
     verify_build_z3,
 )
 
@@ -484,7 +486,42 @@ def _build_negative_traps(cat: PF1Catalog) -> List[Dict[str, Any]]:
     return traps
 
 
-def export_oracle(out_path: pathlib.Path = DEFAULT_OUT, mirror_path: Optional[pathlib.Path] = PF1E_NEXT_MIRROR) -> Dict[str, Any]:
+def _collect_lean_theorem_witnesses() -> Dict[str, Any]:
+    """Scan `formal/PF1e/*.lean` for verified theorem witnesses and assert zero `sorry`."""
+    lean_dir = ROOT / "formal" / "PF1e"
+    witnesses: List[Dict[str, str]] = []
+    sorry_hits: List[str] = []
+    thm_re = re.compile(r"^\s*theorem\s+([A-Za-z0-9_']+)\b")
+    sorry_re = re.compile(r"\bsorry\b")
+    block_comment_re = re.compile(r"/-.*?-/", re.S)
+    if lean_dir.exists():
+        for lp in sorted(lean_dir.glob("*.lean")):
+            mod_name = f"PF1e.{lp.stem}"
+            raw_text = lp.read_text(encoding="utf-8")
+            # Strip Lean block comments `/- ... -/` while preserving line count
+            no_blocks = block_comment_re.sub(lambda m: "\n" * m.group(0).count("\n"), raw_text)
+            for line_no, line in enumerate(no_blocks.splitlines(), start=1):
+                stripped = line.split("--", 1)[0]
+                m = thm_re.match(stripped)
+                if m:
+                    witnesses.append({"module": mod_name, "theorem": m.group(1), "full_name": f"{mod_name}.{m.group(1)}"})
+                if sorry_re.search(stripped):
+                    sorry_hits.append(f"{lp.name}:{line_no}")
+    return {
+        "theorem_count": len(witnesses),
+        "sorry_count": len(sorry_hits),
+        "sorry_locations": sorry_hits,
+        "theorems": witnesses,
+        "original_book_verified": False,
+    }
+
+
+def export_oracle(
+    out_path: pathlib.Path = DEFAULT_OUT,
+    mirror_path: Optional[pathlib.Path] = PF1E_NEXT_MIRROR,
+    *,
+    include_formal_self_test: bool = True,
+) -> Dict[str, Any]:
     _ensure_lean_path()
     cat = PF1Catalog()
     entry_paths = sorted(ENTRIES_DIR.glob("*.json"))
@@ -565,6 +602,46 @@ def export_oracle(out_path: pathlib.Path = DEFAULT_OUT, mirror_path: Optional[pa
         )
 
     negative_traps = _build_negative_traps(cat)
+    formal_self_test: Optional[Dict[str, Any]] = None
+    if include_formal_self_test:
+        st_report = run_benchmark_suite()
+        formal_self_test = {
+            "solver": st_report.get("solver"),
+            "tracked_axioms_count": int(st_report.get("tracked_axioms_count", 0)),
+            "legal_total": int(st_report.get("legal_total", 0)),
+            "legal_passed_z3_and_lean": int(st_report.get("legal_passed_z3_and_lean", 0)),
+            "traps_total": int(st_report.get("traps_total", 0)),
+            "traps_caught_with_exact_axiom": int(st_report.get("traps_caught_with_exact_axiom", 0)),
+            "eitr_2021_checks": {
+                "total": int((st_report.get("eitr_2021_checks") or {}).get("total", 0)),
+                "passed": int((st_report.get("eitr_2021_checks") or {}).get("passed", 0)),
+                "results": list((st_report.get("eitr_2021_checks") or {}).get("results") or []),
+            },
+            "legal_anchors": [
+                {
+                    "build_name": r.get("build_name"),
+                    "status": r.get("status"),
+                    "lean_kernel_verified": bool(r.get("lean_kernel_verified")),
+                    "computed_bab": r.get("computed_bab"),
+                    "computed_saves": r.get("computed_saves"),
+                    "original_book_verified": False,
+                }
+                for r in (st_report.get("legal_results") or [])
+            ],
+            "adversarial_traps": [
+                {
+                    "name": t.get("name"),
+                    "expected_axiom": t.get("expected_axiom"),
+                    "caught": bool(t.get("caught")),
+                    "status": (t.get("result") or {}).get("status"),
+                    "original_book_verified": False,
+                }
+                for t in (st_report.get("trap_results") or [])
+            ],
+            "original_book_verified": False,
+        }
+    lean_witnesses = _collect_lean_theorem_witnesses()
+
     payload = {
         "schema_version": "1.0.0",
         "generated_at_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -574,6 +651,8 @@ def export_oracle(out_path: pathlib.Path = DEFAULT_OUT, mirror_path: Optional[pa
         "negative_trap_count": len(negative_traps),
         "builds": exported_builds,
         "negative_traps": negative_traps,
+        "formal_prover_self_test": formal_self_test,
+        "lean_theorem_witnesses": lean_witnesses,
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -584,9 +663,35 @@ def export_oracle(out_path: pathlib.Path = DEFAULT_OUT, mirror_path: Optional[pa
     return payload
 
 
+def _parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Export verified Z3 + Lean 4 proof oracle JSON")
+    p.add_argument(
+        "--out",
+        type=pathlib.Path,
+        default=None,
+        help=f"Output JSON path (default: {DEFAULT_OUT}). Passing --out disables pf1e-next mirroring automatically.",
+    )
+    p.add_argument(
+        "--no-mirror",
+        action="store_true",
+        help="Do not mirror output into pf1e-next/tools/foundry-harness/proof-oracle.json",
+    )
+    return p.parse_args(argv)
+
+
 if __name__ == "__main__":
-    data = export_oracle()
+    args = _parse_args()
+    out_target = args.out if args.out is not None else DEFAULT_OUT
+    # Safety: never overwrite pf1e-next when --out is explicitly supplied or --no-mirror is set.
+    mirror_target = None if (args.out is not None or args.no_mirror) else PF1E_NEXT_MIRROR
+    data = export_oracle(out_path=out_target, mirror_path=mirror_target)
+    st = data.get("formal_prover_self_test") or {}
+    lw = data.get("lean_theorem_witnesses") or {}
+    mirror_msg = f" (mirrored to {mirror_target})" if mirror_target is not None else " (no external mirror)"
     print(
-        f"Exported {data['build_count']} Z3+Lean verified builds and {data['negative_trap_count']} negative traps "
-        f"-> {DEFAULT_OUT} (mirrored to {PF1E_NEXT_MIRROR})"
+        f"Exported {data['build_count']} Z3+Lean verified builds, {data['negative_trap_count']} runtime/Z3 traps, "
+        f"{st.get('legal_passed_z3_and_lean', 0)}/{st.get('legal_total', 0)} legal anchors, "
+        f"{st.get('traps_caught_with_exact_axiom', 0)}/{st.get('traps_total', 0)} formal traps, "
+        f"{(st.get('eitr_2021_checks') or {}).get('passed', 0)}/{(st.get('eitr_2021_checks') or {}).get('total', 0)} EitR checks, "
+        f"{lw.get('theorem_count', 0)} Lean witnesses (sorry={lw.get('sorry_count', 0)}) -> {out_target}{mirror_msg}"
     )
