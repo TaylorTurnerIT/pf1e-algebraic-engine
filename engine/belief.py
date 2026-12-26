@@ -14,6 +14,7 @@ CRITICAL DESIGN INVARIANT — ZERO INFORMATION LEAK:
 """
 from __future__ import annotations
 
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -29,6 +30,7 @@ if __package__ in (None, ""):
 
 from engine.types import (
     ENERGY_TYPES,
+    MONSTER_RARITY_BASE_DC,
     PHYSICAL_TYPES,
     SIZE_FOOTPRINT,
     TYPE_KNOWLEDGE_SKILL,
@@ -704,6 +706,13 @@ class UnitBeliefV2:
 _REACH_RE = re.compile(r"reach\s*[:= ]\s*(\d+)")
 
 
+def compute_monster_knowledge_dc(cr: float, rarity: str = "standard") -> int:
+    """PF1e RAW monster identification DC: floor(base + CR) with common=5, standard=10, rare=15."""
+    base = MONSTER_RARITY_BASE_DC.get(str(rarity or "standard").strip().lower(), 10)
+    cr_floor = math.floor(max(0.0, float(cr)))
+    return max(5, int(base + cr_floor))
+
+
 class BeliefBoardV2:
     """
     Propagator/TMS Belief Board for one team with three information regimes:
@@ -829,13 +838,15 @@ class BeliefBoardV2:
                     best_ally = a
                     best_bonus = int_mod
 
-        dc = 10 + int(max(1, round(e.spec.cr)))
+        rarity = str(getattr(e.spec, "knowledge_rarity", "standard") or "standard").strip().lower()
+        dc = compute_monster_knowledge_dc(e.spec.cr, rarity=rarity)
 
         if best_ally is None:
             self.knowledge_rolls[e.uid] = {
                 "target_uid": e.uid,
                 "target_name": b.name,
                 "skill": skill,
+                "rarity": rarity,
                 "roller_uid": -1,
                 "roller_name": "none",
                 "trained": False,
@@ -850,9 +861,13 @@ class BeliefBoardV2:
 
         d20 = int(rng.integers(1, 21))
         raw_total = d20 + best_bonus
-        # PF1e RAW: untrained Knowledge checks cannot succeed on DC > 10 (capped at 10).
-        total = raw_total if best_trained else min(10, raw_total)
-        passed = total >= dc
+        if best_trained or dc <= 10:
+            total = raw_total
+            passed = total >= dc
+        else:
+            # PF1e RAW: untrained Knowledge checks cannot attempt DC > 10.
+            total = min(10, raw_total)
+            passed = False
         facts = (1 + (total - dc) // 5) if passed else 0
 
         if facts > 0:
@@ -862,6 +877,7 @@ class BeliefBoardV2:
             "target_uid": e.uid,
             "target_name": b.name,
             "skill": skill,
+            "rarity": rarity,
             "roller_uid": best_ally.uid,
             "roller_name": best_ally.spec.name,
             "trained": best_trained,
@@ -2253,6 +2269,43 @@ def _run_self_tests() -> None:
     untrained_board.initialize_encounter([untrained_ally], [test_monsters[0]], rng=np.random.default_rng(9))
     urec = untrained_board.knowledge_rolls[test_monsters[0].uid]
     assert urec["trained"] is False and urec["total"] <= 10 and urec["passed"] is False
+
+    # 3A-ii: Rarity & Fractional CR RAW DC parity
+    assert compute_monster_knowledge_dc(0.5, "standard") == 10
+    assert compute_monster_knowledge_dc(0.33, "common") == 5
+    assert compute_monster_knowledge_dc(5.0, "common") == 10
+    assert compute_monster_knowledge_dc(5.0, "standard") == 15
+    assert compute_monster_knowledge_dc(5.0, "rare") == 20
+    common_goblin = UnitV2(
+        uid=39,
+        team=1,
+        spec=CreatureV2(
+            name="Goblin",
+            cr=0.33,
+            ctype="humanoid",
+            size="Small",
+            footprint=1,
+            hp=6,
+            ac=16,
+            touch_ac=13,
+            fort=3,
+            ref=2,
+            will=-1,
+            cmd=11,
+            init_mod=6,
+            land_sq=6,
+            fly_sq=0,
+            reach_sq=1,
+            knowledge_rarity="common",
+        ),
+        x=5,
+        y=5,
+        hp=6,
+    )
+    common_board = BeliefBoardV2(team=0, mode="realistic")
+    common_board.initialize_encounter([untrained_ally], [common_goblin], rng=np.random.default_rng(7))
+    grec = common_board.knowledge_rolls[common_goblin.uid]
+    assert grec["dc"] == 5 and grec["rarity"] == "common" and grec["trained"] is False
 
     # 3B: VoI Probing Proof — Regenerating Troll (Fire probe -> +6.0)
     troll_app = VisibleAppearance("Large", 2, "humanoid", "none", "natural_claws", False)

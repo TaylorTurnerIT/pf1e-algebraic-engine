@@ -42,6 +42,12 @@ TYPE_KNOWLEDGE_SKILL: Dict[str, str] = {
     "vermin": "nature",
 }
 
+MONSTER_RARITY_BASE_DC: Dict[str, int] = {
+    "common": 5,
+    "standard": 10,
+    "rare": 15,
+}
+
 ENERGY_TYPES = ("fire", "cold", "acid", "electricity", "sonic", "force", "negative", "positive")
 PHYSICAL_TYPES = ("bludgeoning", "piercing", "slashing")
 
@@ -528,6 +534,7 @@ class CreatureV2:
     has_savage_charge: bool = False
     uses_risky_strike: bool = False
     uses_defensive_stance: bool = False
+    knowledge_rarity: str = "standard"  # "common" (5+CR), "standard" (10+CR), "rare" (15+CR)
 
 
 # ============================================================================
