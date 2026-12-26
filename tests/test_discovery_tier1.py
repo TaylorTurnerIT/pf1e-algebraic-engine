@@ -5503,6 +5503,341 @@ def test_wave_d_auto_granted_feat_prereq_lean_chronology() -> None:
     assert "A_FEAT_01" in core2, f"Expected A_FEAT_01 in {core2}"
 
 
+def test_abp_formal_axioms_traps_and_boundaries() -> None:
+    """Phase 5 ABP formal verification: paired negative traps (exact unsat_core axiom_id)
+    and positive boundary tests for all 5 ABP Z3 axioms plus 1PP isolation & oracle vectors."""
+    from pf1_sys.export_foundry_oracle import _build_abp_golden_vectors
+    from pf1_sys.z3_legality_prover import (
+        AXIOM_REGISTRY,
+        AbpConfigClaim,
+        BuildSpec,
+        EquipmentClaim,
+        PF1Catalog,
+        verify_build_z3,
+    )
+
+    cat = PF1Catalog()
+    for ax_id in (
+        "A_ABP_PROWESS_BUDGET",
+        "A_ABP_ATTUNEMENT_CAP",
+        "A_ABP_SPECIAL_TAX",
+        "A_ABP_LEGENDARY_GIFTS",
+        "A_ABP_BIG_SIX_FORBIDDEN",
+    ):
+        assert ax_id in AXIOM_REGISTRY, f"Missing {ax_id} in AXIOM_REGISTRY"
+        assert AXIOM_REGISTRY[ax_id].get("original_book_verified") is False
+
+    def _assert_abp_trap(spec: BuildSpec, expected_axiom: str, label: str) -> None:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        core = {c["axiom_id"] for c in res.get("unsat_core") or []}
+        assert res["status"] == "PROVEN_ILLEGAL_UNSAT", f"{label}: expected UNSAT, got {res['status']}"
+        assert expected_axiom in core, f"{label}: expected {expected_axiom} in {sorted(core)}"
+
+    def _assert_abp_legal(spec: BuildSpec, label: str) -> None:
+        res = verify_build_z3(spec, cat, check_lean=False)
+        assert res["status"] == "PROVEN_LEGAL", f"{label}: expected PROVEN_LEGAL, got {res}"
+
+    # 0. Strict 1PP isolation: abp_config=None and mode="disabled" permit standard Big Six gear
+    _assert_abp_legal(
+        BuildSpec(
+            "ABP_Isolation_Disabled",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(mode="disabled"),
+            items=[
+                EquipmentClaim("Cloak of Resistance +2", slot="shoulders", cost_gp=4000),
+                EquipmentClaim("+2 Longsword", slot="weapon", cost_gp=8315, base_enhancement=2),
+            ],
+        ),
+        "disabled ABP strict 1PP isolation",
+    )
+
+    # 1. A_ABP_PROWESS_BUDGET (negative traps + positive boundaries)
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_Prowess_PhysOverBudget_L10",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(mode="standard", physical_prowess={"str": 4}),
+        ),
+        "A_ABP_PROWESS_BUDGET",
+        "L10 physical prowess +4 exceeds +2 budget",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_Prowess_PerStatCap_L13",
+            13,
+            {"class:wizard": 13},
+            abp_config=AbpConfigClaim(mode="standard", mental_prowess={"int": 6}),
+        ),
+        "A_ABP_PROWESS_BUDGET",
+        "L13 mental prowess +6 exceeds +4 per-stat cap",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_Prowess_L13_Split4_2",
+            13,
+            {"class:wizard": 13},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                mental_prowess={"int": 4, "wis": 2},
+                physical_prowess={"dex": 4, "con": 2},
+            ),
+        ),
+        "L13 exact mental/physical prowess boundary",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_Prowess_UnifiedFlexiblePool_L13",
+            13,
+            {"class:fighter": 13},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                prowess_allocation_mode="unified_flexible_pool",
+                physical_prowess={"str": 4, "dex": 4, "con": 4},
+                mental_prowess={},
+            ),
+        ),
+        "L13 unified flexible prowess pool boundary",
+    )
+
+    # 2. A_ABP_ATTUNEMENT_CAP (negative traps + positive boundaries)
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_Attunement_SingleOver_L8",
+            8,
+            {"class:fighter": 8},
+            abp_config=AbpConfigClaim(mode="standard", claimed_weapon_attunement=2),
+        ),
+        "A_ABP_ATTUNEMENT_CAP",
+        "L8 single weapon attunement +2 exceeds +1 cap",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_Attunement_SplitOver_L9_Raw",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                weapon_attunement_scope="raw_single_or_split",
+                weapon_attunement_split=True,
+                claimed_weapon_attunement=2,
+            ),
+        ),
+        "A_ABP_ATTUNEMENT_CAP",
+        "L9 RAW split weapon attunement +2 exceeds +1 split cap",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_Attunement_L9_TwfAndShieldParity",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                weapon_attunement_scope="twf_full_parity",
+                weapon_attunement_split=True,
+                claimed_weapon_attunement=2,
+                armor_shield_attunement_scope="shield_full_parity",
+                armor_attunement_split=True,
+                claimed_armor_attunement=2,
+            ),
+        ),
+        "L9 twf_full_parity and shield_full_parity boundary",
+    )
+
+    # 3. A_ABP_SPECIAL_TAX (negative traps + positive boundaries)
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_SpecialTax_RawSubtract_Unreduced",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                special_ability_tax_mode="raw_subtract",
+                claimed_weapon_attunement=2,
+                claimed_weapon_special_equiv=1,
+                claimed_effective_weapon_enh=2,
+            ),
+        ),
+        "A_ABP_SPECIAL_TAX",
+        "L9 raw_subtract must subtract +1 special from +2 attunement",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_SpecialTax_RawSubtract_OverflowSuppressed",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                special_ability_tax_mode="raw_subtract",
+                claimed_weapon_attunement=2,
+                claimed_weapon_special_equiv=3,
+                claimed_effective_weapon_enh=0,
+            ),
+        ),
+        "A_ABP_SPECIAL_TAX",
+        "L9 raw_subtract +3 special exceeds +2 attunement",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_SpecialTax_RawSubtract_Plus0Flaming",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                special_ability_tax_mode="raw_subtract",
+                claimed_weapon_attunement=2,
+                claimed_weapon_special_equiv=1,
+                claimed_effective_weapon_enh=1,
+            ),
+            items=[EquipmentClaim("Flaming Longsword", slot="weapon", cost_gp=2315, base_enhancement=0, special_equiv=1)],
+        ),
+        "L9 raw_subtract legal +0 Flaming Longsword with +1 effective enhancement",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_SpecialTax_SeparateBudget_Plus3Special",
+            9,
+            {"class:fighter": 9},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                special_ability_tax_mode="separate_budget",
+                claimed_weapon_attunement=2,
+                claimed_weapon_special_equiv=3,
+                claimed_effective_weapon_enh=2,
+            ),
+        ),
+        "L9 separate_budget keeps full +2 flat enhancement alongside +3 special",
+    )
+
+    # 4. A_ABP_LEGENDARY_GIFTS (negative traps + positive boundaries)
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_LegendaryGifts_Early_L18",
+            18,
+            {"class:fighter": 18},
+            abp_config=AbpConfigClaim(mode="standard", legendary_gifts=["legendary_shieldmaster"]),
+        ),
+        "A_ABP_LEGENDARY_GIFTS",
+        "L18 standard ABP has 0 legendary gift budget",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_LegendaryGifts_OverBudget_L19",
+            19,
+            {"class:fighter": 19},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                legendary_gifts=["legendary_twin_weapons", "legendary_shieldmaster", "legendary_body"],
+            ),
+        ),
+        "A_ABP_LEGENDARY_GIFTS",
+        "L19 4 gift points exceeds L19 budget of 3",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_LegendaryAbility_InherentPlus6",
+            20,
+            {"class:fighter": 20},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                legendary_gifts=[{"gift_id": "legendary_ability", "target": "str"}] * 6,
+            ),
+        ),
+        "A_ABP_LEGENDARY_GIFTS",
+        "6 legendary_ability picks on Str exceeds inherent +5 clamp",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_LegendaryGifts_L18_NoMagicItems_Eff20",
+            18,
+            {"class:fighter": 18},
+            abp_config=AbpConfigClaim(
+                mode="no_magic_items",
+                legendary_gifts=(
+                    [{"gift_id": "legendary_ability", "target": "str"}] * 5
+                    + [{"gift_id": "legendary_twin_weapons"}, {"gift_id": "legendary_shieldmaster"}]
+                ),
+                claimed_inherent_from_abp={"str": 5},
+            ),
+            inherent_bonuses={"str": 5},
+        ),
+        "L18 no_magic_items (eff L20) 8 gift points + +5 inherent backed by legendary_ability",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_LegendaryGifts_L20_NoMagicItems_Eff22_12Pts",
+            20,
+            {"class:fighter": 20},
+            abp_config=AbpConfigClaim(
+                mode="no_magic_items",
+                legendary_gifts=(
+                    [{"gift_id": "legendary_ability", "target": "str"}] * 5
+                    + [{"gift_id": "legendary_ability", "target": "con"}] * 4
+                    + [{"gift_id": "legendary_twin_weapons"}, {"gift_id": "legendary_shieldmaster"}]
+                ),
+                claimed_inherent_from_abp={"str": 5, "con": 4},
+            ),
+        ),
+        "L20 no_magic_items (eff L22) 12 gift points boundary",
+    )
+
+    # 5. A_ABP_BIG_SIX_FORBIDDEN (negative traps + positive boundaries)
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_BigSix_Cloak_Forbidden",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(mode="standard", big_six_item_policy="forbid"),
+            items=[EquipmentClaim("Cloak of Resistance +2", slot="shoulders", cost_gp=4000)],
+        ),
+        "A_ABP_BIG_SIX_FORBIDDEN",
+        "RAW ABP forbids Cloak of Resistance",
+    )
+    _assert_abp_trap(
+        BuildSpec(
+            "Trap_ABP_BigSix_FlatWeaponEnh_Forbidden",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(mode="standard", big_six_item_policy="forbid"),
+            items=[EquipmentClaim("+2 Longsword", slot="weapon", cost_gp=8315, base_enhancement=2)],
+        ),
+        "A_ABP_BIG_SIX_FORBIDDEN",
+        "RAW ABP forbids flat +2 weapon enhancement",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_BigFourOnly_AllowsMagicWeapon",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(
+                mode="standard",
+                special_ability_tax_mode="no_weapon_armor_abp",
+                big_six_item_policy="forbid",
+            ),
+            items=[EquipmentClaim("+2 Longsword", slot="weapon", cost_gp=8315, base_enhancement=2)],
+        ),
+        "no_weapon_armor_abp allows standard +2 Longsword",
+    )
+    _assert_abp_legal(
+        BuildSpec(
+            "Legal_ABP_StackingOnlyPolicy_AllowsLegacyCloak",
+            10,
+            {"class:fighter": 10},
+            abp_config=AbpConfigClaim(mode="standard", big_six_item_policy="stacking_only"),
+            items=[EquipmentClaim("Cloak of Resistance +2", slot="shoulders", cost_gp=4000)],
+        ),
+        "stacking_only policy allows legacy Cloak of Resistance",
+    )
+
+    # 6. Golden oracle ABP section sanity check
+    abp_vec = _build_abp_golden_vectors(cat)
+    assert abp_vec["original_book_verified"] is False
+    assert len(abp_vec["table_5_2_levels_1_to_22"]) == 22
+    assert len(abp_vec["z3_legal_boundaries"]) >= 2
+    assert len(abp_vec["z3_negative_traps"]) == 5
+
+
 if __name__ == "__main__":
     tests = [
         ("test_exploit_dna_hypergraph_census_and_hubs", test_exploit_dna_hypergraph_census_and_hubs),
@@ -5531,6 +5866,7 @@ if __name__ == "__main__":
         ("test_wave18_cegar_size_prereqs_and_combat_cracks", test_wave18_cegar_size_prereqs_and_combat_cracks),
         ("test_wave_a_oracle_z3_lean_ir_hardening", test_wave_a_oracle_z3_lean_ir_hardening),
         ("test_wave_d_auto_granted_feat_prereq_lean_chronology", test_wave_d_auto_granted_feat_prereq_lean_chronology),
+        ("test_abp_formal_axioms_traps_and_boundaries", test_abp_formal_axioms_traps_and_boundaries),
     ]
     for name, fn in tests:
         fn()

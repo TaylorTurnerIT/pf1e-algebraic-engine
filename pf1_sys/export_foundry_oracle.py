@@ -25,9 +25,14 @@ from pf1_sys.build_inventory import (
     verify_entry,
 )
 from pf1_sys.z3_legality_prover import (
+    ABP_LEGENDARY_GIFT_COSTS,
+    AbpConfigClaim,
     BuildSpec,
+    EquipmentClaim,
     MetamagicClaim,
     PF1Catalog,
+    abp_table_row,
+    resolve_abp_effective_level,
     run_benchmark_suite,
     verify_build_z3,
 )
@@ -1011,6 +1016,268 @@ def _build_overlap_golden_vectors() -> List[Dict[str, Any]]:
     return vectors
 
 
+def _build_abp_golden_vectors(cat: PF1Catalog) -> Dict[str, Any]:
+    """Build deterministic Pathfinder Unchained ABP golden vectors (Table 5-2 L1..22,
+    tweak contrasts, and live Z3-verified legal boundaries & negative traps)."""
+    table_rows = [abp_table_row(lv) for lv in range(1, 23)]
+
+    def _effective_enh(
+        mode: str,
+        char_level: int,
+        tax_mode: str,
+        is_split: bool,
+        special_equiv: int,
+        *,
+        twf_parity: bool = False,
+        shield_parity: bool = False,
+        is_armor: bool = False,
+        item_base_enh: int = 0,
+        legendary_bonus: int = 0,
+    ) -> Dict[str, Any]:
+        if mode == "disabled":
+            eff_lvl = 0
+            flat = min(5, item_base_enh)
+            return {
+                "effective_level": eff_lvl,
+                "raw_attunement": 0,
+                "effective_flat_enhancement": flat,
+                "special_abilities_active": True,
+                "effective_total_equivalent": min(10, flat + special_equiv),
+            }
+        eff_lvl = resolve_abp_effective_level(mode, char_level)
+        row = abp_table_row(eff_lvl)
+        if tax_mode == "no_weapon_armor_abp":
+            flat = min(5, item_base_enh)
+            return {
+                "effective_level": eff_lvl,
+                "raw_attunement": 0,
+                "effective_flat_enhancement": flat,
+                "special_abilities_active": True,
+                "effective_total_equivalent": min(10, flat + special_equiv),
+            }
+        if is_armor:
+            single_v = row["armor_attunement_single"]
+            split_v = row["armor_attunement_split"]
+            base_att = single_v if (not is_split or (shield_parity and eff_lvl >= 8)) else split_v
+        else:
+            single_v = row["weapon_attunement_single"]
+            split_v = row["weapon_attunement_split"]
+            base_att = single_v if (not is_split or (twf_parity and eff_lvl >= 8)) else split_v
+        raw_att = min(10, base_att + legendary_bonus)
+        if tax_mode == "raw_subtract":
+            active = special_equiv <= raw_att
+            flat = 0 if not active else min(5, raw_att - special_equiv)
+            tot = 0 if not active else min(10, flat + special_equiv)
+        else:
+            flat = min(5, raw_att)
+            active = (flat + special_equiv) <= 10
+            tot = min(10, flat + special_equiv)
+        return {
+            "effective_level": eff_lvl,
+            "raw_attunement": raw_att,
+            "effective_flat_enhancement": flat,
+            "special_abilities_active": active,
+            "effective_total_equivalent": tot,
+        }
+
+    progression_vectors: List[Dict[str, Any]] = [
+        {
+            "caseId": "abp_disabled_1pp_isolation",
+            "input": {"mode": "disabled", "charLevel": 12, "taxMode": "raw_subtract", "isSplit": False, "specialEquiv": 1, "itemBaseEnh": 2},
+            "expected": _effective_enh("disabled", 12, "raw_subtract", False, 1, item_base_enh=2),
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_standard_l9_raw_subtract_flaming",
+            "input": {"mode": "standard", "charLevel": 9, "taxMode": "raw_subtract", "isSplit": False, "specialEquiv": 1},
+            "expected": _effective_enh("standard", 9, "raw_subtract", False, 1),
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_standard_l9_raw_subtract_suppressed",
+            "input": {"mode": "standard", "charLevel": 9, "taxMode": "raw_subtract", "isSplit": False, "specialEquiv": 3},
+            "expected": _effective_enh("standard", 9, "raw_subtract", False, 3),
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_standard_l9_separate_budget_plus3_special",
+            "input": {"mode": "standard", "charLevel": 9, "taxMode": "separate_budget", "isSplit": False, "specialEquiv": 3},
+            "expected": _effective_enh("standard", 9, "separate_budget", False, 3),
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_standard_l9_twf_raw_split_vs_parity",
+            "input": {"mode": "standard", "charLevel": 9, "taxMode": "raw_subtract", "isSplit": True, "specialEquiv": 0, "twfParity": True},
+            "expected": {
+                "rawSplit": _effective_enh("standard", 9, "raw_subtract", True, 0, twf_parity=False),
+                "twfFullParity": _effective_enh("standard", 9, "raw_subtract", True, 0, twf_parity=True),
+            },
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_standard_l17_shield_raw_split_vs_parity",
+            "input": {"mode": "standard", "charLevel": 17, "taxMode": "raw_subtract", "isSplit": True, "specialEquiv": 0, "shieldParity": True, "isArmor": True},
+            "expected": {
+                "rawSplit": _effective_enh("standard", 17, "raw_subtract", True, 0, shield_parity=False, is_armor=True),
+                "shieldFullParity": _effective_enh("standard", 17, "raw_subtract", True, 0, shield_parity=True, is_armor=True),
+            },
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_no_magic_items_l18_to_l20_plus2_shift",
+            "input": {"mode": "no_magic_items", "levels": [1, 18, 19, 20]},
+            "expected": {
+                str(lv): {
+                    "effective_level": resolve_abp_effective_level("no_magic_items", lv),
+                    "row": abp_table_row(resolve_abp_effective_level("no_magic_items", lv)),
+                }
+                for lv in (1, 18, 19, 20)
+            },
+            "original_book_verified": False,
+        },
+        {
+            "caseId": "abp_big_four_only_no_weapon_armor_abp",
+            "input": {"mode": "standard", "charLevel": 10, "taxMode": "no_weapon_armor_abp", "isSplit": False, "specialEquiv": 1, "itemBaseEnh": 2},
+            "expected": _effective_enh("standard", 10, "no_weapon_armor_abp", False, 1, item_base_enh=2),
+            "original_book_verified": False,
+        },
+    ]
+
+    z3_legal_cases = [
+        (
+            "abp_legal_l13_prowess_and_special_only_weapon",
+            BuildSpec(
+                name="ABP_Golden_Legal_L13",
+                level=13,
+                class_levels={"class:fighter": 13},
+                abp_config=AbpConfigClaim(
+                    mode="standard",
+                    special_ability_tax_mode="raw_subtract",
+                    mental_prowess={"wis": 4, "int": 2},
+                    physical_prowess={"str": 4, "con": 2},
+                    claimed_weapon_attunement=2,
+                    claimed_weapon_special_equiv=1,
+                    claimed_effective_weapon_enh=1,
+                ),
+                items=[EquipmentClaim("Flaming Longsword", slot="weapon", cost_gp=2315, base_enhancement=0, special_equiv=1)],
+            ),
+        ),
+        (
+            "abp_legal_l20_no_magic_items_12_legendary_gifts",
+            BuildSpec(
+                name="ABP_Golden_Legal_L20_NoMagic",
+                level=20,
+                class_levels={"class:fighter": 20},
+                abp_config=AbpConfigClaim(
+                    mode="no_magic_items",
+                    legendary_gifts=(
+                        [{"gift_id": "legendary_ability", "target": "str"}] * 5
+                        + [{"gift_id": "legendary_ability", "target": "con"}] * 4
+                        + [{"gift_id": "legendary_twin_weapons"}, {"gift_id": "legendary_shieldmaster"}]
+                    ),
+                    claimed_inherent_from_abp={"str": 5, "con": 4},
+                ),
+            ),
+        ),
+    ]
+    z3_legal_verified: List[Dict[str, Any]] = []
+    for cid, sp in z3_legal_cases:
+        res = verify_build_z3(sp, cat, check_lean=False)
+        if res.get("status") != "PROVEN_LEGAL":
+            raise RuntimeError(f"ABP golden legal case {cid} failed Z3: {res}")
+        z3_legal_verified.append({
+            "caseId": cid,
+            "z3_status": res["status"],
+            "original_book_verified": False,
+        })
+
+    z3_trap_cases = [
+        (
+            "abp_trap_prowess_budget_overflow",
+            "A_ABP_PROWESS_BUDGET",
+            BuildSpec(
+                name="ABP_Trap_Prowess",
+                level=10,
+                class_levels={"class:fighter": 10},
+                abp_config=AbpConfigClaim(mode="standard", physical_prowess={"str": 4}),
+            ),
+        ),
+        (
+            "abp_trap_attunement_cap_overflow",
+            "A_ABP_ATTUNEMENT_CAP",
+            BuildSpec(
+                name="ABP_Trap_Attunement",
+                level=8,
+                class_levels={"class:fighter": 8},
+                abp_config=AbpConfigClaim(mode="standard", claimed_weapon_attunement=2),
+            ),
+        ),
+        (
+            "abp_trap_raw_subtract_special_tax",
+            "A_ABP_SPECIAL_TAX",
+            BuildSpec(
+                name="ABP_Trap_SpecialTax",
+                level=9,
+                class_levels={"class:fighter": 9},
+                abp_config=AbpConfigClaim(
+                    mode="standard",
+                    special_ability_tax_mode="raw_subtract",
+                    claimed_weapon_attunement=2,
+                    claimed_weapon_special_equiv=1,
+                    claimed_effective_weapon_enh=2,
+                ),
+            ),
+        ),
+        (
+            "abp_trap_legendary_gifts_budget_l19",
+            "A_ABP_LEGENDARY_GIFTS",
+            BuildSpec(
+                name="ABP_Trap_LegendaryGifts",
+                level=19,
+                class_levels={"class:fighter": 19},
+                abp_config=AbpConfigClaim(
+                    mode="standard",
+                    legendary_gifts=["legendary_twin_weapons", "legendary_shieldmaster", "legendary_body"],
+                ),
+            ),
+        ),
+        (
+            "abp_trap_big_six_cloak_forbidden",
+            "A_ABP_BIG_SIX_FORBIDDEN",
+            BuildSpec(
+                name="ABP_Trap_BigSix",
+                level=10,
+                class_levels={"class:fighter": 10},
+                abp_config=AbpConfigClaim(mode="standard", big_six_item_policy="forbid"),
+                items=[EquipmentClaim("Cloak of Resistance +2", slot="shoulders", cost_gp=4000)],
+            ),
+        ),
+    ]
+    z3_traps_verified: List[Dict[str, Any]] = []
+    for tid, exp_ax, sp in z3_trap_cases:
+        res = verify_build_z3(sp, cat, check_lean=False)
+        core = {c["axiom_id"] for c in (res.get("unsat_core") or [])}
+        if res.get("status") != "PROVEN_ILLEGAL_UNSAT" or exp_ax not in core:
+            raise RuntimeError(f"ABP golden trap {tid} expected UNSAT/{exp_ax}, got {res.get('status')} / {sorted(core)}")
+        z3_traps_verified.append({
+            "trapId": tid,
+            "expected_axiom": exp_ax,
+            "z3_status": res["status"],
+            "unsat_axioms": sorted(core),
+            "original_book_verified": False,
+        })
+
+    return {
+        "schema_version": "1.0.0",
+        "original_book_verified": False,
+        "table_5_2_levels_1_to_22": table_rows,
+        "legendary_gift_costs": dict(ABP_LEGENDARY_GIFT_COSTS),
+        "progression_vectors": progression_vectors,
+        "z3_legal_boundaries": z3_legal_verified,
+        "z3_negative_traps": z3_traps_verified,
+    }
+
+
 def export_oracle(
     out_path: pathlib.Path = DEFAULT_OUT,
     mirror_path: Optional[pathlib.Path] = PF1E_NEXT_MIRROR,
@@ -1137,6 +1404,7 @@ def export_oracle(
         }
     lean_witnesses = _collect_lean_theorem_witnesses()
     overlap_golden_vectors = _build_overlap_golden_vectors()
+    abp_golden_vectors = _build_abp_golden_vectors(cat)
 
     payload = {
         "schema_version": "1.0.0",
@@ -1146,11 +1414,13 @@ def export_oracle(
         "build_count": len(exported_builds),
         "negative_trap_count": len(negative_traps),
         "overlap_golden_vector_count": len(overlap_golden_vectors),
+        "abp_golden_vector_count": len(abp_golden_vectors["progression_vectors"]),
         "builds": exported_builds,
         "negative_traps": negative_traps,
         "formal_prover_self_test": formal_self_test,
         "lean_theorem_witnesses": lean_witnesses,
         "overlap_golden_vectors": overlap_golden_vectors,
+        "abp_golden_vectors": abp_golden_vectors,
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

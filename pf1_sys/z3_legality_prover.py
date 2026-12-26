@@ -425,7 +425,135 @@ AXIOM_REGISTRY: Dict[str, Dict[str, Any]] = {
             "Greater Two-Weapon Fighting to 2/3 off-hand attacks at BAB +6/+11."
         ),
     },
+    "A_ABP_PROWESS_BUDGET": {
+        "source_book": "Pathfinder Unchained",
+        "page_ref": "pp. 156-159 (Table 5-2)",
+        "errata_url": None,
+        "lean_theorem": "PF1e.abp_prowess_budget_conserved",
+        "is_optional_variant": True,
+        "original_book_verified": False,
+        "rule": (
+            "Optional ABP variant (opt-in via abp_config; never triggers under 1PP): Mental and Physical Prowess "
+            "allocations must be even, nonnegative, bounded by the level's per-stat cap (+2/+4/+6), and conserve "
+            "the effective level's Table 5-2 slot budget."
+        ),
+    },
+    "A_ABP_ATTUNEMENT_CAP": {
+        "source_book": "Pathfinder Unchained",
+        "page_ref": "pp. 156-159 (Table 5-2)",
+        "errata_url": None,
+        "lean_theorem": "PF1e.abp_effective_weapon_and_armor_caps",
+        "is_optional_variant": True,
+        "original_book_verified": False,
+        "rule": (
+            "Optional ABP variant: Weapon and Armor/Shield Attunement bonuses cannot exceed the effective level's "
+            "Table 5-2 single/split cap (respecting twf_full_parity, shield_full_parity, and Legendary Weapon/Armor/"
+            "Shieldmaster/Twin Weapons), flat +5 enhancement cap, and +10 total equivalent cap."
+        ),
+    },
+    "A_ABP_SPECIAL_TAX": {
+        "source_book": "Pathfinder Unchained",
+        "page_ref": "pp. 157-158",
+        "errata_url": None,
+        "lean_theorem": "PF1e.abp_special_tax_mode_contrast",
+        "is_optional_variant": True,
+        "original_book_verified": False,
+        "rule": (
+            "Optional ABP variant: Under raw_subtract, weapon/armor special-ability equivalents subtract from "
+            "attunement enhancement (suppressing special abilities if special_equiv > attunement); separate_budget "
+            "preserves full flat attunement while keeping total equivalent <= +10."
+        ),
+    },
+    "A_ABP_LEGENDARY_GIFTS": {
+        "source_book": "Pathfinder Unchained",
+        "page_ref": "pp. 158-159",
+        "errata_url": None,
+        "lean_theorem": "PF1e.abp_legendary_gift_budget_conserved",
+        "is_optional_variant": True,
+        "original_book_verified": False,
+        "rule": (
+            "Optional ABP variant: Legendary Gifts must use recognized Unchained gift IDs, conserve the effective "
+            "level gift budget (0 for L1-18, 3 at L19, 8 at L20, 10 at L21, 12 at L22), and cap Legendary Ability "
+            "inherent bonuses at +5 per ability."
+        ),
+    },
+    "A_ABP_BIG_SIX_FORBIDDEN": {
+        "source_book": "Pathfinder Unchained",
+        "page_ref": "pp. 156-158",
+        "errata_url": None,
+        "lean_theorem": "PF1e.abp_big_six_join_idempotent",
+        "is_optional_variant": True,
+        "original_book_verified": False,
+        "rule": (
+            "Optional ABP variant: Under RAW ABP (big_six_item_policy='forbid') or no_magic_items, pure Big Six "
+            "flat-bonus items (Cloak of Resistance, Ring of Protection, Amulet of Natural Armor, stat Belts/Headbands, "
+            "and flat +X base weapon/armor enhancement unless no_weapon_armor_abp) are forbidden."
+        ),
+    },
 }
+
+ABP_LEGENDARY_GIFT_COSTS: Dict[str, int] = {
+    "legendary_ability": 1,
+    "legendary_armor": 1,
+    "legendary_weapon": 1,
+    "legendary_shieldmaster": 1,
+    "legendary_twin_weapons": 2,
+    "legendary_body": 1,
+    "legendary_body_2": 1,
+    "legendary_mind": 1,
+    "legendary_mind_2": 1,
+}
+
+
+def abp_legendary_gift_budget(eff_level: int) -> int:
+    """Cumulative Pathfinder Unchained Legendary Gift budget for effective ABP level 1..22."""
+    if eff_level < 19:
+        return 0
+    if eff_level == 19:
+        return 3
+    if eff_level == 20:
+        return 8
+    if eff_level == 21:
+        return 10
+    return 12
+
+
+def abp_table_row(eff_level: int) -> Dict[str, int]:
+    """Exact Pathfinder Unchained Table 5-2 row for effective level 0..22 (matches Lean `abpTable`)."""
+    lv = max(0, min(22, int(eff_level)))
+    resistance = 5 if lv >= 14 else (4 if lv >= 13 else (3 if lv >= 10 else (2 if lv >= 8 else (1 if lv >= 3 else 0))))
+    att_single = 5 if lv >= 17 else (4 if lv >= 15 else (3 if lv >= 14 else (2 if lv >= 9 else (1 if lv >= 4 else 0))))
+    att_split = 4 if lv >= 17 else (3 if lv >= 15 else (2 if lv >= 14 else (1 if lv >= 8 else 0)))
+    deflection = 5 if lv >= 18 else (4 if lv >= 17 else (3 if lv >= 16 else (2 if lv >= 10 else (1 if lv >= 5 else 0))))
+    toughening = 5 if lv >= 18 else (4 if lv >= 16 else (3 if lv >= 15 else (2 if lv >= 13 else (1 if lv >= 8 else 0))))
+    mental_slots = 5 if lv >= 18 else (4 if lv >= 16 else (3 if lv >= 13 else (2 if lv >= 11 else (1 if lv >= 6 else 0))))
+    mental_cap = 6 if lv >= 16 else (4 if lv >= 11 else (2 if lv >= 6 else 0))
+    physical_slots = 5 if lv >= 18 else (4 if lv >= 17 else (3 if lv >= 13 else (2 if lv >= 12 else (1 if lv >= 7 else 0))))
+    physical_cap = 6 if lv >= 17 else (4 if lv >= 12 else (2 if lv >= 7 else 0))
+    return {
+        "effective_level": lv,
+        "resistance": resistance,
+        "armor_attunement_single": att_single,
+        "armor_attunement_split": att_split,
+        "weapon_attunement_single": att_single,
+        "weapon_attunement_split": att_split,
+        "deflection": deflection,
+        "toughening": toughening,
+        "mental_prowess_slots": mental_slots,
+        "mental_prowess_cap": mental_cap,
+        "physical_prowess_slots": physical_slots,
+        "physical_prowess_cap": physical_cap,
+        "legendary_gifts_total": abp_legendary_gift_budget(lv),
+    }
+
+
+def resolve_abp_effective_level(mode: str, char_level: int) -> int:
+    m = (mode or "disabled").strip().lower()
+    if m == "disabled" or char_level <= 0:
+        return 0
+    if m == "no_magic_items":
+        return min(22, int(char_level) + 2)
+    return min(20, int(char_level))
 
 _FULL_PREP_9 = {1: 1, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 15, 9: 17}
 _FULL_SPONT_9 = {1: 1, 2: 4, 3: 6, 4: 8, 5: 10, 6: 12, 7: 14, 8: 16, 9: 18}
@@ -2281,6 +2409,76 @@ class AnimateDeadClaim:
 
 
 @dataclass
+class AbpConfigClaim:
+    """Optional Pathfinder Unchained Automatic Bonus Progression (ABP) config & actor selections."""
+    mode: str = "disabled"  # "disabled" | "standard" | "no_magic_items"
+    special_ability_tax_mode: str = "raw_subtract"  # "raw_subtract" | "separate_budget" | "no_weapon_armor_abp"
+    weapon_attunement_scope: str = "raw_single_or_split"  # "raw_single_or_split" | "twf_full_parity" | "weapon_type_group" | "all_wielded_unified"
+    armor_shield_attunement_scope: str = "raw_single_or_split"  # "raw_single_or_split" | "shield_full_parity"
+    prowess_allocation_mode: str = "raw_split_pools"  # "raw_split_pools" | "unified_flexible_pool"
+    big_six_item_policy: str = "forbid"  # "forbid" | "stacking_only" | "suppress_big_six_bonuses"
+    mental_prowess: Dict[str, int] = field(default_factory=dict)
+    physical_prowess: Dict[str, int] = field(default_factory=dict)
+    claimed_weapon_attunement: int = 0
+    weapon_attunement_split: bool = False
+    claimed_weapon_special_equiv: int = 0
+    claimed_effective_weapon_enh: Optional[int] = None
+    claimed_armor_attunement: int = 0
+    armor_attunement_split: bool = False
+    claimed_armor_special_equiv: int = 0
+    claimed_effective_armor_enh: Optional[int] = None
+    legendary_gifts: List[Any] = field(default_factory=list)
+    claimed_inherent_from_abp: Dict[str, int] = field(default_factory=dict)
+
+
+def _normalize_abp_config(raw: Any) -> Optional[AbpConfigClaim]:
+    if raw is None:
+        return None
+    if isinstance(raw, AbpConfigClaim):
+        return raw
+    if isinstance(raw, dict):
+        g = raw.get
+        mode = str(g("mode", g("abpMode", "disabled")) or "disabled").strip().lower()
+        return AbpConfigClaim(
+            mode=mode,
+            special_ability_tax_mode=str(
+                g("special_ability_tax_mode", g("specialAbilityTaxMode", "raw_subtract")) or "raw_subtract"
+            ).strip().lower(),
+            weapon_attunement_scope=str(
+                g("weapon_attunement_scope", g("weaponAttunementScope", "raw_single_or_split")) or "raw_single_or_split"
+            ).strip().lower(),
+            armor_shield_attunement_scope=str(
+                g("armor_shield_attunement_scope", g("armorShieldAttunementScope", "raw_single_or_split")) or "raw_single_or_split"
+            ).strip().lower(),
+            prowess_allocation_mode=str(
+                g("prowess_allocation_mode", g("prowessAllocationMode", "raw_split_pools")) or "raw_split_pools"
+            ).strip().lower(),
+            big_six_item_policy=str(
+                g("big_six_item_policy", g("bigSixItemPolicy", "forbid")) or "forbid"
+            ).strip().lower(),
+            mental_prowess=dict(g("mental_prowess", g("mentalProwess", {})) or {}),
+            physical_prowess=dict(g("physical_prowess", g("physicalProwess", {})) or {}),
+            claimed_weapon_attunement=int(g("claimed_weapon_attunement", g("claimedWeaponAttunement", 0)) or 0),
+            weapon_attunement_split=bool(g("weapon_attunement_split", g("weaponAttunementSplit", False))),
+            claimed_weapon_special_equiv=int(g("claimed_weapon_special_equiv", g("claimedWeaponSpecialEquiv", 0)) or 0),
+            claimed_effective_weapon_enh=(
+                None if g("claimed_effective_weapon_enh", g("claimedEffectiveWeaponEnh", None)) is None
+                else int(g("claimed_effective_weapon_enh", g("claimedEffectiveWeaponEnh")))
+            ),
+            claimed_armor_attunement=int(g("claimed_armor_attunement", g("claimedArmorAttunement", 0)) or 0),
+            armor_attunement_split=bool(g("armor_attunement_split", g("armorAttunementSplit", False))),
+            claimed_armor_special_equiv=int(g("claimed_armor_special_equiv", g("claimedArmorSpecialEquiv", 0)) or 0),
+            claimed_effective_armor_enh=(
+                None if g("claimed_effective_armor_enh", g("claimedEffectiveArmorEnh", None)) is None
+                else int(g("claimed_effective_armor_enh", g("claimedEffectiveArmorEnh")))
+            ),
+            legendary_gifts=list(g("legendary_gifts", g("legendaryGifts", [])) or []),
+            claimed_inherent_from_abp=dict(g("claimed_inherent_from_abp", g("claimedInherentFromAbp", {})) or {}),
+        )
+    return None
+
+
+@dataclass
 class BuildSpec:
     name: str
     level: int
@@ -2345,6 +2543,8 @@ class BuildSpec:
     opposition_schools: List[str] = field(default_factory=list)
     # Wave-A: Vigilante specialization ("avenger" -> high BAB; "stalker" -> med BAB + Hidden Strike)
     vigilante_specialization: Optional[str] = None
+    # Optional Pathfinder Unchained Automatic Bonus Progression (default None preserves 1PP/EitR 100%)
+    abp_config: Optional[Any] = None
 
 
 def _bab_int(rate: str, lvl: int) -> int:
@@ -2774,6 +2974,10 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             tag_counter[0] += 1
         else:
             track(z3_false, axiom_id, detail)
+
+    abp_cfg = _normalize_abp_config(spec.abp_config)
+    abp_enabled = bool(abp_cfg is not None and abp_cfg.mode != "disabled")
+    abp_wpn_arm_active = bool(abp_enabled and abp_cfg.special_ability_tax_mode != "no_weapon_armor_abp")
 
     # ------------------------------------------------------------------
     # 1. Classes & Level Bounds (A_LEVEL_01)
@@ -3530,7 +3734,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                     "A_EQUIP_02",
                     f"{owner_label} item '{eq.name}' total equivalent +{tot_enh} exceeds +10 cap (CRB p. 462/468).",
                 )
-            if 1 <= tot_enh <= 10 and (claimed_sl != "weapon" or eff_base >= 1):
+            if 1 <= tot_enh <= 10 and (claimed_sl != "weapon" or eff_base >= 1 or abp_wpn_arm_active):
                 mat_norm = (eq.material or "").strip().lower()
                 is_mat_mithral = bool(eq.is_mithral or mat_norm == "mithral" or "mithral" in nl)
                 is_mat_adamantine = bool(mat_norm == "adamantine" or "adamantine" in nl)
@@ -3729,6 +3933,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_ABILITY_CAP_01",
             f"Base ability {ab.upper()}={base_v} must be within legal PF1e range [3, 25] (CRB pp. 15-17).",
         )
+    if abp_enabled and abp_cfg is not None:
+        abp_inh_picks: Dict[str, int] = {ab: 0 for ab in ABILITIES}
+        for lg_entry in (abp_cfg.legendary_gifts or []):
+            if isinstance(lg_entry, dict):
+                gid = str(lg_entry.get("gift_id", lg_entry.get("giftId", ""))).strip().lower()
+                tgt_ab = str(lg_entry.get("target", "")).strip().lower()
+                if gid == "legendary_ability" and tgt_ab in abp_inh_picks:
+                    abp_inh_picks[tgt_ab] += 1
+        for ab_k, cnt_k in abp_inh_picks.items():
+            if cnt_k > 0:
+                backed_inherent_bonuses[ab_k] = max(backed_inherent_bonuses[ab_k], min(5, cnt_k))
+
     unbacked_inh_gp_needed = 0
     for ab, iv in (spec.inherent_bonuses or {}).items():
         ab_l = ab.lower()
@@ -6072,7 +6288,7 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
         if eff_base_eq > 0 or eff_spec_eq > 0 or eq.special_abilities:
             lean_enchants.append((eff_base_eq, eff_spec_eq))
             track_bool(eff_base_eq <= 5, "A_EQUIP_02", f"'{eq.name}' base enhancement +{eff_base_eq} exceeds +5 cap.")
-            if "amulet of mighty fists" not in eq_nl:
+            if "amulet of mighty fists" not in eq_nl and not abp_wpn_arm_active:
                 track_bool(not (eff_spec_eq > 0 and eff_base_eq < 1), "A_EQUIP_02", f"'{eq.name}' adds +{eff_spec_eq} special abilities without +1 base.")
             track_bool(eff_base_eq + eff_spec_eq <= 10, "A_EQUIP_02", f"'{eq.name}' total equivalent +{eff_base_eq + eff_spec_eq} exceeds +10 cap.")
 
@@ -6293,7 +6509,18 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
             "A_WBL_01",
             f"WBL override ({spec.wbl_override_gp} gp) must lie in [0, 2000000] gp.",
         )
-    wbl_cap = spec.wbl_override_gp if spec.wbl_override_gp is not None else WBL_TABLE.get(spec.level, 880000)
+    if spec.wbl_override_gp is not None:
+        wbl_cap = spec.wbl_override_gp
+    else:
+        _base_wbl = WBL_TABLE.get(spec.level, 880000)
+        if not abp_enabled or abp_cfg is None:
+            wbl_cap = _base_wbl
+        elif abp_cfg.mode == "no_magic_items":
+            wbl_cap = _base_wbl
+        elif abp_cfg.special_ability_tax_mode == "no_weapon_armor_abp":
+            wbl_cap = (_base_wbl * 3) // 4
+        else:
+            wbl_cap = _base_wbl // 2
     if spec.single_item_half_wbl_cap:
         for eq in all_claims:
             track_bool(
@@ -9535,6 +9762,340 @@ def verify_build_z3(spec: BuildSpec, catalog: PF1Catalog, check_lean: bool = Fal
                         "A_STACKING_01",
                         f"Claimed total bonus to '{ck_t}' ({eff_claimed}) exceeds resolved ledger total ({legal_total}).",
                     )
+
+    # ------------------------------------------------------------------
+    # 11b. Optional Automatic Bonus Progression (Pathfinder Unchained pp. 156-159)
+    #      Strict zero-impact isolation when `spec.abp_config` is None or `mode == "disabled"`.
+    # ------------------------------------------------------------------
+    if abp_enabled and abp_cfg is not None:
+        abp_eff_lvl = resolve_abp_effective_level(abp_cfg.mode, spec.level)
+        abp_row = abp_table_row(abp_eff_lvl)
+
+        # (a) A_ABP_PROWESS_BUDGET: Mental & Physical Prowess (or unified_flexible_pool)
+        ment_vars: List[z3.ArithRef] = []
+        phys_vars: List[z3.ArithRef] = []
+        ment_cap_val = abp_row["mental_prowess_cap"]
+        phys_cap_val = abp_row["physical_prowess_cap"]
+        unified_cap_val = max(ment_cap_val, phys_cap_val)
+        is_unified_prowess = abp_cfg.prowess_allocation_mode == "unified_flexible_pool"
+
+        for ab_k, raw_v in (abp_cfg.mental_prowess or {}).items():
+            ab_l = str(ab_k).strip().lower()
+            v_i = int(raw_v)
+            if ab_l not in MENTAL_ABILITIES:
+                track_bool(
+                    False,
+                    "A_ABP_PROWESS_BUDGET",
+                    f"ABP mental_prowess key '{ab_k}' is not a mental ability (int/wis/cha).",
+                )
+                continue
+            track_bool(
+                v_i >= 0 and (v_i % 2 == 0),
+                "A_ABP_PROWESS_BUDGET",
+                f"ABP mental_prowess[{ab_l}]=+{v_i} must be a nonnegative even enhancement bonus.",
+            )
+            mv = z3.Int(f"abp_ment_{ab_l}")
+            s.add(mv == _iv(v_i))
+            ment_vars.append(mv)
+            cap_use = unified_cap_val if is_unified_prowess else ment_cap_val
+            track(
+                mv <= _iv(cap_use),
+                "A_ABP_PROWESS_BUDGET",
+                f"ABP mental_prowess[{ab_l}]=+{v_i} exceeds per-stat cap +{cap_use} at effective level {abp_eff_lvl}.",
+            )
+
+        for ab_k, raw_v in (abp_cfg.physical_prowess or {}).items():
+            ab_l = str(ab_k).strip().lower()
+            v_i = int(raw_v)
+            if ab_l not in PHYSICAL_ABILITIES:
+                track_bool(
+                    False,
+                    "A_ABP_PROWESS_BUDGET",
+                    f"ABP physical_prowess key '{ab_k}' is not a physical ability (str/dex/con).",
+                )
+                continue
+            track_bool(
+                v_i >= 0 and (v_i % 2 == 0),
+                "A_ABP_PROWESS_BUDGET",
+                f"ABP physical_prowess[{ab_l}]=+{v_i} must be a nonnegative even enhancement bonus.",
+            )
+            pv = z3.Int(f"abp_phys_{ab_l}")
+            s.add(pv == _iv(v_i))
+            phys_vars.append(pv)
+            cap_use = unified_cap_val if is_unified_prowess else phys_cap_val
+            track(
+                pv <= _iv(cap_use),
+                "A_ABP_PROWESS_BUDGET",
+                f"ABP physical_prowess[{ab_l}]=+{v_i} exceeds per-stat cap +{cap_use} at effective level {abp_eff_lvl}.",
+            )
+
+        ment_budget_pts = 2 * abp_row["mental_prowess_slots"]
+        phys_budget_pts = 2 * abp_row["physical_prowess_slots"]
+        if is_unified_prowess:
+            all_prow_vars = ment_vars + phys_vars
+            if all_prow_vars:
+                track(
+                    z3.Sum(all_prow_vars) <= _iv(ment_budget_pts + phys_budget_pts),
+                    "A_ABP_PROWESS_BUDGET",
+                    f"ABP unified prowess total exceeds budget +{ment_budget_pts + phys_budget_pts} at effective level {abp_eff_lvl}.",
+                )
+        else:
+            if ment_vars:
+                track(
+                    z3.Sum(ment_vars) <= _iv(ment_budget_pts),
+                    "A_ABP_PROWESS_BUDGET",
+                    f"ABP mental_prowess total exceeds budget +{ment_budget_pts} at effective level {abp_eff_lvl}.",
+                )
+            if phys_vars:
+                track(
+                    z3.Sum(phys_vars) <= _iv(phys_budget_pts),
+                    "A_ABP_PROWESS_BUDGET",
+                    f"ABP physical_prowess total exceeds budget +{phys_budget_pts} at effective level {abp_eff_lvl}.",
+                )
+
+        # (b) A_ABP_LEGENDARY_GIFTS: Gift recognition, budget conservation (L19=3, L20=8, L21=10, L22=12), & +5 inherent clamp
+        gift_budget = abp_row["legendary_gifts_total"]
+        gift_cost_vars: List[z3.ArithRef] = []
+        leg_ability_counts: Dict[str, int] = {ab: 0 for ab in ABILITIES}
+        leg_weapon_count = 0
+        leg_armor_count = 0
+        has_leg_shieldmaster = False
+        has_leg_twin_weapons = False
+
+        for idx_g, raw_g in enumerate(abp_cfg.legendary_gifts or []):
+            if isinstance(raw_g, dict):
+                gid = str(raw_g.get("gift_id", raw_g.get("giftId", ""))).strip().lower()
+                tgt_g = str(raw_g.get("target", "")).strip().lower()
+            else:
+                gid = str(raw_g).strip().lower()
+                tgt_g = ""
+            if gid not in ABP_LEGENDARY_GIFT_COSTS:
+                track_bool(
+                    False,
+                    "A_ABP_LEGENDARY_GIFTS",
+                    f"Unknown ABP Legendary Gift '{raw_g}' (must be a canonical Unchained gift ID).",
+                )
+                continue
+            gcost = ABP_LEGENDARY_GIFT_COSTS[gid]
+            gv = z3.Int(f"abp_lg_{idx_g}")
+            s.add(gv == _iv(gcost))
+            gift_cost_vars.append(gv)
+            if gid == "legendary_ability":
+                if tgt_g:
+                    if tgt_g not in leg_ability_counts:
+                        track_bool(
+                            False,
+                            "A_ABP_LEGENDARY_GIFTS",
+                            f"legendary_ability target '{tgt_g}' is not a valid PF1e ability score.",
+                        )
+                    else:
+                        leg_ability_counts[tgt_g] += 1
+            elif gid == "legendary_weapon":
+                leg_weapon_count += 1
+            elif gid == "legendary_armor":
+                leg_armor_count += 1
+            elif gid == "legendary_shieldmaster":
+                has_leg_shieldmaster = True
+            elif gid == "legendary_twin_weapons":
+                has_leg_twin_weapons = True
+
+        if gift_cost_vars:
+            track(
+                z3.Sum(gift_cost_vars) <= _iv(gift_budget),
+                "A_ABP_LEGENDARY_GIFTS",
+                f"ABP Legendary Gift cost exceeds budget {gift_budget} at effective level {abp_eff_lvl}.",
+            )
+
+        for ab_l, cnt_l in leg_ability_counts.items():
+            if cnt_l > 5:
+                track_bool(
+                    False,
+                    "A_ABP_LEGENDARY_GIFTS",
+                    f"ABP legendary_ability on {ab_l.upper()} (+{cnt_l}) exceeds +5 inherent cap (CRB p. 15, p. 537).",
+                )
+        for ab_k, inh_v in (abp_cfg.claimed_inherent_from_abp or {}).items():
+            ab_l = str(ab_k).strip().lower()
+            iv_c = int(inh_v)
+            if ab_l not in leg_ability_counts:
+                track_bool(False, "A_ABP_LEGENDARY_GIFTS", f"Invalid ability '{ab_k}' in claimed_inherent_from_abp.")
+                continue
+            track_bool(
+                0 <= iv_c <= 5 and iv_c <= leg_ability_counts[ab_l],
+                "A_ABP_LEGENDARY_GIFTS",
+                f"Claimed ABP inherent bonus {ab_l.upper()}=+{iv_c} must be <= 5 and backed by legendary_ability picks (backed=+{leg_ability_counts[ab_l]}).",
+            )
+
+        # (c) A_ABP_ATTUNEMENT_CAP & (d) A_ABP_SPECIAL_TAX
+        tax_mode = abp_cfg.special_ability_tax_mode
+        twf_parity = abp_cfg.weapon_attunement_scope in ("twf_full_parity", "all_wielded_unified")
+        shield_parity = abp_cfg.armor_shield_attunement_scope == "shield_full_parity"
+
+        if tax_mode == "no_weapon_armor_abp":
+            max_wpn_att = 0
+            max_arm_att = 0
+        else:
+            if abp_cfg.weapon_attunement_split:
+                base_wpn = (
+                    abp_row["weapon_attunement_single"]
+                    if (has_leg_twin_weapons or (twf_parity and abp_eff_lvl >= 8))
+                    else abp_row["weapon_attunement_split"]
+                )
+                leg_wpn_add = leg_weapon_count  # +1/+1 split per legendary_weapon
+            else:
+                base_wpn = abp_row["weapon_attunement_single"]
+                leg_wpn_add = 2 * leg_weapon_count  # +2 single per legendary_weapon
+            max_wpn_att = min(10, base_wpn + leg_wpn_add)
+
+            if abp_cfg.armor_attunement_split:
+                base_arm = (
+                    abp_row["armor_attunement_single"]
+                    if (has_leg_shieldmaster or (shield_parity and abp_eff_lvl >= 8))
+                    else abp_row["armor_attunement_split"]
+                )
+                leg_arm_add = leg_armor_count  # +1/+1 split per legendary_armor
+            else:
+                base_arm = abp_row["armor_attunement_single"]
+                leg_arm_add = 2 * leg_armor_count  # +2 single per legendary_armor
+            max_arm_att = min(10, base_arm + leg_arm_add)
+
+        wpn_att_v = z3.Int("abp_claimed_wpn_att")
+        s.add(wpn_att_v == _iv(int(abp_cfg.claimed_weapon_attunement)))
+        track(
+            z3.And(wpn_att_v >= _iv(0), wpn_att_v <= _iv(max_wpn_att)),
+            "A_ABP_ATTUNEMENT_CAP",
+            f"Claimed ABP weapon attunement +{abp_cfg.claimed_weapon_attunement} exceeds cap +{max_wpn_att} at effective level {abp_eff_lvl} (split={abp_cfg.weapon_attunement_split}, scope={abp_cfg.weapon_attunement_scope}).",
+        )
+
+        arm_att_v = z3.Int("abp_claimed_arm_att")
+        s.add(arm_att_v == _iv(int(abp_cfg.claimed_armor_attunement)))
+        track(
+            z3.And(arm_att_v >= _iv(0), arm_att_v <= _iv(max_arm_att)),
+            "A_ABP_ATTUNEMENT_CAP",
+            f"Claimed ABP armor/shield attunement +{abp_cfg.claimed_armor_attunement} exceeds cap +{max_arm_att} at effective level {abp_eff_lvl} (split={abp_cfg.armor_attunement_split}, scope={abp_cfg.armor_shield_attunement_scope}).",
+        )
+
+        active_wpn_att = abp_cfg.claimed_weapon_attunement if abp_cfg.claimed_weapon_attunement > 0 else max_wpn_att
+        active_arm_att = abp_cfg.claimed_armor_attunement if abp_cfg.claimed_armor_attunement > 0 else max_arm_att
+
+        # Weapon special-ability tax & +5/+10 caps
+        wpn_spec = max(0, int(abp_cfg.claimed_weapon_special_equiv))
+        if tax_mode == "raw_subtract":
+            if wpn_spec > active_wpn_att:
+                track_bool(
+                    False,
+                    "A_ABP_SPECIAL_TAX",
+                    f"Weapon special-ability equivalent +{wpn_spec} exceeds ABP attunement +{active_wpn_att} under raw_subtract (special abilities suppressed).",
+                )
+            if abp_cfg.claimed_effective_weapon_enh is not None:
+                eff_wpn_v = z3.Int("abp_eff_wpn_enh")
+                s.add(eff_wpn_v == _iv(int(abp_cfg.claimed_effective_weapon_enh)))
+                allowed_wpn_flat = 0 if wpn_spec > active_wpn_att else min(5, active_wpn_att - wpn_spec)
+                track(
+                    z3.And(eff_wpn_v >= _iv(0), eff_wpn_v <= _iv(allowed_wpn_flat)),
+                    "A_ABP_SPECIAL_TAX",
+                    f"Claimed effective weapon enhancement +{abp_cfg.claimed_effective_weapon_enh} exceeds raw_subtract allowance +{allowed_wpn_flat} (att=+{active_wpn_att}, special=+{wpn_spec}).",
+                )
+        elif tax_mode == "separate_budget":
+            if abp_cfg.claimed_effective_weapon_enh is not None:
+                eff_wpn_v = z3.Int("abp_eff_wpn_enh")
+                s.add(eff_wpn_v == _iv(int(abp_cfg.claimed_effective_weapon_enh)))
+                allowed_wpn_flat = min(5, active_wpn_att)
+                track(
+                    z3.And(eff_wpn_v >= _iv(0), eff_wpn_v <= _iv(allowed_wpn_flat)),
+                    "A_ABP_ATTUNEMENT_CAP",
+                    f"Claimed effective weapon enhancement +{abp_cfg.claimed_effective_weapon_enh} exceeds flat cap +{allowed_wpn_flat}.",
+                )
+                track(
+                    eff_wpn_v + _iv(wpn_spec) <= _iv(10),
+                    "A_ABP_ATTUNEMENT_CAP",
+                    f"Effective weapon enhancement +{abp_cfg.claimed_effective_weapon_enh} + special +{wpn_spec} exceeds +10 total cap.",
+                )
+
+        # Armor special-ability tax & +5/+10 caps
+        arm_spec = max(0, int(abp_cfg.claimed_armor_special_equiv))
+        if tax_mode == "raw_subtract":
+            if arm_spec > active_arm_att:
+                track_bool(
+                    False,
+                    "A_ABP_SPECIAL_TAX",
+                    f"Armor special-ability equivalent +{arm_spec} exceeds ABP attunement +{active_arm_att} under raw_subtract (special abilities suppressed).",
+                )
+            if abp_cfg.claimed_effective_armor_enh is not None:
+                eff_arm_v = z3.Int("abp_eff_arm_enh")
+                s.add(eff_arm_v == _iv(int(abp_cfg.claimed_effective_armor_enh)))
+                allowed_arm_flat = 0 if arm_spec > active_arm_att else min(5, active_arm_att - arm_spec)
+                track(
+                    z3.And(eff_arm_v >= _iv(0), eff_arm_v <= _iv(allowed_arm_flat)),
+                    "A_ABP_SPECIAL_TAX",
+                    f"Claimed effective armor enhancement +{abp_cfg.claimed_effective_armor_enh} exceeds raw_subtract allowance +{allowed_arm_flat} (att=+{active_arm_att}, special=+{arm_spec}).",
+                )
+        elif tax_mode == "separate_budget":
+            if abp_cfg.claimed_effective_armor_enh is not None:
+                eff_arm_v = z3.Int("abp_eff_arm_enh")
+                s.add(eff_arm_v == _iv(int(abp_cfg.claimed_effective_armor_enh)))
+                allowed_arm_flat = min(5, active_arm_att)
+                track(
+                    z3.And(eff_arm_v >= _iv(0), eff_arm_v <= _iv(allowed_arm_flat)),
+                    "A_ABP_ATTUNEMENT_CAP",
+                    f"Claimed effective armor enhancement +{abp_cfg.claimed_effective_armor_enh} exceeds flat cap +{allowed_arm_flat}.",
+                )
+                track(
+                    eff_arm_v + _iv(arm_spec) <= _iv(10),
+                    "A_ABP_ATTUNEMENT_CAP",
+                    f"Effective armor enhancement +{abp_cfg.claimed_effective_armor_enh} + special +{arm_spec} exceeds +10 total cap.",
+                )
+
+        # (e) A_ABP_BIG_SIX_FORBIDDEN: Forbid pure Big Six items under RAW ABP ('forbid') or no_magic_items
+        _BIG_SIX_NAME_MARKERS = (
+            "cloak of resistance",
+            "ring of protection",
+            "amulet of natural armor",
+            "belt of giant strength",
+            "belt of incredible dexterity",
+            "belt of mighty constitution",
+            "belt of physical might",
+            "belt of physical perfection",
+            "headband of vast intelligence",
+            "headband of inspired wisdom",
+            "headband of alluring charisma",
+            "headband of mental prowess",
+            "headband of mental superiority",
+        )
+        enforce_big_six_ban = (abp_cfg.big_six_item_policy == "forbid") or (abp_cfg.mode == "no_magic_items")
+        if enforce_big_six_ban:
+            for eq in all_claims:
+                nl_b6 = eq.name.strip().lower()
+                sl_b6 = (eq.slot or "slotless").strip().lower()
+                eff_b_b6, eff_s_b6, _ = _effective_item_enhancements(eq)
+                if any(mk in nl_b6 for mk in _BIG_SIX_NAME_MARKERS) or (
+                    sl_b6 in ("belt", "headband") and bool(eq.ability_bonuses)
+                ):
+                    track_bool(
+                        False,
+                        "A_ABP_BIG_SIX_FORBIDDEN",
+                        f"Big Six item '{eq.name}' is forbidden under ABP (mode={abp_cfg.mode}, policy={abp_cfg.big_six_item_policy}; Unchained pp. 156-158).",
+                    )
+                if abp_wpn_arm_active and sl_b6 in ("weapon", "armor", "shield") and eff_b_b6 > 0:
+                    track_bool(
+                        False,
+                        "A_ABP_BIG_SIX_FORBIDDEN",
+                        f"Flat +{eff_b_b6} base enhancement on '{eq.name}' is forbidden when ABP weapon/armor attunement is active (Unchained p. 158).",
+                    )
+                if abp_cfg.mode == "no_magic_items":
+                    is_magic_item = (
+                        eff_b_b6 > 0
+                        or eff_s_b6 > 0
+                        or bool(eq.ability_bonuses)
+                        or bool(eq.special_abilities)
+                        or sl_b6 not in ("weapon", "armor", "shield", "slotless")
+                        or any(kw in nl_b6 for kw in ("ring of ", "amulet of ", "cloak of ", "belt of ", "headband of ", "boots of ", "rod of ", "staff of ", "wand of ", "ioun stone", "manual of ", "tome of "))
+                    )
+                    if is_magic_item:
+                        track_bool(
+                            False,
+                            "A_ABP_BIG_SIX_FORBIDDEN",
+                            f"Magic item '{eq.name}' is forbidden under ABP no_magic_items mode (Unchained p. 158).",
+                        )
 
     # ------------------------------------------------------------------
     # 12. Solve via Z3 5.5.0 SMT Engine & Cross-Verify via Lean 4.31.0 v0.2.0!

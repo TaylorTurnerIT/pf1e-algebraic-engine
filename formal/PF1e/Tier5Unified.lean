@@ -1,5 +1,6 @@
 import PF1e.Tier2Systems
 import PF1e.Tier4Systems
+import PF1e.AutomaticBonusProgression
 
 namespace PF1e
 
@@ -304,5 +305,34 @@ theorem endurance_conservation_bounds_spend_and_uptime (carriedStock demanded : 
     unfold endurancePaidUptimeBps
     have hne : (demanded == 0) = false := beq_false_of_ne (Nat.ne_of_gt hd)
     simp [hc, hne]
+
+/-! ### 11. Automatic Bonus Progression (Pathfinder Unchained pp. 156-159) Unified Exports -/
+
+/-- Unified Tier-5 ABP invariant witness bundling strict 1PP isolation, Table 5-2 monotonicity,
+    Big Six `BonusAlgebra` idempotence, Legendary Gift budgets (L19=3, L20=8, L21=10, L22=12),
+    inherent `+5` clamp, and effective `+5` flat / `+10` total weapon/armor caps. -/
+theorem tier5_abp_invariants_unified
+    (cfg : AbpConfig) (charLevel : Nat) (isSplit : Bool)
+    (specialEquiv itemBaseEnh legendaryBonus : Nat)
+    (v : Int) (hv : v > 0) :
+    resolveAbpEffectiveLevel { cfg with useAbp := false } charLevel = 0 ∧
+    abpAppliedRow { cfg with useAbp := false } charLevel = zeroAbpRow ∧
+    legendaryGiftBudget 19 = 3 ∧
+    legendaryGiftBudget 20 = 8 ∧
+    legendaryGiftBudget 21 = 10 ∧
+    legendaryGiftBudget 22 = 12 ∧
+    abpInherentBonus 9 ≤ 5 ∧
+    effectiveWeaponEnhancement cfg charLevel isSplit specialEquiv itemBaseEnh legendaryBonus ≤ 5 ∧
+    effectiveWeaponTotalEquiv cfg charLevel isSplit specialEquiv itemBaseEnh legendaryBonus ≤ 10 ∧
+    effectiveArmorEnhancement cfg charLevel isSplit specialEquiv itemBaseEnh legendaryBonus ≤ 5 ∧
+    effectiveArmorTotalEquiv cfg charLevel isSplit specialEquiv itemBaseEnh legendaryBonus ≤ 10 ∧
+    resolveLedger .fort
+      [ { target := .fort, source := "abp:resistance", btype := .resistance, value := v }
+      , { target := .fort, source := "item:cloak_of_resistance", btype := .resistance, value := v } ] = v := by
+  have hCaps := abp_effective_weapon_and_armor_caps cfg charLevel isSplit specialEquiv itemBaseEnh legendaryBonus
+  have hJoin := abp_big_six_join_idempotent v 1 hv (by omega)
+  refine ⟨by simp [resolveAbpEffectiveLevel], by simp [abpAppliedRow],
+    by decide, by decide, by decide, by decide, by decide,
+    hCaps.1, hCaps.2.1, hCaps.2.2.1, hCaps.2.2.2, hJoin.1⟩
 
 end PF1e

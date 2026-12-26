@@ -197,8 +197,17 @@ def build_rules_inventory() -> Dict[str, Any]:
             "status": "core_ir_compiled",
             "ir_v2_coverage": f"{ir_counts['afflictions']} iconic poisons, diseases, and curses in afflictions.jsonl",
             "engine_and_prover": "Structured onset/frequency/save/cure tracks ready for engine integration",
-            "remaining_gap": "Animal Companion/Eidolon sub-provers, Mythic Tiers, Automatic Bonus Progression",
+            "remaining_gap": "Animal Companion/Eidolon sub-provers, Mythic Tiers",
             "d20pfsrd_url": "https://www.d20pfsrd.com/gamemastering/afflictions/",
+        },
+        {
+            "subsystem": "Optional Variant: Automatic Bonus Progression (Pathfinder Unchained pp. 156-159)",
+            "status": "machine_checked_lean_and_z3",
+            "original_book_verified": False,
+            "ir_v2_coverage": "Pathfinder Unchained Table 5-2 across effective levels 1..22 (standard + no_magic_items +2 shift), 9 Legendary Gifts, and modular community fixes (raw_subtract, separate_budget, no_weapon_armor_abp, twf_full_parity, shield_full_parity)",
+            "engine_and_prover": "Machine-checked in formal/PF1e/AutomaticBonusProgression.lean (exported via Tier5Unified.lean, 0 sorry) and enforced via 5 Z3 SMT axioms (A_ABP_PROWESS_BUDGET, A_ABP_ATTUNEMENT_CAP, A_ABP_SPECIAL_TAX, A_ABP_LEGENDARY_GIFTS, A_ABP_BIG_SIX_FORBIDDEN) in pf1_sys/z3_legality_prover.py + golden vectors in export_foundry_oracle.py",
+            "remaining_gap": "Printed Pathfinder Unchained sourcebook verification pending (`original_book_verified: false`)",
+            "d20pfsrd_url": "https://www.d20pfsrd.com/gamemastering/other-rules/unchained-rules/automatic-bonus-progression/",
         },
     ]
 
